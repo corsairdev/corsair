@@ -1,0 +1,295 @@
+---
+title: "Salla API: Stock"
+sidebarTitle: "Stock"
+description: "Salla API reference for Stock: 4 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`stock.list`
+
+List the stock of products, for one branch if you give its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.stock.list({ branch: 'branch=43957834' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  image?: string | null,
+  sku_id?: number | string | null,
+  sku?: string | null,
+  quantity?: number | string | null,
+  sold_quantity?: number | string | null,
+  price?: string | number | null,
+  unlimited_quantity?: boolean | null,
+  variant?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChanges
+
+`stock.listChanges`
+
+List past changes in stock.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.stock.listChanges({
+	keyword: 'phones',
+	branch: ['branch=43957834'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | No | — |
+| `categories` | `string[]` | No | — |
+| `brands` | `string[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `branch` | `(string \| number)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  image?: string | null,
+  sku?: string | null,
+  created_at?: string | null,
+  old_quantity?: number | string | null,
+  new_quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  reason?: string | null,
+  user?: {
+    id?: number | string | null,
+    type?: string | null,
+    first_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReasons
+
+`stock.listReasons`
+
+List the reasons you can give for a stock change.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.stock.listReasons({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`stock.update`
+
+Set, raise or lower the stock of many products by ID or SKU.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.stock.update({
+	body: {
+		products: [{
+			identifer_type: 'id',
+			identifer: '613398835',
+			quantity: 60,
+			mode: 'increment',
+			branch: '349994915',
+			reason_id: 566146469,
+			unlimited_quantity: true,
+		}, {
+			identifer_type: 'id',
+			identifer: '9834759404',
+			quantity: 80,
+			mode: 'overwrite',
+			branch: '349994915',
+			reason_id: 566146469,
+			unlimited_quantity: true,
+		}, {
+			identifer_type: 'variant_id',
+			identifer: '3498732894',
+			quantity: 14,
+			mode: 'decrement',
+			branch: '349994915',
+			reason_id: 566146469,
+		}, {
+			identifer_type: 'variant_id',
+			identifer: '8439405958',
+			quantity: 140,
+			branch: '349994915',
+			reason_id: 566146469,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products: {
+    identifer_type: id | variant_id | sku,
+    identifer: string,
+    quantity: number,
+    mode?: overwrite | increment | decrement | null,
+    unlimited_quantity?: boolean,
+    branch?: number | string,
+    reason_id?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

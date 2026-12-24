@@ -1,0 +1,230 @@
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import type { Route } from './endpoints/routes';
+import { routes } from './endpoints/routes';
+
+type Id = keyof typeof routes;
+// Each operation has its own input, checked by its schema before it gets here.
+type Fields = Record<string, unknown>;
+const MAX_REPLY = 32 * 1024 * 1024;
+
+function retryAfter(headers: Headers) {
+	const value = headers.get('retry-after');
+	if (!value) return;
+	const ms = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
+}
+
+// Only a short fixed code goes into an error. Messages can repeat customer data.
+function shortCode(value: unknown, key: string) {
+	return (typeof value === 'string' || typeof value === 'number') &&
+		/^[A-Za-z0-9_.:-]{1,96}$/.test(String(value)) &&
+		!String(value).includes(key)
+		? ' (' + value + ')'
+		: '';
+}
+const reasons: Record<number, string> = {
+	400: 'Check the request fields',
+	401: 'Reconnect the account',
+	402: 'The plan does not cover this',
+	403: 'The account or its granted access does not allow this',
+	404: 'Not found',
+	409: 'Conflicts with the current record',
+	422: 'Check the supplied values',
+	429: 'Rate limit reached',
+};
+
+// The error body is untrusted JSON, so every step is checked.
+function errorCode(value: unknown): unknown {
+	if (!value || typeof value !== 'object') return;
+	if ('error' in value) {
+		if (value.error && typeof value.error === 'object')
+			return 'code' in value.error ? value.error.code : undefined;
+		return value.error;
+	}
+	return 'code' in value ? value.code : undefined;
+}
+
+// "The access token should have access to one of those scopes: products.read_write"
+function missingScopes(value: unknown) {
+	const error =
+		value && typeof value === 'object' && 'error' in value
+			? value.error
+			: undefined;
+	const message =
+		error && typeof error === 'object' && 'message' in error
+			? error.message
+			: undefined;
+	return typeof message === 'string'
+		? /one of those scopes: ([a-z_., ]{3,120})$/.exec(message.trim())?.[1]
+		: undefined;
+}
+// Webhook records come back with the headers they send, which can hold a token.
+function hideHeaders(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(hideHeaders);
+	if (!value || typeof value !== 'object') return value;
+	const record: Record<string, unknown> = { ...value };
+	if ('data' in record) record.data = hideHeaders(record.data);
+	if ('secret' in record) record.secret = '***';
+	if (Array.isArray(record.headers))
+		record.headers = record.headers.map((h) =>
+			h && typeof h === 'object' && 'value' in h ? { ...h, value: '***' } : h,
+		);
+	else if (record.headers && typeof record.headers === 'object')
+		record.headers = Object.fromEntries(
+			Object.keys(record.headers).map((name) => [name, '***']),
+		);
+	return record;
+}
+
+async function readBody(response: Response) {
+	const reader = response.body?.getReader();
+	if (!reader) return Buffer.alloc(0);
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	while (true) {
+		const { value, done } = await reader.read();
+		if (done) break;
+		size += value.length;
+		if (size > MAX_REPLY) {
+			await reader.cancel();
+			return;
+		}
+		chunks.push(value);
+	}
+	return Buffer.concat(chunks);
+}
+
+export async function send(
+	key: string,
+	id: string,
+	args: Fields,
+	route: Route,
+	// The reply's shape depends on the operation, which checks it.
+): Promise<unknown> {
+	if (!key || /[^!-~]/.test(key))
+		throw new AuthMissingError('salla', 'access_token');
+	const url = new URL(
+		(route.host ?? 'https://api.salla.dev/admin/v2') +
+			route.path.replace(/\{(\w+)\}/g, (_, n: string) =>
+				encodeURIComponent(String(args[n])),
+			),
+	);
+	for (const field of route.query) {
+		const value = args[field];
+		if (value === undefined) continue;
+		const name = route.rename?.[field] ?? field;
+		if (!Array.isArray(value)) url.searchParams.set(name, String(value));
+		else if (route.lists === 'csv') url.searchParams.set(name, value.join(','));
+		else
+			for (const item of value)
+				url.searchParams.append(
+					route.lists === 'brackets' ? name + '[]' : name,
+					String(item),
+				);
+	}
+	const headers = new Headers({
+		Authorization: 'Bearer ' + key,
+		Accept: route.accept ?? 'application/json',
+		'User-Agent': 'Corsair-Salla/0.1',
+	});
+	for (const [name, field] of Object.entries(route.headers ?? {}))
+		if (args[field] !== undefined) headers.set(name, String(args[field]));
+	let body: string | FormData | undefined;
+	if (args.body instanceof FormData) body = args.body;
+	else {
+		const content = route.fixed
+			? { ...route.fixed, ...(args.body as object | undefined) }
+			: args.body;
+		if (content !== undefined) body = JSON.stringify(content);
+		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
+	}
+	const warning =
+		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let response: Response;
+	try {
+		response = await fetch(url, {
+			method: route.method,
+			headers,
+			body,
+			redirect: 'manual',
+			signal: AbortSignal.timeout(60_000),
+		});
+	} catch {
+		throw new Error('Salla ' + id + ' connection failed.' + warning);
+	}
+	let bytes: Buffer | undefined;
+	try {
+		bytes = await readBody(response);
+	} catch {
+		throw new Error('Salla ' + id + ' connection failed.' + warning);
+	}
+	if (!bytes)
+		throw new Error(
+			'Salla ' + id + ' reply is over 32 MB. Ask for a smaller page.',
+		);
+	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
+	let value: unknown = null;
+	let malformed = false;
+	try {
+		if (route.binary && response.ok) value = bytes;
+		else if (route.accept && response.ok) value = text;
+		else if (text.trim()) value = JSON.parse(text);
+	} catch {
+		malformed = true;
+	}
+	if (!response.ok) {
+		const scopes = missingScopes(value);
+		// Salla answers a missing scope with 401. A new token has the same scopes, and
+		// Salla's refresh tokens work once, so this is reported as 403 instead.
+		const status = scopes ? 403 : response.status;
+		throw new ApiError(
+			{ method: route.method, url: id },
+			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+			'Salla ' +
+				id +
+				' failed with ' +
+				status +
+				'. ' +
+				(reasons[status] ??
+					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+				(scopes
+					? '. The app needs one of these scopes: ' + scopes
+					: shortCode(errorCode(value), key)) +
+				'.' +
+				(status >= 500 || status === 408 ? warning : ''),
+			{ retryAfter: retryAfter(response.headers) },
+		);
+	}
+	if (malformed)
+		throw new Error('Salla ' + id + ' returned an unreadable reply.' + warning);
+	return id.startsWith('webhooks.') ? hideHeaders(value) : value;
+}
+
+type Caller = { key: string; _refreshAuth?: () => Promise<string> };
+// Core renews a rejected token for reads. A refused write never ran, so it can
+// be sent once more with the new token. A second refusal is final.
+export async function withRenewal<T>(
+	ctx: Caller,
+	riskLevel: Route['riskLevel'],
+	run: (key: string) => Promise<T>,
+): Promise<T> {
+	try {
+		return await run(ctx.key);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			riskLevel === 'read'
+		)
+			throw error;
+		return run(await ctx._refreshAuth());
+	}
+}
+export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
+	withRenewal(ctx, routes[id].riskLevel, (key) =>
+		send(key, id, args, routes[id]),
+	);

@@ -1,0 +1,305 @@
+---
+title: "Salla API: Variants"
+sidebarTitle: "Variants"
+description: "Salla API reference for Variants: 3 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`variants.get`
+
+Read one variant.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.variants.get({ variant: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cost_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  has_special_price?: boolean | null,
+  stock_quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  notify_low?: number | string | null,
+  barcode?: string | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  updated_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  related_options?: (number | string)[] | null,
+  related_option_values?: (number | string)[] | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  weight_label?: string | null,
+  is_user_subscribed_to_sku?: boolean | null,
+  is_default?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variants.list`
+
+List the variants of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.variants.list({ product: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cost_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  has_special_price?: boolean | null,
+  stock_quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  notify_low?: number | string | null,
+  barcode?: string | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  updated_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  related_options?: (number | string)[] | null,
+  related_option_values?: (number | string)[] | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  weight_label?: string | null,
+  is_user_subscribed_to_sku?: boolean | null,
+  is_default?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variants.update`
+
+Change the price, SKU, weight or stock of a variant. Shoppers see it right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.variants.update({
+	variant: 2116149737,
+	body: {
+		sku: '23-TD23-32',
+		barcode: 'abc01',
+		price: 96.33,
+		sale_price: 90.5,
+		cost_price: 100.33,
+		stock_quantity: 4,
+		weight: 3,
+		mpn: 43242342,
+		gtin: 54353453,
+		quantities: [{ branch: 863926575, quantity: 100, reason_id: 303342349 }, { branch: 989845784, quantity: 89, reason_id: 303342349 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sku: string,
+  barcode: string,
+  price: number,
+  sale_price: number,
+  cost_price: number,
+  stock_quantity: number,
+  weight: number,
+  mpn: number,
+  gtin: number,
+  notify_low?: number,
+  quantities?: {
+    branch: number,
+    quantity: number,
+    reason_id?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cost_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  has_special_price?: boolean | null,
+  stock_quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  notify_low?: number | string | null,
+  barcode?: string | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  updated_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  related_options?: (number | string)[] | null,
+  related_option_values?: (number | string)[] | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  weight_label?: string | null,
+  is_user_subscribed_to_sku?: boolean | null,
+  is_default?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

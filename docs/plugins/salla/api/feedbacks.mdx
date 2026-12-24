@@ -1,0 +1,483 @@
+---
+title: "Salla API: Feedbacks"
+sidebarTitle: "Feedbacks"
+description: "Salla API reference for Feedbacks: 6 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`feedbacks.create`
+
+Store feedback for a customer. Only apps that Salla approves can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.feedbacks.create({
+	body: {
+		type: 'rating',
+		order_id: 75895308,
+		customer_id: 83854628,
+		page_id: 21931877,
+		shipping_company_id: 26093455,
+		product_id: 919068012,
+		content: 'Product Rating',
+		images: ['https://loremflickr.com/640/480/animals'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: testimonial | rating | store | ask | page | shipping,
+  order_id?: number | string,
+  customer_id: number | string,
+  page_id?: number | string,
+  shipping_company_id?: number | string,
+  product_id?: number | string,
+  content?: string | null,
+  rating?: 1 | 2 | 3 | 4 | 5,
+  images?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  rating?: number | string | null,
+  content?: string | null,
+  order_id?: number | string | null,
+  is_published?: boolean | null,
+  created_at?: string | null,
+  likes_count?: number | string | null,
+  images?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`feedbacks.get`
+
+Read one piece of feedback.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.feedbacks.get({ feedback_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  rating?: number | string | null,
+  content?: string | null,
+  order_id?: number | string | null,
+  reference_id?: number | string | null,
+  is_published?: boolean | null,
+  created_at?: string | null,
+  likes_count?: number | string | null,
+  images?: string[] | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    mobile?: number | string | null,
+    email?: string | null,
+    avatar?: string | null,
+    country?: string | null,
+    city?: string | null
+  } | null,
+  reply?: {
+    id?: number | string | null,
+    content?: string | null
+  } | null,
+  shipping_company?: {
+    id?: number | string | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null,
+  product?: {
+    id?: number | string | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null,
+  page?: {
+    id?: JsonValue | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null,
+  blog?: {
+    id?: number | string | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`feedbacks.list`
+
+List feedback on products, shipping and the store, with questions.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.feedbacks.list({
+	keyword: 'blah',
+	type: 'product',
+	start_date: '2020-01-02',
+	end_date: '2024-10-02',
+	products: ['2345231543'],
+	blogs: ['2345231543'],
+	customers: [2345231543],
+	reply: 'true',
+	stars: ['2'],
+	publish: 'true',
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | No | — |
+| `type` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `products` | `(string \| number)[]` | No | — |
+| `blogs` | `(string \| number)[]` | No | — |
+| `customers` | `(string \| number)[]` | No | — |
+| `reply` | `boolean \| string` | No | — |
+| `stars` | `(string \| number)[]` | No | — |
+| `publish` | `boolean \| string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  rating?: number | string | null,
+  content?: string | null,
+  order_id?: number | string | null,
+  reference_id?: number | string | null,
+  is_published?: boolean | null,
+  created_at?: string | null,
+  likes_count?: number | string | null,
+  images?: string[] | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    mobile?: number | string | null,
+    email?: string | null,
+    avatar?: string | null,
+    country?: string | null,
+    city?: string | null
+  } | null,
+  reply?: {
+    id?: number | string | null,
+    content?: string | null
+  } | null,
+  shipping_company?: {
+    id?: number | string | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null,
+  product?: {
+    id?: number | string | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null,
+  page?: {
+    id?: JsonValue | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null,
+  blog?: {
+    id?: number | string | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: {
+    next?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`feedbacks.reply`
+
+Reply to feedback in public. Only apps that Salla approves can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.feedbacks.reply({
+	feedback_id: 2116149737,
+	body: { comment: 'test' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reply?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPublished
+
+`feedbacks.setPublished`
+
+Show or hide feedback on the store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.feedbacks.setPublished({
+	feedback_id: 2116149737,
+	body: { is_published: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_published?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  rating?: number | string | null,
+  content?: string | null,
+  order_id?: number | string | null,
+  is_published?: boolean | null,
+  created_at?: string | null,
+  likes_count?: number | string | null,
+  images?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReply
+
+`feedbacks.updateReply`
+
+Change a public reply to feedback. Only apps that Salla approves can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.feedbacks.updateReply({
+	feedback_reply_id: 2116149737,
+	body: { comment: 'test' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_reply_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reply?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

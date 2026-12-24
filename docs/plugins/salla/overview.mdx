@@ -1,0 +1,168 @@
+---
+title: "Salla plugin"
+sidebarTitle: "Overview"
+description: "Manage products, stock, orders, customers, coupons, shipping and payments in a Salla store, and get signed store events."
+---
+
+Use **Salla** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an app in the [Salla Partners portal](https://salla.partners/). Under **App Keys** choose **Custom Mode**, add the callback URL Corsair shows you, and tick the scopes you need under **App Scope**. Save the client ID and client secret, then sign in to the store. `offline_access` lets Corsair renew the sign-in. Salla's refresh tokens work once, and Corsair saves the new one each time.
+
+A new app works on Salla's demo stores. Salla reviews it before other merchants can install it.
+
+`products.list`, `orders.list` and `customers.list` return the IDs other operations need. Raise `page` until `pagination.totalPages`, and read order pages one after another.
+
+`products.create` makes a hidden product. Add an image, then use `products.setStatus` to sell it. `products.update` only changes texts, codes and weight. Price, stock, status and categories are in `products.updateSale`.
+
+If an answer says that the app needs a scope, tick it in the Partners portal and sign in again. Some operations say that only apps Salla allows can use them. Ask Salla to turn those on. Loyalty points and wallets also need the matching Salla app in the store.
+
+How many calls you can make depends on the store's plan: 120 a minute on Plus, 360 on Pro and 720 on Special. Customer calls are limited to 500 in 10 minutes.
+
+**Webhooks.** Salla signs events with the secret of the webhook. An event carries the ID of the record, not the customer's details. The event with a customer's login code is left out on purpose.
+
+**What you get:**
+
+- 263 typed API operations
+- 65 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/salla better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/salla better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/salla better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/salla better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { salla } from '@corsair-dev/salla';
+
+export const corsair = createCorsair({
+	plugins: [
+		salla({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In the Salla Partners portal, create an app, choose Custom Mode under App Keys and add the callback URL shown here. Copy its client ID and client secret.
+
+```ts
+salla({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+One-click sign-in needs a Corsair app registered with Salla. Use your own app until Hub offers it.
+
+```ts
+salla({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'salla',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the store: name, plan, domain, currency and status**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.salla.api.store.get({});
+```
+
+
+**Create a product tag**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.salla.api.productTags.create({ tag_name: 'Summer' });
+```
+
+
+See the full list on the [API](/plugins/salla/api) page.
+
+## Webhooks
+
+This plugin registers **65** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/salla/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/salla/api">
+    Every `salla.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/salla/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

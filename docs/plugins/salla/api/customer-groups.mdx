@@ -1,0 +1,412 @@
+---
+title: "Salla API: Customer Groups"
+sidebarTitle: "Customer Groups"
+description: "Salla API reference for Customer Groups: 6 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCustomers
+
+`customerGroups.addCustomers`
+
+Add customers to a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.salla.api.customerGroups.addCustomers({
+	body: {
+		group_id: 667738032,
+		customers: [447121768, 1761729493],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  group_id?: number | string,
+  customers?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `string[] \| null` | No | — |
+
+
+
+---
+
+## create
+
+`customerGroups.create`
+
+Create a customer group with conditions for who belongs to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.salla.api.customerGroups.create({
+	body: {
+		name: 'VIPCustomers',
+		conditions: [{ type: 'total_sales', symbol: '>', value: 100 }],
+		features: {
+			payment_method: ['credit_card', 'mada', 'bank', 'cod', 'apple_pay', 'stc_pay'],
+			shipping: ['all'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  conditions?: (
+    {
+      type?: string,
+      symbol?:
+    > | < | between, value?: number, min_value?: number, max_value?: number}
+  )[],
+  features?: {
+    payment_method?: string[],
+    shipping?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  conditions?: {
+    type?: string | null,
+    symbol?: string | null,
+    value?: number | string | null
+  } | null,
+  features?: {
+    payment_method?: string[] | null,
+    shipping?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customerGroups.delete`
+
+Delete a customer group. Its customers stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.customerGroups.delete({ group: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerGroups.list`
+
+List customer groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.customerGroups.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `success` | `string \| boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  conditions?: {
+    type?: string | null,
+    symbol?: string | null,
+    value?: number | string | null
+  } | null,
+  features?: {
+    payment_method?: string[] | null,
+    shipping?: string[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customerGroups.update`
+
+Change the name or conditions of a customer group.
+
+**Risk:** `write`
+
+```ts
+await corsair.salla.api.customerGroups.update({
+	group: 2116149737,
+	body: {
+		name: 'VIP',
+		conditions: [{
+			type: 'total_sales',
+			symbol: 'between',
+			min_value: 100,
+			max_value: 500,
+		}],
+		features: {
+			payment_method: ['credit_card', 'mada', 'bank', 'cod', 'apple_pay', 'stc_pay'],
+			shipping: ['all'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  conditions?: (
+    {
+      type?: string,
+      symbol?:
+    > | < | between, value?: number, min_value?: number, max_value?: number}
+  )[],
+  features?: {
+    payment_method?: string[],
+    shipping?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  conditions?: {
+    type?: string | null,
+    symbol?: string | null,
+    value?: number | string | null
+  } | null,
+  features?: {
+    payment_method?: string[] | null,
+    shipping?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefault
+
+`customerGroups.updateDefault`
+
+Change the payment and shipping methods that customers in the default group can use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.customerGroups.updateDefault({
+	body: {
+		features: {
+			payment_method: ['credit_card', 'mada', 'bank', 'cod', 'apple_pay', 'stc_pay'],
+			shipping: ['all'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  features?: {
+    payment_method?: string[],
+    shipping?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,438 @@
+---
+title: "Salla API: Branch Allocations"
+sidebarTitle: "Branch Allocations"
+description: "Salla API reference for Branch Allocations: 6 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`branchAllocations.create`
+
+Create a rule that chooses which branch and courier an order goes to. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.branchAllocations.create({
+	body: {
+		name: 'Allocation Rout Name',
+		company_id: '665151403',
+		priority: 1,
+		rules: [{ type: 'total_quantity', operator: '>=', value: '3' }],
+		action: { type: 'branches', strategy: 'most_stock', single_branch_only: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  company_id?: number | string,
+  priority: number,
+  rules: (
+    {
+      type: destination_country | destination_city | total_items | total_quantity | product_tags | skus | scope_id,
+      operator:
+    > |
+  >= | < | <= | == | != | in | not_in | any_in, value: string[] | string})[],
+  action: {
+    type: branch | branches,
+    branch_ids?: (number | string)[] | null,
+    strategy?: closest_to_customer | most_stock | priority | null,
+    single_branch_only: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  company_id?: number | string | null,
+  priority?: number | string | null,
+  rules?: {
+    type?: string | null,
+    operator?: string | null,
+    value?: string[] | string | null
+  }[] | null,
+  action?: {
+    type?: string | null,
+    branch_ids?: (number | string)[] | null,
+    strategy?: string | null,
+    single_branch_only?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`branchAllocations.delete`
+
+Delete a rule that chooses a branch. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.branchAllocations.delete({ id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`branchAllocations.get`
+
+Read one rule that chooses a branch. Only apps that Salla allows can do this.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.branchAllocations.get({ Id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  company_id?: number | string | null,
+  priority?: number | string | null,
+  rules?: {
+    type?: string | null,
+    operator?: string | null,
+    value?: string[] | string | null
+  }[] | null,
+  action?: {
+    type?: string | null,
+    branch_ids?: (number | string)[] | null,
+    strategy?: string | null,
+    single_branch_only?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`branchAllocations.list`
+
+List the rules that choose a branch for an order. Only apps that Salla allows can do this.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.branchAllocations.list({ per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  company_id?: number | string | null,
+  priority?: number | string | null,
+  rules?: {
+    type?: string | null,
+    operator?: string | null,
+    value?: string[] | string | null
+  }[] | null,
+  action?: {
+    type?: string | null,
+    branch_ids?: (number | string)[] | null,
+    strategy?: string | null,
+    single_branch_only?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStrategy
+
+`branchAllocations.setStrategy`
+
+Set how orders are given to branches and whose stock is used. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.branchAllocations.setStrategy({
+	body: {
+		scope_id: 1473353380,
+		strategy: 'priority',
+		priorities: [{ branch_id: 1937885067, priority: 6 }, { branch_id: 989676439, priority: 5 }, { branch_id: 525010325, priority: 3 }, { branch_id: 1299113620, priority: 4 }, { branch_id: 1762665622, priority: 2 }, { branch_id: 349856400, priority: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scope_id: number | string | null,
+  strategy: closest_to_customer | most_stock | priority,
+  priorities: {
+    branch_id: number | string,
+    priority: number
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  strategy?: string | null,
+  scope_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`branchAllocations.update`
+
+Change a rule that chooses a branch. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.branchAllocations.update({
+	Id: 2116149737,
+	body: {
+		name: 'Allocation Rout Name Updated',
+		company_id: '665151403',
+		priority: 1,
+		rules: [{ type: 'total_quantity', operator: '>=', value: '3' }],
+		action: {
+			type: 'branch',
+			branch_ids: ['1937885067', '876438899'],
+			single_branch_only: false,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  company_id?: number | string | null,
+  priority?: number | null,
+  rules?: (
+    {
+      type: destination_country | destination_city | total_items | total_quantity | product_tags | skus | scope_id,
+      operator:
+    > |
+  >= | < | <= | == | != | in | not_in | any_in, value: string[] | string})[] | null,
+  action?: {
+    type: branch | branches,
+    branch_ids?: (number | string)[] | null,
+    strategy?: closest_to_customer | most_stock | priority | null,
+    single_branch_only: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  company_id?: number | string | null,
+  priority?: number | string | null,
+  rules?: {
+    type?: string | null,
+    operator?: string | null,
+    value?: string[] | string | null
+  }[] | null,
+  action?: {
+    type?: string | null,
+    branch_ids?: (number | string)[] | null,
+    strategy?: string | null,
+    single_branch_only?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1991 @@
+displayName: Salla
+domain: salla.sa
+description: Manage products, stock, orders, customers, coupons, shipping and payments in a Salla store, and get signed store events.
+category: commerce
+docsUrl: https://docs.salla.dev/
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In the Salla Partners portal, create an app, choose Custom Mode under App Keys and add the callback URL shown here. Copy its client ID and client secret.
+  managed: One-click sign-in needs a Corsair app registered with Salla. Use your own app until Hub offers it.
+overviewNote: 'Create an app in the [Salla Partners portal](https://salla.partners/). Under **App Keys** choose **Custom Mode**, add the callback URL Corsair shows you, and
+  tick the scopes you need under **App Scope**. Save the client ID and client secret, then sign in to the store. `offline_access` lets Corsair renew the sign-in. Salla''s refresh
+  tokens work once, and Corsair saves the new one each time.
+
+
+  A new app works on Salla''s demo stores. Salla reviews it before other merchants can install it.
+
+
+  `products.list`, `orders.list` and `customers.list` return the IDs other operations need. Raise `page` until `pagination.totalPages`, and read order pages one after another.
+
+
+  `products.create` makes a hidden product. Add an image, then use `products.setStatus` to sell it. `products.update` only changes texts, codes and weight. Price, stock, status
+  and categories are in `products.updateSale`.
+
+
+  If an answer says that the app needs a scope, tick it in the Partners portal and sign in again. Some operations say that only apps Salla allows can use them. Ask Salla to
+  turn those on. Loyalty points and wallets also need the matching Salla app in the store.
+
+
+  How many calls you can make depends on the store''s plan: 120 a minute on Plus, 360 on Pro and 720 on Special. Customer calls are limited to 500 in 10 minutes.
+
+
+  **Webhooks.** Salla signs events with the secret of the webhook. An event carries the ID of the record, not the customer''s details. The event with a customer''s login code
+  is left out on purpose.'
+examples:
+  read:
+    path: store.get
+    title: 'Read the store: name, plan, domain, currency and status'
+    args: {}
+  write:
+    path: productTags.create
+    title: Create a product tag
+    args:
+      tag_name: Summer
+apiExamples:
+  scopes.get:
+    args:
+      scope: 2116149737
+  settings.list:
+    args:
+      entity: store
+  settings.get:
+    args:
+      slug: store.show_quantity
+  settings.update:
+    args:
+      slug: store.show_quantity
+      body:
+        value: true
+  products.list:
+    args:
+      page: 1
+      per_page: 1
+      created_from: '2026-12-30'
+      created_to: '2026-12-31'
+      updated_from: '2026-12-30'
+      updated_to: '2026-12-31'
+  products.get:
+    args:
+      product: 2116149737
+  products.getBySku:
+    args:
+      sku: CUP-01
+  products.delete:
+    args:
+      product: 2116149737
+  products.deleteBySku:
+    args:
+      sku: CUP-01
+  products.updateBySku:
+    args:
+      sku: CUP-01
+      body:
+        name: T-Shirt Blue
+        price: 96.33
+        quantity: 4
+        description: <strong>Good snowboard!</strong>
+        categories:
+        - 254121314
+        - 254221314
+        - 254521314
+        min_amount_donating: 1
+        max_amount_donating: 5
+        sale_price: 43
+        cost_price: 35
+        sale_end: '2019-08-13'
+        require_shipping: false
+        maximum_quantity_per_order: 0
+        weight: 12
+        sku: 23-TD23-32
+        mpn: '45343'
+        gtin: '14643439'
+        calories: '500.00'
+        hide_quantity: false
+        channels:
+        - web
+        - app
+        enable_upload_image: true
+        enable_note: true
+        pinned: true
+        subtitle: Collection 2020
+        promotion_title: New
+        metadata_title: T-Shirt blue - collection 2020
+        metadata_description: T-Shirt blue - collection 2020
+        brand_id: 254221314
+        tags:
+        - 254121314
+        - 254221314
+        - 254521314
+  products.setStatus:
+    args:
+      product: 2116149737
+      body:
+        status: sale
+  products.setPriceBySku:
+    args:
+      sku: CUP-01
+      body:
+        price: 15
+  products.setPrices:
+    args:
+      body:
+        products:
+        - id: 784769282
+          price: 500
+          cost_price: 550
+          sale_price: 600
+          sale_end: '2022-07-30'
+  products.runAction:
+    args:
+      body:
+        operations:
+        - action_name: duplicate
+        - action_name: sale-channels
+          value:
+            channels:
+            - web
+            - app
+        - action_name: features
+          value:
+            mahly_category_id: 5670235101
+            categories:
+            - 537348185
+            brand_id: 959852531
+            tags:
+            - 1982584825
+        - action_name: notify-quantity
+          value:
+            notify_quantity: 10
+            minimum_notify_quantity: 20
+            subscribers_percentage: 5
+        - action_name: pricing
+          value:
+            column: price
+            formula: price - (price * amount /100 )
+            amount: 50
+            apply_on: product
+        filters:
+          select_all: false
+          unselected_ids: []
+          ids:
+          - 1661028235
+          - 388819608
+          categories:
+          - 48702356
+          - 12857436
+          brands:
+          - 716569785
+          - 125713981
+          wholesale: false
+          mahly: unlinked
+          status:
+          - sale
+          types:
+          - product
+          - digital
+  stock.list:
+    args:
+      branch: branch=43957834
+  stock.listChanges:
+    args:
+      keyword: phones
+      branch:
+      - branch=43957834
+  stock.update:
+    args:
+      body:
+        products:
+        - identifer_type: id
+          identifer: '613398835'
+          quantity: 60
+          mode: increment
+          branch: '349994915'
+          reason_id: 566146469
+          unlimited_quantity: true
+        - identifer_type: id
+          identifer: '9834759404'
+          quantity: 80
+          mode: overwrite
+          branch: '349994915'
+          reason_id: 566146469
+          unlimited_quantity: true
+        - identifer_type: variant_id
+          identifer: '3498732894'
+          quantity: 14
+          mode: decrement
+          branch: '349994915'
+          reason_id: 566146469
+        - identifer_type: variant_id
+          identifer: '8439405958'
+          quantity: 140
+          branch: '349994915'
+          reason_id: 566146469
+  variants.list:
+    args:
+      product: 2116149737
+  variants.get:
+    args:
+      variant: 2116149737
+  variants.update:
+    args:
+      variant: 2116149737
+      body:
+        sku: 23-TD23-32
+        barcode: abc01
+        price: 96.33
+        sale_price: 90.5
+        cost_price: 100.33
+        stock_quantity: 4
+        weight: 3
+        mpn: 43242342
+        gtin: 54353453
+        quantities:
+        - branch: 863926575
+          quantity: 100
+          reason_id: 303342349
+        - branch: 989845784
+          quantity: 89
+          reason_id: 303342349
+  productTags.create:
+    args:
+      tag_name: Summer
+  productOptions.get:
+    args:
+      option: 2116149737
+  productOptions.create:
+    args:
+      product: 2116149737
+      body:
+        name: option name
+        required: true
+        visibility: on_condition
+        visibility_condition_type: '='
+        visibility_condition_option: 2134428744
+        visibility_condition_value: 306646512
+        display_type: image
+        values:
+        - name: value 3
+          price: '10'
+          is_default: false
+  productOptions.update:
+    args:
+      option: 2116149737
+      body:
+        name: text update
+        required: false
+        sort: 44
+        display_type: text
+        associated_with_order_time: false
+        not_same_day_order: false
+        availability_range: true
+        visibility: on_condition
+        visibility_condition_type: '='
+        visibility_condition_option: 131932457
+        visibility_condition_value: 1516487768
+        advance: true
+        values:
+        - name: value new
+        - name: value new 2
+  productOptions.delete:
+    args:
+      option: 2116149737
+  productOptions.getValue:
+    args:
+      value: 2116149737
+  productOptions.addValue:
+    args:
+      option: 2116149737
+      body:
+        name: VG
+        price: 21
+        display_value: Vg
+  productOptions.updateValue:
+    args:
+      value: 2116149737
+      body:
+        name: XzL
+        price: 121
+        display_value: xzzl
+  productOptions.deleteValue:
+    args:
+      value: 2116149737
+  optionTemplates.list:
+    args:
+      with: details
+  optionTemplates.get:
+    args:
+      id: 2116149737
+      with: details
+  optionTemplates.create:
+    args:
+      with: details
+      body:
+        name: image url
+        display_type: image
+        translations:
+          en:
+            name: color
+          fr:
+            name: couleur
+        details:
+        - name: profile pic
+          is_default: true
+          display_value: fb.com
+          translations:
+            en:
+              name: pic
+            fr:
+              name: pic
+  optionTemplates.update:
+    args:
+      id: 2116149737
+      body:
+        name: اللون
+        display_type: color
+        translations:
+          en:
+            name: color
+          fr:
+            name: color
+        details:
+        - name: احمر غامق
+          is_default: false
+          display_value: '#3245'
+          translations:
+            en:
+              name: dark red
+            fr:
+              name: dagc ged
+  optionTemplates.delete:
+    args:
+      id: 2116149737
+  productMedia.addVideo:
+    args:
+      product: 2116149737
+      body:
+        video_url: https://www.youtube.com/watch?v=dmqWuUeA5Ug
+        default: true
+        alt: things from Google
+  productMedia.addVideoBySku:
+    args:
+      sku: CUP-01
+      body:
+        video_url: https://www.youtube.com/watch?v=jwCmIBJ8Jtc
+  productMedia.delete:
+    args:
+      image: 2116149737
+  digital.addCodes:
+    args:
+      product: 2116149737
+      body:
+        codes:
+        - 232m322
+        - 2D3w
+        - sD21S
+  digital.deleteFile:
+    args:
+      file: 2116149737
+  categories.list:
+    args:
+      page: 1
+  categories.get:
+    args:
+      category: 2116149737
+  categories.listChildren:
+    args:
+      category: 2116149737
+      page: 1
+  categories.listProducts:
+    args:
+      id: 2116149737
+  categories.search:
+    args:
+      keyword: phones
+      ids:
+      - 451690116
+      - 451690117
+  categories.create:
+    args:
+      body:
+        name: طعام قطط
+        status: hidden
+        image: https://salla-dev.s3.eu-central-1.amazonaws.com/Mvyk/dBmLWHOfKm3tRfQ3Txqs3l96SjI6jdbf6rCsYYQu.jpg
+        metadata_title: Dress
+        metadata_description: Amazing Dress
+        metadata_url: https://dress.com
+        show_in:
+          app: true
+        products:
+        - id: 43233213
+          sort: 1
+        - id: 43233211
+          sort: 2
+        translations:
+          en:
+            name: cat food
+            metadata_title: cat food
+            metadata_description: welcome
+            metadata_url: cat-food
+  categories.update:
+    args:
+      category: 2116149737
+      body:
+        name: طعام قطط
+        image: https://salla-dev.s3.eu-central-1.amazonaws.com/Mvyk/dBmLWHOfKm3tRfQ3Txqs3l96SjI6jdbf6rCsYYQu.jpg
+        status: hidden
+        metadata_title: Dress
+        metadata_description: Amazing Dress
+        metadata_url: cat-food
+        show_in:
+          app: true
+        products:
+        - id: 43233213
+          sort: 1
+        - id: 43233211
+          sort: 2
+        translations:
+          en:
+            name: cat food
+            metadata_title: cat food
+            metadata_description: welcome
+            metadata_url: cat-food
+  categories.delete:
+    args:
+      category: 2116149737
+  brands.list:
+    args:
+      page: 1
+      with: translations
+  brands.get:
+    args:
+      brand: 2116149737
+      with: translations
+  brands.create:
+    args:
+      body: "{\n    \"name\": \"ابل\",\n    \"logo\": \"\",\n    \"banner\": \"\",\n    \"description\": \"شركه ابل\",\n    \"metadata_title\": \"ابل\",\n    \"metadata_description\"\
+        : \"شركه ابل\",\n    \"metadata_url\": \"apple\",\n    \"translations\": {\n        \"en\": {\n            \"name\": \"Apple\",\n            \"description\": \"Apple\
+        \ brand\",\n            \"metadata_title\": \"Apple\",\n            \"metadata_description\": \"Apple brand\",\n            \"metadata_url\": \"apple\",\n        }\n\
+        \    }\n}"
+  brands.update:
+    args:
+      brand: 2116149737
+      body: "{\n    \"name\": \"ابل\",\n    \"logo\": \"\",\n    \"banner\": \"\",\n    \"description\": \"شركه ابل\",\n    \"metadata_title\": \"ابل\",\n    \"metadata_description\"\
+        : \"شركه ابل\",\n    \"metadata_url\": \"apple\",\n    \"translations\": {\n        \"en\": {\n            \"name\": \"Apple\",\n            \"description\": \"Apple\
+        \ brand\",\n            \"metadata_title\": \"Apple\",\n            \"metadata_description\": \"Apple brand\",\n            \"metadata_url\": \"apple\",\n        }\n\
+        \    }\n}"
+  brands.delete:
+    args:
+      brand: 2116149737
+  orders.list:
+    args:
+      page: 1
+      status:
+      - 566146469
+      branch:
+      - 1866839222
+  orders.get:
+    args:
+      order_id: 2116149737
+      format: light
+  orders.create:
+    args:
+      body: {}
+  orders.duplicate:
+    args:
+      body:
+        order_id: 212342
+  orders.createExternal:
+    args:
+      body:
+        external_order_id: sample
+        currency: sample
+        subtotal: 1
+        tax:
+          value: 1
+        customer: {}
+        products:
+        - price: 1
+          tax:
+            value: 1
+        payment:
+          status: sample
+          method: sample
+          gateway:
+            label: sample
+            reference_id: sample
+          cash_on_delivery:
+            amount: 1
+        receiver:
+          name: sample
+          phone: sample
+          country_code: sample
+          email: sample
+          notify: 1
+  orders.setStatus:
+    args:
+      order_id: 2116149737
+      body:
+        slug: restoring
+        restore_items: true
+        send_status_sms: false
+  orders.runAction:
+    args:
+      body:
+        operations:
+        - action_name: print_prepare_list
+        - action_name: change_status
+          value:
+            status: 525144736
+            send_status_sms: true
+            return_police: true
+            restore_items: true
+            note: one note
+            branch_id: 21123
+        - action_name: assign_users
+          value:
+          - 461258256
+          - 1968921873
+        - action_name: assign_tags
+          value:
+          - new tag
+          - tag 3
+        filters:
+          order_ids:
+          - 1296837389
+          - 1936133132
+          order_status:
+          - 3
+          - 5
+  orders.relocateStock:
+    args:
+      order_id: 2116149737
+      body:
+        source: 1923546554
+        destination: 495787195
+        items:
+        - id: 123413414
+          quantity: 2
+  orders.listHistory:
+    args:
+      order_id: 2116149737
+      page: 5
+  orders.addNote:
+    args:
+      order_id: 2116149737
+      body: ''
+  orderItems.list:
+    args:
+      order_id: 2116149737
+  orderItems.create:
+    args:
+      body:
+        order_id: 837293123
+        identifier_type: id
+        identifier: 123456
+        quantity: 1
+        branch_id: 12342
+        options:
+        - id: 789012
+          value:
+          - value1
+          - value2
+        name: Custom Product Name
+        price: 100
+        cost_price: 80
+        weight: 150
+        weight_type: g
+  orderItems.update:
+    args:
+      item_id: 2116149737
+      body:
+        quantity: 2
+        branch_id: 12342
+        price: 100
+        weight: 0.2
+        weight_type: kg
+        options:
+        - id: 789012
+          value:
+          - value1
+  orderItems.delete:
+    args:
+      item_id: 2116149737
+  orderItems.attachDigital:
+    args:
+      order_item: 2116149737
+      body:
+        file_url: https://glum-wheel.name/file.pdf
+        code: Salla75
+  orderStatuses.get:
+    args:
+      status_id: 2116149737
+  orderStatuses.create:
+    args:
+      body:
+        parent_id: 863076598
+        name: تبقى 40 دقيقة على الدفع
+        message: أكمل الدفع الان
+        icon: sicon-cup-hot
+        sort: 3
+        is_active: true
+  orderStatuses.update:
+    args:
+      status_id: 2116149737
+      body:
+        name: تبقى 40 دقيقة على الدفع
+        message: أكمل الدفع الان
+        icon: sicon-cup-hot
+        sort: 3
+        is_active: true
+  orderStatuses.sort:
+    args:
+      body:
+      - status_id: 12345
+        sort: 2
+      - status_id: 654321
+        sort: 1
+      - status_id: 98765
+        sort: 4
+  orderTags.list:
+    args:
+      search: VIP
+      order_id: 213320125
+      page: 1
+      per_page: 60
+  orderTags.create:
+    args:
+      body:
+        name: VIP
+  orderTags.update:
+    args:
+      tag_id: 2116149737
+      body:
+        name: VIP Customers
+  orderTags.delete:
+    args:
+      tag_id: 2116149737
+  orderTags.assign:
+    args:
+      tag_id: 2116149737
+      body:
+        order_id: 213320125
+  orderTags.unassign:
+    args:
+      tag_id: 2116149737
+      body:
+        order_id: 213320125
+  orderOptions.list:
+    args:
+      page: 1
+  orderOptions.get:
+    args:
+      id: 2116149737
+  orderOptions.create:
+    args:
+      body:
+        name: Order Option Name
+        description: Order Option Description
+        is_required: true
+        type: text
+        length: 80|200
+        is_multi_choice: false
+        selected_products: true
+        categories:
+        - 212
+        - 223
+        - 224
+  orderOptions.update:
+    args:
+      id: 2116149737
+      body:
+        name: Order Option Name
+        description: Order Option Description
+        is_required: true
+        type: text
+        length: 80|200
+        is_multi_choice: false
+        selected_products: true
+        categories:
+        - 212
+        - 223
+        - 224
+  orderOptions.delete:
+    args:
+      id: 2116149737
+  orderAssignment.createRules:
+    args:
+      body:
+        user_id: 2897329
+        rules:
+        - entity: city
+          value: '2097610897'
+        - entity: country
+          value: SA
+        - entity: status
+          value: '7646469'
+        - entity: branch
+          value: '566146469'
+  orderAssignment.updateRule:
+    args:
+      rule_id: 2116149737
+      body:
+      - entity: city
+        value: '2097610897'
+      - entity: country
+        value: SA
+      - entity: status
+        value: '7646469'
+      - entity: branch
+        value: '566146469'
+  orderAssignment.get:
+    args:
+      order_id: 2116149737
+  invoices.get:
+    args:
+      invoice_id: 2116149737
+  invoices.create:
+    args:
+      body:
+        order_id: 1818813486
+        type: tax_invoice
+        data_type: data
+  invoices.print:
+    args:
+      order_id: 2116149737
+  invoices.send:
+    args:
+      order_id: 2116149737
+  reservations.list:
+    args:
+      start: '2026-01-01'
+      end: '2026-01-31'
+  customers.list:
+    args:
+      page: 2
+      keyword: '966500000000'
+      date_from: '2024-12-30'
+      date_to: '2024-12-31'
+  customers.get:
+    args:
+      customer: 2116149737
+  customers.create:
+    args:
+      body:
+        first_name: Ahmed
+        last_name: Ali
+        mobile: '777777777'
+        mobile_code_country: '+967'
+        gender: female
+        birthday: '1997-06-03'
+        email: ahmedali@test.test
+        groups:
+        - '11323141'
+        - '11323142'
+  customers.update:
+    args:
+      customer: 2116149737
+      body:
+        first_name: Ahmed
+        last_name: Ali
+        email: ahmed.ali@test.test
+        gender: female
+        birthday: '1997-06-03'
+  customers.delete:
+    args:
+      customer: 2116149737
+  customers.ban:
+    args:
+      customer: 2116149737
+      body:
+        reason: untrusted customer
+  customers.unban:
+    args:
+      customer: 2116149737
+  customerGroups.list:
+    args:
+      page: 1
+  customerGroups.create:
+    args:
+      body:
+        name: VIPCustomers
+        conditions:
+        - type: total_sales
+          symbol: '>'
+          value: 100
+        features:
+          payment_method:
+          - credit_card
+          - mada
+          - bank
+          - cod
+          - apple_pay
+          - stc_pay
+          shipping:
+          - all
+  customerGroups.update:
+    args:
+      group: 2116149737
+      body:
+        name: VIP
+        conditions:
+        - type: total_sales
+          symbol: between
+          min_value: 100
+          max_value: 500
+        features:
+          payment_method:
+          - credit_card
+          - mada
+          - bank
+          - cod
+          - apple_pay
+          - stc_pay
+          shipping:
+          - all
+  customerGroups.delete:
+    args:
+      group: 2116149737
+  customerGroups.addCustomers:
+    args:
+      body:
+        group_id: 667738032
+        customers:
+        - 447121768
+        - 1761729493
+  customerGroups.updateDefault:
+    args:
+      body:
+        features:
+          payment_method:
+          - credit_card
+          - mada
+          - bank
+          - cod
+          - apple_pay
+          - stc_pay
+          shipping:
+          - all
+  loyalty.list:
+    args:
+      customer_id: 2116149737
+  loyalty.update:
+    args:
+      body:
+        points: 900
+        reset_point: false
+        type: plus
+        reason: Valid reason text
+        channel_send:
+        - email
+        - sms
+        customers:
+        - 748394059
+        - 873874834
+  wallets.deposit:
+    args:
+      body:
+        customer_id: 1946316361
+        amount: 55
+        message: Testing Message for deposit value
+        expiry_value: 5
+        expiry_unit: months
+        notification_channel:
+        - email
+        - mobile
+        notes: Testing Note for deposit value
+  wallets.withdraw:
+    args:
+      body:
+        customer_id: 1946316361
+        amount: 10
+        message: Testing Message for withdraw value
+        notification_channel:
+        - email
+        - mobile
+        notes: Testing Note for withdraw value
+  carts.listAbandoned:
+    args:
+      page: 1
+      offset: 1
+      per_page: 1
+  carts.getAbandoned:
+    args:
+      cart_id: 2116149737
+  coupons.list:
+    args:
+      creation_date:
+      - 2026-01-01,2026-12-31
+      expiration_date:
+      - 2026-01-01,2026-12-31
+  coupons.get:
+    args:
+      coupon_id: 2116149737
+  coupons.listCodes:
+    args:
+      coupon_id: 2116149737
+  coupons.getStatistics:
+    args:
+      coupon: 2116149737
+  coupons.create:
+    args:
+      body:
+        code: discount10
+        type: percentage
+        amount: 10
+        maximum_amount: 50
+        free_shipping: true
+        start_date: '2022-08-02'
+        expiry_date: '2022-12-12'
+        exclude_sale_products: false
+        is_apply_with_offer: true
+  coupons.update:
+    args:
+      coupon_id: 2116149737
+      body:
+        code: TestCoupon001
+        type: percentage
+        amount: 400
+        status: inactive
+        is_apply_with_offer: true
+        start_date: '2022-12-28'
+        expiry_date: '2022-12-29'
+        applied_in: all
+        usage_limit: 10
+        usage_limit_per_user: 10
+        minimum_amount: 10
+        maximum_amount: 400
+        free_shipping: true
+        exclude_sale_products: true
+        show_maximum_amount: true
+        marketing_show_maximum_amount: true
+        marketing_active: true
+        marketing_name: User Test Marketing
+        marketing_type: Percentage
+        marketing_amount: 10
+        marketing_hide_total_sales: true
+        marketing_maximum_amount: 20
+        marketing_info: Additional Info
+        beneficiary_domain: test.test
+        products_include:
+        - '1626467363'
+        products_exclude:
+        - '213592621'
+        list_include_categories:
+        - '676928739'
+        list_exclude_categories:
+        - '1585249762'
+        list_exclude_brands:
+        - '1939592358'
+        list_include_groups:
+        - '322729604'
+        list_exclude_groups:
+        - '1830458757'
+        list_exclude_shipping:
+        - '1345871747'
+        payment_methods:
+        - bank
+        - cod
+        - credit_card
+        - knet
+        - mada
+        - paypal
+        - spotii_pay
+        - stc_pay
+        - tabby_installment
+        - tamara_installment
+        - apple_pay
+  coupons.delete:
+    args:
+      coupon_id: 2116149737
+  specialOffers.list:
+    args:
+      per_page: 1
+      page: 1
+  specialOffers.get:
+    args:
+      specialoffer: 2116149737
+  specialOffers.create:
+    args:
+      body:
+        name: Buy One Get One Free
+        message: Buy One Get One Free
+        applied_channel: browser_and_application
+        offer_type: buy_x_get_y
+        applied_to: product
+        start_date: '2024-12-30'
+        expiry_date: '2024-12-31'
+        min_purchase_amount: 100
+        buy:
+          type: product
+          quantity: 1
+          products:
+          - 401511871
+        get:
+          type: product
+          discount_type: percentage
+          discount_amount: 5
+          quantity: 1
+          products:
+          - 401511871
+        countries:
+        - 566146469
+        - 1473353380
+        select_by: mobile
+        scopes_ids:
+        - 289292369
+        - 1473353380
+        customer_groups:
+        - 1354073706
+  specialOffers.update:
+    args:
+      specialoffer: 2116149737
+      body:
+        name: Offer with Countries Condition
+        message: Buy One Get One Free
+        applied_channel: browser_and_application
+        offer_type: buy_x_get_y
+        applied_to: product
+        start_date: '2025-12-26'
+        expiry_date: '2026-12-31'
+        min_purchase_amount: 10
+        buy:
+          type: product
+          quantity: 1
+          products:
+          - 1462551237
+        get:
+          type: product
+          discount_type: percentage
+          discount_amount: 50
+          quantity: 1
+          products:
+          - 1668259787
+        countries:
+        - 566146469
+        - 1473353380
+        select_by: mobile
+  specialOffers.setStatus:
+    args:
+      offer: 2116149737
+      body:
+        status: inactive
+  specialOffers.delete:
+    args:
+      specialoffer: 2116149737
+  affiliates.get:
+    args:
+      affiliates_id: 2116149737
+  affiliates.listLinks:
+    args:
+      affiliates_id: 2116149737
+  affiliates.create:
+    args:
+      body:
+        title: Affiliate name
+        status: active
+        type: public
+        apply_to: first_order
+        commission:
+          type: percent
+          value: 20
+          minimum_apply: null
+        discount:
+          type: percent
+          value: 20
+        scopes:
+          type: store
+        start_date: '2024-09-27'
+        end_date: '2024-07-29'
+  affiliates.update:
+    args:
+      affiliates_id: 2116149737
+      body:
+        title: Affiliate name
+        status: active
+        type: public
+        apply_to: first_order
+        commission:
+          type: percent
+          value: 20
+          minimum_apply: null
+        discount:
+          type: percent
+          value: 20
+        scopes:
+          type: store
+        start_date: '2024-09-27'
+        end_date: '2024-07-29'
+  affiliates.delete:
+    args:
+      affiliates_id: 2116149737
+  advertisements.get:
+    args:
+      advertisements_id: 2116149737
+  advertisements.create:
+    args:
+      body:
+        title: Adv Title
+        description: Adv Description
+        type:
+          name: product
+          id: 1261174103
+          link: null
+        expire_date: '2022-12-31'
+        pages:
+        - all
+  advertisements.update:
+    args:
+      advertisements_id: 2116149737
+      body:
+        title: Adv Title
+        description: Adv Description
+        type:
+          name: product
+          id: 1261174103
+          link: null
+        expire_date: '2022-12-31'
+        pages:
+        - all
+  advertisements.delete:
+    args:
+      advertisements_id: 2116149737
+  reviews.list:
+    args:
+      keyword: Nice shoes
+      type: product
+      start_date: '2020-01-02'
+      end_date: '2024-10-02'
+      products:
+      - '2345231543'
+      blogs:
+      - '2345231543'
+      customers:
+      - 2345231543
+      reply: 'true'
+      stars:
+      - '2'
+      publish: 'true'
+      page: 1
+  reviews.get:
+    args:
+      id: 2116149737
+  reviews.setPublished:
+    args:
+      id: 2116149737
+      body:
+        is_published: true
+  feedbacks.list:
+    args:
+      keyword: blah
+      type: product
+      start_date: '2020-01-02'
+      end_date: '2024-10-02'
+      products:
+      - '2345231543'
+      blogs:
+      - '2345231543'
+      customers:
+      - 2345231543
+      reply: 'true'
+      stars:
+      - '2'
+      publish: 'true'
+      page: 1
+  feedbacks.get:
+    args:
+      feedback_id: 2116149737
+  feedbacks.create:
+    args:
+      body:
+        type: rating
+        order_id: 75895308
+        customer_id: 83854628
+        page_id: 21931877
+        shipping_company_id: 26093455
+        product_id: 919068012
+        content: Product Rating
+        images:
+        - https://loremflickr.com/640/480/animals
+  feedbacks.setPublished:
+    args:
+      feedback_id: 2116149737
+      body:
+        is_published: true
+  feedbacks.reply:
+    args:
+      feedback_id: 2116149737
+      body:
+        comment: test
+  feedbacks.updateReply:
+    args:
+      feedback_reply_id: 2116149737
+      body:
+        comment: test
+  branches.list:
+    args:
+      page: 4
+      is_default: 'true'
+      keyword: Main Branch
+      branch_code: A12312
+  branches.get:
+    args:
+      branch: 2116149737
+  branches.create:
+    args:
+      body:
+        name: sample
+        type: branch
+        location: sample
+        country_id: 1
+        city_id: 1
+        street: sample
+        address_description: sample
+        contacts:
+          phone: sample
+          whatsapp: sample
+          telephone: sample
+        working_hours: {}
+  branches.update:
+    args:
+      branch: 2116149737
+      body: {}
+  branches.delete:
+    args:
+      branch: 2116149737
+  branchAllocations.list:
+    args:
+      per_page: 20
+  branchAllocations.get:
+    args:
+      Id: 2116149737
+  branchAllocations.create:
+    args:
+      body:
+        name: Allocation Rout Name
+        company_id: '665151403'
+        priority: 1
+        rules:
+        - type: total_quantity
+          operator: '>='
+          value: '3'
+        action:
+          type: branches
+          strategy: most_stock
+          single_branch_only: true
+  branchAllocations.update:
+    args:
+      Id: 2116149737
+      body:
+        name: Allocation Rout Name Updated
+        company_id: '665151403'
+        priority: 1
+        rules:
+        - type: total_quantity
+          operator: '>='
+          value: '3'
+        action:
+          type: branch
+          branch_ids:
+          - '1937885067'
+          - '876438899'
+          single_branch_only: false
+  branchAllocations.delete:
+    args:
+      id: 2116149737
+  branchAllocations.setStrategy:
+    args:
+      body:
+        scope_id: 1473353380
+        strategy: priority
+        priorities:
+        - branch_id: 1937885067
+          priority: 6
+        - branch_id: 989676439
+          priority: 5
+        - branch_id: 525010325
+          priority: 3
+        - branch_id: 1299113620
+          priority: 4
+        - branch_id: 1762665622
+          priority: 2
+        - branch_id: 349856400
+          priority: 1
+  deliveryZones.list:
+    args:
+      branch_id: 566146469
+      per_page: 20
+  deliveryZones.get:
+    args:
+      zone_id: 2116149737
+  deliveryZones.create:
+    args:
+      body:
+        status: true
+        branch_id: 525010325
+        rules:
+          coverage:
+            enabled: true
+            method: polygon
+            coordinates:
+            - lat: 24.919427692528
+              lng: 46.7360729
+            - lat: 24.840317240711
+              lng: 46.138643243018
+            - lat: 24.506501651095
+              lng: 46.168807580176
+            - lat: 24.407746339329
+              lng: 46.55411184043
+            - lat: 24.608925155159
+              lng: 46.763634850684
+            - lat: 24.766767432571
+              lng: 47.065710808936
+            - lat: 24.919427692528
+              lng: 46.7360729
+          working_hours:
+            sunday:
+              enabled: 'on'
+              from:
+              - 08:00
+              - '19:00'
+              to:
+              - '17:00'
+              - '23:30'
+            monday:
+              enabled: 'on'
+              from:
+              - 08:00
+              - '19:00'
+              to:
+              - '17:00'
+              - '23:30'
+  deliveryZones.update:
+    args:
+      zone_id: 2116149737
+      body:
+        status: true
+        branch_id: 525010325
+        rules:
+          coverage:
+            enabled: true
+            method: radius
+            radius_meters: 500
+  deliveryZones.delete:
+    args:
+      zone_id: 2116149737
+  shipments.list:
+    args:
+      order_id: 1743861419
+      courier_id: 1723506348
+      courier_slug: smsa
+      status: delivered
+      shipment_type: shipment
+      payment_method: pre_paid
+      from_date: '2024-11-29'
+      to_date: '2024-12-29'
+      ship_to_country_id: 1473353380
+      ship_to_country_code: SA
+      ship_to_city_id: 566146469
+      ship_from_country_id: 1473353380
+      ship_from_country_code: SA
+      ship_from_city_id: 566146469
+      source: api
+      per_page: 5
+  shipments.get:
+    args:
+      shipment_id: 2116149737
+  shipments.track:
+    args:
+      shipment_id: 2116149737
+  shipments.create:
+    args:
+      body:
+        overwrite_exists_pending: true
+        courier_id: 1927161457
+        order_id: 54534523
+        shipment_type: shipment
+        payment_method: pre_paid
+        cash_on_delivery:
+          amount: 10.7
+          currency: SAR
+        description: Fashion Apparel - 3 T-Shirts
+        remarks: Customer requested delivery after 5 PM
+        external_id: '34567898'
+        external_additional_id: OM656545543
+        external_company_name: Salla Express
+        service_types:
+        - international
+        - normal
+        - fulfillment
+        policy_options:
+          boxes: 1
+        ship_to:
+          name: Mohammed Khalid
+          email: test@gmail.com
+          phone: '966501636784'
+          country: 1473353380
+          city: 1473353380
+          postal_code: '95128'
+          street_number: '2345'
+          block: السلام
+          address_line: شارع عبدالله  سنابل السلام  مكة  السعوديه
+          geo_coordinates:
+            lat: 21.3825905096851
+            lng: 39.77319103068542
+        ship_from:
+          type: address
+          name: الفرع الرئيسي
+          email: ''
+          phone: '966501636784'
+          country: 1473353380
+          city: 1939592358
+          address_line: Mecca,السعودية
+          street_number: '1234'
+          block: block
+          postal_code: '1234'
+          geo_coordinates:
+            latitude:
+            - 21.3825905096851
+            longitude:
+            - 39.77319103068542
+        packages:
+        - external_id: null
+          name: منتج تجريبي
+          sku: 52743-145
+          quantity: 1
+          price:
+            amount: 25.5
+            currency: SAR
+          weight:
+            value: 5
+            units: kg
+  shipments.update:
+    args:
+      shipment_id: 2116149737
+      body:
+        shipment_number: '846984645'
+        order_id: 76587644
+        tracking_number: '54563653'
+        tracking_link: https://api.shipengine.com/v1/labels/498498496/track
+        status: delivered
+        status_note: The shipment has been delivered
+        actual_updated_at: '2026-11-03T14:35:00+03:00'
+        status_reason: delivered_to_reception
+        attempt_number: 1
+        location:
+          city: Riyadh
+          hub_code: RUH-02
+          lat: 24.7136
+          lng: 46.6753
+        pdf_label: https://api.shipengine.com/v1/downloads/10/F91fByOB-0aJJadf7JLeww/label-63563751.pdf
+        cost: 40
+        external_company_name: Salla Express
+        policy_options:
+          boxes: 3
+          number_of_delivery_attempts: 2
+          shipment_content_type: document
+        driver_info:
+          name: test
+          mobile: '966511111111'
+          reference_number: '11111111111'
+  shipments.cancel:
+    args:
+      shipment_id: 2116149737
+  shipments.return:
+    args:
+      shipment_id: 2116149737
+  shipments.requestLabel:
+    args:
+      body:
+        shipment_id: 739574177
+  shippingCompanies.get:
+    args:
+      company_id: 2116149737
+  shippingCompanies.listOptions:
+    args:
+      company_id: 2116149737
+  shippingCompanies.estimateRates:
+    args:
+      city_id: 2116149737
+      country_id: 2116149737
+  shippingCompanies.create:
+    args:
+      body:
+        name: Shipping Company
+  shippingCompanies.update:
+    args:
+      company_id: 2116149737
+      body:
+        name: Shipping Company
+  shippingCompanies.updateCities:
+    args:
+      body:
+        cities:
+        - city_id: 1939592358
+          external_name: Makkah
+          is_pickup: true
+          is_delivery: true
+          external_region_id: 7
+        - city_id: 566146469
+          external_name: Jeddah
+          is_pickup: false
+          is_delivery: true
+  shippingCompanies.delete:
+    args:
+      company_id: 2116149737
+  shippingZones.get:
+    args:
+      zone_id: 2116149737
+  shippingZones.create:
+    args:
+      body:
+        company: 488260393
+        shipping:
+          country: 1939592358
+          city: 1592433390
+          cities_excluded:
+          - 257742554
+          - 81998629
+          cash_on_delivery:
+            fees: 12
+            status: true
+          fees:
+            type: rate
+            amount: 11
+            up_to_weight: 5
+            amount_per_unit: 2
+            per_unit: 3
+          duration: 13 days
+  shippingZones.update:
+    args:
+      zone_id: 2116149737
+      body:
+        company: 488260393
+        shipping:
+          country: 1939592358
+          city: 1592433390
+          cities_excluded:
+          - 257742554
+          - 81998629
+          cash_on_delivery:
+            fees: 12
+            status: true
+          fees:
+            type: rate
+            amount: 11
+            up_to_weight: 5
+            amount_per_unit: 2
+            per_unit: 3
+          duration: 13 days
+  shippingZones.delete:
+    args:
+      zone_id: 2116149737
+  shippingRoutes.list:
+    args:
+      name: Branded Route
+  shippingRoutes.get:
+    args:
+      id: 2116149737
+  shippingRoutes.create:
+    args:
+      body:
+        name: Testing Route 1
+        type: branded
+        status: 1
+        priority: 1
+        branded:
+          name: Salla Delivery
+          description: Fast delivery for premium customers
+          logo_url: https://example.com/logos/salla.png
+          combinable: true
+          pricing:
+            type: rate
+            cost: 30
+            amount_per_unit: 2
+            up_to_weight: 15
+            per_unit: 1
+        companies:
+        - id: 989286562
+          priority: 1
+          capacity: 80
+        - id: 1723506348
+          priority: 2
+          capacity: 10
+        - id: 665151403
+          priority: 3
+          capacity: 10
+        condition_match: all
+        conditions:
+        - type: cart_total
+          operator: between
+          value:
+            min: 200
+            max: 500
+        - type: cart_weight
+          operator: ==
+          value: 3
+        - type: cart_quantity
+          operator: '>='
+          value: 5
+        - type: categories
+          operator: in
+          value:
+          - 1975114919
+        - type: areas
+          operator: in
+          value:
+          - type: allowed
+            areas:
+            - country_id: 1473353380
+              city_ids:
+              - 1473353380
+              - 1939592358
+              - 349994915
+          - type: excluded
+            areas:
+            - country_id: 566146469
+              city_ids:
+              - 2097610897
+            - country_id: 1298199463
+              city_ids:
+              - 1008553809
+              - 900574300
+              - 167407186
+        - type: customer_groups
+          operator: in
+          value:
+          - '1237892238'
+        - type: schedule
+          operator: within_range
+          value:
+            days:
+            - Sunday
+            time_from: '14:30'
+            time_to: '14:50'
+        - type: branches
+          operator: in
+          value:
+          - '1937885067'
+          - '1299113620'
+        - type: branch_count
+          operator: '>='
+          value: '23'
+        - type: specific_products_quantity
+          operator: in
+          value:
+            quantity: '12'
+            product_ids:
+            - 1784895147
+        strategy:
+          type: ratio
+          capacity_level: route
+  shippingRoutes.update:
+    args:
+      id: 2116149737
+      body:
+        status: false
+        name: New Route v1
+        strategy:
+          type: default
+  shippingRoutes.updateDefault:
+    args:
+      body:
+        status: true
+        companies:
+        - id: 12981994637
+          priority: 1
+        - id: 566146469
+          priority: 2
+        strategy:
+          type: manual
+  shippingRoutes.delete:
+    args:
+      id: 2116149737
+  deliveryPromises.get:
+    args:
+      id: 2116149737
+  deliveryPromises.update:
+    args:
+      id: 2116149737
+      body:
+        location:
+          country:
+            id: 1473353380
+          region:
+            id: 566146469
+          cities:
+          - id: 566146469
+          - id: 1939592358
+        delivery_time:
+          from: 2
+          to: 4
+          type: hours
+        preparation_time:
+          from: 1
+          to: 2
+          type: hours
+        visible:
+          from: 08:00
+          to: '15:00'
+          adjust_by_preparation: true
+        working_days:
+        - value: 1
+        - value: 2
+        - value: 3
+        holidays:
+        - date: '2026-03-01'
+          repeats_yearly: true
+          title: Eid Holiday
+        status: true
+  payments.listMethods:
+    args:
+      page: 1
+  payments.listBanks:
+    args:
+      page: 1
+  payments.getBank:
+    args:
+      bank_id: 2116149737
+  transactions.list:
+    args:
+      keyword: test
+      last_4_digit: 8490
+      payment_method: credit_card
+      status: paid
+      amount: 100
+      order_id: 982374933
+      page: 1
+  transactions.get:
+    args:
+      transaction_id: 2116149737
+  transactions.refund:
+    args:
+      transaction_id: 2116149737
+      body:
+        action: refund
+        amount: 20
+        currency: SAR
+  transactions.print:
+    args:
+      transaction_id: 2116149737
+  settlements.list:
+    args:
+      page: 1
+  settlements.get:
+    args:
+      id: 2116149737
+  settlements.create:
+    args:
+      body:
+        reference_id: 9363145
+        amount: 120.21
+  settlements.update:
+    args:
+      id: 2116149737
+      body:
+        amount: 9823743
+        status: ready
+  settlements.delete:
+    args:
+      id: 2116149737
+  subscriptions.updatePaymentMethod:
+    args:
+      subscription_id: 2116149737
+  subscriptions.cancel:
+    args:
+      subscription_id: 2116149737
+  subscriptions.charge:
+    args:
+      subscription_id: 2116149737
+  taxes.list:
+    args:
+      page: 1
+  taxes.get:
+    args:
+      tax: 2116149737
+  taxes.create:
+    args:
+      body:
+        tax: '15'
+        country_id: 773200552
+  taxes.update:
+    args:
+      tax: 2116149737
+      body:
+        tax: '15'
+        country_id: 773200552
+  taxes.delete:
+    args:
+      tax: 2116149737
+  currencies.activate:
+    args:
+      body:
+        currencies:
+        - code: SAR
+          status: true
+        - code: USD
+          status: false
+  languages.add:
+    args:
+      body:
+        locales:
+        - iso_code: fr
+          sort_order: '1'
+  languages.update:
+    args:
+      locale: en
+      body:
+        status: true
+        sort_order: 1
+  countries.list:
+    args:
+      page: 1
+  countries.get:
+    args:
+      country: 2116149737
+  countries.listCities:
+    args:
+      country: 2116149737
+      page: 1
+  countries.listDistricts:
+    args:
+      city: 2116149737
+      page: 1
+  dns.create:
+    args:
+      body:
+        type: MX
+        name: blog
+        value: blog.yourwebsite.com
+        priority: 0
+  dns.delete:
+    args:
+      dns_id: 2116149737
+  exports.listColumns:
+    args:
+      entity: orders
+  exports.listTemplates:
+    args:
+      entity: products | customers
+  exports.createTemplate:
+    args:
+      body:
+        name: first product template
+        entity: products
+        columns:
+        - product_name
+        - product_images
+        - product_type
+  exports.updateTemplate:
+    args:
+      id: 2116149737
+      body:
+        name: مخصص المنتجات ١
+        columns:
+        - name: name
+        - name: price
+  exports.deleteTemplate:
+    args:
+      template_id: 2116149737
+  exports.emailCustomers:
+    args:
+      body:
+        type: customers
+  exports.emailOrders:
+    args:
+      filter_orders: week
+      template_id: 2116149737
+      format: xlsx
+      from_date: '2024-01-01 12:00:00'
+      to_date: '2024-12-31 23:59:59'
+  exports.emailProducts:
+    args:
+      body:
+        type: product-sample
+        format: xlsx
+  products.create:
+    args:
+      body:
+        name: Coffee cup
+        price: 79
+        product_type: product
+        quantity: 40
+        status: hidden
+  products.createAndSell:
+    args:
+      body:
+        name: Coffee cup
+        price: 79
+        product_type: product
+        quantity: 40
+        status: sale
+  products.update:
+    args:
+      product: 2116149737
+      body:
+        name: Coffee cup
+        subtitle: Holds 300 ml
+  products.updateSale:
+    args:
+      product: 2116149737
+      body:
+        price: 69
+        sale_price: 59
+  seo.update:
+    args:
+      body:
+        title: Acme store
+        description: Cups and plates
+        keywords: cups,plates
+  seo.updateUrls:
+    args:
+      body:
+        friendly_urls_status: true
+  webhooks.create:
+    args:
+      body:
+        name: New orders
+        event: order.created
+        url: https://example.org/hook
+        version: 2
+        security_strategy: signature
+        secret: a-long-random-value
+  webhooks.update:
+    args:
+      id: 2116149737
+      body:
+        url: https://example.org/hook
+        security_strategy: signature
+        secret: a-long-random-value
+  webhooks.delete:
+    args:
+      id: 60587520
+  customers.importFile:
+    args:
+      file: https://example.org/customers.xlsx
+  products.importFile:
+    args:
+      file: https://example.org/prices.xlsx
+      type: prices
+  orders.setStatusesFromFile:
+    args:
+      file: https://example.org/statuses.xlsx
+  customUrls.importFile:
+    args:
+      file: https://example.org/urls.xlsx
+  productMedia.addImage:
+    args:
+      product: 2116149737
+      file: https://example.org/cup.jpg
+      alt: Coffee cup
+  productMedia.addImageBySku:
+    args:
+      sku: CUP-01
+      file: https://example.org/cup.jpg
+  productMedia.updateImage:
+    args:
+      image: 2116149737
+      file: https://example.org/cup.jpg
+  digital.addFile:
+    args:
+      product: 2116149737
+      file: https://example.org/book.pdf

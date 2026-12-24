@@ -1,0 +1,706 @@
+---
+title: "Salla API: Shipping Routes"
+sidebarTitle: "Shipping Routes"
+description: "Salla API reference for Shipping Routes: 6 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shippingRoutes.create`
+
+Create a rule for the shipping choices at checkout. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shippingRoutes.create({
+	body: {
+		name: 'Testing Route 1',
+		type: 'branded',
+		status: 1,
+		priority: 1,
+		branded: {
+			name: 'Salla Delivery',
+			description: 'Fast delivery for premium customers',
+			logo_url: 'https://example.com/logos/salla.png',
+			combinable: true,
+			pricing: {
+				type: 'rate',
+				cost: 30,
+				amount_per_unit: 2,
+				up_to_weight: 15,
+				per_unit: 1,
+			},
+		},
+		companies: [{ id: 989286562, priority: 1, capacity: 80 }, { id: 1723506348, priority: 2, capacity: 10 }, { id: 665151403, priority: 3, capacity: 10 }],
+		condition_match: 'all',
+		conditions: [{
+			type: 'cart_total',
+			operator: 'between',
+			value: { min: 200, max: 500 },
+		}, { type: 'cart_weight', operator: '==', value: 3 }, { type: 'cart_quantity', operator: '>=', value: 5 }, {
+			type: 'categories',
+			operator: 'in',
+			value: [1975114919],
+		}, {
+			type: 'areas',
+			operator: 'in',
+			value: [{
+				type: 'allowed',
+				areas: [{
+					country_id: 1473353380,
+					city_ids: [1473353380, 1939592358, 349994915],
+				}],
+			}, {
+				type: 'excluded',
+				areas: [{
+					country_id: 566146469,
+					city_ids: [2097610897],
+				}, {
+					country_id: 1298199463,
+					city_ids: [1008553809, 900574300, 167407186],
+				}],
+			}],
+		}, {
+			type: 'customer_groups',
+			operator: 'in',
+			value: ['1237892238'],
+		}, {
+			type: 'schedule',
+			operator: 'within_range',
+			value: {
+				days: ['Sunday'],
+				time_from: '14:30',
+				time_to: '14:50',
+			},
+		}, {
+			type: 'branches',
+			operator: 'in',
+			value: ['1937885067', '1299113620'],
+		}, { type: 'branch_count', operator: '>=', value: '23' }, {
+			type: 'specific_products_quantity',
+			operator: 'in',
+			value: {
+				quantity: '12',
+				product_ids: [1784895147],
+			},
+		}],
+		strategy: { type: 'ratio', capacity_level: 'route' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: normal | auto | branded,
+  status: number,
+  priority: number,
+  branded?: {
+    name: string,
+    description: string,
+    logo_url: string,
+    combinable?: boolean,
+    pricing?: {
+      type: rate | fixed,
+      cost: number,
+      amount_per_unit?: number,
+      up_to_weight?: number,
+      per_unit?: number
+    }
+  },
+  companies: {
+    id: number | string,
+    priority?: number,
+    capacity?: number
+  }[],
+  condition_match?: all | any,
+  conditions?: (
+    {
+      type: cart_total | cart_weight | cart_quantity | categories | areas | customer_groups | schedule | branches | branch_count | specific_products_quantity | excluded | allowed,
+      operator: == | != |
+    > |
+  >= | < | <= | between | in | not_in | within_range, value: {
+    days?: (Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday)[],
+    time_from?: string,
+    time_to?: string,
+    quantity?: string | number,
+    product_ids?: (number | string)[],
+    products?: {
+      id?: number | string,
+      name?: string,
+      thumbnail?: string
+    }[]
+  } | {
+    min: number,
+    max: number
+  } | number | (number | Record<string, JsonValue> | string)[] | Record<string, JsonValue>[] | string})[],
+  strategy: {
+    type: default | manual | quota | ratio | lowest_price,
+    capacity_level?: string,
+    alternative_companies?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  priority?: number | string | null,
+  status?: boolean | null,
+  type?: string | null,
+  branded?: {
+    name?: string | null,
+    description?: string | null,
+    logo_url?: string | null,
+    combinable?: boolean | null,
+    pricing?: {
+      type?: string | null,
+      cost?: number | string | null,
+      amount_per_unit?: number | string | null,
+      up_to_weight?: number | string | null,
+      per_unit?: number | string | null
+    } | null
+  } | null,
+  companies?: {
+    id?: number | string | null,
+    priority?: number | string | null,
+    capacity?: number | string | null
+  }[] | null,
+  condition_match?: string | null,
+  conditions?: {
+    type?: string | null,
+    operator?: string | null,
+    value?: {
+      days?: string[] | null,
+      time_from?: string | null,
+      time_to?: string | null,
+      quantity?: string | number | null,
+      product_ids?: (number | string)[] | null,
+      products?: {
+        id?: number | string | null,
+        name?: string | null,
+        thumbnail?: string | null
+      }[] | null
+    } | {
+      min?: number | string | null,
+      max?: number | string | null
+    } | number | string | (number | string | Record<string, JsonValue>)[] | Record<string, JsonValue>[] | string | null
+  }[] | null,
+  strategy?: {
+    type?: string | null,
+    capacity_level?: string | null,
+    alternative_companies?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shippingRoutes.delete`
+
+Delete a shipping route. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shippingRoutes.delete({ id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shippingRoutes.get`
+
+Read one shipping route. Only apps that Salla allows can do this.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.shippingRoutes.get({ id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  priority?: number | string | null,
+  status?: boolean | null,
+  type?: string | null,
+  branded?: {
+    name?: string | null,
+    description?: string | null,
+    logo_url?: string | null,
+    combinable?: boolean | null,
+    pricing?: {
+      type?: string | null,
+      cost?: number | string | null,
+      amount_per_unit?: number | string | null,
+      up_to_weight?: number | string | null,
+      per_unit?: number | string | null
+    } | null
+  } | null,
+  companies?: {
+    id?: number | string | null,
+    priority?: number | string | null,
+    capacity?: number | string | null
+  }[] | null,
+  condition_match?: string | null,
+  conditions?: {
+    type?: string | null,
+    operator?: string | null,
+    value?: {
+      days?: string[] | null,
+      time_from?: string | null,
+      time_to?: string | null,
+      quantity?: string | number | null,
+      product_ids?: (number | string)[] | null,
+      products?: {
+        id?: number | string | null,
+        name?: string | null,
+        thumbnail?: string | null
+      }[] | null
+    } | {
+      min?: number | string | null,
+      max?: number | string | null
+    } | number | string | (number | string | Record<string, JsonValue>)[] | Record<string, JsonValue>[] | string | null
+  }[] | null,
+  strategy?: {
+    type?: string | null,
+    capacity_level?: string | null,
+    alternative_companies?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shippingRoutes.list`
+
+List the rules that pick the shipping choices at checkout. Only apps that Salla allows can do this.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.shippingRoutes.list({ name: 'Branded Route' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: boolean | null,
+  priority?: number | string | null,
+  strategy?: string | null,
+  combinable?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shippingRoutes.update`
+
+Change a shipping route. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shippingRoutes.update({
+	id: 2116149737,
+	body: {
+		status: false,
+		name: 'New Route v1',
+		strategy: { type: 'default' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: normal | auto | branded,
+  status?: number | boolean,
+  priority?: number,
+  branded?: {
+    name?: string,
+    description?: string,
+    logo_url?: string,
+    combinable?: boolean,
+    pricing?: {
+      type?: rate | fixed,
+      cost?: number,
+      amount_per_unit?: number,
+      up_to_weight?: number,
+      per_unit?: number
+    }
+  },
+  companies?: {
+    id: number | string,
+    priority?: number,
+    capacity?: number
+  }[],
+  condition_match?: all | any,
+  conditions?: (
+    {
+      type: cart_total | cart_weight | cart_quantity | categories | areas | customer_groups | schedule | branches | branch_count | specific_products_quantity | excluded | allowed,
+      operator: == | != |
+    > |
+  >= | < | <= | between | in | not_in | within_range, value: {
+    days?: (Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday)[],
+    time_from?: string,
+    time_to?: string,
+    quantity?: string | number,
+    product_ids?: (number | string)[],
+    products?: {
+      id?: number | string,
+      name?: string,
+      thumbnail?: string
+    }[]
+  } | {
+    min: number,
+    max: number
+  } | number | (number | Record<string, JsonValue> | string)[] | Record<string, JsonValue>[] | string})[],
+  strategy?: {
+    type: default | manual | quota | ratio | lowest_price,
+    capacity_level?: string,
+    alternative_companies?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  priority?: number | string | null,
+  status?: boolean | null,
+  type?: string | null,
+  branded?: {
+    name?: string | null,
+    description?: string | null,
+    logo_url?: string | null,
+    combinable?: boolean | null,
+    pricing?: {
+      type?: string | null,
+      cost?: number | string | null,
+      amount_per_unit?: number | string | null,
+      up_to_weight?: number | string | null,
+      per_unit?: number | string | null
+    } | null
+  } | null,
+  companies?: {
+    id?: number | string | null,
+    priority?: number | string | null,
+    capacity?: number | string | null
+  }[] | null,
+  condition_match?: string | null,
+  conditions?: {
+    type?: string | null,
+    operator?: string | null,
+    value?: {
+      days?: string[] | null,
+      time_from?: string | null,
+      time_to?: string | null,
+      quantity?: string | number | null,
+      product_ids?: (number | string)[] | null,
+      products?: {
+        id?: number | string | null,
+        name?: string | null,
+        thumbnail?: string | null
+      }[] | null
+    } | {
+      min?: number | string | null,
+      max?: number | string | null
+    } | number | string | (number | string | Record<string, JsonValue>)[] | Record<string, JsonValue>[] | string | null
+  }[] | null,
+  strategy?: {
+    type?: string | null,
+    capacity_level?: string | null,
+    alternative_companies?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefault
+
+`shippingRoutes.updateDefault`
+
+Change the default shipping route. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shippingRoutes.updateDefault({
+	body: {
+		status: true,
+		companies: [{ id: 12981994637, priority: 1 }, { id: 566146469, priority: 2 }],
+		strategy: { type: 'manual' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: boolean,
+  companies?: {
+    id: number | string,
+    priority?: number,
+    capacity?: number
+  }[],
+  strategy?: {
+    type: default | manual | quota | ratio | lowest_price,
+    capacity_level?: string,
+    alternative_companies?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  priority?: number | string | null,
+  status?: boolean | null,
+  type?: string | null,
+  branded?: {
+    name?: string | null,
+    description?: string | null,
+    logo_url?: string | null,
+    combinable?: boolean | null,
+    pricing?: {
+      type?: string | null,
+      cost?: number | string | null,
+      amount_per_unit?: number | string | null,
+      up_to_weight?: number | string | null,
+      per_unit?: number | string | null
+    } | null
+  } | null,
+  companies?: {
+    id?: number | string | null,
+    priority?: number | string | null,
+    capacity?: number | string | null
+  }[] | null,
+  condition_match?: string | null,
+  conditions?: {
+    type?: string | null,
+    operator?: string | null,
+    value?: {
+      days?: string[] | null,
+      time_from?: string | null,
+      time_to?: string | null,
+      quantity?: string | number | null,
+      product_ids?: (number | string)[] | null,
+      products?: {
+        id?: number | string | null,
+        name?: string | null,
+        thumbnail?: string | null
+      }[] | null
+    } | {
+      min?: number | string | null,
+      max?: number | string | null
+    } | number | string | (number | string | Record<string, JsonValue>)[] | Record<string, JsonValue>[] | string | null
+  }[] | null,
+  strategy?: {
+    type?: string | null,
+    capacity_level?: string | null,
+    alternative_companies?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

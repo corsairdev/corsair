@@ -1,0 +1,146 @@
+---
+title: "Salla webhooks"
+sidebarTitle: "Webhooks"
+description: "Salla incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Salla plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/salla/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `brands`
+  - [`created`](/plugins/salla/webhooks/brands#created) (`brands.created`)
+  - [`deleted`](/plugins/salla/webhooks/brands#deleted) (`brands.deleted`)
+  - [`updated`](/plugins/salla/webhooks/brands#updated) (`brands.updated`)
+- `carts`
+  - [`abandoned`](/plugins/salla/webhooks/carts#abandoned) (`carts.abandoned`)
+  - [`abandonedPurchased`](/plugins/salla/webhooks/carts#abandoned-purchased) (`carts.abandonedPurchased`)
+  - [`abandonedStatusChanged`](/plugins/salla/webhooks/carts#abandoned-status-changed) (`carts.abandonedStatusChanged`)
+- `categories`
+  - [`created`](/plugins/salla/webhooks/categories#created) (`categories.created`)
+  - [`updated`](/plugins/salla/webhooks/categories#updated) (`categories.updated`)
+- `coupons`
+  - [`applied`](/plugins/salla/webhooks/coupons#applied) (`coupons.applied`)
+- `customers`
+  - [`created`](/plugins/salla/webhooks/customers#created) (`customers.created`)
+  - [`login`](/plugins/salla/webhooks/customers#login) (`customers.login`)
+  - [`updated`](/plugins/salla/webhooks/customers#updated) (`customers.updated`)
+- `invoices`
+  - [`created`](/plugins/salla/webhooks/invoices#created) (`invoices.created`)
+- `orders`
+  - [`cancelled`](/plugins/salla/webhooks/orders#cancelled) (`orders.cancelled`)
+  - [`couponUpdated`](/plugins/salla/webhooks/orders#coupon-updated) (`orders.couponUpdated`)
+  - [`created`](/plugins/salla/webhooks/orders#created) (`orders.created`)
+  - [`deleted`](/plugins/salla/webhooks/orders#deleted) (`orders.deleted`)
+  - [`paymentUpdated`](/plugins/salla/webhooks/orders#payment-updated) (`orders.paymentUpdated`)
+  - [`productsUpdated`](/plugins/salla/webhooks/orders#products-updated) (`orders.productsUpdated`)
+  - [`refunded`](/plugins/salla/webhooks/orders#refunded) (`orders.refunded`)
+  - [`shipmentCancelled`](/plugins/salla/webhooks/orders#shipment-cancelled) (`orders.shipmentCancelled`)
+  - [`shipmentCreated`](/plugins/salla/webhooks/orders#shipment-created) (`orders.shipmentCreated`)
+  - [`shipmentCreating`](/plugins/salla/webhooks/orders#shipment-creating) (`orders.shipmentCreating`)
+  - [`shipmentReturnCancelled`](/plugins/salla/webhooks/orders#shipment-return-cancelled) (`orders.shipmentReturnCancelled`)
+  - [`shipmentReturnCreated`](/plugins/salla/webhooks/orders#shipment-return-created) (`orders.shipmentReturnCreated`)
+  - [`shipmentReturnCreating`](/plugins/salla/webhooks/orders#shipment-return-creating) (`orders.shipmentReturnCreating`)
+  - [`shippingAddressUpdated`](/plugins/salla/webhooks/orders#shipping-address-updated) (`orders.shippingAddressUpdated`)
+  - [`statusUpdated`](/plugins/salla/webhooks/orders#status-updated) (`orders.statusUpdated`)
+  - [`totalPriceUpdated`](/plugins/salla/webhooks/orders#total-price-updated) (`orders.totalPriceUpdated`)
+  - [`updated`](/plugins/salla/webhooks/orders#updated) (`orders.updated`)
+- `products`
+  - [`brandUpdated`](/plugins/salla/webhooks/products#brand-updated) (`products.brandUpdated`)
+  - [`categoryUpdated`](/plugins/salla/webhooks/products#category-updated) (`products.categoryUpdated`)
+  - [`channelsChanged`](/plugins/salla/webhooks/products#channels-changed) (`products.channelsChanged`)
+  - [`created`](/plugins/salla/webhooks/products#created) (`products.created`)
+  - [`deleted`](/plugins/salla/webhooks/products#deleted) (`products.deleted`)
+  - [`imageUpdated`](/plugins/salla/webhooks/products#image-updated) (`products.imageUpdated`)
+  - [`priceUpdated`](/plugins/salla/webhooks/products#price-updated) (`products.priceUpdated`)
+  - [`quantityLow`](/plugins/salla/webhooks/products#quantity-low) (`products.quantityLow`)
+  - [`statusUpdated`](/plugins/salla/webhooks/products#status-updated) (`products.statusUpdated`)
+  - [`tagsUpdated`](/plugins/salla/webhooks/products#tags-updated) (`products.tagsUpdated`)
+- `reviews`
+  - [`added`](/plugins/salla/webhooks/reviews#added) (`reviews.added`)
+- `shipments`
+  - [`cancelled`](/plugins/salla/webhooks/shipments#cancelled) (`shipments.cancelled`)
+  - [`created`](/plugins/salla/webhooks/shipments#created) (`shipments.created`)
+  - [`creating`](/plugins/salla/webhooks/shipments#creating) (`shipments.creating`)
+  - [`updated`](/plugins/salla/webhooks/shipments#updated) (`shipments.updated`)
+- `shipping`
+  - [`companyCreated`](/plugins/salla/webhooks/shipping#company-created) (`shipping.companyCreated`)
+  - [`companyDeleted`](/plugins/salla/webhooks/shipping#company-deleted) (`shipping.companyDeleted`)
+  - [`companyUpdated`](/plugins/salla/webhooks/shipping#company-updated) (`shipping.companyUpdated`)
+  - [`zoneCreated`](/plugins/salla/webhooks/shipping#zone-created) (`shipping.zoneCreated`)
+  - [`zoneUpdated`](/plugins/salla/webhooks/shipping#zone-updated) (`shipping.zoneUpdated`)
+- `specialOffers`
+  - [`created`](/plugins/salla/webhooks/special-offers#created) (`specialOffers.created`)
+  - [`updated`](/plugins/salla/webhooks/special-offers#updated) (`specialOffers.updated`)
+- `store`
+  - [`branchActivated`](/plugins/salla/webhooks/store#branch-activated) (`store.branchActivated`)
+  - [`branchCreated`](/plugins/salla/webhooks/store#branch-created) (`store.branchCreated`)
+  - [`branchDeleted`](/plugins/salla/webhooks/store#branch-deleted) (`store.branchDeleted`)
+  - [`branchSetDefault`](/plugins/salla/webhooks/store#branch-set-default) (`store.branchSetDefault`)
+  - [`branchUpdated`](/plugins/salla/webhooks/store#branch-updated) (`store.branchUpdated`)
+  - [`ownerChanged`](/plugins/salla/webhooks/store#owner-changed) (`store.ownerChanged`)
+- `subscriptions`
+  - [`cancelled`](/plugins/salla/webhooks/subscriptions#cancelled) (`subscriptions.cancelled`)
+  - [`chargeFailed`](/plugins/salla/webhooks/subscriptions#charge-failed) (`subscriptions.chargeFailed`)
+  - [`chargeSucceeded`](/plugins/salla/webhooks/subscriptions#charge-succeeded) (`subscriptions.chargeSucceeded`)
+  - [`created`](/plugins/salla/webhooks/subscriptions#created) (`subscriptions.created`)
+  - [`updated`](/plugins/salla/webhooks/subscriptions#updated) (`subscriptions.updated`)
+- `taxes`
+  - [`created`](/plugins/salla/webhooks/taxes#created) (`taxes.created`)
+- `wallets`
+  - [`action`](/plugins/salla/webhooks/wallets#action) (`wallets.action`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Salla has 65 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Brands | 3 | [Brands](/plugins/salla/webhooks/brands) |
+| Carts | 3 | [Carts](/plugins/salla/webhooks/carts) |
+| Categories | 2 | [Categories](/plugins/salla/webhooks/categories) |
+| Coupons | 1 | [Coupons](/plugins/salla/webhooks/coupons) |
+| Customers | 3 | [Customers](/plugins/salla/webhooks/customers) |
+| Invoices | 1 | [Invoices](/plugins/salla/webhooks/invoices) |
+| Orders | 17 | [Orders](/plugins/salla/webhooks/orders) |
+| Products | 10 | [Products](/plugins/salla/webhooks/products) |
+| Reviews | 1 | [Reviews](/plugins/salla/webhooks/reviews) |
+| Shipments | 4 | [Shipments](/plugins/salla/webhooks/shipments) |
+| Shipping | 5 | [Shipping](/plugins/salla/webhooks/shipping) |
+| Special Offers | 2 | [Special Offers](/plugins/salla/webhooks/special-offers) |
+| Store | 6 | [Store](/plugins/salla/webhooks/store) |
+| Subscriptions | 5 | [Subscriptions](/plugins/salla/webhooks/subscriptions) |
+| Taxes | 1 | [Taxes](/plugins/salla/webhooks/taxes) |
+| Wallets | 1 | [Wallets](/plugins/salla/webhooks/wallets) |

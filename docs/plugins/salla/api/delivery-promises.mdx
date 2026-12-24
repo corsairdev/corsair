@@ -1,0 +1,341 @@
+---
+title: "Salla API: Delivery Promises"
+sidebarTitle: "Delivery Promises"
+description: "Salla API reference for Delivery Promises: 3 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`deliveryPromises.get`
+
+Read one delivery promise.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.deliveryPromises.get({ id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: boolean | null,
+  description?: string | null,
+  locked?: boolean | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  location?: {
+    country?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    region?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    cities?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  delivery_time?: {
+    from?: number | string | null,
+    to?: number | string | null,
+    type?: string | null
+  } | null,
+  preparation_time?: {
+    type?: string | null,
+    from?: number | string | null,
+    to?: number | string | null
+  } | null,
+  visible?: {
+    adjust_by_preparation?: string | boolean | null,
+    from?: string | null,
+    to?: string | null
+  } | null,
+  working_days?: {
+    name?: string | null,
+    value?: number | string | null
+  } | JsonValue[] | null,
+  holidays?: {
+    title?: string | null,
+    date?: string | null,
+    repeats_yearly?: string | null
+  } | JsonValue[] | null,
+  translations?: {
+    Key?: {
+      name?: string | null,
+      description?: string | null
+    } | null,
+    en?: {
+      name?: string | null,
+      description?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deliveryPromises.list`
+
+List the delivery times the store promises.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.deliveryPromises.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: boolean | null,
+  description?: string | null,
+  locked?: boolean | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  location?: {
+    country?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    region?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    cities?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  delivery_time?: {
+    from?: number | string | null,
+    to?: number | string | null,
+    type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`deliveryPromises.update`
+
+Change a delivery time the store promises to shoppers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.deliveryPromises.update({
+	id: 2116149737,
+	body: {
+		location: {
+			country: { id: 1473353380 },
+			region: { id: 566146469 },
+			cities: [{ id: 566146469 }, { id: 1939592358 }],
+		},
+		delivery_time: { from: 2, to: 4, type: 'hours' },
+		preparation_time: { from: 1, to: 2, type: 'hours' },
+		visible: { from: '08:00', to: '15:00', adjust_by_preparation: true },
+		working_days: [{ value: 1 }, { value: 2 }, { value: 3 }],
+		holidays: [{ date: '2026-03-01', repeats_yearly: true, title: 'Eid Holiday' }],
+		status: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  location: {
+    country: {
+      id: number | string
+    },
+    region: {
+      id: number | string
+    },
+    cities: {
+      id: number | string
+    }[]
+  },
+  delivery_time: {
+    from: number,
+    to: number,
+    type: minutes | hours | days
+  },
+  preparation_time: {
+    from: number,
+    to: number,
+    type: string
+  },
+  visible: {
+    from: string,
+    to: string,
+    adjust_by_preparation: boolean
+  },
+  working_days: {
+    value: number
+  }[],
+  holidays: {
+    date?: string,
+    repeats_yearly?: boolean,
+    title?: string
+  }[],
+  status: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: boolean | null,
+  description?: string | null,
+  locked?: boolean | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  location?: {
+    country?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    region?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    cities?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  delivery_time?: {
+    from?: number | string | null,
+    to?: number | string | null,
+    type?: string | null
+  } | null,
+  preparation_time?: {
+    type?: string | null,
+    from?: number | string | null,
+    to?: number | string | null
+  } | null,
+  visible?: {
+    adjust_by_preparation?: string | boolean | null,
+    from?: string | null,
+    to?: string | null
+  } | null,
+  working_days?: {
+    name?: string | null,
+    value?: number | string | null
+  } | JsonValue[] | null,
+  holidays?: {
+    title?: string | null,
+    date?: string | null,
+    repeats_yearly?: string | null
+  } | JsonValue[] | null,
+  translations?: {
+    Key?: {
+      name?: string | null,
+      description?: string | null
+    } | null,
+    en?: {
+      name?: string | null,
+      description?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,548 @@
+---
+title: "Salla API: Affiliates"
+sidebarTitle: "Affiliates"
+description: "Salla API reference for Affiliates: 6 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`affiliates.create`
+
+Create an affiliate who earns commission on orders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.affiliates.create({
+	body: {
+		title: 'Affiliate name',
+		status: 'active',
+		type: 'public',
+		apply_to: 'first_order',
+		commission: { type: 'percent', value: 20, minimum_apply: null },
+		discount: { type: 'percent', value: 20 },
+		scopes: { type: 'store' },
+		start_date: '2024-09-27',
+		end_date: '2024-07-29',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  type: public | private,
+  apply_to: first-order | first-second-order | first_order,
+  commission: {
+    type: fixed | percent,
+    value: number,
+    minimum_apply?: number | null
+  },
+  discount: {
+    type?: fixed | percent | null,
+    value?: number
+  },
+  scopes: {
+    type: store | product | category,
+    id: number | string,
+    operation: include | exclude,
+    thumbnail: string | null
+  }[] | Record<string, JsonValue>,
+  start_date: string,
+  end_date: string,
+  status?: string
+} | {
+  code?: string,
+  marketer_name: string,
+  marketer_city: string,
+  commission_type: fixed | percentage,
+  amount: number,
+  apply_to: first_order | all_orders,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  type?: string | null,
+  apply_to?: string | null,
+  commission?: {
+    type?: string | null,
+    value?: number | string | null,
+    minimum_apply?: number | string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: number | string | null
+  } | null,
+  scopes?: {
+    type?: string | null,
+    id?: number | string | null,
+    operation?: string | null,
+    thumbnail?: string | null
+  }[] | Record<string, JsonValue> | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  hide_total_stats?: boolean | null,
+  statistics?: {
+    sales?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    visits?: number | string | null,
+    profit?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    orders_count?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`affiliates.delete`
+
+Delete an affiliate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.affiliates.delete({ affiliates_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliates_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`affiliates.get`
+
+Read one affiliate with its commission.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.affiliates.get({ affiliates_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliates_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  type?: string | null,
+  apply_to?: string | null,
+  commission?: {
+    type?: string | null,
+    value?: number | string | null,
+    minimum_apply?: number | string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: number | string | null
+  } | null,
+  scopes?: {
+    type?: string | null,
+    id?: number | string | null,
+    operation?: string | null,
+    thumbnail?: string | null,
+    name?: string | null,
+    link?: string | null
+  }[] | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  hide_total_stats?: boolean | null,
+  statistics?: {
+    sales?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    visits?: number | string | null,
+    profit?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    orders_count?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`affiliates.list`
+
+List marketing affiliates.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.affiliates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  type?: string | null,
+  apply_to?: string | null,
+  commission?: {
+    type?: string | null,
+    value?: number | string | null,
+    minimum_apply?: number | string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: number | string | null
+  } | null,
+  scopes?: {
+    type?: string | null,
+    id?: number | string | null,
+    operation?: string | null,
+    thumbnail?: string | null,
+    name?: string | null,
+    link?: string | null
+  }[] | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinks
+
+`affiliates.listLinks`
+
+List the links of an affiliate.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.affiliates.listLinks({ affiliates_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliates_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  marketer?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  link?: string | null,
+  statistics?: {
+    sales?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    visits?: number | string | null,
+    profit?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    orders_count?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`affiliates.update`
+
+Change an affiliate and its commission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.affiliates.update({
+	affiliates_id: 2116149737,
+	body: {
+		title: 'Affiliate name',
+		status: 'active',
+		type: 'public',
+		apply_to: 'first_order',
+		commission: { type: 'percent', value: 20, minimum_apply: null },
+		discount: { type: 'percent', value: 20 },
+		scopes: { type: 'store' },
+		start_date: '2024-09-27',
+		end_date: '2024-07-29',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliates_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  type: public | private,
+  apply_to: first-order | first-second-order | first_order,
+  commission: {
+    type: fixed | percent,
+    value: number,
+    minimum_apply?: number | null
+  },
+  discount: {
+    type?: fixed | percent | null,
+    value?: number
+  },
+  scopes: {
+    type: store | product | category,
+    id: number | string,
+    operation: include | exclude,
+    thumbnail: string | null
+  }[] | Record<string, JsonValue>,
+  start_date: string,
+  end_date: string,
+  status?: string
+} | {
+  code?: string,
+  marketer_name: string,
+  marketer_city: string,
+  commission_type: fixed | percentage,
+  amount: number,
+  apply_to: first_order | all_orders,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  type?: string | null,
+  apply_to?: string | null,
+  commission?: {
+    type?: string | null,
+    value?: number | string | null,
+    minimum_apply?: number | string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: number | string | null
+  } | null,
+  scopes?: {
+    type?: string | null,
+    id?: number | string | null,
+    operation?: string | null,
+    thumbnail?: string | null
+  }[] | Record<string, JsonValue> | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  hide_total_stats?: boolean | null,
+  statistics?: {
+    sales?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    visits?: number | string | null,
+    profit?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    orders_count?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,323 @@
+---
+title: "Salla API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Salla API reference for Webhooks: 5 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send one kind of store event to an https address. Events carry customer and order details. With a secret, Salla signs each one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.webhooks.create({
+	body: {
+		name: 'New orders',
+		event: 'order.created',
+		url: 'https://example.org/hook',
+		version: 2,
+		security_strategy: 'signature',
+		secret: 'a-long-random-value',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  event: string,
+  url: string,
+  version?: 1 | 2,
+  rule?: string,
+  security_strategy?: signature | token,
+  secret?: string,
+  headers?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  event?: string | null,
+  type?: string | null,
+  url?: string | null,
+  version?: number | string | null,
+  rule?: string | null,
+  headers?: {
+    Authorization?: string | null,
+    Accept-Language?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook by its ID, so its address stops getting events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.webhooks.delete({ id: 60587520 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the active webhooks of the store. Header values are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  event?: string | null,
+  type?: string | null,
+  url?: string | null,
+  version?: number | string | null,
+  rule?: string | null,
+  headers?: {
+    Authorization?: string | null,
+    Accept-Language?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`webhooks.listEvents`
+
+List the events a webhook can get.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.webhooks.listEvents({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | null,
+  event?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change the address, rule, headers or secret of a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.webhooks.update({
+	id: 2116149737,
+	body: { url: 'https://example.org/hook', security_strategy: 'signature', secret: 'a-long-random-value' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  url?: string,
+  version?: 1 | 2,
+  rule?: string,
+  security_strategy?: signature | token,
+  secret?: string,
+  headers?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  event?: string | null,
+  version?: number | string | null,
+  rule?: string | null,
+  url?: string | null,
+  headers?: {
+    Your Secret token key name?: string | null
+  } | null,
+  type?: string | null,
+  security?: {
+    strategy?: string | null,
+    secret?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

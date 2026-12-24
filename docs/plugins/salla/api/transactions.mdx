@@ -1,0 +1,310 @@
+---
+title: "Salla API: Transactions"
+sidebarTitle: "Transactions"
+description: "Salla API reference for Transactions: 4 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Read one transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.transactions.get({ transaction_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  customer?: {
+    id?: number | string | null,
+    email?: string | null,
+    mobile?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  references?: {
+    reference_id?: number | string | null,
+    order_id?: number | string | null,
+    cart_id?: number | string | null,
+    transaction?: number | string | null
+  } | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  payment_method?: {
+    payment_provider?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    icon?: string | null
+  } | null,
+  status?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  card?: {
+    brand?: string | null,
+    number?: string | null,
+    country?: string | null
+  } | null,
+  available_actions?: string[] | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  notes?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List payment transactions. Filter by status, method, amount or order.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.transactions.list({
+	keyword: 'test',
+	last_4_digit: 8490,
+	payment_method: 'credit_card',
+	status: 'paid',
+	amount: 100,
+	order_id: 982374933,
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | No | — |
+| `last_4_digit` | `number` | No | — |
+| `payment_method` | `credit_card \| mada \| stc_pay \| free \| bank \| cod \| paypal \| apple_pay \| google_pay` | No | — |
+| `status` | `initiated \| pending \| paid \| canceled \| refunded \| partial_refunded` | No | — |
+| `amount` | `number` | No | — |
+| `order_id` | `number \| string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  customer?: {
+    id?: number | string | null,
+    email?: string | null,
+    mobile?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  references?: {
+    reference_id?: number | string | null,
+    order_id?: number | string | null,
+    cart_id?: number | string | null,
+    transaction?: number | string | null
+  } | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  payment_method?: {
+    payment_provider?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    icon?: string | null
+  } | null,
+  status?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  card?: {
+    brand?: string | null,
+    number?: string | null,
+    country?: string | null
+  } | null,
+  available_actions?: string[] | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  notes?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## print
+
+`transactions.print`
+
+Make a PDF of a transaction and get its link.
+
+**Risk:** `write`
+
+```ts
+await corsair.salla.api.transactions.print({ transaction_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`transactions.refund`
+
+Refund, void or reverse a payment, in full or in part. The store needs enough balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.transactions.refund({
+	transaction_id: 2116149737,
+	body: { action: 'refund', amount: 20, currency: 'SAR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action?: refund | void | reverse,
+  amount?: number,
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
