@@ -80,6 +80,8 @@ function withoutSecrets(id: string, value: unknown): unknown {
 				Object.keys(value.headers).map((name) => [name, '***']),
 			),
 		};
+	if ('password' in value && value.password)
+		return { ...value, password: '***' };
 	if (id.startsWith('questions.') && 'media_upload' in value) {
 		const { media_upload: _, ...rest } = value;
 		return rest;
