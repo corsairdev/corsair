@@ -1,0 +1,750 @@
+displayName: LearnWorlds
+domain: learnworlds.com
+description: Manage LearnWorlds courses, enroll learners, track progress and handle sales and community access.
+category: education
+readmeAuthLine: On a Learning Center or High Volume plan, open Settings → Developers → API. Use the client secret as the API
+  key, the client ID and the original school address ending in .learnworlds.com.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Client secret
+      required: true
+    client_id:
+      label: Client ID
+      required: true
+    school:
+      label: School address
+      required: true
+      example: https://academy.learnworlds.com
+  check:
+    op: courses.list
+overviewNote: 'On a Learning Center or High Volume plan, open Settings → Developers → API. Use the client secret as the API
+  key, the client ID and the original school address ending in .learnworlds.com.
+
+
+  Start with courses.list and users.list. Pass the user ID or email to users.enroll along with the product ID, type and price.
+  Move through lists with page, starting at 1. For a bulk action, pass job_id to jobs.get and inspect user_results before
+  resubmitting failed rows.
+
+
+  For events, add an HTTPS destination in Settings → Developers → Webhooks. Store the shared signature as webhook_signature.
+  The static header cannot detect body changes or replays. Verify important changes with a read before acting.
+
+
+  [API reference](https://www.learnworlds.dev/docs/api/17ce94ba40ba9-api)'
+examples:
+  read:
+    path: courses.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  courses.list:
+    args:
+      page: 1
+      access:
+      - draft
+      - free
+  courses.create:
+    args:
+      body:
+        titleId: new-course
+        title: new course
+        description: A testing course
+        price: 125.45
+        dripFeed: days
+        access: paid
+        categories:
+        - paid_course
+        label: new
+  courses.get:
+    args:
+      id: course-1
+  courses.update:
+    args:
+      id: course-1
+      body:
+        title: 10 secrets of sleep walking
+        description: updated sedscription
+        access: free
+        categories:
+        - new_course
+        - free_course
+        label: new
+  courses.updateDetails:
+    args:
+      id: course-1
+      body:
+        title: Spring
+  courses.getAnalytics:
+    args:
+      id: course-1
+  courses.getUnitAnalytics:
+    args:
+      id: course-1
+      uid: course-1
+  bundles.list:
+    args:
+      page: 1
+  bundles.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  subscriptionPlans.list:
+    args:
+      page: 1
+  subscriptionPlans.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  subscriptions.list:
+    args:
+      page: 1
+  installments.listActive:
+    args:
+      page: 1
+  school.listEvents:
+    args: {}
+  users.list:
+    args:
+      page: 1
+      customFields:
+        cf_city: Rome
+      include_suspended: 'true'
+  users.create:
+    args:
+      body:
+        email: john@doe.com
+        username: John
+        subscribed_for_marketing_emails: null
+        is_admin: false
+        signup_validation_rules: true
+        send_registration_email: true
+        fields:
+          bio: my story
+          location: Panormo
+          url: https://test.com
+          fb: https://www.facebook.com/johndoe
+          twitter: htttps://www.twitter.com/johndoe
+        tags:
+        - quicklearner
+        - power-user
+        utms:
+          fc_utm_source: Facebook
+          fc_utm_medium: FB
+          fc_utm_campaign: WOW campaign
+  users.update:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        email: geo@lw.com
+        username: Jon
+        subscribed_for_marketing_emails: null
+        is_admin: false
+        signup_validation_rules: true
+        fields:
+          bio: my story
+          location: Panormo
+          url: https://test.com
+          fb: https://www.facebook.com/geo
+          twitter: htttps://www.twitter.com/geo
+        tags:
+        - testgeo
+        - test2geo
+        utms:
+          fc_utm_source: Facebook
+          fc_utm_medium: FB
+          fc_utm_campaign: WOW campaign
+  users.updateDetails:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        username: Alex
+  users.get:
+    args:
+      id: 61bb42d5e07e202700000008
+      include_suspended: 'true'
+  users.listCourses:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+  courses.listUsers:
+    args:
+      id: course-1
+      page: 1
+      include_suspended: 'true'
+  courses.createSection:
+    args:
+      id: course-1
+      body:
+        title: Introduction
+        description: Intro
+        access: draft
+        drip:
+          days: 4
+          notify: true
+          subject: Your new course is available now
+          body: Hi there dear user, the course is available.
+  payments.list:
+    args:
+      page: 1
+  payments.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  courses.getContents:
+    args:
+      id: course-1
+  leads.list:
+    args:
+      page: 1
+  users.listProducts:
+    args:
+      id: 61bb42d5e07e202700000008
+  users.updateTags:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        tags:
+        - free
+        - hot
+        action: attach
+  promotions.listCoupons:
+    args:
+      pid: 61bb42d5e07e202700000008
+  promotions.createCoupon:
+    args:
+      pid: 61bb42d5e07e202700000008
+      body:
+        code: coup-ZFPVOG
+        quantity: 4
+        expires: '2020-10-28'
+  promotions.getCouponUsage:
+    args:
+      pid: 61bb42d5e07e202700000008
+      cid: 61bb42d5e07e202700000008
+      page: 1
+  users.enroll:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        productId: bundle-new
+        productType: bundle
+        justification: Added by admin
+        price: 100.23
+        send_enrollment_email: true
+  users.unenroll:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        productId: bundle-new
+        productType: bundle
+  users.changeExpiry:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        productId: intro-to-safety
+        productType: course
+        expiration_type: on_date
+        expires_at: 1924991999
+  affiliates.list:
+    args:
+      page: 1
+  affiliates.listLeads:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+  certificates.reissue:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        issued: 1518790977.20607
+  certificates.remove:
+    args:
+      id: 61bb42d5e07e202700000008
+  certificates.revoke:
+    args:
+      id: 61bb42d5e07e202700000008
+  promotions.list:
+    args:
+      page: 1
+  promotions.create:
+    args:
+      body:
+        name: my promo
+        type: percentage
+        value: 20.5
+        applies_to_all:
+        - bundles
+        products:
+        - type: course
+          id: my-first-course
+        - type: course
+          id: my-second-course
+  affiliates.listCustomers:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+  affiliates.listPayments:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+  payments.getInvoiceLink:
+    args:
+      id: 61bb42d5e07e202700000008
+  payments.markPaid:
+    args:
+      transactionId: 61bb42d5e07e202700000008
+      body:
+        externalReference: BANK-2026-00123
+  users.getCourseProgress:
+    args:
+      id: 61bb42d5e07e202700000008
+      cid: 61bb42d5e07e202700000008
+  users.listSegments:
+    args: {}
+  users.suspend:
+    args:
+      id: 61bb42d5e07e202700000008
+  users.unsuspend:
+    args:
+      id: 61bb42d5e07e202700000008
+  memory.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  memory.remove:
+    args:
+      id: 61bb42d5e07e202700000008
+  memory.updateSection:
+    args:
+      id: 61bb42d5e07e202700000008
+      section: 61bb42d5e07e202700000008
+      body:
+        text: Wants to launch a first paid course this spring.
+  memory.setStatus:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        enabled: false
+        deleteMemory: true
+  certificates.list:
+    args:
+      include_suspended: 'true'
+      page: 1
+  promotions.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  users.listBySegment:
+    args:
+      segment_id: sample
+      page: 1
+      include_suspended: 'true'
+  users.listByProduct:
+    args:
+      product_id: sample
+      product_type: course
+      page: 1
+      include_suspended: 'true'
+  affiliates.listUpcomingPayouts:
+    args:
+      id: 61bb42d5e07e202700000008
+  affiliates.listDuePayouts:
+    args:
+      id: 61bb42d5e07e202700000008
+  affiliates.listCompletedPayouts:
+    args:
+      id: 61bb42d5e07e202700000008
+  promotions.createCoupons:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        prefix: bulk_prono
+        quantity: 3
+        expires: '2023-09-08'
+  events.list:
+    args:
+      page: 1
+  affiliates.create:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        commission_percentage: 50.4
+        paymentMethod: paypal
+        paymentNotes: a note
+  users.getProgress:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+  courses.listGrades:
+    args:
+      id: course-1
+      page: 1
+  assessments.listResponses:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+      include_suspended: 'true'
+  forms.listResponses:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+      include_suspended: 'true'
+  users.completeCourse:
+    args:
+      id: 61bb42d5e07e202700000008
+      cid: 61bb42d5e07e202700000008
+      body:
+        send_course_complete_email: false
+        units: []
+  users.resetProgress:
+    args:
+      id: 61bb42d5e07e202700000008
+      cid: 61bb42d5e07e202700000008
+      body:
+        units: []
+        delete_certificates: false
+  jobs.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  bulk.addUsers:
+    args:
+      body:
+        users:
+        - email: new.user@example.com
+          username: New User
+          tags:
+          - onboarding
+        - email: second.user@example.com
+          username: Second User
+          fields:
+            company: Acme
+        send_registration_email: true
+  bulk.enroll:
+    args:
+      body:
+        users:
+        - user: a@example.com
+          expires_at: 1798761599
+        - b@example.com
+        products:
+        - productId: safety-101
+          productType: course
+          price: 0
+        - productId: leadership
+          productType: bundle
+          price: 49
+          expiration_type: on_date
+          expires_at: 1798761599
+        justification: Q4 onboarding
+        send_enrollment_email: true
+  bulk.unenroll:
+    args:
+      body:
+        users:
+        - a@example.com
+        - b@example.com
+        products:
+        - productId: safety-101
+          productType: course
+  bulk.completeProgress:
+    args:
+      body:
+        users:
+        - a@example.com
+        courses:
+        - course_id: safety-101
+        - course_id: first-aid
+          units:
+          - 6a0c1f2ab8e4a1f3c9d20e11
+        send_course_complete_email: false
+  bulk.resetProgress:
+    args:
+      body:
+        users:
+        - a@example.com
+        courses:
+        - course_id: safety-101
+        delete_certificates: false
+  bulk.addTags:
+    args:
+      body:
+        users:
+        - a@example.com
+        - b@example.com
+        tags:
+        - vip
+        - cohort-2026
+  bulk.removeTags:
+    args:
+      body:
+        users:
+        - a@example.com
+        - b@example.com
+        tags:
+        - vip
+  bulk.editExpiration:
+    args:
+      body:
+        users:
+        - a@example.com
+        products:
+        - productId: safety-101
+          productType: course
+          expiration_type: shift
+          shift:
+            duration: 1
+            duration_type: months
+            direction: add
+        - productId: leadership
+          productType: bundle
+          expiration_type: never
+  bulk.addToGroup:
+    args:
+      body:
+        users:
+        - a@example.com
+        user_group_id: 5ee2b2dbd8b9a3f2c6c8e9a1
+  bulk.removeFromGroup:
+    args:
+      body:
+        users:
+        - a@example.com
+        user_group_id: 5ee2b2dbd8b9a3f2c6c8e9a1
+  bulk.addToSeatOffering:
+    args:
+      body:
+        users:
+        - a@example.com
+        seat_offering_id: 5ee2b2dbd8b9a3f2c6c8e9a2
+        add_to_active_seat: true
+  bulk.removeFromSeatOffering:
+    args:
+      body:
+        users:
+        - a@example.com
+        seat_offering_id: 5ee2b2dbd8b9a3f2c6c8e9a2
+        remove_from_seat_offering: true
+  bulk.occupySeat:
+    args:
+      body:
+        users:
+        - a@example.com
+        seat_offering_id: 5ee2b2dbd8b9a3f2c6c8e9a2
+  seats.list:
+    args:
+      page: 1
+  seats.create:
+    args:
+      body:
+        title: Spring seats
+        products:
+          courses:
+          - 1st-paid
+        number_of_seats: 10
+        access: active
+  seats.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  seats.update:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        title: Spring seats
+        number_of_seats: 10
+  seats.remove:
+    args:
+      id: 61bb42d5e07e202700000008
+  seats.listUsers:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+  seats.addUser:
+    args:
+      id: 61bb42d5e07e202700000008
+      uid: 61bb42d5e07e202700000008
+      body:
+        add_to_active_seat: true
+  seats.removeUser:
+    args:
+      id: 61bb42d5e07e202700000008
+      uid: 61bb42d5e07e202700000008
+      body:
+        remove_from_seat_offering: true
+  users.listSeats:
+    args:
+      id: 61bb42d5e07e202700000008
+  groups.list:
+    args:
+      page: 1
+  groups.create:
+    args:
+      body:
+        title: api group 2
+        description: lorem ipsum dolor sit amet
+        products:
+          courses:
+          - new-for-group-enrollement
+          learning_programs:
+          - my-learning-program
+        max_number_of_users: 200
+        enroll_users_on_courses: false
+        tags:
+        - tag1
+        - tag2
+        group_managers:
+        - 64623b0113687181610046c0
+  groups.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  groups.update:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        title: api group 2
+        description: lorem ipsum dolor sit amet
+        products:
+          courses:
+          - new-for-group-enrollement
+          learning_programs:
+          - my-learning-program
+        max_number_of_users: 200
+        enroll_users_on_courses: false
+        tags:
+        - tag1
+        - tag2
+        group_managers:
+        - 64623b0113687181610046c0
+  groups.remove:
+    args:
+      id: 61bb42d5e07e202700000008
+  groups.listUsers:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+  groups.addUser:
+    args:
+      id: 61bb42d5e07e202700000008
+      uid: 61bb42d5e07e202700000008
+  groups.removeUser:
+    args:
+      id: 61bb42d5e07e202700000008
+      uid: 61bb42d5e07e202700000008
+  users.listGroups:
+    args:
+      id: 61bb42d5e07e202700000008
+  roles.list:
+    args: {}
+  users.getRole:
+    args:
+      id: 61bb42d5e07e202700000008
+  users.updateRole:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        role_id: 61bb42d5e07e202700000008
+        assigned_courses:
+        - course_id: 651c0f607fe505f71e09b6b4
+          revenue_share_percentage: 0.25
+        - course_id: 651672a0a46b7ef767032814
+          revenue_share_percentage: 0.45
+        - course_id: 651672b7adf2e2df5a027d34
+          revenue_share_percentage: 0.5
+        assigned_seat_offering_ids:
+        - 652647e8ad3bcb5f3703bff4
+        - 652647ba067048eca301a274
+        assigned_user_group_ids:
+        - 652647e8ad3bcb5f3703bff4
+        - 652647ba067048eca301a274
+  community.listCollections:
+    args: {}
+  spaces.list:
+    args:
+      usages:
+      - course-1
+      - course-2
+      page: 1
+  spaces.create:
+    args:
+      body:
+        title: New space
+        description: My description
+        access: public
+        collectionId: 61bb42d5e07e202700000002
+        hidden_from_community: false
+        is_invitation_required: true
+        is_members_allowed_to_view_members: true
+  spaces.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  spaces.update:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        title: Space updated
+        description: Description updated
+        is_invitation_required: false
+        hidden_from_community: false
+        is_members_allowed_to_view_members: true
+  spaces.updateDetails:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        title: Spring
+  spaces.remove:
+    args:
+      id: 61bb42d5e07e202700000008
+  spaces.listUsers:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+  spaces.inviteUsers:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        uids:
+        - what@learnworlds.com
+        - 65cb880ba18654f0740d5bd4
+  spaces.removeUser:
+    args:
+      id: 61bb42d5e07e202700000008
+      uid: 61bb42d5e07e202700000008
+  posts.list:
+    args:
+      page: 1
+  posts.get:
+    args:
+      id: 61bb42d5e07e202700000008
+  assessments.review:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        answers:
+        - blockId: inputBlock1750180954831_274
+          feedback: Great
+          grade: 100
+        generalFeedback: Great job!
+  users.sendPasswordReset:
+    args:
+      id: 61bb42d5e07e202700000008
+  users.resendActivation:
+    args:
+      id: 61bb42d5e07e202700000008
+  users.resendVerification:
+    args:
+      id: 61bb42d5e07e202700000008
+  notes.list:
+    args:
+      id: 61bb42d5e07e202700000008
+      page: 1
+  notes.create:
+    args:
+      id: 61bb42d5e07e202700000008
+      body:
+        comment: Requested invoice
+  notes.update:
+    args:
+      id: 61bb42d5e07e202700000008
+      note_id: 61bb42d5e07e202700000008
+      body:
+        comment: Invoice sent
+  notes.remove:
+    args:
+      id: 61bb42d5e07e202700000008
+      note_id: 61bb42d5e07e202700000008

@@ -907,6 +907,7 @@ export const BaseProviders = [
 	'leadocean',
 	'leadsforge',
 	'leapsome',
+	'learnworlds',
 	'leewou',
 	'leexi',
 	'leiga',
@@ -2691,6 +2692,7 @@ export const ProviderDisplayNames = {
 	leadocean: 'LeadOcean',
 	leadsforge: 'LeadsForge',
 	leapsome: 'Leapsome',
+	learnworlds: 'LearnWorlds',
 	leewou: 'Leewou',
 	leexi: 'Leexi',
 	leiga: 'Leiga',
@@ -4482,6 +4484,7 @@ export type AllProviders =
 	| 'leadocean'
 	| 'leadsforge'
 	| 'leapsome'
+	| 'learnworlds'
 	| 'leewou'
 	| 'leexi'
 	| 'leiga'
