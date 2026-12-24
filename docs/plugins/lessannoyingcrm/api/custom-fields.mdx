@@ -1,0 +1,500 @@
+---
+title: "Less Annoying CRM API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Less Annoying CRM API reference for Custom Fields: 6 `lessannoyingcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Less Annoying CRM API reference](/plugins/lessannoyingcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Creates a new custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.customFields.create({ Name: 'Follow up with Ana', Type: 'Dropdown' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the custom field |
+| `RecordType` | `Contact \| Company \| Pipeline \| PublicForm` | No | The type of record this field is associated with. |
+| `Type` | `Dropdown \| RadioList \| Checkbox \| Number \| Date \| Text \| TextArea \| ContactLink \| FileLink \| Currency \| Section \| Signature \| SectionHeader \| TextBlock \| Website \| Email \| Phone \| Address` | Yes | The type of field you'd like to create. |
+| `PipelineId` | `string \| number` | No | If this is a pipeline field, the id of the pipeline this field is attached to. |
+| `IsRequired` | `boolean` | No | Whether a field is required. |
+| `ShowOnActiveBadge` | `boolean` | No | Whether this field will display on active pipeline item badge. |
+| `ShowOnClosedBadge` | `boolean` | No | Whether this field will display on closed pipeline item badge. |
+| `ShowOnReport` | `boolean` | No | Whether this field will display on pipeline report. |
+| `UsesInternationalFormat` | `boolean` | No | Whether this field will use the International Format to display information. |
+| `FormatNumber` | `boolean` | No | Whether this field will format numbers. |
+| `Options` | `string[]` | No | The options for a dropdown or checkbox field. |
+| `ShowOnCalendar` | `boolean` | No | For date fields only; indicates if the field should populate the calendar or not. |
+| `AnnualDate` | `boolean` | No | For date fields only; indicates if the date is one-time or if it repeats annually. |
+| `DateDisplaySettings` | `object \| object[]` | No | For date fields, the settings to customize the appearance of the field on the user's calendar. |
+| `IsSingleLink` | `boolean` | No | For field types that support multiple items (e.g. |
+| `HideTypeLabels` | `boolean` | No | For custom Email, Phone, and Address fields, indicates whether to hide type labels such as Home and Work in the CRM. |
+| `MultiFieldType` | `object[]` | No | The list of available type labels, such as Home and Work, for this Email, Phone, or Address field. |
+| `SectionDisplaySettings` | `object \| object[]` | No | For field sections, the settings to customize the appearance of the section. |
+| `CurrencyDisplaySettings` | `object \| object[]` | No | For currency fields, the settings to customize the appearance of the field. |
+| `DefaultValue` | `string` | No | For Text and TextArea fields only; the default value to populate when creating new records. |
+
+<AccordionGroup>
+<Accordion title="DateDisplaySettings full type">
+
+```text
+{
+  Display: Text | Icon | IconText,
+  Icon: string,
+  Label: string
+} | {
+  Display: Text | Icon | IconText,
+  Icon: string,
+  Label: string
+}[]
+```
+</Accordion>
+
+<Accordion title="MultiFieldType full type">
+
+```text
+{
+  Value: string,
+  TypeId?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="SectionDisplaySettings full type">
+
+```text
+{
+  Icon?: string | null,
+  Color?: string | null,
+  IsCollapsedByDefault?: boolean | null
+} | {
+  Icon?: string | null,
+  Color?: string | null,
+  IsCollapsedByDefault?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="CurrencyDisplaySettings full type">
+
+```text
+{
+  CurrencyType: $ | € | £ | ¥ | ₹ | Custom,
+  CurrencySymbol: string,
+  NumberOfDecimalPlaces: 0 | 1 | 2 | 3,
+  SymbolPlacement: LeftNoSpace | LeftWithSpace | RightNoSpace | RightWithSpace
+} | {
+  CurrencyType: $ | € | £ | ¥ | ₹ | Custom,
+  CurrencySymbol: string,
+  NumberOfDecimalPlaces: 0 | 1 | 2 | 3,
+  SymbolPlacement: LeftNoSpace | LeftWithSpace | RightNoSpace | RightWithSpace
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomFieldId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Deletes a custom field. For a section, SectionDeletesFields deletes the fields inside it too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.customFields.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomFieldId` | `string \| number` | No | The ID for the custom field you'd like to delete |
+| `SectionDeletesFields` | `boolean` | No | For Sections only, if the fields inside this section should be deleted too. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`customFields.get`
+
+Returns a custom field on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.customFields.get({ CustomFieldId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomFieldId` | `string \| number` | Yes | The ID for the custom field you'd like to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomFieldId` | `number \| string` | Yes | — |
+| `Name` | `string \| null` | No | — |
+| `RecordType` | `string \| null` | No | — |
+| `IsDefaultField` | `boolean \| null` | No | — |
+| `DateArchived` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `IsRequired` | `boolean \| null` | No | — |
+| `IsMultiField` | `boolean \| null` | No | — |
+| `HideTypeLabels` | `boolean \| null` | No | — |
+| `CompanyAutoComplete` | `boolean \| null` | No | — |
+| `SectionId` | `number \| string \| null` | No | — |
+| `SectionDisplaySettings` | `object[] \| null` | No | — |
+| `FormColumn` | `number \| string \| null` | No | — |
+| `Options` | `object[] \| null` | No | — |
+| `UsesInternationalFormat` | `boolean \| null` | No | — |
+| `IsTitle` | `boolean \| null` | No | — |
+| `ShowOnActiveBadge` | `boolean \| null` | No | — |
+| `ShowOnClosedBadge` | `boolean \| null` | No | — |
+| `ShowOnReport` | `boolean \| null` | No | — |
+| `PipelineId` | `number \| string \| null` | No | — |
+| `ShowOnCalendar` | `boolean \| null` | No | — |
+| `DateDisplaySettings` | `object[] \| null` | No | — |
+| `AnnualDate` | `boolean \| null` | No | — |
+| `IsSingleLink` | `boolean \| null` | No | — |
+| `CurrencyDisplaySettings` | `object[] \| null` | No | — |
+| `MultiFieldType` | `object[] \| null` | No | — |
+| `DefaultValue` | `string \| null` | No | — |
+| `Labels` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="SectionDisplaySettings full type">
+
+```text
+{
+  Icon?: string | null,
+  Color?: string | null,
+  IsCollapsedByDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Options full type">
+
+```text
+{
+  Option?: string | null,
+  OptionId?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="DateDisplaySettings full type">
+
+```text
+{
+  Display?: string | null,
+  Icon?: string | null,
+  Label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CurrencyDisplaySettings full type">
+
+```text
+{
+  CurrencyType?: string | null,
+  CurrencySymbol?: string | null,
+  NumberOfDecimalPlaces?: number | string | null,
+  SymbolPlacement?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="MultiFieldType full type">
+
+```text
+{
+  Value?: string | null,
+  TypeId?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Labels full type">
+
+```text
+{
+  Street?: string | null,
+  City?: string | null,
+  State?: string | null,
+  Zip?: string | null,
+  Country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+Returns a list of all the custom fields on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IncludeArchivedFields` | `boolean` | No | Whether deleted custom fields should be included in the result. |
+| `RecordType` | `Contact \| Company \| Pipeline \| null` | No | If you want fields for a specific record type, then you can set the record type here. |
+| `PipelineId` | `string \| number` | No | If you are requesting pipeline fields, you can pass in a specific PipelineId for just one pipeline's custom fields. |
+| `IncludeSections` | `boolean` | No | If sections should be returned. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  CustomFieldId?: number | string | null,
+  Name?: string | null,
+  RecordType?: string | null,
+  IsDefaultField?: boolean | null,
+  DateArchived?: string | null,
+  Type?: string | null,
+  IsRequired?: boolean | null,
+  IsMultiField?: boolean | null,
+  HideTypeLabels?: boolean | null,
+  CompanyAutoComplete?: boolean | null,
+  SectionId?: number | string | null,
+  SectionDisplaySettings?: {
+    Icon?: string | null,
+    Color?: string | null,
+    IsCollapsedByDefault?: boolean | null
+  }[] | null,
+  FormColumn?: number | string | null,
+  Options?: {
+    Option?: string | null,
+    OptionId?: number | string | null
+  }[] | null,
+  UsesInternationalFormat?: boolean | null,
+  IsTitle?: boolean | null,
+  ShowOnActiveBadge?: boolean | null,
+  ShowOnClosedBadge?: boolean | null,
+  ShowOnReport?: boolean | null,
+  PipelineId?: number | string | null,
+  ShowOnCalendar?: boolean | null,
+  DateDisplaySettings?: {
+    Display?: string | null,
+    Icon?: string | null,
+    Label?: string | null
+  }[] | null,
+  AnnualDate?: boolean | null,
+  IsSingleLink?: boolean | null,
+  CurrencyDisplaySettings?: {
+    CurrencyType?: string | null,
+    CurrencySymbol?: string | null,
+    NumberOfDecimalPlaces?: number | string | null,
+    SymbolPlacement?: string | null
+  }[] | null,
+  MultiFieldType?: {
+    Value?: string | null,
+    TypeId?: number | string | null
+  }[] | null,
+  DefaultValue?: string | null,
+  Labels?: {
+    Street?: string | null,
+    City?: string | null,
+    State?: string | null,
+    Zip?: string | null,
+    Country?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceOptions
+
+`customFields.replaceOptions`
+
+Replaces the choices of a dropdown or checkbox field. A choice you leave out is deleted, so read them with customFields.get first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.customFields.replaceOptions({
+	CustomFieldId: '4146238435982383232929390227415',
+	Options: [{ Option: 'Follow up with Ana' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomFieldId` | `string \| number` | Yes | The Id of the custom field you'd like to edit |
+| `Options` | `object[]` | Yes | The options for a dropdown or checkbox field. |
+
+<AccordionGroup>
+<Accordion title="Options full type">
+
+```text
+{
+  Option: string,
+  OptionId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`customFields.update`
+
+Changes the settings of a custom field. Use customFields.replaceOptions for the choices of a dropdown or checkbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.customFields.update({ CustomFieldId: '4146238435982383232929390227415', Name: 'Follow up with Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomFieldId` | `string \| number` | Yes | The Id of the custom field you'd like to edit |
+| `Name` | `string \| null` | No | The name of the custom field |
+| `IsRequired` | `boolean \| null` | No | Whether a field is required. |
+| `ShowOnActiveBadge` | `boolean \| null` | No | Whether this field will display on active pipeline item badge. |
+| `ShowOnClosedBadge` | `boolean \| null` | No | Whether this field will display on closed pipeline item badge. |
+| `ShowOnReport` | `boolean \| null` | No | Whether this field will display on pipeline report. |
+| `UsesInternationalFormat` | `boolean \| null` | No | Whether this field will use the International Format to display information. |
+| `FormatNumber` | `boolean \| null` | No | Whether this field will format numbers. |
+| `ShowOnCalendar` | `boolean \| null` | No | For date fields only; indicates if the field should populate the calendar or not. |
+| `AnnualDate` | `boolean \| null` | No | For date fields only; indicates if the date is one-time or if it repeats annually. |
+| `DateDisplaySettings` | `object \| object[] \| null` | No | For date fields, the settings to customize the appearance of the field on the user's calendar. |
+| `IsSingleLink` | `boolean \| null` | No | For field types that support multiple items (e.g. |
+| `HideTypeLabels` | `boolean \| null` | No | For custom Email, Phone, and Address fields, indicates whether to hide type labels such as Home and Work in the CRM. |
+| `SectionDisplaySettings` | `object \| object[] \| null` | No | For field sections, the settings to customize the appearance of the section. |
+| `CurrencyDisplaySettings` | `object \| object[] \| null` | No | For currency fields, the settings to customize the appearance of the field. |
+| `DefaultValue` | `string \| null` | No | For Text and TextArea fields only; the default value to populate when creating new records. |
+
+<AccordionGroup>
+<Accordion title="DateDisplaySettings full type">
+
+```text
+{
+  Display: Text | Icon | IconText,
+  Icon: string,
+  Label: string
+} | {
+  Display: Text | Icon | IconText,
+  Icon: string,
+  Label: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="SectionDisplaySettings full type">
+
+```text
+{
+  Icon?: string | null,
+  Color?: string | null,
+  IsCollapsedByDefault?: boolean | null
+} | {
+  Icon?: string | null,
+  Color?: string | null,
+  IsCollapsedByDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CurrencyDisplaySettings full type">
+
+```text
+{
+  CurrencyType: $ | € | £ | ¥ | ₹ | Custom,
+  CurrencySymbol: string,
+  NumberOfDecimalPlaces: 0 | 1 | 2 | 3,
+  SymbolPlacement: LeftNoSpace | LeftWithSpace | RightNoSpace | RightWithSpace
+} | {
+  CurrencyType: $ | € | £ | ¥ | ₹ | Custom,
+  CurrencySymbol: string,
+  NumberOfDecimalPlaces: 0 | 1 | 2 | 3,
+  SymbolPlacement: LeftNoSpace | LeftWithSpace | RightNoSpace | RightWithSpace
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

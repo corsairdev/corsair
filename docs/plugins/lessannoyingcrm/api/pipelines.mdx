@@ -1,0 +1,284 @@
+---
+title: "Less Annoying CRM API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "Less Annoying CRM API reference for Pipelines: 6 `lessannoyingcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Less Annoying CRM API reference](/plugins/lessannoyingcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pipelines.create`
+
+Creates a new pipeline on your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelines.create({ Name: 'Follow up with Ana', Icon: 'Star' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the pipeline. |
+| `Icon` | `string` | Yes | The image associated with the pipeline. |
+| `Permissions` | `Public \| TeamSharing` | No | Determines whether the pipeline will be shared with all users (Public) or only certain teams of users (TeamSharing). |
+| `TeamIds` | `(string \| number)[]` | No | If Permissions are set to TeamSharing, this is the array of Team Ids that the pipeline should be shared with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`pipelines.delete`
+
+Deletes a pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelines.delete({ PipelineId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineId` | `string \| number` | Yes | The Id of the pipeline to be deleted |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`pipelines.get`
+
+Returns the information about a single pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelines.get({ PipelineId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineId` | `string \| number` | Yes | The Id of the pipeline to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineId` | `number \| string` | Yes | — |
+| `Name` | `string \| null` | No | — |
+| `Image` | `string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `DateArchived` | `string \| null` | No | — |
+| `Statuses` | `object[] \| null` | No | — |
+| `Permissions` | `string \| null` | No | — |
+| `SharingTeamIds` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Statuses full type">
+
+```text
+{
+  StatusId?: number | string | null,
+  Name?: string | null,
+  IsActive?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pipelines.list`
+
+Returns all of the pipelines for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelines.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IncludeArchivedPipelines` | `boolean` | No | Whether or not to include information on pipelines that have been deleted |
+| `IncludeCustomFields` | `boolean` | No | Whether to fetch all of the custom fields associated with each pipeline |
+| `IncludeHiddenPipelines` | `boolean` | No | Whether to fetch pipelines that the user does not have permission to see. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  PipelineId?: number | string | null,
+  Name?: string | null,
+  Image?: string | null,
+  Color?: string | null,
+  DateCreated?: string | null,
+  DateArchived?: string | null,
+  Statuses?: {
+    StatusId?: number | string | null,
+    Name?: string | null,
+    IsActive?: boolean | null,
+    Color?: string | null
+  }[] | null,
+  Fields?: {
+    CustomFieldId?: number | string | null,
+    Name?: string | null,
+    RecordType?: string | null,
+    IsDefaultField?: boolean | null,
+    DateArchived?: string | null,
+    Type?: string | null,
+    IsRequired?: boolean | null,
+    IsMultiField?: boolean | null,
+    HideTypeLabels?: boolean | null,
+    CompanyAutoComplete?: boolean | null,
+    SectionId?: number | string | null,
+    SectionDisplaySettings?: {
+      Icon?: string | null,
+      Color?: string | null,
+      IsCollapsedByDefault?: boolean | null
+    }[] | null,
+    SortOrder?: number | string | null,
+    FormColumn?: number | string | null,
+    Options?: {
+      Option?: string | null,
+      OptionId?: number | string | null,
+      Color?: string | null
+    }[] | null,
+    UsesInternationalFormat?: boolean | null,
+    FormatNumber?: boolean | null,
+    IsTitle?: boolean | null,
+    ShowOnActiveBadge?: boolean | null,
+    ShowOnClosedBadge?: boolean | null,
+    ShowOnReport?: boolean | null,
+    PipelineId?: number | string | null,
+    ShowOnCalendar?: boolean | null,
+    DateDisplaySettings?: {
+      Display?: string | null,
+      Icon?: string | null,
+      Label?: string | null
+    }[] | null,
+    AnnualDate?: boolean | null,
+    IsSingleLink?: boolean | null,
+    CurrencyDisplaySettings?: {
+      CurrencyType?: string | null,
+      CurrencySymbol?: string | null,
+      NumberOfDecimalPlaces?: number | string | null,
+      SymbolPlacement?: string | null
+    }[] | null,
+    MultiFieldType?: {
+      Value?: string | null,
+      TypeId?: number | string | null
+    }[] | null,
+    TextAreaFormattingOption?: string | null,
+    Labels?: {
+      Street?: string | null,
+      City?: string | null,
+      State?: string | null,
+      Zip?: string | null,
+      Country?: string | null
+    } | null,
+    DefaultValue?: string | null
+  }[] | null,
+  IsHidden?: boolean | null,
+  Permissions?: string | null,
+  SharingTeamIds?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## share
+
+`pipelines.share`
+
+Changes who can see a pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelines.share({ PipelineId: '4146238435982383232929390227415', Permissions: 'Public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineId` | `string \| number` | Yes | The id of the pipeline to edit. |
+| `Permissions` | `Public \| TeamSharing` | Yes | Determines whether the pipeline will be shared with all users (Public) or only certain teams of users (TeamSharing). |
+| `TeamIds` | `(string \| number)[] \| null` | No | If Permissions are set to TeamSharing, this is the array of Team Ids that the pipeline should be shared with. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`pipelines.update`
+
+Renames a pipeline or changes its icon. Use pipelines.share for who can see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelines.update({ PipelineId: '4146238435982383232929390227415', Name: 'Follow up with Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineId` | `string \| number` | Yes | The id of the pipeline to edit. |
+| `Name` | `string \| null` | No | The name of the pipeline. |
+| `Icon` | `string \| null` | No | The image associated with the pipeline. |
+
+
+
+**Output:** `null`
+
+
+---
+

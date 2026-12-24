@@ -1,0 +1,318 @@
+---
+title: "Less Annoying CRM API: Notes"
+sidebarTitle: "Notes"
+description: "Less Annoying CRM API reference for Notes: 6 `lessannoyingcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Less Annoying CRM API reference](/plugins/lessannoyingcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Attaches a new note to a contact or company in the CRM.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.notes.create({ ContactId: '4146238435982383232929390227415', Note: 'Follow up with Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The Id of the contact or company you want to attach a note to. |
+| `Note` | `string` | Yes | The note you want to attach to the contact. |
+| `DateDisplayedInHistory` | `string` | No | The exact date and time the note should be shown in the contact's history. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NoteId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Deletes a note from a contact's profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.notes.delete({ NoteId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NoteId` | `string \| number` | Yes | The Id for the note you want to edit. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`notes.get`
+
+Gets a single note.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.notes.get({ NoteId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NoteId` | `string \| number` | Yes | The Id for the note you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NoteId` | `number \| string` | Yes | — |
+| `ContactId` | `number \| string \| null` | No | — |
+| `UserId` | `number \| string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `DateDisplayedInHistory` | `string \| null` | No | — |
+| `Note` | `string \| null` | No | — |
+| `ContactMetaData` | `object \| null` | No | — |
+| `UserMetaData` | `object \| null` | No | — |
+| `PipelineInfo` | `object \| null` | No | — |
+| `IsRichText` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ContactMetaData full type">
+
+```text
+{
+  Name?: string | null,
+  AssignedTo?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="UserMetaData full type">
+
+```text
+{
+  FirstName?: string | null,
+  LastName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PipelineInfo full type">
+
+```text
+{
+  PipelineId?: number | string | null,
+  PipelineItemId?: number | string | null,
+  StatusId?: number | string | null,
+  PreviousStatusId?: number | string | null,
+  PipelineMetaData?: {
+    Name?: string | null
+  } | null,
+  StatusMetaData?: {
+    Name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+Gets a list of all notes entered in the CRM.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SortDirection` | `Ascending \| Descending` | No | This list will always be sorted by the date of the notes. |
+| `DateFilterStart` | `string` | No | If you specify this parameter, only notes entered on or after the date you choose will be returned. |
+| `DateFilterEnd` | `string` | No | If you specify this parameter, only notes entered on or before the date you choose will be returned. |
+| `UserFilter` | `(string \| number)[]` | No | If you'd like to only see notes entered by specific users, pass their UserIds into this field and we'll filter the results to only show those users' notes. |
+| `ContactId` | `string \| number` | No | If you specify this parameter, only notes attached to this contact will be returned. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  NoteId?: number | string | null,
+  ContactId?: number | string | null,
+  UserId?: number | string | null,
+  DateCreated?: string | null,
+  DateDisplayedInHistory?: string | null,
+  Note?: string | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  } | null,
+  UserMetaData?: {
+    FirstName?: string | null,
+    LastName?: string | null
+  } | null,
+  PipelineInfo?: {
+    PipelineId?: number | string | null,
+    PipelineItemId?: number | string | null,
+    StatusId?: number | string | null,
+    PreviousStatusId?: number | string | null,
+    PipelineMetaData?: {
+      Name?: string | null
+    } | null,
+    StatusMetaData?: {
+      Name?: string | null
+    } | null
+  } | null,
+  IsRichText?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContact
+
+`notes.listForContact`
+
+Returns all notes for a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.notes.listForContact({ ContactId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The contact to get notes for. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  NoteId?: number | string | null,
+  ContactId?: number | string | null,
+  UserId?: number | string | null,
+  DateCreated?: string | null,
+  DateDisplayedInHistory?: string | null,
+  Note?: string | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  } | null,
+  UserMetaData?: {
+    FirstName?: string | null,
+    LastName?: string | null
+  } | null,
+  PipelineInfo?: {
+    PipelineId?: number | string | null,
+    PipelineItemId?: number | string | null,
+    StatusId?: number | string | null,
+    PreviousStatusId?: number | string | null,
+    PipelineMetaData?: {
+      Name?: string | null
+    } | null,
+    StatusMetaData?: {
+      Name?: string | null
+    } | null
+  } | null,
+  IsRichText?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Edits an existing note.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.notes.update({ NoteId: '4146238435982383232929390227415', Note: 'Follow up with Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NoteId` | `string \| number` | Yes | The Id for the note you want to edit. |
+| `Note` | `string \| null` | No | An updated note. |
+| `DateDisplayedInHistory` | `string \| null` | No | A new timestamp for this when this note should be shown on a contact's history. |
+
+
+
+**Output:** `null`
+
+
+---
+

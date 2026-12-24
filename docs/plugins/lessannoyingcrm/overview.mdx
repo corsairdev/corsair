@@ -1,0 +1,183 @@
+---
+title: "Less Annoying CRM plugin"
+sidebarTitle: "Overview"
+description: "Keep contacts, companies, pipelines, tasks, events, notes, groups and files up to date in Less Annoying CRM."
+---
+
+Use **Less Annoying CRM** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Less Annoying CRM, open Settings, then Programmer API, and create an API key. Choose what the key may do: read, create, edit or delete. Copy it right away, because it is shown once.
+
+Start with `users.current` for your user id, then `contacts.search`. Ids are very long numbers, so pass them as text exactly as returned.
+
+Field names are the ones Less Annoying CRM uses, such as `ContactId` and `Job Title`. Your own custom fields go in the same place on a contact, by their name. On an edit, a field you leave out stays as it is, and `null` empties it.
+
+Lists return `HasMoreResults`. To get the next page, send the next `Page` number with the same `MaxNumberOfResults`.
+
+Moving a pipeline item does not run the automation of its status. `pipelineItems.updateAndRunAutomation` does.
+
+Signing in without a key only works for applications that Less Annoying CRM has registered as an integration partner.
+
+Webhook events work when you receive them with the Corsair SDK at your own address. Less Annoying CRM sends the signing key only to that address, once, during setup. Corsair Hub can't save it, so Hub can't set these events up.
+
+[API reference](https://account.lessannoyingcrm.com/api_docs/v2)
+
+**What you get:**
+
+- 85 typed API operations
+- 13 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/lessannoyingcrm better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/lessannoyingcrm better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/lessannoyingcrm better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/lessannoyingcrm better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { lessannoyingcrm } from '@corsair-dev/lessannoyingcrm';
+
+export const corsair = createCorsair({
+	plugins: [
+		lessannoyingcrm({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Less Annoying CRM credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+lessannoyingcrm({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Less Annoying CRM** — your tenants connect through Hub when they sign in.
+
+```ts
+lessannoyingcrm({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Less Annoying CRM OAuth app.
+
+```ts
+lessannoyingcrm({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'lessannoyingcrm',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Returns the connected user.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lessannoyingcrm.api.users.current({});
+```
+
+
+**`contacts.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lessannoyingcrm.api.contacts.create({ IsCompany: true, AssignedTo: '4146238435982383232929390227415', Name: 'Follow up with Ana' });
+```
+
+
+See the full list on the [API](/plugins/lessannoyingcrm/api) page.
+
+## Webhooks
+
+This plugin registers **13** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/lessannoyingcrm/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/lessannoyingcrm/api">
+    Every `lessannoyingcrm.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/lessannoyingcrm/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
