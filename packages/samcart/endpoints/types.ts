@@ -2332,7 +2332,9 @@ export const samcartEndpointInputSchemas = {
 		sort: z.enum(['id', '-id']).describe('Sort order by refund id').optional(),
 	}),
 	'refunds.create': z.strictObject({
-		charge_id: identifier.describe('The charge to refund (ULID)'),
+		charge_id: identifier.describe(
+			'Charge ID (ULID) from charges.list, not the order ID',
+		),
 		amount: z
 			.number()
 			.int()
