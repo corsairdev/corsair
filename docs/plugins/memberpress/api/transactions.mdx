@@ -1,0 +1,637 @@
+---
+title: "MemberPress API: Transactions"
+sidebarTitle: "Transactions"
+description: "MemberPress API reference for Transactions: 7 `memberpress.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MemberPress API reference](/plugins/memberpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transactions.create`
+
+Record a payment or give a member access to a membership. It charges nobody. Access starts when status is complete and ends at expires_at. It can email a welcome or a receipt.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.transactions.create({
+	body: {
+		member: 123,
+		membership: 456,
+		amount: 25,
+		status: 'complete',
+		gateway: 'manual',
+		expires_at: '2027-01-31 00:00:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  member: number,
+  membership: number,
+  status?: pending | complete | failed | refunded,
+  amount?: number,
+  total?: number,
+  tax_amount?: number,
+  tax_rate?: number,
+  tax_desc?: string,
+  gateway?: string,
+  trans_num?: string,
+  coupon?: number,
+  subscription?: number,
+  created_at?: string,
+  expires_at?: string,
+  send_welcome_email?: boolean,
+  send_receipt_email?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `trans_num` | `string \| number \| boolean \| null` | No | — |
+| `amount` | `string \| number \| boolean \| null` | No | — |
+| `total` | `string \| number \| boolean \| null` | No | — |
+| `tax_amount` | `string \| number \| boolean \| null` | No | — |
+| `tax_rate` | `string \| number \| boolean \| null` | No | — |
+| `tax_desc` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `gateway` | `string \| number \| boolean \| null` | No | — |
+| `created_at` | `string \| number \| boolean \| null` | No | — |
+| `expires_at` | `string \| number \| boolean \| null` | No | — |
+| `parent_transaction_id` | `string \| number \| boolean \| null` | No | — |
+| `rebill` | `string \| number \| boolean \| null` | No | — |
+| `subscription_payment_index` | `string \| number \| boolean \| null` | No | — |
+| `invoice_number` | `string \| number \| boolean \| null` | No | — |
+| `member` | `object \| string \| number \| boolean \| null` | No | — |
+| `membership` | `object \| string \| number \| boolean \| null` | No | — |
+| `coupon` | `object \| string \| number \| boolean \| null` | No | — |
+| `subscription` | `object \| string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="membership full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transactions.get`
+
+Get one transaction with its member and membership.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberpress.api.transactions.get({ id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `trans_num` | `string \| number \| boolean \| null` | No | — |
+| `amount` | `string \| number \| boolean \| null` | No | — |
+| `total` | `string \| number \| boolean \| null` | No | — |
+| `tax_amount` | `string \| number \| boolean \| null` | No | — |
+| `tax_rate` | `string \| number \| boolean \| null` | No | — |
+| `tax_desc` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `gateway` | `string \| number \| boolean \| null` | No | — |
+| `created_at` | `string \| number \| boolean \| null` | No | — |
+| `expires_at` | `string \| number \| boolean \| null` | No | — |
+| `parent_transaction_id` | `string \| number \| boolean \| null` | No | — |
+| `rebill` | `string \| number \| boolean \| null` | No | — |
+| `subscription_payment_index` | `string \| number \| boolean \| null` | No | — |
+| `invoice_number` | `string \| number \| boolean \| null` | No | — |
+| `member` | `object \| string \| number \| boolean \| null` | No | — |
+| `membership` | `object \| string \| number \| boolean \| null` | No | — |
+| `coupon` | `object \| string \| number \| boolean \| null` | No | — |
+| `subscription` | `object \| string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="membership full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List payments and granted access. Filter by member, membership, subscription, coupon or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberpress.api.transactions.list({
+	per_page: 25,
+	member: 123,
+	status: 'complete',
+	order: 'created_at',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `search` | `string` | No | — |
+| `order_dir` | `ASC \| DESC` | No | DESC unless you say otherwise. |
+| `order` | `id \| trans_num \| amount \| total \| status \| created_at \| expires_at` | No | What to sort by. |
+| `member` | `number` | No | Member ID. |
+| `membership` | `number` | No | Membership ID. |
+| `coupon` | `number` | No | Coupon ID. |
+| `gateway` | `string` | No | — |
+| `subscription` | `number` | No | Subscription ID. |
+| `status` | `pending \| complete \| failed \| refunded \| confirmed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  trans_num?: string | number | boolean | null,
+  amount?: string | number | boolean | null,
+  total?: string | number | boolean | null,
+  tax_amount?: string | number | boolean | null,
+  tax_rate?: string | number | boolean | null,
+  tax_desc?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  gateway?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  expires_at?: string | number | boolean | null,
+  parent_transaction_id?: string | number | boolean | null,
+  rebill?: string | number | boolean | null,
+  subscription_payment_index?: string | number | boolean | null,
+  invoice_number?: string | number | boolean | null,
+  member?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  membership?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  coupon?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  subscription?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`transactions.refund`
+
+Refund a completed payment through its gateway. The member loses the access it gave.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.transactions.refund({ id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  trans_num?: string | number | boolean | null,
+  amount?: string | number | boolean | null,
+  total?: string | number | boolean | null,
+  tax_amount?: string | number | boolean | null,
+  tax_rate?: string | number | boolean | null,
+  tax_desc?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  gateway?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  expires_at?: string | number | boolean | null,
+  parent_transaction_id?: string | number | boolean | null,
+  rebill?: string | number | boolean | null,
+  subscription_payment_index?: string | number | boolean | null,
+  invoice_number?: string | number | boolean | null,
+  member?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  membership?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  coupon?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  subscription?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+} | {
+  data: {
+    id: string | number,
+    trans_num?: string | number | boolean | null,
+    amount?: string | number | boolean | null,
+    total?: string | number | boolean | null,
+    tax_amount?: string | number | boolean | null,
+    tax_rate?: string | number | boolean | null,
+    tax_desc?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    gateway?: string | number | boolean | null,
+    created_at?: string | number | boolean | null,
+    expires_at?: string | number | boolean | null,
+    parent_transaction_id?: string | number | boolean | null,
+    rebill?: string | number | boolean | null,
+    subscription_payment_index?: string | number | boolean | null,
+    invoice_number?: string | number | boolean | null,
+    member?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    membership?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    coupon?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    subscription?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refundAndCancel
+
+`transactions.refundAndCancel`
+
+Refund a completed payment and cancel the subscription behind it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.transactions.refundAndCancel({ id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  trans_num?: string | number | boolean | null,
+  amount?: string | number | boolean | null,
+  total?: string | number | boolean | null,
+  tax_amount?: string | number | boolean | null,
+  tax_rate?: string | number | boolean | null,
+  tax_desc?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  gateway?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  expires_at?: string | number | boolean | null,
+  parent_transaction_id?: string | number | boolean | null,
+  rebill?: string | number | boolean | null,
+  subscription_payment_index?: string | number | boolean | null,
+  invoice_number?: string | number | boolean | null,
+  member?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  membership?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  coupon?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  subscription?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+} | {
+  data: {
+    id: string | number,
+    trans_num?: string | number | boolean | null,
+    amount?: string | number | boolean | null,
+    total?: string | number | boolean | null,
+    tax_amount?: string | number | boolean | null,
+    tax_rate?: string | number | boolean | null,
+    tax_desc?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    gateway?: string | number | boolean | null,
+    created_at?: string | number | boolean | null,
+    expires_at?: string | number | boolean | null,
+    parent_transaction_id?: string | number | boolean | null,
+    rebill?: string | number | boolean | null,
+    subscription_payment_index?: string | number | boolean | null,
+    invoice_number?: string | number | boolean | null,
+    member?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    membership?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    coupon?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    subscription?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`transactions.remove`
+
+Delete a transaction. The access it gave ends, and no money goes back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.transactions.remove({ id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`transactions.update`
+
+Change a transaction. A new status or expires_at gives or ends access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.transactions.update({
+	id: '7',
+	body: { expires_at: '2027-06-30 00:00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  member?: number,
+  membership?: number,
+  status?: pending | complete | failed | refunded,
+  amount?: number,
+  total?: number,
+  tax_amount?: number,
+  tax_rate?: number,
+  tax_desc?: string,
+  gateway?: string,
+  trans_num?: string,
+  coupon?: number,
+  subscription?: number,
+  created_at?: string,
+  expires_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `trans_num` | `string \| number \| boolean \| null` | No | — |
+| `amount` | `string \| number \| boolean \| null` | No | — |
+| `total` | `string \| number \| boolean \| null` | No | — |
+| `tax_amount` | `string \| number \| boolean \| null` | No | — |
+| `tax_rate` | `string \| number \| boolean \| null` | No | — |
+| `tax_desc` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `gateway` | `string \| number \| boolean \| null` | No | — |
+| `created_at` | `string \| number \| boolean \| null` | No | — |
+| `expires_at` | `string \| number \| boolean \| null` | No | — |
+| `parent_transaction_id` | `string \| number \| boolean \| null` | No | — |
+| `rebill` | `string \| number \| boolean \| null` | No | — |
+| `subscription_payment_index` | `string \| number \| boolean \| null` | No | — |
+| `invoice_number` | `string \| number \| boolean \| null` | No | — |
+| `member` | `object \| string \| number \| boolean \| null` | No | — |
+| `membership` | `object \| string \| number \| boolean \| null` | No | — |
+| `coupon` | `object \| string \| number \| boolean \| null` | No | — |
+| `subscription` | `object \| string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="membership full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

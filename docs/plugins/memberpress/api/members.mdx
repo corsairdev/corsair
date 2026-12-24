@@ -1,0 +1,648 @@
+---
+title: "MemberPress API: Members"
+sidebarTitle: "Members"
+description: "MemberPress API reference for Members: 7 `memberpress.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MemberPress API reference](/plugins/memberpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`members.create`
+
+Add a member who can sign in but has no membership yet. MemberPress emails them nothing. An email that is already used is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.memberpress.api.members.create({
+	body: {
+		email: 'sam@example.org',
+		username: 'sam',
+		first_name: 'Sam',
+		last_name: 'Lee',
+		city: 'Portland',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `custom` | `Record<string, string \| number \| string[]>` | No | Your own member fields by slug, such as mepr_company. MemberPress ignores a slug it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  username: string,
+  first_name?: string,
+  last_name?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| boolean \| null` | No | — |
+| `username` | `string \| number \| boolean \| null` | No | — |
+| `nicename` | `string \| number \| boolean \| null` | No | — |
+| `url` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| number \| boolean \| null` | No | — |
+| `registered_at` | `string \| number \| boolean \| null` | No | — |
+| `first_name` | `string \| number \| boolean \| null` | No | — |
+| `last_name` | `string \| number \| boolean \| null` | No | — |
+| `display_name` | `string \| number \| boolean \| null` | No | — |
+| `active_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `expired_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `trial_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `sub_count` | `string \| number \| boolean \| null` | No | — |
+| `login_count` | `string \| number \| boolean \| null` | No | — |
+| `first_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `latest_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `active_memberships` | `object[] \| null` | No | — |
+| `address` | `JsonValue` | No | — |
+| `profile` | `JsonValue` | No | — |
+| `recent_transactions` | `JsonValue` | No | — |
+| `recent_subscriptions` | `JsonValue` | No | — |
+
+<AccordionGroup>
+<Accordion title="first_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="latest_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="active_memberships full type">
+
+```text
+(
+  {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndNotify
+
+`members.createAndNotify`
+
+Add a member and email them a password link, set their password, or put them on a membership at once with transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.members.createAndNotify({
+	body: {
+		email: 'sam@example.org',
+		username: 'sam',
+		send_password_email: true,
+		transaction: {
+			membership: 456,
+			amount: 0,
+			status: 'complete',
+			gateway: 'manual',
+		},
+		send_welcome_email: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `custom` | `Record<string, string \| number \| string[]>` | No | Your own member fields by slug, such as mepr_company. MemberPress ignores a slug it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  username: string,
+  first_name?: string,
+  last_name?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  password?: string,
+  send_password_email?: boolean,
+  transaction?: {
+    membership: number,
+    status?: pending | complete | failed | refunded,
+    amount?: number,
+    total?: number,
+    tax_amount?: number,
+    tax_rate?: number,
+    tax_desc?: string,
+    gateway?: string,
+    trans_num?: string,
+    coupon?: number,
+    subscription?: number,
+    created_at?: string,
+    expires_at?: string
+  },
+  send_welcome_email?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| boolean \| null` | No | — |
+| `username` | `string \| number \| boolean \| null` | No | — |
+| `nicename` | `string \| number \| boolean \| null` | No | — |
+| `url` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| number \| boolean \| null` | No | — |
+| `registered_at` | `string \| number \| boolean \| null` | No | — |
+| `first_name` | `string \| number \| boolean \| null` | No | — |
+| `last_name` | `string \| number \| boolean \| null` | No | — |
+| `display_name` | `string \| number \| boolean \| null` | No | — |
+| `active_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `expired_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `trial_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `sub_count` | `string \| number \| boolean \| null` | No | — |
+| `login_count` | `string \| number \| boolean \| null` | No | — |
+| `first_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `latest_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `active_memberships` | `object[] \| null` | No | — |
+| `address` | `JsonValue` | No | — |
+| `profile` | `JsonValue` | No | — |
+| `recent_transactions` | `JsonValue` | No | — |
+| `recent_subscriptions` | `JsonValue` | No | — |
+
+<AccordionGroup>
+<Accordion title="first_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="latest_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="active_memberships full type">
+
+```text
+(
+  {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`members.get`
+
+Get one member with their active memberships, address, custom fields and recent payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberpress.api.members.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| boolean \| null` | No | — |
+| `username` | `string \| number \| boolean \| null` | No | — |
+| `nicename` | `string \| number \| boolean \| null` | No | — |
+| `url` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| number \| boolean \| null` | No | — |
+| `registered_at` | `string \| number \| boolean \| null` | No | — |
+| `first_name` | `string \| number \| boolean \| null` | No | — |
+| `last_name` | `string \| number \| boolean \| null` | No | — |
+| `display_name` | `string \| number \| boolean \| null` | No | — |
+| `active_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `expired_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `trial_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `sub_count` | `string \| number \| boolean \| null` | No | — |
+| `login_count` | `string \| number \| boolean \| null` | No | — |
+| `first_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `latest_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `active_memberships` | `object[] \| null` | No | — |
+| `address` | `JsonValue` | No | — |
+| `profile` | `JsonValue` | No | — |
+| `recent_transactions` | `JsonValue` | No | — |
+| `recent_subscriptions` | `JsonValue` | No | — |
+
+<AccordionGroup>
+<Accordion title="first_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="latest_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="active_memberships full type">
+
+```text
+(
+  {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+List members with their active memberships, address and recent payments. Search by email or username.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberpress.api.members.list({
+	per_page: 25,
+	search: 'sam@example.org',
+	order: 'user_registered',
+	order_dir: 'DESC',
+	page: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `search` | `string` | No | — |
+| `order_dir` | `ASC \| DESC` | No | DESC unless you say otherwise. |
+| `order` | `ID \| user_login \| user_email \| user_registered` | No | What to sort by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  email?: string | number | boolean | null,
+  username?: string | number | boolean | null,
+  nicename?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  message?: string | number | boolean | null,
+  registered_at?: string | number | boolean | null,
+  first_name?: string | number | boolean | null,
+  last_name?: string | number | boolean | null,
+  display_name?: string | number | boolean | null,
+  active_txn_count?: string | number | boolean | null,
+  expired_txn_count?: string | number | boolean | null,
+  trial_txn_count?: string | number | boolean | null,
+  sub_count?: string | number | boolean | null,
+  login_count?: string | number | boolean | null,
+  first_txn?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  latest_txn?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  active_memberships?: (
+    {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null
+  )[] | null,
+  address?: JsonValue,
+  profile?: JsonValue,
+  recent_transactions?: JsonValue,
+  recent_subscriptions?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`members.remove`
+
+Delete a member and their WordPress user. They lose all access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.members.remove({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`members.update`
+
+Edit a member's name, address or custom fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.memberpress.api.members.update({
+	id: 123,
+	body: { first_name: 'Samuel', zip: '97201' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+| `custom` | `Record<string, string \| number \| string[]>` | No | Your own member fields by slug, such as mepr_company. MemberPress ignores a slug it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| boolean \| null` | No | — |
+| `username` | `string \| number \| boolean \| null` | No | — |
+| `nicename` | `string \| number \| boolean \| null` | No | — |
+| `url` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| number \| boolean \| null` | No | — |
+| `registered_at` | `string \| number \| boolean \| null` | No | — |
+| `first_name` | `string \| number \| boolean \| null` | No | — |
+| `last_name` | `string \| number \| boolean \| null` | No | — |
+| `display_name` | `string \| number \| boolean \| null` | No | — |
+| `active_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `expired_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `trial_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `sub_count` | `string \| number \| boolean \| null` | No | — |
+| `login_count` | `string \| number \| boolean \| null` | No | — |
+| `first_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `latest_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `active_memberships` | `object[] \| null` | No | — |
+| `address` | `JsonValue` | No | — |
+| `profile` | `JsonValue` | No | — |
+| `recent_transactions` | `JsonValue` | No | — |
+| `recent_subscriptions` | `JsonValue` | No | — |
+
+<AccordionGroup>
+<Accordion title="first_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="latest_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="active_memberships full type">
+
+```text
+(
+  {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLogin
+
+`members.updateLogin`
+
+Change the email or username a member signs in with.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.members.updateLogin({
+	id: 123,
+	body: { email: 'sam.lee@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  username?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| boolean \| null` | No | — |
+| `username` | `string \| number \| boolean \| null` | No | — |
+| `nicename` | `string \| number \| boolean \| null` | No | — |
+| `url` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| number \| boolean \| null` | No | — |
+| `registered_at` | `string \| number \| boolean \| null` | No | — |
+| `first_name` | `string \| number \| boolean \| null` | No | — |
+| `last_name` | `string \| number \| boolean \| null` | No | — |
+| `display_name` | `string \| number \| boolean \| null` | No | — |
+| `active_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `expired_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `trial_txn_count` | `string \| number \| boolean \| null` | No | — |
+| `sub_count` | `string \| number \| boolean \| null` | No | — |
+| `login_count` | `string \| number \| boolean \| null` | No | — |
+| `first_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `latest_txn` | `object \| string \| number \| boolean \| null` | No | — |
+| `active_memberships` | `object[] \| null` | No | — |
+| `address` | `JsonValue` | No | — |
+| `profile` | `JsonValue` | No | — |
+| `recent_transactions` | `JsonValue` | No | — |
+| `recent_subscriptions` | `JsonValue` | No | — |
+
+<AccordionGroup>
+<Accordion title="first_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="latest_txn full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="active_memberships full type">
+
+```text
+(
+  {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

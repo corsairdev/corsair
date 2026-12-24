@@ -1,0 +1,298 @@
+displayName: MemberPress
+domain: memberpress.com
+description: Manage MemberPress members, memberships, subscriptions, transactions, access rules and coupons on your WordPress
+  site.
+category: crm
+readmeAuthLine: Turn on the Developer Tools add-on in WordPress, then open MemberPress → Developer and copy the API key. The
+  add-on comes with the higher MemberPress plans.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Developer Tools API key
+      required: true
+    site_url:
+      label: Site address
+      required: true
+      example: https://club.example.org
+  check:
+    op: memberships.list
+overviewNote: 'Turn on the Developer Tools add-on in WordPress, then open MemberPress → Developer and copy the API key. The
+  add-on comes with the higher MemberPress plans.
+
+
+  A member is a WordPress user. A transaction is what gives access to a membership, so to let someone in for free, use transactions.create
+  with status complete and amount 0. Set `expires_at` to end that access on a date.
+
+
+  Dates are UTC, written like 2027-01-31 00:00:00, and 0000-00-00 00:00:00 means never. Coupon dates are Unix seconds. Changes
+  keep any field you leave out.
+
+
+  Lists show 10 records at a time. Raise `per_page` and use `page` while there are more pages. `search` looks in the email
+  and username for members, the number for transactions and subscriptions, and the title for the rest.
+
+
+  For events, open MemberPress → Developer → Webhooks, add an address and save the webhook key there as `webhook_signature`.
+  MemberPress sends that key with every event but does not sign the body, so read the record again before you act on something
+  important.
+
+
+  [API reference](https://github.com/caseproof/memberpress-rest-api-documentation)'
+examples:
+  read:
+    path: memberships.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  members.list:
+    args:
+      per_page: 25
+      search: sam@example.org
+      order: user_registered
+      order_dir: DESC
+      page: 2
+  members.get:
+    args:
+      id: 123
+  members.create:
+    args:
+      body:
+        email: sam@example.org
+        username: sam
+        first_name: Sam
+        last_name: Lee
+        city: Portland
+  members.createAndNotify:
+    args:
+      body:
+        email: sam@example.org
+        username: sam
+        send_password_email: true
+        transaction:
+          membership: 456
+          amount: 0
+          status: complete
+          gateway: manual
+        send_welcome_email: true
+  members.update:
+    args:
+      id: 123
+      body:
+        first_name: Samuel
+        zip: '97201'
+  members.updateLogin:
+    args:
+      id: 123
+      body:
+        email: sam.lee@example.org
+  members.remove:
+    args:
+      id: 123
+  memberships.list:
+    args:
+      per_page: 25
+      group: 77
+  memberships.get:
+    args:
+      id: 456
+  memberships.create:
+    args:
+      body:
+        title: Gold
+        price: 29
+        period: 1
+        period_type: months
+        trial: false
+        limit_cycles: false
+  memberships.updateText:
+    args:
+      id: 456
+      body:
+        title: Gold plan
+        pricing_benefits:
+        - All posts
+        - Live calls
+  memberships.update:
+    args:
+      id: 456
+      body:
+        price: 39
+  memberships.remove:
+    args:
+      id: 456
+  transactions.list:
+    args:
+      per_page: 25
+      member: 123
+      status: complete
+      order: created_at
+  transactions.get:
+    args:
+      id: '7'
+  transactions.create:
+    args:
+      body:
+        member: 123
+        membership: 456
+        amount: 25
+        status: complete
+        gateway: manual
+        expires_at: '2027-01-31 00:00:00'
+  transactions.update:
+    args:
+      id: '7'
+      body:
+        expires_at: '2027-06-30 00:00:00'
+  transactions.refund:
+    args:
+      id: '7'
+  transactions.refundAndCancel:
+    args:
+      id: '7'
+  transactions.remove:
+    args:
+      id: '7'
+  subscriptions.list:
+    args:
+      per_page: 25
+      status: active
+      membership: 456
+  subscriptions.get:
+    args:
+      id: '9'
+  subscriptions.create:
+    args:
+      body:
+        member: 123
+        membership: 456
+        status: active
+        period: 1
+        period_type: months
+        gateway: manual
+        price: 29
+  subscriptions.update:
+    args:
+      id: '9'
+      body:
+        price: 25
+  subscriptions.cancel:
+    args:
+      id: '9'
+  subscriptions.expire:
+    args:
+      id: '9'
+  subscriptions.remove:
+    args:
+      id: '9'
+  groups.list:
+    args:
+      per_page: 25
+  groups.get:
+    args:
+      id: 77
+  groups.create:
+    args:
+      body:
+        title: Plans
+        is_upgrade_path: true
+  groups.updateText:
+    args:
+      id: 77
+      body:
+        title: Our plans
+  groups.update:
+    args:
+      id: 77
+      body:
+        pricing_page_disabled: true
+  groups.remove:
+    args:
+      id: 77
+  rules.list:
+    args:
+      per_page: 25
+  rules.get:
+    args:
+      id: 88
+  rules.create:
+    args:
+      body:
+        title: Gold posts
+        rule_type: category
+        rule_content: gold
+        authorized_memberships:
+        - 456
+  rules.update:
+    args:
+      id: 88
+      body:
+        authorized_memberships:
+        - 456
+        - 457
+        authorized_roles:
+        - editor
+  rules.remove:
+    args:
+      id: 88
+  coupons.list:
+    args:
+      per_page: 25
+      code: WELCOME10
+  coupons.get:
+    args:
+      id: 99
+  coupons.create:
+    args:
+      body:
+        coupon_code: WELCOME10
+        discount_type: percent
+        discount_amount: 10
+        valid_memberships:
+        - 456
+        should_expire: true
+        expires_on: 1798761600
+  coupons.update:
+    args:
+      id: 99
+      body:
+        usage_amount: 50
+  coupons.remove:
+    args:
+      id: 99
+  reminders.list:
+    args:
+      per_page: 25
+  reminders.get:
+    args:
+      id: 66
+  reminders.create:
+    args:
+      body:
+        trigger_length: 3
+        trigger_interval: days
+        trigger_timing: before
+        trigger_event: sub-expires
+  reminders.update:
+    args:
+      id: 66
+      body:
+        trigger_length: 7
+  reminders.remove:
+    args:
+      id: 66
+  events.list:
+    args:
+      per_page: 25
+      search: login
+  events.get:
+    args:
+      id: '5'
+  webhooks.create:
+    args:
+      body:
+        url: https://example.org/hook
+        event: transaction-completed
+  webhooks.remove:
+    args:
+      id: 48213

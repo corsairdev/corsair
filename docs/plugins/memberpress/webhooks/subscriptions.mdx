@@ -1,0 +1,825 @@
+---
+title: "MemberPress webhooks: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "MemberPress webhooks for Subscriptions: 11 events with payload and response types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MemberPress webhooks reference](/plugins/memberpress/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Created
+
+`subscriptions.created`
+
+Sent when a subscription is created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-created` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Downgraded
+
+`subscriptions.downgraded`
+
+Sent on a downgrade. MemberPress has replaced it with downgradedToRecurring and downgradedToOneTime.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-downgraded` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            downgraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Downgraded To One Time
+
+`subscriptions.downgradedToOneTime`
+
+Sent when a user downgrades their Subscription and the new Subscription is non-recurring (one-time payment).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-downgraded-to-one-time` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            downgradedToOneTime: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Downgraded To Recurring
+
+`subscriptions.downgradedToRecurring`
+
+Sent when a user downgrades their Subscription and the new Subscription is auto-recurring (payments happen automatically each payment cycle).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-downgraded-to-recurring` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            downgradedToRecurring: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Expired
+
+`subscriptions.expired`
+
+Sent when a subscription expires.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-expired` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Paused
+
+`subscriptions.paused`
+
+Sent when a subscription is paused.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-paused` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Resumed
+
+`subscriptions.resumed`
+
+Sent when a subscription is resumed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-resumed` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Stopped
+
+`subscriptions.stopped`
+
+Sent when a subscription is cancelled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-stopped` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            stopped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Upgraded
+
+`subscriptions.upgraded`
+
+Sent on an upgrade. MemberPress has replaced it with upgradedToRecurring and upgradedToOneTime.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-upgraded` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            upgraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Upgraded To One Time
+
+`subscriptions.upgradedToOneTime`
+
+Sent when a user upgrades their Subscription and the new Subscription is non-recurring (one-time payment).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-upgraded-to-one-time` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            upgradedToOneTime: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Upgraded To Recurring
+
+`subscriptions.upgradedToRecurring`
+
+Sent when a user upgrades their Subscription and the new Subscription is auto-recurring (payments happen automatically each payment cycle).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription-upgraded-to-recurring` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        subscriptions: {
+            upgradedToRecurring: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

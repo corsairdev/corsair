@@ -1,0 +1,85 @@
+---
+title: "MemberPress webhooks: Quizzes"
+sidebarTitle: "Quizzes"
+description: "MemberPress webhooks for Quizzes: 1 event with payload and response types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MemberPress webhooks reference](/plugins/memberpress/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Attempt Completed
+
+`quizzes.attemptCompleted`
+
+Sent when a user attempts the quiz.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mpca-quiz-attempt-completed` | Yes | — |
+| `type` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  member: {
+    id: number | string | null
+  } | number | string | null,
+  membership: {
+    id: number | string | null
+  } | number | string | null,
+  subscription: {
+    id: number | string | null
+  } | number | string | null,
+  status: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: transaction-completed | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded | subscription-downgraded | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed,
+  type: string,
+  memberId: number | string | null,
+  transactionId: number | string | null,
+  subscriptionId: number | string | null,
+  membershipId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberpress({
+    webhookHooks: {
+        quizzes: {
+            attemptCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

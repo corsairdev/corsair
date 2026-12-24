@@ -1,0 +1,82 @@
+# @corsair-dev/memberpress
+
+Manage MemberPress members, memberships, subscriptions, transactions, access rules and coupons on your WordPress site.
+
+## Install
+
+```bash
+pnpm add @corsair-dev/memberpress
+```
+
+## Endpoints
+
+| Operation | Operation ID | Risk | Description |
+|-----------|--------------|------|-------------|
+| `coupons.create` | `memberpress.api.coupons.create` | `destructive` | Create a discount code that works right away unless you set a start. |
+| `coupons.get` | `memberpress.api.coupons.get` | `read` | Get one coupon. |
+| `coupons.list` | `memberpress.api.coupons.list` | `read` | List coupons. Set code to find one by its exact code. |
+| `coupons.remove` | `memberpress.api.coupons.remove` | `destructive` | Delete a coupon. |
+| `coupons.update` | `memberpress.api.coupons.update` | `destructive` | Change a coupon. valid_memberships replaces the whole list. |
+| `events.get` | `memberpress.api.events.get` | `read` | Get one event with the record behind it. |
+| `events.list` | `memberpress.api.events.list` | `read` | List what happened: sign-ins, signups, payments and more, with the record behind each. search matches the event name. |
+| `groups.create` | `memberpress.api.groups.create` | `write` | Create an empty group. Its pricing page shows nothing until a membership has this group. |
+| `groups.get` | `memberpress.api.groups.get` | `read` | Get one group. |
+| `groups.list` | `memberpress.api.groups.list` | `read` | List membership groups. |
+| `groups.remove` | `memberpress.api.groups.remove` | `destructive` | Delete a group. Its memberships stay. |
+| `groups.update` | `memberpress.api.groups.update` | `destructive` | Change how a group works: its pricing page, or whether members can switch between its memberships. |
+| `groups.updateText` | `memberpress.api.groups.updateText` | `write` | Edit the name, text or button styles of a group. |
+| `members.create` | `memberpress.api.members.create` | `write` | Add a member who can sign in but has no membership yet. MemberPress emails them nothing. An email that is already used is refused. |
+| `members.createAndNotify` | `memberpress.api.members.createAndNotify` | `destructive` | Add a member and email them a password link, set their password, or put them on a membership at once with transaction. |
+| `members.get` | `memberpress.api.members.get` | `read` | Get one member with their active memberships, address, custom fields and recent payments. |
+| `members.list` | `memberpress.api.members.list` | `read` | List members with their active memberships, address and recent payments. Search by email or username. |
+| `members.remove` | `memberpress.api.members.remove` | `destructive` | Delete a member and their WordPress user. They lose all access. |
+| `members.update` | `memberpress.api.members.update` | `write` | Edit a member's name, address or custom fields. |
+| `members.updateLogin` | `memberpress.api.members.updateLogin` | `destructive` | Change the email or username a member signs in with. |
+| `memberships.create` | `memberpress.api.memberships.create` | `destructive` | Create a membership and publish it, so people can buy it at once. |
+| `memberships.get` | `memberpress.api.memberships.get` | `read` | Get one membership with its price and terms. |
+| `memberships.list` | `memberpress.api.memberships.list` | `read` | List memberships, the products people buy. Set group for one group. |
+| `memberships.remove` | `memberpress.api.memberships.remove` | `destructive` | Delete a membership. |
+| `memberships.update` | `memberpress.api.memberships.update` | `destructive` | Change the price or terms of a membership. New buyers get them. |
+| `memberships.updateText` | `memberpress.api.memberships.updateText` | `write` | Edit the name, button and pricing text of a membership. Price and terms stay. |
+| `reminders.create` | `memberpress.api.reminders.create` | `destructive` | Create a reminder that emails members before or after something happens, such as 3 days before a subscription expires. It uses the default email text, which you edit in WordPress. |
+| `reminders.get` | `memberpress.api.reminders.get` | `read` | Get one reminder. |
+| `reminders.list` | `memberpress.api.reminders.list` | `read` | List reminder emails and what sets each one off. |
+| `reminders.remove` | `memberpress.api.reminders.remove` | `destructive` | Delete a reminder. Those emails stop. |
+| `reminders.update` | `memberpress.api.reminders.update` | `destructive` | Change when a reminder goes out. |
+| `rules.create` | `memberpress.api.rules.create` | `destructive` | Protect content so only the memberships, members or roles you name can see it. It works right away. |
+| `rules.get` | `memberpress.api.rules.get` | `read` | Get one access rule. |
+| `rules.list` | `memberpress.api.rules.list` | `read` | List access rules, which decide who can see protected content. |
+| `rules.remove` | `memberpress.api.rules.remove` | `destructive` | Delete an access rule. The content it protected opens to everyone unless another rule covers it. |
+| `rules.update` | `memberpress.api.rules.update` | `destructive` | Change an access rule. Sending any authorized_ list replaces all four, so include everyone who should keep access. |
+| `subscriptions.cancel` | `memberpress.api.subscriptions.cancel` | `destructive` | Cancel an active subscription at the payment provider. Access lasts until the paid time runs out. |
+| `subscriptions.create` | `memberpress.api.subscriptions.create` | `destructive` | Record a recurring subscription for a member. It charges nobody and gives no access by itself, so add a transaction too. |
+| `subscriptions.expire` | `memberpress.api.subscriptions.expire` | `destructive` | End the access a subscription gave, now. It does not stop later payments, so cancel it as well. |
+| `subscriptions.get` | `memberpress.api.subscriptions.get` | `read` | Get one subscription with its member and membership. |
+| `subscriptions.list` | `memberpress.api.subscriptions.list` | `read` | List recurring subscriptions. Filter by member, membership, coupon or status. |
+| `subscriptions.remove` | `memberpress.api.subscriptions.remove` | `destructive` | Delete a subscription from MemberPress. |
+| `subscriptions.update` | `memberpress.api.subscriptions.update` | `destructive` | Correct what MemberPress stores about a subscription. Use subscriptions.cancel to stop the payments at the provider. |
+| `transactions.create` | `memberpress.api.transactions.create` | `destructive` | Record a payment or give a member access to a membership. It charges nobody. Access starts when status is complete and ends at expires_at. It can email a welcome or a receipt. |
+| `transactions.get` | `memberpress.api.transactions.get` | `read` | Get one transaction with its member and membership. |
+| `transactions.list` | `memberpress.api.transactions.list` | `read` | List payments and granted access. Filter by member, membership, subscription, coupon or status. |
+| `transactions.refund` | `memberpress.api.transactions.refund` | `destructive` | Refund a completed payment through its gateway. The member loses the access it gave. |
+| `transactions.refundAndCancel` | `memberpress.api.transactions.refundAndCancel` | `destructive` | Refund a completed payment and cancel the subscription behind it. |
+| `transactions.remove` | `memberpress.api.transactions.remove` | `destructive` | Delete a transaction. The access it gave ends, and no money goes back. |
+| `transactions.update` | `memberpress.api.transactions.update` | `destructive` | Change a transaction. A new status or expires_at gives or ends access. |
+| `webhooks.create` | `memberpress.api.webhooks.create` | `destructive` | Send an event, or all of them, to an address of yours. Payloads hold member details. Keep the ID, because MemberPress has no call that lists webhooks. |
+| `webhooks.remove` | `memberpress.api.webhooks.remove` | `destructive` | Stop sending events to an address, by the ID webhooks.create returned. |
+
+## Auth
+
+Turn on the Developer Tools add-on in WordPress, then open MemberPress → Developer and copy the API key. The add-on comes with the higher MemberPress plans.
+
+## Webhooks
+
+Handles 44 webhook events. See the reference for payloads and `webhookHooks`.
+
+## Reference
+
+Full docs, types, and examples: https://docs.corsair.dev/plugins/memberpress
+
+## License
+
+Apache-2.0

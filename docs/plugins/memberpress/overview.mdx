@@ -1,0 +1,162 @@
+---
+title: "MemberPress plugin"
+sidebarTitle: "Overview"
+description: "Manage MemberPress members, memberships, subscriptions, transactions, access rules and coupons on your WordPress site."
+---
+
+Use **MemberPress** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Turn on the Developer Tools add-on in WordPress, then open MemberPress → Developer and copy the API key. The add-on comes with the higher MemberPress plans.
+
+A member is a WordPress user. A transaction is what gives access to a membership, so to let someone in for free, use transactions.create with status complete and amount 0. Set `expires_at` to end that access on a date.
+
+Dates are UTC, written like 2027-01-31 00:00:00, and 0000-00-00 00:00:00 means never. Coupon dates are Unix seconds. Changes keep any field you leave out.
+
+Lists show 10 records at a time. Raise `per_page` and use `page` while there are more pages. `search` looks in the email and username for members, the number for transactions and subscriptions, and the title for the rest.
+
+For events, open MemberPress → Developer → Webhooks, add an address and save the webhook key there as `webhook_signature`. MemberPress sends that key with every event but does not sign the body, so read the record again before you act on something important.
+
+[API reference](https://github.com/caseproof/memberpress-rest-api-documentation)
+
+**What you get:**
+
+- 52 typed API operations
+- 44 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/memberpress better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/memberpress better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/memberpress better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/memberpress better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { memberpress } from '@corsair-dev/memberpress';
+
+export const corsair = createCorsair({
+	plugins: [
+		memberpress({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the MemberPress credentials for the selected tenant and account. Supply `api_key`, `site_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+memberpress({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'memberpress',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.memberpress.api.memberships.list({});
+```
+
+
+**`coupons.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.memberpress.api.coupons.create({
+	body: {
+		coupon_code: 'WELCOME10',
+		discount_type: 'percent',
+		discount_amount: 10,
+		valid_memberships: [456],
+		should_expire: true,
+		expires_on: 1798761600,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/memberpress/api) page.
+
+## Webhooks
+
+This plugin registers **44** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/memberpress/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/memberpress/api">
+    Every `memberpress.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/memberpress/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
