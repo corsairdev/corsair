@@ -2887,7 +2887,6 @@ export const fourthwallEndpointInputSchemas = {
 				.array(z.strictObject({ id: identifier, position: z.number().int() }))
 				.optional(),
 			notifications: z.strictObject({ enabled: z.literal(false) }),
-			replacePostId: identifier.optional(),
 		}),
 	}),
 	'posts.createText': z.strictObject({
@@ -2995,7 +2994,6 @@ export const fourthwallEndpointInputSchemas = {
 				hours: z.number().int(),
 				minutes: z.number().int(),
 			}),
-			replacePostId: identifier.optional(),
 		}),
 	}),
 	'posts.createPoll': z.strictObject({
@@ -3112,7 +3110,6 @@ export const fourthwallEndpointInputSchemas = {
 				.array(z.strictObject({ id: identifier, position: z.number().int() }))
 				.optional(),
 			notifications: z.strictObject({ enabled: z.literal(false) }),
-			replacePostId: identifier.optional(),
 		}),
 	}),
 	'posts.createImage': z.strictObject({
@@ -3221,7 +3218,6 @@ export const fourthwallEndpointInputSchemas = {
 			imageDirectUploadData: z
 				.strictObject({ byteSize: z.number().int(), checksum: z.string() })
 				.optional(),
-			replacePostId: identifier.optional(),
 		}),
 	}),
 	'posts.createVideoEmbed': z.strictObject({
@@ -3343,7 +3339,6 @@ export const fourthwallEndpointInputSchemas = {
 			imageResourceId: identifier,
 			mediaUrl: z.string().optional(),
 			skipMediaUrlVerification: z.boolean().optional(),
-			replacePostId: identifier.optional(),
 		}),
 	}),
 	'posts.createAudio': z.strictObject({
@@ -3476,7 +3471,6 @@ export const fourthwallEndpointInputSchemas = {
 			imageResourceId: identifier.optional(),
 			subtitlesResourceId: identifier.optional(),
 			mediaUrl: z.string().optional(),
-			replacePostId: identifier.optional(),
 		}),
 	}),
 	'posts.createVideo': z.strictObject({
@@ -3598,6 +3592,18 @@ export const fourthwallEndpointInputSchemas = {
 		id: segment,
 		body: z.strictObject({
 			name: z.string(),
+			thumbnailResource: z
+				.union([
+					z.strictObject({ type: z.enum(['New']), id: identifier }),
+					z.strictObject({ type: z.enum(['Remove']) }),
+					z.strictObject({ type: z.enum(['Keep']) }),
+				])
+				.optional(),
+		}),
+	}),
+	'postTags.setPosts': z.strictObject({
+		id: segment,
+		body: z.strictObject({
 			postsIds: z.array(z.number().int()).optional(),
 			thumbnailResource: z
 				.union([
@@ -3721,8 +3727,8 @@ export const fourthwallEndpointOutputSchemas = {
 	}),
 	'orders.get': outOrderV1,
 	'orders.getByFriendlyId': outOrderV1,
-	'orders.markDownloaded': z.union([z.null(), z.looseObject({})]),
-	'orders.markDownloadedByFriendlyId': z.union([z.null(), z.looseObject({})]),
+	'orders.markDownloaded': z.null(),
+	'orders.markDownloadedByFriendlyId': z.null(),
 	'fulfillments.create': outFulfillmentResponse,
 	'carts.create': z.looseObject({
 		id: reference.nullish(),
@@ -3838,8 +3844,8 @@ export const fourthwallEndpointOutputSchemas = {
 	'streaming.end': outStreamingStatusV1,
 	'giveaways.create': outOpenApiGiveawayEndpointCreateGiveawayXResponse,
 	'giveaways.finish': outOpenApiGiveawayEndpointCreateGiveawayXResponse,
-	'giveaways.setCheckoutOffer': z.union([z.null(), z.looseObject({})]),
-	'giveaways.disableCheckoutOffer': z.union([z.null(), z.looseObject({})]),
+	'giveaways.setCheckoutOffer': z.null(),
+	'giveaways.disableCheckoutOffer': z.null(),
 	'giveawayLinks.list': outGiveawayPackagesV1,
 	'giveawayLinks.get': outGiveawayLinksV1,
 	'giveawayLinks.create': outGiveawayLinksV1,
@@ -3857,7 +3863,7 @@ export const fourthwallEndpointOutputSchemas = {
 	'webhooks.get': outWebhookConfigurationV1,
 	'webhooks.create': outWebhookConfigurationV1,
 	'webhooks.update': outWebhookConfigurationV1,
-	'webhooks.delete': z.union([z.null(), z.looseObject({})]),
+	'webhooks.delete': z.null(),
 	'webhookEvents.list': z.looseObject({
 		results: z.array(outWebhookEventV1),
 		total: numeric.nullish(),
@@ -3921,6 +3927,7 @@ export const fourthwallEndpointOutputSchemas = {
 	'postTags.get': outMembershipResponseV1TagPostWithPostsIds,
 	'postTags.create': outMembershipResponseCommonId,
 	'postTags.update': z.null(),
+	'postTags.setPosts': z.null(),
 	'postTags.delete': z.null(),
 	'postSeries.list': outMembershipResponseV2SeriesPosts,
 	'postSeries.get': outMembershipResponseV2SeriesPost,

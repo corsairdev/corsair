@@ -5,6 +5,7 @@ import type {
 	RawWebhookRequest,
 } from 'corsair/core';
 import { z } from 'zod';
+import type { Unchecked } from './client';
 import type { FourthwallContext, FourthwallPluginOptions } from './index';
 
 type Headers = RawWebhookRequest['headers'];
@@ -19,7 +20,7 @@ function header(headers: Headers, name: string) {
 	return found.length === 1 && typeof value === 'string' ? value : undefined;
 }
 // The body is untrusted until the signature is checked.
-function json(body: unknown): unknown {
+function json(body: Unchecked): Unchecked {
 	if (typeof body !== 'string') return body;
 	try {
 		return JSON.parse(body);
@@ -104,7 +105,13 @@ const payload = z.looseObject({
 	data: z.looseObject({
 		id: id.nullish(),
 		order: z.looseObject({ id: id.nullish() }).nullish(),
-		product: z.looseObject({ id: id.nullish() }).nullish(),
+		product: z
+			.looseObject({
+				id: id.nullish(),
+				// The reference types the product of an update as a page of one.
+				results: z.array(z.looseObject({ id: id.nullish() })).nullish(),
+			})
+			.nullish(),
 		cartId: id.nullish(),
 		appId: id.nullish(),
 	}),
@@ -120,16 +127,23 @@ const response = z.object({
 		.optional()
 		.describe('The ID of the order, product, donation or other record.'),
 });
-const typeOf = (_: Headers, body: unknown) =>
+const typeOf = (_: Headers, body: Unchecked) =>
 	payload.safeParse(body).data?.type;
-const dataOf = (_: Headers, body: unknown) => {
+const dataOf = (_: Headers, body: Unchecked) => {
 	const event = payload.safeParse(body).data;
 	if (!event) return;
 	// Most events are the record itself. An update wraps it.
 	const { id, order, product, cartId, appId } = event.data;
 	return {
 		...event,
-		resourceId: id ?? order?.id ?? product?.id ?? cartId ?? appId ?? undefined,
+		resourceId:
+			id ??
+			order?.id ??
+			product?.id ??
+			product?.results?.[0]?.id ??
+			cartId ??
+			appId ??
+			undefined,
 	};
 };
 // The first header is signed with the shop's key, the second with a platform app's key.
@@ -150,7 +164,7 @@ function verify({ headers, rawBody }: Delivery, secret: string) {
 type Event = keyof typeof events;
 type Data = z.infer<typeof response>;
 
-function eventOf(headers: Headers, body: unknown): Event | undefined {
+function eventOf(headers: Headers, body: Unchecked): Event | undefined {
 	const type = typeOf(headers, json(body));
 	return (Object.keys(events) as Event[]).find((name) => events[name] === type);
 }

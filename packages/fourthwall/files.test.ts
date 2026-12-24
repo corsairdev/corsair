@@ -19,8 +19,8 @@ const file = {
 };
 const link =
 	'https://storage.googleapis.com/example-bucket/my-design.png?X-Goog-Signature=0a1b2c3d';
-const body = (call?: unknown[]) =>
-	JSON.parse(String((call?.[1] as RequestInit).body));
+const body = (call?: Parameters<typeof fetch>) =>
+	JSON.parse(String(call?.[1]?.body));
 
 it('reads the size of PNG and JPEG images', () => {
 	expect(imageSize(png)).toEqual({ width: 4500, height: 5400 });
@@ -267,4 +267,15 @@ describe('API user', () => {
 			).rejects.toThrow('auth-missing');
 		expect(sent(spy)).toEqual([]);
 	});
+});
+
+it('asks for the client ID when a sign-in needs it', () => {
+	const signIn = (options: Parameters<typeof fourthwall>[0]) =>
+		fourthwall(options).oauthConfig?.authUrl;
+	expect(() => signIn({ authType: 'oauth_2' })).toThrow('oauthClientId');
+	expect(signIn({ authType: 'oauth_2', oauthClientId: 'app_1' })).toBe(
+		'https://my-shop.fourthwall.com/admin/platform-apps/app_1/connect',
+	);
+	// An API user needs no app.
+	expect(signIn({})).toContain('/platform-apps/');
 });

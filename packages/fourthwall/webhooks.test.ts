@@ -30,6 +30,7 @@ it('accepts a delivery signed with the shop key or the app key', () => {
 it.each([
 	[{ order: { id: 'ord_1' }, update: {} }, 'ord_1'],
 	[{ product: { id: 'prd_1' } }, 'prd_1'],
+	[{ product: { results: [{ id: 'prd_2' }], page: 0 } }, 'prd_2'],
 	[{ cartId: 'crt_1' }, 'crt_1'],
 	[{ appId: 'app_1' }, 'app_1'],
 	[{ email: 'sam@example.org' }, undefined],

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { CorsairEndpoint } from 'corsair/core';
 import { FileInputSchema, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
+import type { Unchecked } from '../client';
 import { send, withRenewal } from '../client';
 import type { FourthwallContext } from '../index';
 import type { Route } from './routes';
@@ -37,8 +38,8 @@ export const fileSchemas = {
 export const fileMeta = {
 	'products.addDigitalFile': {
 		description:
-			'Add a file of up to 25 MB to a digital product. Buyers can download it.',
-		riskLevel: 'write' as const,
+			'Add a file of up to 25 MB to a digital product. Buyers can download it, and a downloaded file cannot be taken back.',
+		riskLevel: 'destructive' as const,
 	},
 	'media.uploadImage': {
 		description:
@@ -73,7 +74,7 @@ const route = (
 function parse<T>(
 	schema: z.ZodType<T>,
 	// Whatever the caller or the vendor sent. The schema decides.
-	value: unknown,
+	value: Unchecked,
 	message: string,
 ): T {
 	const result = schema.safeParse(value);
@@ -84,9 +85,9 @@ function parse<T>(
 const badInput = (name: Name) =>
 	'Invalid Fourthwall ' + name + ' input at {at}.';
 const badReply = (name: Name) =>
-	'Invalid or empty Fourthwall ' +
+	'Fourthwall accepted ' +
 	name +
-	' response at {at}. Check the outcome before retrying.';
+	', but its reply was unexpected at {at}. Check the outcome before retrying.';
 
 // The upload link points at Google Cloud Storage. It is signed already, so the
 // shop's credential never goes there, and no other address is accepted.

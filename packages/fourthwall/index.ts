@@ -82,7 +82,14 @@ export function fourthwall<const T extends FourthwallPluginOptions>(
 		authConfig: fourthwallAuthConfig,
 		oauthConfig: {
 			providerName: 'Fourthwall',
-			authUrl: signInUrl(options.oauthClientId),
+			get authUrl() {
+				// Read when a sign-in starts, not by calls with a saved token.
+				if (options.authType === 'oauth_2' && !options.oauthClientId)
+					throw new Error(
+						'Fourthwall sign-in needs oauthClientId, the client ID of your app, in the plugin options.',
+					);
+				return signInUrl(options.oauthClientId);
+			},
 			tokenUrl: 'https://api.fourthwall.com/open-api/v1.0/platform/token',
 			scopes: [],
 			requiresRegisteredRedirect: true,

@@ -15,6 +15,8 @@ export type Route = {
 	host?: string;
 	/** Media type of a reply that is not JSON. It comes back as text. */
 	accept?: string;
+	/** The reply says nothing beyond success. The operation returns null. */
+	empty?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -127,6 +129,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Archive a product. It leaves the shop and cannot be brought back.',
+		empty: true,
 	},
 	'products.addImages': {
 		method: 'POST',
@@ -134,7 +137,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add images from the media library to a product. Upload them first with media.uploadImage.',
+			'Add images from the media library to a product. Upload them first with media.uploadImage. Buyers see them if the product is on sale.',
 	},
 	'products.removeImages': {
 		method: 'DELETE',
@@ -296,6 +299,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Mark the files of a digital order as downloaded. If the order has no file and you give defaultFileUrl, the buyer gets that file.',
+		empty: true,
 	},
 	'orders.markDownloadedByFriendlyId': {
 		method: 'PUT',
@@ -304,6 +308,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Mark the files of a digital order as downloaded, by the short ID the buyer sees. If it has no file and you give defaultFileUrl, the buyer gets that file.',
+		empty: true,
 	},
 	'fulfillments.create': {
 		method: 'POST',
@@ -544,6 +549,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create or replace the giveaway offer that buyers see at checkout.',
+		empty: true,
 	},
 	'giveaways.disableCheckoutOffer': {
 		method: 'DELETE',
@@ -551,6 +557,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Turn off the giveaway offer at checkout.',
+		empty: true,
 	},
 	'giveawayLinks.list': {
 		method: 'GET',
@@ -641,6 +648,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a webhook, so its address stops getting events.',
+		empty: true,
 	},
 	'webhookEvents.list': {
 		method: 'GET',
@@ -688,6 +696,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Set the analytics tags of a member.',
+		empty: true,
 	},
 	'tiers.list': {
 		method: 'GET',
@@ -718,6 +727,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the name, text, image or price of a membership tier. Send every price, in cents for each currency.',
+		empty: true,
 	},
 	'posts.list': {
 		method: 'GET',
@@ -811,6 +821,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace an image post. This can publish it, change who can see it and email members.',
+		empty: true,
 	},
 	'posts.draftVideoEmbed': {
 		method: 'POST',
@@ -888,6 +899,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Pin a post to the top of the feed.',
+		empty: true,
 	},
 	'posts.unpin': {
 		method: 'DELETE',
@@ -895,6 +907,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Unpin a post.',
+		empty: true,
 	},
 	'posts.delete': {
 		method: 'DELETE',
@@ -902,6 +915,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a membership post.',
+		empty: true,
 	},
 	'postTags.list': {
 		method: 'GET',
@@ -932,6 +946,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Rename a post tag.',
+		empty: true,
+	},
+	'postTags.setPosts': {
+		method: 'PATCH',
+		path: '/open-api/v1.1/memberships/tags/posts/{id}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Set which posts have a tag. Send the full list: Fourthwall does not say what happens to posts you leave out.',
+		empty: true,
 	},
 	'postTags.delete': {
 		method: 'DELETE',
@@ -939,6 +963,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a post tag and remove it from its posts.',
+		empty: true,
 	},
 	'postSeries.list': {
 		method: 'GET',
@@ -969,6 +994,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the title, text, images and posts of a series. Posts left out are removed from it.',
+		empty: true,
 	},
 	'postSeries.delete': {
 		method: 'DELETE',
@@ -976,5 +1002,6 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a series. Its posts stay.',
+		empty: true,
 	},
 } as const satisfies Record<string, Route>;

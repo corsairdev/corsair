@@ -52,9 +52,12 @@ function operation<K extends Id>(
 			!Object.keys(raw).length;
 		if (!output.success || empty)
 			throw new Error(
-				'Invalid or empty Fourthwall ' +
-					id +
-					' response at ' +
+				(routes[id].riskLevel === 'read'
+					? 'Invalid or empty Fourthwall ' + id + ' response at '
+					: // The change is made by now. Only the reply is not what the reference shows.
+						'Fourthwall accepted ' +
+						id +
+						', but its reply was unexpected at ') +
 					place(output.error?.issues[0]) +
 					'.' +
 					(routes[id].riskLevel === 'read'
@@ -234,6 +237,7 @@ export const endpoints = {
 		get: operation('postTags.get'),
 		create: operation('postTags.create'),
 		update: operation('postTags.update'),
+		setPosts: operation('postTags.setPosts'),
 		delete: operation('postTags.delete'),
 	},
 	postSeries: {

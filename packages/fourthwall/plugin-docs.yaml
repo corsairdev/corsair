@@ -5,7 +5,8 @@ category: commerce
 docsUrl: https://docs.fourthwall.com/
 recommendedAuth: api_key
 authInstructions:
-  oauth_2: In your shop, open Settings, then Platform apps, and create an app with the redirect URL shown here. Copy its client ID and client secret.
+  oauth_2: 'In your shop, open Settings, then Platform apps, and create an app with the redirect URL shown here. Add scopes on its Scopes tab: a new app has none. Copy its
+    client ID and client secret. Pass the client ID to the plugin as `oauthClientId` too, because Fourthwall wants it in the sign-in address.'
   managed: Managed sign-in requires a Corsair app registration and a Hub provider for fourthwall. Until both are enabled, use your own OAuth app.
 connect:
   fields:
@@ -23,8 +24,41 @@ overviewNote: 'There are two ways to connect.
   - **`api_key`**: an API user for your own shop. A shop owner with the Super Admin role opens **Settings > For developers** and creates one under **Open API**. Fourthwall
   shows the username and password once.
 
-  - **`oauth_2`**: your own Fourthwall app. Create it under **Settings > Platform apps**, set the redirect URL and choose its scopes there. Fourthwall puts the client ID in
-  the sign-in address, so pass it to the plugin as `oauthClientId`. An app works on your own shop at once. Other shops can install it after Fourthwall reviews it.
+  - **`oauth_2`**: your own Fourthwall app. Create it under **Settings > Platform apps**, set the redirect URL and add scopes on the Scopes tab, because a new app has none.
+  Fourthwall puts the client ID in the sign-in address, so pass it to the plugin as `oauthClientId`. An app works on your own shop at once. Other shops can install it after
+  Fourthwall reviews it.
+
+
+  Scopes for each group of operations. `productTemplates` needs none.
+
+
+  | Operations | Scopes |
+
+  | --- | --- |
+
+  | Shop, settings | `shop_read`, `settings_read` |
+
+  | Products, collections, customizations | `offer_read`, `offer_write` |
+
+  | Orders, carts, external orders | `order_read`, `order_write` |
+
+  | Fulfillments | `fulfillment_write` |
+
+  | Promotions | `promotions_read`, `promotions_write` |
+
+  | Donations, thank-yous, mailing list | `donation_read`, `thankyou_read`, `mailing_list_read` |
+
+  | Gifting, giveaways, streaming | `giveaway_read`, `giveaway_write` |
+
+  | Samples | `samples_read`, `samples_write` |
+
+  | Members, tiers, posts, tags, series | `memberships_read`, `memberships_write` |
+
+  | Reports | `analytics_read` |
+
+  | Domain | `dns_read`, `dns_write` |
+
+  | Webhooks | `webhook_read`, `webhook_write` |
 
 
   Fourthwall keeps prices, products and orders in the shop, and posts and tiers under memberships. `products.create`, `posts.draftText` and the other `draft` operations save
@@ -732,6 +766,13 @@ apiExamples:
       id: 1
       body:
         name: Acme
+  postTags.setPosts:
+    args:
+      id: 1
+      body:
+        postsIds:
+        - 101
+        - 102
   postTags.delete:
     args:
       id: 1

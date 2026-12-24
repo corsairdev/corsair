@@ -89,9 +89,10 @@ pnpm add @corsair-dev/fourthwall
 | `postTags.delete` | `fourthwall.api.postTags.delete` | `destructive` | Delete a post tag and remove it from its posts. |
 | `postTags.get` | `fourthwall.api.postTags.get` | `read` | Read one post tag. |
 | `postTags.list` | `fourthwall.api.postTags.list` | `read` | List the tags of membership posts. Raise page to read more. |
+| `postTags.setPosts` | `fourthwall.api.postTags.setPosts` | `destructive` | Set which posts have a tag. Send the full list: Fourthwall does not say what happens to posts you leave out. |
 | `postTags.update` | `fourthwall.api.postTags.update` | `write` | Rename a post tag. |
-| `products.addDigitalFile` | `fourthwall.api.products.addDigitalFile` | `write` | Add a file of up to 25 MB to a digital product. Buyers can download it. |
-| `products.addImages` | `fourthwall.api.products.addImages` | `write` | Add images from the media library to a product. Upload them first with media.uploadImage. |
+| `products.addDigitalFile` | `fourthwall.api.products.addDigitalFile` | `destructive` | Add a file of up to 25 MB to a digital product. Buyers can download it, and a downloaded file cannot be taken back. |
+| `products.addImages` | `fourthwall.api.products.addImages` | `write` | Add images from the media library to a product. Upload them first with media.uploadImage. Buyers see them if the product is on sale. |
 | `products.archive` | `fourthwall.api.products.archive` | `destructive` | Archive a product. It leaves the shop and cannot be brought back. |
 | `products.create` | `fourthwall.api.products.create` | `write` | Create a hidden product. A design product prints your artwork on a template, a digital product sells files, and a customization product uses a sketch from customizations.create. Fourthwall allows 5 of these a minute. Publish it with products.setState. |
 | `products.createAndPublish` | `fourthwall.api.products.createAndPublish` | `destructive` | Create a product and put it on sale in the shop right away. A design product prints your artwork on a template, a digital product sells files, and a customization product uses a sketch from customizations.create. Fourthwall allows 5 of these a minute. |
