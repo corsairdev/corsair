@@ -22,7 +22,7 @@ pnpm add @corsair-dev/learnworlds
 | `affiliates.listUpcomingPayouts` | `learnworlds.api.affiliates.listUpcomingPayouts` | `read` | Get upcoming affiliate payouts. |
 | `assessments.listResponses` | `learnworlds.api.assessments.listResponses` | `read` | Get assessment responses. |
 | `assessments.review` | `learnworlds.api.assessments.review` | `destructive` | Review the submission of a user's assessment submission. Applies grades and feedback to the learner submission. |
-| `bulk.addTags` | `learnworlds.api.bulk.addTags` | `destructive` | Add tags to many users. Queues a job. Pass job_id to jobs.get to check the result. |
+| `bulk.addTags` | `learnworlds.api.bulk.addTags` | `write` | Add tags to many users. Queues a job. Pass job_id to jobs.get to check the result. A tag change can start automations that message learners. |
 | `bulk.addToGroup` | `learnworlds.api.bulk.addToGroup` | `destructive` | Add many users to a user group. Queues a job. Pass job_id to jobs.get to check the result. |
 | `bulk.addToSeatOffering` | `learnworlds.api.bulk.addToSeatOffering` | `destructive` | Add many users to a seat offering. Queues a job. Pass job_id to jobs.get to check the result. |
 | `bulk.addUsers` | `learnworlds.api.bulk.addUsers` | `destructive` | Add many users. Queues a job. Pass job_id to jobs.get to check the result. Can email learners. |
@@ -32,7 +32,7 @@ pnpm add @corsair-dev/learnworlds
 | `bulk.occupySeat` | `learnworlds.api.bulk.occupySeat` | `destructive` | Give a seat to many members of a seat offering. Queues a job. Pass job_id to jobs.get to check the result. |
 | `bulk.removeFromGroup` | `learnworlds.api.bulk.removeFromGroup` | `destructive` | Remove many users from a user group. Queues a job. Pass job_id to jobs.get to check the result. |
 | `bulk.removeFromSeatOffering` | `learnworlds.api.bulk.removeFromSeatOffering` | `destructive` | Remove many users from a seat offering. Queues a job. Pass job_id to jobs.get to check the result. |
-| `bulk.removeTags` | `learnworlds.api.bulk.removeTags` | `destructive` | Remove tags from many users. Queues a job. Pass job_id to jobs.get to check the result. |
+| `bulk.removeTags` | `learnworlds.api.bulk.removeTags` | `write` | Remove tags from many users. Queues a job. Pass job_id to jobs.get to check the result. A tag change can start automations that message learners. |
 | `bulk.resetProgress` | `learnworlds.api.bulk.resetProgress` | `destructive` | Reset the progress of many users. Queues a job. Pass job_id to jobs.get to check the result. Can also delete certificates. |
 | `bulk.unenroll` | `learnworlds.api.bulk.unenroll` | `destructive` | Unenroll many users. Queues a job. Pass job_id to jobs.get to check the result. |
 | `bundles.get` | `learnworlds.api.bundles.get` | `read` | Get a bundle. |
@@ -143,7 +143,7 @@ On a Learning Center or High Volume plan, open Settings → Developers → API. 
 
 ## Webhooks
 
-Handles 18 webhook events. See the reference for payloads and `webhookHooks`.
+Handles 17 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 
