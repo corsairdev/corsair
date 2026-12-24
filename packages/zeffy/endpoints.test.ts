@@ -85,7 +85,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
-	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	const e = await call(first.id, {}).catch((err) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
 	expect(e.message).toContain('slow_down');
@@ -157,7 +157,7 @@ it('does not take an unreadable reply for a finished delete', async () => {
 	const mock = intercept();
 	mock.mockResolvedValueOnce(new Response('unavailable', { status: 200 }));
 	await expect(call('contacts.remove', { id: 'c1' })).rejects.toThrow(
-		/unreadable.*Check the outcome before retrying/,
+		/accepted contacts\.remove, but its reply couldn't be read\. Check the outcome before retrying/,
 	);
 });
 it('pages with the returned cursor and accepts an empty list', async () => {
@@ -189,6 +189,7 @@ it('pages with the returned cursor and accepts an empty list', async () => {
 	);
 });
 it('saves back the contact it read, with cleared fields', async () => {
+	// Each operation takes its own fields, so a fixture is read as names and values.
 	const contact = wire.find((x) => x.id === 'contacts.get')!.response as Record<
 		string,
 		unknown
@@ -236,4 +237,42 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) =>
+			!schemas[t.id].output.safeParse([[]]).success &&
+			!['contacts.remove'].includes(t.id),
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
+	// No documented reply: blank or any JSON is a finished change.
+	for (const t of writes.filter((t) => ['contacts.remove'].includes(t.id)))
+		for (const body of ['', '{}', 'true', '{"id":"1"}'])
+			expect(await reply(t, body)).toBeNull();
+});
+
+it('does not take an error in a success reply for a finished change', async () => {
+	const t = wire.find((x) => x.id === 'contacts.remove')!;
+	for (const body of [{ error: 'private' }, { success: false }]) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json(body));
+		await expect(call(t.id, t.args)).rejects.toThrow();
+	}
 });

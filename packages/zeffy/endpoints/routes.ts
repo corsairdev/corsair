@@ -104,6 +104,7 @@ export const routes = {
 			'Permanently delete a contact. Zeffy refuses one with an active membership or recurring donation.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'campaigns.list': {
 		method: 'GET',

@@ -155,7 +155,7 @@ it('routes every documented event and refuses an old or altered delivery', async
 });
 
 it('publishes the record a before hook receives, for every event', async () => {
-	const bodies: unknown[] = [
+	const bodies = [
 		'payment.completed',
 		'payment.created',
 		'payment.updated',
