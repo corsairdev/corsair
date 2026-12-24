@@ -126,15 +126,33 @@ describe('time zones', () => {
 			['Etc/UTC', 'UTC'],
 		] as const)
 			expect(zoneOrThrow(asked).id).toBe(name);
-		// The clock is the same as Denver's since the end of 2022.
-		const juarez = zoneOrThrow('America/Ciudad_Juarez');
-		expect(juarez.id).toBe('America/Denver');
-		expect(
-			format(
-				{ allDay: false, wall: Date.UTC(2027, 6, 1, 9), zone: juarez },
-				UTC,
-			),
-		).toBe('2027-07-01T15:00:00Z');
+	});
+
+	it('borrows the name of another zone only while the clocks agree', () => {
+		const at = (timeZone: string, start: string, recurrenceRule?: string) => {
+			const file = createFile(
+				{ title: 'x', start, timeZone, recurrenceRule },
+				'borrow-00001',
+			);
+			const { start: saved, timeZone: zone } = describeFirst(file);
+			return [new Date(saved).toISOString().slice(0, 16), zone];
+		};
+		// The same clock as Denver since December 2022, and an hour ahead the month before.
+		const juarez = 'America/Ciudad_Juarez';
+		expect(at(juarez, '2023-07-01T09:00:00')).toEqual([
+			'2023-07-01T15:00',
+			'America/Denver',
+		]);
+		expect(at(juarez, '2022-11-15T09:00:00')).toEqual([
+			'2022-11-15T15:00',
+			'UTC',
+		]);
+		expect(() => at(juarez, '2022-11-15T09:00:00', 'FREQ=DAILY')).toThrow(
+			/does not know this timeZone/,
+		);
+		expect(at(juarez, '2023-07-01T09:00:00', 'FREQ=DAILY')[1]).toBe(
+			'America/Denver',
+		);
 	});
 
 	it('refuses an offset no clock has', () => {
@@ -865,7 +883,7 @@ describe('importing', () => {
 		);
 		expect(() =>
 			made(odd, at('DTSTART', '20260101T100000'), 'RRULE:FREQ=DAILY'),
-		).toThrow(/time zone made up by the file/);
+		).toThrow(/time zone iCloud does not know/);
 	});
 
 	it('gives an event without a uid the same one every time', () => {

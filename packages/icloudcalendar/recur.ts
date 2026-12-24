@@ -53,7 +53,8 @@ const date = (year: number, month: number, day: number) =>
 	Date.UTC(year, month, day);
 const daysIn = (year: number, month: number) =>
 	new Date(date(year, month + 1, 0)).getUTCDate();
-const weekday = (day: number) => new Date(day).getUTCDay();
+/** 1 January 1970 was a Thursday. Asked for millions of times, so without a Date each. */
+const weekday = (day: number) => (((day / DAY) % 7) + 11) % 7;
 
 /** The days of [start, end) that are one of these weekdays, or the nth of them. */
 function byWeekday(
@@ -62,15 +63,19 @@ function byWeekday(
 	wanted: { nth: number; day: number }[],
 ): number[] {
 	const found: number[] = [];
+	const final = end - DAY;
+	const startsOn = weekday(start);
+	const endsOn = weekday(final);
 	for (const { nth, day } of wanted) {
-		const first = start + ((day - weekday(start) + 7) % 7) * DAY;
-		const all: number[] = [];
-		for (let at = first; at < end; at += 7 * DAY) all.push(at);
-		if (!nth) found.push(...all);
-		else {
-			const one = all.at(nth > 0 ? nth - 1 : nth);
-			if (one !== undefined) found.push(one);
+		const first = start + ((day - startsOn + 7) % 7) * DAY;
+		if (!nth) {
+			for (let at = first; at < end; at += 7 * DAY) found.push(at);
+			continue;
 		}
+		const last = final - ((endsOn - day + 7) % 7) * DAY;
+		const one =
+			nth > 0 ? first + (nth - 1) * 7 * DAY : last + (nth + 1) * 7 * DAY;
+		if (one >= start && one < end) found.push(one);
 	}
 	return found;
 }
@@ -156,7 +161,12 @@ export function ruleDates(
 		return (day: number) => !picked || picked.has(day);
 	};
 
-	const ofMonth = (year: number, month: number): number[] => {
+	/** `inYear` says which weekdays of the whole year count, for a yearly rule without BYMONTH. */
+	const ofMonth = (
+		year: number,
+		month: number,
+		inYear?: (day: number) => boolean,
+	): number[] => {
 		const length = daysIn(year, month);
 		const begin = date(year, month, 1);
 		if (monthDays)
@@ -164,12 +174,7 @@ export function ruleDates(
 				.map((n) => (n < 0 ? length + n + 1 : n))
 				.filter((n) => n >= 1 && n <= length)
 				.map((n) => begin + (n - 1) * DAY)
-				.filter(
-					// In a yearly rule without BYMONTH, "first Monday" means of the year.
-					freq === 'YEARLY' && !months
-						? onNthWeekday(date(year, 0, 1), date(year + 1, 0, 1))
-						: onNthWeekday(begin, begin + length * DAY),
-				);
+				.filter(inYear ?? onNthWeekday(begin, begin + length * DAY));
 		if (days) return byWeekday(begin, begin + length * DAY, days);
 		// A month without this day has none: the 31st is not moved to the 30th.
 		return startDate <= length ? [begin + (startDate - 1) * DAY] : [];
@@ -216,7 +221,8 @@ export function ruleDates(
 			(monthDays || days
 				? Array.from({ length: 12 }, (_, m) => m)
 				: [startMonth]);
-		return wanted.flatMap((month) => ofMonth(year, month));
+		const inYear = months ? undefined : onNthWeekday(begin, end);
+		return wanted.flatMap((month) => ofMonth(year, month, inYear));
 	};
 
 	const weekBegin = startDay - ((weekday(startDay) - weekStart + 7) % 7) * DAY;

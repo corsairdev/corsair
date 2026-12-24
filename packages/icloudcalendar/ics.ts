@@ -12,10 +12,11 @@ import {
 	format,
 	icalTime,
 	instant,
-	namedLike,
+	keptZone,
 	namedZone,
 	onClock,
 	readWhen,
+	savedAs,
 	UTC,
 	vtimezone,
 	wallOf,
@@ -805,6 +806,7 @@ function setAlerts(part: Part, minutes: number[]) {
 function readTimes(
 	fields: EventFields,
 	old: { start: When; end: When } | null,
+	repeats: boolean,
 ): { start: When; end: When } | null {
 	if (fields.start === undefined && fields.end === undefined) {
 		if (fields.timeZone === undefined) return null;
@@ -835,7 +837,10 @@ function readTimes(
 		end = { ...end, wall: end.wall + DAY };
 	if (instant(end, UTC) < instant(start, UTC))
 		throw invalid('end is before start.');
-	return { start, end };
+	// Without a timeZone from the caller, the event stays in the one it has.
+	return fields.timeZone
+		? { start: savedAs(start, repeats), end: savedAs(end, repeats) }
+		: { start, end };
 }
 
 function applyFields(part: Part, fields: EventFields, file: File) {
@@ -890,7 +895,7 @@ export function createFile(
 	fields: EventFields & { title: string; start: string },
 	uid: string,
 ): File {
-	const times = readTimes(fields, null);
+	const times = readTimes(fields, null, Boolean(fields.recurrenceRule));
 	if (!times) throw invalid('start is needed.');
 	const file = newFile();
 	const part = new ICAL.Component('vevent');
@@ -944,10 +949,16 @@ function untilDay(day: number, start: When): ICAL.Time {
 /** Changes the event, or the whole series. */
 export function updateSeries(file: File, fields: EventFields) {
 	const { part, start: oldStart, end: oldEnd } = whole(file);
-	const times = readTimes(fields, { start: oldStart, end: oldEnd });
-	const start = times?.start ?? oldStart;
 	const rrule = part.getFirstPropertyValue('rrule');
 	const oldRule = rrule instanceof ICAL.Recur ? rrule : null;
+	const times = readTimes(
+		fields,
+		{ start: oldStart, end: oldEnd },
+		fields.recurrenceRule === undefined
+			? oldRule !== null
+			: fields.recurrenceRule !== null,
+	);
+	const start = times?.start ?? oldStart;
 	const newRule = fields.recurrenceRule
 		? readRule(fields.recurrenceRule, start, fields)
 		: null;
@@ -1073,7 +1084,11 @@ export function updateOccurrence(
 		setTime(part, 'dtend', found.end);
 		file.addSubcomponent(part);
 	}
-	const times = readTimes(fields, { start: found.start, end: found.end });
+	const times = readTimes(
+		fields,
+		{ start: found.start, end: found.end },
+		false,
+	);
 	if (times) {
 		setTime(part, 'dtstart', times.start);
 		part.removeAllProperties('duration');
@@ -1271,20 +1286,19 @@ export function splitForImport(files: File[], most: number): ToImport[] {
  * the same clock, or UTC when there is none and the event is on a single date.
  */
 function nameZones(event: Part, file: File, repeats: boolean) {
-	const around = startOf(event, file).wall;
+	const from = instant(startOf(event, file), UTC);
 	for (const property of event.getAllProperties()) {
 		const tzid = property.getFirstParameter('tzid');
 		const zone = tzid ? zoneFor(tzid, file) : null;
 		if (!zone || zone === UTC) continue;
 		const named =
-			namedZone(zone.id) ??
-			namedLike(zone, around) ??
+			keptZone(zone, from) ??
 			// An old series, in a file that only knows the rules of today.
-			(repeats ? namedLike(zone, Date.now()) : null);
+			(repeats && !namedZone(zone.id) ? keptZone(zone, Date.now()) : null);
 		if (named) property.setParameter('tzid', named.id);
 		else if (repeats)
 			throw new ICloudCalendarError(
-				'This event repeats in a time zone made up by the file, and iCloud does not keep those. Give it one like America/New_York.',
+				'This event repeats in a time zone iCloud does not know, and no other one had the same clock on all its dates. Give it one like America/New_York.',
 				'bad_file',
 			);
 		else if (['dtstart', 'dtend'].includes(property.name)) {

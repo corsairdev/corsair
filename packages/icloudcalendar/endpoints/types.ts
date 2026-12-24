@@ -246,7 +246,7 @@ export const schemas = {
 			truncated: z
 				.boolean()
 				.describe(
-					'More events matched than limit, and there is no next page. Raise limit, or ask for a shorter range or fewer calendars.',
+					'More events matched than limit, and there is no next page. Raise limit, or ask for a shorter range, fewer calendars or a query. More than 1,000 matches at the same time in one calendar cannot all be listed.',
 				),
 			problems: z
 				.array(Problem)

@@ -145,6 +145,7 @@ it('answers at once whatever a rule lists', () => {
 	);
 	for (const rule of [
 		`FREQ=YEARLY;COUNT=999999999;BYMONTHDAY=${count(31)};BYDAY=${every}`,
+		`FREQ=YEARLY;COUNT=999999999;BYMONTH=${count(12)};BYDAY=${every}`,
 		`FREQ=YEARLY;COUNT=999999999;BYYEARDAY=${count(366)};BYDAY=${every}`,
 		`FREQ=MONTHLY;COUNT=999999999;BYMONTHDAY=${count(31)};BYDAY=${every}`,
 		`FREQ=YEARLY;COUNT=999999999;BYYEARDAY=${count(366)};BYHOUR=${count(20)};BYMINUTE=1,2,3,4,5`,

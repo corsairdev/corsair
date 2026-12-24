@@ -92,8 +92,8 @@ const zones = new Map<string, Zone>();
 
 /**
  * What to call a zone, by what Node calls it. The first ones are the names people
- * use now. The last five are newer than iCloud: it throws their definition away
- * (measured 2026-12-24), so they get an older name with the same clock.
+ * use now. The last three are newer than iCloud, which throws away the definition
+ * of a zone it has no name for (measured 2026-12-24). They get their older name.
  */
 const NAMES: Record<string, string> = {
 	'Africa/Asmera': 'Africa/Asmara',
@@ -112,8 +112,6 @@ const NAMES: Record<string, string> = {
 	'Atlantic/Faeroe': 'Atlantic/Faroe',
 	'Pacific/Ponape': 'Pacific/Pohnpei',
 	'Pacific/Truk': 'Pacific/Chuuk',
-	'America/Ciudad_Juarez': 'America/Denver',
-	'America/Coyhaique': 'America/Punta_Arenas',
 	'America/Nuuk': 'America/Godthab',
 	'Europe/Kyiv': 'Europe/Kiev',
 	'Pacific/Kanton': 'Pacific/Enderbury',
@@ -155,29 +153,53 @@ export function namedZone(id: string): Zone | null {
 	return zone;
 }
 
+/**
+ * Zones iCloud has no name for that never had another one, and what is saved in
+ * their place. The clocks are the same now, but were not always.
+ */
+const STAND_INS: Record<string, string> = {
+	'America/Ciudad_Juarez': 'America/Denver',
+	'America/Coyhaique': 'America/Punta_Arenas',
+};
+
 /** One for each clock in use, by the name most people know it by. */
 const COMMON =
 	'America/New_York America/Chicago America/Denver America/Phoenix America/Los_Angeles America/Anchorage Pacific/Honolulu America/Halifax America/St_Johns America/Mexico_City America/Bogota America/Caracas America/Santiago America/Sao_Paulo America/Havana Atlantic/Azores Europe/London Africa/Lagos Europe/Berlin Africa/Johannesburg Africa/Cairo Asia/Jerusalem Asia/Beirut Europe/Athens Europe/Moscow Asia/Tehran Asia/Dubai Asia/Kabul Asia/Karachi Asia/Kolkata Asia/Kathmandu Asia/Dhaka Asia/Yangon Asia/Bangkok Asia/Shanghai Asia/Tokyo Australia/Adelaide Australia/Darwin Australia/Brisbane Australia/Sydney Australia/Lord_Howe Pacific/Noumea Pacific/Auckland Pacific/Chatham Pacific/Tongatapu Pacific/Kiritimati'.split(
 		' ',
 	);
 
-/** A zone with a name whose clock reads the same as this one's in the years around an instant. */
-export function namedLike(zone: Zone, around: number): Zone | null {
-	const year = new Date(around).getUTCFullYear();
-	const [start, end] = [Date.UTC(year, 0, 1), Date.UTC(year + 3, 0, 1)];
+/** This zone by a name iCloud keeps, or one whose clock reads the same in the three years from an instant on. */
+export function keptZone(zone: Zone, from: number): Zone | null {
+	const standIn = STAND_INS[zone.id];
+	const named = standIn ? null : namedZone(zone.id);
+	if (named) return named;
 	const clockOf = (one: Zone) =>
-		JSON.stringify([one.toWall(start) - start, changes(one, start, end)]);
+		JSON.stringify(changes(one, from, from + 3 * 366 * DAY));
 	const wanted = clockOf(zone);
-	for (const id of COMMON) {
+	for (const id of standIn ? [standIn, ...COMMON] : COMMON) {
 		const known = namedZone(id);
 		if (
 			known &&
-			known.toWall(start) === zone.toWall(start) &&
+			known.toWall(from) === zone.toWall(from) &&
 			clockOf(known) === wanted
 		)
 			return known;
 	}
 	return null;
+}
+
+/** A time a caller gave, in a zone iCloud keeps. */
+export function savedAs(when: When, repeats: boolean): When {
+	if (when.allDay || !when.zone || !STAND_INS[when.zone.id]) return when;
+	const utc = when.zone.toUtc(when.wall);
+	const zone = keptZone(when.zone, utc);
+	if (zone) return onClock(utc, zone);
+	if (repeats)
+		throw new ICloudCalendarError(
+			'iCloud does not know this timeZone, and no other one had the same clock on all these dates. Start the series later, or use another timeZone.',
+			'invalid',
+		);
+	return { allDay: false, wall: utc, zone: UTC };
 }
 
 export function zoneOrThrow(id: string): Zone {
