@@ -55,7 +55,9 @@ it.each(cases)('$id sends the documented request', async (c) => {
 		? 'https://order.gelatoapis.com/v4'
 		: c.id === 'shipping.methods'
 			? 'https://shipment.gelatoapis.com/v1'
-			: 'https://product.gelatoapis.com/v3';
+			: c.id.startsWith('stores.')
+				? 'https://ecommerce.gelatoapis.com/v1'
+				: 'https://product.gelatoapis.com/v3';
 	expect(url).toBe(base + c.path);
 	expect(sent).toMatchObject({
 		method: c.method,
@@ -180,6 +182,62 @@ it('keeps products whose weight Gelato leaves empty', async () => {
 		reply('products.search', { products: [product], hits: {} }),
 	).resolves.toEqual({ products: [product] });
 });
+// Gelato's docs leave these out: fields that are empty until a product is
+// published, and fields it sends without listing them.
+it('keeps every field of a store product, documented or not', async () => {
+	const unpublished = {
+		id: '2c078c4b-434c-4d57-8afb-1b41780d97a3',
+		externalId: null,
+		title: 'Poster',
+		status: 'created',
+		publishedAt: null,
+		isReadyToPublish: true,
+		productImages: [],
+		variants: [
+			{ id: 'v1', title: 'A4', productUid: null, connectionStatus: 'ignored' },
+		],
+	};
+	await expect(reply('stores.getProduct', unpublished)).resolves.toEqual(
+		unpublished,
+	);
+	const products = [unpublished, { id: 'without-variants' }];
+	await expect(reply('stores.listProducts', { products })).resolves.toEqual({
+		products,
+	});
+	const stores = [
+		{ id: 's1', name: 'My shop', platform: 'wix' },
+		{ name: null },
+	];
+	await expect(reply('stores.list', { stores })).resolves.toEqual({ stores });
+});
+it('sends only the store paging the caller asked for', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ products: [] }));
+	await expect(
+		account.api.stores.listProducts({ storeId: 's1' }),
+	).resolves.toEqual({ products: [] });
+	expect(fetcher.mock.lastCall?.[0]).toBe(
+		'https://ecommerce.gelatoapis.com/v1/stores/s1/products',
+	);
+});
+it.each(['../x', 'a/b', 'a?b', '..', ''])(
+	'refuses %p as a store or product ID before sending',
+	async (bad) => {
+		const wire = jest.spyOn(globalThis, 'fetch');
+		for (const args of [
+			{ storeId: bad, productId: 'p1' },
+			{ storeId: 's1', productId: bad },
+		])
+			await expect(account.api.stores.getProduct(args)).rejects.toThrow(
+				/Invalid Gelato/,
+			);
+		await expect(
+			account.api.stores.listProducts({ storeId: bad }),
+		).rejects.toThrow(/Invalid Gelato/);
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
 it('rejects malformed success', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')

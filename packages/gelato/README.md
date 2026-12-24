@@ -25,6 +25,9 @@ pnpm add @corsair-dev/gelato
 | `products.prices` | `gelato.api.products.prices` | `read` | List quantity prices. Include pageCount for multipage products. |
 | `products.search` | `gelato.api.products.search` | `read` | Find products by catalog attributes with limit and offset. |
 | `shipping.methods` | `gelato.api.shipping.methods` | `read` | List international shipping methods. |
+| `stores.getProduct` | `gelato.api.stores.getProduct` | `read` | Get a store product with its variants. externalId is the store's own product or variant ID, productUid the Gelato product a variant prints on, and connectionStatus whether it is connected. |
+| `stores.list` | `gelato.api.stores.list` | `read` | List the online stores connected to the Gelato account. Each id is the storeId other calls take. |
+| `stores.listProducts` | `gelato.api.stores.listProducts` | `read` | List the products of a connected store, up to 100 at a time. Gelato gives no total: raise offset until fewer than limit come back. |
 
 ## Auth
 

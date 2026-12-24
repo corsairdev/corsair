@@ -118,7 +118,9 @@ export async function send(
 		? 'https://order.gelatoapis.com/v4'
 		: path === '/shipment-methods'
 			? 'https://shipment.gelatoapis.com/v1'
-			: productApi;
+			: path.startsWith('/stores')
+				? 'https://ecommerce.gelatoapis.com/v1'
+				: productApi;
 	const url = new URL(origin + path);
 	if (url.origin !== new URL(origin).origin || !path.startsWith('/'))
 		throw new Error('Invalid Gelato path');

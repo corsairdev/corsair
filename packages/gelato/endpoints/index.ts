@@ -85,6 +85,26 @@ const method = z.object({
 	isBusiness: z.boolean().optional(),
 	isPrivate: z.boolean().optional(),
 });
+// Gelato sends more fields here than it documents, and leaves many of them empty.
+// Keep them all, and require only what identifies a product or variant.
+const storeVariant = z.looseObject({
+	id: text,
+	title: z.string().nullish(),
+	externalId: z.string().nullish(),
+	connectionStatus: z.string().nullish(),
+	productUid: z.string().nullish(),
+});
+const storeProduct = z.looseObject({
+	id: text,
+	storeId: z.string().nullish(),
+	externalId: z.string().nullish(),
+	title: z.string().nullish(),
+	status: z.string().nullish(),
+	publishingErrorCode: z.string().nullish(),
+	createdAt: z.string().nullish(),
+	updatedAt: z.string().nullish(),
+	variants: z.array(storeVariant).nullish(),
+});
 const page = {
 	limit: positive.max(100).optional(),
 	offset: z.int().nonnegative().optional(),
@@ -298,6 +318,45 @@ const operations = {
 		z.object({ shipmentMethods: z.array(method) }),
 		() => ({ method: 'GET', path: `/shipment-methods` }),
 	),
+	'stores.list': operation(
+		'stores.list',
+		'read',
+		'List the online stores connected to the Gelato account. Each id is the storeId other calls take.',
+		z.strictObject({}),
+		// Gelato answers this route but doesn't document it, so a store's fields are not promised.
+		z.object({
+			stores: z.array(z.looseObject({ id: text.optional() })),
+		}),
+		() => ({ method: 'GET', path: `/stores` }),
+	),
+	'stores.listProducts': operation(
+		'stores.listProducts',
+		'read',
+		'List the products of a connected store, up to 100 at a time. Gelato gives no total: raise offset until fewer than limit come back.',
+		z.strictObject({
+			storeId: segment,
+			...page,
+			orderBy: z.enum(['createdAt', 'updatedAt']).optional(),
+			order: z.enum(['asc', 'desc']).optional(),
+		}),
+		z.object({ products: z.array(storeProduct) }),
+		({ storeId, ...query }) => ({
+			method: 'GET',
+			path: `/stores/${encodeURIComponent(storeId)}/products`,
+			query,
+		}),
+	),
+	'stores.getProduct': operation(
+		'stores.getProduct',
+		'read',
+		"Get a store product with its variants. externalId is the store's own product or variant ID, productUid the Gelato product a variant prints on, and connectionStatus whether it is connected.",
+		z.strictObject({ storeId: segment, productId: segment }),
+		storeProduct,
+		(args) => ({
+			method: 'GET',
+			path: `/stores/${encodeURIComponent(args.storeId)}/products/${encodeURIComponent(args.productId)}`,
+		}),
+	),
 	'orders.search': operation(
 		'orders.search',
 		'read',
@@ -415,6 +474,11 @@ export const gelatoEndpoints = {
 		availability: operations['products.availability'].endpoint,
 	},
 	shipping: { methods: operations['shipping.methods'].endpoint },
+	stores: {
+		list: operations['stores.list'].endpoint,
+		listProducts: operations['stores.listProducts'].endpoint,
+		getProduct: operations['stores.getProduct'].endpoint,
+	},
 	orders: {
 		search: operations['orders.search'].endpoint,
 		get: operations['orders.get'].endpoint,

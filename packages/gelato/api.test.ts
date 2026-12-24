@@ -37,6 +37,20 @@ if (!key)
 				body: { limit: 20 },
 			});
 			expect(products.length).toBeGreaterThan(0);
+			const { stores } = await account.api.stores.list({});
+			expect(Array.isArray(stores)).toBe(true);
+			for (const { id } of stores.slice(0, 1)) {
+				if (!id) throw new Error('A store came without an id');
+				const page = await account.api.stores.listProducts({
+					storeId: id,
+					limit: 5,
+				});
+				const [found] = page.products;
+				if (!found) continue;
+				await expect(
+					account.api.stores.getProduct({ storeId: id, productId: found.id }),
+				).resolves.toMatchObject({ id: found.id });
+			}
 		} finally {
 			cleanup();
 		}

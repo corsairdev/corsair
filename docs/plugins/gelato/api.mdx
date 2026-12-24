@@ -952,3 +952,154 @@ await corsair.gelato.api.shipping.methods({});
 
 ---
 
+## Stores
+
+### getProduct
+
+`stores.getProduct`
+
+Get a store product with its variants. externalId is the store's own product or variant ID, productUid the Gelato product a variant prints on, and connectionStatus whether it is connected.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.stores.getProduct({ storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d', productId: '2e856a12-2f83-4a1f-ac50-4d63c57bc233' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `storeId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publishingErrorCode` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  externalId?: string | null,
+  connectionStatus?: string | null,
+  productUid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`stores.list`
+
+List the online stores connected to the Gelato account. Each id is the storeId other calls take.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.stores.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stores` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stores full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listProducts
+
+`stores.listProducts`
+
+List the products of a connected store, up to 100 at a time. Gelato gives no total: raise offset until fewer than limit come back.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.stores.listProducts({ storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d', limit: 100, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `orderBy` | `createdAt \| updatedAt` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id: string,
+  storeId?: string | null,
+  externalId?: string | null,
+  title?: string | null,
+  status?: string | null,
+  publishingErrorCode?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  variants?: {
+    id: string,
+    title?: string | null,
+    externalId?: string | null,
+    connectionStatus?: string | null,
+    productUid?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
