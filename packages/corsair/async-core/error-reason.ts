@@ -126,9 +126,7 @@ const fieldErrors = (errors: unknown): string | undefined => {
 
 // A message often names only the kind of problem ("Arguments Caused Error",
 // "Validation Failed"); what is wrong is in the list next to it.
-const withDetails = (message: unknown, errors: unknown): string | undefined => {
-	const text = asText(message);
-	if (!text) return undefined;
+const withDetails = (text: string, errors: unknown): string => {
 	// Whole entries only, up to what the redaction reads: a key cut in two
 	// there would no longer look like one.
 	let room = MAX_SCANNED - text.length;
@@ -185,29 +183,31 @@ export function providerReason(
 			? body.errors[0]
 			: undefined;
 
-	const full = (message: unknown, errors: unknown) =>
-		details ? withDetails(message, errors) : message;
-	const candidates: Array<[unknown, Fields | undefined]> = [
-		[full(nested?.message, nested?.errors), nested],
-		[full(body.message, body.errors), body],
+	// A message, the object it came from, and the list next to it.
+	const candidates: Array<[unknown, Fields | undefined, unknown?]> = [
+		[nested?.message, nested, nested?.errors],
+		[body.message, body, body.errors],
 		[body.error_description, body],
 		[body.error, body],
 		[nested?.detail, nested],
-		[full(body.detail, body.errors), body],
+		[body.detail, body, body.errors],
 		[firstError?.message, firstError],
-		[full(body.title, body.errors), body],
+		[body.title, body, body.errors],
 		[details ? errorEntries(body.errors) : fieldErrors(body.errors), undefined],
 	];
 
-	for (const [value, holder] of candidates) {
-		const reason = asText(value);
-		if (!reason) continue;
+	for (const [value, holder, errors] of candidates) {
+		const message = asText(value);
+		if (!message) continue;
+		const reason = details ? withDetails(message, errors) : message;
 
 		let code = asCode(holder?.code);
 		if (!code && value !== body.error) code = asCode(body.error);
-		// Looked for in the cut text: a code past the cut is one the reader misses.
-		const cut = cleanReason(reason, MAX_REASON_LENGTH, knownSecrets);
-		if (!code || cut.toLowerCase().includes(code.toLowerCase())) return cut;
+		// Looked for in the message as it came, not after redaction: a code that is
+		// a secret in the message must not come back in brackets.
+		if (!code || message.toLowerCase().includes(code.toLowerCase())) {
+			return cleanReason(reason, MAX_REASON_LENGTH, knownSecrets);
+		}
 		// The code is kept whole: a long reason is cut to leave room for it.
 		const suffix = ` (${cleanReason(code, 64, knownSecrets)})`;
 		return `${cleanReason(reason, MAX_REASON_LENGTH - suffix.length, knownSecrets)}${suffix}`;

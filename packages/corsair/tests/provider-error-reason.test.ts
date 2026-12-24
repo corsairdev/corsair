@@ -579,6 +579,30 @@ describe('providerReason', () => {
 		expect(providerReason(body, [], false)).toBe('Validation Failed');
 	});
 
+	it.each([true, false])(
+		'does not bring back a code that is a secret in the message (details: %s)',
+		(details) => {
+			const body = {
+				message: 'Invalid token: opaque_value',
+				code: 'opaque_value',
+				errors: ['Sign in again'],
+			};
+			expect(providerReason(body, [], details)).toBe(
+				details
+					? 'Invalid token [redacted] Sign in again'
+					: 'Invalid token [redacted]',
+			);
+		},
+	);
+
+	it('gives handlers no code that the message mentions past the cut', () => {
+		const body = {
+			message: `${'x '.repeat(160)}connection`,
+			code: 'connection',
+		};
+		expect(providerReason(body, [], false)).not.toContain('connection');
+	});
+
 	it('keeps the code when the only mention of it is cut off', () => {
 		const reason = providerReason({
 			error: {
