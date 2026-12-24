@@ -7,6 +7,7 @@ import {
 	getComboCanonical,
 	getComboData,
 } from '@/lib/combined-integrations';
+import { isIndexableCombo } from '@/lib/combo-types';
 
 type PageProps = {
 	params: Promise<{ slug: string; other: string }>;
@@ -42,6 +43,9 @@ export async function generateMetadata({
 		alternates: {
 			canonical,
 		},
+		...(isIndexableCombo(combo)
+			? {}
+			: { robots: { index: false, follow: true } }),
 		openGraph: {
 			title: `${title} | Corsair`,
 			description,

@@ -34,6 +34,9 @@ export async function generateMetadata({
 			title,
 			description,
 			alternates: { canonical: path },
+			// A contributor's status page. Someone searching for the app should
+			// land on /integrations/<app>, not here.
+			robots: { index: false, follow: true },
 			...socialMetadata({
 				title: `${integration.name} | Corsair OSS`,
 				description,

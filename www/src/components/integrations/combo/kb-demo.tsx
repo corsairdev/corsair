@@ -206,7 +206,7 @@ export function KbDemo({ combo }: { combo: ComboData }) {
 					Agent
 				</h2>
 				<p className="mx-auto mt-2 max-w-xl text-center text-[15px] leading-relaxed text-muted-foreground">
-					Use Corsair&apos;s MCP with your agent
+					Use Corsair&apos;s MCP with your agent. This example uses sample data.
 				</p>
 
 				<div className="mt-7 overflow-hidden rounded-md border border-foreground/10 bg-card shadow-[0_8px_32px_rgba(28,28,28,0.05),inset_0_1px_0_rgba(255,255,255,0.8)]">

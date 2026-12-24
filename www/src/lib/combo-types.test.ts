@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { comboCountsFor, comboDataSchema, worksWithFor } from './combo-types';
+import {
+	comboCountsFor,
+	comboDataSchema,
+	INDEXABLE_COMBOS,
+	isIndexableCombo,
+	worksWithFor,
+} from './combo-types';
 
 const slackLinearFixture = {
 	slugA: 'slack',
@@ -155,5 +161,19 @@ describe('comboDataSchema', () => {
 				},
 			],
 		);
+	});
+});
+
+describe('INDEXABLE_COMBOS', () => {
+	it('lets in listed pairs only, in their canonical order', () => {
+		assert.equal(isIndexableCombo({ slugA: 'github', slugB: 'neon' }), true);
+		assert.equal(isIndexableCombo({ slugA: 'neon', slugB: 'github' }), false);
+		assert.equal(
+			isIndexableCombo({ slugA: 'canny', slugB: 'intercom' }),
+			false,
+		);
+		for (const key of INDEXABLE_COMBOS) {
+			assert.match(key, /^[a-z0-9]+\/[a-z0-9]+$/);
+		}
 	});
 });

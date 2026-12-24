@@ -187,3 +187,56 @@ export function worksWithFor({
 	}
 	return items;
 }
+
+/**
+ * The pairs Google may index (slugA/slugB): the ones people reach from search
+ * (checked 2026-12-22). Every other pair page loads for visitors but is noindex
+ * and left out of the sitemap. A new pair starts outside this set; add it when
+ * people search for it and the page has an example of its own.
+ */
+export const INDEXABLE_COMBOS: ReadonlySet<string> = new Set([
+	'asana/figma',
+	'attio/gmail',
+	'attio/hubspot',
+	'calendly/notion',
+	'canny/linear',
+	'discord/github',
+	'discord/sentry',
+	'discord/trello',
+	'github/neon',
+	'github/notion',
+	'github/salesforce',
+	'gmail/linear',
+	'jira/figma',
+	'linear/airtable',
+	'linear/gitlab',
+	'linear/googlecalendar',
+	'linear/hubspot',
+	'linear/notion',
+	'linear/pagerduty',
+	'linear/posthog',
+	'linear/salesforce',
+	'linear/sentry',
+	'monday/salesforce',
+	'openai/github',
+	'openai/slack',
+	'salesforce/gmail',
+	'salesforce/intercom',
+	'salesforce/zendesk',
+	'slack/airtable',
+	'slack/datadog',
+	'slack/googlecalendar',
+	'slack/linear',
+	'slack/monday',
+	'stripe/notion',
+	'telegram/slack',
+	'twilio/salesforce',
+	'twitterapiio/slack',
+	'typeform/airtable',
+	'vapi/hubspot',
+	'vercel/stripe',
+	'whatsapp/hubspot',
+]);
+
+export const isIndexableCombo = (combo: { slugA: string; slugB: string }) =>
+	INDEXABLE_COMBOS.has(`${combo.slugA}/${combo.slugB}`);
