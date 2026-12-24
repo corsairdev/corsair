@@ -30,8 +30,8 @@ export async function GET(request: Request) {
 		const posts = await db
 			.select({ slug: blogPost.slug, title, status, publishedAt, updatedAt })
 			.from(blogPost)
-			// A draft has no publish date, and Postgres puts those first.
-			.orderBy(desc(publishedAt), blogPost.slug);
+			// 'draft' sorts before 'published'.
+			.orderBy(status, desc(publishedAt), blogPost.slug);
 		return Response.json({ posts });
 	}
 
