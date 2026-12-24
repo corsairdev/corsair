@@ -162,11 +162,11 @@ describe('webhook setup', () => {
 	const target = 'https://api.example.org/wh/salla/1';
 	const all = Object.values(events);
 	const rows = (list: string[], url = target) =>
-		list.map((event, id) => ({ id, event, url }));
+		list.map((event) => ({ id: event, event, url }));
 	function store(pages: object[][]) {
 		const made: { event: string; secret: string }[] = [];
 		const removed: string[] = [];
-		const changed: object[] = [];
+		const changed: [string, object][] = [];
 		mock().mockImplementation(async (input, init) => {
 			const url = new URL(String(input));
 			if (init?.method === 'GET')
@@ -180,7 +180,7 @@ describe('webhook setup', () => {
 				return Response.json(accepted, { status: 202 });
 			}
 			const sent = JSON.parse(String(init?.body));
-			if (init?.method === 'PUT') changed.push(sent);
+			if (init?.method === 'PUT') changed.push([url.pathname, sent]);
 			else made.push(sent);
 			return Response.json({ ...accepted, data: { id: 1 } });
 		});
@@ -217,11 +217,19 @@ describe('webhook setup', () => {
 		});
 		expect(removed).toEqual([]);
 		expect(changed).toHaveLength(all.length - 1);
-		expect(changed[0]).toEqual({
-			url: target,
-			security_strategy: 'signature',
-			secret: 'changed',
-		});
+		// One change for each of our own webhooks, none for the other address.
+		expect(changed.map(([path]) => path).sort()).toEqual(
+			all
+				.slice(0, -1)
+				.map((event) => '/admin/v2/webhooks/' + event)
+				.sort(),
+		);
+		for (const [, body] of changed)
+			expect(body).toEqual({
+				url: target,
+				security_strategy: 'signature',
+				secret: 'changed',
+			});
 		expect(made.map((m) => m.event)).toEqual(all.slice(-1));
 	});
 	it('says which scope is missing', async () => {

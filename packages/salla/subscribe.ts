@@ -19,7 +19,15 @@ const page = z.looseObject({
 			event: z.string().nullish(),
 		}),
 	),
-	pagination: z.looseObject({ totalPages: z.number().optional() }).nullish(),
+	pagination: z
+		.looseObject({
+			totalPages: z.union([z.number(), z.string()]).nullish(),
+			links: z
+				.looseObject({ next: z.string().nullish() })
+				.nullish()
+				.catch(null),
+		})
+		.nullish(),
 });
 const removeAll: Route = { ...routes['webhooks.delete'], query: ['url'] };
 
@@ -50,7 +58,10 @@ async function ours(ctx: Context, target: string) {
 			}),
 		);
 		found.push(...data.filter(({ url }) => url === target));
-		if (!data.length || number >= (pagination?.totalPages ?? 1)) return found;
+		const more = pagination?.totalPages
+			? number < Number(pagination.totalPages)
+			: Boolean(pagination?.links?.next);
+		if (!data.length || !more) return found;
 	}
 }
 
@@ -92,8 +103,13 @@ export async function subscribe(
 			),
 	];
 	// Four at a time stays under the 120 calls a minute of Salla's smallest plan.
-	for (let i = 0; i < steps.length; i += 4)
-		await Promise.all(steps.slice(i, i + 4).map((step) => step()));
+	for (let i = 0; i < steps.length; i += 4) {
+		const done = await Promise.allSettled(
+			steps.slice(i, i + 4).map((step) => step()),
+		);
+		// Nothing is still on its way when this fails and Hub tries again.
+		for (const one of done) if (one.status === 'rejected') throw one.reason;
+	}
 	return { vendorId: target };
 }
 
