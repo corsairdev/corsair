@@ -27,6 +27,7 @@ export const fattureincloudAuthConfig = {
 	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://api-v2.fattureincloud.it/oauth/token';
+const defaultAuthType = 'oauth_2' as const;
 export type FattureincloudPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 
@@ -53,7 +54,7 @@ export type FattureincloudPlugin<T extends FattureincloudPluginOptions> =
 		typeof endpoints,
 		typeof webhooks,
 		T,
-		'oauth_2',
+		typeof defaultAuthType,
 		typeof fattureincloudAuthConfig
 	>;
 
@@ -65,7 +66,7 @@ export function fattureincloud<const T extends FattureincloudPluginOptions>(
 ): FattureincloudPlugin<T> {
 	const options = {
 		...incoming,
-		authType: incoming.authType ?? ('oauth_2' as const),
+		authType: incoming.authType ?? defaultAuthType,
 	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
