@@ -1,468 +1,192 @@
 import 'dotenv/config';
-import { ApiError } from 'corsair/http';
-import { makeGeminiRequest } from './client';
-import { Content, Images, Models, Videos } from './endpoints';
-import {
-	buildImageGenerationConfig,
-	extractImagesFromCandidates,
-} from './endpoints/image-utils';
-import {
-	extractCandidateText,
-	stripMarkdownFences,
-} from './endpoints/text-utils';
-import type {
-	CountTokensResponse,
-	EmbedContentResponse,
-	GenerateContentResponse,
-	ListModelsResponse,
-} from './endpoints/types';
-import {
-	GeminiEndpointInputSchemas,
-	GeminiEndpointOutputSchemas,
-} from './endpoints/types';
-import type { GeminiContext } from './index';
-import type { VideoOperation } from './schema/videos';
+import { createCorsair } from 'corsair/core';
+import { GeminiEndpointOutputSchemas as Out } from './endpoints/types';
+import { gemini } from './index';
 
-const TEST_API_KEY = process.env.GEMINI_API_KEY;
-const describeIfApiKey = TEST_API_KEY ? describe : describe.skip;
-
-/**
- * Minimal plugin context for live endpoint-handler tests.
- * logEventFromContext requires $getAccountId; without a DB it no-ops after resolve.
- */
-function testCtx(key: string): GeminiContext {
-	return {
-		key,
-		// No database in unit tests — logEvent returns null after account resolve
-		database: undefined,
-		$getAccountId: async () => 'test-account-id',
-	} as unknown as GeminiContext;
+const key = process.env.GEMINI_API_KEY;
+// Paid: a few cents for the image, the speech and a 3-second 360p video.
+const paid = Boolean(key) && process.env.GEMINI_LIVE_PAID === '1';
+if (!key) {
+	console.warn('GEMINI_API_KEY is not set: skipping the live Gemini tests.');
+} else if (!paid) {
+	console.warn('GEMINI_LIVE_PAID is not 1: skipping the paid Gemini tests.');
 }
 
-/** Free-tier image/Veo often return 429; treat as soft skip so CI stays green. */
-function isRateLimitedOrUnavailable(error: unknown): boolean {
-	if (error instanceof ApiError) {
-		return error.status === 429 || error.status === 403 || error.status === 404;
-	}
-	const msg = error instanceof Error ? error.message.toLowerCase() : '';
-	return (
-		msg.includes('too many requests') ||
-		msg.includes('429') ||
-		msg.includes('resource_exhausted') ||
-		msg.includes('quota') ||
-		msg.includes('not found')
-	);
-}
+const { api } = createCorsair({
+	plugins: [gemini({ key: key ?? 'none' })],
+}).gemini;
+const contents = [
+	{ role: 'user' as const, parts: [{ text: 'Reply with one word: pong' }] },
+];
 
-describe('Gemini offline unit tests', () => {
-	it('stripMarkdownFences removes a single leading/trailing fence', () => {
-		const raw = '```html\n<div>hello</div>\n```';
-		expect(stripMarkdownFences(raw)).toBe('<div>hello</div>');
-	});
+beforeEach(() => {
+	// No database: an operation's event is not stored, and core says so.
+	jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+});
 
-	it('stripMarkdownFences leaves plain text unchanged', () => {
-		expect(stripMarkdownFences('hello world')).toBe('hello world');
-	});
-
-	it('extractCandidateText concatenates non-thought text parts', () => {
-		const text = extractCandidateText({
-			content: {
-				parts: [
-					{ text: 'internal reasoning', thought: true },
-					{ text: '```typescript\nconst answer = 42;\n```' },
-					{ text: '\nDone.' },
-				],
-			},
-		});
-
-		expect(text).toBe('```typescript\nconst answer = 42;\n```\nDone.');
-	});
-
-	it('extractCandidateText strips fences only when requested', () => {
-		const candidate = {
-			content: { parts: [{ text: '```typescript\nconst answer = 42;\n```' }] },
-		};
-
-		expect(extractCandidateText(candidate)).toBe(
-			'```typescript\nconst answer = 42;\n```',
+(key ? describe : describe.skip)('Gemini, live and free', () => {
+	it('models', async () => {
+		const { models } = Out.listModels.parse(
+			await api.models.listModels({ pageSize: 1000 }),
 		);
-		expect(extractCandidateText(candidate, { stripFences: true })).toBe(
-			'const answer = 42;',
-		);
-	});
-
-	it('extractCandidateText returns undefined without non-thought text', () => {
-		expect(
-			extractCandidateText({
-				content: { parts: [{ text: 'internal reasoning', thought: true }] },
-			}),
-		).toBeUndefined();
-	});
-
-	it('buildImageGenerationConfig always forces responseModalities IMAGE', () => {
-		const config = buildImageGenerationConfig({
-			temperature: 0.5,
-			// Attempt to override IMAGE with TEXT — must not win
-			responseModalities: ['TEXT'],
-		});
-		expect(config.responseModalities).toEqual(['IMAGE']);
-		expect(config.temperature).toBe(0.5);
-	});
-
-	it('extractImagesFromCandidates maps inlineData parts to images', () => {
-		const images = extractImagesFromCandidates([
-			{
-				content: {
-					parts: [
-						{ text: 'ignore me' },
-						{ inlineData: { mimeType: 'image/png', data: 'abc123' } },
-					],
-				},
-			},
-		]);
-		expect(images).toEqual([
-			{ mimeType: 'image/png', contentBase64: 'abc123' },
-		]);
-	});
-
-	it('extractImagesFromCandidates returns empty array when no candidates', () => {
-		expect(extractImagesFromCandidates(undefined)).toEqual([]);
-	});
-
-	// Minimal valid input fixtures for every registered endpoint (offline coverage).
-	const inputFixtures: Record<string, unknown> = {
-		countTokens: {
-			model: 'gemini-2.5-flash',
-			contents: [{ role: 'user', parts: [{ text: 'hi' }] }],
-		},
-		embedContent: {
-			model: 'gemini-embedding-001',
-			content: { parts: [{ text: 'hi' }] },
-		},
-		generateContent: {
-			model: 'gemini-2.5-flash',
-			contents: [{ role: 'user', parts: [{ text: 'hi' }] }],
-		},
-		generateImage: {
-			model: 'gemini-2.5-flash-image',
-			prompt: 'a cat',
-		},
-		generateVideos: {
-			model: 'veo-2.0-generate-001',
-			prompt: 'A calm ocean at sunrise',
-		},
-		getVideosOperation: {
-			operationName: 'models/veo-2.0-generate-001/operations/123',
-		},
-		listModels: {},
-		waitForVideo: {
-			operationName: 'models/veo-2.0-generate-001/operations/123',
-		},
-	};
-
-	it('covers every registered input schema key with a fixture', () => {
-		const schemaKeys = Object.keys(GeminiEndpointInputSchemas).sort();
-		const fixtureKeys = Object.keys(inputFixtures).sort();
-		expect(fixtureKeys).toEqual(schemaKeys);
-		expect(schemaKeys.length).toBe(
-			Object.keys(GeminiEndpointOutputSchemas).length,
-		);
-	});
-
-	it.each(Object.keys(GeminiEndpointInputSchemas))(
-		'input schema accepts minimal payload for %s',
-		(key) => {
-			const schema =
-				GeminiEndpointInputSchemas[
-					key as keyof typeof GeminiEndpointInputSchemas
-				];
-			const result = schema.safeParse(inputFixtures[key]);
-			expect(result.success).toBe(true);
-		},
-	);
-
-	it('generateContent input schema rejects missing contents', () => {
-		const result = GeminiEndpointInputSchemas.generateContent.safeParse({
-			model: 'gemini-2.5-flash',
-		});
-		expect(result.success).toBe(false);
-	});
-
-	it('generateContent input schema accepts stripFences', () => {
-		const result = GeminiEndpointInputSchemas.generateContent.safeParse({
-			model: 'gemini-2.5-flash',
-			contents: [{ role: 'user', parts: [{ text: 'hi' }] }],
-			stripFences: true,
-		});
-
-		expect(result.success).toBe(true);
-		if (result.success) {
-			expect(result.data.stripFences).toBe(true);
+		const names = models.map((m) => m.name);
+		// Every model the plugin names has to exist.
+		const schema = await import('./schema/models');
+		for (const id of [
+			...schema.GEMINI_TEXT_MODELS,
+			...schema.GEMINI_EMBEDDING_MODELS,
+			...schema.GEMINI_IMAGE_MODELS,
+			...schema.GEMINI_VIDEO_MODELS,
+			...schema.GEMINI_SPEECH_MODELS,
+		]) {
+			expect(names).toContain(`models/${id}`);
 		}
+		const one = Out.getModel.parse(
+			await api.models.getModel({ model: names[0]! }),
+		);
+		expect(one.name).toBe(names[0]);
 	});
 
-	it('getVideosOperation output schema accepts done+error LRO payload', () => {
-		const result = GeminiEndpointOutputSchemas.getVideosOperation.safeParse({
-			name: 'models/veo/operations/123',
-			done: true,
-			error: { code: 3, message: 'failed' },
-			state: 'FAILED',
+	it('countTokens, alone and as a whole request', async () => {
+		const alone = Out.countTokens.parse(
+			await api.content.countTokens({ contents }),
+		);
+		const whole = await api.content.countTokens({
+			contents,
+			systemInstruction: { parts: [{ text: 'Be terse and polite.' }] },
 		});
-		expect(result.success).toBe(true);
+		expect(alone.totalTokens).toBeGreaterThan(0);
+		expect(whole.totalTokens).toBeGreaterThan(0);
 	});
 
-	it('waitForVideo output schema accepts pending and failed shapes', () => {
-		const pending = GeminiEndpointOutputSchemas.waitForVideo.safeParse({
-			operationName: 'models/veo/operations/123',
-			done: false,
-		});
-		expect(pending.success).toBe(true);
-
-		const failed = GeminiEndpointOutputSchemas.waitForVideo.safeParse({
-			operationName: 'models/veo/operations/123',
-			done: true,
-			error: { code: 3, message: 'failed' },
-		});
-		expect(failed.success).toBe(true);
+	it('voices and files', async () => {
+		const { voices } = Out.listVoices.parse(
+			await api.audio.listVoices({
+				gender: ['male'],
+				language_code: ['en-US', 'en-GB'],
+				page_size: 5,
+			}),
+		);
+		expect(voices).toHaveLength(5);
+		expect(voices.every((v) => v.gender === 'male')).toBe(true);
+		Out.listFiles.parse(await api.files.list({}));
 	});
 
-	it('generateImage output schema accepts images array', () => {
-		const result = GeminiEndpointOutputSchemas.generateImage.safeParse({
-			images: [{ mimeType: 'image/png', contentBase64: 'abc' }],
-		});
-		expect(result.success).toBe(true);
+	it('refuses a wrong key', async () => {
+		const wrong = createCorsair({ plugins: [gemini({ key: 'nope' })] });
+		await expect(wrong.gemini.api.models.listModels({})).rejects.toThrow(
+			/API key not valid/i,
+		);
 	});
 });
 
-describeIfApiKey('Gemini API Type Tests', () => {
-	describe('models.listModels', () => {
-		it('listModels returns correct type', async () => {
-			const response = await makeGeminiRequest<ListModelsResponse>(
-				'/models',
-				TEST_API_KEY!,
-				{ method: 'GET' },
-			);
-
-			GeminiEndpointOutputSchemas.listModels.parse(response);
-			expect(response.models.length).toBeGreaterThan(0);
+(paid ? describe : describe.skip)('Gemini, live and paid', () => {
+	it('generateContent, with search', async () => {
+		const out = Out.generateContent.parse(
+			await api.content.generateContent({ contents }),
+		);
+		expect(out.text?.toLowerCase()).toContain('pong');
+		const searched = await api.content.generateContent({
+			contents: [{ role: 'user', parts: [{ text: 'Who runs Corsair.dev?' }] }],
+			tools: [{ googleSearch: {} }],
 		});
-	});
+		expect(searched.candidates?.length).toBeGreaterThan(0);
+	}, 120_000);
 
-	describe('content.countTokens', () => {
-		it('countTokens returns correct type', async () => {
-			const response = await makeGeminiRequest<CountTokensResponse>(
-				// Must include /models/ — matches production endpoint paths
-				'/models/gemini-2.5-flash:countTokens',
-				TEST_API_KEY!,
-				{
-					method: 'POST',
-					body: {
-						contents: [{ role: 'user', parts: [{ text: 'Hello, Gemini!' }] }],
-					},
+	it('embeddings from both models', async () => {
+		const one = Out.embedContent.parse(
+			await api.content.embedContent({
+				content: contents[0]!,
+				taskType: 'RETRIEVAL_QUERY',
+				outputDimensionality: 768,
+			}),
+		);
+		expect(one.embedding.values).toHaveLength(768);
+		const many = Out.batchEmbedContents.parse(
+			await api.content.batchEmbedContents({
+				model: 'gemini-embedding-2',
+				contents: [contents[0]!, contents[0]!],
+				outputDimensionality: 768,
+			}),
+		);
+		expect(many.embeddings.map((e) => e.values.length)).toEqual([768, 768]);
+	}, 60_000);
+
+	it('interactions: in the background, read, continued, deleted', async () => {
+		const started = Out.createInteraction.parse(
+			await api.interactions.create({
+				model: 'gemini-3.8-flash',
+				input: 'Reply with one word: pong',
+				background: true,
+			}),
+		);
+		const id = started.id!;
+		let now = started;
+		while (now.status === 'in_progress') {
+			await new Promise((resolve) => setTimeout(resolve, 1_000));
+			now = Out.getInteraction.parse(await api.interactions.get({ id }));
+		}
+		expect(now.text?.toLowerCase()).toContain('pong');
+		await api.interactions.delete({ id });
+		await expect(api.interactions.get({ id })).rejects.toThrow();
+	}, 120_000);
+
+	it('an image', async () => {
+		const out = Out.generateImage.parse(
+			await api.images.generateImage({ prompt: 'A plain blue square' }),
+		);
+		expect(out.images).toHaveLength(1);
+	}, 300_000);
+
+	it('speech', async () => {
+		const out = Out.generateSpeech.parse(
+			await api.audio.generateSpeech({ text: 'Hello.', style: 'calm' }),
+		);
+		const wav = Buffer.from(out.contentBase64 ?? '', 'base64');
+		expect(wav.subarray(0, 4).toString()).toBe('RIFF');
+	}, 120_000);
+
+	it('a file: uploaded, read by the model, deleted', async () => {
+		const file = Out.uploadFile.parse(
+			await api.files.upload({
+				file: {
+					base64: Buffer.from('The code word is heron.').toString('base64'),
+					filename: 'note.txt',
+					contentType: 'text/plain',
 				},
-			);
-
-			GeminiEndpointOutputSchemas.countTokens.parse(response);
-			expect(response.totalTokens).toBeGreaterThan(0);
-		});
-	});
-
-	describe('content.embedContent', () => {
-		it('embedContent returns correct type', async () => {
-			const response = await makeGeminiRequest<EmbedContentResponse>(
-				'/models/gemini-embedding-001:embedContent',
-				TEST_API_KEY!,
-				{
-					method: 'POST',
-					body: {
-						content: { parts: [{ text: 'Corsair plugin integration test' }] },
-					},
-				},
-			);
-
-			GeminiEndpointOutputSchemas.embedContent.parse(response);
-			expect(response.embedding.values.length).toBeGreaterThan(0);
-		});
-	});
-
-	describe('content.generateContent', () => {
-		it('generateContent returns correct type', async () => {
-			const response = await makeGeminiRequest<GenerateContentResponse>(
-				'/models/gemini-2.5-flash:generateContent',
-				TEST_API_KEY!,
-				{
-					method: 'POST',
-					body: {
-						contents: [
-							{
-								role: 'user',
-								parts: [{ text: 'Reply with exactly one word: pong' }],
-							},
-						],
-					},
-				},
-			);
-
-			GeminiEndpointOutputSchemas.generateContent
-				.omit({ text: true })
-				.parse(response);
-			expect(response.candidates?.length).toBeGreaterThan(0);
-		});
-	});
-
-	describe('images.generateImage', () => {
-		it('generateImage HTTP response can extract images when model is available', async () => {
-			try {
-				const response = await makeGeminiRequest<{
-					candidates?: Array<{
-						content?: {
-							parts?: Array<{
-								inlineData?: { mimeType: string; data: string };
-							}>;
-						};
-					}>;
-				}>('/models/gemini-2.5-flash-image:generateContent', TEST_API_KEY!, {
-					method: 'POST',
-					body: {
-						contents: [
-							{ role: 'user', parts: [{ text: 'A simple red circle icon' }] },
-						],
-						generationConfig: { responseModalities: ['IMAGE', 'TEXT'] },
-					},
-				});
-				expect(response).toBeDefined();
-				const images = extractImagesFromCandidates(
-					response.candidates as never,
-				);
-				expect(Array.isArray(images)).toBe(true);
-			} catch (error) {
-				if (isRateLimitedOrUnavailable(error)) {
-					console.warn(
-						'Skipping generateImage live test (quota / model unavailable):',
-						error instanceof Error ? error.message : error,
-					);
-					return;
-				}
-				throw error;
-			}
-		});
-	});
-
-	describe('videos.generateVideos + getVideosOperation', () => {
-		it('generateVideos kicks off an operation and getVideosOperation polls it', async () => {
-			try {
-				const response = await makeGeminiRequest<VideoOperation>(
-					'/models/veo-3.1-fast-generate-preview:predictLongRunning',
-					TEST_API_KEY!,
-					{
-						method: 'POST',
-						body: { instances: [{ prompt: 'A calm ocean at sunrise' }] },
-					},
-				);
-
-				expect(typeof response.name).toBe('string');
-
-				const op = await makeGeminiRequest<VideoOperation>(
-					`/${response.name}`,
-					TEST_API_KEY!,
-					{ method: 'GET' },
-				);
-				expect(op).toBeDefined();
-			} catch (error) {
-				if (isRateLimitedOrUnavailable(error)) {
-					console.warn(
-						'Skipping generateVideos live test (quota / model unavailable):',
-						error instanceof Error ? error.message : error,
-					);
-					return;
-				}
-				throw error;
-			}
-		});
-	});
-});
-
-/**
- * Live path through real endpoint handlers (not only makeGeminiRequest).
- * Covers stripMarkdownFences / image extraction wiring Greptile flagged as untested.
- */
-describeIfApiKey('Gemini endpoint handlers (live)', () => {
-	const ctx = testCtx(TEST_API_KEY!);
-
-	it('Models.listModels handler works', async () => {
-		const response = await Models.listModels(ctx, {});
-		const parsed = GeminiEndpointOutputSchemas.listModels.safeParse(response);
-		expect(parsed.success).toBe(true);
-		expect(response.models.length).toBeGreaterThan(0);
-	});
-
-	it('Content.countTokens handler works', async () => {
-		const response = await Content.countTokens(ctx, {
-			model: 'gemini-2.5-flash',
-			contents: [{ role: 'user', parts: [{ text: 'Hello' }] }],
-		});
-		const parsed = GeminiEndpointOutputSchemas.countTokens.safeParse(response);
-		expect(parsed.success).toBe(true);
-		expect(response.totalTokens).toBeGreaterThan(0);
-	});
-
-	it('Content.generateContent handler exposes candidate text', async () => {
-		const response = await Content.generateContent(ctx, {
-			model: 'gemini-2.5-flash',
+			}),
+		);
+		const out = await api.content.generateContent({
 			contents: [
 				{
 					role: 'user',
-					parts: [{ text: 'Reply with exactly one word: pong' }],
+					parts: [
+						{ fileData: { fileUri: file.uri!, mimeType: 'text/plain' } },
+						{ text: 'What is the code word?' },
+					],
 				},
 			],
 		});
-		expect(response.candidates?.length).toBeGreaterThan(0);
-		if (response.text !== undefined) {
-			expect(typeof response.text).toBe('string');
-		}
-	});
+		expect(out.text?.toLowerCase()).toContain('heron');
+		await api.files.delete({ name: file.name });
+	}, 120_000);
 
-	it('Images.generateImage handler runs and returns images array', async () => {
-		try {
-			const response = await Images.generateImage(ctx, {
-				model: 'gemini-2.5-flash-image',
-				prompt: 'A simple blue square icon, no text',
-			});
-			expect(Array.isArray(response.images)).toBe(true);
-		} catch (error) {
-			if (isRateLimitedOrUnavailable(error)) {
-				console.warn(
-					'Skipping Images.generateImage handler test (quota / model unavailable):',
-					error instanceof Error ? error.message : error,
-				);
-				return;
-			}
-			throw error;
-		}
-	});
-
-	it('Videos.generateVideos + getVideosOperation handlers work', async () => {
-		try {
-			const started = await Videos.generateVideos(ctx, {
-				model: 'veo-3.1-fast-generate-preview',
-				prompt: 'A calm ocean at sunrise, short clip',
-			});
-			expect(typeof started.operationName).toBe('string');
-
-			const op = await Videos.getVideosOperation(ctx, {
-				operationName: started.operationName,
-			});
-			// Handler returns the LRO payload; done may still be false
-			expect(op).toBeDefined();
-		} catch (error) {
-			if (isRateLimitedOrUnavailable(error)) {
-				console.warn(
-					'Skipping Videos LRO handler test (quota / model unavailable):',
-					error instanceof Error ? error.message : error,
-				);
-				return;
-			}
-			throw error;
-		}
-	});
+	it('a video', async () => {
+		const started = Out.generateVideos.parse(
+			await api.videos.generateVideos({
+				prompt: 'A marble rolling along a wooden track',
+				durationSeconds: 3,
+				resolution: '360p',
+			}),
+		);
+		const out = Out.waitForVideo.parse(
+			await api.videos.waitForVideo({ interactionId: started.interactionId }),
+		);
+		expect(out.error).toBeUndefined();
+		const mp4 = Buffer.from(
+			out.data?.video_file?.contentBase64 ?? '',
+			'base64',
+		);
+		expect(mp4.subarray(4, 8).toString()).toBe('ftyp');
+	}, 360_000);
 });

@@ -1,24 +1,36 @@
 import { logEventFromContext } from 'corsair/core';
 import type { GeminiEndpoints } from '..';
-import { makeGeminiRequest } from '../client';
-import type { ListModelsResponse } from './types';
+import { makeGeminiRequest, modelPath } from '../client';
+import type { GetModelResponse, ListModelsResponse } from './types';
+import { GeminiEndpointInputSchemas } from './types';
 
-export const listModels: GeminiEndpoints['listModels'] = async (ctx, input) => {
+export const listModels: GeminiEndpoints['listModels'] = async (ctx, args) => {
+	const input = GeminiEndpointInputSchemas.listModels.parse(args);
 	const response = await makeGeminiRequest<ListModelsResponse>(
 		'/models',
 		ctx.key,
-		{
-			method: 'GET',
-			query: {
-				pageSize: input.pageSize,
-				pageToken: input.pageToken,
-			},
-		},
+		{ query: { pageSize: input.pageSize, pageToken: input.pageToken } },
 	);
 
 	await logEventFromContext(
 		ctx,
 		'gemini.models.listModels',
+		{ ...input },
+		'completed',
+	);
+	return response;
+};
+
+export const getModel: GeminiEndpoints['getModel'] = async (ctx, args) => {
+	const input = GeminiEndpointInputSchemas.getModel.parse(args);
+	const response = await makeGeminiRequest<GetModelResponse>(
+		modelPath(input.model),
+		ctx.key,
+	);
+
+	await logEventFromContext(
+		ctx,
+		'gemini.models.getModel',
 		{ ...input },
 		'completed',
 	);

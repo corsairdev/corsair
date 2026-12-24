@@ -1,5 +1,27 @@
 displayName: Gemini
-description: Google multimodal AI API for text, image, and code generation with Gemini models.
+description: Google's Gemini API for text, images, speech, video, embeddings and agents.
 connect:
   check:
     op: models.listModels
+overviewNote: |
+  Create a key in [Google AI Studio](https://aistudio.google.com/apikey). On a prepaid project with no balance, everything that runs a model or uploads a file answers HTTP 402.
+
+  Google shut Veo down on the Gemini API, so `videos.generateVideos` now uses Gemini Omni. It returns an `interactionId`, which `videos.waitForVideo` turns into the file and `previousInteractionId` turns into an edit of the same video.
+examples:
+  read:
+    path: content.generateContent
+    title: Ask a question
+    args: {"contents": [{"role": "user", "parts": [{"text": "What changed in TypeScript 5.9?"}]}], "tools": [{"googleSearch": {}}]}
+  write:
+    path: videos.generateVideos
+    title: Start a video
+    args: {"prompt": "A marble rolling along a wooden track", "durationSeconds": 5}
+apiExamples:
+  interactions.create:
+    args: {"model": "gemini-3.8-flash", "input": "Summarize this week in space news", "tools": [{"type": "google_search"}]}
+  audio.generateSpeech:
+    args: {"text": "Have a wonderful day!", "style": "cheerful and friendly"}
+  content.embedContent:
+    args: {"content": {"parts": [{"text": "hello"}]}, "outputDimensionality": 768}
+  images.generateImage:
+    args: {"prompt": "A red bicycle against a white wall", "generationConfig": {"imageConfig": {"aspectRatio": "16:9"}}}
