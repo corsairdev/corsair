@@ -1,6 +1,9 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
+// Values Mautic's reference shows without a shape, or whose shape the customer decides.
+// Nothing stricter than unknown would be true for them.
+const open = z.unknown();
 const identifier = z.union([z.string().min(1), z.number().int()]);
 // One path segment: refuse only what could change the route.
 const segment = z
@@ -14,7 +17,7 @@ const value = z.union([z.string(), z.number()]);
 const numeric = z.union([z.number(), z.string()]);
 const text = z.union([z.string(), z.number(), z.boolean()]);
 // An empty object arrives as an empty list.
-const none = z.array(z.unknown()).max(0);
+const none = z.array(open).max(0);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // These have inputs or operations of their own.
 const reserved = ['id', 'doNotContact', 'tags', 'owner', 'stage', 'points'];
@@ -36,17 +39,14 @@ const fieldValues = z
 	.refine((fields) => !reserved.some((name) => name in fields), {
 		message: `Not here: ${reserved.join(', ')}`,
 	});
-const settings = z.record(z.string(), z.unknown());
+const settings = z.record(z.string(), open);
 // A contact that gets another contact's email address is merged with it for good.
 const plainValues = fieldValues.refine((fields) => !('email' in fields), {
 	message: 'Change an email address with contacts.updateAndMerge',
 });
 
 // PHP writes an empty record as [], and a filled one as an object.
-const entries = z.union([
-	z.array(z.unknown()),
-	z.record(z.string(), z.unknown()),
-]);
+const entries = z.union([z.array(open), z.record(z.string(), open)]);
 const Contact = z.looseObject({
 	id: value.nullish(),
 	isPublished: flag.nullish(),
@@ -209,7 +209,7 @@ const Contact = z.looseObject({
 				reason: numeric.nullish(),
 				comments: text.nullish(),
 				channel: text.nullish(),
-				channelId: z.unknown().nullish(),
+				channelId: open.nullish(),
 			}),
 		)
 		.nullish(),
@@ -234,7 +234,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -252,7 +252,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -270,7 +270,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -288,7 +288,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -306,7 +306,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -324,7 +324,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -342,7 +342,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -360,7 +360,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -378,7 +378,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -396,7 +396,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -421,7 +421,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -439,7 +439,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -457,7 +457,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: numeric.nullish(),
 										normalizedValue: numeric.nullish(),
 									}),
@@ -475,7 +475,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: text.nullish(),
 										normalizedValue: text.nullish(),
 									}),
@@ -493,7 +493,7 @@ const Company = z.looseObject({
 										object: text.nullish(),
 										is_fixed: text.nullish(),
 										properties: text.nullish(),
-										default_value: z.unknown().nullish(),
+										default_value: open.nullish(),
 										value: numeric.nullish(),
 										normalizedValue: numeric.nullish(),
 									}),
@@ -545,8 +545,8 @@ const Segment = z.looseObject({
 	name: text.nullish(),
 	publicName: text.nullish(),
 	alias: text.nullish(),
-	description: z.unknown().nullish(),
-	category: z.unknown().nullish(),
+	description: open.nullish(),
+	category: open.nullish(),
 	filters: z
 		.array(
 			z.looseObject({
@@ -567,17 +567,17 @@ const Segment = z.looseObject({
 const Campaign = z.looseObject({
 	id: value.nullish(),
 	name: text.nullish(),
-	description: z.unknown().nullish(),
+	description: open.nullish(),
 	isPublished: flag.nullish(),
-	publishUp: z.unknown().nullish(),
-	publishDown: z.unknown().nullish(),
+	publishUp: open.nullish(),
+	publishDown: open.nullish(),
 	dateAdded: text.nullish(),
 	createdBy: numeric.nullish(),
 	createdByUser: text.nullish(),
 	dateModified: text.nullish(),
 	modifiedBy: numeric.nullish(),
 	modifiedByUser: text.nullish(),
-	category: z.unknown().nullish(),
+	category: open.nullish(),
 	events: z
 		.union([
 			z.looseObject({
@@ -588,18 +588,18 @@ const Campaign = z.looseObject({
 							type: text.nullish(),
 							eventType: text.nullish(),
 							name: text.nullish(),
-							description: z.unknown().nullish(),
+							description: open.nullish(),
 							order: numeric.nullish(),
 							properties: z
 								.union([z.looseObject({ points: numeric.nullish() }), none])
 								.nullish(),
-							triggerDate: z.unknown().nullish(),
+							triggerDate: open.nullish(),
 							triggerInterval: numeric.nullish(),
 							triggerIntervalUnit: text.nullish(),
 							triggerMode: text.nullish(),
 							children: entries.nullish(),
-							parent: z.unknown().nullish(),
-							decisionPath: z.unknown().nullish(),
+							parent: open.nullish(),
+							decisionPath: open.nullish(),
 						}),
 						none,
 					])
@@ -629,7 +629,7 @@ const CampaignEventLog = z.looseObject({
 		.array(
 			z.looseObject({
 				id: value.nullish(),
-				dateTriggered: z.unknown().nullish(),
+				dateTriggered: open.nullish(),
 				isScheduled: flag.nullish(),
 				triggerDate: text.nullish(),
 			}),
@@ -648,44 +648,44 @@ const Email = z.looseObject({
 	name: text.nullish(),
 	subject: text.nullish(),
 	language: text.nullish(),
-	category: z.unknown().nullish(),
+	category: open.nullish(),
 	fromAddress: text.nullish(),
 	fromName: text.nullish(),
-	replyToAddress: z.unknown().nullish(),
-	bccAddress: z.unknown().nullish(),
+	replyToAddress: open.nullish(),
+	bccAddress: open.nullish(),
 	useOwnerAsMailer: flag.nullish(),
 	utmTags: z
 		.union([
 			z.looseObject({
-				utmSource: z.unknown().nullish(),
-				utmMedium: z.unknown().nullish(),
-				utmCampaign: z.unknown().nullish(),
-				utmContent: z.unknown().nullish(),
+				utmSource: open.nullish(),
+				utmMedium: open.nullish(),
+				utmCampaign: open.nullish(),
+				utmContent: open.nullish(),
 			}),
 			none,
 		])
 		.nullish(),
-	preheaderText: z.unknown().nullish(),
+	preheaderText: open.nullish(),
 	customHtml: text.nullish(),
-	plainText: z.unknown().nullish(),
+	plainText: open.nullish(),
 	template: text.nullish(),
 	emailType: text.nullish(),
-	publishUp: z.unknown().nullish(),
-	publishDown: z.unknown().nullish(),
+	publishUp: open.nullish(),
+	publishDown: open.nullish(),
 	publicPreview: flag.nullish(),
 	sendToDnc: flag.nullish(),
 	readCount: numeric.nullish(),
 	sentCount: numeric.nullish(),
 	revision: numeric.nullish(),
 	assetAttachments: entries.nullish(),
-	variantStartDate: z.unknown().nullish(),
+	variantStartDate: open.nullish(),
 	variantSentCount: numeric.nullish(),
 	variantReadCount: numeric.nullish(),
-	variantParent: z.unknown().nullish(),
+	variantParent: open.nullish(),
 	variantChildren: entries.nullish(),
-	translationParent: z.unknown().nullish(),
+	translationParent: open.nullish(),
 	translationChildren: entries.nullish(),
-	unsubscribeForm: z.unknown().nullish(),
+	unsubscribeForm: open.nullish(),
 	dynamicContent: z
 		.array(
 			z.looseObject({
@@ -694,7 +694,7 @@ const Email = z.looseObject({
 				filters: z
 					.array(
 						z.looseObject({
-							content: z.unknown().nullish(),
+							content: open.nullish(),
 							filters: entries.nullish(),
 						}),
 					)
@@ -716,16 +716,16 @@ const TextMessage = z.looseObject({
 	dateAdded: text.nullish(),
 	createdBy: numeric.nullish(),
 	createdByUser: text.nullish(),
-	dateModified: z.unknown().nullish(),
-	modifiedBy: z.unknown().nullish(),
-	modifiedByUser: z.unknown().nullish(),
+	dateModified: open.nullish(),
+	modifiedBy: open.nullish(),
+	modifiedByUser: open.nullish(),
 	id: value.nullish(),
 	name: text.nullish(),
 	message: text.nullish(),
 	language: text.nullish(),
-	category: z.unknown().nullish(),
-	publishUp: z.unknown().nullish(),
-	publishDown: z.unknown().nullish(),
+	category: open.nullish(),
+	publishUp: open.nullish(),
+	publishDown: open.nullish(),
 	sentCount: numeric.nullish(),
 });
 const Notification = z.looseObject({
@@ -742,9 +742,9 @@ const Notification = z.looseObject({
 	message: text.nullish(),
 	url: text.nullish(),
 	language: text.nullish(),
-	category: z.unknown().nullish(),
-	publishUp: z.unknown().nullish(),
-	publishDown: z.unknown().nullish(),
+	category: open.nullish(),
+	publishUp: open.nullish(),
+	publishDown: open.nullish(),
 	readCount: numeric.nullish(),
 	sentCount: numeric.nullish(),
 });
@@ -765,19 +765,19 @@ const Tweet = z.looseObject({
 		.union([
 			z.looseObject({
 				createdByUser: text.nullish(),
-				modifiedByUser: z.unknown().nullish(),
+				modifiedByUser: open.nullish(),
 				id: value.nullish(),
 				title: text.nullish(),
 				alias: text.nullish(),
-				description: z.unknown().nullish(),
+				description: open.nullish(),
 				color: text.nullish(),
 				bundle: text.nullish(),
 			}),
 			none,
 		])
 		.nullish(),
-	mediaId: z.unknown().nullish(),
-	mediaPath: z.unknown().nullish(),
+	mediaId: open.nullish(),
+	mediaPath: open.nullish(),
 	sentCount: numeric.nullish(),
 	favoriteCount: numeric.nullish(),
 	retweetCount: numeric.nullish(),
@@ -785,7 +785,7 @@ const Tweet = z.looseObject({
 const Message = z.looseObject({
 	id: value.nullish(),
 	name: text.nullish(),
-	description: z.unknown().nullish(),
+	description: open.nullish(),
 	isPublished: flag.nullish(),
 	channels: z
 		.array(
@@ -821,14 +821,14 @@ const Page = z.looseObject({
 const Focus = z.looseObject({
 	id: value.nullish(),
 	name: text.nullish(),
-	description: z.unknown().nullish(),
+	description: open.nullish(),
 	isPublished: flag.nullish(),
 	type: text.nullish(),
 	website: text.nullish(),
 	style: text.nullish(),
 	htmlMode: text.nullish(),
 	properties: entries.nullish(),
-	cache: z.unknown().nullish(),
+	cache: open.nullish(),
 });
 const Form = z.looseObject({
 	isPublished: flag.nullish(),
@@ -845,12 +845,12 @@ const Form = z.looseObject({
 		.union([
 			z.looseObject({
 				createdByUser: text.nullish(),
-				modifiedByUser: z.unknown().nullish(),
+				modifiedByUser: open.nullish(),
 				id: value.nullish(),
 				title: text.nullish(),
 				alias: text.nullish(),
-				description: z.unknown().nullish(),
-				color: z.unknown().nullish(),
+				description: open.nullish(),
+				color: open.nullish(),
 				bundle: text.nullish(),
 			}),
 			none,
@@ -868,23 +868,23 @@ const Form = z.looseObject({
 				showLabel: flag.nullish(),
 				alias: text.nullish(),
 				type: text.nullish(),
-				defaultValue: z.unknown().nullish(),
+				defaultValue: open.nullish(),
 				isRequired: flag.nullish(),
-				validationMessage: z.unknown().nullish(),
+				validationMessage: open.nullish(),
 				helpMessage: text.nullish(),
 				order: numeric.nullish(),
 				properties: entries.nullish(),
 				validation: entries.nullish(),
-				parent: z.unknown().nullish(),
+				parent: open.nullish(),
 				conditions: entries.nullish(),
-				labelAttributes: z.unknown().nullish(),
+				labelAttributes: open.nullish(),
 				inputAttributes: text.nullish(),
-				containerAttributes: z.unknown().nullish(),
-				leadField: z.unknown().nullish(),
+				containerAttributes: open.nullish(),
+				leadField: open.nullish(),
 				saveResult: flag.nullish(),
 				isAutoFill: flag.nullish(),
 				mappedObject: text.nullish(),
-				mappedField: z.unknown().nullish(),
+				mappedField: open.nullish(),
 			}),
 		)
 		.nullish(),
@@ -893,7 +893,7 @@ const Form = z.looseObject({
 			z.looseObject({
 				id: value.nullish(),
 				name: text.nullish(),
-				description: z.unknown().nullish(),
+				description: open.nullish(),
 				type: text.nullish(),
 				order: numeric.nullish(),
 				properties: z
@@ -909,7 +909,7 @@ const Form = z.looseObject({
 	postAction: text.nullish(),
 	postActionProperty: text.nullish(),
 	noIndex: flag.nullish(),
-	formAttributes: z.unknown().nullish(),
+	formAttributes: open.nullish(),
 	language: text.nullish(),
 	submissionLimit: numeric.nullish(),
 	submissionLimitMessage: text.nullish(),
@@ -936,30 +936,30 @@ const FormSubmission = z.looseObject({
 			z.looseObject({
 				id: value.nullish(),
 				points: numeric.nullish(),
-				color: z.unknown().nullish(),
-				title: z.unknown().nullish(),
+				color: open.nullish(),
+				title: open.nullish(),
 				firstname: text.nullish(),
 				lastname: text.nullish(),
 				company: text.nullish(),
-				position: z.unknown().nullish(),
-				email: z.unknown().nullish(),
-				phone: z.unknown().nullish(),
-				mobile: z.unknown().nullish(),
-				address1: z.unknown().nullish(),
-				address2: z.unknown().nullish(),
-				city: z.unknown().nullish(),
-				state: z.unknown().nullish(),
-				zipcode: z.unknown().nullish(),
-				timezone: z.unknown().nullish(),
-				country: z.unknown().nullish(),
+				position: open.nullish(),
+				email: open.nullish(),
+				phone: open.nullish(),
+				mobile: open.nullish(),
+				address1: open.nullish(),
+				address2: open.nullish(),
+				city: open.nullish(),
+				state: open.nullish(),
+				zipcode: open.nullish(),
+				timezone: open.nullish(),
+				country: open.nullish(),
 			}),
 			none,
 		])
 		.nullish(),
-	trackingId: z.unknown().nullish(),
+	trackingId: open.nullish(),
 	dateSubmitted: text.nullish(),
 	referer: text.nullish(),
-	page: z.unknown().nullish(),
+	page: open.nullish(),
 	results: z
 		.union([
 			z.looseObject({
@@ -999,8 +999,8 @@ const Asset = z.looseObject({
 				id: value.nullish(),
 				title: text.nullish(),
 				alias: text.nullish(),
-				description: z.unknown().nullish(),
-				color: z.unknown().nullish(),
+				description: open.nullish(),
+				color: open.nullish(),
 				bundle: text.nullish(),
 			}),
 			none,
@@ -1029,14 +1029,14 @@ const Tag = z.looseObject({
 const Stage = z.looseObject({
 	isPublished: flag.nullish(),
 	dateAdded: text.nullish(),
-	dateModified: z.unknown().nullish(),
+	dateModified: open.nullish(),
 	createdBy: numeric.nullish(),
 	createdByUser: text.nullish(),
 	modifiedBy: numeric.nullish(),
 	modifiedByUser: text.nullish(),
 	id: value.nullish(),
 	name: text.nullish(),
-	category: z.unknown().nullish(),
+	category: open.nullish(),
 	weight: numeric.nullish(),
 	description: text.nullish(),
 	publishUp: text.nullish(),
@@ -1046,8 +1046,8 @@ const Category = z.looseObject({
 	id: value.nullish(),
 	title: text.nullish(),
 	alias: text.nullish(),
-	description: z.unknown().nullish(),
-	color: z.unknown().nullish(),
+	description: open.nullish(),
+	color: open.nullish(),
 	bundle: text.nullish(),
 });
 const Device = z.looseObject({
@@ -1064,17 +1064,17 @@ const Field = z.looseObject({
 	dateAdded: text.nullish(),
 	createdBy: numeric.nullish(),
 	createdByUser: text.nullish(),
-	dateModified: z.unknown().nullish(),
-	modifiedBy: z.unknown().nullish(),
-	modifiedByUser: z.unknown().nullish(),
+	dateModified: open.nullish(),
+	modifiedBy: open.nullish(),
+	modifiedByUser: open.nullish(),
 	id: value.nullish(),
 	label: text.nullish(),
 	alias: text.nullish(),
 	type: text.nullish(),
-	group: z.unknown().nullish(),
+	group: open.nullish(),
 	order: numeric.nullish(),
 	object: text.nullish(),
-	defaultValue: z.unknown().nullish(),
+	defaultValue: open.nullish(),
 	isRequired: flag.nullish(),
 	isPubliclyUpdatable: flag.nullish(),
 	isUniqueIdentifier: numeric.nullish(),
@@ -1083,7 +1083,7 @@ const Field = z.looseObject({
 const Point = z.looseObject({
 	id: value.nullish(),
 	name: text.nullish(),
-	description: z.unknown().nullish(),
+	description: open.nullish(),
 	type: text.nullish(),
 	isPublished: flag.nullish(),
 	delta: numeric.nullish(),
@@ -1093,7 +1093,7 @@ const Point = z.looseObject({
 const Trigger = z.looseObject({
 	id: value.nullish(),
 	name: text.nullish(),
-	description: z.unknown().nullish(),
+	description: open.nullish(),
 	points: numeric.nullish(),
 	color: text.nullish(),
 	isPublished: flag.nullish(),
@@ -1118,8 +1118,8 @@ const PointGroup = z.looseObject({
 const Insight = z.looseObject({
 	id: value.nullish(),
 	name: text.nullish(),
-	category: z.unknown().nullish(),
-	description: z.unknown().nullish(),
+	category: open.nullish(),
+	description: open.nullish(),
 	insightType: text.nullish(),
 	insightAction: text.nullish(),
 	customField: text.nullish(),
@@ -1142,9 +1142,9 @@ const Report = z.looseObject({
 	settings: z
 		.union([
 			z.looseObject({
-				showGraphsAboveTable: z.unknown().nullish(),
-				showDynamicFilters: z.unknown().nullish(),
-				hideDateRangeFilter: z.unknown().nullish(),
+				showGraphsAboveTable: open.nullish(),
+				showDynamicFilters: open.nullish(),
+				hideDateRangeFilter: open.nullish(),
 			}),
 			none,
 		])
@@ -1152,8 +1152,8 @@ const Report = z.looseObject({
 	aggregators: entries.nullish(),
 	scheduleUnit: text.nullish(),
 	toAddress: text.nullish(),
-	scheduleDay: z.unknown().nullish(),
-	scheduleMonthFrequency: z.unknown().nullish(),
+	scheduleDay: open.nullish(),
+	scheduleMonthFrequency: open.nullish(),
 });
 const User = z.looseObject({
 	isPublished: flag.nullish(),
@@ -1173,10 +1173,10 @@ const User = z.looseObject({
 		.union([
 			z.looseObject({
 				createdByUser: text.nullish(),
-				modifiedByUser: z.unknown().nullish(),
+				modifiedByUser: open.nullish(),
 				id: value.nullish(),
 				name: text.nullish(),
-				description: z.unknown().nullish(),
+				description: open.nullish(),
 				isAdmin: flag.nullish(),
 				rawPermissions: z
 					.union([
@@ -1192,7 +1192,7 @@ const User = z.looseObject({
 		])
 		.nullish(),
 	timezone: text.nullish(),
-	locale: z.unknown().nullish(),
+	locale: open.nullish(),
 	lastLogin: text.nullish(),
 	lastActive: text.nullish(),
 	signature: text.nullish(),
@@ -1225,17 +1225,17 @@ const Webhook = z.looseObject({
 	name: text.nullish(),
 	description: text.nullish(),
 	webhookUrl: text.nullish(),
-	eventsOrderbyDir: z.unknown().nullish(),
+	eventsOrderbyDir: open.nullish(),
 	category: z
 		.union([
 			z.looseObject({
 				createdByUser: text.nullish(),
-				modifiedByUser: z.unknown().nullish(),
+				modifiedByUser: open.nullish(),
 				id: value.nullish(),
 				title: text.nullish(),
 				alias: text.nullish(),
-				description: z.unknown().nullish(),
-				color: z.unknown().nullish(),
+				description: open.nullish(),
+				color: open.nullish(),
 				bundle: text.nullish(),
 			}),
 			none,
@@ -3374,29 +3374,63 @@ export const mauticEndpointInputSchemas = {
 			.optional(),
 		source: z.string().describe('Report data source type'),
 		columns: z
-			.array(z.unknown())
-			.describe('List of selected columns for this particular Report')
+			.array(z.string().min(1))
+			.describe('Columns such as es.date_sent')
 			.optional(),
 		filters: z
-			.array(z.unknown())
-			.describe('Filters applied on this Report')
+			.array(
+				z.strictObject({
+					column: z.string().min(1),
+					condition: z.string().min(1),
+					value: z
+						.union([
+							z.string(),
+							z.number(),
+							z.boolean(),
+							z.array(z.union([z.string(), z.number()])),
+							z.null(),
+						])
+						.optional(),
+					glue: z.enum(['and', 'or']).optional(),
+					dynamic: z.union([z.boolean(), z.number()]).nullable().optional(),
+				}),
+			)
+			.describe('Such as [{"column":"es.is_read","condition":"eq","value":1}]')
 			.optional(),
 		tableOrder: z
-			.array(z.unknown())
-			.describe('Ordering applied on this Report')
+			.array(
+				z.strictObject({
+					column: z.string().min(1),
+					direction: z.enum(['ASC', 'DESC']),
+				}),
+			)
+			.describe('Such as [{"column":"es.date_sent","direction":"ASC"}]')
 			.optional(),
 		graphs: z
-			.array(z.unknown())
-			.describe('Graphs defined for this Report. API won’t return graphs')
+			.array(z.string().min(1))
+			.describe("Graphs to show. The API doesn't return them")
 			.optional(),
 		groupBy: z
-			.array(z.unknown())
-			.describe('Group by rules applied for this Report')
+			.array(z.string().min(1))
+			.describe('Columns to group by')
 			.optional(),
-		settings: settings.optional(),
+		settings: z
+			.strictObject({
+				showGraphsAboveTable: z.boolean().optional(),
+				showDynamicFilters: z.boolean().optional(),
+				hideDateRangeFilter: z.boolean().optional(),
+			})
+			.optional(),
 		aggregators: z
-			.array(z.unknown())
-			.describe('Aggregation rules applied on this Report')
+			.array(
+				z.strictObject({
+					column: z.string().min(1),
+					function: z.enum(['COUNT', 'AVG', 'SUM', 'MIN', 'MAX']),
+				}),
+			)
+			.describe(
+				'A figure per group, such as [{"column":"es.id","function":"COUNT"}]',
+			)
 			.optional(),
 	}),
 	'reports.update': z.strictObject({
@@ -3415,29 +3449,63 @@ export const mauticEndpointInputSchemas = {
 			.optional(),
 		source: z.string().describe('Report data source type').optional(),
 		columns: z
-			.array(z.unknown())
-			.describe('List of selected columns for this particular Report')
+			.array(z.string().min(1))
+			.describe('Columns such as es.date_sent')
 			.optional(),
 		filters: z
-			.array(z.unknown())
-			.describe('Filters applied on this Report')
+			.array(
+				z.strictObject({
+					column: z.string().min(1),
+					condition: z.string().min(1),
+					value: z
+						.union([
+							z.string(),
+							z.number(),
+							z.boolean(),
+							z.array(z.union([z.string(), z.number()])),
+							z.null(),
+						])
+						.optional(),
+					glue: z.enum(['and', 'or']).optional(),
+					dynamic: z.union([z.boolean(), z.number()]).nullable().optional(),
+				}),
+			)
+			.describe('Such as [{"column":"es.is_read","condition":"eq","value":1}]')
 			.optional(),
 		tableOrder: z
-			.array(z.unknown())
-			.describe('Ordering applied on this Report')
+			.array(
+				z.strictObject({
+					column: z.string().min(1),
+					direction: z.enum(['ASC', 'DESC']),
+				}),
+			)
+			.describe('Such as [{"column":"es.date_sent","direction":"ASC"}]')
 			.optional(),
 		graphs: z
-			.array(z.unknown())
-			.describe('Graphs defined for this Report. API won’t return graphs')
+			.array(z.string().min(1))
+			.describe("Graphs to show. The API doesn't return them")
 			.optional(),
 		groupBy: z
-			.array(z.unknown())
-			.describe('Group by rules applied for this Report')
+			.array(z.string().min(1))
+			.describe('Columns to group by')
 			.optional(),
-		settings: settings.optional(),
+		settings: z
+			.strictObject({
+				showGraphsAboveTable: z.boolean().optional(),
+				showDynamicFilters: z.boolean().optional(),
+				hideDateRangeFilter: z.boolean().optional(),
+			})
+			.optional(),
 		aggregators: z
-			.array(z.unknown())
-			.describe('Aggregation rules applied on this Report')
+			.array(
+				z.strictObject({
+					column: z.string().min(1),
+					function: z.enum(['COUNT', 'AVG', 'SUM', 'MIN', 'MAX']),
+				}),
+			)
+			.describe(
+				'A figure per group, such as [{"column":"es.id","function":"COUNT"}]',
+			)
 			.optional(),
 		scheduleUnit: z
 			.string()
@@ -3624,7 +3692,10 @@ export const mauticEndpointInputSchemas = {
 				'Admin status - set to true to give the Role full system access. Defaults to false',
 			)
 			.optional(),
-		rawPermissions: settings.optional(),
+		rawPermissions: z
+			.record(z.string(), z.array(z.string().min(1)))
+			.describe('Rights by area, such as {"email:emails":["viewown"]}')
+			.optional(),
 	}),
 	'roles.update': z.strictObject({
 		id: segment,
@@ -3636,7 +3707,10 @@ export const mauticEndpointInputSchemas = {
 				'Admin status - set to true to give the Role full system access. Defaults to false',
 			)
 			.optional(),
-		rawPermissions: settings.optional(),
+		rawPermissions: z
+			.record(z.string(), z.array(z.string().min(1)))
+			.describe('Rights by area, such as {"email:emails":["viewown"]}')
+			.optional(),
 	}),
 	'roles.delete': z.strictObject({ id: segment }),
 	'webhooks.list': z.strictObject({
@@ -3722,21 +3796,21 @@ export const mauticEndpointOutputSchemas = {
 	'contacts.createMany': z.looseObject({
 		contacts: listOf(Contact.nullable()),
 		statusCodes: listOf(numeric).nullish(),
-		errors: z.unknown().optional(),
+		errors: open.optional(),
 	}),
 	'contacts.updateMany': z.looseObject({
 		contacts: listOf(Contact.nullable()),
 		statusCodes: listOf(numeric).nullish(),
-		errors: z.unknown().optional(),
+		errors: open.optional(),
 	}),
 	'contacts.deleteMany': z.looseObject({
 		contacts: listOf(Contact.nullable()),
 		statusCodes: listOf(numeric).nullish(),
-		errors: z.unknown().optional(),
+		errors: open.optional(),
 	}),
 	'contacts.stopMessages': z.looseObject({
 		contact: Contact.nullish(),
-		channels: z.unknown().optional(),
+		channels: open.optional(),
 	}),
 	'contacts.allowMessages': z.looseObject({
 		contact: Contact.nullish(),
@@ -3878,11 +3952,11 @@ export const mauticEndpointOutputSchemas = {
 			z.looseObject({
 				event: text.nullish(),
 				eventId: value.nullish(),
-				eventLabel: z.unknown().nullish(),
+				eventLabel: open.nullish(),
 				eventType: text.nullish(),
 				timestamp: text.nullish(),
 				contactId: value.nullish(),
-				details: z.unknown().nullish(),
+				details: open.nullish(),
 			}),
 		),
 	}),
@@ -3956,8 +4030,8 @@ export const mauticEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'campaigns.export': z.array(z.unknown()),
-	'campaigns.import': z.array(z.unknown()),
+	'campaigns.export': z.array(open),
+	'campaigns.import': z.array(open),
 	'campaigns.addContact': z.looseObject({ success: flag.nullish() }),
 	'campaigns.removeContact': z.looseObject({ success: flag.nullish() }),
 	'campaignEvents.list': z.looseObject({
@@ -3988,11 +4062,11 @@ export const mauticEndpointOutputSchemas = {
 	'emails.send': z.looseObject({
 		success: flag.nullish(),
 		sentCount: numeric.nullish(),
-		failedRecipients: z.unknown().optional(),
+		failedRecipients: open.optional(),
 	}),
 	'emails.sendToContact': z.looseObject({
 		success: flag.nullish(),
-		failed: z.unknown().optional(),
+		failed: open.optional(),
 	}),
 	'emails.logReply': z.looseObject({ success: flag.nullish() }),
 	'textMessages.list': z.looseObject({
@@ -4055,7 +4129,7 @@ export const mauticEndpointOutputSchemas = {
 	'focusItems.create': z.looseObject({ focus: Focus }),
 	'focusItems.update': z.looseObject({ focus: Focus }),
 	'focusItems.delete': z.looseObject({ focus: Focus }),
-	'focusItems.getScript': z.unknown(),
+	'focusItems.getScript': open,
 	'forms.list': z.looseObject({
 		total: numeric.nullish(),
 		forms: listOf(Form),
@@ -4083,7 +4157,7 @@ export const mauticEndpointOutputSchemas = {
 	'assets.create': z.looseObject({ asset: Asset }),
 	'assets.update': z.looseObject({ asset: Asset }),
 	'assets.delete': z.looseObject({ asset: Asset }),
-	'files.list': z.looseObject({ files: listOf(z.unknown()) }),
+	'files.list': z.looseObject({ files: listOf(open) }),
 	'files.upload': z.looseObject({
 		file: z.looseObject({
 			name: z.string().nullish(),
@@ -4096,7 +4170,7 @@ export const mauticEndpointOutputSchemas = {
 			z.looseObject({
 				name: z.string().nullish(),
 				key: z.string().nullish(),
-				config: z.unknown().optional(),
+				config: open.optional(),
 			}),
 		),
 	}),
@@ -4159,7 +4233,7 @@ export const mauticEndpointOutputSchemas = {
 	'pointActions.update': z.looseObject({ point: Point }),
 	'pointActions.delete': z.looseObject({ point: Point }),
 	'pointActions.listTypes': z.looseObject({
-		pointActionTypes: listOf(z.unknown()).nullish(),
+		pointActionTypes: listOf(open).nullish(),
 	}),
 	'pointTriggers.list': z.looseObject({
 		total: numeric.nullish(),
@@ -4170,7 +4244,7 @@ export const mauticEndpointOutputSchemas = {
 	'pointTriggers.update': z.looseObject({ trigger: Trigger }),
 	'pointTriggers.delete': z.looseObject({ trigger: Trigger }),
 	'pointTriggers.listEventTypes': z.looseObject({
-		eventTypes: listOf(z.unknown()).nullish(),
+		eventTypes: listOf(open).nullish(),
 	}),
 	'pointGroups.list': z.looseObject({
 		total: numeric.nullish(),
@@ -4197,21 +4271,21 @@ export const mauticEndpointOutputSchemas = {
 	'reports.delete': z.looseObject({ report: Report }),
 	'reports.run': z.looseObject({
 		totalResults: numeric.nullish(),
-		data: listOf(z.record(z.string(), z.unknown())),
+		data: listOf(z.record(z.string(), open)),
 		report: Report.nullish(),
 	}),
 	'stats.listTables': z.looseObject({ availableTables: listOf(z.string()) }),
 	'stats.get': z.looseObject({
 		total: numeric.nullish(),
-		stats: listOf(z.record(z.string(), z.unknown())),
+		stats: listOf(z.record(z.string(), open)),
 	}),
 	'dashboard.listWidgets': z.looseObject({
 		success: flag.nullish(),
-		types: listOf(z.unknown()).nullish(),
+		types: listOf(open).nullish(),
 	}),
 	'dashboard.get': z.looseObject({
 		success: flag.nullish(),
-		data: z.unknown().optional(),
+		data: open.optional(),
 	}),
 	'users.list': z.looseObject({
 		total: numeric.nullish(),

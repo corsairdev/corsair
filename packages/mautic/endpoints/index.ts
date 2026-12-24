@@ -1,5 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
+import type { Args } from '../client';
 import { send } from '../client';
 import type { MauticContext } from '../index';
 import type { Route } from './routes';
@@ -34,6 +36,22 @@ function nameOf(schema: object, path: PropertyKey[] = []) {
 	return names.join('.');
 }
 
+/** A 401 means Mautic did nothing. Corsair signs in again for a read, so a change does it here, once. */
+async function authorized(
+	ctx: MauticContext & { _refreshAuth?: () => Promise<string> },
+	id: OperationId,
+	args: Args,
+) {
+	try {
+		return await send(ctx.key, id, args);
+	} catch (error) {
+		const refused = error instanceof ApiError && error.status === 401;
+		if (!refused || !ctx._refreshAuth || routes[id].riskLevel === 'read')
+			throw error;
+		return send(await ctx._refreshAuth(), id, args);
+	}
+}
+
 function operation<K extends OperationId>(
 	id: K,
 ): CorsairEndpoint<MauticContext, Input<K>, Output<K>> {
@@ -45,16 +63,10 @@ function operation<K extends OperationId>(
 			throw new Error(`Invalid Mautic ${id} input at ${where}`);
 		}
 		// Every input schema is an object, which TypeScript can't see through the indexed union.
-		const reply = await send(
-			ctx.key,
-			id,
-			input.data as Record<string, unknown>,
-		);
+		const reply = await authorized(ctx, id, input.data as Args);
 		const output = outputs[id].safeParse(reply);
 		if (!output.success) {
-			// The change is made, and this call has nothing to tell.
 			const route: Route = routes[id];
-			if (route.empty) return null as Output<K>;
 			const field =
 				nameOf(outputs[id], output.error.issues[0]?.path) || 'the top level';
 			throw new Error(

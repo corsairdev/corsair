@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { accessToken } from './auth';
 import { mautic, serverRoot } from './index';
 
 const app = createCorsair({
@@ -188,4 +189,35 @@ it('counts a wrong key as a failed sign-in, whatever the status, and nothing els
 		Response.json({ error: 'invalid_request' }, { status: 400 }),
 	);
 	await expect(fresh('odd')).rejects.toMatchObject({ status: 400 });
+});
+
+it('forgets tokens that ran out, then the oldest, once there are many', async () => {
+	mock.mockImplementation(async () => token('kept'));
+	const start = Date.now();
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(start);
+	const signIn = (name: string) =>
+		accessToken({
+			server: 'https://mautic.example.com',
+			clientId: 'client',
+			secret: name,
+		});
+	try {
+		await signIn('long');
+		mock.mockImplementation(async () => token('short', 120));
+		for (let n = 1; n < 500; n++) await signIn(`short-${n}`);
+		clock.mockReturnValue(start + 90_000);
+		await signIn('new');
+		mock.mockClear();
+		// The older token still works, so only those that ran out made room.
+		await signIn('long');
+		expect(mock).not.toHaveBeenCalled();
+		for (let n = 1; n < 500; n++) await signIn(`more-${n}`);
+		mock.mockClear();
+		await signIn('more-499');
+		expect(mock).not.toHaveBeenCalled();
+		await signIn('long');
+		expect(mock).toHaveBeenCalledTimes(1);
+	} finally {
+		clock.mockRestore();
+	}
 });

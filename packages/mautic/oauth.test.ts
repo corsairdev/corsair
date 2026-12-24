@@ -92,6 +92,44 @@ it('renews once and stores the rotated token after a 401', async () => {
 			new Headers(spy.mock.calls[2]?.[1]?.headers).get('authorization'),
 		).toBe('Bearer second');
 		expect(await keys.get_refresh_token()).toBe('rotated');
+
+		// A change renews the same way, and is sent again only after a 401.
+		spy
+			.mockReset()
+			.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({
+					access_token: 'third',
+					refresh_token: 'rotated-again',
+					expires_in: 3600,
+				}),
+			)
+			.mockResolvedValueOnce(Response.json({ category: { id: 7 } }));
+		await api.categories.create({ title: 'Autumn', bundle: 'email' });
+		expect(spy).toHaveBeenCalledTimes(3);
+		expect(
+			new Headers(spy.mock.calls[2]?.[1]?.headers).get('authorization'),
+		).toBe('Bearer third');
+		expect(spy.mock.calls[2]?.[1]?.body).toBe(spy.mock.calls[0]?.[1]?.body);
+		expect(await keys.get_refresh_token()).toBe('rotated-again');
+
+		// Refused twice, or failed in any other way: no third try.
+		spy
+			.mockReset()
+			.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({ access_token: 'fourth', expires_in: 3600 }),
+			)
+			.mockResolvedValueOnce(Response.json({}, { status: 401 }));
+		await expect(
+			api.categories.create({ title: 'Autumn', bundle: 'email' }),
+		).rejects.toMatchObject({ status: 401 });
+		expect(spy).toHaveBeenCalledTimes(3);
+		spy.mockReset().mockResolvedValueOnce(Response.json({}, { status: 403 }));
+		await expect(
+			api.categories.create({ title: 'Autumn', bundle: 'email' }),
+		).rejects.toMatchObject({ status: 403 });
+		expect(spy).toHaveBeenCalledTimes(1);
 	} finally {
 		cleanup();
 	}

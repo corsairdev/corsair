@@ -18,9 +18,7 @@ export type Route = {
 	/** The input whose entries become fields of the record. */
 	spread?: string;
 	/** Values this operation always sends. */
-	fixed?: Readonly<Record<string, unknown>>;
-	/** The vendor documents an empty reply for this call. */
-	empty?: boolean;
+	fixed?: Readonly<Record<string, string | number | boolean>>;
 };
 
 export const routes = {

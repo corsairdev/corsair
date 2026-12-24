@@ -4,7 +4,18 @@ import { retryAfter } from './client';
 
 type Token = { value: string; expires: number };
 // One token per credential, shared by calls that start at the same time.
-const tokens = new Map<string, Promise<Token>>();
+const tokens = new Map<string, { token: Promise<Token>; expires: number }>();
+const MAX_TOKENS = 500;
+
+/** Drops what has run out, then the oldest, so accounts that are gone leave nothing behind. */
+function makeRoom() {
+	for (const [name, { expires }] of tokens)
+		if (expires <= Date.now()) tokens.delete(name);
+	for (const name of tokens.keys()) {
+		if (tokens.size < MAX_TOKENS) break;
+		tokens.delete(name);
+	}
+}
 
 export type Credentials = { server: string; clientId: string; secret: string };
 
@@ -31,6 +42,7 @@ async function exchange(credentials: Credentials): Promise<Token> {
 	}
 	if (!response.ok) {
 		const refusal = (await response.json().catch(() => null)) as {
+			// Checked by String below, whatever the service sent.
 			error?: unknown;
 		} | null;
 		// Some servers answer 400 to a wrong key. That is still a failed sign-in.
@@ -52,11 +64,11 @@ async function exchange(credentials: Credentials): Promise<Token> {
 			{ retryAfter: retryAfter(response) },
 		);
 	}
-	// Both fields are checked below, whatever the service sent.
-	const reply = (await response.json().catch(() => null)) as {
-		access_token?: unknown;
-		expires_in?: unknown;
-	} | null;
+	const reply = (await response.json().catch(() => null)) as Record<
+		'access_token' | 'expires_in',
+		// Both fields are checked below, whatever the service sent.
+		unknown
+	> | null;
 	if (typeof reply?.access_token !== 'string' || !reply.access_token)
 		throw new Error('Mautic sign-in returned no access token.');
 	const seconds = Number(reply.expires_in) || 3600;
@@ -70,24 +82,34 @@ async function exchange(credentials: Credentials): Promise<Token> {
 export async function accessToken(credentials: Credentials) {
 	const name = nameOf(credentials);
 	const saved = tokens.get(name);
-	const token = await saved?.catch(() => undefined);
+	const token = await saved?.token.catch(() => undefined);
 	if (token && token.expires > Date.now()) return token.value;
 	// Another call may have started an exchange while this one waited.
 	let pending = tokens.get(name);
 	if (!pending || pending === saved) {
-		pending = exchange(credentials);
-		tokens.set(name, pending);
-		pending.catch(() => {
-			if (tokens.get(name) === pending) tokens.delete(name);
-		});
+		makeRoom();
+		const entry = {
+			token: exchange(credentials),
+			expires: Number.POSITIVE_INFINITY,
+		};
+		pending = entry;
+		tokens.set(name, entry);
+		entry.token.then(
+			({ expires }) => {
+				entry.expires = expires;
+			},
+			() => {
+				if (tokens.get(name) === entry) tokens.delete(name);
+			},
+		);
 	}
-	return (await pending).value;
+	return (await pending.token).value;
 }
 
 /** Drops a token the service refused, unless a newer one has replaced it. */
 export async function forget(credentials: Credentials, value: string) {
 	const name = nameOf(credentials);
 	const saved = tokens.get(name);
-	const token = await saved?.catch(() => undefined);
+	const token = await saved?.token.catch(() => undefined);
 	if (token?.value === value && tokens.get(name) === saved) tokens.delete(name);
 }

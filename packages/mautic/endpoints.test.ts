@@ -47,7 +47,7 @@ function call(id: string, args: Json) {
 	return api[group]![verb]!(args);
 }
 // Any JSON the vendor documents. A file goes out as its bytes.
-const vendorReply = (data: unknown, status = 200) => {
+const vendorReply = (data: Json, status = 200) => {
 	const { contentBase64 } = (data ?? {}) as { contentBase64?: string };
 	return contentBase64
 		? new Response(Buffer.from(contentBase64, 'base64'), {
@@ -198,27 +198,8 @@ describe('errors', () => {
 		expect(mock).toHaveBeenCalledTimes(1);
 	});
 
-	it('takes a blank reply or any JSON as done, and says when it can not be read', async () => {
-		for (const c of wire) {
-			const route: Route = routes[c.id];
-			if (!route.empty) continue;
-			for (const body of ['', '{}', 'true', '{"note":"x"}']) {
-				reads(c);
-				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
-				await call(c.id, c.args);
-			}
-			for (const body of ['<html>ok</html>', '{"note":']) {
-				reads(c);
-				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
-				await expect(call(c.id, c.args)).rejects.toThrow(
-					c.risk === 'read' ? 'unreadable' : 'accepted the change',
-				);
-			}
-		}
-	});
-
 	it('never reports an accepted change as a plain failure', async () => {
-		for (const c of wire.filter((row) => row.risk !== 'read').slice(0, 12)) {
+		for (const c of wire.filter((row) => row.risk !== 'read')) {
 			reads(c);
 			mock.mockResolvedValueOnce(new Response('{"cut', { status: 200 }));
 			await expect(call(c.id, c.args)).rejects.toThrow(
@@ -270,7 +251,7 @@ describe('Mautic behaviour', () => {
 	});
 
 	it('refuses a field that identifies contacts, and saves any other', async () => {
-		const field = (alias: string, isUniqueIdentifier: unknown) => ({
+		const field = (alias: string, isUniqueIdentifier: Json) => ({
 			alias,
 			isUniqueIdentifier,
 		});

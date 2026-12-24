@@ -13,7 +13,7 @@ export type Connection = {
 };
 
 /** PHP reads nested values as where[0][col], and "false" as true. */
-function append(target: URLSearchParams, name: string, value: unknown) {
+function append(target: URLSearchParams, name: string, value: Args[string]) {
 	if (value == null) return;
 	if (typeof value === 'object')
 		for (const [key, item] of Object.entries(value))
@@ -26,12 +26,18 @@ function append(target: URLSearchParams, name: string, value: unknown) {
 }
 
 // A webhook's secret signs its deliveries. Rows are parsed JSON, so each is checked first.
-function withoutSecret(reply: any) {
-	const rows = [reply?.hook, ...Object.values(reply?.hooks ?? {})];
+function withoutSecret(reply: Reply) {
+	const { hook, hooks } = (reply ?? {}) as { hook?: Reply; hooks?: object };
+	const rows = [hook, ...Object.values(hooks ?? {})];
 	for (const row of rows)
 		if (row && typeof row === 'object') Reflect.deleteProperty(row, 'secret');
 	return reply;
 }
+
+/** The checked input of any operation. The keys differ per operation, so no stricter type fits this shared code. */
+export type Args = Record<string, unknown>;
+/** What the service sent. It has no type until the output schema of the operation has read it. */
+export type Reply = unknown;
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -111,9 +117,8 @@ async function request(
 	authorization: string,
 	connection: Connection,
 	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-): Promise<unknown> {
+	args: Args,
+): Promise<Reply> {
 	const route: Route = routes[id];
 	const rest = { ...args };
 	if (route.spread) {
@@ -209,7 +214,6 @@ async function request(
 				filename: `${args.theme}.zip`,
 				maxBytes: MAX_BYTES,
 			});
-		if (!text.trim() && route.empty) return null;
 		let reply = JSON.parse(text);
 		// Mautic encodes a few answers twice, such as the one for switched-off texts.
 		if (typeof reply === 'string') reply = JSON.parse(reply);
@@ -263,7 +267,7 @@ async function tagNamed(key: string, name: string) {
 }
 
 // A plain update must not merge contacts, and the owner decides which fields identify one.
-async function refuseUniqueFields(key: string, id: string, args: unknown) {
+async function refuseUniqueFields(key: string, id: string, args: Args) {
 	const { fields, contacts } = args as {
 		fields?: object;
 		contacts?: { fields?: object }[];
@@ -278,7 +282,7 @@ async function refuseUniqueFields(key: string, id: string, args: unknown) {
 			object: 'contact',
 			start,
 			limit: 100,
-		}).catch((error: unknown) => {
+		}).catch((error: Error) => {
 			if (!(error instanceof ApiError) || error.status !== 403) throw error;
 			throw new ApiError(
 				{ method: 'PATCH', url: id },
@@ -292,7 +296,7 @@ async function refuseUniqueFields(key: string, id: string, args: unknown) {
 				`Mautic ${id}: nothing was changed, because this role can't list fields to check which ones identify a contact. contacts.updateAndMerge works without that check.`,
 			);
 		})) as {
-			fields?: Record<string, { alias?: string; isUniqueIdentifier?: unknown }>;
+			fields?: Record<string, { alias?: string; isUniqueIdentifier?: Reply }>;
 		} | null;
 		if (!reply?.fields)
 			throw new Error(
@@ -314,9 +318,8 @@ async function refuseUniqueFields(key: string, id: string, args: unknown) {
 export async function send(
 	key: string,
 	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-): Promise<unknown> {
+	args: Args,
+): Promise<Reply> {
 	if (id === 'contacts.update' || id === 'contacts.updateMany')
 		await refuseUniqueFields(key, id, args);
 	if (id === 'tags.create') {
