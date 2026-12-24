@@ -341,3 +341,18 @@ describe('PagerDuty From header', () => {
 		expect(sent().from).toBeNull();
 	});
 });
+
+describe('PagerDuty rate limit', () => {
+	it('is tried four times in all, not again by the plugin', async () => {
+		// A new answer each time: a body can be read once.
+		fetchMock.mockImplementation(
+			async () =>
+				new Response(JSON.stringify({ error: { message: 'Slow down' } }), {
+					status: 429,
+					headers: { 'Content-Type': 'application/json', 'Retry-After': '0' },
+				}),
+		);
+		await expect(api.onCalls.list({})).rejects.toMatchObject({ status: 429 });
+		expect(fetchMock).toHaveBeenCalledTimes(4);
+	});
+});
