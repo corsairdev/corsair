@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Values Hotmart's reference shows without a shape, or whose shape the customer decides.
+// Nothing stricter than unknown would be true for them.
+const open = z.unknown();
 const identifier = z.union([z.string().min(1), z.number().int()]);
 // One path segment: refuse only what could change the route.
 const segment = z
@@ -11,8 +14,6 @@ const segment = z
 const value = z.union([z.string(), z.number()]);
 // Hotmart can send amounts as numbers or as text.
 const numeric = z.union([z.number(), z.string()]);
-
-// Fields typed `unknown` hold data whose shape Hotmart or its customer decides, so nothing stricter would be true.
 
 export const hotmartEndpointInputSchemas = {
 	'account.me': z.strictObject({}),
@@ -2177,7 +2178,7 @@ export const hotmartEndpointOutputSchemas = {
 			published: z.boolean().nullish(),
 			total_comments: z.union([numeric]).nullish(),
 			rates_average: numeric.nullish(),
-			rates: z.unknown().nullish(),
+			rates: open.nullish(),
 			has_media: z.boolean().nullish(),
 			driping_configs: z
 				.array(

@@ -5,9 +5,7 @@ export type Route = {
 	description: string;
 	/** Inputs sent in the query string. Path inputs are named in `path`; the rest go in the body. */
 	query: readonly string[];
-	/** Values this operation always sends. */
-	fixed?: Readonly<Record<string, unknown>>;
-	/** The vendor documents an empty reply for this call. */
+	/** The vendor documents no data in the reply to this change. */
 	empty?: boolean;
 };
 

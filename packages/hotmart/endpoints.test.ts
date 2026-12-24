@@ -43,7 +43,7 @@ function call(id: string, args: Json) {
 	return api[group]![verb]!(args);
 }
 // Any JSON the vendor documents.
-const vendorReply = (data: unknown, status = 200) =>
+const vendorReply = (data: Json, status = 200) =>
 	data === null
 		? new Response(null, { status })
 		: Response.json(data, { status });
@@ -179,7 +179,8 @@ describe('errors', () => {
 		for (const c of wire) {
 			const route: Route = routes[c.id];
 			if (!route.empty) continue;
-			for (const body of ['', '{}', 'true', '{"note":"x"}']) {
+			expect(c.risk).not.toBe('read');
+			for (const body of ['', '{}', 'true', '{"note":"x"}', '{"errors":{}}']) {
 				reads(c);
 				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
 				await call(c.id, c.args);
@@ -187,15 +188,23 @@ describe('errors', () => {
 			for (const body of ['<html>ok</html>', '{"note":']) {
 				reads(c);
 				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
-				await expect(call(c.id, c.args)).rejects.toThrow(
-					c.risk === 'read' ? 'unreadable' : 'accepted the change',
-				);
+				await expect(call(c.id, c.args)).rejects.toThrow('accepted the change');
+			}
+			// Not a success, whatever the status says.
+			for (const body of [
+				'{"error":"x"}',
+				'{"errors":["x"]}',
+				'{"errors":{"name":["x"]}}',
+			]) {
+				reads(c);
+				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+				await expect(call(c.id, c.args)).rejects.toMatchObject({ status: 422 });
 			}
 		}
 	});
 
 	it('never reports an accepted change as a plain failure', async () => {
-		for (const c of wire.filter((row) => row.risk !== 'read').slice(0, 12)) {
+		for (const c of wire.filter((row) => row.risk !== 'read')) {
 			reads(c);
 			mock.mockResolvedValueOnce(new Response('{"cut', { status: 200 }));
 			await expect(call(c.id, c.args)).rejects.toThrow(

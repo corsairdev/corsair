@@ -131,6 +131,7 @@ function header(headers: RawWebhookRequest['headers'], name: string) {
 }
 
 // A direct delivery supplies the raw text, while Hub can supply a parsed body.
+// The body is whatever was sent. The schemas read it field by field.
 function parse(body: unknown, headers: RawWebhookRequest['headers']) {
 	try {
 		const v = incoming.parse(

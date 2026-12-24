@@ -8,6 +8,11 @@ const HOSTS: Record<string, string> = {
 	production: 'https://developers.hotmart.com',
 	sandbox: 'https://sandbox.hotmart.com',
 };
+/** The checked input of any operation. The keys differ per operation, so no stricter type fits this shared code. */
+export type Args = Record<string, unknown>;
+/** What the service sent. It has no type until the output schema of the operation has read it. */
+export type Reply = unknown;
+
 const MAX_BYTES = 25 * 1024 * 1024;
 
 class ReplyTooLarge extends Error {}
@@ -55,12 +60,11 @@ function errorCode(body: string) {
 }
 
 /** Whether a reply that should say nothing names an error after all. */
-function holdsError(reply: unknown) {
+function holdsError(reply: Reply) {
 	if (!reply || typeof reply !== 'object') return false;
-	const { error, errors, errorCode } = reply as Record<string, unknown>;
-	return Boolean(
-		error || errorCode || (Array.isArray(errors) ? errors.length : errors),
-	);
+	const { error, errors, errorCode } = reply as Record<string, Reply>;
+	// A list or a map of errors can come back empty.
+	return Boolean(error || errorCode || Object.keys(Object(errors)).length);
 }
 
 function reason(status: number) {
@@ -89,9 +93,8 @@ async function request(
 	token: string,
 	environment: string,
 	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-): Promise<unknown> {
+	args: Args,
+): Promise<Reply> {
 	const route: Route = routes[id];
 	const rest = { ...args };
 
@@ -100,7 +103,6 @@ async function request(
 		delete rest[name];
 		return encodeURIComponent(value);
 	});
-	Object.assign(rest, route.fixed);
 	const url = new URL(HOSTS[environment] + path);
 	for (const name of route.query) {
 		const value = rest[name];
@@ -175,12 +177,7 @@ async function request(
 	}
 }
 
-export async function send(
-	key: string,
-	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-) {
+export async function send(key: string, id: keyof typeof routes, args: Args) {
 	const { environment, ...credentials }: Credentials & { environment: string } =
 		JSON.parse(key);
 	const token = await accessToken(credentials);
