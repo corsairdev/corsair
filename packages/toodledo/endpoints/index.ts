@@ -46,8 +46,8 @@ function operation<K extends Id>(
 			throw new Error(
 				(routes[id].riskLevel === 'read'
 					? 'Invalid or empty Toodledo ' + id + ' response at '
-					: // The change is made by now. Only the reply is not what the reference shows.
-						'Toodledo accepted ' + id + ', but its reply was unexpected at ') +
+					: // Toodledo also refuses with status 200, so the change may or may not be made.
+						'Toodledo answered ' + id + ', but its reply was unexpected at ') +
 					place(output.error?.issues[0]) +
 					'.' +
 					(routes[id].riskLevel === 'read'
@@ -59,6 +59,8 @@ function operation<K extends Id>(
 	};
 }
 
+// Object.keys and Object.fromEntries widen every key to string. Both maps are built
+// from the routes themselves, so no operation can be missing or extra.
 const ids = Object.keys(routes) as Id[];
 export const endpointMeta = Object.fromEntries(
 	ids.map((id) => {

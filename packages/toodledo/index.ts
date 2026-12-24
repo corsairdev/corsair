@@ -50,6 +50,7 @@ export type ToodledoPlugin<T extends ToodledoPluginOptions> = CorsairPlugin<
 export { endpointSchemas as toodledoEndpointSchemas };
 
 export function toodledo<const T extends ToodledoPluginOptions>(
+	// Every option can be left out, so an empty object fits any T.
 	incoming: ToodledoPluginOptions & T = {} as ToodledoPluginOptions & T,
 ): ToodledoPlugin<T> {
 	const options = {

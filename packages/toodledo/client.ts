@@ -125,7 +125,11 @@ export async function send(
 	} catch {
 		malformed = true;
 	}
-	const failed = failure(value);
+	const failed =
+		failure(value) ??
+		(Array.isArray(value) && route.shape !== 'batch'
+			? failure(value[0])
+			: undefined);
 	if (!response.ok || failed) {
 		// Some refusals come with status 200, so the code decides.
 		const status = response.ok
@@ -158,9 +162,10 @@ export async function send(
 	if (malformed)
 		throw new Error(
 			warning
-				? 'Toodledo accepted ' +
+				? // Toodledo also refuses with status 200, so this can be either.
+					'Toodledo answered ' +
 						id +
-						", but its reply couldn't be read." +
+						", but its reply couldn't be read. The change may not be saved." +
 						warning
 				: 'Toodledo ' + id + ' returned an unreadable reply.',
 		);
@@ -195,13 +200,29 @@ export async function send(
 		if (!done.length && refused.length)
 			throw new ApiError(
 				{ method: 'POST', url: id },
-				{ status: 400, ok: false, statusText: 'Refused', url: id, body: {} },
+				{
+					status: 400,
+					ok: false,
+					statusText: 'Refused',
+					url: id,
+					// Which record failed and why, in Corsair's own words.
+					body: { failed: refused },
+				},
 				'Toodledo ' +
 					id +
 					' failed. ' +
-					[...new Set(refused.map((f) => f.reason + ' (' + f.code + ')'))].join(
-						'. ',
-					) +
+					refused
+						.slice(0, 10)
+						.map(
+							(f) =>
+								(f.index === undefined ? '' : 'Record ' + f.index + ': ') +
+								f.reason +
+								' (' +
+								f.code +
+								')',
+						)
+						.join('. ') +
+					(refused.length > 10 ? '. ' + (refused.length - 10) + ' more' : '') +
 					'.',
 			);
 		return { done, failed: refused };

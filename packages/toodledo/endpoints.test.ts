@@ -219,7 +219,8 @@ it('never reports a finished change as failed', async () => {
 	] as const) {
 		mock().mockResolvedValueOnce(new Response(body));
 		const { message } = await refusal('folders.delete', { id: 5 });
-		expect(message).toContain('Toodledo accepted folders.delete');
+		expect(message).toContain('Toodledo answered folders.delete');
+		expect(message).toContain('Check the outcome before retrying');
 		expect(message).toContain(text);
 	}
 });
@@ -257,4 +258,42 @@ it('refuses a malformed token, an unknown field and more than 50 records', async
 	).rejects.toThrow('Invalid Toodledo outlines.update input');
 	expect(spy).not.toHaveBeenCalled();
 	expect(byId['outlines.replaceNodes']?.riskLevel).toBe('destructive');
+});
+
+it('keeps the error of each record when all are refused', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json([
+			{ errorCode: 605, errorDesc: 'private', ref: '9' },
+			{ errorCode: 612, errorDesc: 'private', ref: '10' },
+		]),
+	);
+	const error = await refusal('tasks.update', {
+		tasks: [{ id: 9 }, { id: 10 }],
+	});
+	expect(error.body).toEqual({
+		failed: [
+			{ index: 0, code: 605, reason: 'Invalid task', ref: '9' },
+			{ index: 1, code: 612, reason: 'Invalid parent id', ref: '10' },
+		],
+	});
+	expect(error.message).toContain('Record 0: Invalid task (605)');
+	expect(error.message).toContain('Record 1: Invalid parent id (612)');
+});
+it('finds a refusal inside a list', async () => {
+	mock().mockResolvedValueOnce(Response.json([{ errorCode: 205 }]));
+	expect(await refusal('folders.update', { id: 1, name: 'A' })).toMatchObject({
+		status: 400,
+	});
+});
+it('refuses dates that do not exist', async () => {
+	const spy = mock();
+	for (const duedate of ['2026-02-30', '2026-13-01', '2026-00-10'])
+		await expect(
+			call('tasks.create', { tasks: [{ title: 'x', duedate }] }),
+		).rejects.toThrow('input at tasks.0.duedate');
+	expect(spy).not.toHaveBeenCalled();
+	spy.mockResolvedValueOnce(Response.json([{ id: 1, title: 'x' }]));
+	await call('tasks.create', {
+		tasks: [{ title: 'x', duedate: '2028-02-29' }],
+	});
 });

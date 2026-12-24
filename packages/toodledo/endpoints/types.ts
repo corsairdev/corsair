@@ -15,8 +15,19 @@ const numeric = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number()]);
 const yes = z.union([z.boolean(), z.literal(0), z.literal(1)]);
 const stamp = z.number().int().min(0);
+// 2026-02-30 would quietly become March 2.
+const exists = (v: string) => {
+	const day = new Date(v + 'T00:00:00Z');
+	return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(v);
+};
 // A day as YYYY-MM-DD, or Unix seconds. 0 clears it.
-const day = z.union([z.string().regex(/^\d{4}-\d\d-\d\d$/), stamp]);
+const day = z.union([
+	z
+		.string()
+		.regex(/^\d{4}-\d\d-\d\d$/)
+		.refine(exists, 'Use a date that exists'),
+	stamp,
+]);
 const failed = z.array(
 	z.object({
 		index: z.number().optional().describe('Its place in your list, from 0.'),
