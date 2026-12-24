@@ -200,3 +200,36 @@ it('reports a file without a link', async () => {
 		/unreadable/,
 	);
 });
+it('wants both dates of an email filter', async () => {
+	const c = wire.find((w) => w.id === 'emails.list')!;
+	await expect(
+		call('emails.list', { ...c.args, DateFilterStart: '2026-12-01' }),
+	).rejects.toThrow(/Invalid/);
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call('emails.list', {
+		...c.args,
+		DateFilterStart: '2026-12-01',
+		DateFilterEnd: '2026-12-31',
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls[0]![1]!.body)).Parameters,
+	).toMatchObject({
+		DateFilterStart: '2026-12-01',
+		DateFilterEnd: '2026-12-31',
+	});
+});
+it('keeps a long decimal in a custom field readable', async () => {
+	const c = wire.find((w) => w.id === 'contacts.get')!;
+	mock.mockResolvedValueOnce(
+		new Response(
+			JSON.stringify(c.response).replace(
+				/}$/,
+				',"Score":0.12345678901234567,"Big":9007199254740993}',
+			),
+		),
+	);
+	expect(await call('contacts.get', c.args)).toMatchObject({
+		Score: 0.12345678901234567,
+		Big: '9007199254740993',
+	});
+});

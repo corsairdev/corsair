@@ -107,8 +107,17 @@ function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 }
 const signed = (headers: RawWebhookRequest['headers']) =>
 	Boolean(header(headers, 'x-hook-signature'));
-const isHandshake = (headers: RawWebhookRequest['headers']) =>
-	Boolean(header(headers, 'x-hook-secret') && !signed(headers));
+// Keap and others use the same header, so a setup call must also carry this plugin's own code in its address.
+const setupCode = (query: RawWebhookRequest['query']) => {
+	const v = query?.lacrm_setup;
+	return typeof v === 'string' && /^[\w-]{16,128}$/.test(v) ? v : undefined;
+};
+const isHandshake = (req: Pick<RawWebhookRequest, 'headers' | 'query'>) =>
+	Boolean(
+		header(req.headers, 'x-hook-secret') &&
+			!signed(req.headers) &&
+			setupCode(req.query),
+	);
 const same = (a: string, b: string) => {
 	const x = Buffer.from(a),
 		y = Buffer.from(b);
@@ -119,45 +128,56 @@ function verify(
 	secret: string,
 ) {
 	const given = header(request.headers, 'x-hook-signature');
-	if (!request.rawBody || !secret || !given || !/^[a-f0-9]{64}$/i.test(given))
+	if (
+		!request.rawBody ||
+		!secret ||
+		secret.startsWith(PENDING) ||
+		!given ||
+		!/^[a-f0-9]{64}$/i.test(given)
+	)
 		return false;
 	return same(
 		given.toLowerCase(),
 		createHmac('sha256', secret).update(request.rawBody).digest('hex'),
 	);
 }
-// The setup call. A key is saved once and never replaced, so a later caller can't swap it.
+// The setup call. The owner saves "setup:<code>" as the signing key and puts the code in the webhook address,
+// so only a caller who knows the code can turn it into a real key, and only once.
+const PENDING = 'setup:';
 const handshake: CorsairWebhook<
 	LessAnnoyingCRMContext,
 	Record<string, unknown>,
 	{ ready: true }
 > = {
-	match: (req) => isHandshake(req.headers),
+	match: isHandshake,
 	handler: async (ctx, request) => {
-		const key = header(request.headers, 'x-hook-secret');
-		if (!key || key.length > 1024 || /[^!-~]/.test(key))
+		const key = header(request.headers, 'x-hook-secret'),
+			code = setupCode(request.query);
+		if (
+			!key ||
+			key.length > 1024 ||
+			/[^!-~]/.test(key) ||
+			key.startsWith(PENDING)
+		)
 			return {
 				success: false,
 				statusCode: 400,
 				error: 'Missing or invalid X-Hook-Secret',
 			};
 		const saved = await ctx.keys?.get_webhook_signature?.();
-		if (saved && !same(saved, key))
+		if (
+			saved?.startsWith(PENDING) &&
+			code &&
+			same(saved, PENDING + code) &&
+			ctx.keys?.set_webhook_signature
+		)
+			await ctx.keys.set_webhook_signature(key);
+		else if (!saved || !same(saved, key))
 			return {
 				success: false,
 				statusCode: 403,
-				error:
-					'A different signing key is already saved. Clear it before you create a new webhook.',
+				error: 'Unknown setup code or signing key',
 			};
-		if (!saved) {
-			if (!ctx.keys?.set_webhook_signature)
-				return {
-					success: false,
-					statusCode: 500,
-					error: 'There is no place to save the signing key',
-				};
-			await ctx.keys.set_webhook_signature(key);
-		}
 		return {
 			success: true,
 			statusCode: 200,
@@ -172,7 +192,7 @@ type Payload = z.output<typeof normalized>;
 type Incoming = z.input<typeof incoming>;
 export function match(req: RawWebhookRequest) {
 	return (
-		isHandshake(req.headers) ||
+		isHandshake(req) ||
 		Boolean(signed(req.headers) && parse(req.body, req.headers))
 	);
 }
@@ -242,7 +262,7 @@ export const webhookContract: PluginWebhookContract = {
 		return p ? events[p.kind] : null;
 	},
 	// The key arrives once, in this setup call, and nothing here can prove who sent it. It is only confirmed when it is the
-	// key already saved for the connection. The Corsair SDK saves a first key through webhooks.setup.handshake.
+	// key already saved for the connection. The Corsair SDK saves a first key through webhooks.setup.handshake, which asks for a setup code.
 	handshake(request, secret) {
 		const key = header(request.headers, 'x-hook-secret');
 		if (!key || header(request.headers, 'x-hook-signature')) return null;
@@ -263,8 +283,9 @@ type SafeHook = {
 		passToAfter?: string,
 	) => void | Promise<void>;
 };
+// Setup calls and pings are answered here and never reach a caller's hook.
 export type SafeHooks = {
-	[G in keyof typeof webhooks]?: {
+	[G in Exclude<keyof typeof webhooks, 'setup' | 'system'>]?: {
 		[K in keyof (typeof webhooks)[G]]?: SafeHook;
 	};
 };

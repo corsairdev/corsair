@@ -317,58 +317,65 @@ export const lessannoyingcrmEndpointInputSchemas = {
 			),
 		Subject: z.string().optional().describe('Subject of the email.'),
 		Body: z.string().describe('Body of the email.'),
-		Date: z.string().describe('Id of the email to get.'),
+		Date: z.string().describe('When the email was sent or received.'),
 	}),
 	'emails.get': z.strictObject({
 		EmailId: id.describe('The Id for the email you want to get.'),
 	}),
-	'emails.list': z.strictObject({
-		SortDirection: z
-			.enum(['Ascending', 'Descending'])
-			.optional()
-			.describe(
-				'The list of emails will be sorted by date - you can specify this parameter to set ascending or descending sorting.',
-			),
-		DateFilterStart: z
-			.string()
-			.optional()
-			.describe(
-				'If specified, will only return emails created after the given date & time.',
-			),
-		DateFilterEnd: z
-			.string()
-			.optional()
-			.describe(
-				'If specified, will only return emails created before the given date & time.',
-			),
-		UserFilter: z
-			.array(id)
-			.optional()
-			.describe('Filters list based on given UserIds.'),
-		ContactId: id
-			.optional()
-			.describe(
-				'Filters list by the given ContactId - only emails attached to that contact will be shown, if specified.',
-			),
-		GetContactsAtCompanyEmails: z
-			.boolean()
-			.optional()
-			.describe(
-				'If ContactId is set and is a company, specifying this parameter will also return emails from contacts that work at this company.',
-			),
-		MaxNumberOfResults: z
-			.number()
-			.int()
-			.optional()
-			.describe('How many results should be returned from a single API call?'),
-		Page: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results.',
-			),
-	}),
+	'emails.list': z
+		.strictObject({
+			SortDirection: z
+				.enum(['Ascending', 'Descending'])
+				.optional()
+				.describe(
+					'The list of emails will be sorted by date - you can specify this parameter to set ascending or descending sorting.',
+				),
+			DateFilterStart: z
+				.string()
+				.optional()
+				.describe('Only emails created after this date and time.'),
+			DateFilterEnd: z
+				.string()
+				.optional()
+				.describe('Only emails created before this date and time.'),
+			UserFilter: z
+				.array(id)
+				.optional()
+				.describe('Filters list based on given UserIds.'),
+			ContactId: id
+				.optional()
+				.describe(
+					'Filters list by the given ContactId - only emails attached to that contact will be shown, if specified.',
+				),
+			GetContactsAtCompanyEmails: z
+				.boolean()
+				.optional()
+				.describe(
+					'If ContactId is set and is a company, specifying this parameter will also return emails from contacts that work at this company.',
+				),
+			MaxNumberOfResults: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'How many results should be returned from a single API call?',
+				),
+			Page: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results.',
+				),
+		})
+		.refine(
+			(v) =>
+				(v.DateFilterStart === undefined) === (v.DateFilterEnd === undefined),
+			{
+				message: 'Send DateFilterStart and DateFilterEnd together',
+				path: ['DateFilterStart'],
+			},
+		),
 	'emails.listForContact': z.strictObject({
 		ContactId: id.describe('The contact to get emails for.'),
 		MaxNumberOfResults: z
@@ -1470,7 +1477,7 @@ export const lessannoyingcrmEndpointInputSchemas = {
 		Color: z.string().nullable().optional().describe('A color for the status.'),
 	}),
 	'pipelineStatuses.delete': z.strictObject({
-		StatusId: id.describe('The Id of the pipeline to be deleted.'),
+		StatusId: id.describe('The id of the pipeline status to delete.'),
 	}),
 	'pipelineStatuses.list': z.strictObject({
 		PipelineId: id

@@ -101,7 +101,7 @@ it.each([
 	expect(after.mock.calls[0]![1].data).toMatchObject(data);
 	expect(JSON.stringify(result.response)).not.toMatch(/Jane|example\.org/);
 });
-it('saves the key of the first setup call and refuses another one', async () => {
+it('swaps a setup code for the real key once, and refuses every other caller', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db, 'lessannoyingcrm', 'default');
@@ -112,18 +112,58 @@ it('saves the key of the first setup call and refuses another one', async () => 
 		});
 		await app.keys.lessannoyingcrm.issue_new_dek();
 		await app.lessannoyingcrm.keys.issue_new_dek();
-		const first = await processWebhook(app, { 'x-hook-secret': secret }, '{}');
+		const code = 'fixture-setup-code-1',
+			query = { lacrm_setup: code };
+		const saved = () => app.lessannoyingcrm.keys.get_webhook_signature();
+		// No code saved yet.
+		expect(
+			(await processWebhook(app, { 'x-hook-secret': secret }, '{}', query))
+				.response,
+		).toMatchObject({ success: false, statusCode: 403 });
+		await app.lessannoyingcrm.keys.set_webhook_signature('setup:' + code);
+		expect(
+			(
+				await processWebhook(app, { 'x-hook-secret': 'planted' }, '{}', {
+					lacrm_setup: 'fixture-setup-code-2',
+				})
+			).response,
+		).toMatchObject({ success: false, statusCode: 403 });
+		// Another app's setup call, such as Keap's, has no code and is left alone.
+		expect(
+			(await processWebhook(app, { 'x-hook-secret': 'planted' }, '{}')).plugin,
+		).toBeNull();
+		expect(await saved()).toBe('setup:' + code);
+		const body = '{"TriggeringEvent":"Contact.Create"}';
+		expect(
+			contract.verify(
+				req(body, {
+					'x-hook-signature': createHmac('sha256', 'setup:' + code)
+						.update(body)
+						.digest('hex'),
+				}),
+				'setup:' + code,
+			),
+		).toBe(false);
+		const first = await processWebhook(
+			app,
+			{ 'x-hook-secret': secret },
+			'{}',
+			query,
+		);
 		expect(
 			first.responseHeaders ?? first.response?.responseHeaders,
 		).toMatchObject({ 'X-Hook-Secret': secret });
-		expect(await app.lessannoyingcrm.keys.get_webhook_signature()).toBe(secret);
-		const other = await processWebhook(
-			app,
-			{ 'x-hook-secret': 'someone-else' },
-			'{}',
-		);
-		expect(other.response).toMatchObject({ success: false, statusCode: 403 });
-		expect(await app.lessannoyingcrm.keys.get_webhook_signature()).toBe(secret);
+		expect(await saved()).toBe(secret);
+		// The code is spent. The real key may be confirmed again.
+		expect(
+			(await processWebhook(app, { 'x-hook-secret': 'planted' }, '{}', query))
+				.response,
+		).toMatchObject({ success: false, statusCode: 403 });
+		expect(
+			(await processWebhook(app, { 'x-hook-secret': secret }, '{}', query))
+				.response,
+		).toMatchObject({ success: true });
+		expect(await saved()).toBe(secret);
 	} finally {
 		cleanup();
 	}

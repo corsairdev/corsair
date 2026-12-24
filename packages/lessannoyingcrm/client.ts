@@ -45,8 +45,12 @@ type Json = Record<string, unknown>;
 // Ids have 31 digits. They come as text, and any that arrive as a number are kept whole here.
 function parse(text: string): unknown {
 	return JSON.parse(
-		text.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d{16,}(?![\d.eE])/g, (m) =>
-			m[0] === '"' || Number.isSafeInteger(Number(m)) ? m : '"' + m + '"',
+		text.replace(
+			/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+			(m) =>
+				/^-?\d{16,}$/.test(m) && !Number.isSafeInteger(Number(m))
+					? '"' + m + '"'
+					: m,
 		),
 	);
 }
@@ -199,6 +203,7 @@ export async function send(
 				(n) => typeof n === 'string' && n,
 			);
 			return toFileOutput(got.bytes, got.contentType, {
+				maxBytes: LIMIT,
 				filename: typeof name === 'string' ? name : undefined,
 			});
 		}
