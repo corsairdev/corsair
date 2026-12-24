@@ -72,6 +72,14 @@ it('gives hooks codes and IDs, not buyer details, and only after checking the ho
 	);
 });
 
+it('names events by their place in the webhook tree', () => {
+	const named = (event: string) =>
+		webhookContract.eventName(request({ id: '1', event, data: {} }));
+	expect(named('PURCHASE_APPROVED')).toBe('purchase.approved');
+	expect(named('SUBSCRIPTION_CANCELLATION')).toBe('subscription.canceled');
+	expect(named('CLUB_MODULE_COMPLETED')).toBe('club.moduleCompleted');
+});
+
 it('leaves an event it does not know unnamed', () => {
 	expect(
 		webhookContract.eventName(

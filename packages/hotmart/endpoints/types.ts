@@ -872,7 +872,7 @@ export const hotmartEndpointInputSchemas = {
 		subdomain: z
 			.string()
 			.describe(
-				'Members area subdomain: the part before .club.hotmart.com in its address',
+				'Subdomain of the members area, as set in its administration page',
 			),
 		email: z
 			.string()
@@ -898,14 +898,14 @@ export const hotmartEndpointInputSchemas = {
 		subdomain: z
 			.string()
 			.describe(
-				'Members area subdomain: the part before .club.hotmart.com in its address',
+				'Subdomain of the members area, as set in its administration page',
 			),
 	}),
 	'modules.list': z.strictObject({
 		subdomain: z
 			.string()
 			.describe(
-				'Members area subdomain: the part before .club.hotmart.com in its address',
+				'Subdomain of the members area, as set in its administration page',
 			),
 		is_extra: z
 			.boolean()
