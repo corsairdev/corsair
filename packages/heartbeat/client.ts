@@ -98,6 +98,8 @@ export async function send(
 					{ retryAfter: retryAfter(res) },
 				);
 			}
+			// Heartbeat documents a bare success here, with no body.
+			if ('noReply' in route) return null;
 			if (route.empty && data === undefined) return null;
 			if (data === undefined) throw new Error();
 			// An invitation code lets anyone join, so only invitations.create returns one.
@@ -128,14 +130,18 @@ function parseJson(text: string): unknown {
 		return undefined;
 	}
 }
-// Heartbeat sends a sentence without a code. It can quote member data, so only the status is used.
-function errorInfo(_data: unknown): {
+// Heartbeat sends error: true and a sentence without a code. The sentence can quote member data, so it isn't used.
+function errorInfo(data: unknown): {
 	failed: boolean;
 	code?: string;
 	field?: string;
 	status: number;
 } {
-	return { failed: false, status: 400 };
+	const e =
+		data && typeof data === 'object'
+			? (data as { error?: unknown })
+			: undefined;
+	return { failed: e?.error === true, status: 400 };
 }
 
 function retryAfter(response: Response) {

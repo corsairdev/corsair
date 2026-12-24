@@ -42,18 +42,18 @@ pnpm add @corsair-dev/heartbeat
 | `events.removeRsvp` | `heartbeat.api.events.removeRsvp` | `destructive` | Cancel a member's RSVP. |
 | `events.update` | `heartbeat.api.events.update` | `destructive` | Change the time, place, invitations or reminders of an event. The change applies to every instance of a recurring event, and a list you send replaces the old one. |
 | `events.updateDetails` | `heartbeat.api.events.updateDetails` | `write` | Rename an event or edit its description, for every instance of a recurring one. |
-| `groups.addUsers` | `heartbeat.api.groups.addUsers` | `destructive` | Add members to a group by email, which opens its channels and courses to them. shouldRemoveFromSiblingGroups also takes them out of related groups. |
+| `groups.addUsers` | `heartbeat.api.groups.addUsers` | `destructive` | Add members to a group by email, which opens its channels and courses to them. shouldRemoveFromSiblingGroups also takes them out of related groups. The community's workflows may message the member. |
 | `groups.create` | `heartbeat.api.groups.create` | `write` | Create an empty group that people cannot join by themselves. groups.update can open it. The reply has no ID, so find it with groups.list, then use groups.addUsers. |
 | `groups.get` | `heartbeat.api.groups.get` | `read` | Get one group with its members. |
 | `groups.list` | `heartbeat.api.groups.list` | `read` | List groups with their members. |
 | `groups.remove` | `heartbeat.api.groups.remove` | `destructive` | Delete a group. Members lose what only that group could see. |
-| `groups.removeUsers` | `heartbeat.api.groups.removeUsers` | `destructive` | Take members out of a group by email. They lose what only that group could see. |
+| `groups.removeUsers` | `heartbeat.api.groups.removeUsers` | `destructive` | Take members out of a group by email. They lose what only that group could see. The community's workflows may message the member. |
 | `groups.update` | `heartbeat.api.groups.update` | `destructive` | Change a group, including whether members can join it themselves or see people outside it. Only the fields you send change. |
 | `groups.updateDetails` | `heartbeat.api.groups.updateDetails` | `write` | Rename a group or edit its description. |
 | `invitations.addUsers` | `heartbeat.api.invitations.addUsers` | `destructive` | Let these emails join through an invitation link. shouldSendEmail also emails them the invitation. |
 | `invitations.create` | `heartbeat.api.invitations.create` | `destructive` | Make an invitation link. Anyone who has it can join with the role and groups you set. |
 | `invitations.list` | `heartbeat.api.invitations.list` | `read` | List invitations with the role and groups each one gives. The codes are left out, because anyone with a code can join. |
-| `leads.save` | `heartbeat.api.leads.save` | `write` | Create a lead, or update the one with this email. A lead is someone outside the community, such as a newsletter signup. Nothing changes when the email belongs to a member, and result says so. |
+| `leads.save` | `heartbeat.api.leads.save` | `write` | Create a lead, or update the one with this email. A lead is someone outside the community, such as a newsletter signup. Nothing changes when the email belongs to a member, and result says so. A lead made here can receive the community's marketing email, and a new one starts any sequence that is set to begin when someone becomes a lead through the API. |
 | `lessons.create` | `heartbeat.api.lessons.create` | `destructive` | Add a lesson and choose when members see it: now, on a date, some days after they start, or free for all. |
 | `lessons.createDraft` | `heartbeat.api.lessons.createDraft` | `write` | Add a lesson to a course module as a draft. Members see it only after lessons.update publishes it. |
 | `lessons.get` | `heartbeat.api.lessons.get` | `read` | Get one lesson with its content. |
@@ -63,16 +63,16 @@ pnpm add @corsair-dev/heartbeat
 | `threads.create` | `heartbeat.api.threads.create` | `destructive` | Post a thread that members can see and be notified about. It goes out as the person who made the key unless userID names another admin. |
 | `threads.get` | `heartbeat.api.threads.get` | `read` | Get one thread with its comments and reactions. |
 | `threads.list` | `heartbeat.api.threads.list` | `read` | List threads in a channel with their comments and reactions, newest first. Pass the last ID as startingAfter for the next page. |
-| `users.completeLessons` | `heartbeat.api.users.completeLessons` | `destructive` | Mark lessons as completed for a member. Heartbeat has no call to undo it, and finishing a course can start the community's own follow-ups. |
-| `users.create` | `heartbeat.api.users.create` | `destructive` | Add a member with a role, which decides what they can do. createIntroductionThread also posts their bio to the community. |
-| `users.createPending` | `heartbeat.api.users.createPending` | `destructive` | Prepare a member who gets their account the first time they log in. The role decides what they can do. |
+| `users.completeLessons` | `heartbeat.api.users.completeLessons` | `destructive` | Mark lessons as completed for a member. Heartbeat has no call to undo it, and finishing a course can start the community's own follow-ups. The community's workflows may message the member. |
+| `users.create` | `heartbeat.api.users.create` | `destructive` | Add a member with a role, which decides what they can do. createIntroductionThread also posts their bio to the community. The community's workflows may message the member. |
+| `users.createPending` | `heartbeat.api.users.createPending` | `destructive` | Prepare a member who gets their account the first time they log in, or change one who is already waiting. The role decides what they can do. The community's workflows may message the member. |
 | `users.find` | `heartbeat.api.users.find` | `read` | Find a member by email. |
 | `users.get` | `heartbeat.api.users.get` | `read` | Get one member with their role, groups, profile and custom fields. |
 | `users.getNotificationCount` | `heartbeat.api.users.getNotificationCount` | `read` | Count the unread notifications a member has. |
 | `users.list` | `heartbeat.api.users.list` | `read` | List every member with their role, groups, profile and custom fields. The reply can be long, so use users.find for one person. |
 | `users.listCompletedLessons` | `heartbeat.api.users.listCompletedLessons` | `read` | List the lessons a member has finished, newest first. Pass the last lessonID as startingAfter for the next page. |
-| `users.reactivate` | `heartbeat.api.users.reactivate` | `destructive` | Let a removed member back into the community. |
-| `users.remove` | `heartbeat.api.users.remove` | `destructive` | Remove a member, found by email, so they lose access. Their posts and messages stay. users.reactivate lets them back in. |
+| `users.reactivate` | `heartbeat.api.users.reactivate` | `destructive` | Let a removed member back into the community. The community's workflows may message the member. |
+| `users.remove` | `heartbeat.api.users.remove` | `destructive` | Remove a member, found by email, so they lose access. Their posts and messages stay. users.reactivate lets them back in. The community's workflows may message the member. |
 | `users.update` | `heartbeat.api.users.update` | `write` | Edit a member's profile or custom fields, found by email. Only the fields you send change, and null clears a custom field. |
 | `videos.create` | `heartbeat.api.videos.create` | `write` | Copy a public video file into the Heartbeat library. Share pages from YouTube, Loom or Vimeo are refused: use the direct file link. |
 | `videos.list` | `heartbeat.api.videos.list` | `read` | List the videos in the Heartbeat library. |

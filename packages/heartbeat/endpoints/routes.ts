@@ -30,16 +30,17 @@ export const routes = {
 		path: '/users',
 		query: [],
 		description:
-			'Add a member with a role, which decides what they can do. createIntroductionThread also posts their bio to the community.',
+			"Add a member with a role, which decides what they can do. createIntroductionThread also posts their bio to the community. The community's workflows may message the member.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'users.createPending': {
 		method: 'PUT',
 		path: '/pendingUser',
 		query: [],
 		description:
-			'Prepare a member who gets their account the first time they log in. The role decides what they can do.',
+			"Prepare a member who gets their account the first time they log in, or change one who is already waiting. The role decides what they can do. The community's workflows may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -51,32 +52,37 @@ export const routes = {
 			"Edit a member's profile or custom fields, found by email. Only the fields you send change, and null clears a custom field.",
 		riskLevel: 'write',
 		empty: true,
+		noReply: true,
 	},
 	'users.completeLessons': {
 		method: 'POST',
 		path: '/users',
 		query: [],
 		description:
-			"Mark lessons as completed for a member. Heartbeat has no call to undo it, and finishing a course can start the community's own follow-ups.",
+			"Mark lessons as completed for a member. Heartbeat has no call to undo it, and finishing a course can start the community's own follow-ups. The community's workflows may message the member.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'users.remove': {
 		method: 'DELETE',
 		path: '/users',
 		query: [],
 		description:
-			'Remove a member, found by email, so they lose access. Their posts and messages stay. users.reactivate lets them back in.',
+			"Remove a member, found by email, so they lose access. Their posts and messages stay. users.reactivate lets them back in. The community's workflows may message the member.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'users.reactivate': {
 		method: 'POST',
 		path: '/users/reactivate',
 		query: [],
-		description: 'Let a removed member back into the community.',
+		description:
+			"Let a removed member back into the community. The community's workflows may message the member.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'users.listCompletedLessons': {
 		method: 'GET',
@@ -117,7 +123,7 @@ export const routes = {
 		path: '/leads',
 		query: [],
 		description:
-			'Create a lead, or update the one with this email. A lead is someone outside the community, such as a newsletter signup. Nothing changes when the email belongs to a member, and result says so.',
+			"Create a lead, or update the one with this email. A lead is someone outside the community, such as a newsletter signup. Nothing changes when the email belongs to a member, and result says so. A lead made here can receive the community's marketing email, and a new one starts any sequence that is set to begin when someone becomes a lead through the API.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -145,6 +151,7 @@ export const routes = {
 			'Create an empty group that people cannot join by themselves. groups.update can open it. The reply has no ID, so find it with groups.list, then use groups.addUsers.',
 		riskLevel: 'write',
 		empty: true,
+		noReply: true,
 	},
 	'groups.update': {
 		method: 'POST',
@@ -154,6 +161,7 @@ export const routes = {
 			'Change a group, including whether members can join it themselves or see people outside it. Only the fields you send change.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'groups.updateDetails': {
 		method: 'POST',
@@ -162,6 +170,7 @@ export const routes = {
 		description: 'Rename a group or edit its description.',
 		riskLevel: 'write',
 		empty: true,
+		noReply: true,
 	},
 	'groups.remove': {
 		method: 'DELETE',
@@ -170,24 +179,27 @@ export const routes = {
 		description: 'Delete a group. Members lose what only that group could see.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'groups.addUsers': {
 		method: 'PUT',
 		path: '/groups/{groupID}/memberships',
 		query: [],
 		description:
-			'Add members to a group by email, which opens its channels and courses to them. shouldRemoveFromSiblingGroups also takes them out of related groups.',
+			"Add members to a group by email, which opens its channels and courses to them. shouldRemoveFromSiblingGroups also takes them out of related groups. The community's workflows may message the member.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'groups.removeUsers': {
 		method: 'DELETE',
 		path: '/groups/{groupID}/memberships',
 		query: [],
 		description:
-			'Take members out of a group by email. They lose what only that group could see.',
+			"Take members out of a group by email. They lose what only that group could see. The community's workflows may message the member.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'channels.list': {
 		method: 'GET',
@@ -205,6 +217,7 @@ export const routes = {
 			'Open a thread or chat channel. A private one is shared with the members and groups you invite. The reply has no ID, so find it with channels.list.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'channels.update': {
 		method: 'POST',
@@ -214,6 +227,7 @@ export const routes = {
 			'Change a channel, including who can see it and who can post. restrictedTo replaces the list of members and groups, and null opens the channel to everyone.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'channels.updateDetails': {
 		method: 'POST',
@@ -222,6 +236,7 @@ export const routes = {
 		description: 'Rename a channel or edit its description.',
 		riskLevel: 'write',
 		empty: true,
+		noReply: true,
 	},
 	'channels.remove': {
 		method: 'DELETE',
@@ -230,6 +245,7 @@ export const routes = {
 		description: 'Delete a channel and what is in it.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'voiceChannels.create': {
 		method: 'PUT',
@@ -239,6 +255,7 @@ export const routes = {
 			'Open a voice channel. A private one is shared with the members and groups you invite. The reply has no ID, so find it with channels.list.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'voiceChannels.update': {
 		method: 'POST',
@@ -248,6 +265,7 @@ export const routes = {
 			'Change a voice channel, including who can join. restrictedTo replaces the list of members and groups, and null opens it to everyone.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'voiceChannels.updateDetails': {
 		method: 'POST',
@@ -256,6 +274,7 @@ export const routes = {
 		description: 'Rename a voice channel or edit its description.',
 		riskLevel: 'write',
 		empty: true,
+		noReply: true,
 	},
 	'channelCategories.list': {
 		method: 'GET',
@@ -280,6 +299,7 @@ export const routes = {
 		description: 'Rename a channel heading.',
 		riskLevel: 'write',
 		empty: true,
+		noReply: true,
 	},
 	'channelCategories.remove': {
 		method: 'DELETE',
@@ -288,6 +308,7 @@ export const routes = {
 		description: 'Delete a channel heading.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'threads.list': {
 		method: 'GET',
@@ -340,6 +361,7 @@ export const routes = {
 		description: 'Send a message to a chat channel as an admin.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'directMessages.list': {
 		method: 'GET',
@@ -367,6 +389,7 @@ export const routes = {
 			'Send a member a direct message from an admin. It comes from the person who made the key unless from names another admin.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'events.list': {
 		method: 'GET',
@@ -393,6 +416,7 @@ export const routes = {
 			'Create an event and invite members or groups, with up to 5 reminders that Heartbeat sends them. The reply has no ID, so find it with events.list.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'events.update': {
 		method: 'PATCH',
@@ -419,6 +443,7 @@ export const routes = {
 		description: 'Delete an event. For a recurring event, every instance goes.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'events.listInstances': {
 		method: 'GET',
@@ -452,6 +477,7 @@ export const routes = {
 			'RSVP a member to an event. They get a confirmation email, even when they were not invited or the event is full.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'events.removeRsvp': {
 		method: 'DELETE',
@@ -460,6 +486,7 @@ export const routes = {
 		description: "Cancel a member's RSVP.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'invitations.list': {
 		method: 'GET',
@@ -487,6 +514,7 @@ export const routes = {
 			'Let these emails join through an invitation link. shouldSendEmail also emails them the invitation.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'courses.list': {
 		method: 'GET',
@@ -599,5 +627,6 @@ export const routes = {
 		description: 'Stop sending events to an address.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 } as const;

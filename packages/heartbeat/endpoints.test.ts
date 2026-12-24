@@ -148,15 +148,22 @@ it('does not repeat a custom field key in an error', async () => {
 		}),
 	).rejects.toThrow(/input at body\.customFields$/);
 });
-it('treats the text body Heartbeat sends after a change as success', async () => {
+it('takes any body after a finished change as success, because Heartbeat documents none', async () => {
+	const quiet = wire.filter((t) => t.response === null && t.risk !== 'read');
+	expect(quiet).toHaveLength(28);
+	for (const t of quiet)
+		for (const body of ['OK', '{}', '{"id":"u1"}', '']) {
+			const mock = intercept();
+			mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+			expect(await call(t.id, t.args)).toBeNull();
+			mock.mockRestore();
+		}
+	const t = quiet[0]!;
 	const mock = intercept();
-	mock.mockResolvedValueOnce(new Response('OK', { status: 200 }));
-	expect(
-		await app.heartbeat.api.groups.updateDetails({
-			groupID: 'g1',
-			body: { name: 'Bakers' },
-		}),
-	).toBeNull();
+	mock.mockResolvedValueOnce(
+		Response.json({ error: true, message: 'private' }),
+	);
+	await expect(call(t.id, t.args)).rejects.toThrow(ApiError);
 });
 it('drafts a lesson unless lessons.create is used', async () => {
 	const { publishStatus: _, ...body } = wire.find(
@@ -215,4 +222,17 @@ it('returns posts and custom fields exactly as members wrote them', async () => 
 	expect(
 		(await app.heartbeat.api.users.get({ userID: 'u1' })).customFields,
 	).toEqual({ secret: 'a', token: 'b', authorization: 'c' });
+});
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'roles.list')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({ error: true, message: 'Invalid API Key' }, { status: 401 }),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
 });
