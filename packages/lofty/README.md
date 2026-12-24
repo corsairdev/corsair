@@ -23,11 +23,12 @@ pnpm add @corsair-dev/lofty
 | `ai.listLeadAnalyses` | `lofty.api.ai.listLeadAnalyses` | `read` | Paginates current user's LeadAnalysis tasks (last 3 months, excluding canceled/finished). |
 | `ai.prepareInsight` | `lofty.api.ai.prepareInsight` | `write` | Writes a short AI briefing before an appointment with a lead. |
 | `blogPosts.delete` | `lofty.api.blogPosts.delete` | `destructive` | Moves a post to the CMS trash, off the website, and frees its address. |
+| `blogPosts.edit` | `lofty.api.blogPosts.edit` | `destructive` | Changes a blog post. Only the fields you send change. A post that is already live shows the new text at once. |
 | `blogPosts.get` | `lofty.api.blogPosts.get` | `read` | One post in full: the list fields plus content (HTML), author, featuredImage, imageAltText, showFeatureImage, seoTitle, seoDescription and seoKeyword. |
 | `blogPosts.list` | `lofty.api.blogPosts.list` | `read` | The website's posts, newest first, without their content: postId, title, slug, status (draft, published, scheduled), the live url of a published post, publishedAt or scheduledAt, updatedAt, category names and cmsEditUrl, the CMS Blog page opened on the post. |
 | `blogPosts.listCategories` | `lofty.api.blogPosts.listCategories` | `read` | Lists the blog categories. |
 | `blogPosts.publish` | `lofty.api.blogPosts.publish` | `destructive` | Publishes a blog post now, or schedules it with publishAt. |
-| `blogPosts.saveDraft` | `lofty.api.blogPosts.saveDraft` | `write` | Creates a draft blog post, or changes a post when postId is given. A post that is already live stays live with the new text. |
+| `blogPosts.saveDraft` | `lofty.api.blogPosts.saveDraft` | `write` | Creates a blog post as a draft. Use blogPosts.edit to change a post, and blogPosts.publish to put it live. |
 | `blogPosts.unpublish` | `lofty.api.blogPosts.unpublish` | `destructive` | Takes a post off the website: a published post goes back to draft, a scheduled one loses its schedule. A draft is refused (422001). |
 | `calendar.create` | `lofty.api.calendar.create` | `write` | Schedules either a Task or an Appointment for the target lead, selected by the 'type' field (case-insensitive TASK / APPOINTMENT). |
 | `calendar.delete` | `lofty.api.calendar.delete` | `destructive` | Deletes a Task or Appointment by its composite ID. |
@@ -94,7 +95,7 @@ pnpm add @corsair-dev/lofty
 | `notes.update` | `lofty.api.notes.update` | `write` | Edits (updates) the content and pin state of an existing note. |
 | `offices.create` | `lofty.api.offices.create` | `write` | Creates a new office (organizational sub-unit) under your team. You need permission to manage team organization. |
 | `offices.update` | `lofty.api.offices.update` | `write` | Updates an office of the team. Send its id in the body. |
-| `organization.get` | `lofty.api.organization.get` | `read` | Returns the organization structure you belongs to. |
+| `organization.get` | `lofty.api.organization.get` | `read` | Returns the organization structure you belong to. |
 | `organization.listPermissionProfiles` | `lofty.api.organization.listPermissionProfiles` | `read` | Returns the permission profiles (role templates) defined on your team. Use these IDs when assigning roles to team members. You need MANAGE_TEAM_AGENT or MANAGE_PERMISSION_PROFILE permission; otherwise 400 VENDOR_HAS_NO_PERMISSION. |
 | `organization.updateCompany` | `lofty.api.organization.updateCompany` | `write` | Updates the company record associated with your team. You need permission to manage team organization. |
 | `routing.getDefaultRule` | `lofty.api.routing.getDefaultRule` | `read` | Returns the default / fallback routing rule configured on your team for the given business type. You need MANAGE_LEAD_DISTRIBUTION or MANAGE_LEAD_DISTRIBUTION_DEPARTMENT permission. |
@@ -139,7 +140,7 @@ pnpm add @corsair-dev/lofty
 | `transactions.listForLead` | `lofty.api.transactions.listForLead` | `read` | Returns all transactions attached to the given lead. |
 | `transactions.listPipelines` | `lofty.api.transactions.listPipelines` | `read` | Returns the team's full transaction pipeline configuration: for each transaction type (Purchase, Listing, Lease, Other), the ordered list of stages with their IDs, names and semantic flags. |
 | `transactions.replaceAddress` | `lofty.api.transactions.replaceAddress` | `destructive` | Replaces the property address of a transaction. Fields you leave out are cleared, so read it with transactions.getAddress first. |
-| `transactions.search` | `lofty.api.transactions.search` | `read` | Search and list transactions with pagination and an optional keyword filter that matches against the transaction name, property address, or the associated lead's name. |
+| `transactions.search` | `lofty.api.transactions.search` | `read` | Searches and list transactions with pagination and an optional keyword filter that matches against the transaction name, property address, or the associated lead's name. |
 | `transactions.update` | `lofty.api.transactions.update` | `write` | Updates a transaction. Only the fields you send change. transactionStatus takes a stage name from transactions.listPipelines. |
 | `users.current` | `lofty.api.users.current` | `read` | Returns the signed-in person and their team. |
 | `vendors.list` | `lofty.api.vendors.list` | `read` | Returns the vendor directory of the team. |
@@ -164,7 +165,7 @@ pnpm add @corsair-dev/lofty
 | `websiteAudit.listPages` | `lofty.api.websiteAudit.listPages` | `read` | The menu pages of your primary website, the same pages as the CMS SEO > Page SEO table, with their menu label, URL, SEO title, description and keywords (title and description lengths) and their saved templates (rawTitle, rawDescription, rawKeywords), H1, hero image alt, schema types and last update; at most 100. |
 | `websiteBuild.collectProfile` | `lofty.api.websiteBuild.collectProfile` | `destructive` | Starts collecting the public profile of the agent for a website build. Follow it with websiteBuild.getStatus. |
 | `websiteBuild.getStatus` | `lofty.api.websiteBuild.getStatus` | `read` | Without target: everything you may build a website for, as a list of BuildTarget - each existing website on a Full Website or Hyperlocal Website package (a build takes it down and replaces it), and new when a purchased package has no website yet. |
-| `websiteBuild.getUpgrade` | `lofty.api.websiteBuild.getUpgrade` | `read` | What you needs before the website can be changed - its content, its pages' SEO, its feature areas, or building one. status is ready when nothing is missing; upgrade when the website is on the Full Website package and can be upgraded; purchase when you has no package that can be changed here; not_offered when the Hyperlocal Website is not sold to your team; needs_permission when only the Edit Own Website permission is missing; use_other when this one cannot be changed but you holds the Hyperlocal Website on another website or package, listed in usable - nothing needs to be bought. |
+| `websiteBuild.getUpgrade` | `lofty.api.websiteBuild.getUpgrade` | `read` | What you need before the website can be changed - its content, its pages' SEO, its feature areas, or building one. status is ready when nothing is missing; upgrade when the website is on the Full Website package and can be upgraded; purchase when you has no package that can be changed here; not_offered when the Hyperlocal Website is not sold to your team; needs_permission when only the Edit Own Website permission is missing; use_other when this one cannot be changed but you holds the Hyperlocal Website on another website or package, listed in usable - nothing needs to be bought. |
 | `websiteBuild.listTemplates` | `lofty.api.websiteBuild.listTemplates` | `read` | The website templates the target may be built with: Lofty's default templates and the team's own (custom). The three Hyperlocal-only templates are listed only for a Hyperlocal Website target. Returns a list of BuildTemplate. |
 | `websiteBuild.preview` | `lofty.api.websiteBuild.preview` | `read` | Runs every check Start a build runs and starts nothing: the package (403004), the edit permission (403003), that a profile exists and that templateId is one of the target's templates. |
 | `websiteBuild.start` | `lofty.api.websiteBuild.start` | `destructive` | Builds a new website from the profile. An existing website is taken down and replaced, so check websiteBuild.preview first. |
@@ -202,7 +203,7 @@ Sign in to Lofty with your own developer application. Create it in the Lofty Dev
 
 ## Webhooks
 
-Handles 13 webhook events. See the reference for payloads and `webhookHooks`.
+Handles 14 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

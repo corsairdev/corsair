@@ -115,7 +115,7 @@ function parse(body: unknown, headers?: RawWebhookRequest['headers']) {
 					id: row[idFields.find((f) => row[f] != null) ?? 'id'],
 					leadId: row.leadId,
 					timelineId: row.timelineId,
-					agentId: row.agentId ?? row.userId,
+					agentId: row.agentId ?? row.agentUserId ?? row.userId,
 					feedbackId: row.feedbackId,
 					listingId: row.listingId,
 					updateTime: row.updateTime,
@@ -175,6 +175,29 @@ function verify(
 			);
 		});
 }
+// Lofty sends a signed ping to a webhook it switched off. A 2xx answer switches it on again.
+function isPing(req: RawWebhookRequest) {
+	if (!signed(req.headers)) return false;
+	try {
+		return (
+			(typeof req.body === 'string' ? JSON.parse(req.body) : req.body)
+				?.eventType === 'ping'
+		);
+	} catch {
+		return false;
+	}
+}
+const ping: CorsairWebhook<
+	LoftyContext,
+	Record<string, unknown>,
+	{ ready: true }
+> = {
+	match: isPing,
+	handler: async (ctx, request) =>
+		request.hubVerified === true || verify(request, ctx.key)
+			? { success: true, statusCode: 200, data: { ready: true } }
+			: { success: false, statusCode: 401, error: 'Invalid Lofty signature' },
+};
 const record = z.looseObject({
 	subscribeId: ref,
 	listId: z.number(),
@@ -206,7 +229,9 @@ type Kind = keyof typeof events;
 type Payload = z.output<typeof normalized>;
 type Incoming = z.input<typeof incoming>;
 export function match(req: RawWebhookRequest) {
-	return Boolean(signed(req.headers) && parse(req.body, req.headers));
+	return (
+		isPing(req) || Boolean(signed(req.headers) && parse(req.body, req.headers))
+	);
 }
 const transformed = new WeakMap<WebhookRequest, Payload>();
 function receive(kind: Kind): CorsairWebhook<LoftyContext, Incoming, Payload> {
@@ -248,6 +273,7 @@ export const webhooks = {
 	task: { changed: receive('task') },
 	appointment: { changed: receive('appointment') },
 	showing: { changed: receive('showing') },
+	system: { ping },
 };
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([kind, path]) => [
@@ -291,7 +317,10 @@ export const webhookContract: PluginWebhookContract = {
 				await Promise.allSettled(made.map((m) => remove(ctx.key, m.id)));
 				throw e;
 			}
-			for (const old of have) await remove(ctx.key, old.subscribeId);
+			// The new secrets are shown once, so a failed cleanup must not lose them. Leftovers fail the signature check.
+			await Promise.allSettled(
+				have.map((old) => remove(ctx.key, old.subscribeId)),
+			);
 			return {
 				vendorId: made.map((m) => m.id).join(','),
 				secret: made.map((m) => m.secret).join(' '),

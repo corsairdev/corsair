@@ -26,7 +26,7 @@ export const routes = {
 		path: '/v1.0/org',
 		query: [],
 		riskLevel: 'read',
-		description: 'Returns the organization structure you belongs to.',
+		description: 'Returns the organization structure you belong to.',
 	},
 	'organization.listPermissionProfiles': {
 		method: 'GET',
@@ -720,7 +720,7 @@ export const routes = {
 		query: ['pageSize', 'pageNum', 'queryKey', 'leadId', 'transactionType'],
 		riskLevel: 'read',
 		description:
-			"Search and list transactions with pagination and an optional keyword filter that matches against the transaction name, property address, or the associated lead's name.",
+			"Searches and list transactions with pagination and an optional keyword filter that matches against the transaction name, property address, or the associated lead's name.",
 	},
 	'transactions.listPipelines': {
 		method: 'GET',
@@ -1153,7 +1153,6 @@ export const routes = {
 		method: 'GET',
 		path: '/v2.0/website/featureAreas',
 		query: ['page', 'size'],
-		empty: true,
 		riskLevel: 'read',
 		description:
 			'The Feature Areas (community pages) on your primary website, newest first: name, location, type and how many sub-pages each has.',
@@ -1163,7 +1162,6 @@ export const routes = {
 		path: '/v2.0/website/featureAreas',
 		query: [],
 		body: true,
-		empty: true,
 		riskLevel: 'destructive',
 		description:
 			'Adds a neighborhood or city to the live website, with text written by AI.',
@@ -1180,7 +1178,6 @@ export const routes = {
 		method: 'GET',
 		path: '/v2.0/website/featureAreas/{featureAreaId}/pages',
 		query: [],
-		empty: true,
 		riskLevel: 'read',
 		description:
 			'The intro, listing-search and market pages generated for one Feature Area.',
@@ -1197,7 +1194,6 @@ export const routes = {
 		method: 'GET',
 		path: '/v2.0/website/analytics/traffic/trend',
 		query: ['siteId', 'startDate', 'endDate'],
-		empty: true,
 		riskLevel: 'read',
 		description:
 			"Visitors, page views and page views per visitor for every day of the period, dated in the agent's CRM time zone. The period is at most 365 days and defaults to the last 30 days.",
@@ -1230,7 +1226,6 @@ export const routes = {
 		method: 'GET',
 		path: '/v2.0/website/analytics/visitors/by-source',
 		query: ['siteId', 'startDate', 'endDate'],
-		empty: true,
 		riskLevel: 'read',
 		description:
 			"Visitors per channel (Direct, Paid, Search Organic, Social Organic, Email, AI, Other) and each channel's share. The period is at most 365 days and defaults to the last 30 days.",
@@ -1496,7 +1491,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a draft blog post, or changes a post when postId is given. A post that is already live stays live with the new text.',
+			'Creates a blog post as a draft. Use blogPosts.edit to change a post, and blogPosts.publish to put it live.',
 	},
 	'blogPosts.unpublish': {
 		method: 'POST',
@@ -1536,7 +1531,7 @@ export const routes = {
 		query: ['target'],
 		riskLevel: 'read',
 		description:
-			"What you needs before the website can be changed - its content, its pages' SEO, its feature areas, or building one. status is ready when nothing is missing; upgrade when the website is on the Full Website package and can be upgraded; purchase when you has no package that can be changed here; not_offered when the Hyperlocal Website is not sold to your team; needs_permission when only the Edit Own Website permission is missing; use_other when this one cannot be changed but you holds the Hyperlocal Website on another website or package, listed in usable - nothing needs to be bought.",
+			"What you need before the website can be changed - its content, its pages' SEO, its feature areas, or building one. status is ready when nothing is missing; upgrade when the website is on the Full Website package and can be upgraded; purchase when you has no package that can be changed here; not_offered when the Hyperlocal Website is not sold to your team; needs_permission when only the Edit Own Website permission is missing; use_other when this one cannot be changed but you holds the Hyperlocal Website on another website or package, listed in usable - nothing needs to be bought.",
 	},
 	'websiteBuild.preview': {
 		method: 'GET',
@@ -1590,6 +1585,15 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replaces every tag of a lead with the ones you send. clearAllTags removes them all.',
+	},
+	'blogPosts.edit': {
+		method: 'POST',
+		path: '/v2.0/website/blog/posts',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Changes a blog post. Only the fields you send change. A post that is already live shows the new text at once.',
 	},
 	'blogPosts.publish': {
 		method: 'POST',

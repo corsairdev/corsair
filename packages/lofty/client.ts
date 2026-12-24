@@ -36,20 +36,31 @@ type Json = Record<string, unknown>;
 // Ids can be longer than a JavaScript number holds exactly. Those arrive as strings.
 export function parse(text: string): unknown {
 	return JSON.parse(
-		text.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d{16,}(?![\d.eE])/g, (m) =>
-			m[0] === '"' || Number.isSafeInteger(Number(m)) ? m : '"' + m + '"',
+		text.replace(
+			/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+			(m) =>
+				/^-?\d{16,}$/.test(m) && !Number.isSafeInteger(Number(m))
+					? '"' + m + '"'
+					: m,
 		),
 	);
 }
 
 function codeOf(data: unknown): string {
-	const c = data && typeof data === 'object' ? (data as Json).code : undefined;
+	const d = data && typeof data === 'object' ? (data as Json) : {};
+	const c = d.code ?? d.errorCode;
 	return typeof c === 'string' || typeof c === 'number' ? String(c) : '';
 }
 // Lofty answers some failures with status 200 and {"code":200100,"message":"..."}.
 // https://developer.lofty.com/authentication/error-codes
 function failed(data: unknown) {
 	const code = codeOf(data);
+	// Agent calls answer {"data":...,"errorCode":0}, and any other errorCode is a refusal.
+	if (
+		typeof (data as Json | undefined)?.errorCode === 'number' &&
+		(data as Json).errorCode !== 0
+	)
+		return true;
 	return Boolean(
 		code &&
 			code !== '0' &&
@@ -96,6 +107,9 @@ function wait(res: Response) {
 	);
 }
 
+function plain(_text: string, _res: Response) {
+	return '';
+}
 function explain(status: number) {
 	return status === 401
 		? 'The sign-in is wrong or has expired. Connect Lofty again.'
@@ -123,6 +137,7 @@ export async function send(
 		query: readonly string[];
 		body?: boolean;
 		force?: Json;
+		fixed?: Record<string, string>;
 		empty?: boolean;
 		riskLevel: string;
 	};
@@ -143,6 +158,8 @@ export async function send(
 		for (const item of Array.isArray(v) ? v : [v])
 			if (item != null) url.searchParams.append(name, String(item));
 	}
+	for (const [name, v] of Object.entries(route.fixed ?? {}))
+		url.searchParams.append(name, v);
 	const headers: Record<string, string> = {
 		Accept: 'application/json',
 		'X-Error-Status': 'true',
@@ -196,7 +213,7 @@ export async function send(
 		} catch {
 			if (res.ok) throw new Error('Unreadable');
 		}
-		const code = codeOf(data);
+		const code = codeOf(data) || plain(text, res);
 		const safe =
 			code &&
 			/^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&

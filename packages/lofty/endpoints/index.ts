@@ -285,6 +285,7 @@ export const endpoints = {
 		saveDraft: operation('blogPosts.saveDraft'),
 		unpublish: operation('blogPosts.unpublish'),
 		delete: operation('blogPosts.delete'),
+		edit: operation('blogPosts.edit'),
 		publish: operation('blogPosts.publish'),
 	},
 	websiteBuild: {

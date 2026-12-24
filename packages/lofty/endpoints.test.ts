@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { parse } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { loftyEndpointSchemas } from './index';
@@ -162,4 +163,45 @@ it('refuses a path that leaves its route', async () => {
 	for (const leadId of ['..', 'a/b', 'a\\b', ''])
 		await expect(call('leads.get', { leadId })).rejects.toThrow(/Invalid/);
 	expect(mock).not.toHaveBeenCalled();
+});
+it('changes a live post only through the calls that need approval', async () => {
+	await expect(
+		call('blogPosts.saveDraft', { body: { postId: 1201, content: 'New' } }),
+	).rejects.toThrow(/Invalid/);
+	await expect(
+		call('blogPosts.publish', { body: { publish: 'draft', postId: 1201 } }),
+	).rejects.toThrow(/Invalid/);
+	await expect(
+		call('blogPosts.publish', {
+			body: { publish: 'now', title: 'Only a title' },
+		}),
+	).rejects.toThrow(/Invalid/);
+	expect(endpointMeta['blogPosts.edit'].riskLevel).toBe('destructive');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('treats a non-zero errorCode as a refusal', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ data: 0, errorCode: 4001, errorMsg: 'private words' }),
+	);
+	const e = await call(
+		'agents.create',
+		wire.find((c) => c.id === 'agents.create')!.args,
+	).catch((x: Error) => x);
+	expect(e).toMatchObject({ status: 400 });
+	expect(String(e)).not.toContain('private words');
+});
+it('reads long decimals and long ids in one reply', () => {
+	const note = 'a "9007199254740993" \\ 1';
+	expect(
+		parse(
+			'{"lat":0.123456789012345678,"far":-1.5e300,"id":9007199254740993,"note":' +
+				JSON.stringify(note) +
+				'}',
+		),
+	).toEqual({
+		lat: 0.123456789012345678,
+		far: -1.5e300,
+		id: '9007199254740993',
+		note,
+	});
 });

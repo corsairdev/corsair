@@ -3911,7 +3911,92 @@ export const loftyEndpointInputSchemas = {
 	'transactions.update': z.strictObject({
 		leadId: id.describe('Lead ID. Must be manageable by the caller.'),
 		transactionId: id.describe('Transaction ID.'),
-		body: leadTransactionInput,
+		body: z.strictObject({
+			transactionName: z
+				.string()
+				.optional()
+				.describe('Property address or deal name.'),
+			leadName: z
+				.string()
+				.optional()
+				.describe('Name of the lead this transaction belongs to.'),
+			assignedAgent: id
+				.optional()
+				.describe('User ID of the agent this transaction is assigned to.'),
+			transactionType: z
+				.enum(['Purchase', 'Listing', 'Lease', 'Other'])
+				.optional()
+				.describe('Transaction type.'),
+			homePrice: z
+				.number()
+				.optional()
+				.describe('Home price of the transaction.'),
+			transactionStatus: z
+				.string()
+				.optional()
+				.describe('Transaction status name.'),
+			expectedCloseDate: id
+				.optional()
+				.describe(
+					'Expected close date, in milliseconds since Unix epoch (UTC).',
+				),
+			closeDate: id
+				.optional()
+				.describe('Actual close date, in milliseconds since Unix epoch (UTC).'),
+			commissionRate: z
+				.number()
+				.optional()
+				.describe('Commission rate, expressed as a percentage (e.g.'),
+			gci: z
+				.number()
+				.optional()
+				.describe('Gross Commission Income (GCI) of the transaction.'),
+			teamRevenue: z
+				.number()
+				.optional()
+				.describe('Portion of the GCI attributed to the team.'),
+			agentRevenue: z
+				.number()
+				.optional()
+				.describe('Portion of the GCI attributed to the agent.'),
+			appointmentDate: id
+				.optional()
+				.describe('Appointment date, in milliseconds since Unix epoch (UTC).'),
+			agreementSignedDate: id
+				.optional()
+				.describe(
+					'Agreement-signed date, in milliseconds since Unix epoch (UTC).',
+				),
+			offerDate: id
+				.optional()
+				.describe('Offer date, in milliseconds since Unix epoch (UTC).'),
+			contractDate: id
+				.optional()
+				.describe('Contract date, in milliseconds since Unix epoch (UTC).'),
+			appraisalDate: id
+				.optional()
+				.describe('Appraisal date, in milliseconds since Unix epoch (UTC).'),
+			homeInspectionDate: id
+				.optional()
+				.describe(
+					'Home-inspection date, in milliseconds since Unix epoch (UTC).',
+				),
+			escrowDate: id
+				.optional()
+				.describe('Escrow date, in milliseconds since Unix epoch (UTC).'),
+			expiration: id
+				.optional()
+				.describe(
+					'Expiration date (listing / contract), in milliseconds since Unix epoch (UTC).',
+				),
+			customFields: z
+				.array(customFieldRequestInput)
+				.optional()
+				.describe('Custom field values; full-coverage update or insertion.'),
+			commissions: commissionsInput
+				.optional()
+				.describe('Commission structure (preSplit / split / postSplit).'),
+		}),
 	}),
 	'transactions.getAddress': z.strictObject({
 		leadId: id.describe('Lead ID. Must be manageable by the caller.'),
@@ -4343,9 +4428,6 @@ export const loftyEndpointInputSchemas = {
 	'blogPosts.listCategories': z.strictObject({}),
 	'blogPosts.saveDraft': z.strictObject({
 		body: z.strictObject({
-			postId: id
-				.optional()
-				.describe('The post to change; leave out to create one.'),
 			title: z.string().optional().describe('Required for a new post.'),
 			content: z
 				.string()
@@ -4600,28 +4682,79 @@ export const loftyEndpointInputSchemas = {
 				.describe('Set to true to remove ALL tags from the lead.'),
 		}),
 	}),
-	'blogPosts.publish': z.strictObject({
+	'blogPosts.edit': z.strictObject({
 		body: z.strictObject({
-			postId: id
-				.optional()
-				.describe('The post to change; leave out to create one.'),
+			postId: id.describe('The post to change; leave out to create one.'),
 			title: z.string().optional().describe('Required for a new post.'),
 			content: z
 				.string()
 				.optional()
 				.describe('The post body as HTML; required for a new post.'),
-			publish: z
-				.enum(['draft', 'now', 'schedule'])
-				.describe(
-					"draft (default for a new post; on a change, leaving it out keeps the post's status), now: publish at once, schedule: publish at publishAt.",
-				),
-			publishAt: id
+			slug: z
+				.string()
+				.optional()
+				.describe('The address under /blog/, lower case with hyphens.'),
+			author: z
+				.string()
+				.optional()
+				.describe("The byline; defaults to the website owner's name."),
+			featuredImage: z
+				.string()
+				.optional()
+				.describe('Cover image URL (https); defaults to the site logo.'),
+			imageAltText: z
+				.string()
+				.optional()
+				.describe('Alt text of the cover image.'),
+			showFeatureImage: z
+				.boolean()
+				.optional()
+				.describe('Whether the post page shows the cover image.'),
+			categoryIds: z
+				.array(id)
 				.optional()
 				.describe(
-					'With publish=schedule: when to publish, epoch milliseconds, in the future.',
+					'Category ids from Blog categories; an empty list clears them.',
 				),
+			seoTitle: z
+				.string()
+				.optional()
+				.describe('SEO title; may use variables such as {{Blog Title}}.'),
+			seoDescription: z.string().optional().describe('Meta description.'),
+			seoKeyword: z
+				.string()
+				.optional()
+				.describe('Meta keywords, comma separated.'),
 		}),
 	}),
+	'blogPosts.publish': z
+		.strictObject({
+			body: z.strictObject({
+				postId: id
+					.optional()
+					.describe('The post to change; leave out to create one.'),
+				title: z.string().optional().describe('Required for a new post.'),
+				content: z
+					.string()
+					.optional()
+					.describe('The post body as HTML; required for a new post.'),
+				publish: z.enum(['now', 'schedule']).describe('now publishes at once.'),
+				publishAt: id
+					.optional()
+					.describe(
+						'With publish=schedule: when to publish, epoch milliseconds, in the future.',
+					),
+			}),
+		})
+		.refine(
+			(v) =>
+				v.body.postId !== undefined || Boolean(v.body.title && v.body.content),
+			{
+				message:
+					'Give the postId of a post, or a title and content for a new one',
+				path: ['body'],
+			},
+		),
 } as const;
 export const loftyEndpointOutputSchemas = {
 	'users.current': UserResponse.extend({ id: number }),
@@ -4786,16 +4919,16 @@ export const loftyEndpointOutputSchemas = {
 	'websiteAudit.getTechnicalFiles': TechnicalFilesSection,
 	'websiteAudit.getIntegrations': IntegrationsSection,
 	'websitePages.updateSeo': UpdatePageSeoResponse,
-	'featureAreas.list': z.null(),
-	'featureAreas.create': z.null(),
+	'featureAreas.list': value,
+	'featureAreas.create': value,
 	'featureAreas.get': FeatureAreaDetail,
-	'featureAreas.listPages': z.null(),
+	'featureAreas.listPages': value,
 	'websiteAnalytics.getTraffic': TrafficOverview,
-	'websiteAnalytics.getTrafficTrend': z.null(),
+	'websiteAnalytics.getTrafficTrend': value,
 	'websiteAnalytics.getTrafficByPageType': PageTypeTraffic,
 	'websiteAnalytics.getPageViewsByDevice': DeviceBreakdown,
 	'websiteAnalytics.getVisitorTypes': VisitorTypeBreakdown,
-	'websiteAnalytics.getVisitorsBySource': z.null(),
+	'websiteAnalytics.getVisitorsBySource': value,
 	'websiteAnalytics.getActivityBySource': VisitorActivityBySource,
 	'websiteAnalytics.getActivityByHour': HourlyActivity,
 	'websiteLeads.list': WebsiteLeadListResponse.extend({
@@ -4846,5 +4979,6 @@ export const loftyEndpointOutputSchemas = {
 	'websiteBuild.start': BuildStarted,
 	'leads.createAndWelcome': LeadIdResponse,
 	'leads.replaceTags': LeadIdResponse,
+	'blogPosts.edit': z.string(),
 	'blogPosts.publish': z.string(),
 } as const;

@@ -148,6 +148,51 @@ it.each([
 		changes,
 	});
 });
+it('names the changed agent', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			lofty({
+				webhookSecret: secret,
+				webhookHooks: { agent: { updated: { after } } },
+			}),
+		],
+	});
+	const body = JSON.stringify({
+		teamId: 1,
+		listId: 1,
+		updatedAgent: [{ agentUserId: 789, updateTime: 1736935800000 }],
+	});
+	await processWebhook(app, sign(body), body);
+	expect(after.mock.calls[0]![1].data.changes).toMatchObject([
+		{ action: 'updatedAgent', agentId: 789 },
+	]);
+});
+it('answers a signed ping with success and runs no hook, and refuses a forged one', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			lofty({
+				webhookSecret: secret,
+				webhookHooks: { lead: { changed: { after } } },
+			}),
+		],
+	});
+	const body = '{"eventType":"ping","webhookId":123456}';
+	expect((await processWebhook(app, sign(body), body)).response).toMatchObject({
+		success: true,
+	});
+	expect(
+		(
+			await processWebhook(
+				app,
+				{ ...sign(body), 'webhook-signature': 'v1,AAAA' },
+				body,
+			)
+		).response,
+	).toMatchObject({ success: false, statusCode: 401 });
+	expect(after).not.toHaveBeenCalled();
+});
 it('leaves a ping without an event name', () => {
 	const body = '{"eventType":"ping","webhookId":123456}';
 	expect(contract.verify(req(body, sign(body)), secret)).toBe(true);
@@ -159,7 +204,8 @@ describe('setup', () => {
 	const ask = { target, secret: '', resource: '' };
 	let store: { subscribeId: number; listId: number; callbackUrl: string }[],
 		next: number,
-		refuse: number | undefined;
+		refuse: number | undefined,
+		stuck = false;
 	const calls: string[] = [];
 	beforeEach(() => {
 		store = [
@@ -171,11 +217,14 @@ describe('setup', () => {
 		];
 		next = 10;
 		refuse = undefined;
+		stuck = false;
 		calls.length = 0;
 		jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
 			const path = new URL(String(url)).pathname;
 			calls.push(init!.method + ' ' + path);
 			if (init!.method === 'GET') return Response.json(store);
+			if (init!.method === 'DELETE' && stuck)
+				return Response.json({ code: 500 }, { status: 500 });
 			if (init!.method === 'DELETE') {
 				store = store.filter(
 					(h) => String(h.subscribeId) !== path.split('/').pop(),
@@ -222,6 +271,13 @@ describe('setup', () => {
 		await contract.subscribe!({ key }, ask);
 		expect(calls.at(-1)).toBe('DELETE /v1.0/webhook/2');
 		expect(store.some((h) => h.subscribeId === 1)).toBe(true);
+	});
+	it('returns the new secrets even when the old set can not be removed', async () => {
+		store.push({ subscribeId: 2, listId: 3, callbackUrl: target });
+		stuck = true;
+		const made = await contract.subscribe!({ key }, ask);
+		expect(made.secret!.split(' ')).toHaveLength(13);
+		expect(store.some((h) => h.subscribeId === 2)).toBe(true);
 	});
 	it('names the missing permission and cleans up a half-made set', async () => {
 		refuse = 3;

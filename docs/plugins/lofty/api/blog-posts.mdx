@@ -1,7 +1,7 @@
 ---
 title: "Lofty API: Blog Posts"
 sidebarTitle: "Blog Posts"
-description: "Lofty API reference for Blog Posts: 7 `lofty.api.*` operations with input and output types."
+description: "Lofty API reference for Blog Posts: 8 `lofty.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -26,6 +26,55 @@ await corsair.lofty.api.blogPosts.delete({ postId: 1201 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `postId` | `string \| number` | Yes | Post id, as listed by Blog posts. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## edit
+
+`blogPosts.edit`
+
+Changes a blog post. Only the fields you send change. A post that is already live shows the new text at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.blogPosts.edit({
+	body: { postId: '1201', title: 'Spring market update' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  postId: string | number,
+  title?: string,
+  content?: string,
+  slug?: string,
+  author?: string,
+  featuredImage?: string,
+  imageAltText?: string,
+  showFeatureImage?: boolean,
+  categoryIds?: (string | number)[],
+  seoTitle?: string,
+  seoDescription?: string,
+  seoKeyword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -117,7 +166,7 @@ Publishes a blog post now, or schedules it with publishAt.
 
 ```ts
 await corsair.lofty.api.blogPosts.publish({
-	body: { publish: 'draft' },
+	body: { postId: '1201', publish: 'now' },
 });
 ```
 
@@ -135,7 +184,7 @@ await corsair.lofty.api.blogPosts.publish({
   postId?: string | number,
   title?: string,
   content?: string,
-  publish: draft | now | schedule,
+  publish: now | schedule,
   publishAt?: string | number
 }
 ```
@@ -153,13 +202,13 @@ await corsair.lofty.api.blogPosts.publish({
 
 `blogPosts.saveDraft`
 
-Creates a draft blog post, or changes a post when postId is given. A post that is already live stays live with the new text.
+Creates a blog post as a draft. Use blogPosts.edit to change a post, and blogPosts.publish to put it live.
 
 **Risk:** `write`
 
 ```ts
 await corsair.lofty.api.blogPosts.saveDraft({
-	body: { postId: 1201 },
+	body: { title: 'Spring market update', content: '<p>Homes are selling in 12 days.</p>' },
 });
 ```
 
@@ -174,7 +223,6 @@ await corsair.lofty.api.blogPosts.saveDraft({
 
 ```text
 {
-  postId?: string | number,
   title?: string,
   content?: string,
   slug?: string,
