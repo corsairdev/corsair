@@ -132,13 +132,15 @@ type PluginDocsFile = {
 	 * Falls back to `managed` when offered, else the plugin's `defaultAuthType`.
 	 */
 	recommendedAuth?: string;
+	/** Plugin-specific Markdown for OAuth setup. Omit either entry to keep the standard instructions. */
+	authInstructions?: Partial<Record<'managed' | 'oauth_2', string>>;
 	/**
 	 * Construct-time factory options (+ optional note) shown in setup / auth tabs.
 	 * Also passed when invoking the factory for introspection (plugins that cannot
 	 * be constructed with `()`).
 	 */
 	factory?: {
-		/** Markdown shown above the factory snippet in auth tabs. */
+		/** Markdown shown once above multiple auth tabs or in the only tab. */
 		note?: string;
 		/** Options object passed to `plugin({ ... })` in docs snippets. */
 		options?: Record<string, unknown>;
@@ -791,6 +793,34 @@ function validatePluginDocsConfig(
 	const zodInputFor = (shortPath: string) =>
 		endpointSchemas?.[shortPath]?.input;
 
+	// YAML can hold any type here. Refuse it now, before any page is deleted.
+	const instructions: unknown = docsConfig.authInstructions ?? undefined;
+	if (instructions !== undefined) {
+		if (
+			!instructions ||
+			typeof instructions !== 'object' ||
+			Array.isArray(instructions)
+		) {
+			errors.push(
+				`${prefix}: authInstructions must map managed or oauth_2 to markdown text`,
+			);
+		} else {
+			for (const [authType, text] of Object.entries(instructions)) {
+				if (authType !== 'managed' && authType !== 'oauth_2')
+					errors.push(
+						`${prefix}: authInstructions."${authType}" is not managed or oauth_2`,
+					);
+				else if (text !== null && typeof text !== 'string')
+					errors.push(
+						`${prefix}: authInstructions.${authType} must be markdown text`,
+					);
+			}
+		}
+	}
+	const factoryNote: unknown = docsConfig.factory?.note ?? undefined;
+	if (factoryNote !== undefined && typeof factoryNote !== 'string')
+		errors.push(`${prefix}: factory.note must be markdown text`);
+
 	const recommended = docsConfig.recommendedAuth?.trim();
 	if (recommended && authTypes.length > 0 && !authTypes.includes(recommended)) {
 		errors.push(
@@ -1232,7 +1262,9 @@ export function buildMainMdx(opts: {
 	}
 
 	const factoryOptions = docsConfig.factory?.options;
-	const factoryNote = docsConfig.factory?.note?.trim();
+	const factoryNote = escapeMdxText(docsConfig.factory?.note?.trim());
+	const sharedNote =
+		factoryNote && authOrdered.length > 1 ? `${factoryNote}\n\n` : '';
 
 	const setupPluginCall = pluginFactorySnippet(
 		exportKey,
@@ -1255,12 +1287,18 @@ export function buildMainMdx(opts: {
 ${authOrdered
 	.map((t) => {
 		const label = authTabLabel(t, recommendedAuth);
-		const note = authTypeCredentialInstructions(
-			t,
-			title,
-			base,
-			docsConfig.connect,
-		);
+		const custom =
+			t === 'managed' || t === 'oauth_2'
+				? docsConfig.authInstructions?.[t]?.trim()
+				: undefined;
+		// A leading > is a Markdown quote. Hold it back from the escaping, which still covers every other >.
+		const note = custom
+			? escapeMdxText(
+					custom.replace(/^(?:> ?)+/gm, (quote) =>
+						quote.replaceAll('>', '\uE000'),
+					),
+				).replaceAll('\uE000', '>')
+			: authTypeCredentialInstructions(t, title, base, docsConfig.connect);
 		const callSnippet = pluginFactorySnippet(
 			exportKey,
 			t,
@@ -1268,7 +1306,8 @@ ${authOrdered
 			'',
 			factoryOptions,
 		);
-		const extraNote = factoryNote ? `\n\n${escapeMdxText(factoryNote)}` : '';
+		const extraNote =
+			factoryNote && authOrdered.length === 1 ? `\n\n${factoryNote}` : '';
 		return `<Tab title="${escapeAttr(label)}">
 
 ${note}${credentialsLink}${extraNote}
@@ -1483,7 +1522,7 @@ With \`multiTenancy: true\`, scope calls with \`corsair.withTenant(id)\`. See [Q
 </Step>
 
 <Step title="Choose authentication">
-${authTabs}
+${sharedNote}${authTabs}
 
 </Step>
 

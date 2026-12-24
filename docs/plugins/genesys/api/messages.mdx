@@ -1,0 +1,1288 @@
+---
+title: "Genesys API: Messages"
+sidebarTitle: "Messages"
+description: "Genesys API reference for Messages: 29 `genesys.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messages.create`
+
+Create an outbound messaging conversation. If there is an existing conversation between the remote address and the address associated with the queue specified in createOutboundRequest then the result of this request depends on the state of that conversation and the useExistingConversation field of createOutboundRequest. If the existing conversation is in alerting or connected state, then the request will fail. If the existing conversation is disconnected but still within the conversation window then the request will fail unless useExistingConversation is set to true. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  queueId: string,
+  toAddress: string,
+  toAddressMessengerType: sms | open | whatsapp,
+  useExistingConversation?: boolean | null,
+  externalContactId?: string | null,
+  useUserFromAddress?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCommunicationMediaUpload
+
+`messages.createCommunicationMediaUpload`
+
+Create a URL to upload a message media file. See https://developer.genesys.cloud/commdigital/digital/messagemediaupload/ for example usage. Upload the file separately to the returned upload URL following the supplied instructions. This action does not send file bytes. Scope: conversations.
+
+**Risk:** `write`
+
+```ts
+await corsair.genesys.api.messages.createCommunicationMediaUpload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fileName: string,
+  contentLengthBytes: number,
+  contentMd5?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  uploadUrl?: string | null,
+  uploadHeaders?: Record<string, string> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCommunicationMessage
+
+`messages.createCommunicationMessage`
+
+Send message. Send message on existing conversation/communication. Only one message body field can be accepted, per request. Example: 1 textBody, 1 mediaId, or 1 messageTemplate. HTTP 202 means accepted. Check status before retrying. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.createCommunicationMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  textBody: string,
+  mediaIds?: string[] | null,
+  messagingTemplate?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  providerMessageId?: string | null,
+  timestamp?: string | null,
+  fromAddress?: string | null,
+  toAddress?: string | null,
+  direction?: string | null,
+  messengerType?: string | null,
+  status?: string | null,
+  normalizedMessage?: Record<string, JsonValue> | null,
+  normalizedReceipts?: Record<string, JsonValue>[] | null,
+  createdBy?: Record<string, JsonValue> | null,
+  conversationId?: string | null,
+  selfUri?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCommunicationSocialMediaMessage
+
+`messages.createCommunicationSocialMediaMessage`
+
+Send a social media message. Send a social media message on existing conversation/communication. HTTP 202 means accepted. Check status before retrying. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.createCommunicationSocialMediaMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  textBody?: string | null,
+  mediaIds?: string[] | null,
+  inReplyToMessageId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  providerMessageId?: string | null,
+  timestamp?: string | null,
+  fromAddress?: string | null,
+  toAddress?: string | null,
+  direction?: string | null,
+  messengerType?: string | null,
+  status?: string | null,
+  normalizedMessage?: Record<string, JsonValue> | null,
+  normalizedReceipts?: Record<string, JsonValue>[] | null,
+  createdBy?: Record<string, JsonValue> | null,
+  conversationId?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCommunicationTyping
+
+`messages.createCommunicationTyping`
+
+Send message typing event. Send message typing event for existing conversation/communication. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.createCommunicationTyping({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  typing: Record<string, JsonValue>,
+  dateSent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## createParticipantCommunicationSummary
+
+`messages.createParticipantCommunicationSummary`
+
+Request an on-demand summary for a message communication. HTTP 202 means accepted. Check status before retrying. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.createParticipantCommunicationSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  locale?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createParticipantCommunicationWrapup
+
+`messages.createParticipantCommunicationWrapup`
+
+Apply wrap-up for this conversation communication. HTTP 202 means accepted. Check status before retrying. Applies to messages participant communication wrapup. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.createParticipantCommunicationWrapup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  notes?: string | null,
+  tags?: string[] | null,
+  durationSeconds?: number | null,
+  endTime?: string | null,
+  provisional?: boolean | null,
+  disableEndTimeUpdates?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## createParticipantMonitor
+
+`messages.createParticipantMonitor`
+
+Listen in on the conversation from the point of view of a given participant. Applies to messages participant monitor. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.createParticipantMonitor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## createParticipantTakeover
+
+`messages.createParticipantTakeover`
+
+The User performing this action will takeover the conversation from the participant specified. This operation allows a user performing the action to take over a conversation from the participant specified. The user must be monitoring the participant and must have the necessary permissions to perform the takeover action. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.createParticipantTakeover({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteCachedMedia
+
+`messages.deleteCachedMedia`
+
+Remove a cached media item asychronously. HTTP 202 means accepted. Check status before retrying. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.deleteCachedMedia({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cachedMediaItemId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## get
+
+`messages.get`
+
+Get message conversation. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `participants` | `Record<string, JsonValue>[] \| null` | No | — |
+| `otherMediaUris` | `string[] \| null` | No | — |
+| `recentTransfers` | `Record<string, JsonValue>[] \| null` | No | — |
+| `utilizationLabelId` | `string \| null` | No | — |
+| `inactivityTimeout` | `string \| null` | No | — |
+| `divisions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getCachedMedia
+
+`messages.getCachedMedia`
+
+Get a cached media item. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.getCachedMedia({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cachedMediaItemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `downloadUrl` | `string \| null` | No | — |
+| `mediaType` | `string \| null` | No | — |
+| `contentLengthBytes` | `number \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateExpires` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getCommunicationMedia
+
+`messages.getCommunicationMedia`
+
+Get media. See https://developer.genesys.cloud/commdigital/digital/messagemediaupload/ for example usage. Upload the file separately to the returned upload URL following the supplied instructions. This action does not send file bytes. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.getCommunicationMedia({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `mediaId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `mediaType` | `string \| null` | No | — |
+| `contentLengthBytes` | `number \| null` | No | — |
+| `uploadUrl` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `communicationId` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getDetails
+
+`messages.getDetails`
+
+Get message. Applies to messages details. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.getDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `providerMessageId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `fromAddress` | `string \| null` | No | — |
+| `toAddress` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `messengerType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `normalizedMessage` | `Record<string, JsonValue> \| null` | No | ConversationNormalizedMessage |
+| `normalizedReceipts` | `Record<string, JsonValue>[] \| null` | No | — |
+| `createdBy` | `Record<string, JsonValue> \| null` | No | User |
+| `conversationId` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getMessage
+
+`messages.getMessage`
+
+Get conversation message. Applies to messages message. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.getMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `messageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `providerMessageId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `fromAddress` | `string \| null` | No | — |
+| `toAddress` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `messengerType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `normalizedMessage` | `Record<string, JsonValue> \| null` | No | ConversationNormalizedMessage |
+| `normalizedReceipts` | `Record<string, JsonValue>[] \| null` | No | — |
+| `createdBy` | `Record<string, JsonValue> \| null` | No | User |
+| `conversationId` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getParticipantCommunicationWrapup
+
+`messages.getParticipantCommunicationWrapup`
+
+Get the wrap-up for this conversation communication. Applies to messages participant communication wrapup. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.getParticipantCommunicationWrapup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `provisional` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `durationSeconds` | `number \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+
+
+
+---
+
+## getParticipantWrapup
+
+`messages.getParticipantWrapup`
+
+Get the wrap-up for this conversation participant. Applies to messages participant wrapup. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.getParticipantWrapup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+| `provisional` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `durationSeconds` | `number \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Get the logged-in user's active conversations and their Message participants state. This endpoint answers three questions:- Is the user involved in any active conversation? - Does that active conversation include Messages? - Is the user directly participating in a Message within that conversation? Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listCachedMedia
+
+`messages.listCachedMedia`
+
+Get a list of cached media items. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.listCachedMedia({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listCommunicationMedia
+
+`messages.listCommunicationMedia`
+
+Get message media list by status. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.listCommunicationMedia({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `status` | `uploading \| valid \| invalid` | No | — |
+| `pageNumber` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listParticipantWrapUpCodes
+
+`messages.listParticipantWrapUpCodes`
+
+Get list of wrapup codes for this conversation participant. Applies to messages participant wrap up codes. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.listParticipantWrapUpCodes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  division?: Record<string, JsonValue> | null,
+  description?: string | null,
+  dateCreated?: string | null,
+  dateModified?: string | null,
+  createdBy?: string | null,
+  modifiedBy?: string | null,
+  selfUri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryBulk
+
+`messages.queryBulk`
+
+Get messages in batch. The path parameter [conversationId] should contain the conversationId of the conversation being filtered. The body should contain the messageId(s) of messages being requested. For example: ["a3069a33b-bbb1-4703-9d68-061d9e9db96e", "55bc6be3-078c-4a49-a4e6-1e05776ed7e8"]. The max messages you can request in the body is 1,000. Best practice is to limit to only the messages you need in each request, rather than request large batches by default. Scope: conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.messages.queryBulk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `body` | `string[]` | No | — |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceParticipant
+
+`messages.replaceParticipant`
+
+Replace this participant with the specified user and/or address. HTTP 202 means accepted. Check status before retrying. Applies to messages participant. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.replaceParticipant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transferType?: Attended | Unattended | null,
+  keepInternalMessageAlive?: boolean | null,
+  agentIndicatedAddress?: string | null,
+  userId?: string | null,
+  address?: string | null,
+  userName?: string | null,
+  queueId?: string | null,
+  voicemail?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## replaceRecordingState
+
+`messages.replaceRecordingState`
+
+Update a conversation by setting its recording state. HTTP 202 means accepted. Check status before retrying. Applies to messages recording state. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.replaceRecordingState({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recordingState?: ACTIVE | PAUSED | NONE | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## update
+
+`messages.update`
+
+Update a conversation by disconnecting all of the participants. Applies to messages update. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  externalTag?: string | null,
+  startTime: string,
+  endTime?: string | null,
+  address?: string | null,
+  participants: Record<string, JsonValue>[],
+  conversationIds?: string[] | null,
+  maxParticipants?: number | null,
+  recordingState?: ACTIVE | PAUSED | NONE | null,
+  state?: alerting | dialing | contacting | offering | connected | disconnected | terminated | converting | uploading | transmitting | parked | none | null,
+  divisions?: Record<string, JsonValue>[] | null,
+  recentTransfers?: Record<string, JsonValue>[] | null,
+  securePause?: boolean | null,
+  utilizationLabelId?: string | null,
+  inactivityTimeout?: string | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  externalTag?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  address?: string | null,
+  participants?: Record<string, JsonValue>[] | null,
+  conversationIds?: string[] | null,
+  maxParticipants?: number | null,
+  recordingState?: string | null,
+  state?: string | null,
+  divisions?: Record<string, JsonValue>[] | null,
+  recentTransfers?: Record<string, JsonValue>[] | null,
+  securePause?: boolean | null,
+  utilizationLabelId?: string | null,
+  inactivityTimeout?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateParticipant
+
+`messages.updateParticipant`
+
+Update conversation participant. HTTP 202 means accepted. Check status before retrying. Applies to messages participant. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.updateParticipant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  wrapup?: Record<string, JsonValue> | null,
+  state?: alerting | dialing | contacting | offering | connected | disconnected | terminated | converting | uploading | transmitting | parked | none | null,
+  recording?: boolean | null,
+  muted?: boolean | null,
+  confined?: boolean | null,
+  held?: boolean | null,
+  wrapupSkipped?: boolean | null,
+  resumeTime?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateParticipantAttributes
+
+`messages.updateParticipantAttributes`
+
+Update the attributes on a conversation participant. HTTP 202 means accepted. Check status before retrying. Applies to messages participant attributes. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.updateParticipantAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attributes?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attributes?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateParticipantCommunication
+
+`messages.updateParticipantCommunication`
+
+Update conversation participant's communication by disconnecting it. This endpoint does not update wrapup. Applies to messages participant communication. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.updateParticipantCommunication({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+| `communicationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  wrapup?: Record<string, JsonValue> | null,
+  state?: alerting | dialing | contacting | offering | connected | disconnected | terminated | converting | uploading | transmitting | parked | none | null,
+  recording?: boolean | null,
+  muted?: boolean | null,
+  confined?: boolean | null,
+  held?: boolean | null,
+  wrapupSkipped?: boolean | null,
+  resumeTime?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateParticipantParkingState
+
+`messages.updateParticipantParkingState`
+
+Update conversation by setting its parking state. Applies to messages participant parking state. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.messages.updateParticipantParkingState({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `participantId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state: alerting | dialing | contacting | offering | connected | disconnected | terminated | converting | uploading | transmitting | parked | none,
+  resumeTime?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+

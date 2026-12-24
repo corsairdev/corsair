@@ -1,0 +1,395 @@
+---
+title: "OpenSearch API: Snapshot"
+sidebarTitle: "Snapshot"
+description: "OpenSearch API reference for Snapshot: 11 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cleanupRepository
+
+`snapshot.cleanupRepository`
+
+Removes any stale data from a snapshot repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.snapshot.cleanupRepository({ repository: 'archive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `timeout` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## clone
+
+`snapshot.clone`
+
+Creates a clone of all or part of a snapshot in the same repository as the original snapshot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.snapshot.clone({
+	repository: 'archive',
+	snapshot: 'nightly',
+	target_snapshot: 'sample',
+	body: { indices: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | Yes | — |
+| `snapshot` | `string \| number \| (string \| number)[]` | Yes | — |
+| `target_snapshot` | `string \| number` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  indices: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## create
+
+`snapshot.create`
+
+Creates a snapshot within an existing repository.
+
+**Risk:** `write`
+
+```ts
+await corsair.opensearch.api.snapshot.create({ repository: 'archive', snapshot: 'nightly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | Yes | — |
+| `snapshot` | `string \| number \| (string \| number)[]` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `wait_for_completion` | `boolean` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ignore_unavailable?: boolean,
+  include_global_state?: boolean,
+  indices?: JsonValue,
+  feature_states?: JsonValue[],
+  metadata?: Record<string, JsonValue>,
+  partial?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createRepository
+
+`snapshot.createRepository`
+
+Creates a snapshot repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.snapshot.createRepository({
+	repository: 'archive',
+	body: {
+		type: 'fs',
+		settings: { location: '/mnt/snapshots/archive' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `timeout` | `string` | No | — |
+| `verify` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  repository?: Record<string, JsonValue>,
+  type: string,
+  settings: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## delete
+
+`snapshot.delete`
+
+Deletes a snapshot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.snapshot.delete({ repository: 'archive', snapshot: 'nightly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | Yes | — |
+| `snapshot` | `string \| number \| (string \| number)[]` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteRepository
+
+`snapshot.deleteRepository`
+
+Deletes a snapshot repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.snapshot.deleteRepository({ repository: 'archive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `timeout` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## get
+
+`snapshot.get`
+
+Returns information about a snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.snapshot.get({ repository: 'archive', snapshot: 'nightly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | Yes | — |
+| `snapshot` | `string \| number \| (string \| number)[]` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `verbose` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getRepository
+
+`snapshot.getRepository`
+
+Returns information about a snapshot repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.snapshot.getRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | No | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `local` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## restore
+
+`snapshot.restore`
+
+Restore a snapshot. This can replace closed indexes and cluster state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.snapshot.restore({ repository: 'archive', snapshot: 'nightly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | Yes | — |
+| `snapshot` | `string \| number \| (string \| number)[]` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `wait_for_completion` | `boolean` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attach_to_data_stream?: boolean,
+  ignore_index_settings?: JsonValue[],
+  ignore_unavailable?: boolean,
+  include_aliases?: boolean,
+  include_global_state?: boolean,
+  index_settings?: Record<string, JsonValue>,
+  indices?: JsonValue,
+  partial?: boolean,
+  rename_pattern?: string,
+  rename_replacement?: string,
+  rename_alias_pattern?: string,
+  rename_alias_replacement?: string,
+  source_remote_store_repository?: string,
+  storage_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## status
+
+`snapshot.status`
+
+Returns information about the status of a snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.snapshot.status({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| string \| (string \| number \| string)[]` | No | — |
+| `repository` | `string \| number \| (string \| number)[]` | No | — |
+| `snapshot` | `string \| number \| (string \| number)[]` | No | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## verifyRepository
+
+`snapshot.verifyRepository`
+
+Verifies a repository.
+
+**Risk:** `write`
+
+```ts
+await corsair.opensearch.api.snapshot.verifyRepository({ repository: 'archive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| number \| (string \| number)[]` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `timeout` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

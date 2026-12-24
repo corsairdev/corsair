@@ -1,0 +1,827 @@
+displayName: "OVHcloud"
+domain: ovhcloud.com
+description: "Manage DNS zones and records, domains, VPS and dedicated servers, and Public Cloud projects in OVHcloud."
+category: cloud
+readmeAuthLine: "Open https://api.eu.ovhcloud.com/createToken/?GET=/me and choose a validity period. Allow GET /me for the check and GET /* for all GET operations. The read-only domain rule check needs POST /domain/configurationRule/check. Grant other POST, PUT or DELETE permissions only on paths you need. Save the application key, application secret and consumer key together."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key":{"required":true,"label":"Application key"},"application_secret":{"required":true,"label":"Application secret"},"consumer_key":{"required":true,"label":"Consumer key"},"region":{"required":true,"label":"Region","placeholder":"EU, CA or US"}}
+  check: {"op":"account.getDetails","args":{}}
+overviewNote: |
+  Open https://api.eu.ovhcloud.com/createToken/?GET=/me and choose a validity period. Allow GET /me for the check and GET /* for all GET operations. The read-only domain rule check needs POST /domain/configurationRule/check. Grant other POST, PUT or DELETE permissions only on paths you need. Save the application key, application secret and consumer key together. Use the same region for all three values. Keep your system clock synchronized. Start with domain.getZones or cloud.getProjects. List calls often return IDs. Fetch each record before editing it and refresh the zone to publish DNS edits. Server actions can interrupt service or start billing. Check task IDs before retrying.
+
+  Use https://api.ca.ovhcloud.com/createToken/?GET=/me for Canada or https://api.us.ovhcloud.com/createToken/?GET=/me for the US. The US API lacks web hosting and domain registration operations. Most DNS zone operations are available. The API reference marks regional exceptions.
+
+  See the [OVHcloud API reference](https://eu.api.ovh.com/v1/).
+examples:
+  read:
+    path: account.getDetails
+    title: "Get details about your nichandle."
+    args: {}
+apiExamples:
+  account.getDetails:
+    args: {}
+  domain.gets:
+    args: {}
+  domain.checkConfigurationRule:
+    args: {"action":"create","domain":"sample","body":{"adminAccount":{"address":"sample","area":"sample"},"domain":{"audience":"sample","authInfo":"sample"}}}
+  domain.getContacts:
+    args: {}
+  domain.createContact:
+    args: {"body":{"accreditationCountry":"AC","accreditationId":"123"}}
+  domain.getContact:
+    args: {"contactId":"1"}
+  domain.updateContact:
+    args: {"contactId":"1","body":{"accreditationCountry":"AC","accreditationId":"123"}}
+  domain.getAllDataSmds:
+    args: {}
+  domain.createDataSmd:
+    args: {"body":{"data":"sample"}}
+  domain.deleteDataSmd:
+    args: {"smdId":"123"}
+  domain.getDataSmd:
+    args: {"smdId":"123"}
+  domain.editDataSmd:
+    args: {"smdId":"123","body":{"data":"sample"}}
+  domain.getAllExtensions:
+    args: {}
+  domain.getExtensionsByCategory:
+    args: {"categoryType":["geolocalization"]}
+  domain.getHighlightedExtensions:
+    args: {}
+  domain.getExtensionsPricingAttributes:
+    args: {}
+  domain.getExtension:
+    args: {"name":"sample"}
+  domain.getExtensionRegistryConfigurations:
+    args: {"name":"sample"}
+  domain.getZones:
+    args: {}
+  domain.getZone:
+    args: {"zoneName":"sample"}
+  domain.getZoneCapabilities:
+    args: {"zoneName":"sample"}
+  domain.changeZoneContact:
+    args: {"zoneName":"sample","body":{"contactAdmin":"sample","contactBilling":"sample"}}
+  domain.confirmZoneTermination:
+    args: {"zoneName":"sample","body":{"token":"sample"}}
+  domain.disableDnssec:
+    args: {"zoneName":"sample"}
+  domain.getDnssecStatus:
+    args: {"zoneName":"sample"}
+  domain.enableDnssec:
+    args: {"zoneName":"sample"}
+  domain.getDynHostLogins:
+    args: {"zoneName":"sample"}
+  domain.createDynDnsLogin:
+    args: {"zoneName":"sample","body":{"loginSuffix":"sample","password":"sample","subDomain":"sample"}}
+  domain.deleteDynHostLogin:
+    args: {"zoneName":"sample","login":"sample"}
+  domain.getDynHostLogin:
+    args: {"zoneName":"sample","login":"sample"}
+  domain.editDynDnsLogin:
+    args: {"zoneName":"sample","login":"sample","body":{"subDomain":"sample"}}
+  domain.getDynHostRecords:
+    args: {"zoneName":"sample"}
+  domain.createDynDnsRecord:
+    args: {"zoneName":"sample","body":{"ip":"sample","subDomain":"sample"}}
+  domain.deleteDynHostRecord:
+    args: {"zoneName":"sample","id":"1"}
+  domain.getDynHostRecord:
+    args: {"zoneName":"sample","id":"1"}
+  domain.editDynDnsRecord:
+    args: {"zoneName":"sample","id":"1","body":{"ip":"sample","subDomain":"sample"}}
+  domain.getAllZoneHistories:
+    args: {"zoneName":"sample"}
+  domain.getZoneHistory:
+    args: {"zoneName":"sample","creationDate":"sample"}
+  domain.restoreZoneHistory:
+    args: {"zoneName":"sample","creationDate":"sample"}
+  domain.getAllZoneOptions:
+    args: {"zoneName":"sample"}
+  domain.getZoneOption:
+    args: {"zoneName":"sample","name":"sample"}
+  domain.getRecords:
+    args: {"zoneName":"sample"}
+  domain.createRecord:
+    args: {"zoneName":"sample","body":{"fieldType":"A","target":"sample"}}
+  domain.deleteRecord:
+    args: {"zoneName":"sample","id":"1"}
+  domain.getRecord:
+    args: {"zoneName":"sample","id":"1"}
+  domain.editRecord:
+    args: {"zoneName":"sample","id":"1","body":{"subDomain":"sample","target":"sample"}}
+  domain.getRedirections:
+    args: {"zoneName":"sample"}
+  domain.createRedirection:
+    args: {"zoneName":"sample","body":{"target":"sample","type":"invisible"}}
+  domain.deleteRedirection:
+    args: {"zoneName":"sample","id":"1"}
+  domain.getRedirection:
+    args: {"zoneName":"sample","id":"1"}
+  domain.editRedirection:
+    args: {"zoneName":"sample","id":"1","body":{"description":"sample","keywords":"sample"}}
+  domain.refreshZone:
+    args: {"zoneName":"sample"}
+  domain.resetZone:
+    args: {"zoneName":"sample","body":{"DnsRecords":[{"fieldType":"A","target":"sample"}],"minimized":false}}
+  domain.getZoneServiceInfos:
+    args: {"zoneName":"sample"}
+  domain.editZoneServiceInfos:
+    args: {"zoneName":"sample","body":{"renew":{"automatic":false,"deleteAtExpiration":false}}}
+  domain.getZoneSoa:
+    args: {"zoneName":"sample"}
+  domain.editZoneSoa:
+    args: {"zoneName":"sample","body":{"email":"admin@example.org","expire":1}}
+  domain.getZoneStatus:
+    args: {"zoneName":"sample"}
+  domain.getAllZoneTasks:
+    args: {"zoneName":"sample"}
+  domain.getZoneTask:
+    args: {"zoneName":"sample","id":"1"}
+  domain.accelerateZoneTask:
+    args: {"zoneName":"sample","id":"1"}
+  domain.cancelZoneTask:
+    args: {"zoneName":"sample","id":"1"}
+  domain.relaunchZoneTask:
+    args: {"zoneName":"sample","id":"1"}
+  domain.terminateZone:
+    args: {"zoneName":"sample"}
+  domain.get:
+    args: {"serviceName":"sample"}
+  domain.edit:
+    args: {"serviceName":"sample","body":{"nameServerType":"anycast","transferLockStatus":"locked"}}
+  domain.changeContact:
+    args: {"serviceName":"sample","body":{"contactAdmin":"sample","contactBilling":"sample"}}
+  domain.getObfuscatedEmailsConfiguration:
+    args: {"serviceName":"sample"}
+  domain.editObfuscatedEmailsConfiguration:
+    args: {"serviceName":"sample","body":{"contacts":["admin"]}}
+  domain.refreshObfuscatedEmailsConfiguration:
+    args: {"serviceName":"sample","body":{"contacts":["admin"]}}
+  domain.getOptinConfiguration:
+    args: {"serviceName":"sample"}
+  domain.editOptinConfiguration:
+    args: {"serviceName":"sample","body":{"optin":[{"fields":["address"],"type":"admin"}]}}
+  domain.getAllDsRecords:
+    args: {"serviceName":"sample"}
+  domain.updateDsRecords:
+    args: {"serviceName":"sample","body":{"keys":[{"algorithm":3,"flags":256}]}}
+  domain.getDsRecord:
+    args: {"serviceName":"sample","id":"1"}
+  domain.getAllGlueRecords:
+    args: {"serviceName":"sample"}
+  domain.createGlueRecord:
+    args: {"serviceName":"sample","body":{"host":"sample","ips":["sample"]}}
+  domain.deleteGlueRecord:
+    args: {"serviceName":"sample","host":"sample"}
+  domain.getGlueRecord:
+    args: {"serviceName":"sample","host":"sample"}
+  domain.updateGlueRecord:
+    args: {"serviceName":"sample","host":"sample","body":{"ips":["sample"]}}
+  domain.getAllNameServers:
+    args: {"serviceName":"sample"}
+  domain.createNameServer:
+    args: {"serviceName":"sample","body":{"nameServer":[{"host":"sample","ip":"sample"}]}}
+  domain.deleteNameServer:
+    args: {"serviceName":"sample","id":"1"}
+  domain.getNameServer:
+    args: {"serviceName":"sample","id":"1"}
+  domain.getNameServerStatus:
+    args: {"serviceName":"sample","id":"1"}
+  domain.updateNameServers:
+    args: {"serviceName":"sample","body":{"nameServers":[{"host":"sample","ip":"sample"}]}}
+  domain.getAllOptions:
+    args: {"serviceName":"sample"}
+  domain.deleteOption:
+    args: {"serviceName":"sample","option":"dnsAnycast"}
+  domain.getOption:
+    args: {"serviceName":"sample","option":"dnsAnycast"}
+  domain.getServiceOptions:
+    args: {"serviceName":"sample"}
+  domain.getEmailsObfuscationRule:
+    args: {"serviceName":"sample"}
+  domain.getOptinRule:
+    args: {"serviceName":"sample"}
+  domain.getServiceInfos:
+    args: {"serviceName":"sample"}
+  domain.editServiceInfos:
+    args: {"serviceName":"sample","body":{"renew":{"automatic":false,"deleteAtExpiration":false}}}
+  domain.getAllTasks:
+    args: {"serviceName":"sample"}
+  domain.getTask:
+    args: {"serviceName":"sample","id":"1"}
+  domain.accelerateTask:
+    args: {"serviceName":"sample","id":"1"}
+  domain.cancelTask:
+    args: {"serviceName":"sample","id":"1"}
+  domain.relaunchTask:
+    args: {"serviceName":"sample","id":"1"}
+  domain.scheduleUkOutgoingTransfer:
+    args: {"serviceName":"sample","body":{"tag":"sample"}}
+  domain.getUkRegistrars:
+    args: {"serviceName":"sample"}
+  vps.list:
+    args: {}
+  vps.get:
+    args: {"serviceName":"sample"}
+  vps.edit:
+    args: {"serviceName":"sample","body":{"displayName":"sample","keymap":"fr"}}
+  vps.abortSnapshot:
+    args: {"serviceName":"sample"}
+  vps.getAutomatedBackup:
+    args: {"serviceName":"sample"}
+  vps.getAutomatedBackupAttached:
+    args: {"serviceName":"sample"}
+  vps.detachAutomatedBackup:
+    args: {"serviceName":"sample","body":{"restorePoint":"sample"}}
+  vps.rescheduleAutomatedBackup:
+    args: {"serviceName":"sample","body":{"schedule":"sample"}}
+  vps.restoreAutomatedBackup:
+    args: {"serviceName":"sample","body":{"restorePoint":"sample","type":"file"}}
+  vps.getAutomatedBackupRestorePoints:
+    args: {"serviceName":"sample","state":"available"}
+  vps.listAvailableUpgrades:
+    args: {"serviceName":"sample"}
+  vps.getBackupFtp:
+    args: {"serviceName":"sample"}
+  vps.listBackupFtpAuthorizableBlocks:
+    args: {"serviceName":"sample"}
+  vps.changeContact:
+    args: {"serviceName":"sample","body":{"contactAdmin":"sample","contactBilling":"sample"}}
+  vps.confirmTermination:
+    args: {"serviceName":"sample","body":{"token":"sample"}}
+  vps.createSnapshot:
+    args: {"serviceName":"sample","body":{"description":"sample"}}
+  vps.getDatacenter:
+    args: {"serviceName":"sample"}
+  vps.listDisks:
+    args: {"serviceName":"sample"}
+  vps.getDisk:
+    args: {"serviceName":"sample","id":"1"}
+  vps.editDisk:
+    args: {"serviceName":"sample","id":"1","body":{"lowFreeSpaceThreshold":1,"monitoring":false}}
+  vps.getDiskMonitoring:
+    args: {"serviceName":"sample","id":"1","period":"lastday","type":"max"}
+  vps.getDiskUsage:
+    args: {"serviceName":"sample","id":"1","type":"max"}
+  vps.getIpCountryAvailable:
+    args: {"serviceName":"sample"}
+  vps.listIps:
+    args: {"serviceName":"sample"}
+  vps.deleteIp:
+    args: {"serviceName":"sample","ipAddress":"sample"}
+  vps.getIp:
+    args: {"serviceName":"sample","ipAddress":"sample"}
+  vps.editIp:
+    args: {"serviceName":"sample","ipAddress":"sample","body":{"reverse":"sample"}}
+  vps.cancelMigration2020:
+    args: {"serviceName":"sample"}
+  vps.getMigration2020:
+    args: {"serviceName":"sample"}
+  vps.createMigration2020:
+    args: {"serviceName":"sample","body":{"plan":"sample"}}
+  vps.editMigration2020:
+    args: {"serviceName":"sample","body":{"date":"sample"}}
+  vps.listOptions:
+    args: {"serviceName":"sample"}
+  vps.getOption:
+    args: {"serviceName":"sample","option":"additionalDisk"}
+  vps.reboot:
+    args: {"serviceName":"sample"}
+  vps.listSecondaryDnsDomains:
+    args: {"serviceName":"sample"}
+  vps.createSecondaryDnsDomain:
+    args: {"serviceName":"sample","body":{"domain":"sample"}}
+  vps.deleteSecondaryDnsDomain:
+    args: {"serviceName":"sample","domain":"sample"}
+  vps.getSecondaryDnsDomain:
+    args: {"serviceName":"sample","domain":"sample"}
+  vps.getSecondaryDnsNameServer:
+    args: {"serviceName":"sample","domain":"sample"}
+  vps.getSecondaryDnsNameServerAvailable:
+    args: {"serviceName":"sample"}
+  vps.getServiceInfos:
+    args: {"serviceName":"sample"}
+  vps.editServiceInfos:
+    args: {"serviceName":"sample","body":{"renew":{"automatic":false,"deleteAtExpiration":false}}}
+  vps.deleteSnapshot:
+    args: {"serviceName":"sample"}
+  vps.getSnapshot:
+    args: {"serviceName":"sample"}
+  vps.editSnapshot:
+    args: {"serviceName":"sample","body":{"description":"sample"}}
+  vps.downloadSnapshot:
+    args: {"serviceName":"sample"}
+  vps.revertSnapshot:
+    args: {"serviceName":"sample"}
+  vps.start:
+    args: {"serviceName":"sample"}
+  vps.stop:
+    args: {"serviceName":"sample"}
+  vps.listTasks:
+    args: {"serviceName":"sample"}
+  vps.getTaskV1:
+    args: {"serviceName":"sample","id":"1"}
+  vps.terminate:
+    args: {"serviceName":"sample"}
+  dedicated.listServers:
+    args: {}
+  dedicated.getServerRegionAvailabilities:
+    args: {"regions":["ap-south-1"]}
+  dedicated.getServerVirtualNetworkInterface:
+    args: {"uuid":"123"}
+  dedicated.getServer:
+    args: {"serviceName":"sample"}
+  dedicated.updateServer:
+    args: {"serviceName":"sample","body":{"bootId":1,"bootScript":"sample"}}
+  dedicated.getBackupCloudOfferDetails:
+    args: {"serviceName":"sample"}
+  dedicated.getBiosSettings:
+    args: {"serviceName":"sample"}
+  dedicated.getBiosSettingsSgx:
+    args: {"serviceName":"sample"}
+  dedicated.listBoots:
+    args: {"serviceName":"sample"}
+  dedicated.getBoot:
+    args: {"serviceName":"sample","bootId":"1"}
+  dedicated.listBootOptions:
+    args: {"serviceName":"sample","bootId":"1"}
+  dedicated.getBootOption:
+    args: {"serviceName":"sample","bootId":"1","option":"cpufamily"}
+  dedicated.getBurst:
+    args: {"serviceName":"sample"}
+  dedicated.updateBurst:
+    args: {"serviceName":"sample","body":{"status":"active"}}
+  dedicated.deleteFeaturesBackupCloud:
+    args: {"serviceName":"sample"}
+  dedicated.getFeaturesBackupCloud:
+    args: {"serviceName":"sample"}
+  dedicated.deleteFeaturesBackupFtp:
+    args: {"serviceName":"sample"}
+  dedicated.getFeaturesBackupFtp:
+    args: {"serviceName":"sample"}
+  dedicated.requestFeaturesBackupFtp:
+    args: {"serviceName":"sample"}
+  dedicated.listFeaturesBackupFtpAuthorizableBlocks:
+    args: {"serviceName":"sample"}
+  dedicated.getFeaturesFirewall:
+    args: {"serviceName":"sample"}
+  dedicated.updateFeaturesFirewall:
+    args: {"serviceName":"sample","body":{"enabled":false}}
+  dedicated.listInstallCompatibleTemplatePartitionSchemes:
+    args: {"serviceName":"sample","templateName":"sample"}
+  dedicated.getInstallCompatibleTemplates:
+    args: {"serviceName":"sample"}
+  dedicated.getInstallHardwareRaidProfile:
+    args: {"serviceName":"sample"}
+  dedicated.getInstallStatus:
+    args: {"serviceName":"sample"}
+  dedicated.listInterventions:
+    args: {"serviceName":"sample"}
+  dedicated.getIntervention:
+    args: {"serviceName":"sample","interventionId":"1"}
+  dedicated.getIpCanBeMovedTo:
+    args: {"serviceName":"sample","ip":"sample"}
+  dedicated.listIpCountryAvailables:
+    args: {"serviceName":"sample"}
+  dedicated.listIps:
+    args: {"serviceName":"sample"}
+  dedicated.listLicenseCompliantWindows:
+    args: {"serviceName":"sample"}
+  dedicated.listLicenseCompliantWindowsSqlServers:
+    args: {"serviceName":"sample"}
+  dedicated.listNetworkInterfaceControllers:
+    args: {"serviceName":"sample"}
+  dedicated.getNetworkInterfaceController:
+    args: {"serviceName":"sample","mac":"sample"}
+  dedicated.listNetworkInterfaceControllerMrtgs:
+    args: {"serviceName":"sample","mac":"sample","period":"daily","type":"errors:download"}
+  dedicated.getNetworking:
+    args: {"serviceName":"sample"}
+  dedicated.listOptions:
+    args: {"serviceName":"sample"}
+  dedicated.deleteOption:
+    args: {"serviceName":"sample","option":"BACKUPPROTOCOL"}
+  dedicated.getOption:
+    args: {"serviceName":"sample","option":"BACKUPPROTOCOL"}
+  dedicated.getOrderableBackupStorage:
+    args: {"serviceName":"sample"}
+  dedicated.getOrderableBandwidth:
+    args: {"serviceName":"sample"}
+  dedicated.getOrderableBandwidthvRack:
+    args: {"serviceName":"sample"}
+  dedicated.getOrderableFeature:
+    args: {"serviceName":"sample","feature":"backupProtocol"}
+  dedicated.getOrderableIp:
+    args: {"serviceName":"sample"}
+  dedicated.getOrderableProfessionalUse:
+    args: {"serviceName":"sample"}
+  dedicated.getOrderableTraffic:
+    args: {"serviceName":"sample"}
+  dedicated.getOrderableUsbKey:
+    args: {"serviceName":"sample"}
+  dedicated.listPlannedChanges:
+    args: {"serviceName":"sample"}
+  dedicated.getPlannedChange:
+    args: {"serviceName":"sample","changeUuid":"123"}
+  dedicated.listPlannedInterventions:
+    args: {"serviceName":"sample"}
+  dedicated.getPlannedIntervention:
+    args: {"serviceName":"sample","interventionId":"1"}
+  dedicated.rebootServer:
+    args: {"serviceName":"sample"}
+  dedicated.reinstallServer:
+    args: {"serviceName":"sample","body":{"operatingSystem":"sample"}}
+  dedicated.listSecondaryDnsDomains:
+    args: {"serviceName":"sample"}
+  dedicated.deleteSecondaryDnsDomains:
+    args: {"serviceName":"sample","domain":"sample"}
+  dedicated.getSecondaryDnsDomains:
+    args: {"serviceName":"sample","domain":"sample"}
+  dedicated.updateSecondaryDnsDomains:
+    args: {"serviceName":"sample","domain":"sample","body":{"ipMaster":"sample"}}
+  dedicated.getSecondaryDnsDomainsDnsServer:
+    args: {"serviceName":"sample","domain":"sample"}
+  dedicated.getSecondaryDnsNameServerAvailable:
+    args: {"serviceName":"sample"}
+  dedicated.getServiceInfos:
+    args: {"serviceName":"sample"}
+  dedicated.updateServiceInfos:
+    args: {"serviceName":"sample","body":{"renew":{"automatic":false,"deleteAtExpiration":false}}}
+  dedicated.getSpecificationsHardware:
+    args: {"serviceName":"sample"}
+  dedicated.getSpecificationsIp:
+    args: {"serviceName":"sample"}
+  dedicated.getSpecificationsNetwork:
+    args: {"serviceName":"sample"}
+  dedicated.listSplas:
+    args: {"serviceName":"sample"}
+  dedicated.getSpla:
+    args: {"serviceName":"sample","id":"1"}
+  dedicated.updateSpla:
+    args: {"serviceName":"sample","id":"1","body":{"serialNumber":"sample"}}
+  dedicated.requestSplaRevoke:
+    args: {"serviceName":"sample","id":"1"}
+  dedicated.listTasks:
+    args: {"serviceName":"sample"}
+  dedicated.getTask:
+    args: {"serviceName":"sample","taskId":"1"}
+  dedicated.requestTaskCancel:
+    args: {"serviceName":"sample","taskId":"1"}
+  dedicated.requestTerminate:
+    args: {"serviceName":"sample"}
+  dedicated.listVirtualMacs:
+    args: {"serviceName":"sample"}
+  dedicated.getVirtualMac:
+    args: {"serviceName":"sample","macAddress":"sample"}
+  dedicated.listVirtualMacVirtualAddress:
+    args: {"serviceName":"sample","macAddress":"sample"}
+  dedicated.deleteVirtualMacVirtualAddress:
+    args: {"serviceName":"sample","macAddress":"sample","ipAddress":"sample"}
+  dedicated.getVirtualMacVirtualAddress:
+    args: {"serviceName":"sample","macAddress":"sample","ipAddress":"sample"}
+  dedicated.listVirtualNetworkInterfaces:
+    args: {"serviceName":"sample"}
+  dedicated.getVirtualNetworkInterface:
+    args: {"serviceName":"sample","uuid":"123"}
+  dedicated.listVracks:
+    args: {"serviceName":"sample"}
+  dedicated.deleteVrack:
+    args: {"serviceName":"sample","vrack":"sample"}
+  dedicated.getVrack:
+    args: {"serviceName":"sample","vrack":"sample"}
+  cloud.getOrders:
+    args: {}
+  cloud.getOrderAvailability:
+    args: {"ovhSubsidiary":"CZ"}
+  cloud.getProjects:
+    args: {}
+  cloud.getProjectV1:
+    args: {"serviceName":"sample"}
+  cloud.editProject:
+    args: {"serviceName":"sample","body":{"description":"sample","manualQuota":false}}
+  cloud.getAlertingConfigurations:
+    args: {"serviceName":"sample"}
+  cloud.addAlerting:
+    args: {"serviceName":"sample","body":{"delay":1,"monthlyThreshold":1}}
+  cloud.deleteAlerting:
+    args: {"serviceName":"sample","id":"123"}
+  cloud.getAlertingConfiguration:
+    args: {"serviceName":"sample","id":"123"}
+  cloud.updateAlerting:
+    args: {"serviceName":"sample","id":"123","body":{"delay":1,"email":"admin@example.org"}}
+  cloud.getAlerts:
+    args: {"serviceName":"sample","id":"123"}
+  cloud.getAlert:
+    args: {"serviceName":"sample","id":"123","alertId":"1"}
+  cloud.getFlavorsV1:
+    args: {"serviceName":"sample"}
+  cloud.getFlavorV1:
+    args: {"serviceName":"sample","flavorId":"123"}
+  cloud.getAllImages:
+    args: {"serviceName":"sample"}
+  cloud.getImage:
+    args: {"serviceName":"sample","imageId":"123"}
+  cloud.getAllInstances:
+    args: {"serviceName":"sample"}
+  cloud.createInstance:
+    args: {"serviceName":"sample","body":{"flavorId":"123","name":"sample","region":"sample"}}
+  cloud.createInstancesBulk:
+    args: {"serviceName":"sample","body":{"flavorId":"123","name":"sample","number":1,"region":"sample"}}
+  cloud.getAllInstanceGroups:
+    args: {"serviceName":"sample"}
+  cloud.createInstanceGroup:
+    args: {"serviceName":"sample","body":{"name":"sample","region":"sample","type":"affinity"}}
+  cloud.deleteInstanceGroup:
+    args: {"serviceName":"sample","groupId":"123"}
+  cloud.getInstanceGroup:
+    args: {"serviceName":"sample","groupId":"123"}
+  cloud.deleteInstance:
+    args: {"serviceName":"sample","instanceId":"123"}
+  cloud.getInstance:
+    args: {"serviceName":"sample","instanceId":"123"}
+  cloud.editInstance:
+    args: {"serviceName":"sample","instanceId":"123","body":{"instanceName":"sample"}}
+  cloud.activateInstanceMonthlyBilling:
+    args: {"serviceName":"sample","instanceId":"123"}
+  cloud.getAllInstanceInterfaces:
+    args: {"serviceName":"sample","instanceId":"123"}
+  cloud.createInstanceInterface:
+    args: {"serviceName":"sample","instanceId":"123","body":{"networkId":"123"}}
+  cloud.deleteInstanceInterface:
+    args: {"serviceName":"sample","instanceId":"123","interfaceId":"123"}
+  cloud.getInstanceInterface:
+    args: {"serviceName":"sample","instanceId":"123","interfaceId":"123"}
+  cloud.rebootInstance:
+    args: {"serviceName":"sample","instanceId":"123","body":{"type":"hard"}}
+  cloud.reinstallInstance:
+    args: {"serviceName":"sample","instanceId":"123","body":{"imageId":"123"}}
+  cloud.resizeInstance:
+    args: {"serviceName":"sample","instanceId":"123","body":{"flavorId":"123"}}
+  cloud.resumeInstance:
+    args: {"serviceName":"sample","instanceId":"123"}
+  cloud.shelveInstance:
+    args: {"serviceName":"sample","instanceId":"123"}
+  cloud.snapshotInstance:
+    args: {"serviceName":"sample","instanceId":"123","body":{"snapshotName":"sample"}}
+  cloud.startInstance:
+    args: {"serviceName":"sample","instanceId":"123"}
+  cloud.stopInstance:
+    args: {"serviceName":"sample","instanceId":"123"}
+  cloud.unshelveInstance:
+    args: {"serviceName":"sample","instanceId":"123"}
+  cloud.getIps:
+    args: {"serviceName":"sample"}
+  cloud.getAllIpFailovers:
+    args: {"serviceName":"sample"}
+  cloud.getIpFailover:
+    args: {"serviceName":"sample","id":"123"}
+  cloud.attachIpFailover:
+    args: {"serviceName":"sample","id":"123","body":{"instanceId":"123"}}
+  cloud.getAllNetworkPrivates:
+    args: {"serviceName":"sample"}
+  cloud.createNetworkPrivate:
+    args: {"serviceName":"sample","body":{"name":"sample"}}
+  cloud.deleteNetworkPrivate:
+    args: {"serviceName":"sample","networkId":"123"}
+  cloud.getNetworkPrivate:
+    args: {"serviceName":"sample","networkId":"123"}
+  cloud.editNetworkPrivate:
+    args: {"serviceName":"sample","networkId":"123","body":{"name":"sample"}}
+  cloud.createNetworkPrivateRegion:
+    args: {"serviceName":"sample","networkId":"123","body":{"region":"sample"}}
+  cloud.getAllNetworkPrivateSubnets:
+    args: {"serviceName":"sample","networkId":"123"}
+  cloud.createNetworkPrivateSubnet:
+    args: {"serviceName":"sample","networkId":"123","body":{"dhcp":false,"end":"sample","network":"sample","noGateway":false,"region":"sample","start":"sample"}}
+  cloud.deleteNetworkPrivateSubnet:
+    args: {"serviceName":"sample","networkId":"123","subnetId":"123"}
+  cloud.getNetworkPublics:
+    args: {"serviceName":"sample"}
+  cloud.getQuotas:
+    args: {"serviceName":"sample","categories":["instance"]}
+  cloud.getAllRegions:
+    args: {"serviceName":"sample"}
+  cloud.createRegion:
+    args: {"serviceName":"sample","body":{"region":"sample"}}
+  cloud.getRegion:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.getColdArchiveContainersOnRegion:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.createColdArchiveContainerOnRegion:
+    args: {"serviceName":"sample","regionName":"sample","body":{"name":"sample"}}
+  cloud.getFloatingIpsOnRegion:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.getAllRegionGateways:
+    args: {"serviceName":"sample","regionName":"sample","limit":1}
+  cloud.createRegionGateway:
+    args: {"serviceName":"sample","regionName":"sample","body":{"model":"2xl","name":"sample","network":{"name":"sample","subnet":{"cidr":"sample","enableDhcp":false,"ipVersion":1}}}}
+  cloud.getInstancesOnRegion:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.createInstanceOnRegion:
+    args: {"serviceName":"sample","regionName":"sample","body":{"billingPeriod":"hourly","bootFrom":{"imageId":"123","imageRegionName":"sample"},"flavor":{"id":"123"},"network":{"private":{"floatingIp":{"id":"123"},"floatingIpCreate":{"description":"sample"}},"public":false}}}
+  cloud.getAllRegionNetworks:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.createRegionNetwork:
+    args: {"serviceName":"sample","regionName":"sample","body":{"name":"sample"}}
+  cloud.getRegionQuotas:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.changeRegionQuotas:
+    args: {"serviceName":"sample","regionName":"sample","body":{"name":"sample"}}
+  cloud.getAllRegionShares:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.createRegionShare:
+    args: {"serviceName":"sample","regionName":"sample","body":{"type":"standard-1az"}}
+  cloud.getAllRegionShareNetworks:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.createRegionShareNetwork:
+    args: {"serviceName":"sample","regionName":"sample","body":{"networkId":"123","subnetId":"123"}}
+  cloud.getAllRegionVolumes:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.createRegionVolume:
+    args: {"serviceName":"sample","regionName":"sample","body":{"availabilityZone":"sample","backupId":"123"}}
+  cloud.getAllRegionVolumeBackups:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.createRegionVolumeBackup:
+    args: {"serviceName":"sample","regionName":"sample","body":{"volumeId":"123"}}
+  cloud.getRegionVolumeTypes:
+    args: {"serviceName":"sample","regionName":"sample"}
+  cloud.getAvailableRegions:
+    args: {"serviceName":"sample"}
+  cloud.getRoles:
+    args: {"serviceName":"sample"}
+  cloud.getAllSnapshots:
+    args: {"serviceName":"sample"}
+  cloud.deleteSnapshot:
+    args: {"serviceName":"sample","imageId":"123"}
+  cloud.getSnapshot:
+    args: {"serviceName":"sample","imageId":"123"}
+  cloud.getUsageCurrent:
+    args: {"serviceName":"sample"}
+  cloud.getUsageForecast:
+    args: {"serviceName":"sample"}
+  cloud.getUsageHistoryPeriods:
+    args: {"serviceName":"sample"}
+  cloud.getUsageHistoryPeriod:
+    args: {"serviceName":"sample","usageId":"123"}
+  cloud.getUsagePlans:
+    args: {"serviceName":"sample"}
+  cloud.getAllVolumes:
+    args: {"serviceName":"sample"}
+  cloud.createVolume:
+    args: {"serviceName":"sample","body":{"region":"sample","size":1,"type":"classic"}}
+  cloud.getAllVolumeSnapshots:
+    args: {"serviceName":"sample"}
+  cloud.deleteVolumeSnapshot:
+    args: {"serviceName":"sample","snapshotId":"123"}
+  cloud.getVolumeSnapshot:
+    args: {"serviceName":"sample","snapshotId":"123"}
+  cloud.deleteVolume:
+    args: {"serviceName":"sample","volumeId":"123"}
+  cloud.getVolume:
+    args: {"serviceName":"sample","volumeId":"123"}
+  cloud.editVolume:
+    args: {"serviceName":"sample","volumeId":"123","body":{"description":"sample","name":"sample"}}
+  cloud.attachVolume:
+    args: {"serviceName":"sample","volumeId":"123","body":{"instanceId":"123"}}
+  cloud.detachVolume:
+    args: {"serviceName":"sample","volumeId":"123","body":{"instanceId":"123"}}
+  cloud.createVolumeSnapshot:
+    args: {"serviceName":"sample","volumeId":"123","body":{"description":"sample","name":"sample"}}
+  cloud.upsizeVolume:
+    args: {"serviceName":"sample","volumeId":"123","body":{"size":1}}
+  cloud.getVrack:
+    args: {"serviceName":"sample"}
+  vrack.getEligibleServices:
+    args: {"serviceName":"sample"}
+  hosting.getAllWebs:
+    args: {}
+  hosting.getWebsByAttachedDomain:
+    args: {"domain":"sample"}
+  hosting.getAllWebCdnLogKinds:
+    args: {}
+  hosting.getWebCdnLogKind:
+    args: {"name":"sample"}
+  hosting.getWebSupportedVcs:
+    args: {}
+  hosting.getWeb:
+    args: {"serviceName":"sample"}
+  hosting.editWeb:
+    args: {"serviceName":"sample","body":{"displayName":"sample"}}
+  hosting.getWebAbuseState:
+    args: {"serviceName":"sample"}
+  hosting.getAllWebAttachedDomains:
+    args: {"serviceName":"sample"}
+  hosting.createWebAttachedDomain:
+    args: {"serviceName":"sample","body":{"bypassDNSConfiguration":false,"cdn":"active"}}
+  hosting.deleteWebAttachedDomain:
+    args: {"serviceName":"sample","domain":"sample"}
+  hosting.getWebAttachedDomain:
+    args: {"serviceName":"sample","domain":"sample"}
+  hosting.editWebAttachedDomain:
+    args: {"serviceName":"sample","domain":"sample","body":{"bypassDNSConfiguration":false,"cdn":"active"}}
+  hosting.getWebAttachedDomainDigStatus:
+    args: {"serviceName":"sample","domain":"sample"}
+  hosting.deleteWebAttachedDomainSsl:
+    args: {"serviceName":"sample","domain":"sample"}
+  hosting.getWebAttachedDomainSsl:
+    args: {"serviceName":"sample","domain":"sample"}
+  hosting.createWebAttachedDomainSsl:
+    args: {"serviceName":"sample","domain":"sample"}
+  hosting.editWebAttachedDomainSsl:
+    args: {"serviceName":"sample","domain":"sample","body":{"regenerate":false}}
+  hosting.regenerateWebAttachedDomainSsl:
+    args: {"serviceName":"sample","domain":"sample"}
+  hosting.getWebAttachedDomainSslReport:
+    args: {"serviceName":"sample","domain":"sample"}
+  hosting.getAllWebBoostHistories:
+    args: {"serviceName":"sample"}
+  hosting.getWebBoostHistory:
+    args: {"serviceName":"sample","date":"sample"}
+  hosting.getWebCdn:
+    args: {"serviceName":"sample"}
+  hosting.getWebCdnAvailableOptions:
+    args: {"serviceName":"sample"}
+  hosting.getAllWebCdnDomains:
+    args: {"serviceName":"sample"}
+  hosting.getWebCdnDomain:
+    args: {"serviceName":"sample","domainName":"sample"}
+  hosting.getWebCdnDomainLogsUrl:
+    args: {"serviceName":"sample","domainName":"sample"}
+  hosting.getAllWebCdnDomainOptions:
+    args: {"serviceName":"sample","domainName":"sample"}
+  hosting.createWebCdnDomainOption:
+    args: {"serviceName":"sample","domainName":"sample","body":{"enabled":false,"name":"sample","type":"cache_rule"}}
+  hosting.deleteWebCdnDomainOption:
+    args: {"serviceName":"sample","domainName":"sample","optionName":"sample"}
+  hosting.getWebCdnDomainOption:
+    args: {"serviceName":"sample","domainName":"sample","optionName":"sample"}
+  hosting.editWebCdnDomainOption:
+    args: {"serviceName":"sample","domainName":"sample","optionName":"sample","body":{"enabled":false,"type":"brotli"}}
+  hosting.purgeWebCdnDomain:
+    args: {"serviceName":"sample","domainName":"sample"}
+  hosting.refreshWebCdnDomain:
+    args: {"serviceName":"sample","domainName":"sample"}
+  hosting.getAllWebCdnLogSubscriptions:
+    args: {"serviceName":"sample"}
+  hosting.createWebCdnLogSubscription:
+    args: {"serviceName":"sample","body":{"kind":"sample","streamId":"123"}}
+  hosting.deleteWebCdnLogSubscription:
+    args: {"serviceName":"sample","subscriptionId":"123"}
+  hosting.getWebCdnLogSubscription:
+    args: {"serviceName":"sample","subscriptionId":"123"}
+  hosting.createWebCdnLogUrl:
+    args: {"serviceName":"sample","body":{"kind":"sample"}}
+  hosting.getAllWebCdnOperations:
+    args: {"serviceName":"sample"}
+  hosting.getWebCdnOperation:
+    args: {"serviceName":"sample","id":"1"}
+  hosting.changeWebContact:
+    args: {"serviceName":"sample","body":{"contactAdmin":"sample","contactBilling":"sample"}}
+  hosting.confirmWebTermination:
+    args: {"serviceName":"sample","body":{"token":"sample"}}
+  hosting.getAllWebCrons:
+    args: {"serviceName":"sample"}
+  hosting.createWebCron:
+    args: {"serviceName":"sample","body":{"command":"sample","frequency":"sample","language":"node10"}}
+  hosting.deleteWebCron:
+    args: {"serviceName":"sample","id":"1"}
+  hosting.getWebCron:
+    args: {"serviceName":"sample","id":"1"}
+  hosting.editWebCron:
+    args: {"serviceName":"sample","id":"1","body":{"command":"sample","frequency":"sample","language":"node10"}}
+  hosting.getWebCronAvailableLanguages:
+    args: {"serviceName":"sample"}
+  hosting.getAllWebEnvVars:
+    args: {"serviceName":"sample"}
+  hosting.createWebEnvVar:
+    args: {"serviceName":"sample","body":{"key":"sample","type":"integer","value":"sample"}}
+  hosting.deleteWebEnvVar:
+    args: {"serviceName":"sample","key":"sample"}
+  hosting.getWebEnvVar:
+    args: {"serviceName":"sample","key":"sample"}
+  hosting.editWebEnvVar:
+    args: {"serviceName":"sample","key":"sample","body":{"value":"sample"}}
+  hosting.getWebFreedoms:
+    args: {"serviceName":"sample"}
+  hosting.getWebSshKey:
+    args: {"serviceName":"sample"}
+  hosting.createWebSshKey:
+    args: {"serviceName":"sample"}
+  hosting.requestWebBoost:
+    args: {"serviceName":"sample","body":{"offer":"1000gp"}}
+  hosting.getWebServiceInfos:
+    args: {"serviceName":"sample"}
+  hosting.editWebServiceInfos:
+    args: {"serviceName":"sample","body":{"renew":{"automatic":false,"deleteAtExpiration":false}}}
+  hosting.deleteWebSsl:
+    args: {"serviceName":"sample"}
+  hosting.getWebSsl:
+    args: {"serviceName":"sample"}
+  vps.rename:
+    args: {"serviceName":"sample","body":{"displayName":"staging"}}
+  cloud.describeProject:
+    args: {"serviceName":"sample","body":{"description":"Staging environment"}}
+  cloud.listSshKeys:
+    args: {"serviceName":"project","region":"GRA11"}

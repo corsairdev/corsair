@@ -1,0 +1,311 @@
+---
+title: "17TRACK webhooks"
+sidebarTitle: "Webhooks"
+description: "17TRACK incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The 17TRACK plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/seventeentrack/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `airCargo`
+  - `stopped` (`airCargo.stopped`)
+  - `updated` (`airCargo.updated`)
+- `tracking`
+  - `stopped` (`tracking.stopped`)
+  - `updated` (`tracking.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Air Cargo
+
+### Stopped
+
+`airCargo.stopped`
+
+17TRACK AWB_STOPPED with tracking number and carrier or airline.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `TRACKING_UPDATED \| TRACKING_STOPPED \| AWB_UPDATED \| AWB_STOPPED` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number: string | number,
+  carrier: number | string | null,
+  icao: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: TRACKING_UPDATED | TRACKING_STOPPED | AWB_UPDATED | AWB_STOPPED,
+  data: {
+    number: string | number,
+    carrier: number | string | null,
+    icao: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+seventeentrack({
+    webhookHooks: {
+        airCargo: {
+            stopped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`airCargo.updated`
+
+17TRACK AWB_UPDATED with tracking number and carrier or airline.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `TRACKING_UPDATED \| TRACKING_STOPPED \| AWB_UPDATED \| AWB_STOPPED` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number: string | number,
+  carrier: number | string | null,
+  icao: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: TRACKING_UPDATED | TRACKING_STOPPED | AWB_UPDATED | AWB_STOPPED,
+  data: {
+    number: string | number,
+    carrier: number | string | null,
+    icao: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+seventeentrack({
+    webhookHooks: {
+        airCargo: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tracking
+
+### Stopped
+
+`tracking.stopped`
+
+17TRACK TRACKING_STOPPED with tracking number and carrier or airline.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `TRACKING_UPDATED \| TRACKING_STOPPED \| AWB_UPDATED \| AWB_STOPPED` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number: string | number,
+  carrier: number | string | null,
+  icao: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: TRACKING_UPDATED | TRACKING_STOPPED | AWB_UPDATED | AWB_STOPPED,
+  data: {
+    number: string | number,
+    carrier: number | string | null,
+    icao: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+seventeentrack({
+    webhookHooks: {
+        tracking: {
+            stopped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`tracking.updated`
+
+17TRACK TRACKING_UPDATED with tracking number and carrier or airline.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `TRACKING_UPDATED \| TRACKING_STOPPED \| AWB_UPDATED \| AWB_STOPPED` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number: string | number,
+  carrier: number | string | null,
+  icao: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: TRACKING_UPDATED | TRACKING_STOPPED | AWB_UPDATED | AWB_STOPPED,
+  data: {
+    number: string | number,
+    carrier: number | string | null,
+    icao: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+seventeentrack({
+    webhookHooks: {
+        tracking: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
