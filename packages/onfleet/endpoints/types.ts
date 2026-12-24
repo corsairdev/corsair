@@ -691,6 +691,41 @@ const routePlanReplyReply = z.looseObject({
 	status: text.nullish(),
 	statusTimeDifference: count.nullish(),
 });
+const optimizationReplyReply = z.looseObject({
+	id: id.nullish(),
+	issues: z
+		.array(
+			z.looseObject({
+				type: text.nullish(),
+				message: text.nullish(),
+				entityType: text.nullish(),
+				entityId: id.nullish(),
+				shortId: id.nullish(),
+				reason: text.nullish(),
+			}),
+		)
+		.nullish(),
+	summary: z
+		.looseObject({
+			workers: z.looseObject({ count: count.nullish() }).nullish(),
+			tasks: z
+				.looseObject({ count: count.nullish(), cost: count.nullish() })
+				.nullish(),
+			routeZones: z.looseObject({ count: count.nullish() }).nullish(),
+			total: count.nullish(),
+			vehicles: z
+				.looseObject({
+					bicycle: count.nullish(),
+					car: count.nullish(),
+					motorcycle: count.nullish(),
+					truck: count.nullish(),
+					walking: count.nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+	shortId: id.nullish(),
+});
 const templateReplyReply = z.looseObject({
 	id: id.nullish(),
 	name: text.nullish(),
@@ -2300,73 +2335,7 @@ export const onfleetEndpointOutputSchemas = {
 			.nullish(),
 		isResponding: flag.nullish(),
 	}),
-	'workers.get': z.looseObject({
-		id: id,
-		timeCreated: count.nullish(),
-		timeLastModified: count.nullish(),
-		organization: text.nullish(),
-		name: text.nullish(),
-		displayName: text.nullish(),
-		phone: text.nullish(),
-		activeTask: text.nullish(),
-		tasks: z.array(text).nullish(),
-		onDuty: flag.nullish(),
-		timeLastSeen: count.nullish(),
-		capacity: count.nullish(),
-		userData: z
-			.looseObject({
-				appVersion: text.nullish(),
-				batteryLevel: count.nullish(),
-				deviceDescription: text.nullish(),
-				platform: text.nullish(),
-			})
-			.nullish(),
-		accountStatus: text.nullish(),
-		metadata: z
-			.array(
-				z.looseObject({
-					name: text.nullish(),
-					type: text.nullish(),
-					value: open.nullish(),
-					visibility: z.array(text).nullish(),
-				}),
-			)
-			.nullish(),
-		imageUrl: open.nullish(),
-		teams: z.array(text).nullish(),
-		delayTime: count.nullish(),
-		location: z.array(count).nullish(),
-		vehicle: z
-			.looseObject({
-				id: id.nullish(),
-				type: text.nullish(),
-				description: text.nullish(),
-				licensePlate: text.nullish(),
-				color: text.nullish(),
-				timeLastModified: count.nullish(),
-				maxDistance: count.nullish(),
-			})
-			.nullish(),
-		analytics: z
-			.looseObject({
-				events: z
-					.array(
-						z.looseObject({ action: text.nullish(), time: count.nullish() }),
-					)
-					.nullish(),
-				distances: z
-					.looseObject({ enroute: count.nullish(), idle: count.nullish() })
-					.nullish(),
-				times: z
-					.looseObject({ enroute: count.nullish(), idle: count.nullish() })
-					.nullish(),
-				taskCounts: z
-					.looseObject({ succeeded: count.nullish(), failed: count.nullish() })
-					.nullish(),
-			})
-			.nullish(),
-		isResponding: flag.nullish(),
-	}),
+	'workers.get': workerReplyReply,
 	'workers.update': z.looseObject({
 		id: id,
 		timeCreated: count.nullish(),
@@ -4723,41 +4692,7 @@ export const onfleetEndpointOutputSchemas = {
 		status: text.nullish(),
 		statusTimeDifference: count.nullish(),
 	}),
-	'optimizations.schedule': z.looseObject({
-		id: id,
-		issues: z
-			.array(
-				z.looseObject({
-					type: text.nullish(),
-					message: text.nullish(),
-					entityType: text.nullish(),
-					entityId: id.nullish(),
-					shortId: id.nullish(),
-					reason: text.nullish(),
-				}),
-			)
-			.nullish(),
-		summary: z
-			.looseObject({
-				workers: z.looseObject({ count: count.nullish() }).nullish(),
-				tasks: z
-					.looseObject({ count: count.nullish(), cost: count.nullish() })
-					.nullish(),
-				routeZones: z.looseObject({ count: count.nullish() }).nullish(),
-				total: count.nullish(),
-				vehicles: z
-					.looseObject({
-						bicycle: count.nullish(),
-						car: count.nullish(),
-						motorcycle: count.nullish(),
-						truck: count.nullish(),
-						walking: count.nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-		shortId: id.nullish(),
-	}),
+	'optimizations.schedule': optimizationReplyReply,
 	'optimizations.start': z.null(),
 	'optimizations.getStatus': z.looseObject({
 		status: text.nullish(),

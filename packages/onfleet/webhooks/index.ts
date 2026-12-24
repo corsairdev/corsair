@@ -130,6 +130,7 @@ const record = z
 		id: words,
 		shortId: words,
 		worker: words,
+		predictedArrivalTime: amount,
 		tasks: z.array(z.string()).nullish().catch(undefined),
 	})
 	.nullish()
@@ -217,7 +218,9 @@ function read(value: z.output<typeof incoming>): Payload {
 		etaSeconds: value.etaSeconds,
 		distance: value.distance,
 		delay: value.delay,
-		predictedArrivalTime: value.predictedArrivalTime,
+		// The guide puts it in the task, and the example payload next to it.
+		predictedArrivalTime:
+			value.predictedArrivalTime ?? data?.task?.predictedArrivalTime,
 		tasksCreated: value.tasksCreated,
 		tasksErrored: value.tasksErrored,
 		...(event === 'smsRecipientResponseMissed' && {

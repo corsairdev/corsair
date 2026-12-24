@@ -62,6 +62,19 @@ it.each([
 		{ distance: 134.6 },
 	],
 	[
+		// The guide lists the arrival time inside the task.
+		{
+			...started,
+			triggerId: 31,
+			triggerName: 'taskPredictedEta',
+			data: {
+				task: { ...started.data.task, predictedArrivalTime: 1793383200000 },
+			},
+		},
+		'task.arrivalPredicted',
+		{ predictedArrivalTime: 1793383200000 },
+	],
+	[
 		{ ...started, triggerId: 12, triggerName: 'taskDelayed', delay: 522.6 },
 		'task.delayed',
 		{ delay: 522.6 },

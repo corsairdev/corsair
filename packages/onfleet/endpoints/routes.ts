@@ -66,9 +66,9 @@ export const routes = {
 		method: 'POST',
 		path: '/recipients',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add a recipient. The phone number identifies a person: for a number that is already stored, the new name and notes replace the old ones. Nothing is sent to them.',
+			'Add a recipient. The phone number identifies a person: for a number that is already stored, the new name and notes replace the old ones. Look with recipients.findByPhone first, and change a stored one with recipients.update.',
 	},
 	'recipients.get': {
 		method: 'GET',
@@ -269,7 +269,7 @@ export const routes = {
 		comma: ['dropoffLocation', 'pickupLocation', 'restrictedVehiclesTypes'],
 		riskLevel: 'read',
 		description:
-			'Estimate how long the nearest driver of a team needs for a pickup, a dropoff or both. Nothing is assigned.',
+			'Estimate how long the nearest driver of a team needs for a pickup, a dropoff or both, for a task that does not exist yet.',
 	},
 	'teams.dispatch': {
 		method: 'POST',
@@ -316,7 +316,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a pickup or dropoff. Without container and autoAssign it stays unassigned. A driver who gets it is told in the app, and the recipient gets the text messages the organization has set up.',
+			'Create a pickup or dropoff. Without container and autoAssign it stays unassigned. A driver who gets it is told in the app, and the recipient gets the text messages the organization has set up. The name and notes of a recipient whose phone number is already stored are replaced.',
 	},
 	'tasks.deleteMany': {
 		method: 'DELETE',
@@ -361,7 +361,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a task that is not completed. The driver sees the change, and container moves the task to another driver or team. barcodes and dependencies replace the whole list.',
+			'Change a task that is not completed. The driver sees the change, the recipient can get a text message, and container moves the task to another driver or team. barcodes and dependencies replace the whole list.',
 	},
 	'tasks.delete': {
 		method: 'DELETE',
@@ -383,7 +383,8 @@ export const routes = {
 		path: '/tasks/{id}/clone',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Copy a task, with other values where you give them.',
+		description:
+			'Copy a task, with other values where you give them. The recipient of the copy can get text messages too.',
 	},
 	'tasks.complete': {
 		method: 'POST',
@@ -401,7 +402,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create up to 500 tasks in the background. Follow the job with tasks.getBatch.',
+			'Create up to 500 tasks in the background. Drivers and recipients are told as with tasks.create. Follow the job with tasks.getBatch.',
 	},
 	'tasks.getBatch': {
 		method: 'GET',
@@ -547,7 +548,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Get prices from the services of a courier for a possible order. Nothing is ordered. Use the id of a quote as deliveryServiceId in orders.create.',
+			'Get prices from the services of a courier for an order that is not made yet. Use the id of a quote as deliveryServiceId in orders.create.',
 	},
 	'routePlans.list': {
 		method: 'GET',

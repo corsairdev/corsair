@@ -27,13 +27,18 @@ function operation<K extends Id>(
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
-		if (!output.success)
+		const { empty, riskLevel }: Route = routes[id];
+		// Nothing has to come back from this change, so any other answer means that it is done.
+		if (!output.success && empty && riskLevel !== 'read')
+			return null as Output<K>;
+		if (!output.success) {
+			const place = output.error.issues[0]?.path.join('.') || 'the top level';
 			throw new Error(
-				`Onfleet ${id} answered in a shape this operation does not know, at ${output.error.issues[0]?.path.join('.') || 'the top level'}.` +
-					(routes[id].riskLevel === 'read'
-						? ''
-						: ' Check the outcome before retrying.'),
+				riskLevel === 'read'
+					? `Onfleet ${id} answered in a shape this operation does not know, at ${place}.`
+					: `Onfleet accepted ${id}, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
 			);
+		}
 		// The schema for this id checked the value; indexing by id widened its type.
 		return output.data as Output<K>;
 	};

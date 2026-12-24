@@ -52,3 +52,23 @@ it('says what an error number means and keeps the values of the request out', as
 	expect(error.message).toMatch(/1004.*already one.*Check phone/);
 	expect(error.message).not.toContain('+14155552299');
 });
+
+it('hands over what stops an optimization that got no id', async () => {
+	const issues = [{ type: 'error', message: 'No driver is available' }];
+	answer(200, { issues });
+	await expect(
+		call('optimizations', 'schedule', {
+			tasks: ['a~1'],
+			teams: { 'b~1': ['c~1'] },
+			date: 1793376000000,
+			timezone: 'America/Los_Angeles',
+		}),
+	).resolves.toEqual({ issues });
+});
+
+it('accepts a driver with only the fields asked for', async () => {
+	answer(200, { name: 'Sam Lee' });
+	await expect(
+		call('workers', 'get', { id: 'c~1', filter: ['name'] }),
+	).resolves.toEqual({ name: 'Sam Lee' });
+});
