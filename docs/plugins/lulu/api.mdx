@@ -1,0 +1,1680 @@
+---
+title: "Lulu API reference"
+sidebarTitle: "API"
+description: "API reference for the Lulu plugin in Corsair: every `lulu.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Files
+
+### calculateCoverDimensions
+
+`files.calculateCoverDimensions`
+
+Calculate the full cover size (back, spine and front) for a book format and page count.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.files.calculateCoverDimensions({ pod_package_id: '0600X0900.BW.STD.PB.060UW444.MXX', interior_page_count: 210 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_package_id` | `string` | Yes | The book format: Trim.Ink.Quality.Binding.Paper.Finish, for example 0600X0900.BW.STD.PB.060UW444.MXX for a 6x9 inch black-and-white paperback. Lulu stops accepting the old 27-character form without dots on 1 February 2027. |
+| `interior_page_count` | `number` | Yes | — |
+| `unit` | `pt \| mm \| inch` | No | Points unless set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `width` | `string \| number` | Yes | — |
+| `height` | `string \| number` | Yes | — |
+| `unit` | `string` | Yes | — |
+
+
+
+---
+
+### getCoverValidation
+
+`files.getCoverValidation`
+
+Get the result of a cover check and any errors. NORMALIZED and ERROR are final.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.files.getCoverValidation({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `source_url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Empty until Lulu starts the check. |
+| `page_count` | `number \| string \| null` | No | — |
+| `errors` | `string[] \| string \| null` | No | What is wrong with the file. |
+
+
+
+---
+
+### getInteriorValidation
+
+`files.getInteriorValidation`
+
+Get the result of an interior check: page count, errors and the book formats the file fits. VALIDATED, NORMALIZED and ERROR are final.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.files.getInteriorValidation({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `source_url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Empty until Lulu starts the check. |
+| `page_count` | `number \| string \| null` | No | — |
+| `errors` | `string[] \| string \| null` | No | What is wrong with the file. |
+| `valid_pod_package_ids` | `string[] \| null` | No | — |
+
+
+
+---
+
+### validateCover
+
+`files.validateCover`
+
+Start checking a cover PDF against a book format and page count without ordering anything. The check runs in the background: read the result with files.getCoverValidation. Lulu allows 6 of these a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.files.validateCover({ source_url: 'https://www.dropbox.com/sh/p3zh22vzsaegiri/AADP367j0bTWlt8fCu-_tm2ia/161025/139056_cover.pdf?dl=1', pod_package_id: '0600X0900.BW.STD.PB.060UW444.MXX', interior_page_count: 210 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string` | Yes | A link to the PDF that anyone can open. It must work until Lulu has checked the file. |
+| `pod_package_id` | `string` | Yes | The book format: Trim.Ink.Quality.Binding.Paper.Finish, for example 0600X0900.BW.STD.PB.060UW444.MXX for a 6x9 inch black-and-white paperback. Lulu stops accepting the old 27-character form without dots on 1 February 2027. |
+| `interior_page_count` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `source_url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Empty until Lulu starts the check. |
+| `page_count` | `number \| string \| null` | No | — |
+| `errors` | `string[] \| string \| null` | No | What is wrong with the file. |
+
+
+
+---
+
+### validateInterior
+
+`files.validateInterior`
+
+Start checking an interior PDF without ordering anything. The check runs in the background: read the result with files.getInteriorValidation. Lulu allows 3 of these a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.files.validateInterior({ source_url: 'https://www.dropbox.com/sh/p3zh22vzsaegiri/AACOUn3LFKsITDzylh13bQpsa/161025/thesis2.pdf?dl=1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string` | Yes | A link to the PDF that anyone can open. It must work until Lulu has checked the file. |
+| `pod_package_id` | `string` | No | The book format to check the file against. Without it Lulu checks the file alone and lists the formats it fits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `source_url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Empty until Lulu starts the check. |
+| `page_count` | `number \| string \| null` | No | — |
+| `errors` | `string[] \| string \| null` | No | What is wrong with the file. |
+| `valid_pod_package_ids` | `string[] \| null` | No | — |
+
+
+
+---
+
+## Print Jobs
+
+### calculateCost
+
+`printJobs.calculateCost`
+
+Price books, shipping, fees and tax for an address without creating a print job.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.printJobs.calculateCost({
+	line_items: [{ page_count: 32, pod_package_id: '0600X0900.BW.STD.PB.060UW444.MXX', quantity: 20 }, { page_count: 324, pod_package_id: '0425X0687.BW.STD.PB.060UW444.GXX', quantity: 200 }],
+	shipping_address: {
+		city: 'Lübeck',
+		country_code: 'DE',
+		postcode: '23552',
+		state_code: null,
+		street1: 'Holstenstr. 40',
+		phone_number: '844-212-0689',
+	},
+	shipping_option: 'EXPRESS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_items` | `object[]` | Yes | — |
+| `shipping_address` | `object` | Yes | — |
+| `shipping_option` | `MAIL \| PRIORITY_MAIL \| GROUND_HD \| GROUND_BUS \| GROUND \| EXPEDITED \| EXPRESS` | Yes | MAIL is the slowest and may have no tracking, EXPRESS the fastest. shipping.listOptions shows which ones reach the address. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  page_count: number,
+  pod_package_id: string,
+  quantity: number
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  name?: string | null,
+  organization?: string | null,
+  is_business?: boolean,
+  street2?: string | null,
+  phone_number: string,
+  title?: MR | MISS | MRS | MS | DR | null,
+  street1: string,
+  city: string,
+  postcode?: string | null,
+  state_code?: string | null,
+  country_code: string,
+  email?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `line_item_costs` | `object[] \| null` | No | — |
+| `shipping_cost` | `object \| null` | No | — |
+| `fulfillment_cost` | `object \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `total_cost_excl_tax` | `string \| number \| null` | No | — |
+| `total_cost_incl_tax` | `nonoptional` | Yes | — |
+| `total_discount_amount` | `string \| number \| null` | No | — |
+| `total_tax` | `string \| number \| null` | No | — |
+| `shipping_address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_item_costs full type">
+
+```text
+{
+  tax_rate?: string | number | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_tax?: string | number | null,
+  line_item_id?: number | string | null,
+  line_item_external_id?: string | null,
+  quantity?: number | string | null,
+  cost_excl_discounts?: string | number | null,
+  total_cost_excl_discounts?: string | number | null,
+  discounts?: {
+    amount?: string | number | null,
+    description?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  tax_rate?: string | number | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_tax?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fulfillment_cost full type">
+
+```text
+{
+  tax_rate?: string | number | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_tax?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  tax_rate?: string | number | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_tax?: string | number | null,
+  currency?: string | null,
+  fee_type?: string | null,
+  sku?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  name?: string | null,
+  organization?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  postcode?: number | string | null,
+  state_code?: string | null,
+  country_code?: string | null,
+  state?: string | null,
+  country?: string | null,
+  phone_number?: string | null,
+  email?: string | null,
+  warnings?: {
+    type?: string | null,
+    code?: string | null,
+    path?: string | null,
+    message?: string | null
+  }[] | {
+    type?: string | null,
+    code?: string | null,
+    path?: string | null,
+    message?: string | null
+  } | null,
+  suggested_address?: {
+    street1?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    postcode?: number | string | null,
+    state_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### cancel
+
+`printJobs.cancel`
+
+Cancel a print job for good. It works while the job is unpaid or still in its production delay, not once production has started.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lulu.api.printJobs.cancel({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `changed` | `string \| null` | No | — |
+| `line_item_statuses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_item_statuses full type">
+
+```text
+{
+  line_item_id?: number | string | null,
+  name?: string | null,
+  messages?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`printJobs.create`
+
+Order printed books and ship them to an address. If the Lulu account has a card on file, Lulu charges it and starts printing after production_delay (60 minutes unless set). Without a card, the job waits as UNPAID until someone pays in the Lulu developer portal. Lulu checks the files and shipping level after it accepts the call, so read printJobs.getStatus a few seconds later: REJECTED comes with the reason. To reorder a book, pass the printable_id of an earlier line item instead of files.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lulu.api.printJobs.create({
+	contact_email: 'test@test.com',
+	external_id: 'demo-time',
+	line_items: [{
+		external_id: 'item-reference-1',
+		printable_normalization: {
+			cover: { source_url: 'https://www.dropbox.com/s/7bv6mg2tj0h3l0r/lulu_trade_perfect_template.pdf?dl=1&raw=1' },
+			interior: { source_url: 'https://www.dropbox.com/s/r20orb8umqjzav9/lulu_trade_interior_template-32.pdf?dl=1&raw=1' },
+			pod_package_id: '0600X0900.BW.STD.PB.060UW444.MXX',
+		},
+		quantity: 30,
+		title: 'My Book',
+	}],
+	production_delay: 120,
+	shipping_address: {
+		city: 'Lübeck',
+		country_code: 'GB',
+		name: 'Hans Dampf',
+		phone_number: '844-212-0689',
+		postcode: 'PO1 3AX',
+		state_code: '',
+		street1: 'Holstenstr. 48',
+	},
+	shipping_level: 'MAIL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_email` | `string` | Yes | Who Lulu asks about this job: usually the shop owner, not the reader. |
+| `line_items` | `object[]` | Yes | — |
+| `shipping_address` | `object` | Yes | — |
+| `shipping_level` | `MAIL \| PRIORITY_MAIL \| GROUND_HD \| GROUND_BUS \| GROUND \| EXPEDITED \| EXPRESS` | Yes | MAIL is the slowest and may have no tracking, EXPRESS the fastest. shipping.listOptions shows which ones reach the address. |
+| `production_delay` | `number` | No | Minutes before printing starts, 60 to 2880. The job can still be canceled in this time. |
+| `external_id` | `string` | No | Your own reference, such as an order number. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  title: string,
+  quantity: number,
+  external_id?: string,
+  printable_id?: string,
+  interior?: string | {
+    source_url: string,
+    source_md5_sum?: string,
+    source_md5sum?: string
+  },
+  cover?: string | {
+    source_url: string,
+    source_md5_sum?: string,
+    source_md5sum?: string
+  },
+  pod_package_id?: string,
+  printable_normalization?: {
+    interior: {
+      source_url: string,
+      source_md5_sum?: string,
+      source_md5sum?: string
+    },
+    cover: {
+      source_url: string,
+      source_md5_sum?: string,
+      source_md5sum?: string
+    },
+    pod_package_id: string,
+    foil_stamp_title_text?: string,
+    foil_stamp_author_text?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  name?: string | null,
+  organization?: string | null,
+  is_business?: boolean,
+  street2?: string | null,
+  phone_number?: string | null,
+  title?: MR | MISS | MRS | MS | DR | null,
+  street1: string,
+  city: string,
+  postcode?: string | null,
+  state_code?: string | null,
+  country_code: string,
+  email?: string | null,
+  recipient_tax_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `order_id` | `number \| string \| null` | No | — |
+| `contact_email` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `costs` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | — |
+| `shipping_level` | `string \| null` | No | — |
+| `estimated_shipping_dates` | `object \| null` | No | — |
+| `production_delay` | `number \| string \| null` | No | — |
+| `production_due_time` | `string \| null` | No | — |
+| `parent_job_id` | `number \| string \| null` | No | — |
+| `child_job_ids` | `(number \| string)[] \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `tax_country` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  name: string,
+  message?: string | null,
+  changed?: string | null,
+  line_item_statuses?: {
+    line_item_id?: number | string | null,
+    name?: string | null,
+    messages?: Record<string, any> | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | string | null,
+  external_id?: string | null,
+  title?: string | null,
+  quantity?: number | string | null,
+  page_count?: number | string | null,
+  pod_package_id?: string | null,
+  printable_id?: string | null,
+  printable_normalization?: {
+    pod_package_id?: string | null,
+    interior?: {
+      source_url?: string | null,
+      page_count?: number | string | null,
+      normalized_file?: {
+        file_id?: number | string | null,
+        filename?: string | null
+      } | null
+    } | null,
+    cover?: {
+      source_url?: string | null,
+      page_count?: number | string | null,
+      normalized_file?: {
+        file_id?: number | string | null,
+        filename?: string | null
+      } | null
+    } | null
+  } | null,
+  status?: {
+    name?: string | null,
+    messages?: Record<string, any> | null
+  } | null,
+  tracking_id?: string | null,
+  tracking_urls?: string[] | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="costs full type">
+
+```text
+{
+  currency?: string | null,
+  line_item_costs?: {
+    tax_rate?: string | number | null,
+    total_cost_excl_tax?: string | number | null,
+    total_cost_incl_tax?: string | number | null,
+    total_tax?: string | number | null,
+    line_item_id?: number | string | null,
+    line_item_external_id?: string | null,
+    quantity?: number | string | null,
+    cost_excl_discounts?: string | number | null,
+    total_cost_excl_discounts?: string | number | null,
+    discounts?: {
+      amount?: string | number | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  shipping_cost?: {
+    tax_rate?: string | number | null,
+    total_cost_excl_tax?: string | number | null,
+    total_cost_incl_tax?: string | number | null,
+    total_tax?: string | number | null
+  } | null,
+  fulfillment_cost?: {
+    tax_rate?: string | number | null,
+    total_cost_excl_tax?: string | number | null,
+    total_cost_incl_tax?: string | number | null,
+    total_tax?: string | number | null
+  } | null,
+  fees?: {
+    tax_rate?: string | number | null,
+    total_cost_excl_tax?: string | number | null,
+    total_cost_incl_tax?: string | number | null,
+    total_tax?: string | number | null,
+    currency?: string | null,
+    fee_type?: string | null,
+    sku?: string | null
+  }[] | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_discount_amount?: string | number | null,
+  total_tax?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  name?: string | null,
+  organization?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  postcode?: number | string | null,
+  state_code?: string | null,
+  country_code?: string | null,
+  state?: string | null,
+  country?: string | null,
+  phone_number?: string | null,
+  email?: string | null,
+  warnings?: {
+    type?: string | null,
+    code?: string | null,
+    path?: string | null,
+    message?: string | null
+  }[] | {
+    type?: string | null,
+    code?: string | null,
+    path?: string | null,
+    message?: string | null
+  } | null,
+  suggested_address?: {
+    street1?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    postcode?: number | string | null,
+    state_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimated_shipping_dates full type">
+
+```text
+{
+  dispatch_min?: string | null,
+  dispatch_max?: string | null,
+  arrival_min?: string | null,
+  arrival_max?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`printJobs.get`
+
+Get a print job with its books, costs, estimated dates, shipping address, status and tracking links.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.printJobs.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `order_id` | `number \| string \| null` | No | — |
+| `contact_email` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `costs` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | — |
+| `shipping_level` | `string \| null` | No | — |
+| `estimated_shipping_dates` | `object \| null` | No | — |
+| `production_delay` | `number \| string \| null` | No | — |
+| `production_due_time` | `string \| null` | No | — |
+| `parent_job_id` | `number \| string \| null` | No | — |
+| `child_job_ids` | `(number \| string)[] \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `tax_country` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  name: string,
+  message?: string | null,
+  changed?: string | null,
+  line_item_statuses?: {
+    line_item_id?: number | string | null,
+    name?: string | null,
+    messages?: Record<string, any> | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | string | null,
+  external_id?: string | null,
+  title?: string | null,
+  quantity?: number | string | null,
+  page_count?: number | string | null,
+  pod_package_id?: string | null,
+  printable_id?: string | null,
+  printable_normalization?: {
+    pod_package_id?: string | null,
+    interior?: {
+      source_url?: string | null,
+      page_count?: number | string | null,
+      normalized_file?: {
+        file_id?: number | string | null,
+        filename?: string | null
+      } | null
+    } | null,
+    cover?: {
+      source_url?: string | null,
+      page_count?: number | string | null,
+      normalized_file?: {
+        file_id?: number | string | null,
+        filename?: string | null
+      } | null
+    } | null
+  } | null,
+  status?: {
+    name?: string | null,
+    messages?: Record<string, any> | null
+  } | null,
+  tracking_id?: string | null,
+  tracking_urls?: string[] | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="costs full type">
+
+```text
+{
+  currency?: string | null,
+  line_item_costs?: {
+    tax_rate?: string | number | null,
+    total_cost_excl_tax?: string | number | null,
+    total_cost_incl_tax?: string | number | null,
+    total_tax?: string | number | null,
+    line_item_id?: number | string | null,
+    line_item_external_id?: string | null,
+    quantity?: number | string | null,
+    cost_excl_discounts?: string | number | null,
+    total_cost_excl_discounts?: string | number | null,
+    discounts?: {
+      amount?: string | number | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  shipping_cost?: {
+    tax_rate?: string | number | null,
+    total_cost_excl_tax?: string | number | null,
+    total_cost_incl_tax?: string | number | null,
+    total_tax?: string | number | null
+  } | null,
+  fulfillment_cost?: {
+    tax_rate?: string | number | null,
+    total_cost_excl_tax?: string | number | null,
+    total_cost_incl_tax?: string | number | null,
+    total_tax?: string | number | null
+  } | null,
+  fees?: {
+    tax_rate?: string | number | null,
+    total_cost_excl_tax?: string | number | null,
+    total_cost_incl_tax?: string | number | null,
+    total_tax?: string | number | null,
+    currency?: string | null,
+    fee_type?: string | null,
+    sku?: string | null
+  }[] | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_discount_amount?: string | number | null,
+  total_tax?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  name?: string | null,
+  organization?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  postcode?: number | string | null,
+  state_code?: string | null,
+  country_code?: string | null,
+  state?: string | null,
+  country?: string | null,
+  phone_number?: string | null,
+  email?: string | null,
+  warnings?: {
+    type?: string | null,
+    code?: string | null,
+    path?: string | null,
+    message?: string | null
+  }[] | {
+    type?: string | null,
+    code?: string | null,
+    path?: string | null,
+    message?: string | null
+  } | null,
+  suggested_address?: {
+    street1?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    postcode?: number | string | null,
+    state_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimated_shipping_dates full type">
+
+```text
+{
+  dispatch_min?: string | null,
+  dispatch_max?: string | null,
+  arrival_min?: string | null,
+  arrival_max?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCosts
+
+`printJobs.getCosts`
+
+Get the costs of a print job: books, discounts, shipping, fees and tax.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.printJobs.getCosts({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `line_item_costs` | `object[] \| null` | No | — |
+| `shipping_cost` | `object \| null` | No | — |
+| `fulfillment_cost` | `object \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `total_cost_excl_tax` | `string \| number \| null` | No | — |
+| `total_cost_incl_tax` | `nonoptional` | Yes | — |
+| `total_discount_amount` | `string \| number \| null` | No | — |
+| `total_tax` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_item_costs full type">
+
+```text
+{
+  tax_rate?: string | number | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_tax?: string | number | null,
+  line_item_id?: number | string | null,
+  line_item_external_id?: string | null,
+  quantity?: number | string | null,
+  cost_excl_discounts?: string | number | null,
+  total_cost_excl_discounts?: string | number | null,
+  discounts?: {
+    amount?: string | number | null,
+    description?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  tax_rate?: string | number | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_tax?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fulfillment_cost full type">
+
+```text
+{
+  tax_rate?: string | number | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_tax?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  tax_rate?: string | number | null,
+  total_cost_excl_tax?: string | number | null,
+  total_cost_incl_tax?: string | number | null,
+  total_tax?: string | number | null,
+  currency?: string | null,
+  fee_type?: string | null,
+  sku?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStatistics
+
+`printJobs.getStatistics`
+
+Count print jobs in each status.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.printJobs.getStatistics({ created_after: '2017-11-09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to return, from 1. |
+| `page_size` | `number` | No | Rows per page, 100 unless set. |
+| `created_after` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `created_before` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `modified_after` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `modified_before` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `status` | `CREATED \| REJECTED \| UNPAID \| PAYMENT_IN_PROGRESS \| PRODUCTION_READY \| PRODUCTION_DELAYED \| IN_PRODUCTION \| ERROR \| SHIPPED \| DELIVERED \| CANCELED` | No | — |
+| `id` | `number \| string` | No | — |
+| `ordering` | `string` | No | Field to sort by, with a leading - for newest or highest first. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: string,
+  count: number
+}[] | {
+  count?: number | null,
+  next?: string | null,
+  previous?: string | null,
+  results: {
+    status: string,
+    count: number
+  }[]
+} | {
+  status: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStatus
+
+`printJobs.getStatus`
+
+Get the current status of a print job: why it was rejected, or the tracking links once it ships.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.printJobs.getStatus({ id: '42776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `changed` | `string \| null` | No | — |
+| `line_item_statuses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_item_statuses full type">
+
+```text
+{
+  line_item_id?: number | string | null,
+  name?: string | null,
+  messages?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`printJobs.list`
+
+List print jobs. Filter by status, date or order, or search IDs, titles, tracking IDs and shipping addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.printJobs.list({
+	page: 2,
+	page_size: 10,
+	status: 'SHIPPED',
+	order_id: '1234',
+	exclude_line_items: true,
+	search: 'demo',
+	ordering: '-id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to return, from 1. |
+| `page_size` | `number` | No | Rows per page, 100 unless set. |
+| `created_after` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `created_before` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `modified_after` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `modified_before` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `status` | `CREATED \| REJECTED \| UNPAID \| PAYMENT_IN_PROGRESS \| PRODUCTION_READY \| PRODUCTION_DELAYED \| IN_PRODUCTION \| ERROR \| SHIPPED \| DELIVERED \| CANCELED` | No | — |
+| `id` | `number \| string` | No | — |
+| `ordering` | `string` | No | Field to sort by, with a leading - for newest or highest first. |
+| `order_id` | `number \| string` | No | — |
+| `exclude_line_items` | `boolean` | No | Leave out the books of each job for a shorter reply. |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number | string,
+  external_id?: string | null,
+  order_id?: number | string | null,
+  contact_email?: string | null,
+  status?: {
+    name: string,
+    message?: string | null,
+    changed?: string | null,
+    line_item_statuses?: {
+      line_item_id?: number | string | null,
+      name?: string | null,
+      messages?: Record<string, any> | null
+    }[] | null
+  } | null,
+  line_items?: {
+    id?: number | string | null,
+    external_id?: string | null,
+    title?: string | null,
+    quantity?: number | string | null,
+    page_count?: number | string | null,
+    pod_package_id?: string | null,
+    printable_id?: string | null,
+    printable_normalization?: {
+      pod_package_id?: string | null,
+      interior?: {
+        source_url?: string | null,
+        page_count?: number | string | null,
+        normalized_file?: {
+          file_id?: number | string | null,
+          filename?: string | null
+        } | null
+      } | null,
+      cover?: {
+        source_url?: string | null,
+        page_count?: number | string | null,
+        normalized_file?: {
+          file_id?: number | string | null,
+          filename?: string | null
+        } | null
+      } | null
+    } | null,
+    status?: {
+      name?: string | null,
+      messages?: Record<string, any> | null
+    } | null,
+    tracking_id?: string | null,
+    tracking_urls?: string[] | string | null
+  }[] | null,
+  costs?: {
+    currency?: string | null,
+    line_item_costs?: {
+      tax_rate?: string | number | null,
+      total_cost_excl_tax?: string | number | null,
+      total_cost_incl_tax?: string | number | null,
+      total_tax?: string | number | null,
+      line_item_id?: number | string | null,
+      line_item_external_id?: string | null,
+      quantity?: number | string | null,
+      cost_excl_discounts?: string | number | null,
+      total_cost_excl_discounts?: string | number | null,
+      discounts?: {
+        amount?: string | number | null,
+        description?: string | null
+      }[] | null
+    }[] | null,
+    shipping_cost?: {
+      tax_rate?: string | number | null,
+      total_cost_excl_tax?: string | number | null,
+      total_cost_incl_tax?: string | number | null,
+      total_tax?: string | number | null
+    } | null,
+    fulfillment_cost?: {
+      tax_rate?: string | number | null,
+      total_cost_excl_tax?: string | number | null,
+      total_cost_incl_tax?: string | number | null,
+      total_tax?: string | number | null
+    } | null,
+    fees?: {
+      tax_rate?: string | number | null,
+      total_cost_excl_tax?: string | number | null,
+      total_cost_incl_tax?: string | number | null,
+      total_tax?: string | number | null,
+      currency?: string | null,
+      fee_type?: string | null,
+      sku?: string | null
+    }[] | null,
+    total_cost_excl_tax?: string | number | null,
+    total_cost_incl_tax?: string | number | null,
+    total_discount_amount?: string | number | null,
+    total_tax?: string | number | null
+  } | null,
+  shipping_address?: {
+    name?: string | null,
+    organization?: string | null,
+    street1?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    postcode?: number | string | null,
+    state_code?: string | null,
+    country_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    phone_number?: string | null,
+    email?: string | null,
+    warnings?: {
+      type?: string | null,
+      code?: string | null,
+      path?: string | null,
+      message?: string | null
+    }[] | {
+      type?: string | null,
+      code?: string | null,
+      path?: string | null,
+      message?: string | null
+    } | null,
+    suggested_address?: {
+      street1?: string | null,
+      street2?: string | null,
+      city?: string | null,
+      postcode?: number | string | null,
+      state_code?: string | null,
+      country_code?: string | null
+    } | null
+  } | null,
+  shipping_level?: string | null,
+  estimated_shipping_dates?: {
+    dispatch_min?: string | null,
+    dispatch_max?: string | null,
+    arrival_min?: string | null,
+    arrival_max?: string | null
+  } | null,
+  production_delay?: number | string | null,
+  production_due_time?: string | null,
+  parent_job_id?: number | string | null,
+  child_job_ids?: (number | string)[] | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  tax_country?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Shipping
+
+### listOptions
+
+`shipping.listOptions`
+
+List the shipping levels available for a basket and an address, with cost and estimated delivery dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.shipping.listOptions({
+	currency: 'USD',
+	line_items: [{ page_count: 32, pod_package_id: '0600X0900.BW.STD.PB.060UW444.MXX', quantity: 1 }, { page_count: 324, pod_package_id: '0850X1100.FC.STD.PB.060UW444.MXX', quantity: 2 }],
+	shipping_address: {
+		city: 'Washington',
+		country: 'US',
+		postcode: '20540',
+		state: 'DC',
+		street1: '101 Independence Ave SE',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_items` | `object[]` | Yes | — |
+| `shipping_address` | `object` | Yes | — |
+| `currency` | `AUD \| CAD \| EUR \| GBP \| USD` | No | USD unless set. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  page_count: number,
+  pod_package_id: string,
+  quantity: number
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  name?: string | null,
+  organization?: string | null,
+  is_business?: boolean,
+  street2?: string | null,
+  phone_number?: string | null,
+  country: string,
+  state?: string | null,
+  city?: string | null,
+  postcode?: string | null,
+  street1?: string | null,
+  is_postbox?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  level: string,
+  cost_excl_tax?: string | number | null,
+  currency?: string | null,
+  min_delivery_date?: string | null,
+  max_delivery_date?: string | null,
+  min_dispatch_date?: string | null,
+  max_dispatch_date?: string | null,
+  total_days_min?: number | string | null,
+  total_days_max?: number | string | null,
+  transit_time?: number | string | null,
+  traceable?: boolean | null,
+  business_only?: boolean | null,
+  home_only?: boolean | null,
+  postbox_ok?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Send print job updates to a URL. Each update carries the whole print job, including the shipping address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lulu.api.webhooks.create({
+	topics: ['PRINT_JOB_STATUS_CHANGED'],
+	url: 'https://www.webhooks-consumer.com/',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topics` | `PRINT_JOB_STATUS_CHANGED[]` | Yes | PRINT_JOB_STATUS_CHANGED is the only topic Lulu has. |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `topics` | `string[]` | Yes | — |
+| `is_active` | `boolean` | Yes | — |
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lulu.api.webhooks.delete({ id: 'f370d09b-912a-4667-9890-ed9bd0c32166' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Get a webhook, including whether Lulu has switched it off after failed deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.webhooks.get({ id: 'f370d09b-912a-4667-9890-ed9bd0c32166' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `topics` | `string[]` | Yes | — |
+| `is_active` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List the webhooks of the Lulu account.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  url: string,
+  topics: string[],
+  is_active: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listSubmissions
+
+`webhooks.listSubmissions`
+
+List webhook deliveries of the last 30 days with their payload, response code and number of attempts.
+
+**Risk:** `read`
+
+```ts
+await corsair.lulu.api.webhooks.listSubmissions({ is_success: false, webhook_id: 'f370d09b-912a-4667-9890-ed9bd0c32166' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to return, from 1. |
+| `page_size` | `number` | No | Rows per page, 100 unless set. |
+| `created_after` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `created_before` | `string` | No | ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC. |
+| `is_success` | `boolean` | No | — |
+| `response_code` | `number \| string` | No | — |
+| `webhook_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  topic?: string | null,
+  is_success?: boolean | null,
+  response_code?: number | string | null,
+  attempts?: number | string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  payload?: any,
+  webhook?: {
+    id: string,
+    url: string,
+    topics: string[],
+    is_active: boolean
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendTest
+
+`webhooks.sendTest`
+
+Send a made-up print job update to the URL of a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lulu.api.webhooks.sendTest({ id: 'f370d09b-912a-4667-9890-ed9bd0c32166', topic: 'PRINT_JOB_STATUS_CHANGED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `topic` | `PRINT_JOB_STATUS_CHANGED` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Change the URL or topics of a webhook, or switch it on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lulu.api.webhooks.update({ id: 'f370d09b-912a-4667-9890-ed9bd0c32166', url: 'https://www.webhooks-consumer.com/updated/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `topics` | `PRINT_JOB_STATUS_CHANGED[]` | No | PRINT_JOB_STATUS_CHANGED is the only topic Lulu has. |
+| `url` | `string` | No | — |
+| `is_active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `topics` | `string[]` | Yes | — |
+| `is_active` | `boolean` | Yes | — |
+
+
+
+---
+
