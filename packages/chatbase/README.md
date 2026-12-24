@@ -30,6 +30,6 @@ Texts, links and files you add teach the live agent within seconds. That is why 
 
 Events come from webhooks you add in Chatbase: under **Destinations** in a Collect Leads or Collect Data action, in **Settings > Webhooks** for custom forms, and in **Phone > Connections** for call summaries. Paste the Corsair webhook address there and store the webhook's secret as `webhook_signature`. With several webhooks, store all their secrets there, separated by spaces.
 
-In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin. Approvals are kept in the `database` of `createCorsair`. Without one, those calls are refused.
+In your own code, nothing waits for approval by default. With `permissions: { mode: 'cautious' }` on the plugin, destructive calls do. The mode `strict` asks before every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
 
 [API reference](https://www.chatbase.com/docs/api-reference/v2/overview)
