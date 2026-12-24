@@ -19,19 +19,6 @@ const defaultErrorHandler: ErrorHandler = async (error, context) => {
 	};
 };
 
-// Handlers pick a retry by words in the message ("connection", "429"), and log
-// it. The details an app lists next to its message can hold any words, the
-// customer's included, so handlers get the error with its short message.
-const forHandlers = (error: Error): Error => {
-	const short = (error as { shortMessage?: unknown }).shortMessage;
-	if (typeof short !== 'string') return error;
-	return Object.create(error, {
-		message: { value: short },
-		// The stack starts with the message.
-		stack: { value: error.stack?.replace(error.message, () => short) },
-	});
-};
-
 /**
  * Hierarchy of error handlers
  * 1. specific error's handler defined in plugin
@@ -47,7 +34,6 @@ export async function handleCorsairError(
 	input: Record<string, unknown>,
 	errorHandlers: CorsairErrorHandler,
 ): Promise<RetryStrategy> {
-	const seen = forHandlers(error);
 	const context = {
 		pluginId,
 		operation,
@@ -60,7 +46,8 @@ export async function handleCorsairError(
 	// key order would hide every named handler that comes after it.
 	const matchingHandlerName = Object.keys(errorHandlers).find(
 		(errorName) =>
-			errorName !== 'DEFAULT' && errorHandlers[errorName]?.match(seen, context),
+			errorName !== 'DEFAULT' &&
+			errorHandlers[errorName]?.match(error, context),
 	);
 
 	const pluginSpecificErrorHandler =
@@ -68,5 +55,5 @@ export async function handleCorsairError(
 
 	const handler = pluginSpecificErrorHandler || defaultErrorHandler;
 
-	return await handler(seen, context);
+	return await handler(error, context);
 }

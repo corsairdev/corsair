@@ -447,7 +447,7 @@ const catchErrorCodes = (
 	// accessible by integration"), one line and redacted. A bare status word
 	// sends the reader looking for the wrong cause.
 	const reason = providerReason(result.body, knownSecrets);
-	const shortReason = providerReason(result.body, knownSecrets, false);
+	const detailed = providerReason(result.body, knownSecrets, true);
 
 	if (statusWord) {
 		const withStatus = (text: string | undefined) =>
@@ -459,7 +459,7 @@ const catchErrorCodes = (
 			result,
 			withStatus(reason),
 			rateLimitInfo,
-			withStatus(shortReason),
+			withStatus(detailed),
 		);
 	}
 
@@ -469,7 +469,7 @@ const catchErrorCodes = (
 		reason ??
 		`Generic Error: status: ${result.status ?? 'unknown'}; status text: ${result.statusText || 'unknown'}`;
 
-	throw new ApiError(options, result, errorMessage, rateLimitInfo, shortReason);
+	throw new ApiError(options, result, errorMessage, rateLimitInfo, detailed);
 };
 
 export interface RequestOptions {

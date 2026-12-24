@@ -1,9 +1,9 @@
-import { ApiError } from '../async-core/ApiError';
+import type { ApiError } from '../async-core/ApiError';
 import { cleanReason, providerReason } from '../async-core/error-reason';
 import type { OpenAPIConfig } from '../async-core/OpenAPI';
 import { DEFAULT_RATE_LIMIT_CONFIG } from '../async-core/rate-limit';
 import { request } from '../async-core/request';
-import { handleCorsairError } from '../core/errors/handler';
+import { bindEndpointsRecursively } from '../core/endpoints/bind';
 
 // A failed call's ApiError message carries the provider's own reason after
 // the status word, so an agent reading "Bad Request" learns why. The body,
@@ -119,7 +119,8 @@ describe('ApiError message carries the provider reason', () => {
 
 		const error = await failure();
 
-		expect(error.message).toBe(
+		expect(error.message).toBe('Bad Request: Arguments Caused Error');
+		expect(error.detailedMessage).toBe(
 			'Bad Request: Arguments Caused Error; Assignee cannot be empty; Service is disabled',
 		);
 		expect(error.body).toEqual(body);
@@ -529,45 +530,53 @@ describe('providerReason', () => {
 		[null, undefined],
 		['', undefined],
 	])('%j -> %j', (body, expected) => {
-		expect(providerReason(body)).toBe(expected);
+		expect(providerReason(body, [], true)).toBe(expected);
 	});
 
 	it('adds only entries that fit whole, so no key is cut in two', () => {
 		const key = 'Ab1'.repeat(12);
-		expect(providerReason({ message: 'y'.repeat(280), errors: [key] })).toBe(
-			'y'.repeat(280),
-		);
 		expect(
-			providerReason({ message: 'Refused', errors: ['x'.repeat(400), 'b'] }),
+			providerReason({ message: 'y'.repeat(280), errors: [key] }, [], true),
+		).toBe('y'.repeat(280));
+		expect(
+			providerReason(
+				{ message: 'Refused', errors: ['x'.repeat(400), 'b'] },
+				[],
+				true,
+			),
 		).toBe('Refused; b');
 		// The message grows when its secrets are replaced, past what is scanned.
 		const known = `token: ***REDACTED***${'abcdef'.repeat(397)}`;
 		expect(
-			providerReason({ message: known, errors: [key] }, ['abcdef']),
+			providerReason({ message: known, errors: [key] }, ['abcdef'], true),
 		).not.toContain('Ab1');
 		// The most a short secret can grow a reason that takes details.
 		const dense = 'a '.repeat(130);
-		const grown = providerReason({ message: dense, errors: [key] }, ['a']);
+		const grown = providerReason(
+			{ message: dense, errors: [key] },
+			['a'],
+			true,
+		);
 		expect(grown).not.toContain('Ab1');
 	});
 
 	it('reads at most 20 entries', () => {
 		const errors = Array.from({ length: 30 }, (_, i) => `e${i}.`);
-		const reason = providerReason({ message: 'Bad', errors });
+		const reason = providerReason({ message: 'Bad', errors }, [], true);
 		expect(reason).toContain('e19.');
 		expect(reason).not.toContain('e20.');
 	});
 
 	it('keeps the reason when a field name is huge', () => {
 		const errors = { ['x'.repeat(200_000)]: ['bad'] };
-		expect(providerReason({ message: 'Invalid request', errors })).toBe(
-			'Invalid request',
-		);
+		expect(
+			providerReason({ message: 'Invalid request', errors }, [], true),
+		).toBe('Invalid request');
 	});
 
-	it('leaves the details out when asked', () => {
+	it('leaves the details out unless asked', () => {
 		const body = { message: 'Validation Failed', errors: ['name is required'] };
-		expect(providerReason(body, [], false)).toBe('Validation Failed');
+		expect(providerReason(body)).toBe('Validation Failed');
 	});
 
 	it.each([true, false])(
@@ -591,7 +600,18 @@ describe('providerReason', () => {
 			message: `${'x '.repeat(160)}connection`,
 			code: 'connection',
 		};
-		expect(providerReason(body, [], false)).not.toContain('connection');
+		expect(providerReason(body)).not.toContain('connection');
+	});
+
+	it('keeps the code when the cut takes the entry that named it', () => {
+		const body = {
+			message: 'abcdef '.repeat(35),
+			errors: ['bad_input'],
+			code: 'bad_input',
+		};
+		const reason = providerReason(body, ['abcdef'], true);
+		expect(reason?.endsWith('… (bad_input)')).toBe(true);
+		expect(reason?.length).toBeLessThanOrEqual(300);
 	});
 
 	it('keeps a long code whole and cuts the reason', () => {
@@ -604,71 +624,86 @@ describe('providerReason', () => {
 	});
 });
 
-describe('error handlers', () => {
-	const handlers = {
-		NETWORK_ERROR: {
-			match: (error: Error) => error.message.includes('connection'),
-			handler: async () => ({ maxRetries: 3 }),
-		},
-		DEFAULT: {
-			match: () => true,
-			handler: jest.fn(async (_error: Error) => ({ maxRetries: 0 })),
-		},
-	};
+describe('the details of a failed call', () => {
+	const handled = jest.fn((_message: string) => undefined);
 
-	it('do not retry because of a word in the details', async () => {
+	/** One call of an endpoint that asks the provider, as an agent makes it. */
+	async function callEndpoint(maxRetries = 0) {
+		const tree: Record<string, unknown> = {};
+		bindEndpointsRecursively({
+			endpoints: {
+				create: () =>
+					request(
+						config,
+						{ method: 'POST', url: '/orders' },
+						{
+							rateLimitConfig: { ...DEFAULT_RATE_LIMIT_CONFIG, maxRetries: 0 },
+						},
+					),
+			},
+			hooks: undefined,
+			ctx: {},
+			tree,
+			pluginId: 'demo',
+			errorHandlers: {
+				NETWORK_ERROR: {
+					match: (error, context) => {
+						handled(error.message);
+						handled(context.originalError.message);
+						return error.message.includes('connection');
+					},
+					handler: async () => ({ maxRetries }),
+				},
+				DEFAULT: {
+					match: () => true,
+					handler: async (error) => {
+						// A handler may change its error.
+						error.message += '';
+						return { maxRetries: 0 };
+					},
+				},
+			},
+			currentPath: [],
+		});
+		const create = tree.create as (args: object) => Promise<unknown>;
+		return create({}).then(
+			() => {
+				throw new Error('expected the call to fail');
+			},
+			(error: ApiError) => error,
+		);
+	}
+
+	beforeEach(() => handled.mockClear());
+
+	it('reach the caller, and never the choice of a retry', async () => {
 		respondWith(
 			400,
 			{ message: 'Validation Failed', errors: ['connection is required'] },
 			'Bad Request',
 		);
-		const error = await failure();
+		const error = await callEndpoint(1);
+
 		expect(error.message).toBe(
 			'Bad Request: Validation Failed; connection is required',
 		);
-
-		const strategy = await handleCorsairError(error, 'x', 'y', {}, handlers);
-
-		expect(strategy.maxRetries).toBe(0);
-		const seen = handlers.DEFAULT.handler.mock.calls[0]![0] as ApiError;
-		expect(seen).toBeInstanceOf(ApiError);
-		expect(seen.message).toBe('Bad Request: Validation Failed');
-		expect(seen.stack).toContain('Bad Request: Validation Failed');
-		expect(seen.stack).not.toContain('connection is required');
-		expect(seen.status).toBe(400);
+		expect(error.status).toBe(400);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(handled.mock.calls).toEqual([
+			['Bad Request: Validation Failed'],
+			['Bad Request: Validation Failed'],
+		]);
 	});
 
-	it.each([
-		[{ errors: 'connection lost' }, undefined],
-		[
-			{ errors: { name: ['invalid', { message: 'connection lost' }] } },
-			'name invalid',
-		],
-		[
-			{ errors: { a: 0, b: 0, c: 0, d: 0, e: 0, connection: ['lost'] } },
-			undefined,
-		],
-	])('read what they read before from %j', (body, before) => {
-		expect(providerReason(body, [], false)).toBe(before);
+	it('follow a status without a word of its own', async () => {
+		respondWith(422, { message: 'Bad input', errors: ['Invalid name'] }, 'X');
+		expect((await callEndpoint()).message).toContain('Bad input; Invalid name');
 	});
 
-	it('see a list of strings, as they always did', async () => {
-		respondWith(400, { errors: ['connection lost'] }, 'Bad Request');
-		const error = await failure();
-		expect(error.shortMessage).toBeUndefined();
-		const strategy = await handleCorsairError(error, 'x', 'y', {}, handlers);
-		expect(strategy.maxRetries).toBe(3);
-	});
-
-	it('still see the words of the message itself', async () => {
-		respondWith(400, { message: 'connection lost', errors: ['a'] }, 'Bad');
-		const strategy = await handleCorsairError(
-			await failure(),
-			'x',
-			'y',
-			{},
-			handlers,
-		);
-		expect(strategy.maxRetries).toBe(3);
+	it('are absent when the app lists nothing', async () => {
+		respondWith(400, { message: 'connection lost' }, 'Bad Request');
+		const error = await callEndpoint();
+		expect(error.message).toBe('Bad Request: connection lost');
+		expect(error.detailedMessage).toBeUndefined();
 	});
 });

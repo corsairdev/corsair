@@ -1,3 +1,4 @@
+import type { ApiError } from '../../async-core/ApiError';
 import type { CorsairDatabase } from '../../db/kysely/database';
 import type { HubConfig } from '../../hub';
 import type { ManagedPricingFailedWhen } from '../../hub/contracts/managed-pricing-api';
@@ -395,6 +396,9 @@ export function bindEndpointsRecursively({
 								await new Promise((resolve) => setTimeout(resolve, delayMs));
 								return await call(newAttempt, callCtx, callArgs);
 							}
+							// Last, so that no handler picks a retry by a word in the details.
+							const { detailedMessage } = error as Partial<ApiError>;
+							if (detailedMessage) error.message = detailedMessage;
 						}
 						throw error;
 					}

@@ -145,7 +145,7 @@ const withDetails = (message: string, errors: unknown): string => {
 export function providerReason(
 	body: unknown,
 	knownSecrets: readonly string[] = [],
-	details = true,
+	details = false,
 ): string | undefined {
 	if (typeof body === 'string') {
 		const text = body.trim();
@@ -181,9 +181,12 @@ export function providerReason(
 
 		let code = asCode(holder?.code);
 		if (!code && value !== body.error) code = asCode(body.error);
-		if (!code || reason.toLowerCase().includes(code.toLowerCase())) {
-			return cleanReason(reason, MAX_REASON_LENGTH, knownSecrets);
-		}
+		const named = (text: string) =>
+			!!code && text.toLowerCase().includes(code.toLowerCase());
+		const shown = cleanReason(reason, MAX_REASON_LENGTH, knownSecrets);
+		// Looked for in the message as it came too: a code that redaction hid there
+		// must not come back in brackets.
+		if (!code || named(message) || (details && named(shown))) return shown;
 		// The code is kept whole: a long reason is cut to leave room for it.
 		const suffix = ` (${cleanReason(code, 64, knownSecrets)})`;
 		return `${cleanReason(reason, MAX_REASON_LENGTH - suffix.length, knownSecrets)}${suffix}`;
