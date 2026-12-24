@@ -1,0 +1,81 @@
+---
+title: "Memberful webhooks"
+sidebarTitle: "Webhooks"
+description: "Memberful incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Memberful plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/memberful/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `downloads`
+  - [`created`](/plugins/memberful/webhooks/downloads#created) (`downloads.created`)
+  - [`deleted`](/plugins/memberful/webhooks/downloads#deleted) (`downloads.deleted`)
+  - [`updated`](/plugins/memberful/webhooks/downloads#updated) (`downloads.updated`)
+- `members`
+  - [`customFieldsUpdated`](/plugins/memberful/webhooks/members#custom-fields-updated) (`members.customFieldsUpdated`)
+  - [`deleted`](/plugins/memberful/webhooks/members#deleted) (`members.deleted`)
+  - [`signedUp`](/plugins/memberful/webhooks/members#signed-up) (`members.signedUp`)
+  - [`taxIdUpdated`](/plugins/memberful/webhooks/members#tax-id-updated) (`members.taxIdUpdated`)
+  - [`updated`](/plugins/memberful/webhooks/members#updated) (`members.updated`)
+- `orders`
+  - [`completed`](/plugins/memberful/webhooks/orders#completed) (`orders.completed`)
+  - [`purchased`](/plugins/memberful/webhooks/orders#purchased) (`orders.purchased`)
+  - [`refunded`](/plugins/memberful/webhooks/orders#refunded) (`orders.refunded`)
+  - [`suspended`](/plugins/memberful/webhooks/orders#suspended) (`orders.suspended`)
+- `plans`
+  - [`created`](/plugins/memberful/webhooks/plans#created) (`plans.created`)
+  - [`deleted`](/plugins/memberful/webhooks/plans#deleted) (`plans.deleted`)
+  - [`updated`](/plugins/memberful/webhooks/plans#updated) (`plans.updated`)
+- `subscriptions`
+  - [`activated`](/plugins/memberful/webhooks/subscriptions#activated) (`subscriptions.activated`)
+  - [`created`](/plugins/memberful/webhooks/subscriptions#created) (`subscriptions.created`)
+  - [`deactivated`](/plugins/memberful/webhooks/subscriptions#deactivated) (`subscriptions.deactivated`)
+  - [`deleted`](/plugins/memberful/webhooks/subscriptions#deleted) (`subscriptions.deleted`)
+  - [`reactivated`](/plugins/memberful/webhooks/subscriptions#reactivated) (`subscriptions.reactivated`)
+  - [`renewed`](/plugins/memberful/webhooks/subscriptions#renewed) (`subscriptions.renewed`)
+  - [`updated`](/plugins/memberful/webhooks/subscriptions#updated) (`subscriptions.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Memberful has 22 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Downloads | 3 | [Downloads](/plugins/memberful/webhooks/downloads) |
+| Members | 5 | [Members](/plugins/memberful/webhooks/members) |
+| Orders | 4 | [Orders](/plugins/memberful/webhooks/orders) |
+| Plans | 3 | [Plans](/plugins/memberful/webhooks/plans) |
+| Subscriptions | 7 | [Subscriptions](/plugins/memberful/webhooks/subscriptions) |

@@ -1,0 +1,1945 @@
+---
+title: "Memberful API reference"
+sidebarTitle: "API"
+description: "API reference for the Memberful plugin in Corsair: every `memberful.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Activities
+
+### list
+
+`activities.list`
+
+List what happened in the account: purchases, renewals, failed payments, refunds, free signups and cancellations. One type per call. Pass pageInfo.endCursor as after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.activities.list({
+	first: 100,
+	type: 'new_order',
+	createdAt: { gte: 1793491200, lt: 1796083200 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | Records to return, from the start. |
+| `after` | `string` | No | pageInfo.endCursor from the page before. |
+| `last` | `number` | No | Records to return, from the end. |
+| `before` | `string` | No | pageInfo.startCursor from the page after. |
+| `createdAt` | `object` | No | Unix seconds. Combine two bounds for a period. |
+| `type` | `new_order \| renewal \| order_refunded \| order_suspended \| renewal_payment_failed \| auto_renew_enabled \| auto_renew_disabled \| order_completed \| upgrade \| subscription_deleted \| member_deleted \| subscription_deactivated \| new_gift \| gift_activated \| free_signup \| bulk_plan_move \| external_payment \| externally_paid_renewal \| new_team_member \| team_member_deleted` | No | Leave out for every type. |
+
+<AccordionGroup>
+<Accordion title="createdAt full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string | number,
+  type?: string | null,
+  createdAt?: number | null,
+  member?: {
+    id: string | number,
+    email?: string | null,
+    fullName?: string | null
+  } | null,
+  subscription?: {
+    id: string | number
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  startCursor?: string | null,
+  endCursor?: string | null,
+  hasNextPage: boolean,
+  hasPreviousPage?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Coupons
+
+### create
+
+`coupons.create`
+
+Create a discount code that works right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.coupons.create({
+	code: 'membersonly',
+	amountOffCents: 20,
+	isPercentage: true,
+	couponType: 'limited',
+	recurringLimit: 3,
+	maximumNumberOfRedemptions: 1,
+	limitScope: true,
+	planIds: ['1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Letters and numbers only. |
+| `amountOffCents` | `number` | Yes | Cents off, or the percentage when isPercentage is true. |
+| `isPercentage` | `boolean` | Yes | — |
+| `couponType` | `one_time \| recurring \| limited` | Yes | one_time covers the first payment, recurring every payment, and limited the number in recurringLimit. |
+| `maximumNumberOfRedemptions` | `number` | No | How many times it can be used in all. |
+| `recurringLimit` | `number` | No | Payments it covers, the first one included. Only for limited. |
+| `limitScope` | `boolean` | No | true keeps it to planIds. |
+| `planIds` | `(string \| number)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  id: string | number,
+  code?: string | null,
+  state?: string | null,
+  type?: string | null,
+  amountOffCents?: number | null,
+  isPercentage?: boolean | null,
+  maximumNumberOfRedemptions?: number | null,
+  recurringLimit?: number | null,
+  plans?: (
+    {
+      id: string | number,
+      label?: string | null
+    } | null
+  )[] | null,
+  downloads?: (
+    {
+      id: string | number,
+      name?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createMany
+
+`coupons.createMany`
+
+Create many codes that share an existing coupon's discount and limits. Codes that failed come back in errors, and the rest work right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.coupons.createMany({
+	discountId: '24',
+	coupons: [{ code: 'membersonly1' }, { code: 'membersonly2' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string \| number` | Yes | ID of the coupon to copy the discount from. |
+| `coupons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="coupons full type">
+
+```text
+{
+  code: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupons` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupons full type">
+
+```text
+{
+  code: string
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  key?: string | null,
+  messages?: {
+    attribute?: string | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`coupons.list`
+
+List coupons with their discount, limits and the plans they cover. Pass pageInfo.endCursor as after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.coupons.list({ first: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | Records to return, from the start. |
+| `after` | `string` | No | pageInfo.endCursor from the page before. |
+| `last` | `number` | No | Records to return, from the end. |
+| `before` | `string` | No | pageInfo.startCursor from the page after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string | number,
+  code?: string | null,
+  state?: string | null,
+  type?: string | null,
+  amountOffCents?: number | null,
+  isPercentage?: boolean | null,
+  maximumNumberOfRedemptions?: number | null,
+  recurringLimit?: number | null,
+  plans?: (
+    {
+      id: string | number,
+      label?: string | null
+    } | null
+  )[] | null,
+  downloads?: (
+    {
+      id: string | number,
+      name?: string | null
+    } | null
+  )[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  startCursor?: string | null,
+  endCursor?: string | null,
+  hasNextPage: boolean,
+  hasPreviousPage?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`coupons.remove`
+
+Delete a coupon by its code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.coupons.remove({ code: 'membersonly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## Downloads
+
+### get
+
+`downloads.get`
+
+Get one download. Returns null when none has this ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.downloads.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `priceCents` | `number \| null` | No | — |
+| `forSale` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`downloads.list`
+
+List downloads that members can buy or get with a plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.downloads.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  slug?: string | null,
+  priceCents?: number | null,
+  forSale?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Members
+
+### create
+
+`members.create`
+
+Add a member. Memberful sends them nothing and gives no free access. Use members.invite for that, or subscriptions.create to give them a plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.memberful.api.members.create({
+	email: 'john.doe@example.com',
+	fullName: 'John Doe',
+	metadata: { company: 'Acme Corporation' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `fullName` | `string` | Yes | — |
+| `phoneNumber` | `string` | No | Phone number. |
+| `username` | `string` | No | Memberful makes one up if you leave it out. |
+| `customField` | `string` | No | Answer to the old single custom field. Fields made since July 2021 are not in the API. |
+| `metadata` | `Record<string, string>` | No | Up to 50 keys of your own. Only the API can see them. New keys are added to the old ones, and an empty string deletes a key. |
+| `stripeCustomerId` | `string` | No | An existing Stripe customer ID to attach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  fullName?: string | null,
+  username?: string | null,
+  phoneNumber?: string | null,
+  discordUserId?: string | null,
+  stripeCustomerId?: string | null,
+  unrestrictedAccess?: boolean | null,
+  totalOrders?: number | null,
+  totalSpendCents?: number | null,
+  metadata?: Record<string, JsonValue> | string | null,
+  trackingParams?: Record<string, JsonValue> | string | null,
+  address?: {
+    street?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`members.get`
+
+Get one member with their subscriptions. Returns null when no member has this ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.members.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `discordUserId` | `string \| null` | No | — |
+| `stripeCustomerId` | `string \| null` | No | — |
+| `unrestrictedAccess` | `boolean \| null` | No | — |
+| `totalOrders` | `number \| null` | No | — |
+| `totalSpendCents` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `trackingParams` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `customField` | `string \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+(
+  {
+    id: string | number,
+    active?: boolean | null,
+    autorenew?: boolean | null,
+    expiresAt?: number | null,
+    plan?: {
+      id: string | number,
+      label?: string | null,
+      pass?: {
+        id: string | number,
+        name?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getByEmail
+
+`members.getByEmail`
+
+Find a member by their exact email, with their subscriptions. Returns null when nobody has it.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.members.getByEmail({ email: 'john.doe@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `discordUserId` | `string \| null` | No | — |
+| `stripeCustomerId` | `string \| null` | No | — |
+| `unrestrictedAccess` | `boolean \| null` | No | — |
+| `totalOrders` | `number \| null` | No | — |
+| `totalSpendCents` | `number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `trackingParams` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `customField` | `string \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+(
+  {
+    id: string | number,
+    active?: boolean | null,
+    autorenew?: boolean | null,
+    expiresAt?: number | null,
+    plan?: {
+      id: string | number,
+      label?: string | null,
+      pass?: {
+        id: string | number,
+        name?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### invite
+
+`members.invite`
+
+Add a member and email them a welcome or password link, set their password, or open everything to them for free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.members.invite({
+	email: 'john.doe@example.com',
+	fullName: 'John Doe',
+	sendWelcomeEmail: true,
+	unrestrictedAccess: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `fullName` | `string` | Yes | — |
+| `phoneNumber` | `string` | No | Phone number. |
+| `username` | `string` | No | Memberful makes one up if you leave it out. |
+| `customField` | `string` | No | Answer to the old single custom field. Fields made since July 2021 are not in the API. |
+| `metadata` | `Record<string, string>` | No | Up to 50 keys of your own. Only the API can see them. New keys are added to the old ones, and an empty string deletes a key. |
+| `stripeCustomerId` | `string` | No | An existing Stripe customer ID to attach. |
+| `password` | `string` | No | Leave out and Memberful makes a random one. |
+| `unrestrictedAccess` | `boolean` | No | true opens every plan and download for free. |
+| `sendWelcomeEmail` | `boolean` | No | true emails the free member welcome. |
+| `sendPasswordResetEmail` | `boolean` | No | true emails a link to set a password. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  fullName?: string | null,
+  username?: string | null,
+  phoneNumber?: string | null,
+  discordUserId?: string | null,
+  stripeCustomerId?: string | null,
+  unrestrictedAccess?: boolean | null,
+  totalOrders?: number | null,
+  totalSpendCents?: number | null,
+  metadata?: Record<string, JsonValue> | string | null,
+  trackingParams?: Record<string, JsonValue> | string | null,
+  address?: {
+    street?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`members.list`
+
+List members with contact details, spend and metadata. Filter by state for those with or without an active subscription. Pass pageInfo.endCursor as after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.members.list({ first: 10, after: 'MTAw', state: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | Records to return, from the start. |
+| `after` | `string` | No | pageInfo.endCursor from the page before. |
+| `last` | `number` | No | Records to return, from the end. |
+| `before` | `string` | No | pageInfo.startCursor from the page after. |
+| `state` | `ACTIVE \| INACTIVE` | No | ACTIVE has a live subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  fullName?: string | null,
+  username?: string | null,
+  phoneNumber?: string | null,
+  discordUserId?: string | null,
+  stripeCustomerId?: string | null,
+  unrestrictedAccess?: boolean | null,
+  totalOrders?: number | null,
+  totalSpendCents?: number | null,
+  metadata?: Record<string, JsonValue> | string | null,
+  trackingParams?: Record<string, JsonValue> | string | null,
+  address?: {
+    street?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  startCursor?: string | null,
+  endCursor?: string | null,
+  hasNextPage: boolean,
+  hasPreviousPage?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`members.remove`
+
+Delete a member for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.members.remove({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### update
+
+`members.update`
+
+Edit a member's name, phone, address, metadata or tracking values. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.memberful.api.members.update({
+	id: '1',
+	phoneNumber: '555-12345',
+	address: { city: 'Portland', country: 'US' },
+	metadata: { company: 'Acme Corporation' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fullName` | `string` | No | Full name. |
+| `phoneNumber` | `string \| null` | No | Phone number. |
+| `address` | `object \| null` | No | — |
+| `customField` | `string \| null` | No | Answer to the old single custom field. |
+| `metadata` | `Record<string, string>` | No | Up to 50 keys of your own. Only the API can see them. New keys are added to the old ones, and an empty string deletes a key. |
+| `trackingParams` | `Record<string, string>` | No | UTM values for this member. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  fullName?: string | null,
+  username?: string | null,
+  phoneNumber?: string | null,
+  discordUserId?: string | null,
+  stripeCustomerId?: string | null,
+  unrestrictedAccess?: boolean | null,
+  totalOrders?: number | null,
+  totalSpendCents?: number | null,
+  metadata?: Record<string, JsonValue> | string | null,
+  trackingParams?: Record<string, JsonValue> | string | null,
+  address?: {
+    street?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateAccess
+
+`members.updateAccess`
+
+Change how a member signs in (email, username, password) or whether everything is open to them for free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.members.updateAccess({ id: '1', unrestrictedAccess: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string` | No | The address they sign in with. |
+| `username` | `string` | No | Username. |
+| `password` | `string` | No | New password. |
+| `unrestrictedAccess` | `boolean` | No | true opens every plan and download for free. false ends that. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  fullName?: string | null,
+  username?: string | null,
+  phoneNumber?: string | null,
+  discordUserId?: string | null,
+  stripeCustomerId?: string | null,
+  unrestrictedAccess?: boolean | null,
+  totalOrders?: number | null,
+  totalSpendCents?: number | null,
+  metadata?: Record<string, JsonValue> | string | null,
+  trackingParams?: Record<string, JsonValue> | string | null,
+  address?: {
+    street?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Orders
+
+### get
+
+`orders.get`
+
+Get one order by its UUID. Returns null when none has it.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.orders.get({ uuid: '4DACB7B0-B728-0130-F9E8-102B343DC979' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `createdAt` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `totalCents` | `number \| null` | No | — |
+| `taxAmountCents` | `number \| null` | No | — |
+| `couponDiscountAmountCents` | `number \| null` | No | — |
+| `purchasableType` | `string \| null` | No | — |
+| `purchasable` | `object \| null` | No | — |
+| `member` | `object \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `coupon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="purchasable full type">
+
+```text
+{
+  id: string | number,
+  label?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  fullName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id: string | number,
+  code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`orders.list`
+
+List orders with what was bought, the total, tax, coupon and status. Filter by when they were made. Pass pageInfo.endCursor as after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.orders.list({
+	first: 25,
+	createdAt: { gte: 1793491200, lt: 1796083200 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | Records to return, from the start. |
+| `after` | `string` | No | pageInfo.endCursor from the page before. |
+| `last` | `number` | No | Records to return, from the end. |
+| `before` | `string` | No | pageInfo.startCursor from the page after. |
+| `createdAt` | `object` | No | Unix seconds. Combine two bounds for a period. |
+
+<AccordionGroup>
+<Accordion title="createdAt full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  uuid: string | number,
+  createdAt?: number | null,
+  status?: string | null,
+  type?: string | null,
+  currency?: string | null,
+  totalCents?: number | null,
+  taxAmountCents?: number | null,
+  couponDiscountAmountCents?: number | null,
+  purchasableType?: string | null,
+  purchasable?: {
+    id: string | number,
+    label?: string | null,
+    name?: string | null
+  } | null,
+  member?: {
+    id: string | number,
+    email?: string | null,
+    fullName?: string | null
+  } | null,
+  subscription?: {
+    id: string | number
+  } | null,
+  coupon?: {
+    id: string | number,
+    code?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  startCursor?: string | null,
+  endCursor?: string | null,
+  hasNextPage: boolean,
+  hasPreviousPage?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Passes
+
+### get
+
+`passes.get`
+
+Get one pass. Returns null when none has this ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.passes.get({ id: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`passes.list`
+
+List passes, which the dashboard calls plans. A pass decides what a member can open.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.passes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  slug?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Plans
+
+### get
+
+`plans.get`
+
+Get one price. Returns null when none has this ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.plans.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `priceCents` | `number \| null` | No | — |
+| `intervalUnit` | `string \| null` | No | — |
+| `intervalCount` | `number \| null` | No | — |
+| `renewalDay` | `number \| null` | No | — |
+| `renewalMonth` | `number \| null` | No | — |
+| `forSale` | `boolean \| null` | No | — |
+| `trialType` | `string \| null` | No | — |
+| `trialPriceCents` | `number \| null` | No | — |
+| `includedMembers` | `number \| null` | No | — |
+| `additionalMemberPriceCents` | `number \| null` | No | — |
+| `afterCheckoutRedirectUrl` | `string \| null` | No | — |
+| `pass` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pass full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`plans.list`
+
+List prices, each with the pass (the dashboard plan) it belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.plans.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  label?: string | null,
+  slug?: string | null,
+  type?: string | null,
+  priceCents?: number | null,
+  intervalUnit?: string | null,
+  intervalCount?: number | null,
+  renewalDay?: number | null,
+  renewalMonth?: number | null,
+  forSale?: boolean | null,
+  trialType?: string | null,
+  trialPriceCents?: number | null,
+  includedMembers?: number | null,
+  additionalMemberPriceCents?: number | null,
+  afterCheckoutRedirectUrl?: string | null,
+  pass?: {
+    id: string | number,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Subscriptions
+
+### addCoupon
+
+`subscriptions.addCoupon`
+
+Put a coupon on a subscription. It replaces any coupon already there and restarts its redemption count.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.subscriptions.addCoupon({ subscriptionId: '1', couponCode: 'membersonly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+| `couponCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | — |
+| `coupon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number,
+  active?: boolean | null,
+  autorenew?: boolean | null,
+  pastDue?: boolean | null,
+  additionalMembers?: number | null,
+  createdAt?: number | null,
+  activatedAt?: number | null,
+  expiresAt?: number | null,
+  trialStartAt?: number | null,
+  trialEndAt?: number | null,
+  member?: {
+    id: string | number,
+    email?: string | null,
+    fullName?: string | null
+  } | null,
+  plan?: {
+    id: string | number,
+    label?: string | null,
+    pass?: {
+      id: string | number,
+      name?: string | null
+    } | null
+  } | null,
+  coupon?: {
+    id: string | number,
+    code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id: string | number,
+  code?: string | null,
+  state?: string | null,
+  type?: string | null,
+  amountOffCents?: number | null,
+  isPercentage?: boolean | null,
+  maximumNumberOfRedemptions?: number | null,
+  recurringLimit?: number | null,
+  plans?: (
+    {
+      id: string | number,
+      label?: string | null
+    } | null
+  )[] | null,
+  downloads?: (
+    {
+      id: string | number,
+      name?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### changeExpiration
+
+`subscriptions.changeExpiration`
+
+Move a subscription's expiry or next renewal. It can end access early or delay a payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.subscriptions.changeExpiration({ id: '1', expiresAt: 1796083200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `expiresAt` | `number` | Yes | Unix seconds, before 19 January 2038. A time in the past ends access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number,
+  active?: boolean | null,
+  autorenew?: boolean | null,
+  pastDue?: boolean | null,
+  additionalMembers?: number | null,
+  createdAt?: number | null,
+  activatedAt?: number | null,
+  expiresAt?: number | null,
+  trialStartAt?: number | null,
+  trialEndAt?: number | null,
+  member?: {
+    id: string | number,
+    email?: string | null,
+    fullName?: string | null
+  } | null,
+  plan?: {
+    id: string | number,
+    label?: string | null,
+    pass?: {
+      id: string | number,
+      name?: string | null
+    } | null
+  } | null,
+  coupon?: {
+    id: string | number,
+    code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`subscriptions.create`
+
+Give a member a plan. It opens access at once, and chargeMember charges them the plan price.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.subscriptions.create({ memberId: '1', planId: '1', chargeMember: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `string \| number` | Yes | — |
+| `planId` | `string \| number` | Yes | — |
+| `chargeMember` | `boolean` | No | true charges their saved card the plan price. false, the default, records a free order. |
+| `sendTeamManagerWelcomeEmail` | `boolean` | No | true emails the group manager. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number,
+  active?: boolean | null,
+  autorenew?: boolean | null,
+  pastDue?: boolean | null,
+  additionalMembers?: number | null,
+  createdAt?: number | null,
+  activatedAt?: number | null,
+  expiresAt?: number | null,
+  trialStartAt?: number | null,
+  trialEndAt?: number | null,
+  member?: {
+    id: string | number,
+    email?: string | null,
+    fullName?: string | null
+  } | null,
+  plan?: {
+    id: string | number,
+    label?: string | null,
+    pass?: {
+      id: string | number,
+      name?: string | null
+    } | null
+  } | null,
+  coupon?: {
+    id: string | number,
+    code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  uuid: string | number,
+  createdAt?: number | null,
+  status?: string | null,
+  type?: string | null,
+  currency?: string | null,
+  totalCents?: number | null,
+  taxAmountCents?: number | null,
+  couponDiscountAmountCents?: number | null,
+  purchasableType?: string | null,
+  purchasable?: {
+    id: string | number,
+    label?: string | null,
+    name?: string | null
+  } | null,
+  member?: {
+    id: string | number,
+    email?: string | null,
+    fullName?: string | null
+  } | null,
+  subscription?: {
+    id: string | number
+  } | null,
+  coupon?: {
+    id: string | number,
+    code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`subscriptions.get`
+
+Get one subscription. expiresAt is null for lifetime plans. Returns null when none has this ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.subscriptions.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `active` | `boolean \| null` | No | — |
+| `autorenew` | `boolean \| null` | No | — |
+| `pastDue` | `boolean \| null` | No | — |
+| `additionalMembers` | `number \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `activatedAt` | `number \| null` | No | — |
+| `expiresAt` | `number \| null` | No | — |
+| `trialStartAt` | `number \| null` | No | — |
+| `trialEndAt` | `number \| null` | No | — |
+| `member` | `object \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `coupon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  fullName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id: string | number,
+  label?: string | null,
+  pass?: {
+    id: string | number,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id: string | number,
+  code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List subscriptions with their member, plan, renewal and expiry. Pass pageInfo.endCursor as after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.subscriptions.list({ first: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | Records to return, from the start. |
+| `after` | `string` | No | pageInfo.endCursor from the page before. |
+| `last` | `number` | No | Records to return, from the end. |
+| `before` | `string` | No | pageInfo.startCursor from the page after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string | number,
+  active?: boolean | null,
+  autorenew?: boolean | null,
+  pastDue?: boolean | null,
+  additionalMembers?: number | null,
+  createdAt?: number | null,
+  activatedAt?: number | null,
+  expiresAt?: number | null,
+  trialStartAt?: number | null,
+  trialEndAt?: number | null,
+  member?: {
+    id: string | number,
+    email?: string | null,
+    fullName?: string | null
+  } | null,
+  plan?: {
+    id: string | number,
+    label?: string | null,
+    pass?: {
+      id: string | number,
+      name?: string | null
+    } | null
+  } | null,
+  coupon?: {
+    id: string | number,
+    code?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  startCursor?: string | null,
+  endCursor?: string | null,
+  hasNextPage: boolean,
+  hasPreviousPage?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMembers
+
+`subscriptions.listMembers`
+
+List who shares a group subscription, and whether each is the owner, the payer or a member. Pass pageInfo.endCursor as after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberful.api.subscriptions.listMembers({ id: '1', first: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `first` | `number` | No | Records to return, from the start. |
+| `after` | `string` | No | pageInfo.endCursor from the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `members` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  edges: {
+    role?: string | null,
+    node?: {
+      id: string | number,
+      email?: string | null,
+      fullName?: string | null
+    } | null
+  }[],
+  pageInfo: {
+    startCursor?: string | null,
+    endCursor?: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage?: boolean | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`subscriptions.remove`
+
+Delete a subscription for good and end its access. It doesn't refund anything.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.subscriptions.remove({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### setAutoRenew
+
+`subscriptions.setAutoRenew`
+
+Turn automatic renewal on or off. On means Memberful charges the member at the next renewal. Off lets the plan run out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberful.api.subscriptions.setAutoRenew({ id: '1', autorenew: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `autorenew` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string | number,
+  active?: boolean | null,
+  autorenew?: boolean | null,
+  pastDue?: boolean | null,
+  additionalMembers?: number | null,
+  createdAt?: number | null,
+  activatedAt?: number | null,
+  expiresAt?: number | null,
+  trialStartAt?: number | null,
+  trialEndAt?: number | null,
+  member?: {
+    id: string | number,
+    email?: string | null,
+    fullName?: string | null
+  } | null,
+  plan?: {
+    id: string | number,
+    label?: string | null,
+    pass?: {
+      id: string | number,
+      name?: string | null
+    } | null
+  } | null,
+  coupon?: {
+    id: string | number,
+    code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
