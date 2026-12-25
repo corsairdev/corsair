@@ -1,0 +1,222 @@
+---
+title: "Guesty API: Groups"
+sidebarTitle: "Groups"
+description: "Guesty API reference for Groups: 5 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Create a combo property or property variant (duplicates) to organize related listings with a designated primary listing. The term group refers to both types: COMBO (combo properties) and DUPLICATES (property variants). Check out our Help Center to learn more about these property types.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.groups.create({
+	body: {
+		type: 'COMBO',
+		primary: '63baba9c5c25ccae5595832b',
+		members: ['63baba9c5c25ccae5595832b', '63babaab5c25ccae5595832c'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: COMBO | DUPLICATES,
+  primary: string,
+  members: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `primary` | `string \| null` | No | — |
+| `members` | `string[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a combo property or property variant (group) and disassociate all its members. All associated Smart Calendar Rules will be removed. The term group refers to both types: COMBO (combo properties) and DUPLICATES (property variants).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.groups.delete({ id: '63baba9c5c25ccae55958321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the group |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Read one group of listings with its members.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.groups.get({ id: '63baba9c5c25ccae55958321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `primary` | `string \| null` | No | — |
+| `members` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Retrieve a paginated list of combo properties and property variants (groups) for the account. The term group refers to both types: COMBO (combo properties) and DUPLICATES (property variants). Supports optional filtering by group type.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.groups.list({ offset: 0, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `COMBO \| DUPLICATES` | No | Optional filter by group type |
+| `offset` | `number` | No | Pagination offset |
+| `limit` | `number` | No | 50 if you leave it out, 200 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasNextPage` | `boolean \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  primaryId?: number | string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Modify a combo property or property variant (group) by adding or removing members, or changing the primary listing. Provide the complete list of members after the update. The term group refers to both types: COMBO (combo properties) and DUPLICATES (property variants).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.groups.update({
+	id: '63baba9c5c25ccae55958321',
+	body: {
+		members: ['63baba9c5c25ccae5595832b', '63babaab5c25ccae5595832c'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the group |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  primary?: string,
+  members: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `primary` | `string \| null` | No | — |
+| `members` | `string[] \| null` | No | — |
+
+
+
+---
+

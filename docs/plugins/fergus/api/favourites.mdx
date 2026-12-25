@@ -1,0 +1,191 @@
+---
+title: "Fergus API: Favourites"
+sidebarTitle: "Favourites"
+description: "Fergus API reference for Favourites: 2 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`favourites.get`
+
+Get one favourite section with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.favourites.get({ sectionId: 31 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sectionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `path` | `object[] \| null` | No | — |
+| `lineItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  position?: number | string | null,
+  href?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: string | number | null,
+  itemName?: string | number | null,
+  itemQuantity?: number | string | null,
+  itemCost?: number | string | null,
+  sortOrder?: number | string | null,
+  salesAccountId?: string | number | null,
+  priceBookLineItemId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`favourites.list`
+
+List favourite sections, the building blocks of quotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.favourites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `filterSectionName` | `string` | No | Searchable fields: - representation: tree - section.name - representation: flat - section.name |
+| `sortField` | `name \| createdAt \| sortOrder` | No | — |
+| `representation` | `flat \| tree` | No | — |
+| `filterSearchText` | `string` | No | Searchable fields: - representation: tree - section.name - lineItem.itemName, - representation: flat - section.name - section.description, - lineItem.itemName |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentId?: string | number | null,
+    createdAt?: string | number | null,
+    children?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentId?: string | number | null,
+      createdAt?: string | number | null,
+      children?: JsonValue[] | null,
+      sortOrder?: number | string | null,
+      sections?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        description?: string | number | null,
+        createdAt?: string | number | null,
+        links?: {
+          href?: string | number | null,
+          rel?: string | number | null,
+          type?: string | number | null
+        } | null
+      }[] | null
+    }[] | null,
+    sortOrder?: number | string | null,
+    sections?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      createdAt?: string | number | null,
+      links?: {
+        href?: string | number | null,
+        rel?: string | number | null,
+        type?: string | number | null
+      } | null
+    }[] | null
+  } | {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    folderId?: string | number | null,
+    createdAt?: string | number | null,
+    fixturePrice?: number | string | null,
+    totalItemCost?: number | string | null,
+    totalItemPrice?: number | string | null,
+    path?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      position?: number | string | null,
+      href?: string | number | null
+    }[] | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

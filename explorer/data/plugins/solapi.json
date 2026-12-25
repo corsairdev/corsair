@@ -1,0 +1,4882 @@
+{
+  "id": "solapi",
+  "displayName": "SOLAPI",
+  "description": "Send KakaoTalk AlimTalk, brand and text messages in Korea, and follow delivery, templates and costs in SOLAPI.",
+  "npmPackageName": "@corsair-dev/solapi",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 56,
+    "webhooks": 3,
+    "db": 0
+  },
+  "docsUrl": "https://solapi.com/developers/api/start",
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "solapi.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the SOLAPI member who signed in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.balance.get",
+      "shortPath": "balance.get",
+      "description": "Read the balance and points in KRW, with the settings for automatic top-ups and low balance alerts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "minimumCash",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rechargeTo",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "autoRecharge",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lowBalanceAlert",
+            "optional": true,
+            "type": "{ notificationBalance?: string | null, currentBalance?: JsonValue | null, balances?: (number | string)[] | null, channels?: string[] | null, enabled?: boolean | null } | null"
+          },
+          {
+            "key": "deposit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "balanceOnly",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.balance.listHistory",
+      "shortPath": "balance.listHistory",
+      "description": "List what changed the balance: sent messages, refunds, top-ups and transfers. Pass nextKey back as startKey.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string",
+            "description": "nextKey of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          },
+          {
+            "key": "createdFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or later."
+          },
+          {
+            "key": "createdTo",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or earlier."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pass it as startKey for the next page. Missing on the last one."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "historyList",
+            "optional": false,
+            "type": "{ historyId?: number | string | null, accountId?: number | string | null, oldBalance?: number | string | null, newBalance?: number | string | null, oldPoint?: number | string | null, newPoint?: number | string | null, balanceAmount?: number | string | null, pointAmount?: number | string | null, paymentAmount?: number | string | null, type?: string | null, groupId?: number | string | null, memo?: string | null, rechargeMethod?: JsonValue | null, serviceMethod?: string | null, chargedMethod?: JsonValue | null, paymentMethod?: JsonValue | null, masterAccountId?: JsonValue | null, dateCreated?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.balance.listTopUps",
+      "shortPath": "balance.listTopUps",
+      "description": "List the top-ups of the balance. Pass nextKey back as startKey.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string",
+            "description": "nextKey of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          },
+          {
+            "key": "createdFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or later."
+          },
+          {
+            "key": "createdTo",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or earlier."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pass it as startKey for the next page. Missing on the last one."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "historyList",
+            "optional": false,
+            "type": "{ historyId?: number | string | null, accountId?: number | string | null, oldBalance?: number | string | null, newBalance?: number | string | null, oldPoint?: number | string | null, newPoint?: number | string | null, balanceAmount?: number | string | null, pointAmount?: number | string | null, paymentAmount?: number | string | null, type?: string | null, groupId?: number | string | null, memo?: string | null, rechargeMethod?: JsonValue | null, serviceMethod?: string | null, chargedMethod?: JsonValue | null, paymentMethod?: JsonValue | null, masterAccountId?: JsonValue | null, dateCreated?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.brandTemplates.copy",
+      "shortPath": "brandTemplates.copy",
+      "description": "Copy a brand message template that another account shares into your own channel, with its pictures.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brandTemplateId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ pfId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brandTemplateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pfId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pfGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatBubbleType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "imageLink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "additionalContent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adult",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowCopy",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "coupon",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "carousel",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "mainWideItem",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "subWideItemList",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "video",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "commerce",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "codes",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.brandTemplates.create",
+      "shortPath": "brandTemplates.create",
+      "description": "Write a brand message template for a channel. It needs no review and can be sent at once.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ pfId?: string, pfGroupId?: string, chatBubbleType: TEXT | IMAGE | WIDE | WIDE_ITEM_LIST | CAROUSEL_FEED | COMMERCE | CAROUSEL_COMMERCE | PREMIUM_VIDEO, name?: string, content?: string | null, adult?: boolean, header?: string | null, imageId?: string | null, imageLink?: string | null, additionalContent?: string | null, carousel?: JsonValue, mainWideItem?: JsonValue, subWideItemList?: JsonValue, commerce?: JsonValue, coupon?: JsonValue, video?: JsonValue, buttons?: { name: string, linkType: string, linkMobile?: string | null, linkPc?: string | null, linkAndroid?: string | null, linkIos?: string | null }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brandTemplateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pfId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pfGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatBubbleType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "imageLink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "additionalContent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adult",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowCopy",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "coupon",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "carousel",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "mainWideItem",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "subWideItemList",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "video",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "commerce",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "codes",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.brandTemplates.delete",
+      "shortPath": "brandTemplates.delete",
+      "description": "Delete a brand message template. Messages can no longer use it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brandTemplateId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brandTemplateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pfId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pfGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatBubbleType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "imageLink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "additionalContent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adult",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowCopy",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "coupon",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "carousel",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "mainWideItem",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "subWideItemList",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "video",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "commerce",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "codes",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.brandTemplates.list",
+      "shortPath": "brandTemplates.list",
+      "description": "List the brand message templates. Pass startKey back for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string",
+            "description": "startKey of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          },
+          {
+            "key": "createdFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or later."
+          },
+          {
+            "key": "createdTo",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or earlier."
+          },
+          {
+            "key": "pfId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "ACTIVE | INACTIVE | DELETED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brandTemplateList",
+            "optional": false,
+            "type": "{ brandTemplateId?: number | string | null, accountId?: number | string | null, name?: string | null, pfId?: number | string | null, pfGroupId?: JsonValue | null, assignType?: string | null, chatBubbleType?: string | null, content?: JsonValue | null, header?: string | null, imageId?: number | string | null, imageLink?: string | null, additionalContent?: string | null, adult?: boolean | null, allowCopy?: boolean | null, isDeleted?: boolean | null, buttons?: JsonValue | null, coupon?: JsonValue | null, carousel?: JsonValue | null, mainWideItem?: JsonValue | null, subWideItemList?: JsonValue | null, video?: JsonValue | null, commerce?: JsonValue | null, codes?: JsonValue | null, variables?: { name?: string | null }[] | null, dateCreated?: string | null, dateUpdated?: string | null }[]"
+          },
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.brandTemplates.listSendable",
+      "shortPath": "brandTemplates.listSendable",
+      "description": "List the brand message templates that can be sent now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pfId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "brandTemplateId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ brandTemplateId?: number | string | null, accountId?: number | string | null, name?: string | null, pfId?: number | string | null, pfGroupId?: JsonValue | null, assignType?: string | null, chatBubbleType?: string | null, content?: JsonValue | null, header?: string | null, imageId?: number | string | null, imageLink?: string | null, additionalContent?: string | null, adult?: boolean | null, allowCopy?: boolean | null, isDeleted?: boolean | null, buttons?: JsonValue | null, coupon?: JsonValue | null, carousel?: JsonValue | null, mainWideItem?: JsonValue | null, subWideItemList?: JsonValue | null, video?: JsonValue | null, commerce?: JsonValue | null, codes?: JsonValue | null, variables?: { name?: string | null }[] | null, dateCreated?: string | null, dateUpdated?: string | null }[]"
+      }
+    },
+    {
+      "path": "solapi.api.brandTemplates.update",
+      "shortPath": "brandTemplates.update",
+      "description": "Change a brand message template. Send all its parts from brandTemplates.list: SOLAPI keeps only the name when you leave it out. The new version is used at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brandTemplateId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ chatBubbleType: TEXT | IMAGE | WIDE | WIDE_ITEM_LIST | CAROUSEL_FEED | COMMERCE | CAROUSEL_COMMERCE | PREMIUM_VIDEO, name?: string, content?: string | null, adult?: boolean, header?: string | null, imageId?: string | null, imageLink?: string | null, additionalContent?: string | null, carousel?: JsonValue, mainWideItem?: JsonValue, subWideItemList?: JsonValue, commerce?: JsonValue, coupon?: JsonValue, video?: JsonValue, buttons?: { name: string, linkType: string, linkMobile?: string | null, linkPc?: string | null, linkAndroid?: string | null, linkIos?: string | null }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brandTemplateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pfId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pfGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatBubbleType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "imageLink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "additionalContent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adult",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowCopy",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "coupon",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "carousel",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "mainWideItem",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "subWideItemList",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "video",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "commerce",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "codes",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.channels.add",
+      "shortPath": "channels.add",
+      "description": "Link a KakaoTalk channel to the account with the code its admin received, so that messages can go out in its name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ searchId: string, phoneNumber: string, categoryCode: string, token: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "searchId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sharedAccountIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "isBrand",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "channelName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.channels.get",
+      "shortPath": "channels.get",
+      "description": "Read one linked channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "searchId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sharedAccountIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "isBrand",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "channelName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List the KakaoTalk channels linked to the account. channelId is the pfId that messages need. Pass startKey back for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string",
+            "description": "startKey of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          },
+          {
+            "key": "createdFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or later."
+          },
+          {
+            "key": "createdTo",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or earlier."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "searchId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "categoryCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isMine",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelList",
+            "optional": false,
+            "type": "{ channelId?: number | string | null, searchId?: number | string | null, accountId?: number | string | null, phoneNumber?: string | null, sharedAccountIds?: JsonValue[] | null, isBrand?: boolean | null, channelName?: string | null, dateCreated?: string | null, dateUpdated?: string | null }[]"
+          },
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.channels.listCategories",
+      "shortPath": "channels.listCategories",
+      "description": "List the category codes for channels.add.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code: string, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "solapi.api.channels.remove",
+      "shortPath": "channels.remove",
+      "description": "Unlink a channel from SOLAPI. This also deletes the AlimTalk templates registered to it. The channel in KakaoTalk stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "searchId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sharedAccountIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "isBrand",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "channelName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.channels.requestToken",
+      "shortPath": "channels.requestToken",
+      "description": "Send the code that channels.add needs to the phone of a channel's admin, by AlimTalk.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ searchId: string, phoneNumber: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete an uploaded file for good. SOLAPI refuses while a template or message still uses it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "originalName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "fileSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.files.get",
+      "shortPath": "files.get",
+      "description": "Read one uploaded file with its link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "originalName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "fileSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.files.list",
+      "shortPath": "files.list",
+      "description": "List uploaded pictures and documents with their links. Pass nextKey back as startKey.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string",
+            "description": "nextKey of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          },
+          {
+            "key": "createdFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or later."
+          },
+          {
+            "key": "createdTo",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or earlier."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileList",
+            "optional": false,
+            "type": "{ fileId?: number | string | null, accountId?: number | string | null, name?: string | null, originalName?: string | null, url?: string | null, type?: string | null, link?: string | null, width?: number | string | null, height?: number | string | null, fileSize?: number | string | null, references?: JsonValue[] | null, dateCreated?: string | null, dateUpdated?: string | null }[]"
+          },
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pass it as startKey for the next page. Missing on the last one."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a picture or document and get the fileId that messages and templates take. Kakao checks the size and shape of pictures: ATA has to be exactly twice as wide as high.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "DOCUMENT | MMS | KAKAO | ATA | KAKAO_HIGHLIGHT | RCS | FAX | BMS | BMS_WIDE",
+            "description": "What it is for. MMS takes a JPG up to 200 KB, ATA and KAKAO up to 500 KB, BMS and BMS_WIDE up to 5 MB, FAX a document up to 20 MB. Defaults to \"DOCUMENT\"."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string",
+            "description": "Opens when someone taps the picture."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "originalName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "fileSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.addMessages",
+      "shortPath": "groups.addMessages",
+      "description": "Add up to 10,000 messages to a group that has not been sent. They wait there.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { to: string, from?: string, text?: string, subject?: string, type?: SMS | LMS | MMS | ATA | CTA | CTI | NSA | RCS_SMS | RCS_LMS | RCS_MMS | RCS_TPL | RCS_ITPL | RCS_LTPL | FAX | VOICE | BMS_TEXT | BMS_IMAGE | BMS_WIDE | BMS_WIDE_ITEM_LIST | BMS_CAROUSEL_FEED | BMS_PREMIUM_VIDEO | BMS_COMMERCE | BMS_CAROUSEL_COMMERCE | BMS_FREE, country?: string, imageId?: string, kakaoOptions?: { pfId: string, templateId?: string, variables?: Record<string, string>, disableSms?: boolean, adFlag?: boolean, title?: string, header?: string, highlight?: { title?: string | null, description?: string | null, imageId?: string | null }, item?: { list?: { title?: string, description: string }[] | null, summary?: { title?: string, description?: string } | null }, buttons?: { buttonName: string, buttonType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], quickReplies?: { name: string, linkType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], imageId?: string, bms?: { targeting: M | N | I, chatBubbleType?: string, adult?: boolean, header?: string, imageId?: string, imageLink?: string, additionalContent?: string, content?: string, carousel?: JsonValue, mainWideItem?: JsonValue, subWideItemList?: JsonValue, buttons?: JsonValue, commerce?: JsonValue, coupon?: JsonValue, video?: JsonValue } }, naverOptions?: { talkId: string, templateId: string, disableSms?: boolean, variables?: Record<string, string>, buttons?: JsonValue[] }, rcsOptions?: { brandId?: string, templateId?: string, copyAllowed?: boolean, variables?: Record<string, string>, mmsType?: M3 | S3 | M4 | S4 | M5 | S5 | M6 | S6, commercialType?: boolean, disableSms?: boolean, additionalBody?: JsonValue[], buttons?: JsonValue[] }, faxOptions?: { fileIds: string[] }, voiceOptions?: { voiceType?: MALE | FEMALE, headerMessage?: string, tailMessage?: string, replyRange?: number, counselorNumber?: string }, autoTypeDetect?: boolean, customFields?: Record<string, string>, replacements?: { to?: string, from?: string, text?: string, subject?: string, type?: SMS | LMS | MMS | ATA | CTA | CTI | NSA | RCS_SMS | RCS_LMS | RCS_MMS | RCS_TPL | RCS_ITPL | RCS_LTPL | FAX | VOICE | BMS_TEXT | BMS_IMAGE | BMS_WIDE | BMS_WIDE_ITEM_LIST | BMS_CAROUSEL_FEED | BMS_PREMIUM_VIDEO | BMS_COMMERCE | BMS_CAROUSEL_COMMERCE | BMS_FREE, country?: string, imageId?: string, kakaoOptions?: { pfId: string, templateId?: string, variables?: Record<string, string>, disableSms?: boolean, adFlag?: boolean, title?: string, header?: string, highlight?: { title?: string | null, description?: string | null, imageId?: string | null }, item?: { list?: { title?: string, description: string }[] | null, summary?: { title?: string, description?: string } | null }, buttons?: { buttonName: string, buttonType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], quickReplies?: { name: string, linkType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], imageId?: string, bms?: { targeting: M | N | I, chatBubbleType?: string, adult?: boolean, header?: string, imageId?: string, imageLink?: string, additionalContent?: string, content?: string, carousel?: JsonValue, mainWideItem?: JsonValue, subWideItemList?: JsonValue, buttons?: JsonValue, commerce?: JsonValue, coupon?: JsonValue, video?: JsonValue } }, naverOptions?: { talkId: string, templateId: string, disableSms?: boolean, variables?: Record<string, string>, buttons?: JsonValue[] }, rcsOptions?: { brandId?: string, templateId?: string, copyAllowed?: boolean, variables?: Record<string, string>, mmsType?: M3 | S3 | M4 | S4 | M5 | S5 | M6 | S6, commercialType?: boolean, disableSms?: boolean, additionalBody?: JsonValue[], buttons?: JsonValue[] }, faxOptions?: { fileIds: string[] }, voiceOptions?: { voiceType?: MALE | FEMALE, headerMessage?: string, tailMessage?: string, replyRange?: number, counselorNumber?: string }, autoTypeDetect?: boolean, customFields?: Record<string, string> }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "errorCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultList",
+            "optional": true,
+            "type": "{ messageId?: string | null, to?: string | null, statusCode?: string | null, statusMessage?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.cancelSchedule",
+      "shortPath": "groups.cancelSchedule",
+      "description": "Cancel the planned time of a group, so it does not go out. Its messages stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdkVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "osPlatform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "prepaid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowDuplicates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isRefunded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "flagUpdated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "masterAccountId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateSent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduledDate",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCompleted",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "{ total?: number | string | null, sentTotal?: number | string | null, sentFailed?: number | string | null, sentSuccess?: number | string | null, sentPending?: number | string | null, sentReplacement?: number | string | null, refund?: number | string | null, registeredFailed?: number | string | null, registeredSuccess?: number | string | null } | null"
+          },
+          {
+            "key": "countForCharge",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create an empty group for up to a million messages. Nothing goes out until groups.send or groups.schedule.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ strict?: boolean, allowDuplicates?: boolean, customFields?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdkVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "osPlatform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "prepaid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowDuplicates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isRefunded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "flagUpdated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "masterAccountId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateSent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduledDate",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCompleted",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "{ total?: number | string | null, sentTotal?: number | string | null, sentFailed?: number | string | null, sentSuccess?: number | string | null, sentPending?: number | string | null, sentReplacement?: number | string | null, refund?: number | string | null, registeredFailed?: number | string | null, registeredSuccess?: number | string | null } | null"
+          },
+          {
+            "key": "countForCharge",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete a group that has not been sent, with its messages.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdkVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "osPlatform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "prepaid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowDuplicates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isRefunded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "flagUpdated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "masterAccountId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateSent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduledDate",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCompleted",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "{ total?: number | string | null, sentTotal?: number | string | null, sentFailed?: number | string | null, sentSuccess?: number | string | null, sentPending?: number | string | null, sentReplacement?: number | string | null, refund?: number | string | null, registeredFailed?: number | string | null, registeredSuccess?: number | string | null } | null"
+          },
+          {
+            "key": "countForCharge",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Read one group: how many messages it holds, how many arrived and what it cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdkVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "osPlatform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "prepaid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowDuplicates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isRefunded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "flagUpdated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "masterAccountId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateSent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduledDate",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCompleted",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "{ total?: number | string | null, sentTotal?: number | string | null, sentFailed?: number | string | null, sentSuccess?: number | string | null, sentPending?: number | string | null, sentReplacement?: number | string | null, refund?: number | string | null, registeredFailed?: number | string | null, registeredSuccess?: number | string | null } | null"
+          },
+          {
+            "key": "countForCharge",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List message groups with their status, counts and cost. groupList is an object with the group ID as key. Pass nextKey back as startKey.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string",
+            "description": "nextKey of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dateType",
+            "optional": true,
+            "type": "CREATED | UPDATED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pass it as startKey for the next page. Missing on the last one."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupList",
+            "optional": false,
+            "type": "Record<string, { groupId?: number | string | null, accountId?: number | string | null, apiVersion?: string | null, serviceMethod?: string | null, status?: string | null, sdkVersion?: string | null, osPlatform?: string | null, strict?: boolean | null, prepaid?: boolean | null, allowDuplicates?: boolean | null, isRefunded?: boolean | null, flagUpdated?: boolean | null, masterAccountId?: JsonValue | null, customFields?: JsonValue | null, hint?: JsonValue | null, dateSent?: string | null, scheduledDate?: JsonValue | null, dateCompleted?: JsonValue | null, dateCreated?: string | null, dateUpdated?: string | null, count?: { total?: number | string | null, sentTotal?: number | string | null, sentFailed?: number | string | null, sentSuccess?: number | string | null, sentPending?: number | string | null, sentReplacement?: number | string | null, refund?: number | string | null, registeredFailed?: number | string | null, registeredSuccess?: number | string | null } | null, countForCharge?: JsonValue | null, balance?: { requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null, point?: { requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null, app?: JsonValue | null, log?: JsonValue | null, price?: JsonValue | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.listMessages",
+      "shortPath": "groups.listMessages",
+      "description": "List the messages in a group with their status. Pass nextKey back as startKey.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string",
+            "description": "nextKey of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pass it as startKey for the next page. Missing on the last one."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "messageList",
+            "optional": false,
+            "type": "Record<string, { messageId?: string | null, groupId?: string | null, to?: string | null, from?: string | null, text?: string | null, type?: string | null, status?: string | null, statusCode?: string | null, reason?: string | null, replacement?: boolean | null, dateCreated?: string | null, dateReceived?: string | null, customFields?: JsonValue | null, kakaoOptions?: JsonValue | null, log?: JsonValue[] | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.removeMessages",
+      "shortPath": "groups.removeMessages",
+      "description": "Take messages out of a group that has not been sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messageIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultList",
+            "optional": true,
+            "type": "{ messageId?: string | null, resultCode?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.schedule",
+      "shortPath": "groups.schedule",
+      "description": "Send every message in a group at a time within six months. The cost is taken when it goes out. If automatic top-up is on, SOLAPI charges the account's card when the balance runs low. SOLAPI refuses SMS, LMS, MMS and RCS from servers outside Korea from 15 March 2027, and the whole request with them. AlimTalk and brand messages still go, with disableSms true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ scheduledDate: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdkVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "osPlatform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "prepaid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowDuplicates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isRefunded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "flagUpdated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "masterAccountId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateSent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduledDate",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCompleted",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "{ total?: number | string | null, sentTotal?: number | string | null, sentFailed?: number | string | null, sentSuccess?: number | string | null, sentPending?: number | string | null, sentReplacement?: number | string | null, refund?: number | string | null, registeredFailed?: number | string | null, registeredSuccess?: number | string | null } | null"
+          },
+          {
+            "key": "countForCharge",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.groups.send",
+      "shortPath": "groups.send",
+      "description": "Send every message in a group now. It costs balance and cannot be stopped. If automatic top-up is on, SOLAPI charges the account's card when the balance runs low. SOLAPI refuses SMS, LMS, MMS and RCS from servers outside Korea from 15 March 2027, and the whole request with them. AlimTalk and brand messages still go, with disableSms true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdkVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "osPlatform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "prepaid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "allowDuplicates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isRefunded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "flagUpdated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "masterAccountId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateSent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduledDate",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCompleted",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "{ total?: number | string | null, sentTotal?: number | string | null, sentFailed?: number | string | null, sentSuccess?: number | string | null, sentPending?: number | string | null, sentReplacement?: number | string | null, refund?: number | string | null, registeredFailed?: number | string | null, registeredSuccess?: number | string | null } | null"
+          },
+          {
+            "key": "countForCharge",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "{ requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List messages with their text, delivery status and time, newest first. messageList is an object with the message ID as key. SOLAPI keeps them for 12 months.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string",
+            "description": "nextKey of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dateType",
+            "optional": true,
+            "type": "CREATED | UPDATED"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Digits only, without dashes or a country code."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Digits only, without dashes or a country code."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "string",
+            "description": "4000 is delivered."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pass it as startKey for the next page. Missing on the last one."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "messageList",
+            "optional": false,
+            "type": "Record<string, { messageId?: string | null, groupId?: string | null, to?: string | null, from?: string | null, text?: string | null, type?: string | null, status?: string | null, statusCode?: string | null, reason?: string | null, replacement?: boolean | null, dateCreated?: string | null, dateReceived?: string | null, customFields?: JsonValue | null, kakaoOptions?: JsonValue | null, log?: JsonValue[] | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send AlimTalk, brand, text, fax or voice messages to one or more people, now or at scheduledDate. It costs balance. If automatic top-up is on, SOLAPI charges the account's card when the balance runs low. failedMessageList in the reply names the ones that were refused. SOLAPI refuses SMS, LMS, MMS and RCS from servers outside Korea from 15 March 2027, and the whole request with them. AlimTalk and brand messages still go, with disableSms true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { to: string, from?: string, text?: string, subject?: string, type?: SMS | LMS | MMS | ATA | CTA | CTI | NSA | RCS_SMS | RCS_LMS | RCS_MMS | RCS_TPL | RCS_ITPL | RCS_LTPL | FAX | VOICE | BMS_TEXT | BMS_IMAGE | BMS_WIDE | BMS_WIDE_ITEM_LIST | BMS_CAROUSEL_FEED | BMS_PREMIUM_VIDEO | BMS_COMMERCE | BMS_CAROUSEL_COMMERCE | BMS_FREE, country?: string, imageId?: string, kakaoOptions?: { pfId: string, templateId?: string, variables?: Record<string, string>, disableSms?: boolean, adFlag?: boolean, title?: string, header?: string, highlight?: { title?: string | null, description?: string | null, imageId?: string | null }, item?: { list?: { title?: string, description: string }[] | null, summary?: { title?: string, description?: string } | null }, buttons?: { buttonName: string, buttonType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], quickReplies?: { name: string, linkType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], imageId?: string, bms?: { targeting: M | N | I, chatBubbleType?: string, adult?: boolean, header?: string, imageId?: string, imageLink?: string, additionalContent?: string, content?: string, carousel?: JsonValue, mainWideItem?: JsonValue, subWideItemList?: JsonValue, buttons?: JsonValue, commerce?: JsonValue, coupon?: JsonValue, video?: JsonValue } }, naverOptions?: { talkId: string, templateId: string, disableSms?: boolean, variables?: Record<string, string>, buttons?: JsonValue[] }, rcsOptions?: { brandId?: string, templateId?: string, copyAllowed?: boolean, variables?: Record<string, string>, mmsType?: M3 | S3 | M4 | S4 | M5 | S5 | M6 | S6, commercialType?: boolean, disableSms?: boolean, additionalBody?: JsonValue[], buttons?: JsonValue[] }, faxOptions?: { fileIds: string[] }, voiceOptions?: { voiceType?: MALE | FEMALE, headerMessage?: string, tailMessage?: string, replyRange?: number, counselorNumber?: string }, autoTypeDetect?: boolean, customFields?: Record<string, string>, replacements?: { to?: string, from?: string, text?: string, subject?: string, type?: SMS | LMS | MMS | ATA | CTA | CTI | NSA | RCS_SMS | RCS_LMS | RCS_MMS | RCS_TPL | RCS_ITPL | RCS_LTPL | FAX | VOICE | BMS_TEXT | BMS_IMAGE | BMS_WIDE | BMS_WIDE_ITEM_LIST | BMS_CAROUSEL_FEED | BMS_PREMIUM_VIDEO | BMS_COMMERCE | BMS_CAROUSEL_COMMERCE | BMS_FREE, country?: string, imageId?: string, kakaoOptions?: { pfId: string, templateId?: string, variables?: Record<string, string>, disableSms?: boolean, adFlag?: boolean, title?: string, header?: string, highlight?: { title?: string | null, description?: string | null, imageId?: string | null }, item?: { list?: { title?: string, description: string }[] | null, summary?: { title?: string, description?: string } | null }, buttons?: { buttonName: string, buttonType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], quickReplies?: { name: string, linkType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], imageId?: string, bms?: { targeting: M | N | I, chatBubbleType?: string, adult?: boolean, header?: string, imageId?: string, imageLink?: string, additionalContent?: string, content?: string, carousel?: JsonValue, mainWideItem?: JsonValue, subWideItemList?: JsonValue, buttons?: JsonValue, commerce?: JsonValue, coupon?: JsonValue, video?: JsonValue } }, naverOptions?: { talkId: string, templateId: string, disableSms?: boolean, variables?: Record<string, string>, buttons?: JsonValue[] }, rcsOptions?: { brandId?: string, templateId?: string, copyAllowed?: boolean, variables?: Record<string, string>, mmsType?: M3 | S3 | M4 | S4 | M5 | S5 | M6 | S6, commercialType?: boolean, disableSms?: boolean, additionalBody?: JsonValue[], buttons?: JsonValue[] }, faxOptions?: { fileIds: string[] }, voiceOptions?: { voiceType?: MALE | FEMALE, headerMessage?: string, tailMessage?: string, replyRange?: number, counselorNumber?: string }, autoTypeDetect?: boolean, customFields?: Record<string, string> }[] }[], scheduledDate?: string, strict?: boolean, allowDuplicates?: boolean, showMessageList?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupInfo",
+            "optional": false,
+            "type": "{ groupId?: number | string | null, accountId?: number | string | null, apiVersion?: string | null, serviceMethod?: string | null, status?: string | null, sdkVersion?: string | null, osPlatform?: string | null, strict?: boolean | null, prepaid?: boolean | null, allowDuplicates?: boolean | null, isRefunded?: boolean | null, flagUpdated?: boolean | null, masterAccountId?: JsonValue | null, customFields?: JsonValue | null, hint?: JsonValue | null, dateSent?: string | null, scheduledDate?: JsonValue | null, dateCompleted?: JsonValue | null, dateCreated?: string | null, dateUpdated?: string | null, count?: { total?: number | string | null, sentTotal?: number | string | null, sentFailed?: number | string | null, sentSuccess?: number | string | null, sentPending?: number | string | null, sentReplacement?: number | string | null, refund?: number | string | null, registeredFailed?: number | string | null, registeredSuccess?: number | string | null } | null, countForCharge?: JsonValue | null, balance?: { requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null, point?: { requested?: number | string | null, replacement?: number | string | null, additional?: number | string | null, refund?: number | string | null, sum?: number | string | null } | null, app?: JsonValue | null, log?: JsonValue | null, price?: JsonValue | null }"
+          },
+          {
+            "key": "failedMessageList",
+            "optional": true,
+            "type": "{ messageId?: string | null, to?: string | null, statusCode?: string | null, statusMessage?: string | null }[] | null"
+          },
+          {
+            "key": "messageList",
+            "optional": true,
+            "type": "{ messageId?: string | null, to?: string | null, statusCode?: string | null, statusMessage?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.prices.get",
+      "shortPath": "prices.get",
+      "description": "Read what each type of message costs this account in KRW, for one country.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countryId",
+            "optional": true,
+            "type": "string",
+            "description": "82 by default."
+          },
+          {
+            "key": "serviceMethod",
+            "optional": true,
+            "type": "MT | AUTH",
+            "description": "MT for messages, AUTH for login codes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countryId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "countryName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "mms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ata",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cta",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cti",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.prices.listByCountry",
+      "shortPath": "prices.listByCountry",
+      "description": "List message prices by country. Raise offset by limit for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countryId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "serviceMethod",
+            "optional": true,
+            "type": "MT | AUTH",
+            "description": "MT for messages, AUTH for login codes."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ countryId?: number | string | null, countryName?: string | null, serviceMethod?: string | null, sms?: number | string | null, lms?: number | string | null, mms?: number | string | null, ata?: number | string | null, cta?: number | string | null, cti?: number | string | null, dateCreated?: string | null, dateUpdated?: string | null }[]"
+      }
+    },
+    {
+      "path": "solapi.api.senderAliases.delete",
+      "shortPath": "senderAliases.delete",
+      "description": "Delete the name of a sender number.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ senderId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "solapi.api.senderAliases.list",
+      "shortPath": "senderAliases.list",
+      "description": "List the names given to sender numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "senderId",
+            "optional": true,
+            "type": "string",
+            "description": "Digits only, without dashes or a country code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ accountId?: number | string | null, memberId?: number | string | null, senderId?: number | string | null, extraInfo?: { alias?: string | null } | null, dateCreated?: string | null, dateUpdated?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.senderAliases.set",
+      "shortPath": "senderAliases.set",
+      "description": "Give a sender number a name, or change it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ senderId: string, alias: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "senderId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "extraInfo",
+            "optional": true,
+            "type": "{ alias?: string | null } | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.senderNumbers.check",
+      "shortPath": "senderNumbers.check",
+      "description": "See whether another account already uses a number as its sender number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Digits only, without dashes or a country code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "duplicateNumber",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.senderNumbers.delete",
+      "shortPath": "senderNumbers.delete",
+      "description": "Delete a sender number that is off. SOLAPI emails the account about it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Digits only, without dashes or a country code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "senderIds",
+            "optional": true,
+            "type": "{ handleKey?: string | null, phoneNumber?: string | null, status?: string | null, method?: JsonValue | null, expireAt?: JsonValue | null, necessaryMeasures?: string[] | null, consignment?: boolean | null, approvalDocuments?: JsonValue | null, unlockDuplicate?: JsonValue | null, dateCreated?: string | null, dateUpdated?: string | null }[] | null"
+          },
+          {
+            "key": "limitationDocuments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.senderNumbers.list",
+      "shortPath": "senderNumbers.list",
+      "description": "List the sender numbers of the account with their status and what each still needs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "senderIds",
+            "optional": true,
+            "type": "{ handleKey?: string | null, phoneNumber?: string | null, status?: string | null, method?: JsonValue | null, expireAt?: JsonValue | null, necessaryMeasures?: string[] | null, consignment?: boolean | null, approvalDocuments?: JsonValue | null, unlockDuplicate?: JsonValue | null, dateCreated?: string | null, dateUpdated?: string | null }[] | null"
+          },
+          {
+            "key": "limitationDocuments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.senderNumbers.listActive",
+      "shortPath": "senderNumbers.listActive",
+      "description": "List the sender numbers that can send now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ handleKey?: string | null, phoneNumber?: string | null, status?: string | null, method?: string | null, expireAt?: string | null, dateCreated?: string | null, dateUpdated?: string | null }[]"
+      }
+    },
+    {
+      "path": "solapi.api.senderNumbers.register",
+      "shortPath": "senderNumbers.register",
+      "description": "Register a sender number. SOLAPI then reviews it, or asks the person to confirm the number in the console. Documents are IDs from files.upload.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ phoneNumber: string, documentList?: { certificateDocument?: string[], employmentCertificate?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "senderIds",
+            "optional": true,
+            "type": "{ handleKey?: string | null, phoneNumber?: string | null, status?: string | null, method?: JsonValue | null, expireAt?: JsonValue | null, necessaryMeasures?: string[] | null, consignment?: boolean | null, approvalDocuments?: JsonValue | null, unlockDuplicate?: JsonValue | null, dateCreated?: string | null, dateUpdated?: string | null }[] | null"
+          },
+          {
+            "key": "limitationDocuments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.senderNumbers.setStatus",
+      "shortPath": "senderNumbers.setStatus",
+      "description": "Turn a sender number on or off. Messages cannot be sent from one that is off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Digits only, without dashes or a country code."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status: ACTIVE | INACTIVE }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "senderIds",
+            "optional": true,
+            "type": "{ handleKey?: string | null, phoneNumber?: string | null, status?: string | null, method?: JsonValue | null, expireAt?: JsonValue | null, necessaryMeasures?: string[] | null, consignment?: boolean | null, approvalDocuments?: JsonValue | null, unlockDuplicate?: JsonValue | null, dateCreated?: string | null, dateUpdated?: string | null }[] | null"
+          },
+          {
+            "key": "limitationDocuments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.statistics.get",
+      "shortPath": "statistics.get",
+      "description": "Sum up a period: messages by type, how many arrived, and what they cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dailyTotalCountAvg",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dailySuccessedCountAvg",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dailyFailedCountAvg",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "Record<string, number | string> | null"
+          },
+          {
+            "key": "successed",
+            "optional": true,
+            "type": "Record<string, number | string> | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "Record<string, number | string> | null"
+          },
+          {
+            "key": "monthPeriod",
+            "optional": true,
+            "type": "{ date?: string | null, balance?: number | string | null, total?: Record<string, number | string> | null, successed?: Record<string, number | string> | null, failed?: Record<string, number | string> | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.statistics.listDaily",
+      "shortPath": "statistics.listDaily",
+      "description": "List the days of a period with their messages by status code and type. Raise offset by limit for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ date?: string | null, count?: Record<string, Record<string, number | string> | null> | null, balance?: number | string | null, point?: number | string | null, refund?: { balance?: number | string | null, point?: number | string | null } | null }[]"
+      }
+    },
+    {
+      "path": "solapi.api.templates.cancelReview",
+      "shortPath": "templates.cancelReview",
+      "description": "Take an AlimTalk template back from review, to edit it. templates.requestReview sends it again.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "channelGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "securityFlag",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "categoryCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isHidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "{ buttonType?: string | null, buttonName?: string | null, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: JsonValue | null, targetOut?: boolean | null }[] | null"
+          },
+          {
+            "key": "quickReplies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "highlight",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ list?: { title?: string | null, description?: string | null }[] | null, summary?: { title?: string | null, description?: string | null } | null } | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ content?: string | null, dateCreated?: string | null }[] | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commentable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ad",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeSubtitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Write an AlimTalk template for a channel or a channel group. Kakao has to approve it before it can be sent: templates.requestReview asks for that.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channelId?: string, channelGroupId?: string, name: string, content: string, categoryCode: string, buttons?: { buttonName: string, buttonType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], quickReplies?: { name: string, linkType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], messageType?: BA | EX | AD | MI, emphasizeType?: NONE | TEXT | IMAGE | ITEM_LIST, header?: string | null, highlight?: { title?: string | null, description?: string | null, imageId?: string | null }, item?: { list?: { title?: string, description: string }[] | null, summary?: { title?: string, description?: string } | null }, extra?: string | null, ad?: string | null, emphasizeTitle?: string | null, emphasizeSubtitle?: string | null, securityFlag?: boolean, imageId?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "channelGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "securityFlag",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "categoryCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isHidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "{ buttonType?: string | null, buttonName?: string | null, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: JsonValue | null, targetOut?: boolean | null }[] | null"
+          },
+          {
+            "key": "quickReplies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "highlight",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ list?: { title?: string | null, description?: string | null }[] | null, summary?: { title?: string | null, description?: string | null } | null } | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ content?: string | null, dateCreated?: string | null }[] | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commentable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ad",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeSubtitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete an AlimTalk template for good. Messages can no longer use it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Read one AlimTalk template with its variables, its review status and comments from the review.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "channelGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "securityFlag",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "categoryCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isHidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "{ buttonType?: string | null, buttonName?: string | null, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: JsonValue | null, targetOut?: boolean | null }[] | null"
+          },
+          {
+            "key": "quickReplies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "highlight",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ list?: { title?: string | null, description?: string | null }[] | null, summary?: { title?: string | null, description?: string | null } | null } | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ content?: string | null, dateCreated?: string | null }[] | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commentable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ad",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeSubtitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List AlimTalk templates with their text and review status. Pass nextKey back as startKey.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string",
+            "description": "nextKey of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          },
+          {
+            "key": "createdFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or later."
+          },
+          {
+            "key": "createdTo",
+            "optional": true,
+            "type": "string",
+            "description": "Made at this time or earlier."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "PENDING | INSPECTING | APPROVED | REJECTED"
+          },
+          {
+            "key": "isHidden",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "isMine",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateList",
+            "optional": false,
+            "type": "{ templateId?: number | string | null, name?: string | null, channelId?: number | string | null, channelGroupId?: JsonValue | null, assignType?: string | null, accountId?: number | string | null, securityFlag?: boolean | null, categoryCode?: string | null, isHidden?: boolean | null, isDeleted?: boolean | null, content?: string | null, buttons?: { buttonType?: string | null, buttonName?: string | null, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: JsonValue | null, targetOut?: boolean | null }[] | null, quickReplies?: JsonValue[] | null, highlight?: Record<string, JsonValue> | null, item?: { list?: { title?: string | null, description?: string | null }[] | null, summary?: { title?: string | null, description?: string | null } | null } | null, comments?: { content?: string | null, dateCreated?: string | null }[] | null, code?: string | null, commentable?: boolean | null, status?: string | null, messageType?: string | null, emphasizeType?: string | null, extra?: string | null, ad?: string | null, emphasizeTitle?: string | null, emphasizeSubtitle?: string | null, imageId?: number | string | null, header?: string | null, dateCreated?: string | null, dateUpdated?: string | null, variables?: { name?: string | null }[] | null }[]"
+          },
+          {
+            "key": "startKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pass it as startKey for the next page. Missing on the last one."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.templates.listCategories",
+      "shortPath": "templates.listCategories",
+      "description": "List the category codes for templates.create.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code: string, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "solapi.api.templates.listSendable",
+      "shortPath": "templates.listSendable",
+      "description": "List the AlimTalk templates that can be sent now: approved, and not dormant or hidden.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ templateId?: number | string | null, name?: string | null, channelId?: number | string | null, channelGroupId?: JsonValue | null, assignType?: string | null, accountId?: number | string | null, securityFlag?: boolean | null, categoryCode?: string | null, isHidden?: boolean | null, isDeleted?: boolean | null, content?: string | null, buttons?: { buttonType?: string | null, buttonName?: string | null, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: JsonValue | null, targetOut?: boolean | null }[] | null, quickReplies?: JsonValue[] | null, highlight?: Record<string, JsonValue> | null, item?: { list?: { title?: string | null, description?: string | null }[] | null, summary?: { title?: string | null, description?: string | null } | null } | null, comments?: { content?: string | null, dateCreated?: string | null }[] | null, code?: string | null, commentable?: boolean | null, status?: string | null, messageType?: string | null, emphasizeType?: string | null, extra?: string | null, ad?: string | null, emphasizeTitle?: string | null, emphasizeSubtitle?: string | null, imageId?: number | string | null, header?: string | null, dateCreated?: string | null, dateUpdated?: string | null, variables?: { name?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "solapi.api.templates.reactivate",
+      "shortPath": "templates.reactivate",
+      "description": "Wake up an approved AlimTalk template that Kakao put to sleep because nobody used it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "channelGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "securityFlag",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "categoryCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isHidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "{ buttonType?: string | null, buttonName?: string | null, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: JsonValue | null, targetOut?: boolean | null }[] | null"
+          },
+          {
+            "key": "quickReplies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "highlight",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ list?: { title?: string | null, description?: string | null }[] | null, summary?: { title?: string | null, description?: string | null } | null } | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ content?: string | null, dateCreated?: string | null }[] | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commentable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ad",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeSubtitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.templates.rename",
+      "shortPath": "templates.rename",
+      "description": "Rename an AlimTalk template. It stays approved.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "channelGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "securityFlag",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "categoryCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isHidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "{ buttonType?: string | null, buttonName?: string | null, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: JsonValue | null, targetOut?: boolean | null }[] | null"
+          },
+          {
+            "key": "quickReplies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "highlight",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ list?: { title?: string | null, description?: string | null }[] | null, summary?: { title?: string | null, description?: string | null } | null } | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ content?: string | null, dateCreated?: string | null }[] | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commentable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ad",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeSubtitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.templates.requestReview",
+      "shortPath": "templates.requestReview",
+      "description": "Send an AlimTalk template to Kakao for review, which takes one to three working days.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ comment?: string }",
+            "description": "Defaults to {}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "channelGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "securityFlag",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "categoryCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isHidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "{ buttonType?: string | null, buttonName?: string | null, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: JsonValue | null, targetOut?: boolean | null }[] | null"
+          },
+          {
+            "key": "quickReplies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "highlight",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ list?: { title?: string | null, description?: string | null }[] | null, summary?: { title?: string | null, description?: string | null } | null } | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ content?: string | null, dateCreated?: string | null }[] | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commentable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ad",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeSubtitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "solapi.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Change an AlimTalk template. It cannot be sent again until Kakao has approved the new version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, content?: string, categoryCode?: string, buttons?: { buttonName: string, buttonType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], quickReplies?: { name: string, linkType: string, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: string | null, targetOut?: boolean }[], messageType?: BA | EX | AD | MI, emphasizeType?: NONE | TEXT | IMAGE | ITEM_LIST, header?: string | null, highlight?: { title?: string | null, description?: string | null, imageId?: string | null }, item?: { list?: { title?: string, description: string }[] | null, summary?: { title?: string, description?: string } | null }, extra?: string | null, ad?: string | null, emphasizeTitle?: string | null, emphasizeSubtitle?: string | null, securityFlag?: boolean, imageId?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "channelGroupId",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "assignType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "securityFlag",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "categoryCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isHidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "{ buttonType?: string | null, buttonName?: string | null, linkMo?: string | null, linkPc?: string | null, linkAnd?: string | null, linkIos?: string | null, chatExtra?: JsonValue | null, targetOut?: boolean | null }[] | null"
+          },
+          {
+            "key": "quickReplies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "highlight",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ list?: { title?: string | null, description?: string | null }[] | null, summary?: { title?: string | null, description?: string | null } | null } | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ content?: string | null, dateCreated?: string | null }[] | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commentable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "messageType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ad",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emphasizeSubtitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "header",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "solapi.webhooks.faxes.received",
+      "shortPath": "faxes.received",
+      "description": "A fax arrived. Read the record with its ID for the details.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ messageId?: string | null, groupId?: string | null, fileId?: string | null, type?: string | null, status?: string | null, statusCode?: string | null, networkCode?: string | null, pageCount?: number | null, dateReported?: string | null, dateReceived?: string | null, dateCompleted?: string | null, count?: { total?: number | null, sentSuccess?: number | null, sentFailed?: number | null } | null }[]"
+      },
+      "responseType": "{ reports: { messageId?: string, groupId?: string, fileId?: string, messageType?: string, status?: string, statusCode?: string, networkCode?: string, pageCount?: number, reportedAt?: string, receivedAt?: string, completedAt?: string, total?: number, delivered?: number, failed?: number }[] }",
+      "usageExample": "solapi({\n    webhookHooks: {\n        faxes: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "solapi.webhooks.groups.reported",
+      "shortPath": "groups.reported",
+      "description": "All messages of a group have been processed. Read the record with its ID for the details.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ messageId?: string | null, groupId?: string | null, fileId?: string | null, type?: string | null, status?: string | null, statusCode?: string | null, networkCode?: string | null, pageCount?: number | null, dateReported?: string | null, dateReceived?: string | null, dateCompleted?: string | null, count?: { total?: number | null, sentSuccess?: number | null, sentFailed?: number | null } | null }[]"
+      },
+      "responseType": "{ reports: { messageId?: string, groupId?: string, fileId?: string, messageType?: string, status?: string, statusCode?: string, networkCode?: string, pageCount?: number, reportedAt?: string, receivedAt?: string, completedAt?: string, total?: number, delivered?: number, failed?: number }[] }",
+      "usageExample": "solapi({\n    webhookHooks: {\n        groups: {\n            reported: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "solapi.webhooks.messages.reported",
+      "shortPath": "messages.reported",
+      "description": "The final result of messages: delivered, failed or replaced. 4000 is delivered. Read the record with its ID for the details.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ messageId?: string | null, groupId?: string | null, fileId?: string | null, type?: string | null, status?: string | null, statusCode?: string | null, networkCode?: string | null, pageCount?: number | null, dateReported?: string | null, dateReceived?: string | null, dateCompleted?: string | null, count?: { total?: number | null, sentSuccess?: number | null, sentFailed?: number | null } | null }[]"
+      },
+      "responseType": "{ reports: { messageId?: string, groupId?: string, fileId?: string, messageType?: string, status?: string, statusCode?: string, networkCode?: string, pageCount?: number, reportedAt?: string, receivedAt?: string, completedAt?: string, total?: number, delivered?: number, failed?: number }[] }",
+      "usageExample": "solapi({\n    webhookHooks: {\n        messages: {\n            reported: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

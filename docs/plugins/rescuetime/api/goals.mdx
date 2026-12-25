@@ -1,0 +1,208 @@
+---
+title: "RescueTime API: Goals"
+sidebarTitle: "Goals"
+description: "RescueTime API reference for Goals: 4 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`goals.create`
+
+Set a goal to spend more or less time on something. Free accounts can have only a few.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.goals.create({
+	body: {
+		goal: {
+			taxonomy_id: 1,
+			taxon_id: 1,
+			is_more: true,
+			amount_seconds: 14400,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  goal: {
+    taxonomy_id: number,
+    taxon_id: number,
+    is_more: boolean,
+    amount_seconds: number,
+    schedule_id?: number,
+    is_dynamic?: boolean,
+    description?: string,
+    alert_params?: {
+      taxonomy_id?: number,
+      taxon_id?: number,
+      amount?: number,
+      schedule_id?: number,
+      is_blocking: 0,
+      via_client?: boolean,
+      via_email: false,
+      message?: string,
+      display_name?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`goals.list`
+
+List your goals.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.goals.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`goals.remove`
+
+Delete a goal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.goals.remove({ id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Goal ID, from goals.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`goals.update`
+
+Change a goal. If the goal has an alert that blocks, it may block sooner.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.goals.update({
+	id: 456,
+	body: {
+		goal: { amount_seconds: 10800 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Goal ID, from goals.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  goal: {
+    taxonomy_id?: number,
+    taxon_id?: number,
+    is_more?: boolean,
+    amount_seconds?: number,
+    schedule_id?: number,
+    is_dynamic?: boolean,
+    description?: string,
+    alert_params?: {
+      taxonomy_id?: number,
+      taxon_id?: number,
+      amount?: number,
+      schedule_id?: number,
+      is_blocking: 0,
+      via_client?: boolean,
+      via_email: false,
+      message?: string,
+      display_name?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

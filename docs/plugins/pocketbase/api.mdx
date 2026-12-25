@@ -307,7 +307,7 @@ await corsair.pocketbase.api.accounts.update({ collection: 'users', id: 'nz88e6j
 
 `backups.create`
 
-Make a backup of all data and files. Changes wait until it is ready, which takes a while on a large server.
+Make a backup of all data and files. With S3 storage on, files are not in it. Changes wait until it is ready, which takes a while on a large server. The plugin waits 60 seconds and the server goes on, so look in backups.list before trying again.
 
 **Risk:** `write`
 
@@ -395,7 +395,7 @@ await corsair.pocketbase.api.backups.list({});
 
 `backups.restore`
 
-Put a backup in place of all data and files, and restart the server. What changed after the backup is lost. The answer comes before the work is done, so check with server.getHealth and a read.
+Put a backup in place of all data and files, and restart the server. What changed after the backup is lost. Accounts, superusers, passwords and settings come from the backup too, so the token of this connection may stop working. Files in S3 storage are not in a backup. It does not work on Windows. The answer comes before the work is done, so check with server.getHealth and a read.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -466,7 +466,7 @@ string | {
 
 `collections.create`
 
-Create a collection. Only superusers can read and change it until collections.update sets its access rules.
+Create a collection. Only superusers can read and change it until collections.update sets its access rules. Views have collections.createView.
 
 **Risk:** `write`
 
@@ -483,10 +483,72 @@ await corsair.pocketbase.api.collections.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Letters, digits and underscores. |
-| `type` | `base \| auth \| view` | Yes | base holds records, auth holds accounts that sign in, view shows the result of a query. |
+| `type` | `base \| auth` | Yes | base holds records, auth holds accounts that sign in. |
 | `fields` | `Record<string, JsonValue>[]` | No | Fields, each with name, type (text, number, bool, email, url, editor, date, autodate, select, file, relation, json, geoPoint) and its settings. An id field is added. created and updated are not, so add two autodate fields for them. |
 | `indexes` | `string[]` | No | CREATE INDEX statements. |
-| `viewQuery` | `string` | No | SELECT statement of a view. It has to give an id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `system` | `boolean \| number \| string \| null` | No | — |
+| `listRule` | `string \| number \| null` | No | — |
+| `viewRule` | `string \| number \| null` | No | — |
+| `createRule` | `string \| number \| null` | No | — |
+| `updateRule` | `string \| number \| null` | No | — |
+| `deleteRule` | `string \| number \| null` | No | — |
+| `authRule` | `string \| number \| null` | No | — |
+| `manageRule` | `string \| number \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `viewQuery` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `indexes` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  system?: boolean | number | string | null,
+  required?: boolean | number | string | null,
+  hidden?: boolean | number | string | null,
+  presentable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createView
+
+`collections.createView`
+
+Create a view, a collection that shows the result of a query. The query can read every table of the server, also password hashes and token keys, and the view then shows them to whoever may read it. Only superusers can read it until collections.update sets its access rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.collections.createView({ name: 'client_totals', viewQuery: 'SELECT id, name FROM clients' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Letters, digits and underscores. |
+| `viewQuery` | `string` | Yes | SELECT statement. It has to give an id, such as SELECT id, name FROM clients. |
 
 
 
@@ -698,7 +760,7 @@ await corsair.pocketbase.api.collections.getTemplates({});
 
 `collections.import`
 
-Create and change many collections at once, from definitions as collections.list gives them. With deleteMissing true, collections and fields that are not in the list are deleted with their data.
+Create and change many collections at once, from definitions as collections.list gives them. With deleteMissing true, collections and fields that are not in the list are deleted with their data. It also sets the access rules, and an empty rule lets everyone in. The query of a view can read every table of the server, also password hashes and token keys, and the view then shows them to whoever may read it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -861,7 +923,7 @@ await corsair.pocketbase.api.collections.truncate({ collection: 'clients' });
 
 `collections.update`
 
-Change a collection. fields and indexes are complete lists: a field that is left out is deleted with everything stored in it. Read the collection first and send its fields back with their ids. Rules decide who can read and change the records.
+Change a collection. fields and indexes are complete lists: a field that is left out is deleted with everything stored in it. Read the collection first and send its fields back with their ids. Rules decide who can read and change the records. For a view: The query can read every table of the server, also password hashes and token keys, and the view then shows them to whoever may read it.
 
 **Risk:** `destructive`
 
@@ -883,7 +945,96 @@ await corsair.pocketbase.api.collections.update({ collection: 'clients', listRul
 | `updateRule` | `string \| null` | No | Who can change records. null means only superusers, an empty text means everyone. |
 | `deleteRule` | `string \| null` | No | Who can delete records. null means only superusers, an empty text means everyone. |
 | `viewQuery` | `string` | No | SELECT statement of a view. |
-| `options` | `Record<string, JsonValue>` | No | Other settings by name. For an auth collection: authRule, manageRule, authAlert, passwordAuth, oauth2, mfa, otp, the tokens and the email templates. A client secret that is left out stays. |
+| `options` | `object` | No | Settings of an auth collection. oauth2.providers is a complete list: a provider that is left out is gone. The client secret of one that stays is kept when it is not given. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  authRule?: string | null,
+  manageRule?: string | null,
+  authAlert?: {
+    enabled?: boolean,
+    emailTemplate?: {
+      subject?: string,
+      body?: string
+    }
+  },
+  oauth2?: {
+    enabled?: boolean,
+    providers?: {
+      pkce?: boolean | null,
+      extra?: Record<string, JsonValue> | null,
+      name: string,
+      clientId?: string | number,
+      clientSecret?: string,
+      authURL?: string,
+      tokenURL?: string,
+      userInfoURL?: string,
+      displayName?: string
+    }[],
+    mappedFields?: {
+      id?: string,
+      name?: string,
+      username?: string,
+      avatarURL?: string
+    }
+  },
+  passwordAuth?: {
+    enabled?: boolean,
+    identityFields?: string[]
+  },
+  mfa?: {
+    enabled?: boolean,
+    duration?: number,
+    rule?: string
+  },
+  otp?: {
+    enabled?: boolean,
+    duration?: number,
+    length?: number,
+    emailTemplate?: {
+      subject?: string,
+      body?: string
+    }
+  },
+  authToken?: {
+    secret?: string,
+    duration?: number
+  },
+  passwordResetToken?: {
+    secret?: string,
+    duration?: number
+  },
+  emailChangeToken?: {
+    secret?: string,
+    duration?: number
+  },
+  verificationToken?: {
+    secret?: string,
+    duration?: number
+  },
+  fileToken?: {
+    secret?: string,
+    duration?: number
+  },
+  verificationTemplate?: {
+    subject?: string,
+    body?: string
+  },
+  resetPasswordTemplate?: {
+    subject?: string,
+    body?: string
+  },
+  confirmEmailChangeTemplate?: {
+    subject?: string,
+    body?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -984,7 +1135,7 @@ await corsair.pocketbase.api.crons.run({ id: '__pbLogsCleanup__' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the job, from crons.list. |
+| `id` | `string` | Yes | Id of the job, from crons.list. |
 
 
 
@@ -1191,7 +1342,7 @@ await corsair.pocketbase.api.logs.list({});
 
 `records.batch`
 
-Create, update and delete records in many collections in one go. When one fails, nothing is changed. The settings of the server have to allow batch requests, see batch in settings.get. Unknown fields are ignored by the server.
+Create, update and delete records in many collections in one go. When one fails, nothing is changed. It also reaches accounts, their passwords and files, which are not checked here: a new password signs the account out. Collections of the server itself, such as _superusers, are refused. The settings of the server have to allow batch requests, see batch in settings.get. Unknown fields are ignored by the server.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1674,15 +1825,132 @@ await corsair.pocketbase.api.settings.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `meta` | `Record<string, JsonValue>` | No | appName, appURL, senderName, senderAddress, hideControls. |
-| `smtp` | `Record<string, JsonValue>` | No | enabled, host, port, username, password, tls, authMethod, localName. |
-| `s3` | `Record<string, JsonValue>` | No | Storage of files: enabled, bucket, region, endpoint, accessKey, secret, forcePathStyle. |
-| `backups` | `Record<string, JsonValue>` | No | cron, cronMaxKeep and s3. |
-| `logs` | `Record<string, JsonValue>` | No | maxDays, minLevel, logIP, logAuthId. |
-| `batch` | `Record<string, JsonValue>` | No | enabled, maxRequests, timeout, maxBodySize. |
-| `rateLimits` | `Record<string, JsonValue>` | No | enabled and rules. |
-| `trustedProxy` | `Record<string, JsonValue>` | No | headers and useLeftmostIP. |
+| `meta` | `object` | No | appURL is the address in the links of emails. |
+| `smtp` | `object` | No | The mail server. |
+| `s3` | `object` | No | Storage of files. Files that are already uploaded do not move, so copy them first or they can not be found. |
+| `backups` | `object` | No | cron makes backups by itself, and cronMaxKeep says how many stay. |
+| `logs` | `object` | No | maxDays 0 keeps no logs. |
+| `batch` | `object` | No | timeout is in seconds, maxBodySize in bytes. |
+| `rateLimits` | `object` | No | rules is a complete list. |
+| `trustedProxy` | `object` | No | How the address of a visitor is found. |
 | `superuserIPs` | `string[]` | No | Addresses superusers may come from. A list without the address of this connection shuts it out. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  appName?: string,
+  appURL?: string,
+  senderName?: string,
+  senderAddress?: string,
+  hideControls?: boolean,
+  accentColor?: string
+}
+```
+</Accordion>
+
+<Accordion title="smtp full type">
+
+```text
+{
+  enabled?: boolean,
+  host?: string,
+  port?: number,
+  username?: string,
+  password?: string,
+  tls?: boolean,
+  authMethod?: string,
+  localName?: string
+}
+```
+</Accordion>
+
+<Accordion title="s3 full type">
+
+```text
+{
+  enabled?: boolean,
+  bucket?: string,
+  region?: string,
+  endpoint?: string,
+  accessKey?: string,
+  secret?: string,
+  forcePathStyle?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="backups full type">
+
+```text
+{
+  cron?: string,
+  cronMaxKeep?: number,
+  s3?: {
+    enabled?: boolean,
+    bucket?: string,
+    region?: string,
+    endpoint?: string,
+    accessKey?: string,
+    secret?: string,
+    forcePathStyle?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="logs full type">
+
+```text
+{
+  maxDays?: number,
+  minLevel?: number,
+  logIP?: boolean,
+  logAuthId?: boolean,
+  maxDataSize?: number
+}
+```
+</Accordion>
+
+<Accordion title="batch full type">
+
+```text
+{
+  enabled?: boolean,
+  maxRequests?: number,
+  timeout?: number,
+  maxBodySize?: number
+}
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  enabled?: boolean,
+  rules?: {
+    label: string,
+    audience?: string,
+    duration: number,
+    maxRequests: number
+  }[],
+  excludedIPs?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="trustedProxy full type">
+
+```text
+{
+  headers?: string[],
+  useLeftmostIP?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1690,7 +1958,7 @@ await corsair.pocketbase.api.settings.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `meta` | `Record<string, JsonValue> \| null` | No | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
 | `smtp` | `Record<string, JsonValue> \| null` | No | — |
 | `s3` | `Record<string, JsonValue> \| null` | No | — |
 | `backups` | `Record<string, JsonValue> \| null` | No | — |
@@ -1710,7 +1978,7 @@ await corsair.pocketbase.api.settings.update({
 
 `sql.run`
 
-Run SQL on the database of the server. It can change or delete anything, also after a SELECT, and it reads tables with password hashes and token keys. Rows are cut at 1000, values come back as text, and only the last statement gives rows. Use records.list for ordinary reads. Needs PocketBase 0.39.
+Run SQL on the database of the server. It can change or delete anything, also after a SELECT, and it reads tables with password hashes and token keys. Rows deleted this way skip hooks and cascades and leave their files behind. Rows are cut at 1000, values come back as text, and only the last statement gives rows. Use records.list for ordinary reads. Needs PocketBase 0.39.
 
 **Risk:** `destructive` · **Irreversible**
 

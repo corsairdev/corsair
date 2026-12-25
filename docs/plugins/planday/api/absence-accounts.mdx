@@ -1,0 +1,486 @@
+---
+title: "Planday API: Absence Accounts"
+sidebarTitle: "Absence Accounts"
+description: "Planday API reference for Absence Accounts: 8 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTransaction
+
+`absenceAccounts.addTransaction`
+
+Add hours or money to a time off in lieu account, or take some off. Each call adds another transaction, so do not repeat it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.absenceAccounts.addTransaction({
+	accountId: 3301,
+	amounts: [{
+		value: 2,
+		unit: { type: 'Hours' },
+	}],
+	externalId: 'overtime-2027-03',
+	type: 'Adjustment',
+	date: '2027-03-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Account id |
+| `externalId` | `string \| number \| null` | No | — |
+| `type` | `Adjustment \| Entry \| null` | No | Use Adjustment: the transaction changes the account balance directly. Transactions that come from absence requests have the type Entry; to add one, submit an absence request. |
+| `date` | `string \| null` | No | — |
+| `amounts` | `object[]` | Yes | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amounts full type">
+
+```text
+{
+  value?: number | null,
+  unit: {
+    type: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## adjust
+
+`absenceAccounts.adjust`
+
+Change the balance of an account by an amount. Each call adds another adjustment, so do not repeat it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.absenceAccounts.adjust({ accountId: 3301, value: 2, effectiveDate: '2027-03-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Absence account ID |
+| `value` | `number` | Yes | Non-zero value to adjust the account balance |
+| `effectiveDate` | `string` | Yes | Effective date must be within the account's validity period. Use yyyy-mm-dd format |
+| `comment` | `string \| null` | No | Adjustment comment |
+| `externalReference` | `string \| null` | No | Adjustment external reference |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: number | string | null,
+  effectiveDate?: string | number | null,
+  comment?: string | number | null,
+  externalReference?: string | number | null,
+  createdBy?: number | string | null,
+  createdDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBalance
+
+`absenceAccounts.getBalance`
+
+Get the balance of an absence account, today or on a day.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceAccounts.getBalance({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Account id |
+| `balanceDate` | `string` | No | If no date is provided, all approved requests are taken into account. If you provide a specific date, balance is calculated based on approved requests up to that date (with the day included) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accountId?: string | number | null,
+  balance?: {
+    value?: number | string | null,
+    unit?: {
+      type?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrimary
+
+`absenceAccounts.getPrimary`
+
+Get the account that an employee's absence is taken from first on a day.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceAccounts.getPrimary({
+	employeeId: 614517,
+	date: '2027-03-01',
+	accountTypeIds: [41],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee id |
+| `date` | `string` | Yes | Date (query parameter date). |
+| `accountTypeIds` | `(string \| number)[]` | Yes | Account type ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  typeId?: string | number | null,
+  status?: string | number | null,
+  name?: string | number | null,
+  validityPeriod?: {
+    start?: string | number | null,
+    end?: string | number | null
+  } | null,
+  salaryCodeCompanyPaid?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`absenceAccounts.list`
+
+List absence accounts, such as vacation or overtime, with their employee and period.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Limit` | `number` | No | — |
+| `Offset` | `number` | No | — |
+| `id` | `string \| number` | No | Account id |
+| `employeeId` | `string \| number` | No | Employee id |
+| `accountTypeId` | `(string \| number)[]` | No | Account type id |
+| `status` | `Active \| Inactive` | No | Account status |
+| `startDate` | `string` | No | Fetch accounts valid on this date or later. |
+| `endDate` | `string` | No | Fetch accounts valid on this date or earlier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  typeId?: string | number | null,
+  status?: string | number | null,
+  name?: string | number | null,
+  validityPeriod?: {
+    start?: string | number | null,
+    end?: string | number | null
+  } | null,
+  salaryCodeCompanyPaid?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdjustments
+
+`absenceAccounts.listAdjustments`
+
+List the manual changes to the balance of an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceAccounts.listAdjustments({ accountId: 3301 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Absence account ID |
+| `Limit` | `number` | No | — |
+| `Offset` | `number` | No | — |
+| `startDate` | `string` | No | Fetch adjustments effective on this date or later. Use yyyy-mm-dd format |
+| `endDate` | `string` | No | Fetch adjustments effective on this date or earlier. Use yyyy-mm-dd format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: number | string | null,
+  effectiveDate?: string | number | null,
+  comment?: string | number | null,
+  externalReference?: string | number | null,
+  createdBy?: number | string | null,
+  createdDate?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBalances
+
+`absenceAccounts.listBalances`
+
+List the absence balances of several employees, each on a day of your choice.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceAccounts.listBalances({
+	employees: [{ employeeId: 614517, balanceDate: '2026-12-01' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `absenceType` | `Vacation \| Absence \| Flextime \| Accrued` | No | Absence Type |
+| `onlyAccountsValidOnBalanceDate` | `boolean` | No | Include accounts in the past |
+| `employees` | `object[]` | Yes | Employees with the day to look at |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  employeeId: string | number,
+  balanceDate: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employeeId?: string | number | null,
+  balancedAccounts?: {
+    account?: {
+      id?: string | number | null,
+      typeId?: string | number | null,
+      name?: string | number | null
+    } | null,
+    balance?: {
+      value?: number | string | null,
+      unit?: {
+        type?: string | number | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`absenceAccounts.listTransactions`
+
+List what was added to and taken from a time off in lieu account.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceAccounts.listTransactions({ accountId: 3301 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Account id |
+| `date` | `string` | No | Date (query parameter date). |
+| `externalId` | `string \| number` | No | External id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accountId?: string | number | null,
+  type?: string | number | null,
+  date?: string | number | null,
+  costs?: {
+    value?: number | string | null,
+    unit?: {
+      type?: string | number | null
+    } | null
+  }[] | null,
+  externalId?: string | number | null,
+  note?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

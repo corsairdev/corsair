@@ -1,0 +1,220 @@
+---
+title: "Fergus API: Notes"
+sidebarTitle: "Notes"
+description: "Fergus API reference for Notes: 3 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Add a note to a job, phase, customer, site, quote, invoice, task or enquiry.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.notes.create({ text: 'Key is with the neighbour', entityName: 'JOB', entityId: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The body text of the note |
+| `entityName` | `JOB \| CUSTOMER \| CUSTOMER_INVOICE \| QUOTE \| SITE \| TASK \| ENQUIRY \| JOB_PHASE \| job \| customer \| customer_invoice \| quote \| site \| task \| enquiry \| works_order` | Yes | The type of entity this note belongs to. Accepts the enum key (e.g. JOB, JOB_PHASE). The lowercase internal values (e.g. job, works_order) are also accepted but deprecated and will be removed in a future version. |
+| `entityId` | `string \| number` | Yes | The ID of the entity this note belongs to |
+| `parentId` | `string \| number \| null` | No | Parent note ID for a reply. Omit or set null for top-level notes. |
+| `isPinned` | `boolean` | No | Pin the note on creation. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  entityId?: string | number | null,
+  entityName?: string | number | null,
+  text?: string | number | null,
+  createdById?: string | number | null,
+  createdAt?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  parentId?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List the notes on a kind of record, or on one record.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.notes.list({ filterEntityName: 'JOB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `sortField` | `created_at` | No | — |
+| `filterEntityId` | `string \| number` | No | The entity id to filter notes by |
+| `filterEntityName` | `JOB \| CUSTOMER \| CUSTOMER_INVOICE \| QUOTE \| SITE \| TASK \| ENQUIRY \| JOB_PHASE` | Yes | The entity type to filter notes by (required) |
+| `filterCreatedById` | `string \| number` | No | The user id who created the notes to filter by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  entityId?: string | number | null,
+  entityName?: string | number | null,
+  text?: string | number | null,
+  createdById?: string | number | null,
+  createdAt?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  parentId?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  replies?: {
+    id?: string | number | null,
+    companyId?: string | number | null,
+    entityId?: string | number | null,
+    entityName?: string | number | null,
+    text?: string | number | null,
+    createdById?: string | number | null,
+    createdAt?: string | number | null,
+    isPinned?: boolean | number | string | null,
+    parentId?: string | number | null,
+    links?: {
+      href?: string | number | null,
+      rel?: string | number | null,
+      type?: string | number | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Change the text of a note, or pin it.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.notes.update({ noteId: 409, text: 'Gate code is 4711' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `text` | `string` | No | Updated body text for the note |
+| `isPinned` | `boolean` | No | Pin or unpin the note |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  entityId?: string | number | null,
+  entityName?: string | number | null,
+  text?: string | number | null,
+  createdById?: string | number | null,
+  createdAt?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  parentId?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

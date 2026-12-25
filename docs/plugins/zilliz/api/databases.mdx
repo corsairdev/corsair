@@ -1,0 +1,321 @@
+---
+title: "Zilliz API: Databases"
+sidebarTitle: "Databases"
+description: "Zilliz API reference for Databases: 6 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`databases.create`
+
+Create a database in a dedicated cluster.
+
+**Risk:** `write`
+
+```ts
+await corsair.zilliz.api.databases.create({
+	body: { dbName: 'shop' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName: string,
+  properties?: {
+    database.replica.number?: number,
+    database.resource_groups?: string,
+    database.diskQuota.mb?: number,
+    database.max.collections?: number,
+    database.force.deny.writing?: boolean,
+    database.force.deny.reading?: boolean,
+    database.force.deny.ddl?: boolean,
+    database.force.deny.collectionDDL?: boolean,
+    database.force.deny.partitionDDL?: boolean,
+    database.force.deny.index?: boolean,
+    database.force.deny.flush?: boolean,
+    database.force.deny.compaction?: boolean,
+    timezone?: string,
+    cipher.enabled?: string,
+    cipher.key?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## get
+
+`databases.get`
+
+Get one database with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.databases.get({
+	body: { dbName: 'my_database' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dbName?: string | null,
+  dbID?: string | number | null,
+  properties?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`databases.list`
+
+List the databases of the connected cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.databases.list({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, JsonValue>` | No | Defaults to &#123;&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `(string \| null)[]` | Yes | — |
+
+
+
+---
+
+## remove
+
+`databases.remove`
+
+Delete an empty database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.databases.remove({
+	body: { dbName: 'my_database' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## removeProperties
+
+`databases.removeProperties`
+
+Set settings of a database back to their defaults.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.databases.removeProperties({
+	body: {
+		dbName: 'my_database',
+		propertyKeys: ['database.replica.number'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName: string,
+  propertyKeys?: (database.replica.number | database.resource_groups | database.diskQuota.mb | database.max.collections | database.force.deny.writing | database.force.deny.reading | database.force.deny.ddl | database.force.deny.collectionDDL | database.force.deny.partitionDDL | database.force.deny.index | database.force.deny.flush | database.force.deny.compaction)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## updateProperties
+
+`databases.updateProperties`
+
+Change settings of a database, such as its limits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.databases.updateProperties({
+	body: {
+		dbName: 'shop',
+		properties: { 'database.max.collections': 50 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName: string,
+  properties?: {
+    database.replica.number?: number,
+    database.resource_groups?: string,
+    database.diskQuota.mb?: number,
+    database.max.collections?: number,
+    database.force.deny.writing?: boolean,
+    database.force.deny.reading?: boolean,
+    database.force.deny.ddl?: boolean,
+    database.force.deny.collectionDDL?: boolean,
+    database.force.deny.partitionDDL?: boolean,
+    database.force.deny.index?: boolean,
+    database.force.deny.flush?: boolean,
+    database.force.deny.compaction?: boolean,
+    timezone?: string,
+    cipher.enabled?: string,
+    cipher.key?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+

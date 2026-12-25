@@ -1,0 +1,498 @@
+---
+title: "Prefect API: Assets"
+sidebarTitle: "Assets"
+description: "Prefect API reference for Assets: 7 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`assets.get`
+
+Get one asset by its key, such as `s3://bucket/table`.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.assets.get({ key: 's3://bucket/orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `properties` | `object \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `latest_reference` | `object \| null` | No | — |
+| `latest_materialization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  url?: string | null,
+  description?: string | null,
+  owners?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latest_reference full type">
+
+```text
+{
+  event_id?: string | number | null | null,
+  occurred?: string | null | null,
+  flow_run_id?: string | number | null | null,
+  task_run_id?: string | number | null | null,
+  originating_workspace_id?: string | number | null | null,
+  metadata?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latest_materialization full type">
+
+```text
+{
+  event_id?: string | number | null | null,
+  occurred?: string | null | null,
+  flow_run_id?: string | number | null | null,
+  task_run_id?: string | number | null | null,
+  originating_workspace_id?: string | number | null | null,
+  metadata?: Record<string, JsonValue> | null,
+  by_tools?: (string | null)[] | null,
+  status?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNeighbors
+
+`assets.getNeighbors`
+
+Get what an asset is made from and what is made from it.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.assets.getNeighbors({ key: 's3://bucket/orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The asset key to get neighbors for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object \| null` | No | — |
+| `dependencies` | `object[] \| null` | No | — |
+| `root_asset_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+Record<string, {
+  key?: string | null,
+  properties?: {
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    owners?: (string | null)[] | null
+  } | null,
+  last_seen?: string | null,
+  latest_reference?: {
+    event_id?: string | number | null | null,
+    occurred?: string | null | null,
+    flow_run_id?: string | number | null | null,
+    task_run_id?: string | number | null | null,
+    originating_workspace_id?: string | number | null | null,
+    metadata?: Record<string, JsonValue> | null
+  } | null,
+  latest_materialization?: {
+    event_id?: string | number | null | null,
+    occurred?: string | null | null,
+    flow_run_id?: string | number | null | null,
+    task_run_id?: string | number | null | null,
+    originating_workspace_id?: string | number | null | null,
+    metadata?: Record<string, JsonValue> | null,
+    by_tools?: (string | null)[] | null,
+    status?: string | null | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  upstream_asset_key?: string | null,
+  downstream_asset_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List the assets that flows make.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | No | Prefix to search assets keys for |
+| `search` | `string` | No | Substring to search assets keys for |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  properties?: {
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    owners?: (string | null)[] | null
+  } | null,
+  last_seen?: string | null,
+  latest_reference?: {
+    event_id?: string | number | null | null,
+    occurred?: string | null | null,
+    flow_run_id?: string | number | null | null,
+    task_run_id?: string | number | null | null,
+    originating_workspace_id?: string | number | null | null,
+    metadata?: Record<string, JsonValue> | null
+  } | null,
+  latest_materialization?: {
+    event_id?: string | number | null | null,
+    occurred?: string | null | null,
+    flow_run_id?: string | number | null | null,
+    task_run_id?: string | number | null | null,
+    originating_workspace_id?: string | number | null | null,
+    metadata?: Record<string, JsonValue> | null,
+    by_tools?: (string | null)[] | null,
+    status?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMaterializations
+
+`assets.listMaterializations`
+
+List when assets were made and by which run.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.assets.listMaterializations({ key: 's3://bucket/orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The asset key to get materializations for |
+| `since` | `string \| null` | No | Only return materializations on or after this timestamp |
+| `until` | `string \| null` | No | Only return materializations on or before this timestamp |
+| `sort` | `asc \| desc` | No | Sort order: 'asc' or 'desc' |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset_key?: string | null,
+  occurred?: string | null,
+  status?: string | null,
+  task_run_id?: string | number | null,
+  flow_run_id?: string | number | null | null,
+  event_id?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  name?: string | null,
+  url?: string | null,
+  description?: string | null,
+  owners?: (string | null)[] | null,
+  upstream_assets?: (string | null)[] | null,
+  by_tools?: (string | null)[] | null,
+  originating_workspace_id?: string | number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## nextPage
+
+`assets.nextPage`
+
+Get the next page of assets.search. Pass next_page from the page before.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.assets.nextPage({ pageToken: 'eyJwYWdlIjoyfQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | Yes | next_page from the page before, as it is. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | Yes | — |
+| `dependencies` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  key?: string | null,
+  properties?: {
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    owners?: (string | null)[] | null
+  } | null,
+  last_seen?: string | null,
+  latest_reference?: {
+    event_id?: string | number | null | null,
+    occurred?: string | null | null,
+    flow_run_id?: string | number | null | null,
+    task_run_id?: string | number | null | null,
+    originating_workspace_id?: string | number | null | null,
+    metadata?: Record<string, JsonValue> | null
+  } | null,
+  latest_materialization?: {
+    event_id?: string | number | null | null,
+    occurred?: string | null | null,
+    flow_run_id?: string | number | null | null,
+    task_run_id?: string | number | null | null,
+    originating_workspace_id?: string | number | null | null,
+    metadata?: Record<string, JsonValue> | null,
+    by_tools?: (string | null)[] | null,
+    status?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  upstream?: string | null,
+  downstream?: string | null,
+  occurred?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`assets.remove`
+
+Delete an asset's record from Prefect.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.assets.remove({ key: 's3://bucket/orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## search
+
+`assets.search`
+
+Find assets by key, time or related resource. next_page leads to more.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.assets.search({
+	body: { limit: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  filter?: {
+    key?: {
+      any_?: string[] | null,
+      prefix?: string[] | null,
+      search?: string[] | null
+    } | null,
+    occurred?: {
+      since?: string | null,
+      until?: string | null
+    } | null,
+    related?: {
+      id?: (string | number)[] | null,
+      role?: string[] | null,
+      resources_in_roles?: JsonValue[][] | null,
+      labels?: Record<string, string | string[]> | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | Yes | — |
+| `dependencies` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  key?: string | null,
+  properties?: {
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    owners?: (string | null)[] | null
+  } | null,
+  last_seen?: string | null,
+  latest_reference?: {
+    event_id?: string | number | null | null,
+    occurred?: string | null | null,
+    flow_run_id?: string | number | null | null,
+    task_run_id?: string | number | null | null,
+    originating_workspace_id?: string | number | null | null,
+    metadata?: Record<string, JsonValue> | null
+  } | null,
+  latest_materialization?: {
+    event_id?: string | number | null | null,
+    occurred?: string | null | null,
+    flow_run_id?: string | number | null | null,
+    task_run_id?: string | number | null | null,
+    originating_workspace_id?: string | number | null | null,
+    metadata?: Record<string, JsonValue> | null,
+    by_tools?: (string | null)[] | null,
+    status?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  upstream?: string | null,
+  downstream?: string | null,
+  occurred?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
