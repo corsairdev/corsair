@@ -88,7 +88,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Add a workergroup to an endpoint. Vast.ai then rents workers for it, and they cost money. An endpoint_name that does not exist yet makes a new endpoint.',
+			'Add a workergroup to an endpoint. Vast.ai then rents workers for it, and they cost money. Make the endpoint first with endpoints.create, which sets the limits on workers.',
 	},
 	'endpoints.list': {
 		method: 'GET',
@@ -102,7 +102,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a serverless endpoint. Once it has a workergroup, Vast.ai rents workers for it, and they cost money.',
+			'Create a serverless endpoint. Once it has a workergroup, Vast.ai rents workers for it, and they cost money. Left out, cold_mult is 3, so Vast.ai keeps up to three times the workers the load needs.',
 	},
 	'envVars.list': {
 		method: 'GET',
@@ -117,7 +117,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Save an environment variable for the account. Vast.ai turns the name into upper case and encrypts the value.',
+			'Save an environment variable for the account. Vast.ai turns the name into upper case and encrypts the value, and puts it into every container you launch from then on, also on machines of other hosts.',
 	},
 	'envVars.update': {
 		method: 'PUT',
@@ -125,7 +125,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the value of an environment variable. The old value is gone.',
+			'Replace the value of an environment variable. The old value is gone. Containers you launch from then on get the new one.',
 	},
 	'envVars.delete': {
 		method: 'DELETE',
@@ -142,7 +142,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Rent a machine from offers.search. This costs money every hour until instances.destroy, and a stopped instance still pays for its disk. Give image or template_hash_id.',
+			'Rent a machine from offers.search. This costs money every hour until instances.destroy, and a stopped instance still pays for its disk. Vast.ai takes no price limit and the reply has no price, so read dph_total of the offer just before, and instances.get after. The disk is 10 GB if you give no size. The rental ends on the end date of the offer, and the instance can be deleted 48 hours later. Give image or template_hash_id.',
 	},
 	'sshKeys.list': {
 		method: 'GET',
@@ -258,14 +258,16 @@ export const routes = {
 		path: 'https://console.vast.ai/api/v0/ssh/{id}/',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Replace a public SSH key of the account.',
+		description:
+			'Replace a public SSH key of the account. Instances that exist already keep the old key: take it off each one with instances.removeSshKey.',
 	},
 	'sshKeys.delete': {
 		method: 'DELETE',
 		path: 'https://console.vast.ai/api/v0/ssh/{id}/',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an SSH key from the account.',
+		description:
+			'Delete an SSH key from the account. Instances that exist already keep it: take it off each one with instances.removeSshKey.',
 	},
 	'volumes.list': {
 		method: 'GET',
@@ -295,7 +297,7 @@ export const routes = {
 		path: 'https://console.vast.ai/api/v0/instances/{id}/',
 		riskLevel: 'read',
 		description:
-			'Get one instance: status, SSH address, use of GPU and disk, and price per hour.',
+			'Get one instance: status, SSH address, use of GPU and disk, and price per hour. instances is null when it is gone. onstart, args and image_args come back as they were saved and can hold tokens; envVars.create is the place for those.',
 	},
 	'instances.setState': {
 		method: 'PUT',
@@ -318,7 +320,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"End the rental and delete the instance with all its data. This can't be undone.",
+			"End the rental and delete the instance with all its data. This can't be undone. A volume that was rented with it stays and goes on costing money until volumes.delete.",
 	},
 	'instances.removeSshKey': {
 		method: 'DELETE',
@@ -387,43 +389,6 @@ export const routes = {
 		description:
 			'For hosts: put a machine up for rent, or change its offer. Renters see the prices at once. A later end_date also extends current rentals.',
 	},
-	'instances.getLogs': {
-		method: 'PUT',
-		path: 'https://console.vast.ai/api/v0/instances/request_logs/{id}',
-		body: 'json',
-		riskLevel: 'read',
-		description:
-			'Ask for the log of an instance. It is at result_url a few seconds later.',
-	},
-	'gpuMetrics.getCurrent': {
-		method: 'GET',
-		path: 'https://console.vast.ai/api/v0/metrics/gpu/current/',
-		query: ['verified', 'hosting_type', 'num_gpus'],
-		riskLevel: 'read',
-		description: 'See supply, use and price of each GPU type on Vast.ai now.',
-	},
-	'gpuMetrics.listLocations': {
-		method: 'GET',
-		path: 'https://console.vast.ai/api/v0/metrics/gpu/locations/',
-		riskLevel: 'read',
-		description: 'List where the GPUs on Vast.ai are.',
-	},
-	'gpuMetrics.getHistory': {
-		method: 'GET',
-		path: 'https://console.vast.ai/api/v0/metrics/gpu/history/',
-		query: [
-			'gpu_name',
-			'verified',
-			'hosting_type',
-			'num_gpus',
-			'start',
-			'end',
-			'step',
-		],
-		riskLevel: 'read',
-		description:
-			'See supply, use and price of GPU types over time. The last 24 hours if you give no period.',
-	},
 	'notifications.listTypes': {
 		method: 'GET',
 		path: 'https://console.vast.ai/api/v0/notification-types/',
@@ -442,7 +407,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the notification settings of the account. Read them first and give everything back, or warnings such as low credit can stop.',
+			'Replace the notification settings of the account. Read them first and give everything back with your change: an event that is missing can stop, and webhooks false also stops the events of this plugin.',
 	},
 	'webhooks.list': {
 		method: 'GET',
@@ -480,7 +445,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Move credit into a reserved instance for a discount on its use. This spends the credit of the account.',
+			'Move credit into a reserved instance for a discount on its use. This spends the credit of the account. Whoever ends the rental early pays back the discount used so far, plus a fee of 5%.',
 	},
 	'instances.reboot': {
 		method: 'PUT',
@@ -503,27 +468,11 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'For hosts: remove the background job of a machine.',
 	},
-	'teamMembers.remove': {
-		method: 'DELETE',
-		path: 'https://console.vast.ai/api/v0/team/members/{id}',
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Remove someone from the team. Their team API keys stop working.',
-	},
 	'machines.listReports': {
 		method: 'GET',
 		path: 'https://console.vast.ai/api/v0/machines/{machine_id}/reports/',
 		riskLevel: 'read',
 		description: 'For hosts: list the problems renters reported for a machine.',
-	},
-	'machines.scheduleMaintenance': {
-		method: 'PUT',
-		path: 'https://console.vast.ai/api/v0/machines/{machine_id}/dnotify',
-		body: 'json',
-		riskLevel: 'destructive',
-		description:
-			'For hosts: plan maintenance of a machine. Vast.ai notifies everyone who rents it.',
 	},
 	'benchmarks.search': {
 		method: 'GET',
@@ -538,14 +487,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Search GPU machines for rent, with prices. Each filter is an object, such as {"gte": 4}. GPU names have a space: RTX 4090. Without verified, unverified machines are in the list too.',
+			'Search GPU machines for rent, with prices. Each filter is an object, such as {"gte": 4}. GPU names have a space: RTX 4090. Without verified, unverified machines are in the list too. 64 offers if you give no limit; truncated says that there are more.',
 	},
 	'volumes.searchOffers': {
 		method: 'POST',
 		path: 'https://console.vast.ai/api/v0/volumes/search/',
 		body: 'json',
 		riskLevel: 'read',
-		description: 'Search disk space for rent, with prices.',
+		description:
+			'Search disk space for rent, with prices. 64 offers if you give no limit.',
 	},
 	'machines.setDefaultJob': {
 		method: 'PUT',
@@ -607,7 +557,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List your instances, 25 on a page at most, with status, SSH address and price.',
+			'List your instances, 25 on a page at most, with status, SSH address and price. onstart, args and image_args come back as they were saved and can hold tokens; envVars.create is the place for those.',
 	},
 	'billing.listInvoices': {
 		method: 'GET',
@@ -697,19 +647,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'For hosts: take a volume offer off the market.',
 	},
-	'teamRoles.get': {
-		method: 'GET',
-		path: 'https://console.vast.ai/api/v0/team/roles/{name}',
-		riskLevel: 'read',
-		description: 'Get one role of the team by its name.',
-	},
-	'teamRoles.delete': {
-		method: 'DELETE',
-		path: 'https://console.vast.ai/api/v0/team/roles/{name}',
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a role of the team.',
-	},
 	'account.listIpAddresses': {
 		method: 'GET',
 		path: 'https://console.vast.ai/api/v0/users/me/ipaddrs/',
@@ -723,5 +660,42 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'For hosts: see what your machines earned, by day and by machine.',
+	},
+	'instances.getLogs': {
+		method: 'PUT',
+		path: 'https://console.vast.ai/api/v0/instances/request_logs/{id}/',
+		body: 'json',
+		riskLevel: 'read',
+		description:
+			'Ask for the log of an instance. It is at result_url a few seconds later.',
+	},
+	'teamMembers.remove': {
+		method: 'DELETE',
+		path: 'https://console.vast.ai/api/v0/team/members/{id}/',
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Remove someone from the team. Their team API keys stop working.',
+	},
+	'machines.scheduleMaintenance': {
+		method: 'PUT',
+		path: 'https://console.vast.ai/api/v0/machines/{machine_id}/dnotify/',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'For hosts: plan maintenance of a machine. Vast.ai notifies everyone who rents it.',
+	},
+	'teamRoles.get': {
+		method: 'GET',
+		path: 'https://console.vast.ai/api/v0/team/roles/{name}/',
+		riskLevel: 'read',
+		description: 'Get one role of the team by its name.',
+	},
+	'teamRoles.delete': {
+		method: 'DELETE',
+		path: 'https://console.vast.ai/api/v0/team/roles/{name}/',
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a role of the team.',
 	},
 } as const satisfies Record<string, Route>;

@@ -13,11 +13,15 @@ The Vast.ai plugin handles incoming webhooks. Point your provider’s subscripti
 
 ## Webhook map
 
+- `billing`
+  - `failed` (`billing.failed`)
 - `credit`
   - `low` (`credit.low`)
 - `instance`
   - `created` (`instance.created`)
   - `downtimePlanned` (`instance.downtimePlanned`)
+  - `offline` (`instance.offline`)
+  - `online` (`instance.online`)
   - `outbid` (`instance.outbid`)
   - `started` (`instance.started`)
   - `stopped` (`instance.stopped`)
@@ -56,6 +60,63 @@ export async function POST(request: Request) {
 
 ## Events
 
+## Billing
+
+### Failed
+
+`billing.failed`
+
+A payment for the account failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `billing_failed` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        billing: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
 ## Credit
 
 ### Low
@@ -82,7 +143,7 @@ The credit of the account is below the threshold.
 
 ```text
 {
-  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
   eventId: string | null,
   userId: number | null,
   timestamp: number | null,
@@ -139,7 +200,7 @@ An instance was created.
 
 ```text
 {
-  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
   eventId: string | null,
   userId: number | null,
   timestamp: number | null,
@@ -194,7 +255,7 @@ Downtime that will affect an instance is coming.
 
 ```text
 {
-  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
   eventId: string | null,
   userId: number | null,
   timestamp: number | null,
@@ -212,6 +273,116 @@ vastai({
     webhookHooks: {
         instance: {
             downtimePlanned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Offline
+
+`instance.offline`
+
+The machine of an instance stopped answering.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `instance_offline` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        instance: {
+            offline: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Online
+
+`instance.online`
+
+The machine of an instance answers again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `instance_online` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        instance: {
+            online: {
                 before(ctx, args) {
                     return { ctx, args };
                 },
@@ -249,7 +420,7 @@ An interruptible instance was paused, because someone bid more.
 
 ```text
 {
-  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
   eventId: string | null,
   userId: number | null,
   timestamp: number | null,
@@ -304,7 +475,7 @@ An instance runs for the first time.
 
 ```text
 {
-  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
   eventId: string | null,
   userId: number | null,
   timestamp: number | null,
@@ -359,7 +530,7 @@ An instance was stopped. Its disk still costs money.
 
 ```text
 {
-  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
   eventId: string | null,
   userId: number | null,
   timestamp: number | null,
@@ -416,7 +587,7 @@ For hosts: Vast.ai found a problem on a machine.
 
 ```text
 {
-  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
   eventId: string | null,
   userId: number | null,
   timestamp: number | null,
@@ -471,7 +642,7 @@ For hosts: a machine stopped answering.
 
 ```text
 {
-  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
   eventId: string | null,
   userId: number | null,
   timestamp: number | null,
@@ -528,7 +699,7 @@ Maintenance of a machine was planned.
 
 ```text
 {
-  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
   eventId: string | null,
   userId: number | null,
   timestamp: number | null,

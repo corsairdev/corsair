@@ -5,6 +5,7 @@ const good = (id: keyof typeof inputs, value: object) =>
 	// Each operation has a schema of its own; here they are read as plain ones.
 	(inputs[id] as z.ZodType).safeParse(value).success;
 const template = { id: 1, hash_id: 'a', name: 'a', image: 'b' };
+const endpoint = { endpoint_name: 'a', max_workers: 2, cold_workers: 0 };
 const day = { gte: 1767225600, lte: 1769903999 };
 
 test.each([
@@ -50,6 +51,13 @@ test.each([
 	],
 	['instances.runCommand', { id: 1, command: 'du -d2 -h' }],
 	['webhooks.update', { id: 1, event_types: ['host:machine_offline'] }],
+	['instances.create', { id: 1, image: 'a', price: 128 }],
+	['instances.changeBid', { id: 1, price: 0.001 }],
+	[
+		'workergroups.create',
+		{ endpoint_id: 1, search_params: 'a', template_hash: 'a' },
+	],
+	['endpoints.create', { ...endpoint, target_queue_time: 30 }],
 ] as const)('%s takes %j', (id, value) => {
 	expect(good(id, value)).toBe(true);
 });
@@ -57,6 +65,14 @@ test.each([
 test.each([
 	['instances.create', { id: 1 }],
 	['instances.create', { id: 1, image: 'a', price: 0 }],
+	['instances.create', { id: 1, image: 'a', price: 129 }],
+	['instances.changeBid', { id: 1, price: 900 }],
+	['instances.changeBid', { id: 1, price: 0 }],
+	['endpoints.create', { ...endpoint, max_queue_time: 0 }],
+	['endpoints.create', { ...endpoint, inactivity_timeout: 0 }],
+	['endpoints.create', { ...endpoint, target_queue_time: 31 }],
+	['endpoints.update', { id: 1, target_queue_time: 5, max_queue_time: 4 }],
+	['teamRoles.get', { name: ' a' }],
 	['instances.create', { id: 1, image: 'a', env: { HF_TOKEN: '[set]' } }],
 	[
 		'templates.create',
@@ -127,6 +143,7 @@ test.each([
 	['endpoints.update', { id: 1 }],
 	['endpoints.getLogs', {}],
 	['endpoints.getLogs', { id: 1, endpoint: 'a' }],
+	['workergroups.create', { search_params: 'a', endpoint_name: 'b' }],
 	[
 		'workergroups.create',
 		{ search_params: 'a', endpoint_id: 1, endpoint_name: 'b' },

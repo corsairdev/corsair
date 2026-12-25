@@ -17,6 +17,9 @@ const events = {
 	instance_created: 'instance.created',
 	instance_started: 'instance.started',
 	instance_stopped: 'instance.stopped',
+	instance_offline: 'instance.offline',
+	instance_online: 'instance.online',
+	billing_failed: 'billing.failed',
 	outbid: 'instance.outbid',
 	upcoming_downtime: 'instance.downtimePlanned',
 	machine_offline: 'machine.offline',
@@ -30,6 +33,9 @@ const descriptions: Record<(typeof events)[Event], string> = {
 	'instance.created': 'An instance was created.',
 	'instance.started': 'An instance runs for the first time.',
 	'instance.stopped': 'An instance was stopped. Its disk still costs money.',
+	'instance.offline': 'The machine of an instance stopped answering.',
+	'instance.online': 'The machine of an instance answers again.',
+	'billing.failed': 'A payment for the account failed.',
 	'instance.outbid':
 		'An interruptible instance was paused, because someone bid more.',
 	'instance.downtimePlanned':
@@ -177,9 +183,12 @@ export const webhooks = {
 		created: receive('instance_created'),
 		started: receive('instance_started'),
 		stopped: receive('instance_stopped'),
+		offline: receive('instance_offline'),
+		online: receive('instance_online'),
 		outbid: receive('outbid'),
 		downtimePlanned: receive('upcoming_downtime'),
 	},
+	billing: { failed: receive('billing_failed') },
 	machine: {
 		offline: receive('machine_offline'),
 		error: receive('machine_error'),

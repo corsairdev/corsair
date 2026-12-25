@@ -56,6 +56,7 @@ function prepare(id: Id, args: Loose): Loose {
 		for (const name of names)
 			if (sent[name] !== undefined) sent[name] = String(sent[name]);
 	};
+	if (id === 'instances.changeBid') sent.client_id = 'me';
 	if (id === 'files.copy') asText('src_id', 'dst_id');
 	if (id === 'files.cancelCopy') asText('dst_id');
 	if (id === 'files.copyCloud') asText('instance_id', 'selected');
@@ -71,41 +72,73 @@ function prepare(id: Id, args: Loose): Loose {
 }
 
 const HIDDEN = '[set]';
+const NAME = /^[A-Za-z_][\w.-]*$/;
+const PORT = /^\d{1,5}(:\d{1,5})?(\/(tcp|udp))?$/;
+/** Options of Vast.ai that stand alone and say nothing private. */
+const FLAGS = ['--ssh', '--direct', '--jupyter', '--jupyter-lab'];
+
 /** One variable: ['HF_TOKEN', '…'], or a port as ['-p 80:80', '1'] or '-p 80:80'. */
+// Replies have passed no schema yet.
 function noValue(one: unknown): unknown {
-	if (Array.isArray(one))
-		return String(one[0]).startsWith('-') ? one : [one[0], HIDDEN];
-	return /^-p /.test(String(one)) ? one : HIDDEN;
+	const name = String(Array.isArray(one) ? one[0] : one);
+	if (name.startsWith('-p ') && PORT.test(name.slice(3))) return one;
+	return Array.isArray(one) && NAME.test(name) ? [name, HIDDEN] : HIDDEN;
 }
 
-const PART = /(?:\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'\\])+|["'\\][^]*/g;
-const SECRET = /^(--?[\w-]*(?:login|token|pass|secret|key)[\w-]*)(=|$)/i;
-/** Options as in a command line: names and ports stay, values and sign-ins go. */
+const WORD = /(?:\\[^]|"(?:\\[^]|[^"\\])*"|'[^']*'|[^\s"'\\])+/y;
+/** The words of a command line without their quotes. One that never closes is null. */
+function words(text: string) {
+	const found: (string | null)[] = [];
+	for (let at = 0; at < text.length; ) {
+		if (/\s/.test(text[at]!)) {
+			at++;
+			continue;
+		}
+		WORD.lastIndex = at;
+		const word = WORD.exec(text)?.[0];
+		if (!word) return [...found, null];
+		found.push(
+			word.replace(
+				/\\([^])|"((?:\\[^]|[^"\\])*)"|'([^']*)'/g,
+				(_, one = '', double = '', single = '') =>
+					one + double.replace(/\\([^])/g, '$1') + single,
+			),
+		);
+		at += word.length;
+	}
+	return found;
+}
+
+/** Options as in a command line. Only ports, plain flags and names of variables show. */
 function options(text: string): string {
-	let hide = false;
-	return text.replace(PART, (part) => {
-		if (hide) {
-			hide = false;
-			return HIDDEN;
+	const shown: string[] = [];
+	const parts = words(text);
+	for (let at = 0; at < parts.length; at++) {
+		const part = parts[at] ?? '';
+		// The value is in the same word, as in -eA=1 and --env=A=1, or in the next one.
+		const [, option = '', joined = ''] =
+			/^(-e|-p|--env|--publish|--disk)(?:=?([^]+))?$/.exec(part) ?? [];
+		if (!option) {
+			shown.push(FLAGS.includes(part) ? part : HIDDEN);
+			continue;
 		}
-		// A quote that never closes can hold anything.
-		if (/^["'\\]/.test(part) && !/^(["'])[^]*\1$/.test(part)) return HIDDEN;
-		const option = SECRET.exec(part);
-		if (option) {
-			hide = !option[2];
-			return hide ? part : `${option[1]}=${HIDDEN}`;
-		}
-		const named = /^((?:--env=|-e)?["']?[A-Za-z_][\w.-]*)=/.exec(part);
-		if (named) return `${named[1]!.replace(/["']/, '')}=${HIDDEN}`;
+		const value = joined || (parts[++at] ?? '');
+		const [, name = ''] = /^([^=]*)=/.exec(value) ?? [];
+		if (option === '-p' || option === '--publish')
+			shown.push(`${option} ${PORT.test(value) ? value : HIDDEN}`);
+		else if (option === '--disk')
+			shown.push(`${option} ${/^\d+$/.test(value) ? value : HIDDEN}`);
 		// The options of the container inside the options of the worker.
-		const inner = /^(--env=)?(["'])([^]*)\2$/.exec(part);
-		return inner
-			? `${inner[1] ?? ''}${inner[2]}${options(inner[3]!)}${inner[2]}`
-			: part;
-	});
+		else if (/^-[ep]/.test(value)) shown.push(`${option} '${options(value)}'`);
+		else shown.push(`${option} ${NAME.test(name) ? `${name}=` : ''}${HIDDEN}`);
+	}
+	return shown
+		.filter((one, at) => one !== HIDDEN || shown[at - 1] !== HIDDEN)
+		.join(' ');
 }
 
 /** Any reply: only the named fields change. */
+// Replies have passed no schema yet.
 function shown(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(shown);
 	if (!value || typeof value !== 'object') return value;
@@ -113,17 +146,15 @@ function shown(value: unknown): unknown {
 		Object.entries(value).map(([name, inner]) => {
 			if (!inner) return [name, inner];
 			// Each of these opens an endpoint or the notebook of an instance.
-			if (name === 'api_key' || name === 'jupyter_token') return [name, HIDDEN];
+			if (/(^|_)api_key$/.test(name) || name === 'jupyter_token')
+				return [name, HIDDEN];
 			// The mark Vast.ai uses itself: sent back, it keeps the saved password.
 			if (name === 'docker_login_pass') return [name, '********'];
 			// Names and ports stay readable; values are often tokens.
 			if (name === 'extra_env')
 				return [name, Array.isArray(inner) ? inner.map(noValue) : HIDDEN];
-			if (
-				(name === 'env' || name === 'launch_args') &&
-				typeof inner === 'string'
-			)
-				return [name, options(inner)];
+			if (name === 'env' || name === 'launch_args')
+				return [name, typeof inner === 'string' ? options(inner) : HIDDEN];
 			// The path of such an address is often the only thing that protects it.
 			if (name === 'webhook_url')
 				return [
@@ -138,6 +169,7 @@ function shown(value: unknown): unknown {
 	);
 }
 
+// The reply is checked by the operation's output schema after this returns.
 function closed(id: Id, reply: unknown): unknown {
 	const value = shown(reply);
 	if (id === 'envVars.list') {
@@ -149,6 +181,7 @@ function closed(id: Id, reply: unknown): unknown {
 			),
 		};
 	}
+	// One deployment of a reply that has passed no schema yet.
 	const noEnv = (one: unknown) =>
 		Object(one).env ? { ...Object(one), env: HIDDEN } : one;
 	if (id === 'deployments.get') {

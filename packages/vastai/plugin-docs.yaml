@@ -20,7 +20,9 @@ overviewNote: 'Open cloud.vast.ai/manage-keys, choose New, give the key a name a
 
   Rentals cost money until they are destroyed, and a stopped instance still pays for its disk. GPU names have a
   space, such as RTX 4090. Times are Unix seconds unless a field says otherwise. Operations of machines are for
-  people who offer machines on Vast.ai.
+  people who offer machines on Vast.ai. If you receive events at your own address without Hub, make the webhook
+  in Vast.ai, which shows its signing secret once, and store that secret as webhook_signature. Without it every
+  event is refused.
 
 
   [Vast.ai API reference](https://docs.vast.ai/api-reference/introduction)'
@@ -86,8 +88,8 @@ apiExamples:
     args: {}
   workergroups.create:
     args:
-      search_params: gpu_name=RTX_3090 rentable=true
       endpoint_id: 4242
+      search_params: gpu_name=RTX_3090 rentable=true
       template_hash: 4e17788f74f075dd9aab7d0d4427968f
   endpoints.list:
     args: {}
@@ -247,16 +249,6 @@ apiExamples:
       vol_size: 0
       price_disk: 0.1
       end_date: 1798761600
-  instances.getLogs:
-    args:
-      id: 12345678
-  gpuMetrics.getCurrent:
-    args: {}
-  gpuMetrics.listLocations:
-    args: {}
-  gpuMetrics.getHistory:
-    args:
-      gpu_name: RTX 4090
   notifications.listTypes:
     args: {}
   notifications.getPreferences:
@@ -269,7 +261,44 @@ apiExamples:
         client:
           low_credit:
             email: true
-            webhooks: false
+            webhooks: true
+          billing_failed:
+            email: true
+            webhooks: true
+          payment_receipt:
+            email: true
+            webhooks: true
+          instance_created:
+            email: true
+            webhooks: true
+          instance_started:
+            email: true
+            webhooks: true
+          instance_stopped:
+            email: true
+            webhooks: true
+          instance_offline:
+            email: true
+            webhooks: true
+          instance_online:
+            email: true
+            webhooks: true
+          outbid:
+            email: true
+            webhooks: true
+          upcoming_downtime:
+            email: true
+            webhooks: true
+        host:
+          machine_offline:
+            email: true
+            webhooks: true
+          machine_error:
+            email: true
+            webhooks: true
+          maintenance_scheduled:
+            email: true
+            webhooks: true
   webhooks.list:
     args: {}
   webhooks.update:
@@ -297,17 +326,9 @@ apiExamples:
   machines.removeDefaultJob:
     args:
       machine_id: 54321
-  teamMembers.remove:
-    args:
-      id: 123456
   machines.listReports:
     args:
       machine_id: 54321
-  machines.scheduleMaintenance:
-    args:
-      machine_id: 54321
-      sdate: '2027-01-15T14:00:00Z'
-      duration: 2
   benchmarks.search:
     args:
       select_filters:
@@ -403,14 +424,25 @@ apiExamples:
   volumes.unlist:
     args:
       id: 65360759
+  account.listIpAddresses:
+    args: {}
+  billing.getEarnings:
+    args:
+      last_days: 30
+  instances.getLogs:
+    args:
+      id: 12345678
+  teamMembers.remove:
+    args:
+      id: 123456
+  machines.scheduleMaintenance:
+    args:
+      machine_id: 54321
+      sdate: '2027-01-15T14:00:00Z'
+      duration: 2
   teamRoles.get:
     args:
       name: developer
   teamRoles.delete:
     args:
       name: developer
-  account.listIpAddresses:
-    args: {}
-  billing.getEarnings:
-    args:
-      last_days: 30

@@ -21,6 +21,8 @@ type Case = {
 	encode: string;
 	accept: string;
 	status: number;
+	/** The reply is bare text, without the quotes of JSON. */
+	plain?: boolean;
 	// Request and reply bodies differ per operation.
 	response: unknown;
 	// Set when the plugin leaves something out of the reply on purpose.
@@ -99,7 +101,8 @@ function form(name: string, value: unknown): unknown[] {
 
 it.each(wire)('$id sends $method $path', async (c) => {
 	const plain =
-		typeof c.response === 'string' && c.accept !== 'application/json';
+		c.plain ||
+		(typeof c.response === 'string' && c.accept !== 'application/json');
 	mock.mockResolvedValueOnce(
 		new Response(
 			c.response === null
@@ -132,7 +135,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 			? Object.entries(c.body as object).flatMap(([k, v]) => form(k, v))
 			: c.body,
 	);
-	if (plain && !c.expected && typeof reply === 'object')
+	if (plain && !c.plain && !c.expected && typeof reply === 'object')
 		expect(reply).toMatchObject({ byteLength: 5, contentType: c.accept });
 	else expect(reply).toEqual(c.expected ?? c.response);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
@@ -147,6 +150,7 @@ it('covers every operation', () => {
 });
 
 it('accepts every example in the API reference', () => {
+	expect(examples.length).toBeGreaterThan(0);
 	for (const example of examples) {
 		const io = 'input' in example ? 'input' : 'output';
 		// Read as plain schemas: the union of every operation is too large to infer.
@@ -167,7 +171,20 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
-			for (const bad of ['..', '.', 'a/b', 'a\\b', '', 'a\nb'])
+			for (const bad of [
+				'..',
+				'.',
+				'a/b',
+				'a\\b',
+				'',
+				'a\nb',
+				'a%2Fb',
+				'a%252Fb',
+				'a?b',
+				'a#b',
+				'a[set]',
+				...(SPACED.includes(c.id) ? [] : ['a b']),
+			])
 				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
 					name,
 				);
@@ -270,7 +287,6 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'instances.destroy': ['id'],
 	'instances.removeSshKey': ['id', 'ssh_key_id'],
 	'instances.runCommand': ['id'],
-	'instances.getLogs': ['id'],
 	'notifications.getPreferences': ['user_id'],
 	'notifications.updatePreferences': ['user_id'],
 	'webhooks.update': ['id'],
@@ -280,9 +296,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'instances.reboot': ['id'],
 	'instances.recycle': ['id'],
 	'machines.removeDefaultJob': ['machine_id'],
-	'teamMembers.remove': ['id'],
 	'machines.listReports': ['machine_id'],
-	'machines.scheduleMaintenance': ['machine_id'],
 	'machines.setMinimumBid': ['machine_id'],
 	'deployments.get': ['id'],
 	'instances.getDeposit': ['id'],
@@ -290,8 +304,13 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'deployments.start': ['id'],
 	'deployments.stop': ['id'],
 	'machines.unlist': ['machine_id'],
+	'instances.getLogs': ['id'],
+	'teamMembers.remove': ['id'],
+	'machines.scheduleMaintenance': ['machine_id'],
 	'teamRoles.get': ['name'],
 	'teamRoles.delete': ['name'],
 };
 // Checked in their own test file.
 const UNSENT: readonly string[] = [];
+// Names people choose, which can have a space.
+const SPACED: readonly string[] = ['teamRoles.get', 'teamRoles.delete'];

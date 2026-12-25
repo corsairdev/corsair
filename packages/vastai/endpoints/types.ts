@@ -1,10 +1,11 @@
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part or is encoded already, such as a slash, ".." or %2F. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|\[set\]|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -73,6 +74,17 @@ const preferences = () =>
 /** A hint for the website, without a documented shape. */
 const volumeHint = () => z.record(z.string(), z.json());
 const money = z.number().positive();
+const positive = z.number().positive();
+const bid = (most: number) => z.number().min(0.001).max(most);
+/** A role has a name people chose, so it can have a space. */
+const roleName = z
+	.string()
+	.min(1)
+	.refine(
+		(value) =>
+			!/^\.{1,2}$|^\s|\s$|\[set\]|[\\/%?#\u0000-\u001f\u007f]/.test(value),
+		'Not a valid name',
+	);
 const price = z.number().min(0);
 /** True when at least one field beside the names in the path has a value. */
 const changes = (value: object, path: readonly string[]) =>
@@ -146,7 +158,7 @@ export const vastaiEndpointInputSchemas = {
 	}),
 	'instances.changeBid': z.strictObject({
 		id: segment.describe('Instance ID'),
-		price: money.describe('New bid in dollars an hour'),
+		price: bid(32).describe('New bid in dollars an hour, 32 at most'),
 	}),
 	'machines.cleanUp': z.strictObject({
 		machine_id: segment.describe('The ID of the machine to clean up.'),
@@ -158,16 +170,7 @@ export const vastaiEndpointInputSchemas = {
 			endpoint_id: z
 				.number()
 				.int()
-				.optional()
-				.describe(
-					'ID of the endpoint this workergroup belongs to. Either endpoint_id or endpoint_name is required.',
-				),
-			endpoint_name: z
-				.string()
-				.optional()
-				.describe(
-					'Name of the endpoint this workergroup belongs to. Either endpoint_id or endpoint_name is required. If you have no endpoint with this name, one is created with default parameters.',
-				),
+				.describe('Endpoint ID, from endpoints.list or endpoints.create'),
 			template_hash: z
 				.string()
 				.optional()
@@ -196,12 +199,6 @@ export const vastaiEndpointInputSchemas = {
 					'Estimated GPU memory, in GB, that the model needs. Used to estimate worker load times; to filter offers by GPU memory, use search_params.',
 				),
 		})
-		.refine(
-			(value) =>
-				(value.endpoint_id === undefined) !==
-				(value.endpoint_name === undefined),
-			'Give endpoint_id or endpoint_name, not both',
-		)
 		.refine(
 			(value) =>
 				value.template_id === undefined || value.template_hash === undefined,
@@ -235,14 +232,14 @@ export const vastaiEndpointInputSchemas = {
 				.max(1)
 				.optional()
 				.describe(
-					'Load per worker to aim for, up to 1. Lower keeps more spare workers',
+					'Load per worker to aim for, up to 1. Lower keeps more spare workers. Vast.ai itself uses 0.9',
 				),
 			cold_mult: z
 				.number()
 				.min(0)
 				.optional()
 				.describe(
-					'Total capacity (active and inactive) to maintain, as a multiple of the active capacity target.',
+					'Workers to keep in all, as a multiple of what the load needs. More of them cost more. Vast.ai itself uses 3',
 				),
 			cold_workers: z
 				.number()
@@ -258,26 +255,20 @@ export const vastaiEndpointInputSchemas = {
 				.describe(
 					'Most workers Vast.ai rents for this endpoint. It limits the cost. Vast.ai itself uses 20',
 				),
-			max_queue_time: z
-				.number()
-				.min(0)
+			max_queue_time: positive
 				.optional()
 				.describe(
-					'Maximum seconds of expected queue time allowed to build up on each worker before new requests wait in the endpoint queue.',
+					'Seconds a request may wait at a worker before new ones are held back. Vast.ai itself uses 30',
 				),
-			target_queue_time: z
-				.number()
-				.min(0)
+			target_queue_time: positive
 				.optional()
 				.describe(
-					'Endpoint-wide queue time, in seconds, above which the serverless engine scales up aggressively. Must not be greater than max_queue_time.',
+					'Seconds of waiting above which Vast.ai adds workers. Not more than max_queue_time. Vast.ai itself uses 10',
 				),
-			inactivity_timeout: z
-				.number()
-				.min(0)
+			inactivity_timeout: positive
 				.optional()
 				.describe(
-					'Seconds without queued or in-progress requests after which active workers are stopped down to the min_load floor. Not set by default. Once set, it can be changed but not removed.',
+					'Seconds without requests after which active workers stop. Once it is set, it can be changed but not taken away',
 				),
 			endpoint_state: z
 				.enum(['active', 'suspended', 'stopped'])
@@ -289,6 +280,11 @@ export const vastaiEndpointInputSchemas = {
 		.refine(
 			(value) => value.cold_workers <= value.max_workers,
 			'cold_workers is more than max_workers',
+		)
+		.refine(
+			(value) =>
+				(value.target_queue_time ?? 10) <= (value.max_queue_time ?? 30),
+			'target_queue_time is more than max_queue_time',
 		),
 	'envVars.list': z.strictObject({}),
 	'envVars.create': z.strictObject({
@@ -329,7 +325,9 @@ export const vastaiEndpointInputSchemas = {
 				.number()
 				.min(1)
 				.optional()
-				.describe('Disk size in GB. It cannot be changed later'),
+				.describe(
+					'Disk size in GB, 10 if you leave it out. It cannot be changed later',
+				),
 			runtype: z
 				.enum([
 					'ssh',
@@ -347,8 +345,8 @@ export const vastaiEndpointInputSchemas = {
 			target_state: z
 				.enum(['running', 'stopped'])
 				.optional()
-				.describe('Desired initial state of the instance'),
-			price: money
+				.describe('State to begin in. running if you leave it out'),
+			price: bid(128)
 				.optional()
 				.describe(
 					'Only for an interruptible instance: your bid for the machine in dollars an hour. Leave it out for a fixed price',
@@ -369,7 +367,9 @@ export const vastaiEndpointInputSchemas = {
 			onstart: z
 				.string()
 				.optional()
-				.describe('Commands to run when instance starts'),
+				.describe(
+					'Commands to run when the instance starts. They come back in reads as they are, so keep tokens in account variables',
+				),
 			args: z
 				.array(z.string())
 				.optional()
@@ -676,7 +676,7 @@ export const vastaiEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'Cold/stopped instance capacity target as multiple of hot capacity target',
+					'Workers to keep in all, as a multiple of what the load needs. More of them cost more',
 				),
 			cold_workers: z
 				.number()
@@ -699,26 +699,20 @@ export const vastaiEndpointInputSchemas = {
 				.describe(
 					'Floor on the load used to size the total pool of active and inactive workers, in load per second',
 				),
-			max_queue_time: z
-				.number()
-				.min(0)
+			max_queue_time: positive
 				.optional()
 				.describe(
-					'Maximum seconds of expected queue time allowed to build up on each worker',
+					'Seconds a request may wait at a worker before new ones are held back',
 				),
-			target_queue_time: z
-				.number()
-				.min(0)
+			target_queue_time: positive
 				.optional()
 				.describe(
-					'Endpoint-wide queue time, in seconds, above which the serverless engine scales up aggressively',
+					'Seconds of waiting above which Vast.ai adds workers. Not more than max_queue_time',
 				),
-			inactivity_timeout: z
-				.number()
-				.min(0)
+			inactivity_timeout: positive
 				.optional()
 				.describe(
-					'Seconds without queued or in-progress requests after which active workers are stopped down to the min_load floor. Can be changed but not removed once set.',
+					'Seconds without requests after which active workers stop. Once it is set, it can be changed but not taken away',
 				),
 			endpoint_state: z
 				.enum(['active', 'suspended', 'stopped'])
@@ -739,6 +733,13 @@ export const vastaiEndpointInputSchemas = {
 				value.max_workers === undefined ||
 				value.cold_workers <= value.max_workers,
 			'cold_workers is more than max_workers',
+		)
+		.refine(
+			(value) =>
+				value.target_queue_time === undefined ||
+				value.max_queue_time === undefined ||
+				value.target_queue_time <= value.max_queue_time,
+			'target_queue_time is more than max_queue_time',
 		),
 	'endpoints.delete': z.strictObject({
 		id: segment.describe('ID of the endpoint group to delete'),
@@ -950,7 +951,9 @@ export const vastaiEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Fewest GPUs someone must rent together'),
+			.describe(
+				'Fewest GPUs someone must rent together. 1 if you leave it out',
+			),
 		end_date: moment
 			.optional()
 			.describe('When the offer ends, in Unix seconds'),
@@ -973,71 +976,6 @@ export const vastaiEndpointInputSchemas = {
 				'Price for a GB of the volume. The same as price_disk if you leave it out',
 			),
 	}),
-	'instances.getLogs': z.strictObject({
-		id: segment.describe('ID of the instance to get logs from'),
-		tail: z
-			.number()
-			.int()
-			.min(1)
-			.optional()
-			.describe('How many lines from the end'),
-		filter: z
-			.string()
-			.optional()
-			.describe('Grep filter to apply to log entries'),
-		daemon_logs: z
-			.boolean()
-			.optional()
-			.describe('True for the log of the system instead of the container'),
-	}),
-	'gpuMetrics.getCurrent': z.strictObject({
-		verified: z
-			.enum(['yes', 'no', 'all'])
-			.optional()
-			.describe('Filter by verification status'),
-		hosting_type: z
-			.enum(['all', 'secure_cloud', 'community'])
-			.optional()
-			.describe('Filter by hosting type'),
-		num_gpus: z
-			.string()
-			.optional()
-			.describe('GPU count bucket or "all" for true population'),
-	}),
-	'gpuMetrics.listLocations': z.strictObject({}),
-	'gpuMetrics.getHistory': z
-		.strictObject({
-			gpu_name: z
-				.string()
-				.optional()
-				.describe(
-					'Comma-separated GPU names (e.g. "RTX 4090, H100_SXM") or "all". Defaults to RTX 5090, 4090, and 3090.',
-				),
-			verified: z
-				.enum(['yes', 'no', 'all'])
-				.optional()
-				.describe('Filter by verification status'),
-			hosting_type: z
-				.enum(['all', 'secure_cloud', 'community'])
-				.optional()
-				.describe('Filter by hosting type'),
-			num_gpus: z.string().optional().describe('GPU count bucket or "all"'),
-			start: moment.optional().describe('Unix timestamp for range start'),
-			end: moment.optional().describe('Unix timestamp for range end'),
-			step: z
-				.number()
-				.int()
-				.min(1)
-				.optional()
-				.describe('Seconds between data points (e.g. 3600 for hourly)'),
-		})
-		.refine(
-			(value) =>
-				value.start === undefined ||
-				value.end === undefined ||
-				value.start < value.end,
-			'start is after end',
-		),
 	'notifications.listTypes': z.strictObject({}),
 	'notifications.getPreferences': z.strictObject({
 		user_id: segment.describe('ID of the authenticated user.'),
@@ -1085,28 +1023,8 @@ export const vastaiEndpointInputSchemas = {
 			'ID of the machine to remove the default job from.',
 		),
 	}),
-	'teamMembers.remove': z.strictObject({
-		id: segment.describe('User ID of the team member to remove'),
-	}),
 	'machines.listReports': z.strictObject({
 		machine_id: segment.describe('The unique identifier of the machine.'),
-	}),
-	'machines.scheduleMaintenance': z.strictObject({
-		machine_id: segment.describe(
-			'ID of the machine to schedule maintenance for.',
-		),
-		sdate: z.iso
-			.datetime({ offset: true })
-			.describe('Start, such as 2027-01-15T14:00:00Z'),
-		duration: z.number().min(0).describe('Length in hours'),
-		maintenance_reason: z
-			.string()
-			.optional()
-			.describe('Reason for the maintenance.'),
-		maintenance_category: z
-			.enum(['power', 'internet', 'disk', 'gpu', 'software', 'other'])
-			.optional()
-			.describe('Category of the maintenance.'),
 	}),
 	'benchmarks.search': z.strictObject({
 		select_filters: filters().describe(
@@ -1447,12 +1365,6 @@ export const vastaiEndpointInputSchemas = {
 	'volumes.unlist': z.strictObject({
 		id: z.number().int().describe('ID of the volume listing to unlist'),
 	}),
-	'teamRoles.get': z.strictObject({
-		name: segment.describe('Name of the team role'),
-	}),
-	'teamRoles.delete': z.strictObject({
-		name: segment.describe('Name of the role to remove'),
-	}),
 	'account.listIpAddresses': z.strictObject({}),
 	'billing.getEarnings': z
 		.strictObject({
@@ -1490,6 +1402,49 @@ export const vastaiEndpointInputSchemas = {
 				(value.sday ?? 0) <= (value.eday ?? 0),
 			'Give sday and eday, with sday first',
 		),
+	'instances.getLogs': z.strictObject({
+		id: segment.describe('ID of the instance to get logs from'),
+		tail: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('How many lines from the end'),
+		filter: z
+			.string()
+			.optional()
+			.describe('Grep filter to apply to log entries'),
+		daemon_logs: z
+			.boolean()
+			.optional()
+			.describe('True for the log of the system instead of the container'),
+	}),
+	'teamMembers.remove': z.strictObject({
+		id: segment.describe('User ID of the team member to remove'),
+	}),
+	'machines.scheduleMaintenance': z.strictObject({
+		machine_id: segment.describe(
+			'ID of the machine to schedule maintenance for.',
+		),
+		sdate: z.iso
+			.datetime({ offset: true })
+			.describe('Start, such as 2027-01-15T14:00:00Z'),
+		duration: z.number().min(0).describe('Length in hours'),
+		maintenance_reason: z
+			.string()
+			.optional()
+			.describe('Reason for the maintenance.'),
+		maintenance_category: z
+			.enum(['power', 'internet', 'disk', 'gpu', 'software', 'other'])
+			.optional()
+			.describe('Category of the maintenance.'),
+	}),
+	'teamRoles.get': z.strictObject({
+		name: roleName.describe('Name of the team role'),
+	}),
+	'teamRoles.delete': z.strictObject({
+		name: roleName.describe('Name of the role to remove'),
+	}),
 };
 
 export const vastaiEndpointOutputSchemas = {
@@ -1714,100 +1669,102 @@ export const vastaiEndpointOutputSchemas = {
 	}),
 	'volumes.delete': z.looseObject({ success: flag }),
 	'instances.get': z.looseObject({
-		instances: z.looseObject({
-			id: count.nullish(),
-			actual_status: text.nullish(),
-			intended_status: text.nullish(),
-			cur_state: text.nullish(),
-			next_state: text.nullish(),
-			label: text.nullish(),
-			template_id: count.nullish(),
-			template_hash_id: text.nullish(),
-			template_name: text.nullish(),
-			image_uuid: text.nullish(),
-			image_args: z.array(text).nullish(),
-			image_runtype: text.nullish(),
-			extra_env: z.array(z.union([text, z.array(text)])).nullish(),
-			onstart: text.nullish(),
-			jupyter_token: text.nullish(),
-			status_msg: text.nullish(),
-			local_ipaddrs: text.nullish(),
-			ssh_host: text.nullish(),
-			ssh_idx: text.nullish(),
-			ssh_port: count.nullish(),
-			machine_dir_ssh_port: count.nullish(),
-			machine_id: count.nullish(),
-			bundle_id: count.nullish(),
-			start_date: count.nullish(),
-			end_date: count.nullish(),
-			uptime_mins: count.nullish(),
-			duration: count.nullish(),
-			cpu_arch: text.nullish(),
-			cpu_cores: count.nullish(),
-			cpu_cores_effective: count.nullish(),
-			cpu_name: text.nullish(),
-			cpu_ram: count.nullish(),
-			cpu_util: count.nullish(),
-			mem_limit: count.nullish(),
-			mem_usage: count.nullish(),
-			vmem_usage: count.nullish(),
-			gpu_name: text.nullish(),
-			gpu_arch: text.nullish(),
-			gpu_totalram: count.nullish(),
-			gpu_ram: count.nullish(),
-			gpu_util: count.nullish(),
-			gpu_temp: count.nullish(),
-			gpu_frac: count.nullish(),
-			gpu_lanes: count.nullish(),
-			gpu_mem_bw: count.nullish(),
-			bw_nvlink: count.nullish(),
-			disk_name: text.nullish(),
-			disk_space: count.nullish(),
-			disk_bw: count.nullish(),
-			disk_util: count.nullish(),
-			disk_usage: count.nullish(),
-			direct_port_count: count.nullish(),
-			direct_port_start: count.nullish(),
-			direct_port_end: count.nullish(),
-			ports: z.array(count).nullish(),
-			static_ip: flag.nullish(),
-			public_ipaddr: text.nullish(),
-			geolocation: text.nullish(),
-			verification: text.nullish(),
-			rentable: flag.nullish(),
-			host_id: count.nullish(),
-			hosting_type: count.nullish(),
-			min_bid: count.nullish(),
-			is_bid: flag.nullish(),
-			dph_base: count.nullish(),
-			dph_total: count.nullish(),
-			dlperf: count.nullish(),
-			dlperf_per_dphtotal: count.nullish(),
-			flops_per_dphtotal: count.nullish(),
-			total_flops: count.nullish(),
-			score: count.nullish(),
-			reliability2: count.nullish(),
-			os_version: text.nullish(),
-			mobo_name: text.nullish(),
-			pci_gen: count.nullish(),
-			pcie_bw: count.nullish(),
-			num_gpus: count.nullish(),
-			logo: text.nullish(),
-			webpage: text.nullish(),
-			search: map.nullish(),
-			instance: map.nullish(),
-			storage_cost: count.nullish(),
-			storage_total_cost: count.nullish(),
-			vram_costperhour: count.nullish(),
-			credit_balance: count.nullish(),
-			credit_discount: count.nullish(),
-			credit_discount_max: count.nullish(),
-			client_run_time: count.nullish(),
-			host_run_time: count.nullish(),
-			external: flag.nullish(),
-			time_remaining: text.nullish(),
-			time_remaining_isbid: text.nullish(),
-		}),
+		instances: z
+			.looseObject({
+				id: count.nullish(),
+				actual_status: text.nullish(),
+				intended_status: text.nullish(),
+				cur_state: text.nullish(),
+				next_state: text.nullish(),
+				label: text.nullish(),
+				template_id: count.nullish(),
+				template_hash_id: text.nullish(),
+				template_name: text.nullish(),
+				image_uuid: text.nullish(),
+				image_args: z.array(text).nullish(),
+				image_runtype: text.nullish(),
+				extra_env: z.array(z.union([text, z.array(text)])).nullish(),
+				onstart: text.nullish(),
+				jupyter_token: text.nullish(),
+				status_msg: text.nullish(),
+				local_ipaddrs: text.nullish(),
+				ssh_host: text.nullish(),
+				ssh_idx: text.nullish(),
+				ssh_port: count.nullish(),
+				machine_dir_ssh_port: count.nullish(),
+				machine_id: count.nullish(),
+				bundle_id: count.nullish(),
+				start_date: count.nullish(),
+				end_date: count.nullish(),
+				uptime_mins: count.nullish(),
+				duration: count.nullish(),
+				cpu_arch: text.nullish(),
+				cpu_cores: count.nullish(),
+				cpu_cores_effective: count.nullish(),
+				cpu_name: text.nullish(),
+				cpu_ram: count.nullish(),
+				cpu_util: count.nullish(),
+				mem_limit: count.nullish(),
+				mem_usage: count.nullish(),
+				vmem_usage: count.nullish(),
+				gpu_name: text.nullish(),
+				gpu_arch: text.nullish(),
+				gpu_totalram: count.nullish(),
+				gpu_ram: count.nullish(),
+				gpu_util: count.nullish(),
+				gpu_temp: count.nullish(),
+				gpu_frac: count.nullish(),
+				gpu_lanes: count.nullish(),
+				gpu_mem_bw: count.nullish(),
+				bw_nvlink: count.nullish(),
+				disk_name: text.nullish(),
+				disk_space: count.nullish(),
+				disk_bw: count.nullish(),
+				disk_util: count.nullish(),
+				disk_usage: count.nullish(),
+				direct_port_count: count.nullish(),
+				direct_port_start: count.nullish(),
+				direct_port_end: count.nullish(),
+				ports: z.array(count).nullish(),
+				static_ip: flag.nullish(),
+				public_ipaddr: text.nullish(),
+				geolocation: text.nullish(),
+				verification: text.nullish(),
+				rentable: flag.nullish(),
+				host_id: count.nullish(),
+				hosting_type: count.nullish(),
+				min_bid: count.nullish(),
+				is_bid: flag.nullish(),
+				dph_base: count.nullish(),
+				dph_total: count.nullish(),
+				dlperf: count.nullish(),
+				dlperf_per_dphtotal: count.nullish(),
+				flops_per_dphtotal: count.nullish(),
+				total_flops: count.nullish(),
+				score: count.nullish(),
+				reliability2: count.nullish(),
+				os_version: text.nullish(),
+				mobo_name: text.nullish(),
+				pci_gen: count.nullish(),
+				pcie_bw: count.nullish(),
+				num_gpus: count.nullish(),
+				logo: text.nullish(),
+				webpage: text.nullish(),
+				search: map.nullish(),
+				instance: map.nullish(),
+				storage_cost: count.nullish(),
+				storage_total_cost: count.nullish(),
+				vram_costperhour: count.nullish(),
+				credit_balance: count.nullish(),
+				credit_discount: count.nullish(),
+				credit_discount_max: count.nullish(),
+				client_run_time: count.nullish(),
+				host_run_time: count.nullish(),
+				external: flag.nullish(),
+				time_remaining: text.nullish(),
+				time_remaining_isbid: text.nullish(),
+			})
+			.nullable(),
 	}),
 	'instances.setState': z.looseObject({ success: flag }),
 	'instances.setLabel': z.looseObject({ success: flag }),
@@ -1922,93 +1879,6 @@ export const vastaiEndpointOutputSchemas = {
 		extended: count.nullish(),
 		msg: text.nullish(),
 	}),
-	'instances.getLogs': z.looseObject({
-		success: flag.nullish(),
-		result_url: text.nullish(),
-		msg: text.nullish(),
-	}),
-	'gpuMetrics.getCurrent': z.looseObject({
-		success: flag.nullish(),
-		gpus: z
-			.array(
-				z.looseObject({
-					gpu_name: text.nullish(),
-					total: count.nullish(),
-					available: count.nullish(),
-					rented_verified: count.nullish(),
-					avail_verified: count.nullish(),
-					rented_unverified: count.nullish(),
-					avail_unverified: count.nullish(),
-					usage: count.nullish(),
-					usage_30d: count.nullish(),
-					dlperf: count.nullish(),
-					tflops: count.nullish(),
-					price_p10: count.nullish(),
-					price_p25: count.nullish(),
-					price_median: count.nullish(),
-					price_p75: count.nullish(),
-					price_p90: count.nullish(),
-					tflops_per_dollar: count.nullish(),
-					dlperf_per_dollar: count.nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'gpuMetrics.listLocations': z.looseObject({
-		success: flag.nullish(),
-		locations: z.array(
-			z.looseObject({
-				latitude: count.nullish(),
-				longitude: count.nullish(),
-				city: text.nullish(),
-				country_code: text.nullish(),
-				gpu_name: text.nullish(),
-				rented: flag.nullish(),
-				verified: flag.nullish(),
-				datacenter: flag.nullish(),
-				num_gpus: count.nullish(),
-			}),
-		),
-	}),
-	'gpuMetrics.getHistory': z.looseObject({
-		success: flag.nullish(),
-		gpus: z
-			.record(
-				z.string(),
-				z.looseObject({
-					supply_demand: z
-						.looseObject({
-							timestamps: z.array(count).nullish(),
-							rented_verified: z.array(count).nullish(),
-							avail_verified: z.array(count).nullish(),
-							rented_unverified: z.array(count).nullish(),
-							avail_unverified: z.array(count).nullish(),
-							total: z.array(count).nullish(),
-						})
-						.nullish(),
-					pricing: z
-						.looseObject({
-							timestamps: z.array(count).nullish(),
-							rented_p10: z.array(count).nullish(),
-							rented_median: z.array(count).nullish(),
-							rented_p90: z.array(count).nullish(),
-							avail_p10: z.array(count).nullish(),
-							avail_median: z.array(count).nullish(),
-							avail_p90: z.array(count).nullish(),
-						})
-						.nullish(),
-					stats: z
-						.looseObject({
-							tflops: count.nullish(),
-							dlperf: count.nullish(),
-							tflops_per_dollar: count.nullish(),
-							dlperf_per_dollar: count.nullish(),
-						})
-						.nullish(),
-				}),
-			)
-			.nullish(),
-	}),
 	'notifications.listTypes': z.looseObject({
 		success: flag.nullish(),
 		notification_types: z.array(
@@ -2082,10 +1952,6 @@ export const vastaiEndpointOutputSchemas = {
 		machine_id: count.nullish(),
 		user_id: count.nullish(),
 	}),
-	'teamMembers.remove': z.looseObject({
-		status: text.nullish(),
-		message: text.nullish(),
-	}),
 	'machines.listReports': z.array(
 		z.looseObject({
 			problem: text.nullish(),
@@ -2093,10 +1959,6 @@ export const vastaiEndpointOutputSchemas = {
 			created_at: text.nullish(),
 		}),
 	),
-	'machines.scheduleMaintenance': z.looseObject({
-		success: flag.nullish(),
-		you_sent: text.nullish(),
-	}),
 	'benchmarks.search': z.array(
 		z.looseObject({
 			contract_id: count.nullish(),
@@ -2455,15 +2317,6 @@ export const vastaiEndpointOutputSchemas = {
 		success: flag.nullish(),
 		msg: text.nullish(),
 	}),
-	'teamRoles.get': z.looseObject({
-		id: count,
-		name: text.nullish(),
-		permissions: z.array(text).nullish(),
-	}),
-	'teamRoles.delete': z.looseObject({
-		status: text.nullish(),
-		message: text.nullish(),
-	}),
 	'account.listIpAddresses': z.looseObject({
 		success: flag.nullish(),
 		results: z.array(
@@ -2523,5 +2376,27 @@ export const vastaiEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+	}),
+	'instances.getLogs': z.looseObject({
+		success: flag.nullish(),
+		result_url: text.nullish(),
+		msg: text.nullish(),
+	}),
+	'teamMembers.remove': z.looseObject({
+		status: text.nullish(),
+		message: text.nullish(),
+	}),
+	'machines.scheduleMaintenance': z.looseObject({
+		success: flag.nullish(),
+		you_sent: text.nullish(),
+	}),
+	'teamRoles.get': z.looseObject({
+		id: count,
+		name: text.nullish(),
+		permissions: z.array(text).nullish(),
+	}),
+	'teamRoles.delete': z.looseObject({
+		status: text.nullish(),
+		message: text.nullish(),
 	}),
 };

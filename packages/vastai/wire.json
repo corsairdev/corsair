@@ -150,7 +150,7 @@
     "method": "PUT",
     "path": "https://console.vast.ai/api/v0/instances/bid_price/12345678/",
     "query": [],
-    "body": { "price": 0.17 },
+    "body": { "price": 0.17, "client_id": "me" },
     "encode": "json",
     "accept": "application/json",
     "status": 200,
@@ -1418,130 +1418,6 @@
     "risk": "destructive"
   },
   {
-    "id": "instances.getLogs",
-    "args": {
-      "id": 12345678,
-      "tail": 1000,
-      "filter": "example",
-      "daemon_logs": true
-    },
-    "method": "PUT",
-    "path": "https://console.vast.ai/api/v0/instances/request_logs/12345678",
-    "query": [],
-    "body": { "tail": "1000", "filter": "example", "daemon_logs": "true" },
-    "encode": "json",
-    "accept": "application/json",
-    "status": 200,
-    "response": {
-      "success": true,
-      "result_url": "https://s3.amazonaws.com/vast.ai/instance_logs/{hash}.log",
-      "msg": "example"
-    },
-    "risk": "read",
-    "unconfirmed": true
-  },
-  {
-    "id": "gpuMetrics.getCurrent",
-    "args": { "verified": "yes", "hosting_type": "all", "num_gpus": "example" },
-    "method": "GET",
-    "path": "https://console.vast.ai/api/v0/metrics/gpu/current/",
-    "query": [
-      ["verified", "yes"],
-      ["hosting_type", "all"],
-      ["num_gpus", "example"]
-    ],
-    "body": null,
-    "encode": "",
-    "accept": "application/json",
-    "status": 200,
-    "response": {
-      "success": true,
-      "gpus": [
-        {
-          "gpu_name": "RTX 4090",
-          "total": 25,
-          "available": 25,
-          "rented_verified": 25,
-          "avail_verified": 25,
-          "rented_unverified": 25,
-          "avail_unverified": 25,
-          "usage": 25,
-          "usage_30d": 25,
-          "dlperf": 25,
-          "tflops": 25,
-          "price_p10": 25,
-          "price_p25": 25,
-          "price_median": 25,
-          "price_p75": 25,
-          "price_p90": 25,
-          "tflops_per_dollar": 25,
-          "dlperf_per_dollar": 25
-        }
-      ]
-    },
-    "risk": "read",
-    "unconfirmed": true
-  },
-  {
-    "id": "gpuMetrics.listLocations",
-    "args": {},
-    "method": "GET",
-    "path": "https://console.vast.ai/api/v0/metrics/gpu/locations/",
-    "query": [],
-    "body": null,
-    "encode": "",
-    "accept": "application/json",
-    "status": 200,
-    "response": {
-      "success": true,
-      "locations": [
-        {
-          "latitude": 37.7749,
-          "longitude": -122.4194,
-          "city": "San Francisco",
-          "country_code": "US",
-          "gpu_name": "RTX 4090",
-          "rented": true,
-          "verified": true,
-          "datacenter": true,
-          "num_gpus": 4
-        }
-      ]
-    },
-    "risk": "read",
-    "unconfirmed": true
-  },
-  {
-    "id": "gpuMetrics.getHistory",
-    "args": {
-      "gpu_name": "RTX 4090",
-      "verified": "yes",
-      "hosting_type": "all",
-      "num_gpus": "example",
-      "start": 1767225600,
-      "end": 1767312000,
-      "step": 25
-    },
-    "method": "GET",
-    "path": "https://console.vast.ai/api/v0/metrics/gpu/history/",
-    "query": [
-      ["gpu_name", "RTX 4090"],
-      ["verified", "yes"],
-      ["hosting_type", "all"],
-      ["num_gpus", "example"],
-      ["start", "1767225600"],
-      ["end", "1767312000"],
-      ["step", "25"]
-    ],
-    "body": null,
-    "encode": "",
-    "accept": "application/json",
-    "status": 200,
-    "response": { "success": true, "gpus": {} },
-    "risk": "read",
-    "unconfirmed": true
-  },
-  {
     "id": "notifications.listTypes",
     "args": {},
     "method": "GET",
@@ -1593,7 +1469,23 @@
     "args": {
       "user_id": 123456,
       "notification_preferences": {
-        "client": { "low_credit": { "email": true, "webhooks": false } }
+        "client": {
+          "low_credit": { "email": true, "webhooks": true },
+          "billing_failed": { "email": true, "webhooks": true },
+          "payment_receipt": { "email": true, "webhooks": true },
+          "instance_created": { "email": true, "webhooks": true },
+          "instance_started": { "email": true, "webhooks": true },
+          "instance_stopped": { "email": true, "webhooks": true },
+          "instance_offline": { "email": true, "webhooks": true },
+          "instance_online": { "email": true, "webhooks": true },
+          "outbid": { "email": true, "webhooks": true },
+          "upcoming_downtime": { "email": true, "webhooks": true }
+        },
+        "host": {
+          "machine_offline": { "email": true, "webhooks": true },
+          "machine_error": { "email": true, "webhooks": true },
+          "maintenance_scheduled": { "email": true, "webhooks": true }
+        }
       }
     },
     "method": "PUT",
@@ -1601,7 +1493,23 @@
     "query": [],
     "body": {
       "notification_preferences": {
-        "client": { "low_credit": { "email": true, "webhooks": false } }
+        "client": {
+          "low_credit": { "email": true, "webhooks": true },
+          "billing_failed": { "email": true, "webhooks": true },
+          "payment_receipt": { "email": true, "webhooks": true },
+          "instance_created": { "email": true, "webhooks": true },
+          "instance_started": { "email": true, "webhooks": true },
+          "instance_stopped": { "email": true, "webhooks": true },
+          "instance_offline": { "email": true, "webhooks": true },
+          "instance_online": { "email": true, "webhooks": true },
+          "outbid": { "email": true, "webhooks": true },
+          "upcoming_downtime": { "email": true, "webhooks": true }
+        },
+        "host": {
+          "machine_offline": { "email": true, "webhooks": true },
+          "machine_error": { "email": true, "webhooks": true },
+          "maintenance_scheduled": { "email": true, "webhooks": true }
+        }
       }
     },
     "encode": "json",
@@ -1788,23 +1696,6 @@
     "unconfirmed": true
   },
   {
-    "id": "teamMembers.remove",
-    "args": { "id": 123456 },
-    "method": "DELETE",
-    "path": "https://console.vast.ai/api/v0/team/members/123456",
-    "query": [],
-    "body": null,
-    "encode": "",
-    "accept": "application/json",
-    "status": 200,
-    "response": {
-      "status": "success",
-      "message": "User removed from the team."
-    },
-    "risk": "destructive",
-    "unconfirmed": true
-  },
-  {
     "id": "machines.listReports",
     "args": { "machine_id": 54321 },
     "method": "GET",
@@ -1822,31 +1713,6 @@
       }
     ],
     "risk": "read",
-    "unconfirmed": true
-  },
-  {
-    "id": "machines.scheduleMaintenance",
-    "args": {
-      "machine_id": 54321,
-      "sdate": "2027-01-15T14:00:00Z",
-      "duration": 2,
-      "maintenance_reason": "Routine hardware check",
-      "maintenance_category": "software"
-    },
-    "method": "PUT",
-    "path": "https://console.vast.ai/api/v0/machines/54321/dnotify",
-    "query": [],
-    "body": {
-      "sdate": 1800021600,
-      "duration": 2,
-      "maintenance_reason": "Routine hardware check",
-      "maintenance_category": "software"
-    },
-    "encode": "json",
-    "accept": "application/json",
-    "status": 200,
-    "response": { "success": true, "you_sent": "2 notifications sent" },
-    "risk": "destructive",
     "unconfirmed": true
   },
   {
@@ -2956,38 +2822,6 @@
     "unconfirmed": true
   },
   {
-    "id": "teamRoles.get",
-    "args": { "name": "developer" },
-    "method": "GET",
-    "path": "https://console.vast.ai/api/v0/team/roles/developer",
-    "query": [],
-    "body": null,
-    "encode": "",
-    "accept": "application/json",
-    "status": 200,
-    "response": {
-      "id": 12345678,
-      "name": "admin",
-      "permissions": ["read", "write"]
-    },
-    "risk": "read",
-    "unconfirmed": true
-  },
-  {
-    "id": "teamRoles.delete",
-    "args": { "name": "developer" },
-    "method": "DELETE",
-    "path": "https://console.vast.ai/api/v0/team/roles/developer",
-    "query": [],
-    "body": null,
-    "encode": "",
-    "accept": "application/json",
-    "status": 200,
-    "response": { "status": "success", "message": "Role removed from team" },
-    "risk": "destructive",
-    "unconfirmed": true
-  },
-  {
     "id": "account.listIpAddresses",
     "args": {},
     "method": "GET",
@@ -3063,6 +2897,103 @@
       ]
     },
     "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "instances.getLogs",
+    "args": {
+      "id": 12345678,
+      "tail": 1000,
+      "filter": "example",
+      "daemon_logs": true
+    },
+    "method": "PUT",
+    "path": "https://console.vast.ai/api/v0/instances/request_logs/12345678/",
+    "query": [],
+    "body": { "tail": "1000", "filter": "example", "daemon_logs": "true" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "success": true,
+      "result_url": "https://s3.amazonaws.com/vast.ai/instance_logs/{hash}.log",
+      "msg": "example"
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "teamMembers.remove",
+    "args": { "id": 123456 },
+    "method": "DELETE",
+    "path": "https://console.vast.ai/api/v0/team/members/123456/",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "status": "success",
+      "message": "User removed from the team."
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "machines.scheduleMaintenance",
+    "args": {
+      "machine_id": 54321,
+      "sdate": "2027-01-15T14:00:00Z",
+      "duration": 2,
+      "maintenance_reason": "Routine hardware check",
+      "maintenance_category": "software"
+    },
+    "method": "PUT",
+    "path": "https://console.vast.ai/api/v0/machines/54321/dnotify/",
+    "query": [],
+    "body": {
+      "sdate": 1800021600,
+      "duration": 2,
+      "maintenance_reason": "Routine hardware check",
+      "maintenance_category": "software"
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "success": true, "you_sent": "2 notifications sent" },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "teamRoles.get",
+    "args": { "name": "developer" },
+    "method": "GET",
+    "path": "https://console.vast.ai/api/v0/team/roles/developer/",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 12345678,
+      "name": "admin",
+      "permissions": ["read", "write"]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "teamRoles.delete",
+    "args": { "name": "developer" },
+    "method": "DELETE",
+    "path": "https://console.vast.ai/api/v0/team/roles/developer/",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "status": "success", "message": "Role removed from team" },
+    "risk": "destructive",
     "unconfirmed": true
   }
 ]

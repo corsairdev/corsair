@@ -27,8 +27,9 @@ function operation<K extends Id>(
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
-		const { riskLevel }: Route = routes[id];
+		// An answer nobody documented is no proof that a change is done.
 		if (!output.success) {
+			const { riskLevel }: Route = routes[id];
 			const place = output.error.issues[0]?.path.join('.') || 'the top level';
 			throw new Error(
 				riskLevel === 'read'
@@ -67,12 +68,12 @@ export const endpoints = {
 		destroy: operation('instances.destroy'),
 		removeSshKey: operation('instances.removeSshKey'),
 		runCommand: operation('instances.runCommand'),
-		getLogs: operation('instances.getLogs'),
 		prepay: operation('instances.prepay'),
 		reboot: operation('instances.reboot'),
 		recycle: operation('instances.recycle'),
 		getDeposit: operation('instances.getDeposit'),
 		list: operation('instances.list'),
+		getLogs: operation('instances.getLogs'),
 	},
 	files: {
 		copy: operation('files.copy'),
@@ -86,11 +87,11 @@ export const endpoints = {
 		offer: operation('machines.offer'),
 		removeDefaultJob: operation('machines.removeDefaultJob'),
 		listReports: operation('machines.listReports'),
-		scheduleMaintenance: operation('machines.scheduleMaintenance'),
 		setDefaultJob: operation('machines.setDefaultJob'),
 		setMinimumBid: operation('machines.setMinimumBid'),
 		list: operation('machines.list'),
 		unlist: operation('machines.unlist'),
+		scheduleMaintenance: operation('machines.scheduleMaintenance'),
 	},
 	apiKeys: {
 		list: operation('apiKeys.list'),
@@ -154,11 +155,6 @@ export const endpoints = {
 		searchOffers: operation('volumes.searchOffers'),
 		unlist: operation('volumes.unlist'),
 	},
-	gpuMetrics: {
-		getCurrent: operation('gpuMetrics.getCurrent'),
-		listLocations: operation('gpuMetrics.listLocations'),
-		getHistory: operation('gpuMetrics.getHistory'),
-	},
 	notifications: {
 		listTypes: operation('notifications.listTypes'),
 		getPreferences: operation('notifications.getPreferences'),
@@ -169,10 +165,6 @@ export const endpoints = {
 		update: operation('webhooks.update'),
 		delete: operation('webhooks.delete'),
 		sendTest: operation('webhooks.sendTest'),
-	},
-	teamMembers: {
-		remove: operation('teamMembers.remove'),
-		list: operation('teamMembers.list'),
 	},
 	benchmarks: { search: operation('benchmarks.search') },
 	offers: { search: operation('offers.search') },
@@ -190,4 +182,8 @@ export const endpoints = {
 		stop: operation('deployments.stop'),
 	},
 	subaccounts: { list: operation('subaccounts.list') },
+	teamMembers: {
+		list: operation('teamMembers.list'),
+		remove: operation('teamMembers.remove'),
+	},
 };

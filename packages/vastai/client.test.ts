@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { routes } from './endpoints/routes';
 import { vastai } from './index';
 
 const app = createCorsair({
@@ -54,8 +55,11 @@ it('hides keys, notebook tokens and the values of variables', async () => {
 			extra_env: [
 				['HF_TOKEN', 'hf_secret'],
 				['-p 70001:70001', '1'],
+				['-p secret', '1'],
+				['-e A=secret', '1'],
 				'A=secret',
 				'-p 80:80',
+				'-p 80:80 -e A=secret',
 			],
 		},
 	});
@@ -67,7 +71,10 @@ it('hides keys, notebook tokens and the values of variables', async () => {
 				['HF_TOKEN', '[set]'],
 				['-p 70001:70001', '1'],
 				'[set]',
+				'[set]',
+				'[set]',
 				'-p 80:80',
+				'[set]',
 			],
 		},
 	});
@@ -93,13 +100,21 @@ it('hides keys, notebook tokens and the values of variables', async () => {
 
 it.each([
 	['-e A=s1 -p 80:80 --env B=s2', '-e A=[set] -p 80:80 --env B=[set]'],
-	['-eA=s1 --env=B=s2 --disk=50', '-eA=[set] --env=B=[set] --disk=50'],
-	[`-e A="s1 s2" -e 'B=s3 s4' -h box`, '-e A=[set] -e B=[set] -h box'],
+	['-eA=s1 --env=B=s2 --disk=50', '-e A=[set] --env B=[set] --disk 50'],
+	[`-e A="s1 s2" -e 'B=s3 s4' -h box`, '-e A=[set] -e B=[set] [set]'],
+	[`-e 'A'='s1' -e "B"="s2" -e=C=s3`, '-e A=[set] -e B=[set] -e C=[set]'],
+	[`"-e" A=s1 '--env'=B=s2`, '-e A=[set] --env B=[set]'],
 	['-e A=s1\\ s2 --ssh', '-e A=[set] --ssh'],
+	['-e s1 -e s2=', '-e [set] -e s2=[set]'],
+	['-p 80:80/udp -p s1 --publish=443', '-p 80:80/udp -p [set] --publish 443'],
 	[`--env '-e A=s1 -p 80:80' --ssh`, `--env '-e A=[set] -p 80:80' --ssh`],
-	[`--login '-u sam -p s1 docker.io' --ssh`, '--login [set] --ssh'],
-	['--token=s1 --hf-token s2', '--token=[set] --hf-token [set]'],
+	[`--env "-e A='s1 s2' -h box"`, `--env '-e A=[set] [set]'`],
+	[`--login '-u sam -p s1 docker.io' --ssh`, '[set] --ssh'],
+	[`"--login" s1 --direct`, '[set] --direct'],
+	['--token=s1 --hf-token s2 --jupyter', '[set] --jupyter'],
 	['-p 80:80 "never closed s1', '-p 80:80 [set]'],
+	["-e A='never closed s1", '-e A=[set] [set]'],
+	['s1', '[set]'],
 ])('shows the options %s without the values', async (given, shown) => {
 	answer({
 		success: true,
@@ -115,7 +130,7 @@ it.each([
 		success: true,
 		results: [{ id: 1, launch_args: shown }],
 	});
-	expect(shown).not.toMatch(/s\d/);
+	expect(shown).not.toMatch(/s1|s[23](?!=)/);
 });
 
 it('shows only the host of a webhook address', async () => {
@@ -205,4 +220,35 @@ it('says to check a rental whose answer got lost', async () => {
 		app.instances.create({ id: 1, image: 'ubuntu:24.04' }),
 	).rejects.toThrow('Check the outcome');
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('hides the key that comes with a new instance', async () => {
+	answer({ success: true, new_contract: 7, instance_api_key: 'secret' });
+	expect(await app.instances.create({ id: 1, image: 'a' })).toEqual({
+		success: true,
+		new_contract: 7,
+		instance_api_key: '[set]',
+	});
+});
+
+it('sends a bid with the client Vast.ai asks for', async () => {
+	answer({ success: true });
+	await app.instances.changeBid({ id: 1, price: 0.2 });
+	expect(sent().body).toEqual({ client_id: 'me', price: 0.2 });
+});
+
+it('reads an instance that is gone', async () => {
+	answer({ instances: null } as object);
+	expect(await app.instances.get({ id: 1 })).toEqual({ instances: null });
+});
+
+// Vast.ai redirects an address without the last slash, and a redirect is refused.
+it('ends every address with a slash', () => {
+	for (const { path } of Object.values(routes)) expect(path).toMatch(/\/$/);
+});
+
+it('takes a role with a space in its name', async () => {
+	answer({ success: true });
+	await app.teamRoles.delete({ name: 'data team' });
+	expect(sent().url.pathname).toBe('/api/v0/team/roles/data%20team/');
 });
