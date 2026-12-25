@@ -7,7 +7,7 @@ function sdk(key?: string) {
 		plugins: [secedgar({ key, permissions: { mode: 'open' } })],
 	}).secedgar.api;
 }
-const api = sdk('Example Research admin@example.com');
+const api = sdk('Corsair Tests fixture@corsair.dev');
 function answer(body: object | string, init?: ResponseInit) {
 	const text = typeof body === 'string' ? body : JSON.stringify(body);
 	return jest
@@ -22,9 +22,12 @@ describe('the contact', () => {
 	it.each([
 		undefined,
 		'',
-		'admin@example.com',
-		'Example Research',
-		'Example\r\nX-Other: 1 admin@example.com',
+		'fixture@corsair.dev',
+		'Corsair Tests',
+		'Corsair\r\nX-Other: 1 fixture@corsair.dev',
+		'Example Research admin@example.com',
+		'Research admin@mail.example.org',
+		'Société Générale fixture@corsair.dev',
 	])('makes no call with %j and says what to add', async (contact) => {
 		const sent = answer({});
 		const error = await sdk(contact)
@@ -36,13 +39,13 @@ describe('the contact', () => {
 	});
 	it('goes into the User-Agent and nowhere else', async () => {
 		const sent = answer({ cik: '1', name: 'A' });
-		await sdk(' Smith & Sons, Inc. neil@example.com ').companies.get({
+		await sdk(' Smith & Sons, Inc. neil@corsair.dev ').companies.get({
 			cik: '1',
 		});
-		expect(address(sent).href).not.toContain('example.com');
+		expect(address(sent).href).not.toContain('corsair.dev');
 		const headers = new Headers(sent.mock.calls[0]?.[1]?.headers);
 		expect(headers.get('user-agent')).toBe(
-			'Smith & Sons, Inc. neil@example.com Corsair-SecEdgar/0.1.0',
+			'Smith & Sons, Inc. neil@corsair.dev Corsair-SecEdgar/0.1.0',
 		);
 	});
 	it('counts as wrong when the SEC does not accept it', async () => {
@@ -111,14 +114,51 @@ describe('filings.list', () => {
 		const list = await api.filings.list({ cik: '1', older_file: older.name });
 		expect(address(sent).pathname).toBe(`/submissions/${older.name}`);
 		expect(list.total).toBe(3);
+		expect(list).not.toHaveProperty('older_files');
 		await expect(
 			api.filings.list({ cik: '2', older_file: older.name }),
 		).rejects.toThrow('another cik');
 	});
 });
 
+it('says that filings can be in another file', async () => {
+	answer({ cik: '1', filings: { recent: table, files: [older] } });
+	await expect(
+		api.filings.list({ cik: '1', forms: ['10-K'], filed_from: '2005-01-01' }),
+	).resolves.toMatchObject({
+		total: 2,
+		note: expect.stringContaining('goes back to 2023-02-01'),
+	});
+	await expect(
+		api.filings.list({ cik: '1', forms: ['10K'] }),
+	).resolves.toMatchObject({
+		total: 0,
+		note: expect.stringContaining('No filing in this file matches'),
+	});
+});
+it.each([
+	[
+		'filed_to is before filed_from',
+		{ filed_from: '2024-02-01', filed_to: '2024-01-01' },
+	],
+	['starts in 2001', { filed_from: '1999-01-01' }],
+	['starts in 2001', { filed_to: '1999-01-01' }],
+])('refuses dates that find nothing: %s %j', async (reason, days) => {
+	const sent = answer({});
+	await expect(api.filings.search({ text: 'x', ...days })).rejects.toThrow(
+		reason,
+	);
+	expect(sent).not.toHaveBeenCalled();
+});
+
 describe('filings.search', () => {
 	const page = { hits: { total: { value: 0 }, hits: [] } };
+	it('says what to check when nothing matches', async () => {
+		answer(page);
+		await expect(api.filings.search({ text: 'x' })).resolves.toMatchObject({
+			note: expect.stringContaining('No document matches every input'),
+		});
+	});
 	it('closes an open range, which the SEC would ignore', async () => {
 		const sent = answer(page);
 		await api.filings.search({
@@ -187,6 +227,22 @@ it('puts an exact ticker first and says how many there are', async () => {
 	await expect(api.companies.find({ text: 'a', limit: 1 })).resolves.toEqual({
 		total: 2,
 		companies: [{ cik: 2, ticker: 'A', title: 'Agilent' }],
+	});
+});
+it.each(['BRK.B', 'brk/b', 'BRK-B'])('finds the ticker %s', async (text) => {
+	answer({
+		0: { cik_str: 1067983, ticker: 'BRK-B', title: 'BERKSHIRE HATHAWAY INC' },
+	});
+	await expect(api.companies.find({ text })).resolves.toMatchObject({
+		total: 1,
+	});
+});
+it('does not take a missing ticker for a company without filings', async () => {
+	answer({});
+	await expect(api.companies.find({ text: 'twitter' })).resolves.toEqual({
+		total: 0,
+		companies: [],
+		note: expect.stringContaining('filings.search finds'),
 	});
 });
 it.each([320193, '320193', 'CIK0000320193'])(

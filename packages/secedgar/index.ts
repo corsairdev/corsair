@@ -90,7 +90,7 @@ export function secedgar<const T extends SecEdgarPluginOptions>(
 				throw new AuthMissingError(
 					'secedgar',
 					'api_key',
-					'The SEC asks every caller for a company or name and an email address. None is saved, or the text is not valid. Add your own to this connection, in the form: Example Research admin@example.com',
+					'The SEC asks every caller for a company or name and an email address. None is saved, or the text is not valid. Add your own to this connection, in the form: Example Research admin@example.com. Use plain letters without accents. An address at example.com is not accepted.',
 				);
 			return contact;
 		},

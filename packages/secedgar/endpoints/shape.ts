@@ -22,12 +22,14 @@ export const folder = (a: { cik: string; accession_number: string }) =>
 export const findCompanies = (text: string, limit: number) =>
 	shaped(Tickers, (reply) => {
 		const wanted = text.toLowerCase();
+		// The SEC writes BRK-B where others write BRK.B or BRK/B.
+		const ticker = wanted.replace(/[./\s]/g, '-');
 		const all = Object.values(reply).map((c) => ({
 			cik: c.cik_str,
 			ticker: c.ticker,
 			title: c.title,
 		}));
-		const exact = all.filter((c) => c.ticker.toLowerCase() === wanted);
+		const exact = all.filter((c) => c.ticker.toLowerCase() === ticker);
 		const named = all.filter(
 			(c) => !exact.includes(c) && c.title.toLowerCase().includes(wanted),
 		);
@@ -49,6 +51,22 @@ type ListInput = {
 	limit: number;
 	older_file?: string;
 };
+/** One file holds only a part of the filings, which a short or empty list doesn't show. */
+function listNote(a: ListInput, found: number, days: string[]) {
+	const oldest = days.reduce((x, y) => (y < x ? y : x), days[0] ?? '');
+	const where = a.older_file
+		? 'The other older_files of the first reply, and the recent filings, are not in it.'
+		: 'Older ones can be in older_files: read each with older_file.';
+	if (a.filed_from && oldest && a.filed_from < oldest)
+		return {
+			note: `This file goes back to ${oldest}, and filed_from is earlier. ${where}`,
+		};
+	return found
+		? {}
+		: {
+				note: `No filing in this file matches. ${where} Forms have to be written as the SEC does, such as 10-K, DEF 14A or SC 13G/A.`,
+			};
+}
 export function listFilings(a: ListInput): Request {
 	const select = (columns: z.output<typeof Columns>) => {
 		const filings = columns.form
@@ -71,15 +89,16 @@ export function listFilings(a: ListInput): Request {
 					(!a.filed_to || day <= a.filed_to)
 				);
 			});
-		return { total: filings.length, filings: filings.slice(0, a.limit) };
+		return {
+			...listNote(a, filings.length, columns.filingDate),
+			total: filings.length,
+			filings: filings.slice(0, a.limit),
+		};
 	};
 	return a.older_file
 		? {
 				path: `/submissions/${a.older_file}`,
-				shape: shaped(Columns, (reply) => ({
-					...select(reply),
-					older_files: [],
-				})),
+				shape: shaped(Columns, select),
 			}
 		: {
 				path: `/submissions/CIK${a.cik}.json`,

@@ -27,7 +27,7 @@ const docs: {
 const operations = Object.keys(wire) as Operation[];
 
 const plugin = secedgar({
-	key: 'Example Research admin@example.com',
+	key: 'Corsair Tests fixture@corsair.dev',
 	permissions: { mode: 'open' },
 });
 const { api } = createCorsair({ plugins: [plugin] }).secedgar;
@@ -72,7 +72,7 @@ describe.each(operations)('%s', (id) => {
 		const headers = new Headers(init?.headers);
 		expect(headers.get('accept')).toBe(wire[id].accept ?? 'application/json');
 		expect(headers.get('user-agent')).toBe(
-			'Example Research admin@example.com Corsair-SecEdgar/0.1.0',
+			'Corsair Tests fixture@corsair.dev Corsair-SecEdgar/0.1.0',
 		);
 	});
 	it('takes its documented example and refuses unknown inputs', () => {
@@ -106,7 +106,7 @@ describe('failures', () => {
 				Reflect.get(plugin.endpoints ?? {}, group),
 				action,
 			);
-			return run({ key: 'Example Research admin@example.com' }, args).catch(
+			return run({ key: 'Corsair Tests fixture@corsair.dev' }, args).catch(
 				(e: Error) => e,
 			);
 		};

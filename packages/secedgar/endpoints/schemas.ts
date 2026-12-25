@@ -48,6 +48,7 @@ export const Tickers = z.record(
 	z.looseObject({ cik_str: z.number(), ticker: z.string(), title: z.string() }),
 );
 export const Found = z.object({
+	note: text,
 	total: z.number(),
 	companies: z
 		.object({ cik: z.number(), ticker: z.string(), title: z.string() })
@@ -94,6 +95,7 @@ export const Submissions = z.looseObject({
 	filings: z.looseObject({ recent: Columns, files: olderFile.array() }),
 });
 export const FilingList = z.object({
+	note: text,
 	total: z.number(),
 	filings: z
 		.looseObject({
@@ -109,9 +111,10 @@ export const FilingList = z.object({
 			url: z.string(),
 		})
 		.array(),
-	older_files: olderFile.array(),
+	older_files: olderFile.array().optional(),
 });
 export const SearchPage = z.looseObject({
+	note: text,
 	hits: z.looseObject({
 		total: z.looseObject({ value: z.number(), relation: text }),
 		hits: z
@@ -167,6 +170,7 @@ export const Facts = z.looseObject({
 	facts: z.record(z.string(), z.record(z.string(), fact)),
 });
 export const ConceptList = z.object({
+	note: text,
 	cik: z.union([z.number(), z.string()]),
 	entityName: text,
 	concepts: z

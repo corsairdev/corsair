@@ -14,7 +14,7 @@ description: "API reference for the SEC EDGAR plugin in Corsair: every `secedgar
 
 `companies.find`
 
-Find a listed company by its ticker or by words in its name, and get its CIK, which the other operations need.
+Find a listed company by its ticker or by words in its name, and get its CIK, which the other operations need. It covers only companies with a ticker today: companies that left the exchange, private companies, most funds and people are missing. filings.search finds those by name, and its results give the CIK.
 
 **Risk:** `read`
 
@@ -26,7 +26,7 @@ await corsair.secedgar.api.companies.find({ text: 'apple' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `text` | `string` | Yes | Ticker such as AAPL, or part of the name. |
+| `text` | `string` | Yes | Ticker such as AAPL or BRK.B, or part of the name. |
 | `limit` | `number` | No | How many companies to return, up to 100. 10 without it. Defaults to 10. |
 
 
@@ -35,6 +35,7 @@ await corsair.secedgar.api.companies.find({ text: 'apple' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string \| null` | No | — |
 | `total` | `number` | Yes | — |
 | `companies` | `object[]` | Yes | — |
 
@@ -59,7 +60,7 @@ await corsair.secedgar.api.companies.find({ text: 'apple' });
 
 `companies.get`
 
-Read what the SEC knows about a company or person: names, tickers, exchange, industry, address and fiscal year. Filings are in filings.list.
+Read what the SEC knows about a company or person: names, tickers, exchange, industry, address and fiscal year. fiscalYearEnd is month and day, such as 0926. formerNames has earlier names. When a new parent company took over, such as Alphabet for Google, the older filings stay under the old CIK. Filings are in filings.list.
 
 **Risk:** `read`
 
@@ -71,7 +72,7 @@ await corsair.secedgar.api.companies.get({ cik: '320193' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others. |
 
 
 
@@ -154,7 +155,7 @@ await corsair.secedgar.api.companies.get({ cik: '320193' });
 
 `facts.compare`
 
-Read one figure for every company that reported it for the same period.
+Read one figure for every company that reported it for about the same period. Companies that report it under another concept or in another unit are missing, so this is not a full list or a ranking of all. val is in full, in the unit uom. start and end are those of each company.
 
 **Risk:** `read`
 
@@ -166,7 +167,7 @@ await corsair.secedgar.api.facts.compare({ concept: 'AccountsPayableCurrent', pe
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `concept` | `string` | Yes | Name of the figure, such as Assets, NetIncomeLoss or AccountsPayableCurrent. facts.listConcepts shows which ones a company reports. |
+| `concept` | `string` | Yes | Name of the figure, such as Assets, NetIncomeLoss or AccountsPayableCurrent. facts.listConcepts shows which ones a company reports. Companies use different ones for the same thing: sales can be Revenues or RevenueFromContractWithCustomerExcludingAssessedTax. |
 | `period` | `string` | Yes | Calendar period: CY2023 for a year, CY2023Q1 for a quarter, CY2023Q1I for a balance at the end of a quarter, such as Assets. |
 | `unit` | `string` | No | Unit, such as USD, shares, pure or USD-per-shares. USD without it. Defaults to "USD". |
 | `taxonomy` | `us-gaap \| ifrs-full \| dei \| srt \| invest \| ffd` | No | Set of concepts: us-gaap for most US companies, ifrs-full for many foreign ones, dei for facts about the company such as its number of shares. us-gaap without it. Defaults to "us-gaap". |
@@ -211,7 +212,7 @@ await corsair.secedgar.api.facts.compare({ concept: 'AccountsPayableCurrent', pe
 
 `facts.getAll`
 
-Read all figures a company has ever reported. This is several megabytes for a large company, so prefer facts.getConcept.
+Read all figures a company has ever reported. This is several megabytes for a large company, so prefer facts.getConcept. Take the period from start and end, not from fy and fp: those are of the report the value was printed in, which also repeats earlier years. A balance has only an end. For one value per period use the rows with frame, and check start, because a quarterly report also gives the year so far. Values are in full, in the unit that is the name of the list.
 
 **Risk:** `read`
 
@@ -223,7 +224,7 @@ await corsair.secedgar.api.facts.getAll({ cik: '109198' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others. |
 
 
 
@@ -266,7 +267,7 @@ Record<string, Record<string, {
 
 `facts.getConcept`
 
-Read every value a company has reported for one figure, such as net income by quarter and year.
+Read every value a company has reported for one figure, such as net income by quarter and year. Take the period from start and end, not from fy and fp: those are of the report the value was printed in, which also repeats earlier years. A balance has only an end. For one value per period use the rows with frame, and check start, because a quarterly report also gives the year so far. Values are in full, not in thousands, in the unit that is the name of the list, such as USD, shares or USD/shares.
 
 **Risk:** `read`
 
@@ -278,8 +279,8 @@ await corsair.secedgar.api.facts.getConcept({ cik: '109198', concept: 'Assets' }
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
-| `concept` | `string` | Yes | Name of the figure, such as Assets, NetIncomeLoss or AccountsPayableCurrent. facts.listConcepts shows which ones a company reports. |
+| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others. |
+| `concept` | `string` | Yes | Name of the figure, such as Assets, NetIncomeLoss or AccountsPayableCurrent. facts.listConcepts shows which ones a company reports. Companies use different ones for the same thing: sales can be Revenues or RevenueFromContractWithCustomerExcludingAssessedTax. |
 | `taxonomy` | `us-gaap \| ifrs-full \| dei \| srt \| invest \| ffd` | No | Set of concepts: us-gaap for most US companies, ifrs-full for many foreign ones, dei for facts about the company such as its number of shares. us-gaap without it. Defaults to "us-gaap". |
 
 
@@ -323,7 +324,7 @@ Record<string, {
 
 `facts.listConcepts`
 
-List the figures a company has reported, with their labels and units but without values.
+List the figures a company has reported, with their labels and units but without values. A concept can have ended years ago, when the company or the rules moved to another one: look at the last end in facts.getConcept.
 
 **Risk:** `read`
 
@@ -335,7 +336,7 @@ await corsair.secedgar.api.facts.listConcepts({ cik: '109198', text: 'inventory'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others. |
 | `text` | `string` | No | Only concepts with this text in their name or label, such as revenue. |
 
 
@@ -344,6 +345,7 @@ await corsair.secedgar.api.facts.listConcepts({ cik: '109198', text: 'inventory'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string \| null` | No | — |
 | `cik` | `number \| string` | Yes | — |
 | `entityName` | `string \| null` | No | — |
 | `concepts` | `object[]` | Yes | — |
@@ -384,7 +386,7 @@ await corsair.secedgar.api.filings.getDocument({ cik: '1408075', accession_numbe
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others. |
 | `accession_number` | `string` | Yes | Number of the filing, such as 0001213900-24-004875. |
 | `document` | `string` | Yes | File name from filings.listDocuments, filings.search or primaryDocument in filings.list. The accession number with .txt is the whole filing in one file. |
 
@@ -412,7 +414,7 @@ await corsair.secedgar.api.filings.getDocument({ cik: '1408075', accession_numbe
 
 `filings.list`
 
-List the filings of one company, newest first, with links to their main documents. Covers at least a year or the last 1,000 filings. Older ones are in the files named in older_files.
+List the filings of one company, newest first, with links to their main documents. Covers at least a year or the last 1,000 filings. Older ones are in the files named in older_files, and total counts only the file that was read. size is in bytes.
 
 **Risk:** `read`
 
@@ -424,11 +426,11 @@ await corsair.secedgar.api.filings.list({ cik: '320193', limit: 2 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others. |
 | `forms` | `string[]` | No | Only these forms, such as 10-K, 10-Q, 8-K or 4. An amendment is its own form, such as 10-K/A. |
-| `filed_from` | `string` | No | Only filings from this day on. |
+| `filed_from` | `string` | No | Only filings from this day on. When it is before the oldest filing here, read the older_files too. |
 | `filed_to` | `string` | No | Only filings up to this day. |
-| `limit` | `number` | No | How many filings to return, up to 1000. 50 without it. total says how many matched. Defaults to 50. |
+| `limit` | `number` | No | How many filings to return, up to 1000. 50 without it. total says how many matched in this file. Defaults to 50. |
 | `older_file` | `string` | No | Read one of the older_files of an earlier reply instead of the recent filings. |
 
 
@@ -437,9 +439,10 @@ await corsair.secedgar.api.filings.list({ cik: '320193', limit: 2 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string \| null` | No | — |
 | `total` | `number` | Yes | — |
 | `filings` | `object[]` | Yes | — |
-| `older_files` | `object[]` | Yes | — |
+| `older_files` | `object[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="filings full type">
@@ -481,7 +484,7 @@ await corsair.secedgar.api.filings.list({ cik: '320193', limit: 2 });
 
 `filings.listDocuments`
 
-List the files of one filing: the main document, exhibits, data files and pictures.
+List the files of one filing: the main document, exhibits, data files and pictures. size is in bytes, and empty for some files.
 
 **Risk:** `read`
 
@@ -493,7 +496,7 @@ await corsair.secedgar.api.filings.listDocuments({ cik: '1648960', accession_num
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `cik` | `string \| number` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others. |
 | `accession_number` | `string` | Yes | Number of the filing, such as 0001213900-24-004875. |
 
 
@@ -529,7 +532,7 @@ await corsair.secedgar.api.filings.listDocuments({ cik: '1648960', accession_num
 
 `filings.search`
 
-Search the full text of filings and their exhibits since 2001. Returns 100 documents a page, and counts by company, form, industry and state.
+Search the full text of filings and their exhibits since 2001. Returns 100 documents a page, and counts by company, form, industry and state. A total with value 10000 and relation gte means 10,000 or more. An empty reply has a note with what to check.
 
 **Risk:** `read`
 
@@ -546,7 +549,7 @@ await corsair.secedgar.api.filings.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `text` | `string` | No | Words to look for. Put a phrase in double quotes. OR and a leading minus work too. |
+| `text` | `string` | No | Words to look for. Every word has to be in the document. Put a phrase in double quotes. OR in capitals and a leading minus work too. |
 | `forms` | `string[]` | No | Only these forms, such as 10-K. Amendments are included. |
 | `items` | `string[]` | No | Only 8-K reports with these items, such as 1.05 for a cybersecurity incident. |
 | `ciks` | `(string \| number)[]` | No | Only filings of these companies or people, by CIK. |
@@ -560,6 +563,7 @@ await corsair.secedgar.api.filings.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string \| null` | No | — |
 | `hits` | `object` | Yes | — |
 | `aggregations` | `object \| null` | No | — |
 
