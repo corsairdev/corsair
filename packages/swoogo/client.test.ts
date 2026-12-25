@@ -1,4 +1,9 @@
 import { createCorsair } from 'corsair/core';
+import { routes } from './endpoints/routes';
+import {
+	swoogoEndpointInputSchemas as INPUTS,
+	swoogoEndpointOutputSchemas as OUTPUTS,
+} from './endpoints/types';
 import { swoogo } from './index';
 
 const mock = jest.spyOn(globalThis, 'fetch');
@@ -290,6 +295,85 @@ it('asks for all fields of a speaker that the reference names', async () => {
 	expect(last().url.searchParams.get('fields')!.split(',')).toEqual(
 		expect.arrayContaining(['id', 'first_name', 'company', 'email', 'bio']),
 	);
+});
+
+it('reads yes and no as true, as 1 and in a changed session', async () => {
+	const api = connect();
+	const names = [
+		'use_event_timezone',
+		'prevent_session_conflicts',
+		'locked_when_saved',
+		'selected_by_default',
+	];
+	token();
+	for (const value of [true, false, 1, 0]) {
+		const session = {
+			id: 5,
+			name: 'Opening',
+			...Object.fromEntries(names.map((name) => [name, value])),
+		};
+		answer(session);
+		expect(await api.sessions.get({ session_id: 5 })).toEqual(session);
+		answer({ items: [session] });
+		expect(await api.sessions.list({ event_id: 1 })).toEqual({
+			items: [session],
+		});
+		answer(session);
+		expect(
+			await api.sessions.update({ session_id: 5, name: 'Opening' }),
+		).toEqual(session);
+		answer({ id: 6, apply_to_all: value });
+		expect(await api.discounts.get({ discount_id: 6 })).toEqual({
+			id: 6,
+			apply_to_all: value,
+		});
+	}
+});
+
+it('declares every field a call asks for in its reply', () => {
+	const asking = Object.entries(routes).filter(
+		([, route]) => 'standard' in route,
+	);
+	expect(asking.length).toBeGreaterThan(60);
+	for (const [id, route] of asking) {
+		const { shape } = Object(OUTPUTS[id as keyof typeof OUTPUTS]);
+		const record = shape.items ? shape.items.element.shape : shape;
+		expect([
+			id,
+			String(Object(route).standard)
+				.split(',')
+				.filter((name) => !(name in record)),
+		]).toEqual([id, []]);
+	}
+});
+
+it('gives registrants with their fields, and choices as a word or a record', async () => {
+	const api = connect();
+	token();
+	const person = {
+		id: 7,
+		email: 'sam@example.org',
+		registration_status: 'confirmed',
+		payment_status: { id: '1', value: 'Paid' },
+		session_ids: [1, 2],
+		c_12: ['Vegan'],
+	};
+	answer({ items: [person], _meta: { totalCount: 1 } });
+	const { items } = await api.registrants.list({ event_id: 1 });
+	expect(items).toEqual([person]);
+	const email: string | number | null | undefined = items[0]?.email;
+	expect(email).toBe('sam@example.org');
+});
+
+it('keeps the asterisks of a search in its description', () => {
+	for (const list of [
+		INPUTS['registrants.list'],
+		INPUTS['contacts.list'],
+		INPUTS['scans.list'],
+	])
+		expect(list.shape.search.description).toContain(
+			'`last_name=*beginswith*Sm`',
+		);
 });
 
 it('hides codes that open a registration, and what webhooks send along', async () => {

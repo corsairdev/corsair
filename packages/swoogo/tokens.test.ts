@@ -61,3 +61,27 @@ test('keeps no failed sign-in', async () => {
 	await expect(store.get('a', fails)).rejects.toThrow('refused');
 	expect(store.keys()).toEqual([]);
 });
+
+test('never throws out a sign-in that is under way', async () => {
+	const store = tokenStore(2);
+	const slow = (value: string) => {
+		let finish = () => {};
+		const signIn = jest.fn(
+			() =>
+				new Promise<{ value: string; until: number }>((resolve) => {
+					finish = () => resolve({ value, until: Date.now() + 5000 });
+				}),
+		);
+		return { signIn, finish: () => finish() };
+	};
+	const [a, b, c] = [slow('a'), slow('b'), slow('c')];
+	const calls = [a, b, c].map(({ signIn }, n) => store.get(`key ${n}`, signIn));
+	// The limit is passed for a moment, and a second call for the first key waits for the same sign-in.
+	calls.push(store.get('key 0', a.signIn));
+	expect(a.signIn).toHaveBeenCalledTimes(1);
+	for (const { finish } of [a, b, c]) finish();
+	expect(await Promise.all(calls)).toEqual(['a', 'b', 'c', 'a']);
+	// Finished ones make room for the next, the oldest first.
+	await store.get('key 3', lasts(5000));
+	expect(store.keys()).toEqual(['key 2', 'key 3']);
+});

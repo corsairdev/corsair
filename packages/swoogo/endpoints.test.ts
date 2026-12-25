@@ -519,9 +519,6 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'webhooks.update': ['webhook_id'],
 };
 const LISTS: readonly Id[] = [
-	'discounts.list',
-	'invitationLists.list',
-	'invitationLists.listContacts',
 	'surveys.listQuestions',
 	'surveys.listResponses',
 	'surveys.list',

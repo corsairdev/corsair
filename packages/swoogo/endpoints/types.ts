@@ -73,29 +73,6 @@ const saved = (record: object) =>
 		'conditional_prices',
 	].some((name) => Object.hasOwn(record, name));
 
-const discountResponseReplySchema = z.looseObject({
-	id: text.nullish(),
-	parent_id: text.nullish(),
-	event_id: text.nullish(),
-	code: text.nullish(),
-	type: text.nullish(),
-	capacity: count.nullish(),
-	min_group_size: count.nullish(),
-	registrants_per_use: count.nullish(),
-	sold_out_message: text.nullish(),
-	percentage_discount: count.nullish(),
-	absolute_discount: count.nullish(),
-	applicable_line_items: z.array(text).nullish(),
-	apply_to_all: count.nullish(),
-	custom_fees: z.record(z.string(), z.record(z.string(), text)).nullish(),
-	notes: text.nullish(),
-	created_at: text.nullish(),
-	updated_at: text.nullish(),
-});
-export interface DiscountResponseReply
-	extends z.infer<typeof discountResponseReplySchema> {}
-const discountResponseReply: z.ZodType<DiscountResponseReply> =
-	discountResponseReplySchema;
 const contactAddedResponseReply = z.looseObject({
 	event_id: text.nullish(),
 	list_id: text.nullish(),
@@ -108,17 +85,6 @@ const contactRemovedResponseReply = z.looseObject({
 	message: text.nullish(),
 	success: flag.nullish(),
 });
-const invitationListItemReply = z.looseObject({
-	id: text.nullish(),
-	name: text.nullish(),
-	notes: text.nullish(),
-	module: text.nullish(),
-	reg_type_id: text.nullish(),
-	package_id: text.nullish(),
-	cfs_role_id: text.nullish(),
-	created_at: text.nullish(),
-	updated_at: text.nullish(),
-});
 const paginationLinksReply = z.looseObject({
 	self: z.looseObject({ href: text.nullish() }).nullish(),
 	first: z.looseObject({ href: text.nullish() }).nullish(),
@@ -129,10 +95,6 @@ const paginationMetaReply = z.looseObject({
 	pageCount: count.nullish(),
 	currentPage: count.nullish(),
 	perPage: count.nullish(),
-});
-const invitationListContactItemReply = z.looseObject({
-	contact_id: text.nullish(),
-	status: text.nullish(),
 });
 const surveyQuestionReplySchema = z.looseObject({
 	id: text.nullish(),
@@ -461,7 +423,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -545,7 +507,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -626,7 +588,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -699,7 +661,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -792,7 +754,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -887,7 +849,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -948,7 +910,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -1146,7 +1108,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -1272,7 +1234,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		sort: z
 			.string()
@@ -1360,7 +1322,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -1406,7 +1368,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		sort: z
 			.string()
@@ -1450,7 +1412,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -1507,7 +1469,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -1632,7 +1594,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -1776,7 +1738,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -1811,7 +1773,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -1918,7 +1880,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		search_condition: z
 			.enum(['and', 'or'])
@@ -2003,7 +1965,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -2069,7 +2031,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -2111,7 +2073,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -2205,7 +2167,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -2384,7 +2346,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -2622,7 +2584,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -2754,7 +2716,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -2826,7 +2788,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -2941,7 +2903,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		sort: z
 			.string()
@@ -3057,7 +3019,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -3227,7 +3189,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -3288,7 +3250,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -3395,7 +3357,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -3451,7 +3413,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -3688,7 +3650,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -3806,7 +3768,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -3894,7 +3856,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -4097,7 +4059,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed|attended` for one of several.',
 			),
 		page: z
 			.number()
@@ -4303,6 +4265,13 @@ export const swoogoEndpointOutputSchemas = {
 				reviewer: flag.nullish(),
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
+				id: text.nullish(),
+				language: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
 			}),
 		),
 		_links: z
@@ -4336,6 +4305,12 @@ export const swoogoEndpointOutputSchemas = {
 		reviewer_role: text.nullish(),
 		submitter: flag.nullish(),
 		updated_at: text.nullish(),
+		language: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
 	}),
 	'speakerApplicants.update': z
 		.looseObject({
@@ -4362,7 +4337,17 @@ export const swoogoEndpointOutputSchemas = {
 	'submissionReviews.delete': z.null(),
 	'submissionReviews.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				submission_name: text.nullish(),
+				reviewer_fullName: text.nullish(),
+				event_id: text.nullish(),
+				reviewer_id: text.nullish(),
+				rating: count.nullish(),
+				notes: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4380,7 +4365,17 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'submissionReviews.get': reply,
+	'submissionReviews.get': z.looseObject({
+		id: text,
+		submission_name: text.nullish(),
+		reviewer_fullName: text.nullish(),
+		event_id: text.nullish(),
+		reviewer_id: text.nullish(),
+		rating: count.nullish(),
+		notes: text.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'submissionReviews.update': done.nullable(),
 	'submissions.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
@@ -4389,7 +4384,30 @@ export const swoogoEndpointOutputSchemas = {
 	'submissions.delete': z.null(),
 	'submissions.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				admin_short_name: text.nullish(),
+				badge_name: text.nullish(),
+				capacity: count.nullish(),
+				date: text.nullish(),
+				description: text.nullish(),
+				end_time: text.nullish(),
+				event_id: text.nullish(),
+				id: text.nullish(),
+				name: text.nullish(),
+				notes: text.nullish(),
+				session_status: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				start_time: text.nullish(),
+				timezone: text.nullish(),
+				track: open.nullish(),
+				use_event_timezone: flag.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4407,11 +4425,52 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'submissions.get': reply,
+	'submissions.get': z.looseObject({
+		admin_short_name: text.nullish(),
+		badge_name: text.nullish(),
+		capacity: count.nullish(),
+		created_at: text.nullish(),
+		date: text.nullish(),
+		description: text.nullish(),
+		end_time: text.nullish(),
+		event_id: text.nullish(),
+		id: text,
+		name: text.nullish(),
+		notes: text.nullish(),
+		session_status: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
+		start_time: text.nullish(),
+		timezone: text.nullish(),
+		track: open.nullish(),
+		updated_at: text.nullish(),
+		use_event_timezone: flag.nullish(),
+	}),
 	'submissions.update': done.nullable(),
 	'contactFields.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				attribute: text.nullish(),
+				name: text.nullish(),
+				type: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				account_id: text.nullish(),
+				created_by: text.nullish(),
+				deleted: flag.nullish(),
+				event_id: text.nullish(),
+				notes: text.nullish(),
+				updated_by: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4429,7 +4488,25 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'contactFields.get': reply,
+	'contactFields.get': z.looseObject({
+		id: text,
+		attribute: text.nullish(),
+		name: text.nullish(),
+		type: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
+		account_id: text.nullish(),
+		created_at: text.nullish(),
+		created_by: text.nullish(),
+		deleted: flag.nullish(),
+		event_id: text.nullish(),
+		notes: text.nullish(),
+		updated_at: text.nullish(),
+		updated_by: text.nullish(),
+	}),
 	'contacts.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
 		.refine(saved, 'Not a saved record')
@@ -4437,7 +4514,47 @@ export const swoogoEndpointOutputSchemas = {
 	'contacts.forget': done.nullable(),
 	'contacts.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				account_id: text.nullish(),
+				bio: text.nullish(),
+				birth_date: text.nullish(),
+				cc_email: text.nullish(),
+				company: text.nullish(),
+				email: text.nullish(),
+				first_name: text.nullish(),
+				gender: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				id: text.nullish(),
+				job_title: text.nullish(),
+				language: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				last_name: text.nullish(),
+				middle_name: text.nullish(),
+				mobile_phone: text.nullish(),
+				notes: text.nullish(),
+				prefix: text.nullish(),
+				profile_picture: text.nullish(),
+				subscribe_status: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				suffix: text.nullish(),
+				twitter_handle: text.nullish(),
+				vat_number: text.nullish(),
+				work_phone: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4491,7 +4608,13 @@ export const swoogoEndpointOutputSchemas = {
 	'dataListItems.delete': z.null(),
 	'dataListItems.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				data_list_id: text.nullish(),
+				id: text.nullish(),
+				name: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4531,7 +4654,14 @@ export const swoogoEndpointOutputSchemas = {
 	'dataLists.delete': z.null(),
 	'dataLists.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				account_id: text.nullish(),
+				id: text.nullish(),
+				name: text.nullish(),
+				notes: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4549,7 +4679,12 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'dataLists.get': z.looseObject({ id: text, name: text.nullish() }),
+	'dataLists.get': z.looseObject({
+		id: text,
+		name: text.nullish(),
+		account_id: text.nullish(),
+		notes: text.nullish(),
+	}),
 	'dataLists.update': z
 		.looseObject({
 			account_id: text.nullish(),
@@ -4573,7 +4708,7 @@ export const swoogoEndpointOutputSchemas = {
 			percentage_discount: count.nullish(),
 			absolute_discount: count.nullish(),
 			applicable_line_items: z.array(text).nullish(),
-			apply_to_all: count.nullish(),
+			apply_to_all: flag.nullish(),
 			custom_fees: z.record(z.string(), z.record(z.string(), text)).nullish(),
 			notes: text.nullish(),
 			created_at: text.nullish(),
@@ -4595,7 +4730,7 @@ export const swoogoEndpointOutputSchemas = {
 			percentage_discount: count.nullish(),
 			absolute_discount: count.nullish(),
 			applicable_line_items: z.array(text).nullish(),
-			apply_to_all: count.nullish(),
+			apply_to_all: flag.nullish(),
 			custom_fees: z.record(z.string(), z.record(z.string(), text)).nullish(),
 			notes: text.nullish(),
 			created_at: text.nullish(),
@@ -4605,7 +4740,27 @@ export const swoogoEndpointOutputSchemas = {
 		.nullable(),
 	'discounts.delete': z.null(),
 	'discounts.list': z.looseObject({
-		items: z.array(discountResponseReply),
+		items: z.array(
+			z.looseObject({
+				id: text.nullish(),
+				parent_id: text.nullish(),
+				event_id: text.nullish(),
+				code: text.nullish(),
+				type: text.nullish(),
+				capacity: count.nullish(),
+				min_group_size: count.nullish(),
+				registrants_per_use: count.nullish(),
+				sold_out_message: text.nullish(),
+				percentage_discount: count.nullish(),
+				absolute_discount: count.nullish(),
+				applicable_line_items: z.array(text).nullish(),
+				apply_to_all: flag.nullish(),
+				custom_fees: z.record(z.string(), z.record(z.string(), text)).nullish(),
+				notes: text.nullish(),
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+			}),
+		),
 		_links: z
 			.looseObject({
 				self: z.looseObject({ href: text.nullish() }).nullish(),
@@ -4635,7 +4790,7 @@ export const swoogoEndpointOutputSchemas = {
 		percentage_discount: count.nullish(),
 		absolute_discount: count.nullish(),
 		applicable_line_items: z.array(text).nullish(),
-		apply_to_all: count.nullish(),
+		apply_to_all: flag.nullish(),
 		custom_fees: z.record(z.string(), z.record(z.string(), text)).nullish(),
 		notes: text.nullish(),
 		created_at: text.nullish(),
@@ -4655,7 +4810,7 @@ export const swoogoEndpointOutputSchemas = {
 			percentage_discount: count.nullish(),
 			absolute_discount: count.nullish(),
 			applicable_line_items: z.array(text).nullish(),
-			apply_to_all: count.nullish(),
+			apply_to_all: flag.nullish(),
 			custom_fees: z.record(z.string(), z.record(z.string(), text)).nullish(),
 			notes: text.nullish(),
 			created_at: text.nullish(),
@@ -4665,7 +4820,15 @@ export const swoogoEndpointOutputSchemas = {
 		.nullable(),
 	'badges.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				created_by: text.nullish(),
+				id: text.nullish(),
+				name: text.nullish(),
+				notes: text.nullish(),
+				updated_by: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4683,17 +4846,69 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'badges.get': reply,
+	'badges.get': z.looseObject({
+		created_at: text.nullish(),
+		created_by: text.nullish(),
+		id: text,
+		name: text.nullish(),
+		notes: text.nullish(),
+		updated_at: text.nullish(),
+		updated_by: text.nullish(),
+	}),
 	'eventFields.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
 		.refine(saved, 'Not a saved record')
 		.nullable(),
-	'eventFields.get': reply,
+	'eventFields.get': z.looseObject({
+		id: text,
+		attribute: text.nullish(),
+		name: text.nullish(),
+		s_hint: text.nullish(),
+		type: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
+		visible: flag.nullish(),
+		required: flag.nullish(),
+		sort: count.nullish(),
+		allow_html: flag.nullish(),
+		s_url_display_format: text.nullish(),
+		s_button_text: text.nullish(),
+		s_url_image_id: text.nullish(),
+		s_max_links: count.nullish(),
+		s_link_collection_fields: open.nullish(),
+		choices: open.nullish(),
+	}),
 	'eventFields.update': done.nullable(),
 	'eventFields.delete': z.null(),
 	'eventFields.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				attribute: text.nullish(),
+				name: text.nullish(),
+				s_hint: text.nullish(),
+				type: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				visible: flag.nullish(),
+				required: flag.nullish(),
+				sort: count.nullish(),
+				allow_html: flag.nullish(),
+				s_url_display_format: text.nullish(),
+				s_button_text: text.nullish(),
+				s_url_image_id: text.nullish(),
+				s_max_links: count.nullish(),
+				s_link_collection_fields: open.nullish(),
+				choices: open.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4713,7 +4928,13 @@ export const swoogoEndpointOutputSchemas = {
 	}),
 	'folders.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				name: text.nullish(),
+				parent_id: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4738,7 +4959,29 @@ export const swoogoEndpointOutputSchemas = {
 	}),
 	'questions.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				event_id: text.nullish(),
+				page_id: text.nullish(),
+				name: text.nullish(),
+				public_short_name: text.nullish(),
+				admin_short_name: text.nullish(),
+				hint: text.nullish(),
+				attribute: text.nullish(),
+				type: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				sort: count.nullish(),
+				required: flag.nullish(),
+				visible: flag.nullish(),
+				module: open.nullish(),
+				form: open.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4765,10 +5008,30 @@ export const swoogoEndpointOutputSchemas = {
 		required: flag.nullish(),
 		updated_at: text.nullish(),
 		visible: flag.nullish(),
+		page_id: text.nullish(),
+		public_short_name: text.nullish(),
+		admin_short_name: text.nullish(),
+		hint: text.nullish(),
+		type: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
+		sort: count.nullish(),
 	}),
 	'websites.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				account_id: text.nullish(),
+				event_id: text.nullish(),
+				url: text.nullish(),
+				module: open.nullish(),
+				theme_id: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4791,6 +5054,8 @@ export const swoogoEndpointOutputSchemas = {
 		event_id: text.nullish(),
 		id: text,
 		url: text.nullish(),
+		module: open.nullish(),
+		theme_id: text.nullish(),
 	}),
 	'events.clone': done.nullable(),
 	'events.create': z
@@ -4799,7 +5064,38 @@ export const swoogoEndpointOutputSchemas = {
 		.nullable(),
 	'events.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				capacity: count.nullish(),
+				close_date: text.nullish(),
+				close_time: text.nullish(),
+				created_by: text.nullish(),
+				description: text.nullish(),
+				domain: text.nullish(),
+				end_date: text.nullish(),
+				end_time: text.nullish(),
+				folder_id: text.nullish(),
+				free_event: flag.nullish(),
+				hashtag: text.nullish(),
+				id: text.nullish(),
+				name: text.nullish(),
+				organizer_id: text.nullish(),
+				start_date: text.nullish(),
+				start_time: text.nullish(),
+				status: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				target_attendance: count.nullish(),
+				timezone: text.nullish(),
+				type_id: text.nullish(),
+				updated_by: text.nullish(),
+				url: text.nullish(),
+				webinar_url: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -4817,7 +5113,38 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'events.get': reply,
+	'events.get': z.looseObject({
+		capacity: count.nullish(),
+		close_date: text.nullish(),
+		close_time: text.nullish(),
+		created_at: text.nullish(),
+		created_by: text.nullish(),
+		description: text.nullish(),
+		domain: text.nullish(),
+		end_date: text.nullish(),
+		end_time: text.nullish(),
+		folder_id: text.nullish(),
+		free_event: flag.nullish(),
+		hashtag: text.nullish(),
+		id: text,
+		name: text.nullish(),
+		organizer_id: text.nullish(),
+		start_date: text.nullish(),
+		start_time: text.nullish(),
+		status: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
+		target_attendance: count.nullish(),
+		timezone: text.nullish(),
+		type_id: text.nullish(),
+		updated_at: text.nullish(),
+		updated_by: text.nullish(),
+		url: text.nullish(),
+		webinar_url: text.nullish(),
+	}),
 	'events.update': done.nullable(),
 	'events.setDates': done.nullable(),
 	'images.getUrl': z.looseObject({
@@ -4861,12 +5188,26 @@ export const swoogoEndpointOutputSchemas = {
 		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'invitationLists.list': z.looseObject({
-		items: z.array(invitationListItemReply),
+		items: z.array(
+			z.looseObject({
+				id: text.nullish(),
+				name: text.nullish(),
+				notes: text.nullish(),
+				module: text.nullish(),
+				reg_type_id: text.nullish(),
+				package_id: text.nullish(),
+				cfs_role_id: text.nullish(),
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+			}),
+		),
 		_links: paginationLinksReply.nullish(),
 		_meta: paginationMetaReply.nullish(),
 	}),
 	'invitationLists.listContacts': z.looseObject({
-		items: z.array(invitationListContactItemReply),
+		items: z.array(
+			z.looseObject({ contact_id: text.nullish(), status: text.nullish() }),
+		),
 		_links: paginationLinksReply.nullish(),
 		_meta: paginationMetaReply.nullish(),
 	}),
@@ -5017,7 +5358,25 @@ export const swoogoEndpointOutputSchemas = {
 		.nullable(),
 	'pages.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				parent_id: text.nullish(),
+				event_id: text.nullish(),
+				event_website_id: text.nullish(),
+				name: text.nullish(),
+				slug: text.nullish(),
+				fullUrl: text.nullish(),
+				type: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				sort: count.nullish(),
+				icon: open.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -5043,6 +5402,11 @@ export const swoogoEndpointOutputSchemas = {
 		slug: text.nullish(),
 		type: text.nullish(),
 		updated_at: text.nullish(),
+		parent_id: text.nullish(),
+		event_website_id: text.nullish(),
+		fullUrl: text.nullish(),
+		sort: count.nullish(),
+		icon: open.nullish(),
 	}),
 	'registrants.addToGroup': z
 		.looseObject({
@@ -5158,7 +5522,29 @@ export const swoogoEndpointOutputSchemas = {
 		.nullable(),
 	'lineItems.listChanges': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				registrant_id: text.nullish(),
+				object: open.nullish(),
+				object_id: text.nullish(),
+				group_id: text.nullish(),
+				net: count.nullish(),
+				tax: count.nullish(),
+				tax_rate: count.nullish(),
+				gross: count.nullish(),
+				datetime: text.nullish(),
+				full_price_net: count.nullish(),
+				full_price_gross: count.nullish(),
+				question_id: text.nullish(),
+				quantity: count.nullish(),
+				status: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -5178,7 +5564,29 @@ export const swoogoEndpointOutputSchemas = {
 	}),
 	'lineItems.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				registrant_id: text.nullish(),
+				object: open.nullish(),
+				object_id: text.nullish(),
+				group_id: text.nullish(),
+				net: count.nullish(),
+				tax: count.nullish(),
+				tax_rate: count.nullish(),
+				gross: count.nullish(),
+				datetime: text.nullish(),
+				full_price_net: count.nullish(),
+				full_price_gross: count.nullish(),
+				question_id: text.nullish(),
+				quantity: count.nullish(),
+				status: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -5237,7 +5645,22 @@ export const swoogoEndpointOutputSchemas = {
 				totalCount: count.nullish(),
 			})
 			.nullish(),
-		items: z.array(z.looseObject({ id: text.nullish(), name: text.nullish() })),
+		items: z.array(
+			z.looseObject({
+				id: text.nullish(),
+				name: text.nullish(),
+				public_short_name: text.nullish(),
+				admin_short_name: text.nullish(),
+				description: text.nullish(),
+				capacity: count.nullish(),
+				exclude_from_event_capacity: flag.nullish(),
+				sold_out_message: text.nullish(),
+				min_group_size: open.nullish(),
+				max_group_size: open.nullish(),
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+			}),
+		),
 	}),
 	'registrationTypes.get': z.looseObject({
 		admin_short_name: text.nullish(),
@@ -5294,7 +5717,81 @@ export const swoogoEndpointOutputSchemas = {
 	'registrants.sendEmail': done.nullable(),
 	'registrants.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				event_id: text.nullish(),
+				group_id: text.nullish(),
+				reg_type_id: text.nullish(),
+				package_id: text.nullish(),
+				discount_code: text.nullish(),
+				email: text.nullish(),
+				prefix: text.nullish(),
+				first_name: text.nullish(),
+				middle_name: text.nullish(),
+				last_name: text.nullish(),
+				suffix: text.nullish(),
+				company: text.nullish(),
+				job_title: text.nullish(),
+				work_phone: text.nullish(),
+				mobile_phone: text.nullish(),
+				profile_picture: text.nullish(),
+				twitter_handle: text.nullish(),
+				gender: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				birth_date: text.nullish(),
+				cc_email: text.nullish(),
+				bio: text.nullish(),
+				vat_number: text.nullish(),
+				contact_id: text.nullish(),
+				session_ids: open.nullish(),
+				waitlisted_session_ids: open.nullish(),
+				notes: text.nullish(),
+				reference: text.nullish(),
+				ip_address: text.nullish(),
+				individual_net: count.nullish(),
+				individual_tax: count.nullish(),
+				individual_gross: count.nullish(),
+				group_net: count.nullish(),
+				group_tax: count.nullish(),
+				group_gross: count.nullish(),
+				group_paid: count.nullish(),
+				registered_at: text.nullish(),
+				cancelled_at: text.nullish(),
+				checked_in_at: text.nullish(),
+				timezone: text.nullish(),
+				registration_status: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				language: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				payment_method: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				po_number: text.nullish(),
+				group_balance_due: count.nullish(),
+				payment_status: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -5335,6 +5832,54 @@ export const swoogoEndpointOutputSchemas = {
 		twitter_handle: text.nullish(),
 		updated_at: text.nullish(),
 		work_phone: text.nullish(),
+		group_id: text.nullish(),
+		reg_type_id: text.nullish(),
+		package_id: text.nullish(),
+		discount_code: text.nullish(),
+		vat_number: text.nullish(),
+		contact_id: text.nullish(),
+		session_ids: open.nullish(),
+		waitlisted_session_ids: open.nullish(),
+		notes: text.nullish(),
+		reference: text.nullish(),
+		ip_address: text.nullish(),
+		individual_net: count.nullish(),
+		individual_tax: count.nullish(),
+		individual_gross: count.nullish(),
+		group_net: count.nullish(),
+		group_tax: count.nullish(),
+		group_gross: count.nullish(),
+		group_paid: count.nullish(),
+		registered_at: text.nullish(),
+		cancelled_at: text.nullish(),
+		checked_in_at: text.nullish(),
+		timezone: text.nullish(),
+		registration_status: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
+		language: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
+		payment_method: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
+		po_number: text.nullish(),
+		group_balance_due: count.nullish(),
+		payment_status: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), value: text.nullish() }),
+			])
+			.nullish(),
 	}),
 	'registrants.update': z
 		.looseObject({
@@ -5525,7 +6070,23 @@ export const swoogoEndpointOutputSchemas = {
 		.nullable(),
 	'attendance.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				session_id: text.nullish(),
+				registrant_id: text.nullish(),
+				waiting_room_date: text.nullish(),
+				check_in_date: text.nullish(),
+				check_out_date: text.nullish(),
+				duration: count.nullish(),
+				on_demand_date: text.nullish(),
+				physical_arrived_at: text.nullish(),
+				virtual_arrived_at: text.nullish(),
+				virtual_departed_at: text.nullish(),
+				virtual_duration: count.nullish(),
+				has_physical_checkin: flag.nullish(),
+				has_virtual_checkin: flag.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -5622,6 +6183,12 @@ export const swoogoEndpointOutputSchemas = {
 		sort: count.nullish(),
 		type: text.nullish(),
 		visible: flag.nullish(),
+		s_hint: text.nullish(),
+		s_url_display_format: text.nullish(),
+		s_button_text: text.nullish(),
+		s_url_image_id: text.nullish(),
+		s_max_links: count.nullish(),
+		s_link_collection_fields: open.nullish(),
 	}),
 	'sessionFields.update': z
 		.looseObject({
@@ -5649,7 +6216,29 @@ export const swoogoEndpointOutputSchemas = {
 	'sessionFields.delete': z.null(),
 	'sessionFields.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				attribute: text.nullish(),
+				name: text.nullish(),
+				s_hint: text.nullish(),
+				type: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				visible: flag.nullish(),
+				required: flag.nullish(),
+				sort: count.nullish(),
+				allow_html: flag.nullish(),
+				s_url_display_format: text.nullish(),
+				s_button_text: text.nullish(),
+				s_url_image_id: text.nullish(),
+				s_max_links: count.nullish(),
+				s_link_collection_fields: open.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -5684,7 +6273,17 @@ export const swoogoEndpointOutputSchemas = {
 	'sessionLocations.delete': z.null(),
 	'sessionLocations.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				name: text.nullish(),
+				capacity: count.nullish(),
+				color: text.nullish(),
+				use_event_address: flag.nullish(),
+				created_by: text.nullish(),
+				updated_by: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -5702,7 +6301,17 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'sessionLocations.get': reply,
+	'sessionLocations.get': z.looseObject({
+		id: text,
+		name: text.nullish(),
+		capacity: count.nullish(),
+		color: text.nullish(),
+		use_event_address: flag.nullish(),
+		created_by: text.nullish(),
+		created_at: text.nullish(),
+		updated_by: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'sessionLocations.update': done.nullable(),
 	'scans.create': z
 		.looseObject({
@@ -5719,7 +6328,14 @@ export const swoogoEndpointOutputSchemas = {
 	'scans.delete': z.null(),
 	'scans.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				event_id: text.nullish(),
+				registrant_id: text.nullish(),
+				scan_id: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -5748,7 +6364,7 @@ export const swoogoEndpointOutputSchemas = {
 			date: text.nullish(),
 			start_time: text.nullish(),
 			end_time: text.nullish(),
-			use_event_timezone: count.nullish(),
+			use_event_timezone: flag.nullish(),
 			timezone: text.nullish(),
 			capacity: count.nullish(),
 			location_id: text.nullish(),
@@ -5757,10 +6373,10 @@ export const swoogoEndpointOutputSchemas = {
 			sold_out_message: text.nullish(),
 			secure_id: text.nullish(),
 			session_status: text.nullish(),
-			locked_when_saved: count.nullish(),
+			locked_when_saved: flag.nullish(),
 			selection_control: text.nullish(),
-			selected_by_default: count.nullish(),
-			prevent_session_conflicts: count.nullish(),
+			selected_by_default: flag.nullish(),
+			prevent_session_conflicts: flag.nullish(),
 			custom_fields: map.nullish(),
 		})
 		.refine(saved, 'Not a saved record')
@@ -5797,6 +6413,7 @@ export const swoogoEndpointOutputSchemas = {
 				virtual_link: text.nullish(),
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
+				type_id: text.nullish(),
 			}),
 		),
 		_links: z
@@ -5825,7 +6442,7 @@ export const swoogoEndpointOutputSchemas = {
 		date: text.nullish(),
 		start_time: text.nullish(),
 		end_time: text.nullish(),
-		use_event_timezone: count.nullish(),
+		use_event_timezone: flag.nullish(),
 		timezone: text.nullish(),
 		capacity: count.nullish(),
 		location_id: text.nullish(),
@@ -5834,11 +6451,21 @@ export const swoogoEndpointOutputSchemas = {
 		sold_out_message: text.nullish(),
 		secure_id: text.nullish(),
 		session_status: text.nullish(),
-		locked_when_saved: count.nullish(),
+		locked_when_saved: flag.nullish(),
 		selection_control: text.nullish(),
-		selected_by_default: count.nullish(),
-		prevent_session_conflicts: count.nullish(),
+		selected_by_default: flag.nullish(),
+		prevent_session_conflicts: flag.nullish(),
 		custom_fields: map.nullish(),
+		times_with_timezone: text.nullish(),
+		notes: open.nullish(),
+		location: text.nullish(),
+		track: text.nullish(),
+		session_included: flag.nullish(),
+		type_id: text.nullish(),
+		direct_link: text.nullish(),
+		virtual_link: text.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
 	}),
 	'sessions.update': z
 		.looseObject({
@@ -5851,7 +6478,7 @@ export const swoogoEndpointOutputSchemas = {
 			date: text.nullish(),
 			start_time: text.nullish(),
 			end_time: text.nullish(),
-			use_event_timezone: count.nullish(),
+			use_event_timezone: flag.nullish(),
 			timezone: text.nullish(),
 			capacity: count.nullish(),
 			location_id: text.nullish(),
@@ -5860,10 +6487,10 @@ export const swoogoEndpointOutputSchemas = {
 			sold_out_message: text.nullish(),
 			secure_id: text.nullish(),
 			session_status: text.nullish(),
-			locked_when_saved: count.nullish(),
+			locked_when_saved: flag.nullish(),
 			selection_control: text.nullish(),
-			selected_by_default: count.nullish(),
-			prevent_session_conflicts: count.nullish(),
+			selected_by_default: flag.nullish(),
+			prevent_session_conflicts: flag.nullish(),
 			custom_fields: map.nullish(),
 		})
 		.refine(saved, 'Not a saved record')
@@ -5879,7 +6506,7 @@ export const swoogoEndpointOutputSchemas = {
 			date: text.nullish(),
 			start_time: text.nullish(),
 			end_time: text.nullish(),
-			use_event_timezone: count.nullish(),
+			use_event_timezone: flag.nullish(),
 			timezone: text.nullish(),
 			capacity: count.nullish(),
 			location_id: text.nullish(),
@@ -5888,10 +6515,10 @@ export const swoogoEndpointOutputSchemas = {
 			sold_out_message: text.nullish(),
 			secure_id: text.nullish(),
 			session_status: text.nullish(),
-			locked_when_saved: count.nullish(),
+			locked_when_saved: flag.nullish(),
 			selection_control: text.nullish(),
-			selected_by_default: count.nullish(),
-			prevent_session_conflicts: count.nullish(),
+			selected_by_default: flag.nullish(),
+			prevent_session_conflicts: flag.nullish(),
 			custom_fields: map.nullish(),
 		})
 		.refine(saved, 'Not a saved record')
@@ -6057,7 +6684,19 @@ export const swoogoEndpointOutputSchemas = {
 	'speakers.delete': z.null(),
 	'speakers.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				first_name: text.nullish(),
+				last_name: text.nullish(),
+				company: text.nullish(),
+				bio: open.nullish(),
+				email: text.nullish(),
+				event_id: text.nullish(),
+				job_title: open.nullish(),
+				profile_picture: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -6140,6 +6779,12 @@ export const swoogoEndpointOutputSchemas = {
 		sort: count.nullish(),
 		type: text.nullish(),
 		visible: flag.nullish(),
+		s_hint: text.nullish(),
+		s_url_display_format: text.nullish(),
+		s_button_text: text.nullish(),
+		s_url_image_id: text.nullish(),
+		s_max_links: count.nullish(),
+		s_link_collection_fields: open.nullish(),
 	}),
 	'sponsorFields.update': z
 		.looseObject({
@@ -6167,7 +6812,29 @@ export const swoogoEndpointOutputSchemas = {
 	'sponsorFields.delete': z.null(),
 	'sponsorFields.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				attribute: text.nullish(),
+				name: text.nullish(),
+				s_hint: text.nullish(),
+				type: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				visible: flag.nullish(),
+				required: flag.nullish(),
+				sort: count.nullish(),
+				allow_html: flag.nullish(),
+				s_url_display_format: text.nullish(),
+				s_button_text: text.nullish(),
+				s_url_image_id: text.nullish(),
+				s_max_links: count.nullish(),
+				s_link_collection_fields: open.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -6192,7 +6859,26 @@ export const swoogoEndpointOutputSchemas = {
 	'sponsors.delete': z.null(),
 	'sponsors.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				event_id: text.nullish(),
+				name: text.nullish(),
+				website: open.nullish(),
+				description: text.nullish(),
+				logo_id: open.nullish(),
+				level: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				webinar_url: text.nullish(),
+				video_url: text.nullish(),
+				notes: open.nullish(),
+				direct_link: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -6223,6 +6909,9 @@ export const swoogoEndpointOutputSchemas = {
 		notes: open.nullish(),
 		updated_at: text.nullish(),
 		website: open.nullish(),
+		webinar_url: text.nullish(),
+		video_url: text.nullish(),
+		direct_link: text.nullish(),
 	}),
 	'sponsors.update': z
 		.looseObject({
@@ -6335,7 +7024,15 @@ export const swoogoEndpointOutputSchemas = {
 	'tracks.delete': z.null(),
 	'tracks.list': z.looseObject({
 		items: z.array(
-			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
+			z.looseObject({
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				id: text.nullish(),
+				name: text.nullish(),
+				color: text.nullish(),
+				created_by: text.nullish(),
+				updated_by: text.nullish(),
+			}),
 		),
 		_links: z
 			.looseObject({
@@ -6353,7 +7050,15 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'tracks.get': reply,
+	'tracks.get': z.looseObject({
+		id: text,
+		name: text.nullish(),
+		color: text.nullish(),
+		created_by: text.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+		updated_by: text.nullish(),
+	}),
 	'tracks.update': done.nullable(),
 	'transactions.create': z
 		.looseObject({
@@ -6375,6 +7080,33 @@ export const swoogoEndpointOutputSchemas = {
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
 				moneybird_invoices: z.array(transactionMoneybirdInvoiceReply).nullish(),
+				id: text.nullish(),
+				registrant_id: text.nullish(),
+				type: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				datetime: text.nullish(),
+				status: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				amount: text.nullish(),
+				created_by: count.nullish(),
+				updated_by: count.nullish(),
+				card_type: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), value: text.nullish() }),
+					])
+					.nullish(),
+				name_on_card: text.nullish(),
+				notes: text.nullish(),
+				gateway_id: text.nullish(),
 			}),
 		),
 		_links: z
@@ -6433,6 +7165,9 @@ export const swoogoEndpointOutputSchemas = {
 				notification_emails: z.array(text).nullish(),
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
+				id: text.nullish(),
+				created_by: text.nullish(),
+				updated_by: text.nullish(),
 			}),
 		),
 		_links: z
@@ -6451,7 +7186,18 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'webhookGroups.get': webhookGroupFieldsReply,
+	'webhookGroups.get': z.looseObject({
+		name: text.nullish(),
+		headers: z
+			.array(z.looseObject({ key: text.nullish(), value: text.nullish() }))
+			.nullish(),
+		notification_emails: z.array(text).nullish(),
+		id: text,
+		created_at: text.nullish(),
+		created_by: text.nullish(),
+		updated_at: text.nullish(),
+		updated_by: text.nullish(),
+	}),
 	'webhookGroups.update': webhookGroupFieldsReply
 		.refine(saved, 'Not a saved record')
 		.nullable(),
@@ -6493,6 +7239,11 @@ export const swoogoEndpointOutputSchemas = {
 						}),
 					)
 					.nullish(),
+				id: text.nullish(),
+				created_at: text.nullish(),
+				created_by: text.nullish(),
+				updated_at: text.nullish(),
+				updated_by: text.nullish(),
 			}),
 		),
 		_links: z
@@ -6511,7 +7262,44 @@ export const swoogoEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'webhooks.get': webhookFieldsReply,
+	'webhooks.get': z.looseObject({
+		name: text.nullish(),
+		url: text.nullish(),
+		trigger_object: text.nullish(),
+		group_id: text.nullish(),
+		headers: z
+			.array(z.looseObject({ key: text.nullish(), value: text.nullish() }))
+			.nullish(),
+		trigger_on_insert: flag.nullish(),
+		trigger_on_update: flag.nullish(),
+		trigger_on_delete: flag.nullish(),
+		public_user: flag.nullish(),
+		admin_user: flag.nullish(),
+		api_call: flag.nullish(),
+		all_fields: flag.nullish(),
+		any_event: flag.nullish(),
+		use_default_fields: flag.nullish(),
+		enabled: flag.nullish(),
+		event_ids: z.array(text).nullish(),
+		fields: z.array(open).nullish(),
+		content_type: text.nullish(),
+		notes: text.nullish(),
+		post_field_data: z.array(text).nullish(),
+		custom_fields: z
+			.array(
+				z.looseObject({
+					key: text.nullish(),
+					type: text.nullish(),
+					value: text.nullish(),
+				}),
+			)
+			.nullish(),
+		id: text,
+		created_at: text.nullish(),
+		created_by: text.nullish(),
+		updated_at: text.nullish(),
+		updated_by: text.nullish(),
+	}),
 	'webhooks.update': webhookFieldsReply
 		.refine(saved, 'Not a saved record')
 		.nullable(),
