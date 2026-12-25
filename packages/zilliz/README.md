@@ -45,13 +45,13 @@ pnpm add @corsair-dev/zilliz
 | `batchJobs.cluster` | `zilliz.api.batchJobs.cluster` | `destructive` | Group the vectors in files into clusters. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
 | `batchJobs.dedupeByKey` | `zilliz.api.batchJobs.dedupeByKey` | `destructive` | Remove rows with the same primary key from files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
 | `batchJobs.dedupeByVector` | `zilliz.api.batchJobs.dedupeByVector` | `destructive` | Remove rows with nearly the same vector from files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
-| `batchJobs.exactSearch` | `zilliz.api.batchJobs.exactSearch` | `destructive` | Run an exact search over the vectors in files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
+| `batchJobs.exactSearch` | `zilliz.api.batchJobs.exactSearch` | `destructive` | Run an exact search over the vectors in files. It is billed. |
 | `batchJobs.findAnomalies` | `zilliz.api.batchJobs.findAnomalies` | `destructive` | Find the rows in files whose vectors stand out. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
 | `batchJobs.get` | `zilliz.api.batchJobs.get` | `read` | Get one batch job with its state and result. |
 | `batchJobs.list` | `zilliz.api.batchJobs.list` | `read` | List batch jobs. Batch jobs have to be turned on for your organization by Zilliz. |
 | `batchJobs.listLogs` | `zilliz.api.batchJobs.listLogs` | `read` | Read the log of a PySpark job. |
 | `batchJobs.precheckBackfill` | `zilliz.api.batchJobs.precheckBackfill` | `destructive` | Check whether files can fill new fields of a collection. It runs as a billed job. |
-| `batchJobs.runPyspark` | `zilliz.api.batchJobs.runPyspark` | `destructive` | Run your own PySpark code on Zilliz's compute. It is billed and can change the data it reaches. output.writeMode OVERWRITE replaces the files that are already at the output path. |
+| `batchJobs.runPyspark` | `zilliz.api.batchJobs.runPyspark` | `destructive` | Run your own PySpark code on Zilliz's compute. It is billed and can change the data it reaches. |
 | `cloudRoles.create` | `zilliz.api.cloudRoles.create` | `destructive` | Create a project role from policies. |
 | `cloudRoles.get` | `zilliz.api.cloudRoles.get` | `read` | Get one role with its policies. |
 | `cloudRoles.list` | `zilliz.api.cloudRoles.list` | `read` | List organization and project roles. |

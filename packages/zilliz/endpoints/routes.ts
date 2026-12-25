@@ -1833,8 +1833,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/projects/{projectId}/jobs/exactSearch',
 		query: [],
-		description:
-			'Run an exact search over the vectors in files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.',
+		description: 'Run an exact search over the vectors in files. It is billed.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1869,7 +1868,7 @@ export const routes = {
 		path: '/v2/projects/{projectId}/jobs/pyspark',
 		query: [],
 		description:
-			"Run your own PySpark code on Zilliz's compute. It is billed and can change the data it reaches. output.writeMode OVERWRITE replaces the files that are already at the output path.",
+			"Run your own PySpark code on Zilliz's compute. It is billed and can change the data it reaches.",
 		riskLevel: 'destructive',
 		empty: false,
 	},

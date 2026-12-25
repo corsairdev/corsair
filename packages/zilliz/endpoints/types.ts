@@ -2,11 +2,13 @@ import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
-const identifier = z.union([z.string().min(1), z.number()]);
+// JavaScript rounds whole numbers above 2^53, and a rounded ID is the ID of something else. Those have to come as text.
+const identifier = z.union([z.string().min(1), z.number().int()]);
+// An ID is one part of the address. It is checked here and encoded once, so nothing in it can lead to another address.
+const safePart = (value: string | number) =>
+	!/^\.{1,2}$|[/\\%?#]|[^\S ]|^ | $|[\x00-\x1f\x7f]/.test(String(value));
 const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
+	(value) => safePart(value) && !String(value).includes(' '),
 );
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
@@ -83,7 +85,7 @@ export const zillizEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'The total number of entities to return. You can use this parameter in combination with **offset** in **param** to enable pagination. The sum of this value and **offset** in **param** should be less than 16,384.',
+						'How many rows to return. Send it: a Milvus server returns 100 when it is left out, without a word about the rest. limit and offset together stay under 16,384.',
 					),
 				offset: z
 					.number()
@@ -647,7 +649,7 @@ export const zillizEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'The total number of entities to return. You can use this parameter in combination with **offset** in **param** to enable pagination. The sum of this value and **offset** in **param** should be less than 16,384.',
+						'How many rows to return. Send it: a Milvus server returns 100 when it is left out, without a word about the rest. limit and offset together stay under 16,384.',
 					),
 				groupSize: z
 					.number()
@@ -858,7 +860,7 @@ export const zillizEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'The total number of entities to return. You can use this parameter in combination with **offset** in **param** to enable pagination. The sum of this value and **offset** in **param** should be less than 16,384.',
+						'How many rows to return. Send it: a Milvus server returns 100 when it is left out, without a word about the rest. limit and offset together stay under 16,384.',
 					),
 				offset: z
 					.number()
@@ -1343,7 +1345,7 @@ export const zillizEndpointInputSchemas = {
 									),
 								fields: z
 									.array(
-										z.strictObject({
+										z.looseObject({
 											fieldName: z
 												.string()
 												.describe(
@@ -1438,7 +1440,7 @@ export const zillizEndpointInputSchemas = {
 												),
 											fields: z
 												.array(
-													z.strictObject({
+													z.looseObject({
 														fieldName: z
 															.json()
 															.describe(
@@ -1648,7 +1650,7 @@ export const zillizEndpointInputSchemas = {
 												),
 											fields: z
 												.array(
-													z.strictObject({
+													z.looseObject({
 														fieldName: z
 															.json()
 															.describe(
@@ -1770,7 +1772,7 @@ export const zillizEndpointInputSchemas = {
 								enableDynamicField: z.boolean().optional(),
 								fields: z
 									.array(
-										z.strictObject({
+										z.looseObject({
 											fieldName: z.string().optional(),
 											dataType: z.string().optional(),
 											isPrimary: z.boolean().optional(),
@@ -1945,7 +1947,7 @@ export const zillizEndpointInputSchemas = {
 								),
 							fields: z
 								.array(
-									z.strictObject({
+									z.looseObject({
 										fieldName: z
 											.string()
 											.describe(
@@ -2040,7 +2042,7 @@ export const zillizEndpointInputSchemas = {
 											),
 										fields: z
 											.array(
-												z.strictObject({
+												z.looseObject({
 													fieldName: z
 														.json()
 														.describe(
@@ -2260,7 +2262,7 @@ export const zillizEndpointInputSchemas = {
 											),
 										fields: z
 											.array(
-												z.strictObject({
+												z.looseObject({
 													fieldName: z
 														.json()
 														.describe(
@@ -2834,7 +2836,7 @@ export const zillizEndpointInputSchemas = {
 						.describe('Type parameters of the field, such as mmap settings.'),
 					fields: z
 						.array(
-							z.strictObject({
+							z.looseObject({
 								fieldName: z
 									.string()
 									.describe(
@@ -3139,7 +3141,7 @@ export const zillizEndpointInputSchemas = {
 						),
 					fields: z
 						.array(
-							z.strictObject({
+							z.looseObject({
 								fieldName: z.string().optional(),
 								dataType: z.string().optional(),
 								elementDataType: z.string().optional(),
@@ -3464,7 +3466,7 @@ export const zillizEndpointInputSchemas = {
 						.describe('Type parameters of the field, such as mmap settings.'),
 					fields: z
 						.array(
-							z.strictObject({
+							z.looseObject({
 								fieldName: z
 									.string()
 									.describe(
@@ -5274,8 +5276,7 @@ export const zillizEndpointInputSchemas = {
 			.refine(
 				(body) => Object.values(body).some((value) => value !== undefined),
 				'Give at least one field to change.',
-			)
-			.optional(),
+			),
 	}),
 	'projects.upgradePlan': z.strictObject({
 		projectId: segment.describe('The ID of the project to upgrade.'),
@@ -5321,7 +5322,9 @@ export const zillizEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('The number of records to include in each response.'),
+			.describe(
+				'The number of records to include in each response. Default 10.',
+			),
 		currentPage: z
 			.number()
 			.int()
@@ -5595,8 +5598,7 @@ export const zillizEndpointInputSchemas = {
 			.refine(
 				(body) => Object.values(body).some((value) => value !== undefined),
 				'Give at least one field to change.',
-			)
-			.optional(),
+			),
 	}),
 	'clusters.resize': z.strictObject({
 		clusterId: segment.describe('ID of the cluster to modify.'),
@@ -6132,10 +6134,6 @@ export const zillizEndpointInputSchemas = {
 						'The directory in the specified external storage where the backup files will be exported to.',
 					),
 			})
-			.refine(
-				(body) => Object.values(body).some((value) => value !== undefined),
-				'Give at least one field to change.',
-			)
 			.optional(),
 	}),
 	'backups.remove': z.strictObject({
@@ -6209,7 +6207,9 @@ export const zillizEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('The number of records to include in each response.'),
+			.describe(
+				'The number of records to include in each response. Default 10.',
+			),
 		currentPage: z
 			.number()
 			.int()
@@ -6660,8 +6660,7 @@ export const zillizEndpointInputSchemas = {
 			.refine(
 				(body) => Object.values(body).some((value) => value !== undefined),
 				'Give at least one field to change.',
-			)
-			.optional(),
+			),
 	}),
 	'onDemand.remove': z.strictObject({
 		clusterId: segment.describe('The ID of the cluster to describe.'),
@@ -6676,7 +6675,9 @@ export const zillizEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('The number of records to include in each response.'),
+			.describe(
+				'The number of records to include in each response. Default 10.',
+			),
 		currentPage: z
 			.number()
 			.int()
@@ -6800,7 +6801,9 @@ export const zillizEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('The number of records to include in each response.'),
+			.describe(
+				'The number of records to include in each response. Default 10.',
+			),
 	}),
 	'storageIntegrations.get': z.strictObject({
 		integrationId: segment.describe('The ID of the storage integration.'),
@@ -7018,7 +7021,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('Maximum number of items per page (1 to 100).'),
+			.describe('Maximum number of items per page (1 to 100). Default 10.'),
 	}),
 	'modelIntegrations.get': z.strictObject({
 		integrationId: segment.describe('ID of the model integration.'),
@@ -7163,7 +7166,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('Maximum records per page.'),
+			.describe('Maximum records per page. Default 10.'),
 	}),
 	'encryptionKeys.get': z.strictObject({
 		integrationId: segment.describe(
@@ -7283,7 +7286,7 @@ export const zillizEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('The number of items to return in each page.'),
+			.describe('The number of items to return in each page. Default 10.'),
 		currentPage: z
 			.number()
 			.int()
@@ -7480,7 +7483,7 @@ export const zillizEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('The number of items to return in each page.'),
+			.describe('The number of items to return in each page. Default 10.'),
 		currentPage: z
 			.number()
 			.int()
@@ -7625,7 +7628,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('The number of items to return per page.'),
+			.describe('The number of items to return per page. Default 10.'),
 	}),
 	'access.listGroupMembers': z.strictObject({
 		groupId: segment.describe('The SCIM group ID.'),
@@ -7639,7 +7642,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('The number of items to return per page.'),
+			.describe('The number of items to return per page. Default 10.'),
 	}),
 	'access.listGroupRoles': z.strictObject({
 		groupId: segment.describe('The SCIM group ID.'),
@@ -7677,7 +7680,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('The number of items to return per page.'),
+			.describe('The number of items to return per page. Default 10.'),
 	}),
 	'cloudRoles.get': z.strictObject({
 		roleId: segment.describe('The role ID.'),
@@ -7697,7 +7700,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('The number of items to return per page.'),
+			.describe('The number of items to return per page. Default 10.'),
 	}),
 	'cloudRoles.create': z.strictObject({
 		body: z.strictObject({
@@ -7828,7 +7831,7 @@ export const zillizEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of items per page.'),
+			.describe('Number of items per page. Default 10.'),
 		name: z.string().optional().describe('Filter by name substring.'),
 	}),
 	'serviceAccounts.get': z.strictObject({
@@ -7937,19 +7940,12 @@ export const zillizEndpointInputSchemas = {
 	'serviceAccounts.assignProject': z.strictObject({
 		serviceAccountId: segment.describe('Service account ID.'),
 		projectId: segment.describe('Project ID.'),
-		body: z
-			.strictObject({
-				projectRoleIds: z
-					.array(z.string())
-					.optional()
-					.describe(
-						'Role IDs for this project. An empty array grants no roles.',
-					),
-			})
-			.refine(
-				(body) => Object.values(body).some((value) => value !== undefined),
-				'Give at least one field to change.',
-			),
+		body: z.strictObject({
+			projectRoleIds: z
+				.array(z.string())
+				.optional()
+				.describe('Role IDs for this project. An empty array grants no roles.'),
+		}),
 	}),
 	'serviceAccounts.updateProjectRoles': z.strictObject({
 		serviceAccountId: segment.describe('Service account ID.'),
@@ -7989,7 +7985,7 @@ export const zillizEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of items per page.'),
+			.describe('Number of items per page. Default 10.'),
 		name: z.string().optional().describe('Filter by name substring.'),
 	}),
 	'serviceAccounts.getKey': z.strictObject({

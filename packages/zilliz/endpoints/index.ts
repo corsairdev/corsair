@@ -14,17 +14,54 @@ type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
 // Below these fields the keys are the customer's own words, so an error stops at the field.
 const ownKeys = new Set<PropertyKey>([
-	'data',
-	'properties',
-	'params',
-	'labels',
-	'schema',
-	'exprParams',
+	'args',
+	'arrayElement',
+	'column',
+	'columnMapping',
 	'config',
+	'data',
+	'dataType',
+	'defaultValue',
+	'description',
+	'dim',
+	'elementDataType',
+	'elementNullable',
 	'elementTypeParams',
+	'exprParams',
+	'externalField',
+	'fieldName',
+	'fields',
+	'id',
+	'ids',
+	'inputs',
+	'isPartitionKey',
+	'isPrimary',
+	'jobParameters',
+	'labels',
+	'leafType',
+	'literal',
+	'max_capacity',
+	'max_length',
+	'metrics',
+	'name',
+	'nullable',
+	'options',
+	'outputs',
+	'params',
+	'properties',
+	'schema',
+	'scope',
+	'sparkConf',
+	'subAggregation',
+	'typeParams',
+	'typeSchema',
 ]);
-function place(path: PropertyKey[] = []) {
-	const end = path.findIndex((part) => ownKeys.has(part));
+// Here the whole body is the customer's.
+const ownBodies = new Set<string>(['databases.list']);
+function place(id: string, path: PropertyKey[] = []) {
+	const end = path.findIndex((part, i) =>
+		i === 0 && part === 'body' ? ownBodies.has(id) : ownKeys.has(part),
+	);
 	return (end < 0 ? path : path.slice(0, end + 1)).join('.');
 }
 // Only the plugin's own rules have a text of their own. It says what to give instead.
@@ -44,7 +81,7 @@ function operation<K extends Id>(
 				'Invalid Zilliz ' +
 					id +
 					' input at ' +
-					(place(input.error.issues[0]?.path) || 'request') +
+					(place(id, input.error.issues[0]?.path) || 'request') +
 					reason(input.error.issues[0]),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.

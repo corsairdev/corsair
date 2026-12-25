@@ -321,11 +321,15 @@ function errorInfo(data: unknown): {
 	field?: string;
 } {
 	const v =
-		data && typeof data === 'object' ? (data as { code?: number }) : undefined;
+		data && typeof data === 'object'
+			? (data as { code?: number | string | null })
+			: undefined;
+	// A code can come as a number or as text. Anything but 0 and 200 is a refusal.
+	const said = v?.code == null ? '' : String(v.code).trim();
 	return {
-		failed: typeof v?.code === 'number' && v.code !== 0 && v.code !== 200,
-		code: v?.code || undefined,
-		status: statuses[v?.code ?? 0] ?? 400,
+		failed: said !== '' && Number(said) !== 0 && Number(said) !== 200,
+		code: Number(said) || undefined,
+		status: statuses[Number(said)] ?? 400,
 	};
 }
 
