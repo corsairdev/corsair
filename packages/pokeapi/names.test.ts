@@ -29,3 +29,14 @@ it('takes the IDs -1 and 0 only where the API has them', async () => {
 	await expect(api.moveCategories.get({ id: -1 })).rejects.toThrow();
 	expect(sent).not.toHaveBeenCalled();
 });
+it('says what to try when a name is only that of a species', async () => {
+	// PokéAPI's own answer for pokemon/deoxys, seen on 2026-12-25.
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ status: 404, message: 'Not Found' }, { status: 404 }),
+		);
+	await expect(api.pokemon.get({ id: 'deoxys' })).rejects.toThrow(
+		'such as deoxys-normal',
+	);
+});

@@ -80,7 +80,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/pokemon/', query }),
 	),
 	'pokemon.get': operation(
-		'Read a Pokémon: types, abilities, base stats, height, weight, moves with the level or method that teaches them, held items, cries and sprite image links.',
+		'Read a Pokémon: types, abilities, base stats, height, weight, moves with the level or method that teaches them, held items, cries and sprite image links. height is in decimetres and weight in hectograms, so divide both by 10 for metres and kilograms. A Pokémon whose forms differ is only found with its form, such as deoxys-normal: species.get lists them as varieties.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as pikachu, or the ID number.',
@@ -90,7 +90,7 @@ const operations = {
 		({ id }) => ({ path: `/api/v2/pokemon/${segment(id)}/` }),
 	),
 	'pokemon.encounters': operation(
-		'List where a Pokémon is found in the wild, with game version, method, level range and chance. An empty list means it has no wild encounters.',
+		'List where a Pokémon is found in the wild, with game version, method, level range and chance in percent. An empty list means that no wild encounter is recorded for this form. Another form, or an earlier stage that evolves into it, can have some.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as pikachu, or the ID number.',
@@ -113,7 +113,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/pokemon-species/', query }),
 	),
 	'species.get': operation(
-		'Read a Pokémon species: Pokédex texts, genera, evolution chain link, egg groups, catch rate, growth rate, habitat, legendary flags and varieties.',
+		'Read a Pokémon species: Pokédex texts, genera, evolution chain link, egg groups, catch rate, growth rate, habitat, legendary flags and varieties. gender_rate is the chance of being female in eighths, so 4 is half, and -1 means no gender. capture_rate goes up to 255, and higher is easier to catch. hatch_counter is in egg cycles, about 128 to 257 steps each.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as eevee, or the ID number.',
@@ -182,7 +182,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/move/', query }),
 	),
 	'moves.get': operation(
-		'Read a move: power, accuracy, PP, priority, type, damage class, effect text, machines and every Pokémon that learns it.',
+		'Read a move: power, accuracy, PP, priority, type, damage class, effect text, machines and every Pokémon that learns it. accuracy, effect_chance, drain, healing and the chances in meta are in percent, and a negative drain is recoil. accuracy null means that the move does not check it.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as thunderbolt, or the ID number.',
@@ -228,7 +228,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/item/', query }),
 	),
 	'items.get': operation(
-		'Read an item: cost, category, effect text, fling power, sprite and the wild Pokémon that hold it.',
+		'Read an item: cost, category, effect text, fling power, sprite and the wild Pokémon that hold it. cost is the price in the money of the games.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as master-ball, or the ID number.',
@@ -251,7 +251,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/evolution-chain/', query }),
 	),
 	'evolutionChains.get': operation(
-		'Read an evolution chain: the whole evolution tree with the level, item, trade or other condition of every step.',
+		'Read an evolution chain: the whole evolution tree with the level, item, trade or other condition of every step. percentage_chance is in percent.',
 		z.strictObject({
 			id: idNumber.describe('ID of the evolution chain, a number.'),
 		}),
@@ -295,7 +295,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/location-area/', query }),
 	),
 	'locationAreas.get': operation(
-		'Read a location area: the wild Pokémon found there, with level ranges, chance, method and game version.',
+		'Read a location area: the wild Pokémon found there, with level ranges, chance, method and game version. chance and max_chance are in percent.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as trophy-garden-area, or the ID number.',
@@ -433,7 +433,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/berry/', query }),
 	),
 	'berries.get': operation(
-		'Read a berry: growth time, harvest, size, smoothness, flavors, firmness and Natural Gift power.',
+		'Read a berry: growth time, harvest, size, smoothness, flavors, firmness and Natural Gift power. growth_time is in hours for each growth stage, and size in millimetres.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as cheri, or the ID number.',
@@ -703,7 +703,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/gender/', query }),
 	),
 	'genders.get': operation(
-		'Read a gender: the species that can have it, with their rate, and those that need it to evolve.',
+		'Read a gender: the species that can have it, with their rate, and those that need it to evolve. rate is the chance of being female in eighths, and -1 means no gender.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as female, or the ID number.',
@@ -726,7 +726,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/growth-rate/', query }),
 	),
 	'growthRates.get': operation(
-		'Read a growth rate: its formula, the experience for each level and its species.',
+		'Read a growth rate: its formula, the experience for each level and its species. experience is in points.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as slow, or the ID number.',

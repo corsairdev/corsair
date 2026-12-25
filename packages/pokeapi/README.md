@@ -14,7 +14,7 @@ pnpm add @corsair-dev/pokeapi
 |-----------|--------------|------|-------------|
 | `abilities.get` | `pokeapi.api.abilities.get` | `read` | Read an ability: effect text, changes between games and every Pokémon that can have it. |
 | `abilities.list` | `pokeapi.api.abilities.list` | `read` | List all abilities by name, page by page. |
-| `berries.get` | `pokeapi.api.berries.get` | `read` | Read a berry: growth time, harvest, size, smoothness, flavors, firmness and Natural Gift power. |
+| `berries.get` | `pokeapi.api.berries.get` | `read` | Read a berry: growth time, harvest, size, smoothness, flavors, firmness and Natural Gift power. growth_time is in hours for each growth stage, and size in millimetres. |
 | `berries.list` | `pokeapi.api.berries.list` | `read` | List all berries by name, page by page. |
 | `berryFirmnesses.get` | `pokeapi.api.berryFirmnesses.get` | `read` | Read a berry firmness: the berries with it. |
 | `berryFirmnesses.list` | `pokeapi.api.berryFirmnesses.list` | `read` | List all berry firmnesses by name, page by page. |
@@ -38,7 +38,7 @@ pnpm add @corsair-dev/pokeapi
 | `encounterConditionValues.list` | `pokeapi.api.encounterConditionValues.list` | `read` | List all encounter condition values by name, page by page. |
 | `encounterMethods.get` | `pokeapi.api.encounterMethods.get` | `read` | Read an encounter method: its order and names. |
 | `encounterMethods.list` | `pokeapi.api.encounterMethods.list` | `read` | List all encounter methods by name, page by page. |
-| `evolutionChains.get` | `pokeapi.api.evolutionChains.get` | `read` | Read an evolution chain: the whole evolution tree with the level, item, trade or other condition of every step. |
+| `evolutionChains.get` | `pokeapi.api.evolutionChains.get` | `read` | Read an evolution chain: the whole evolution tree with the level, item, trade or other condition of every step. percentage_chance is in percent. |
 | `evolutionChains.list` | `pokeapi.api.evolutionChains.list` | `read` | List all evolution chains as links. The number at the end of each link is the ID to read. |
 | `evolutionTriggers.get` | `pokeapi.api.evolutionTriggers.get` | `read` | Read an evolution trigger: the species that evolve through it. |
 | `evolutionTriggers.list` | `pokeapi.api.evolutionTriggers.list` | `read` | List all evolution triggers by name, page by page. |
@@ -46,11 +46,11 @@ pnpm add @corsair-dev/pokeapi
 | `evolutionVariables.list` | `pokeapi.api.evolutionVariables.list` | `read` | List all evolution variables by name, page by page. |
 | `forms.get` | `pokeapi.api.forms.get` | `read` | Read a Pokémon form: types, sprites and whether it is a Mega or battle-only form. |
 | `forms.list` | `pokeapi.api.forms.list` | `read` | List all Pokémon forms by name, page by page. |
-| `genders.get` | `pokeapi.api.genders.get` | `read` | Read a gender: the species that can have it, with their rate, and those that need it to evolve. |
+| `genders.get` | `pokeapi.api.genders.get` | `read` | Read a gender: the species that can have it, with their rate, and those that need it to evolve. rate is the chance of being female in eighths, and -1 means no gender. |
 | `genders.list` | `pokeapi.api.genders.list` | `read` | List all genders by name, page by page. |
 | `generations.get` | `pokeapi.api.generations.get` | `read` | Read a generation: the species, moves, types, abilities, version groups and main region it added. |
 | `generations.list` | `pokeapi.api.generations.list` | `read` | List all generations by name, page by page. |
-| `growthRates.get` | `pokeapi.api.growthRates.get` | `read` | Read a growth rate: its formula, the experience for each level and its species. |
+| `growthRates.get` | `pokeapi.api.growthRates.get` | `read` | Read a growth rate: its formula, the experience for each level and its species. experience is in points. |
 | `growthRates.list` | `pokeapi.api.growthRates.list` | `read` | List all growth rates by name, page by page. |
 | `habitats.get` | `pokeapi.api.habitats.get` | `read` | Read a habitat: the species in it. |
 | `habitats.list` | `pokeapi.api.habitats.list` | `read` | List all habitats by name, page by page. |
@@ -62,11 +62,11 @@ pnpm add @corsair-dev/pokeapi
 | `itemFlingEffects.list` | `pokeapi.api.itemFlingEffects.list` | `read` | List all item fling effects by name, page by page. |
 | `itemPockets.get` | `pokeapi.api.itemPockets.get` | `read` | Read an item pocket: its item categories. |
 | `itemPockets.list` | `pokeapi.api.itemPockets.list` | `read` | List all item pockets by name, page by page. |
-| `items.get` | `pokeapi.api.items.get` | `read` | Read an item: cost, category, effect text, fling power, sprite and the wild Pokémon that hold it. |
+| `items.get` | `pokeapi.api.items.get` | `read` | Read an item: cost, category, effect text, fling power, sprite and the wild Pokémon that hold it. cost is the price in the money of the games. |
 | `items.list` | `pokeapi.api.items.list` | `read` | List all items by name, page by page. |
 | `languages.get` | `pokeapi.api.languages.get` | `read` | Read a language: its ISO codes and names. |
 | `languages.list` | `pokeapi.api.languages.list` | `read` | List all languages by name, page by page. |
-| `locationAreas.get` | `pokeapi.api.locationAreas.get` | `read` | Read a location area: the wild Pokémon found there, with level ranges, chance, method and game version. |
+| `locationAreas.get` | `pokeapi.api.locationAreas.get` | `read` | Read a location area: the wild Pokémon found there, with level ranges, chance, method and game version. chance and max_chance are in percent. |
 | `locationAreas.list` | `pokeapi.api.locationAreas.list` | `read` | List all location areas by name, page by page. |
 | `locations.get` | `pokeapi.api.locations.get` | `read` | Read a location: its region, areas and game indices. |
 | `locations.list` | `pokeapi.api.locations.list` | `read` | List all locations by name, page by page. |
@@ -83,7 +83,7 @@ pnpm add @corsair-dev/pokeapi
 | `moveDamageClasses.list` | `pokeapi.api.moveDamageClasses.list` | `read` | List all move damage classes by name, page by page. |
 | `moveLearnMethods.get` | `pokeapi.api.moveLearnMethods.get` | `read` | Read a move learn method: its description and version groups. |
 | `moveLearnMethods.list` | `pokeapi.api.moveLearnMethods.list` | `read` | List all move learn methods by name, page by page. |
-| `moves.get` | `pokeapi.api.moves.get` | `read` | Read a move: power, accuracy, PP, priority, type, damage class, effect text, machines and every Pokémon that learns it. |
+| `moves.get` | `pokeapi.api.moves.get` | `read` | Read a move: power, accuracy, PP, priority, type, damage class, effect text, machines and every Pokémon that learns it. accuracy, effect_chance, drain, healing and the chances in meta are in percent, and a negative drain is recoil. accuracy null means that the move does not check it. |
 | `moves.list` | `pokeapi.api.moves.list` | `read` | List all moves by name, page by page. |
 | `moveTargets.get` | `pokeapi.api.moveTargets.get` | `read` | Read a move target: its moves and description. |
 | `moveTargets.list` | `pokeapi.api.moveTargets.list` | `read` | List all move targets by name, page by page. |
@@ -95,14 +95,14 @@ pnpm add @corsair-dev/pokeapi
 | `pokeathlonStats.list` | `pokeapi.api.pokeathlonStats.list` | `read` | List all Pokéathlon stats by name, page by page. |
 | `pokedexes.get` | `pokeapi.api.pokedexes.get` | `read` | Read a Pokédex: its Pokémon in Pokédex number order. |
 | `pokedexes.list` | `pokeapi.api.pokedexes.list` | `read` | List all Pokédexes by name, page by page. |
-| `pokemon.encounters` | `pokeapi.api.pokemon.encounters` | `read` | List where a Pokémon is found in the wild, with game version, method, level range and chance. An empty list means it has no wild encounters. |
-| `pokemon.get` | `pokeapi.api.pokemon.get` | `read` | Read a Pokémon: types, abilities, base stats, height, weight, moves with the level or method that teaches them, held items, cries and sprite image links. |
+| `pokemon.encounters` | `pokeapi.api.pokemon.encounters` | `read` | List where a Pokémon is found in the wild, with game version, method, level range and chance in percent. An empty list means that no wild encounter is recorded for this form. Another form, or an earlier stage that evolves into it, can have some. |
+| `pokemon.get` | `pokeapi.api.pokemon.get` | `read` | Read a Pokémon: types, abilities, base stats, height, weight, moves with the level or method that teaches them, held items, cries and sprite image links. height is in decimetres and weight in hectograms, so divide both by 10 for metres and kilograms. A Pokémon whose forms differ is only found with its form, such as deoxys-normal: species.get lists them as varieties. |
 | `pokemon.list` | `pokeapi.api.pokemon.list` | `read` | List all Pokémon by name, page by page. |
 | `regions.get` | `pokeapi.api.regions.get` | `read` | Read a region: its locations, Pokédexes, generation and version groups. |
 | `regions.list` | `pokeapi.api.regions.list` | `read` | List all regions by name, page by page. |
 | `shapes.get` | `pokeapi.api.shapes.get` | `read` | Read a body shape: the species with it. |
 | `shapes.list` | `pokeapi.api.shapes.list` | `read` | List all body shapes by name, page by page. |
-| `species.get` | `pokeapi.api.species.get` | `read` | Read a Pokémon species: Pokédex texts, genera, evolution chain link, egg groups, catch rate, growth rate, habitat, legendary flags and varieties. |
+| `species.get` | `pokeapi.api.species.get` | `read` | Read a Pokémon species: Pokédex texts, genera, evolution chain link, egg groups, catch rate, growth rate, habitat, legendary flags and varieties. gender_rate is the chance of being female in eighths, so 4 is half, and -1 means no gender. capture_rate goes up to 255, and higher is easier to catch. hatch_counter is in egg cycles, about 128 to 257 steps each. |
 | `species.list` | `pokeapi.api.species.list` | `read` | List all Pokémon species by name, page by page. |
 | `stats.get` | `pokeapi.api.stats.get` | `read` | Read a stat: the moves and natures that change it. |
 | `stats.list` | `pokeapi.api.stats.list` | `read` | List all stats by name, page by page. |
