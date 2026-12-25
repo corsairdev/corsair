@@ -577,6 +577,7 @@ export const BaseProviders = [
 	'feathery',
 	'fellow',
 	'felt',
+	'fergus',
 	'fiberai',
 	'fibery',
 	'fidel',
@@ -2468,6 +2469,7 @@ export const ProviderDisplayNames = {
 	feathery: 'Feathery',
 	fellow: 'Fellow',
 	felt: 'Felt',
+	fergus: 'Fergus',
 	fiberai: 'Fiber AI',
 	fibery: 'Fibery',
 	fidel: 'Fidel',
@@ -4366,6 +4368,7 @@ export type AllProviders =
 	| 'feathery'
 	| 'fellow'
 	| 'felt'
+	| 'fergus'
 	| 'fiberai'
 	| 'fibery'
 	| 'fidel'
