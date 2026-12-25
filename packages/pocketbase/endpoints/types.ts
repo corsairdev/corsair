@@ -5,8 +5,17 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|[\\/%?#;\s\u0000-\u001f\u007f]|\[set\]/i.test(String(value)),
 		'Not a valid id',
+	);
+/** A name in a path. It can have a space or a sign in it, but cannot leave its part. */
+const pathName = z
+	.string()
+	.min(1)
+	.refine(
+		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]|\[set\]/i.test(value),
+		'Not a valid name',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
@@ -307,12 +316,13 @@ export const pocketbaseEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.requests.every(({ url }) =>
-					/^\/api\/collections\/[^/?#]+\/records(\/[^/?#]+)?(\?[^#]*)?$/.test(
-						url,
-					),
+				value.requests.every(
+					({ url }) =>
+						/^\/api\/collections\/[^_/\\?#%\s][^/\\?#%\s]*\/records(\/[^/\\?#%\s]+)?(\?[^#]*)?$/.test(
+							url,
+						) && !/\/\.{1,2}(\/|$|\?)/.test(url),
 				),
-			'Each url is a path of records, such as /api/collections/clients/records',
+			'Each url is a path of records, such as /api/collections/clients/records, and not of a collection that starts with _',
 		),
 	'files.download': z.strictObject({
 		collection: segment.describe('Name or id of the collection.'),
@@ -396,33 +406,30 @@ export const pocketbaseEndpointInputSchemas = {
 				'Skip counting. It is faster, and totalItems and totalPages come back as -1.',
 			),
 	}),
-	'collections.create': z
-		.strictObject({
-			name: z.string().describe('Letters, digits and underscores.'),
-			type: z
-				.enum(['base', 'auth', 'view'])
-				.describe(
-					'base holds records, auth holds accounts that sign in, view shows the result of a query.',
-				),
-			fields: z
-				.array(map)
-				.optional()
-				.describe(
-					'Fields, each with name, type (text, number, bool, email, url, editor, date, autodate, select, file, relation, json, geoPoint) and its settings. An id field is added. created and updated are not, so add two autodate fields for them.',
-				),
-			indexes: z
-				.array(z.string())
-				.optional()
-				.describe('CREATE INDEX statements.'),
-			viewQuery: z
-				.string()
-				.optional()
-				.describe('SELECT statement of a view. It has to give an id.'),
-		})
-		.refine(
-			(value) => (value.type === 'view') === (value.viewQuery !== undefined),
-			'A view takes viewQuery, and the other types do not',
-		),
+	'collections.create': z.strictObject({
+		name: z.string().describe('Letters, digits and underscores.'),
+		type: z
+			.enum(['base', 'auth'])
+			.describe('base holds records, auth holds accounts that sign in.'),
+		fields: z
+			.array(map)
+			.optional()
+			.describe(
+				'Fields, each with name, type (text, number, bool, email, url, editor, date, autodate, select, file, relation, json, geoPoint) and its settings. An id field is added. created and updated are not, so add two autodate fields for them.',
+			),
+		indexes: z
+			.array(z.string())
+			.optional()
+			.describe('CREATE INDEX statements.'),
+	}),
+	'collections.createView': z.strictObject({
+		name: z.string().describe('Letters, digits and underscores.'),
+		viewQuery: z
+			.string()
+			.describe(
+				'SELECT statement. It has to give an id, such as SELECT id, name FROM clients.',
+			),
+	}),
 	'collections.get': z.strictObject({
 		collection: segment.describe(
 			'Name or id of the collection, from collections.list.',
@@ -486,10 +493,127 @@ export const pocketbaseEndpointInputSchemas = {
 					'Who can delete records. null means only superusers, an empty text means everyone.',
 				),
 			viewQuery: z.string().optional().describe('SELECT statement of a view.'),
-			options: map
+			options: z
+				.strictObject({
+					authRule: z.string().nullable().optional(),
+					manageRule: z.string().nullable().optional(),
+					authAlert: z
+						.strictObject({
+							enabled: z.boolean().optional(),
+							emailTemplate: z
+								.strictObject({
+									subject: z.string().optional(),
+									body: z.string().optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					oauth2: z
+						.strictObject({
+							enabled: z.boolean().optional(),
+							providers: z
+								.array(
+									z.strictObject({
+										pkce: z.boolean().nullable().optional(),
+										extra: map.nullable().optional(),
+										name: z.string(),
+										clientId: id.optional(),
+										clientSecret: z.string().optional(),
+										authURL: z.string().optional(),
+										tokenURL: z.string().optional(),
+										userInfoURL: z.string().optional(),
+										displayName: z.string().optional(),
+									}),
+								)
+								.optional(),
+							mappedFields: z
+								.strictObject({
+									id: z.string().optional(),
+									name: z.string().optional(),
+									username: z.string().optional(),
+									avatarURL: z.string().optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					passwordAuth: z
+						.strictObject({
+							enabled: z.boolean().optional(),
+							identityFields: z.array(z.string()).optional(),
+						})
+						.optional(),
+					mfa: z
+						.strictObject({
+							enabled: z.boolean().optional(),
+							duration: z.number().int().optional(),
+							rule: z.string().optional(),
+						})
+						.optional(),
+					otp: z
+						.strictObject({
+							enabled: z.boolean().optional(),
+							duration: z.number().int().optional(),
+							length: z.number().int().optional(),
+							emailTemplate: z
+								.strictObject({
+									subject: z.string().optional(),
+									body: z.string().optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					authToken: z
+						.strictObject({
+							secret: z.string().optional(),
+							duration: z.number().int().optional(),
+						})
+						.optional(),
+					passwordResetToken: z
+						.strictObject({
+							secret: z.string().optional(),
+							duration: z.number().int().optional(),
+						})
+						.optional(),
+					emailChangeToken: z
+						.strictObject({
+							secret: z.string().optional(),
+							duration: z.number().int().optional(),
+						})
+						.optional(),
+					verificationToken: z
+						.strictObject({
+							secret: z.string().optional(),
+							duration: z.number().int().optional(),
+						})
+						.optional(),
+					fileToken: z
+						.strictObject({
+							secret: z.string().optional(),
+							duration: z.number().int().optional(),
+						})
+						.optional(),
+					verificationTemplate: z
+						.strictObject({
+							subject: z.string().optional(),
+							body: z.string().optional(),
+						})
+						.optional(),
+					resetPasswordTemplate: z
+						.strictObject({
+							subject: z.string().optional(),
+							body: z.string().optional(),
+						})
+						.optional(),
+					confirmEmailChangeTemplate: z
+						.strictObject({
+							subject: z.string().optional(),
+							body: z.string().optional(),
+						})
+						.optional(),
+				})
 				.optional()
 				.describe(
-					'Other settings by name. For an auth collection: authRule, manageRule, authAlert, passwordAuth, oauth2, mfa, otp, the tokens and the email templates. A client secret that is left out stays.',
+					'Settings of an auth collection. oauth2.providers is a complete list: a provider that is left out is gone. The client secret of one that stays is kept when it is not given.',
 				),
 		})
 		.refine(
@@ -526,26 +650,107 @@ export const pocketbaseEndpointInputSchemas = {
 	}),
 	'settings.update': z
 		.strictObject({
-			meta: map
+			meta: z
+				.strictObject({
+					appName: z.string().optional(),
+					appURL: z.string().optional(),
+					senderName: z.string().optional(),
+					senderAddress: z.string().optional(),
+					hideControls: z.boolean().optional(),
+					accentColor: z.string().optional(),
+				})
 				.optional()
-				.describe('appName, appURL, senderName, senderAddress, hideControls.'),
-			smtp: map
+				.describe('appURL is the address in the links of emails.'),
+			smtp: z
+				.strictObject({
+					enabled: z.boolean().optional(),
+					host: z.string().optional(),
+					port: z.number().int().optional(),
+					username: z.string().optional(),
+					password: z.string().optional(),
+					tls: z.boolean().optional(),
+					authMethod: z.string().optional(),
+					localName: z.string().optional(),
+				})
+				.optional()
+				.describe('The mail server.'),
+			s3: z
+				.strictObject({
+					enabled: z.boolean().optional(),
+					bucket: z.string().optional(),
+					region: z.string().optional(),
+					endpoint: z.string().optional(),
+					accessKey: z.string().optional(),
+					secret: z.string().optional(),
+					forcePathStyle: z.boolean().optional(),
+				})
 				.optional()
 				.describe(
-					'enabled, host, port, username, password, tls, authMethod, localName.',
+					'Storage of files. Files that are already uploaded do not move, so copy them first or they can not be found.',
 				),
-			s3: map
+			backups: z
+				.strictObject({
+					cron: z.string().optional(),
+					cronMaxKeep: z.number().int().optional(),
+					s3: z
+						.strictObject({
+							enabled: z.boolean().optional(),
+							bucket: z.string().optional(),
+							region: z.string().optional(),
+							endpoint: z.string().optional(),
+							accessKey: z.string().optional(),
+							secret: z.string().optional(),
+							forcePathStyle: z.boolean().optional(),
+						})
+						.optional(),
+				})
 				.optional()
 				.describe(
-					'Storage of files: enabled, bucket, region, endpoint, accessKey, secret, forcePathStyle.',
+					'cron makes backups by itself, and cronMaxKeep says how many stay.',
 				),
-			backups: map.optional().describe('cron, cronMaxKeep and s3.'),
-			logs: map.optional().describe('maxDays, minLevel, logIP, logAuthId.'),
-			batch: map
+			logs: z
+				.strictObject({
+					maxDays: z.number().int().optional(),
+					minLevel: z.number().int().optional(),
+					logIP: z.boolean().optional(),
+					logAuthId: z.boolean().optional(),
+					maxDataSize: z.number().int().optional(),
+				})
 				.optional()
-				.describe('enabled, maxRequests, timeout, maxBodySize.'),
-			rateLimits: map.optional().describe('enabled and rules.'),
-			trustedProxy: map.optional().describe('headers and useLeftmostIP.'),
+				.describe('maxDays 0 keeps no logs.'),
+			batch: z
+				.strictObject({
+					enabled: z.boolean().optional(),
+					maxRequests: z.number().int().optional(),
+					timeout: z.number().int().optional(),
+					maxBodySize: z.number().int().optional(),
+				})
+				.optional()
+				.describe('timeout is in seconds, maxBodySize in bytes.'),
+			rateLimits: z
+				.strictObject({
+					enabled: z.boolean().optional(),
+					rules: z
+						.array(
+							z.strictObject({
+								label: z.string(),
+								audience: z.string().optional(),
+								duration: z.number().int(),
+								maxRequests: z.number().int(),
+							}),
+						)
+						.optional(),
+					excludedIPs: z.array(z.string()).optional(),
+				})
+				.optional()
+				.describe('rules is a complete list.'),
+			trustedProxy: z
+				.strictObject({
+					headers: z.array(z.string()).optional(),
+					useLeftmostIP: z.boolean().optional(),
+				})
+				.optional()
+				.describe('How the address of a visitor is found.'),
 			superuserIPs: z
 				.array(z.string())
 				.optional()
@@ -615,7 +820,7 @@ export const pocketbaseEndpointInputSchemas = {
 			),
 	}),
 	'crons.run': z.strictObject({
-		id: segment.describe('Id of the job, from crons.list.'),
+		id: pathName.describe('Id of the job, from crons.list.'),
 	}),
 	'logs.list': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Page number, from 1.'),
@@ -725,9 +930,9 @@ export const pocketbaseEndpointOutputSchemas = {
 		expand: open.nullish(),
 	}),
 	'records.delete': z.null(),
-	'records.batch': z.array(
-		z.looseObject({ status: count.nullish(), body: map.nullish() }),
-	),
+	'records.batch': z
+		.array(z.looseObject({ status: count.nullish(), body: map.nullish() }))
+		.min(1),
 	'files.download': FileOutputSchema,
 	'accounts.getSignInMethods': z.looseObject({
 		password: z.looseObject({
@@ -766,6 +971,24 @@ export const pocketbaseEndpointOutputSchemas = {
 		items: z.array(collectionReply),
 	}),
 	'collections.create': z.looseObject({
+		id: id,
+		name: text.nullish(),
+		type: text.nullish(),
+		system: flag.nullish(),
+		listRule: text.nullish(),
+		viewRule: text.nullish(),
+		createRule: text.nullish(),
+		updateRule: text.nullish(),
+		deleteRule: text.nullish(),
+		authRule: text.nullish(),
+		manageRule: text.nullish(),
+		fields: z.array(fieldReply).nullish(),
+		viewQuery: text.nullish(),
+		created: text.nullish(),
+		updated: text.nullish(),
+		indexes: z.array(text).nullish(),
+	}),
+	'collections.createView': z.looseObject({
 		id: id,
 		name: text.nullish(),
 		type: text.nullish(),
@@ -842,7 +1065,7 @@ export const pocketbaseEndpointOutputSchemas = {
 		superuserIPs: z.array(text).nullish(),
 	}),
 	'settings.update': z.looseObject({
-		meta: map.nullish(),
+		meta: map,
 		smtp: map.nullish(),
 		s3: map.nullish(),
 		backups: map.nullish(),

@@ -85,6 +85,7 @@ export const endpoints = {
 	collections: {
 		list: operation('collections.list'),
 		create: operation('collections.create'),
+		createView: operation('collections.createView'),
 		get: operation('collections.get'),
 		update: operation('collections.update'),
 		delete: operation('collections.delete'),

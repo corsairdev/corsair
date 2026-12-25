@@ -101,7 +101,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Create, update and delete records in many collections in one go. When one fails, nothing is changed. The settings of the server have to allow batch requests, see batch in settings.get. Unknown fields are ignored by the server.',
+			'Create, update and delete records in many collections in one go. When one fails, nothing is changed. It also reaches accounts, their passwords and files, which are not checked here: a new password signs the account out. Collections of the server itself, such as _superusers, are refused. The settings of the server have to allow batch requests, see batch in settings.get. Unknown fields are ignored by the server.',
 	},
 	'files.download': {
 		method: 'GET',
@@ -169,7 +169,16 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Create a collection. Only superusers can read and change it until collections.update sets its access rules.',
+			'Create a collection. Only superusers can read and change it until collections.update sets its access rules. Views have collections.createView.',
+	},
+	'collections.createView': {
+		method: 'POST',
+		path: '/collections',
+		body: 'json',
+		own: true,
+		riskLevel: 'destructive',
+		description:
+			'Create a view, a collection that shows the result of a query. The query can read every table of the server, also password hashes and token keys, and the view then shows them to whoever may read it. Only superusers can read it until collections.update sets its access rules.',
 	},
 	'collections.get': {
 		method: 'GET',
@@ -186,7 +195,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Change a collection. fields and indexes are complete lists: a field that is left out is deleted with everything stored in it. Read the collection first and send its fields back with their ids. Rules decide who can read and change the records.',
+			'Change a collection. fields and indexes are complete lists: a field that is left out is deleted with everything stored in it. Read the collection first and send its fields back with their ids. Rules decide who can read and change the records. For a view: The query can read every table of the server, also password hashes and token keys, and the view then shows them to whoever may read it.',
 	},
 	'collections.delete': {
 		method: 'DELETE',
@@ -213,7 +222,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Create and change many collections at once, from definitions as collections.list gives them. With deleteMissing true, collections and fields that are not in the list are deleted with their data.',
+			'Create and change many collections at once, from definitions as collections.list gives them. With deleteMissing true, collections and fields that are not in the list are deleted with their data. It also sets the access rules, and an empty rule lets everyone in. The query of a view can read every table of the server, also password hashes and token keys, and the view then shows them to whoever may read it.',
 	},
 	'collections.getTemplates': {
 		method: 'GET',
@@ -279,7 +288,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Make a backup of all data and files. Changes wait until it is ready, which takes a while on a large server.',
+			'Make a backup of all data and files. With S3 storage on, files are not in it. Changes wait until it is ready, which takes a while on a large server. The plugin waits 60 seconds and the server goes on, so look in backups.list before trying again.',
 	},
 	'backups.upload': {
 		method: 'POST',
@@ -305,7 +314,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Put a backup in place of all data and files, and restart the server. What changed after the backup is lost. The answer comes before the work is done, so check with server.getHealth and a read.',
+			'Put a backup in place of all data and files, and restart the server. What changed after the backup is lost. Accounts, superusers, passwords and settings come from the backup too, so the token of this connection may stop working. Files in S3 storage are not in a backup. It does not work on Windows. The answer comes before the work is done, so check with server.getHealth and a read.',
 	},
 	'crons.list': {
 		method: 'GET',
@@ -318,6 +327,7 @@ export const routes = {
 		method: 'POST',
 		path: '/crons/{id}',
 		empty: true,
+		names: ['id'],
 		riskLevel: 'destructive',
 		description:
 			'Run a scheduled job now. The answer comes before it is done. Needs PocketBase 0.24.',
@@ -361,7 +371,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Run SQL on the database of the server. It can change or delete anything, also after a SELECT, and it reads tables with password hashes and token keys. Rows are cut at 1000, values come back as text, and only the last statement gives rows. Use records.list for ordinary reads. Needs PocketBase 0.39.',
+			'Run SQL on the database of the server. It can change or delete anything, also after a SELECT, and it reads tables with password hashes and token keys. Rows deleted this way skip hooks and cascades and leave their files behind. Rows are cut at 1000, values come back as text, and only the last statement gives rows. Use records.list for ordinary reads. Needs PocketBase 0.39.',
 	},
 	'server.getHealth': {
 		method: 'GET',

@@ -1,4 +1,3 @@
-import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import type { Problem, Route, Target } from './transport';
 import { run } from './transport';
@@ -38,6 +37,7 @@ function withId(id: string, args: Loose): Loose {
 	const { fields } = args;
 	if (
 		typeof fields !== 'string' ||
+		!fields.trim() ||
 		!/^((records|collections|logs)\.get|records\.(create|update|updateFiles)|accounts\.(create|update))$/.test(
 			id,
 		) ||
@@ -123,9 +123,21 @@ export async function send(
 		const { options, ...rest } = args;
 		return call({ ...Object(options), ...rest });
 	}
+	if (id === 'collections.createView') return call({ ...args, type: 'view' });
 	if (id === 'records.batch') {
 		// The server reads these paths from its own root.
 		const requests = args.requests as Loose[];
+		const names = new Set(
+			requests.map(({ url }) => String(url).split('/')[3] ?? ''),
+		);
+		// The id of _superusers is the same on every server, so a name alone tells nothing.
+		for (const { name, system } of await Promise.all(
+			[...names].map(async (one) => Object(await checkToken(id, target, one))),
+		))
+			if (typeof name !== 'string' || system || name.startsWith('_'))
+				throw new Error(
+					`PocketBase ${id}: a collection of the server itself can't be changed here, see accounts.create and accounts.update. Nothing was changed.`,
+				);
 		return call({ requests: requests.map((one) => ({ body: {}, ...one })) });
 	}
 	if (id === 'records.list' || id === 'records.get')
@@ -151,26 +163,22 @@ const checkToken = (id: string, target: Target, collection: string | number) =>
 	);
 
 /**
- * PocketBase serves a token it does not accept as a visitor without one. Records then
- * look as if they were gone, so the token is checked before that is reported.
+ * PocketBase serves a token that has ended as a visitor without one. Such a visitor
+ * gets what the rules leave open, which looks like a whole answer. So the token is
+ * checked beside every read of records.
  */
 async function read(
 	id: 'records.list' | 'records.get',
 	target: Target,
 	args: Loose,
 ) {
-	const check = () => checkToken(id, target, args.collection as string);
-	let reply: unknown;
-	try {
-		reply = await run(id, routes[id], target, args, problem);
-	} catch (error) {
-		if (error instanceof ApiError && [403, 404].includes(error.status))
-			await check();
-		throw error;
-	}
-	const { items } = Object(reply);
-	if (Array.isArray(items) && !items.length) await check();
-	return reply;
+	const [known, reply] = await Promise.allSettled([
+		checkToken(id, target, args.collection as string),
+		run(id, routes[id], target, args, problem),
+	]);
+	if (known.status === 'rejected') throw known.reason;
+	if (reply.status === 'rejected') throw reply.reason;
+	return reply.value;
 }
 
 const ACCESS = [
@@ -245,7 +253,8 @@ async function save(id: keyof typeof routes, target: Target, args: Loose) {
 	})) {
 		if (known.get(plain(key)) !== 'file') refuse(`${key} is not a file field.`);
 		// These names carry the place of the record and what to return.
-		if (key in args) refuse(`a file field named ${key} can't be set here.`);
+		if (['collection', 'id', 'fields', 'expand'].includes(plain(key)))
+			refuse(`a file field named ${key} can't be set here.`);
 		// With a plus the files that are there stay, where the field holds more than one.
 		uploads[id === 'records.updateFiles' ? `${plain(key)}+` : key] = file;
 	}

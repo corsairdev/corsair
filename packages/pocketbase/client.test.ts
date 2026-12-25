@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { send, server } from './client';
+import { endpointMeta } from './endpoints';
 import { pocketbase } from './index';
 
 const options = JSON.stringify({
@@ -21,6 +22,7 @@ const clients = {
 		field('tags', 'select'),
 		field('logo', 'file'),
 		field('docs', 'file'),
+		field('expand', 'file'),
 	],
 };
 const users = {
@@ -122,9 +124,10 @@ test.each([
 	['name', 'name,id'],
 	['name,expand.client.id', 'name,expand.client.id,id'],
 	['name, id', 'name, id'],
+	['', ''],
 	['*,expand.client.name', '*,expand.client.name'],
 ])('returns the id beside the fields %s', async (fields, asked) => {
-	replies = [json(row), json(clients), json(row), json(clients)];
+	replies = [json(clients), json(row), json(clients), json(row), json(clients)];
 	await send(options, 'records.get', {
 		collection: 'clients',
 		id: row.id,
@@ -138,7 +141,7 @@ test.each([
 	});
 	await send(options, 'collections.get', { collection: 'clients', fields });
 	expect(
-		[0, 2, 3].map((at) =>
+		[1, 3, 4].map((at) =>
 			new URL(calls[at]?.url ?? '').searchParams.get('fields'),
 		),
 	).toEqual([asked, asked, asked]);
@@ -232,6 +235,12 @@ test.each([
 		users,
 		{ data: { 'tokenKey:autogenerate': '' } },
 		'Use accounts.update',
+	],
+	[
+		'records.create',
+		clients,
+		{ data: {}, files: { expand: file('a', 'a.pdf') } },
+		"a file field named expand can't be set here",
 	],
 	[
 		'records.updateFiles',
@@ -341,40 +350,175 @@ test('creates and changes accounts, and never repeats the password', async () =>
 	await expect(failed).rejects.not.toThrow('long-pass-1');
 });
 
-test('an empty list is checked against the token', async () => {
-	const none = {
-		items: [],
+const ended = () =>
+	refusal(401, 'The request requires valid record authorization token.');
+test('never gives what a visitor may see for the whole answer', async () => {
+	// One published row, as the server gives it to a token that has ended.
+	const some = {
+		items: [row],
 		page: 1,
 		perPage: 30,
-		totalItems: 0,
-		totalPages: 0,
+		totalItems: 1,
+		totalPages: 1,
 	};
-	replies = [json(none), json(clients)];
-	await expect(
-		send(options, 'records.list', { collection: 'clients' }),
-	).resolves.toEqual(none);
-	const ended = () =>
-		refusal(401, 'The request requires valid record authorization token.');
-	replies = [json(none), ended()];
-	await expect(
-		send(options, 'records.list', { collection: 'clients' }),
-	).rejects.toMatchObject({ status: 401 });
-	replies = [refusal(404, "The requested resource wasn't found."), ended()];
-	await expect(
-		send(options, 'records.get', { collection: 'clients', id: 'a' }),
-	).rejects.toMatchObject({ status: 401 });
+	const list = () => send(options, 'records.list', { collection: 'clients' });
+	const get = () =>
+		send(options, 'records.get', { collection: 'clients', id: row.id });
+	replies = [ended(), json(some)];
+	await expect(list()).rejects.toMatchObject({ status: 401 });
+	replies = [ended(), json(row)];
+	await expect(get()).rejects.toMatchObject({ status: 401 });
+	replies = [refusal(503, 'busy'), json(some)];
+	await expect(list()).rejects.toMatchObject({ status: 503 });
+	replies = [json(clients), json(some), json(clients), json(row)];
+	await expect(list()).resolves.toEqual(some);
+	await expect(get()).resolves.toEqual(row);
+	const none = { ...some, items: [], totalItems: 0 };
+	replies = [json(clients), json(none)];
+	await expect(list()).resolves.toEqual(none);
 	replies = [
-		refusal(404, "The requested resource wasn't found."),
 		json(clients),
+		refusal(404, "The requested resource wasn't found."),
 	];
+	await expect(get()).rejects.toMatchObject({ status: 404 });
+	expect(calls.slice(0, 2).map(({ url }) => url)).toEqual([
+		'https://pocketbase.example.org/api/collections/clients',
+		records,
+	]);
+});
+
+test('a batch leaves the collections of the server alone, also by their id', async () => {
+	const batch = (...urls: string[]) =>
+		send(options, 'records.batch', {
+			requests: urls.map((url) => ({
+				method: 'POST',
+				url,
+				body: { name: 'a' },
+			})),
+		});
+	const at = (name: string) => `/api/collections/${name}/records`;
+	for (const kept of [
+		{ name: '_superusers', type: 'auth', system: true },
+		{ name: '_mine' },
+		links,
+		{},
+	]) {
+		calls = [];
+		replies = [json(clients), json(kept)];
+		await expect(batch(at('clients'), at('pbc_3142635823'))).rejects.toThrow(
+			"a collection of the server itself can't be changed here",
+		);
+		expect(calls.map(({ init }) => init.method)).toEqual(['GET', 'GET']);
+	}
+	calls = [];
+	replies = [
+		json(clients),
+		json([
+			{ status: 200, body: row },
+			{ status: 200, body: row },
+		]),
+	];
+	await batch(at('clients'), `${at('clients')}/x`);
+	expect(calls.map(({ url }) => url)).toEqual([
+		'https://pocketbase.example.org/api/collections/clients',
+		'https://pocketbase.example.org/api/batch',
+	]);
+	expect(body(1).requests[1]).toEqual({
+		method: 'POST',
+		url: `${at('clients')}/x`,
+		body: { name: 'a' },
+	});
+});
+
+test('a view is made by its own operation', async () => {
+	replies = [json({ id: 'v', name: 'totals', type: 'view' })];
+	await send(options, 'collections.createView', {
+		name: 'totals',
+		viewQuery: 'SELECT id FROM clients',
+	});
+	expect([calls[0]?.init.method, calls[0]?.url]).toEqual([
+		'POST',
+		'https://pocketbase.example.org/api/collections',
+	]);
+	expect(body(0)).toEqual({
+		name: 'totals',
+		type: 'view',
+		viewQuery: 'SELECT id FROM clients',
+	});
+	expect(endpointMeta['collections.createView'].riskLevel).toBe('destructive');
+});
+
+test('refuses unclear input before any call', async () => {
+	const { api } = createCorsair({
+		plugins: [
+			pocketbase({
+				baseUrl: 'https://pocketbase.example.org',
+				key: 'k',
+				permissions: { mode: 'open' },
+			}),
+		],
+	}).pocketbase;
+	const batch = (url: string) => () =>
+		api.records.batch({ requests: [{ method: 'POST', url }] });
+	for (const call of [
+		() =>
+			api.collections.create({
+				name: 'v',
+				type: 'view',
+				viewQuery: 'SELECT 1 AS id',
+			} as never),
+		() =>
+			api.collections.create({
+				name: 'v',
+				type: 'base',
+				viewQuery: 'SELECT 1 AS id',
+			} as never),
+		...[
+			'/api/collections/_superusers/records',
+			'/api/collections/%5fsuperusers/records',
+			'/api/collections/clients/records/%2e%2e',
+			'/api/collections/a%2fb/records',
+			'/api/collections/clients/records/..',
+			'/api/collections/../records',
+			'/api/collections/a\\b/records',
+			'/api/settings',
+		].map(batch),
+		() => api.settings.update({ smtp: { pasword: 'x' } } as never),
+		() => api.settings.update({ s3: { buckets: 'x' } } as never),
+		() =>
+			api.collections.update({
+				collection: 'users',
+				options: { oauth: {} },
+			} as never),
+		() =>
+			api.collections.update({
+				collection: 'users',
+				options: { otp: { enable: true } },
+			} as never),
+	])
+		await expect(call()).rejects.toThrow('Invalid PocketBase');
+	expect(calls).toHaveLength(0);
+	for (const reply of [
+		{},
+		{ status: 'rejected' },
+		{ error: 'x' },
+		{ success: false },
+	]) {
+		replies = [json(reply)];
+		await expect(
+			api.settings.update({ batch: { enabled: true } }),
+		).rejects.toThrow('Check the outcome before retrying.');
+	}
+	replies = [json({ meta: {}, smtp: {} })];
 	await expect(
-		send(options, 'records.get', { collection: 'clients', id: 'a' }),
-	).rejects.toMatchObject({ status: 404 });
+		api.settings.update({ smtp: { password: 'x' } }),
+	).resolves.toEqual({ meta: {}, smtp: {} });
+	expect(body(calls.length - 1)).toEqual({ smtp: { password: 'x' } });
 });
 
 test('a record may have fields named error and success', async () => {
 	const odd = { ...row, error: 'none', success: false, ok: false };
-	replies = [json(odd), json({ items: [odd] })];
+	replies = [json(clients), json(odd), json(clients), json({ items: [odd] })];
 	await expect(
 		send(options, 'records.get', { collection: 'clients', id: 'a' }),
 	).resolves.toEqual(odd);
@@ -400,7 +544,7 @@ test('downloads a file with a token of its own', async () => {
 		app.pocketbase.api.files.download({
 			collection: 'clients',
 			recordId: row.id,
-			filename: 'a b.txt',
+			filename: 'a_b.txt',
 			thumb: '100x100',
 		}),
 	).resolves.toMatchObject({ byteLength: 5, contentType: 'text/plain' });
@@ -408,7 +552,7 @@ test('downloads a file with a token of its own', async () => {
 		['POST', 'https://pocketbase.example.org/api/files/token'],
 		[
 			'GET',
-			`https://pocketbase.example.org/api/files/clients/${row.id}/a%20b.txt?token=file-token&thumb=100x100`,
+			`https://pocketbase.example.org/api/files/clients/${row.id}/a_b.txt?token=file-token&thumb=100x100`,
 		],
 	]);
 	replies = [json({})];
@@ -483,6 +627,7 @@ test.each([
 test('names the field of a batch that failed', async () => {
 	// The answer of PocketBase 0.40.6 to a record without its required name.
 	replies = [
+		json(clients),
 		refusal(400, 'Batch transaction failed.', {
 			requests: {
 				'0': {
@@ -504,7 +649,7 @@ test('names the field of a batch that failed', async () => {
 	];
 	await expect(
 		send(options, 'records.batch', {
-			requests: [{ method: 'POST', url: 'x' }],
+			requests: [{ method: 'POST', url: '/api/collections/clients/records' }],
 		}),
 	).rejects.toThrow('Check requests.0.name:validation_required.');
 });
