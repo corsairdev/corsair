@@ -1,0 +1,371 @@
+---
+title: "Firefly III API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Firefly III API reference for Webhooks: 8 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Adds a webhook, which sends your transactions or budgets to an address outside Firefly III from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.webhooks.create({
+	title: 'Bookkeeping',
+	url: 'https://example.org/hooks/firefly',
+	triggers: ['STORE_TRANSACTION'],
+	response: 'RELEVANT',
+	active: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name |
+| `url` | `string` | Yes | Address it sends to |
+| `triggers` | `(ANY \| STORE_TRANSACTION \| UPDATE_TRANSACTION \| DESTROY_TRANSACTION \| STORE_BUDGET \| UPDATE_BUDGET \| DESTROY_BUDGET \| STORE_UPDATE_BUDGET_LIMIT)[]` | Yes | What it tells about. ANY is everything, and stands alone |
+| `response` | `TRANSACTIONS \| ACCOUNTS \| BUDGET \| RELEVANT \| NONE` | Yes | What it sends along: the transactions, the accounts of the transaction, the budget, whatever fits the event, or nothing |
+| `active` | `boolean` | Yes | false stops it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `triggers` | `(string \| number)[] \| null` | No | — |
+| `response` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes a webhook with the record of its messages. The program behind it hears nothing any more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.webhooks.delete({ webhookId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Id of the webhook, from webhooks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Reads one webhook. The secret is left out, and the address shows only the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.webhooks.get({ webhookId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Id of the webhook, from webhooks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `triggers` | `(string \| number)[] \| null` | No | — |
+| `response` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists webhooks. Secrets are left out, and addresses show only the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  active?: boolean | number | string | null,
+  title?: string | number | null,
+  triggers?: (string | number)[] | null,
+  response?: string | number | null,
+  url?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttempts
+
+`webhooks.listAttempts`
+
+Lists the failed attempts to send a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.webhooks.listAttempts({ webhookId: '1', messageId: '21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Id of the webhook, from webhooks.list |
+| `messageId` | `string \| number` | Yes | Id of the message, from webhooks.listMessages |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  webhook_message_id?: string | number | null,
+  status_code?: number | string | null,
+  logs?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`webhooks.listMessages`
+
+Lists the messages of a webhook, and whether they were sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.webhooks.listMessages({ webhookId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Id of the webhook, from webhooks.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  sent?: boolean | number | string | null,
+  errored?: boolean | number | string | null,
+  webhook_id?: string | number | null,
+  uuid?: string | number | null,
+  trigger?: string | number | null,
+  response?: string | number | null,
+  content?: {
+    id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    transactions?: {
+      transaction_journal_id?: string | number | null,
+      type?: string | number | null,
+      date?: string | number | null,
+      order?: number | string | null,
+      currency_code?: string | number | null,
+      amount?: string | number | null,
+      description?: string | number | null,
+      source_id?: string | number | null,
+      source_name?: string | number | null,
+      source_type?: string | number | null,
+      destination_id?: string | number | null,
+      destination_name?: string | number | null,
+      destination_type?: string | number | null,
+      reconciled?: boolean | number | string | null,
+      notes?: string | number | null,
+      tags?: JsonValue[] | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`webhooks.submit`
+
+Sends the waiting messages of a webhook now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.webhooks.submit({ webhookId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Id of the webhook, from webhooks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Changes a webhook, or stops it with active false. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.webhooks.update({ webhookId: '1', title: 'Bookkeeping' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Id of the webhook, from webhooks.list |
+| `title` | `string` | No | Name |
+| `url` | `string` | No | Address it sends to |
+| `triggers` | `(ANY \| STORE_TRANSACTION \| UPDATE_TRANSACTION \| DESTROY_TRANSACTION \| STORE_BUDGET \| UPDATE_BUDGET \| DESTROY_BUDGET \| STORE_UPDATE_BUDGET_LIMIT)[]` | No | What it tells about. ANY is everything, and stands alone |
+| `response` | `TRANSACTIONS \| ACCOUNTS \| BUDGET \| RELEVANT \| NONE` | No | What it sends along: the transactions, the accounts of the transaction, the budget, whatever fits the event, or nothing |
+| `active` | `boolean` | No | false stops it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `triggers` | `(string \| number)[] \| null` | No | — |
+| `response` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+
+
+---
+

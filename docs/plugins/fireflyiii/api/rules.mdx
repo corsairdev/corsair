@@ -1,0 +1,702 @@
+---
+title: "Firefly III API: Rules"
+sidebarTitle: "Rules"
+description: "Firefly III API reference for Rules: 9 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rules.create`
+
+Adds a rule. While it is active, it changes every new or changed transaction that matches, and with delete_transaction it deletes them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.rules.create({
+	title: 'Supermarket is groceries',
+	rule_group_id: '1',
+	trigger: 'store-journal',
+	active: false,
+	triggers: [{ type: 'description_contains', value: 'supermarket' }],
+	actions: [{ type: 'set_category', value: 'Groceries' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name |
+| `description` | `string` | No | What it is for |
+| `rule_group_id` | `string \| number` | Yes | Group it is in, from ruleGroups.list |
+| `trigger` | `store-journal \| update-journal \| manual-activation` | Yes | When it runs by itself: when a transaction is made, when one is changed, or only by hand |
+| `order` | `number` | No | Place in the list, 1 is the first |
+| `active` | `boolean` | Yes | false stops it |
+| `strict` | `boolean` | No | false lets one matching trigger be enough. With true, the default, all must match |
+| `stop_processing` | `boolean` | No | true runs no rule of the group after it |
+| `triggers` | `object[]` | Yes | What a transaction must match |
+| `actions` | `object[]` | Yes | What happens to a transaction that matches |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  type: string,
+  value?: string,
+  prohibited?: boolean,
+  active?: boolean,
+  stop_processing?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  type: set_category | clear_category | set_budget | clear_budget | add_tag | remove_tag | remove_all_tags | set_description | set_source_account | set_destination_account | set_notes | clear_notes | link_to_bill | convert_withdrawal | convert_deposit | convert_transfer | switch_accounts | update_piggy | delete_transaction | set_source_to_cash | set_destination_to_cash | set_amount | set_transaction_date,
+  value?: string,
+  active?: boolean,
+  stop_processing?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `rule_group_id` | `string \| number \| null` | No | — |
+| `rule_group_title` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `strict` | `boolean \| number \| string \| null` | No | — |
+| `stop_processing` | `boolean \| number \| string \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  prohibited?: boolean | number | string | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rules.delete`
+
+Deletes a rule. What it did stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.rules.delete({ ruleId: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string \| number` | Yes | Id of the rule, from rules.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`rules.get`
+
+Reads one rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.rules.get({ ruleId: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string \| number` | Yes | Id of the rule, from rules.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `rule_group_id` | `string \| number \| null` | No | — |
+| `rule_group_title` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `strict` | `boolean \| number \| string \| null` | No | — |
+| `stop_processing` | `boolean \| number \| string \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  prohibited?: boolean | number | string | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rules.list`
+
+Lists rules with their triggers and actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.rules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  rule_group_id?: string | number | null,
+  rule_group_title?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  strict?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null,
+  trigger?: string | number | null,
+  triggers?: {
+    id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | number | null,
+    value?: string | number | null,
+    prohibited?: boolean | number | string | null,
+    order?: number | string | null,
+    active?: boolean | number | string | null,
+    stop_processing?: boolean | number | string | null
+  }[] | null,
+  actions?: {
+    id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | number | null,
+    value?: string | number | null,
+    order?: number | string | null,
+    active?: boolean | number | string | null,
+    stop_processing?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setActions
+
+`rules.setActions`
+
+Replaces all actions of a rule, so what it does. Its triggers stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.rules.setActions({
+	ruleId: '6',
+	actions: [{ type: 'set_category', value: 'Groceries' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string \| number` | Yes | Id of the rule, from rules.list |
+| `actions` | `object[]` | Yes | What happens to a transaction that matches |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  type: set_category | clear_category | set_budget | clear_budget | add_tag | remove_tag | remove_all_tags | set_description | set_source_account | set_destination_account | set_notes | clear_notes | link_to_bill | convert_withdrawal | convert_deposit | convert_transfer | switch_accounts | update_piggy | delete_transaction | set_source_to_cash | set_destination_to_cash | set_amount | set_transaction_date,
+  value?: string,
+  active?: boolean,
+  stop_processing?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `rule_group_id` | `string \| number \| null` | No | — |
+| `rule_group_title` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `strict` | `boolean \| number \| string \| null` | No | — |
+| `stop_processing` | `boolean \| number \| string \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  prohibited?: boolean | number | string | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTriggers
+
+`rules.setTriggers`
+
+Replaces all triggers of a rule, so what it matches. Its actions stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.rules.setTriggers({
+	ruleId: '6',
+	triggers: [{ type: 'description_contains', value: 'supermarket' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string \| number` | Yes | Id of the rule, from rules.list |
+| `triggers` | `object[]` | Yes | What a transaction must match |
+| `strict` | `boolean` | No | false lets one matching trigger be enough. If left out, it stays as it is |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  type: string,
+  value?: string,
+  prohibited?: boolean,
+  active?: boolean,
+  stop_processing?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `rule_group_id` | `string \| number \| null` | No | — |
+| `rule_group_title` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `strict` | `boolean \| number \| string \| null` | No | — |
+| `stop_processing` | `boolean \| number \| string \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  prohibited?: boolean | number | string | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`rules.test`
+
+Lists the transactions in a period that a rule would change, without changing them.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.rules.test({ ruleId: '6', start: '2027-01-01', end: '2027-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string \| number` | Yes | Id of the rule, from rules.list |
+| `start` | `string` | Yes | First day of the transactions it looks at |
+| `end` | `string` | Yes | Last day of the transactions it looks at |
+| `accounts` | `(string \| number)[]` | No | Only transactions of these asset accounts, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  group_title?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    category_id?: string | number | null,
+    category_name?: string | number | null,
+    bill_id?: string | number | null,
+    bill_name?: string | number | null,
+    subscription_id?: string | number | null,
+    subscription_name?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: (string | number)[] | null,
+    internal_reference?: string | number | null,
+    external_url?: string | number | null,
+    has_attachments?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trigger
+
+`rules.trigger`
+
+Runs a rule on the transactions of a period. It changes them right away, and with delete_transaction it deletes them. See them first with rules.test.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.rules.trigger({ ruleId: '6', start: '2027-01-01', end: '2027-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string \| number` | Yes | Id of the rule, from rules.list |
+| `start` | `string` | Yes | First day of the transactions it looks at |
+| `end` | `string` | Yes | Last day of the transactions it looks at |
+| `accounts` | `(string \| number)[]` | No | Only transactions of these asset accounts, from accounts.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`rules.update`
+
+Changes the title, group, order or moment of a rule, or stops it with active false. Its triggers and actions stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.rules.update({ ruleId: '6', title: 'Supermarket is groceries' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string \| number` | Yes | Id of the rule, from rules.list |
+| `title` | `string` | No | Name |
+| `description` | `string` | No | What it is for |
+| `rule_group_id` | `string \| number` | No | Group it is in, from ruleGroups.list |
+| `trigger` | `store-journal \| update-journal \| manual-activation` | No | When it runs by itself: when a transaction is made, when one is changed, or only by hand |
+| `order` | `number` | No | Place in the list, 1 is the first |
+| `active` | `boolean` | No | false stops it |
+| `strict` | `boolean` | No | false lets one matching trigger be enough. With true, the default, all must match |
+| `stop_processing` | `boolean` | No | true runs no rule of the group after it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `rule_group_id` | `string \| number \| null` | No | — |
+| `rule_group_title` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `strict` | `boolean \| number \| string \| null` | No | — |
+| `stop_processing` | `boolean \| number \| string \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  prohibited?: boolean | number | string | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

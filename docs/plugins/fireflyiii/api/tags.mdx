@@ -1,0 +1,280 @@
+---
+title: "Firefly III API: Tags"
+sidebarTitle: "Tags"
+description: "Firefly III API reference for Tags: 6 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Adds a tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.tags.create({ tag: 'holiday 2027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | Name |
+| `date` | `string` | No | Day it belongs to |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Deletes a tag, and takes it off every transaction. The transactions stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.tags.delete({ tagId: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | Id of the tag, from tags.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tags.get`
+
+Reads one tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.tags.get({ tagId: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | Id of the tag, from tags.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Lists tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  tag?: string | number | null,
+  date?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`tags.listTransactions`
+
+Lists the transactions with a tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.tags.listTransactions({ tagId: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | Id of the tag, from tags.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+| `type` | `withdrawal \| deposit \| transfer \| opening_balance \| reconciliation` | No | Only this kind |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  group_title?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    category_id?: string | number | null,
+    category_name?: string | number | null,
+    bill_id?: string | number | null,
+    bill_name?: string | number | null,
+    subscription_id?: string | number | null,
+    subscription_name?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: (string | number)[] | null,
+    internal_reference?: string | number | null,
+    external_url?: string | number | null,
+    has_attachments?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Changes a tag. Fields left out stay. A new name shows on every transaction that has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.tags.update({ tagId: '9', tag: 'holiday 2027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | Id of the tag, from tags.list |
+| `tag` | `string` | No | Name |
+| `date` | `string` | No | Day it belongs to |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+

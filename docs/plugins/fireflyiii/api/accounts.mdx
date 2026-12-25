@@ -1,0 +1,565 @@
+---
+title: "Firefly III API: Accounts"
+sidebarTitle: "Accounts"
+description: "Firefly III API reference for Accounts: 9 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+Adds an account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.accounts.create({ name: 'Holiday savings', type: 'asset', account_role: 'defaultAsset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `iban` | `string` | No | IBAN |
+| `bic` | `string` | No | BIC of the bank |
+| `account_number` | `string` | No | Account number |
+| `opening_balance` | `string` | No | What was on it when you began, or what was owed. Needs opening_balance_date |
+| `opening_balance_date` | `string` | No | Day of opening_balance |
+| `virtual_balance` | `string` | No | An amount that is added to the balance that is shown, such as an overdraft you can use |
+| `currency_code` | `string` | No | Currency of the account. If left out, the primary one |
+| `active` | `boolean` | No | false hides it from forms and lists of active accounts, and keeps everything |
+| `include_net_worth` | `boolean` | No | false leaves it out of the net worth |
+| `account_role` | `defaultAsset \| sharedAsset \| savingAsset \| ccAsset \| cashWalletAsset` | No | What an asset account is for. Needed for type asset |
+| `credit_card_type` | `monthlyFull` | No | Needed for the role ccAsset. The balance is paid in full each month |
+| `monthly_payment_date` | `string` | No | Day of the month the credit card is paid. Only the day counts. Needed for the role ccAsset |
+| `interest` | `string` | No | Interest of a liability in percent |
+| `interest_period` | `daily \| monthly \| yearly` | No | Period that interest is for |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `order` | `number` | No | Place in the list, 1 is the first |
+| `type` | `asset \| expense \| revenue \| liability` | Yes | Kind of account: asset is your own, expense is where you spend, revenue is where money comes from, liability is a loan, debt or mortgage |
+| `liability_type` | `loan \| debt \| mortgage` | No | Kind of liability. Needed for type liability |
+| `liability_direction` | `credit \| debit` | No | credit if they owe you, debit if you owe them. Needed for type liability |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `account_role` | `string \| number \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `current_balance` | `string \| number \| null` | No | — |
+| `opening_balance` | `string \| number \| null` | No | — |
+| `virtual_balance` | `string \| number \| null` | No | — |
+| `current_balance_date` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `is_payment_processor` | `boolean \| number \| string \| null` | No | — |
+| `iban` | `string \| number \| null` | No | — |
+| `bic` | `string \| number \| null` | No | — |
+| `opening_balance_date` | `string \| number \| null` | No | — |
+| `include_net_worth` | `boolean \| number \| string \| null` | No | — |
+| `last_activity` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Deletes an account for good, with ALL its transactions (every split of them, also what they say about other accounts), its recurring transactions, attachments and notes. Setting active to false with accounts.update keeps them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.accounts.delete({ accountId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Id of the account, from accounts.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`accounts.get`
+
+Reads one account with its balance on a day.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.accounts.get({ accountId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Id of the account, from accounts.list |
+| `date` | `string` | No | Day of the balance, today if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `account_role` | `string \| number \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `current_balance` | `string \| number \| null` | No | — |
+| `opening_balance` | `string \| number \| null` | No | — |
+| `virtual_balance` | `string \| number \| null` | No | — |
+| `current_balance_date` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `is_payment_processor` | `boolean \| number \| string \| null` | No | — |
+| `iban` | `string \| number \| null` | No | — |
+| `bic` | `string \| number \| null` | No | — |
+| `opening_balance_date` | `string \| number \| null` | No | — |
+| `include_net_worth` | `boolean \| number \| string \| null` | No | — |
+| `last_activity` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+Lists accounts: asset, expense and revenue accounts and liabilities, with their balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `asset \| expense \| revenue \| liabilities \| cash` | No | Only this kind |
+| `date` | `string` | No | Day of the balance, today if left out |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  active?: boolean | number | string | null,
+  order?: number | string | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  currency_code?: string | number | null,
+  current_balance?: string | number | null,
+  virtual_balance?: string | number | null,
+  current_balance_date?: string | number | null,
+  is_payment_processor?: boolean | number | string | null,
+  include_net_worth?: boolean | number | string | null,
+  last_activity?: string | number | null,
+  opening_balance?: string | number | null,
+  opening_balance_date?: string | number | null,
+  account_role?: string | number | null,
+  bic?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`accounts.listAttachments`
+
+Lists the files attached to an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.accounts.listAttachments({ accountId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Id of the account, from accounts.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  attachable_id?: string | number | null,
+  attachable_type?: string | number | null,
+  hash?: string | number | null,
+  filename?: string | number | null,
+  mime?: string | number | null,
+  size?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPiggyBanks
+
+`accounts.listPiggyBanks`
+
+Lists the piggy banks of one account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.accounts.listPiggyBanks({ accountId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Id of the account, from accounts.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  name?: string | number | null,
+  percentage?: number | string | null,
+  start_date?: string | number | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  notes?: string | number | null,
+  object_group_id?: string | number | null,
+  object_group_order?: number | string | null,
+  object_group_title?: string | number | null,
+  accounts?: {
+    account_id?: string | number | null,
+    name?: string | number | null,
+    current_amount?: string | number | null
+  }[] | null,
+  currency_code?: string | number | null,
+  target_amount?: string | number | null,
+  current_amount?: string | number | null,
+  left_to_save?: string | number | null,
+  save_per_month?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`accounts.listTransactions`
+
+Lists the transactions of one account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.accounts.listTransactions({ accountId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Id of the account, from accounts.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+| `type` | `withdrawal \| deposit \| transfer \| opening_balance \| reconciliation` | No | Only this kind |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: (string | number)[] | null,
+    has_attachments?: boolean | number | string | null,
+    foreign_currency_code?: string | number | null,
+    foreign_amount?: string | number | null,
+    category_id?: string | number | null,
+    category_name?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    bill_id?: string | number | null,
+    bill_name?: string | number | null,
+    subscription_id?: string | number | null,
+    subscription_name?: string | number | null,
+    internal_reference?: string | number | null,
+    external_url?: string | number | null
+  }[] | null,
+  group_title?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`accounts.search`
+
+Finds accounts by name, IBAN or number.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.accounts.search({ query: 'savings', field: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Words to look for |
+| `field` | `all \| name \| iban \| number` | Yes | Where to look |
+| `type` | `asset \| expense \| revenue \| liabilities \| cash` | No | Only this kind, all kinds if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  active?: boolean | number | string | null,
+  order?: number | string | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  account_role?: string | number | null,
+  currency_code?: string | number | null,
+  current_balance?: string | number | null,
+  opening_balance?: string | number | null,
+  virtual_balance?: string | number | null,
+  current_balance_date?: string | number | null,
+  is_payment_processor?: boolean | number | string | null,
+  bic?: string | number | null,
+  opening_balance_date?: string | number | null,
+  include_net_worth?: boolean | number | string | null,
+  last_activity?: string | number | null,
+  monthly_payment_date?: string | number | null,
+  credit_card_type?: string | number | null,
+  debt_amount?: string | number | null,
+  notes?: string | number | null,
+  liability_type?: string | number | null,
+  liability_direction?: string | number | null,
+  interest?: string | number | null,
+  interest_period?: string | number | null,
+  primary_currency_code?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Changes an account. Fields left out stay. A new opening balance changes the balance of every day after it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.accounts.update({ accountId: '1', name: 'Holiday savings' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Id of the account, from accounts.list |
+| `name` | `string` | No | Name |
+| `iban` | `string` | No | IBAN |
+| `bic` | `string` | No | BIC of the bank |
+| `account_number` | `string` | No | Account number |
+| `opening_balance` | `string` | No | What was on it when you began, or what was owed. Needs opening_balance_date |
+| `opening_balance_date` | `string` | No | Day of opening_balance |
+| `virtual_balance` | `string` | No | An amount that is added to the balance that is shown, such as an overdraft you can use |
+| `currency_code` | `string` | No | Currency of the account. If left out, the primary one |
+| `active` | `boolean` | No | false hides it from forms and lists of active accounts, and keeps everything |
+| `include_net_worth` | `boolean` | No | false leaves it out of the net worth |
+| `account_role` | `defaultAsset \| sharedAsset \| savingAsset \| ccAsset \| cashWalletAsset` | No | What an asset account is for. Needed for type asset |
+| `monthly_payment_date` | `string` | No | Day of the month the credit card is paid. Only the day counts. Needed for the role ccAsset |
+| `interest` | `string` | No | Interest of a liability in percent |
+| `interest_period` | `daily \| monthly \| yearly` | No | Period that interest is for |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `order` | `number` | No | Place in the list, 1 is the first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `account_role` | `string \| number \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `current_balance` | `string \| number \| null` | No | — |
+| `opening_balance` | `string \| number \| null` | No | — |
+| `virtual_balance` | `string \| number \| null` | No | — |
+| `current_balance_date` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `is_payment_processor` | `boolean \| number \| string \| null` | No | — |
+| `iban` | `string \| number \| null` | No | — |
+| `bic` | `string \| number \| null` | No | — |
+| `opening_balance_date` | `string \| number \| null` | No | — |
+| `include_net_worth` | `boolean \| number \| string \| null` | No | — |
+| `last_activity` | `string \| number \| null` | No | — |
+
+
+
+---
+

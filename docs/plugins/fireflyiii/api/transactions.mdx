@@ -1,0 +1,894 @@
+---
+title: "Firefly III API: Transactions"
+sidebarTitle: "Transactions"
+description: "Firefly III API reference for Transactions: 13 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSplit
+
+`transactions.addSplit`
+
+Adds a split to a transaction. The other splits stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.transactions.addSplit({
+	transactionId: '17',
+	split: {
+		date: '2027-01-08',
+		amount: '4.20',
+		description: 'Dish soap',
+		source_id: '1',
+		destination_name: 'Supermarket',
+		category_id: '5',
+	},
+	group_title: 'Supermarket on Friday',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | Id of the transaction, from transactions.list. Not a transaction_journal_id |
+| `split` | `object` | Yes | The new split. It gets the kind of the others |
+| `group_title` | `string` | No | Title of the whole. Needed if it has none yet |
+| `apply_rules` | `boolean` | No | false keeps your rules from running on it. true is the default |
+| `fire_webhooks` | `boolean` | No | false sends no webhooks. true is the default |
+
+<AccordionGroup>
+<Accordion title="split full type">
+
+```text
+{
+  date: string | string,
+  amount: string,
+  description: string,
+  source_id?: string | number,
+  source_name?: string,
+  destination_id?: string | number,
+  destination_name?: string,
+  foreign_amount?: string,
+  foreign_currency_code?: string,
+  category_id?: string | number,
+  category_name?: string,
+  budget_id?: string | number,
+  bill_id?: string | number,
+  tags?: string[],
+  notes?: string,
+  reconciled?: boolean,
+  internal_reference?: string,
+  external_id?: string,
+  external_url?: string,
+  book_date?: string,
+  process_date?: string,
+  interest_date?: string,
+  due_date?: string,
+  payment_date?: string,
+  invoice_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `group_title` | `string \| number \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_journal_id?: string | number | null,
+  type?: string | number | null,
+  date?: string | number | null,
+  order?: number | string | null,
+  currency_code?: string | number | null,
+  amount?: string | number | null,
+  source_balance_after?: string | number | null,
+  destination_balance_after?: string | number | null,
+  description?: string | number | null,
+  source_id?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_id?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  reconciled?: boolean | number | string | null,
+  tags?: JsonValue[] | null,
+  has_attachments?: boolean | number | string | null,
+  category_id?: string | number | null,
+  category_name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`transactions.count`
+
+Counts the splits with this external id, internal reference, notes or description, to see whether something was imported before. Several values add up.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.transactions.count({ external_identifier: 'bank-8841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_identifier` | `string` | No | External id |
+| `internal_reference` | `string` | No | Internal reference |
+| `notes` | `string` | No | Notes, the whole text |
+| `description` | `string` | No | Description, the whole text |
+| `include_deleted` | `boolean` | No | true also counts deleted transactions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`transactions.create`
+
+Records a withdrawal, deposit or transfer, in one or several splits. Unknown account names, categories and tags are created. Your rules run on it, and webhooks are sent, unless you switch that off.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.transactions.create({
+	transactions: [{
+		type: 'withdrawal',
+		date: '2027-01-08',
+		amount: '12.50',
+		description: 'Groceries for the weekend',
+		source_id: '1',
+		destination_name: 'Supermarket',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | One entry for each split. Most transactions have one |
+| `group_title` | `string` | No | Title of the whole. Needed with more than one split |
+| `error_if_duplicate_hash` | `boolean` | No | true refuses it if the very same transaction was recorded before, also one that is deleted by now |
+| `apply_rules` | `boolean` | No | false keeps your rules from running on it. true is the default |
+| `fire_webhooks` | `boolean` | No | false sends no webhooks. true is the default |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  type: withdrawal | deposit | transfer,
+  date: string | string,
+  amount: string,
+  description: string,
+  source_id?: string | number,
+  source_name?: string,
+  destination_id?: string | number,
+  destination_name?: string,
+  foreign_amount?: string,
+  foreign_currency_code?: string,
+  category_id?: string | number,
+  category_name?: string,
+  budget_id?: string | number,
+  bill_id?: string | number,
+  tags?: string[],
+  notes?: string,
+  reconciled?: boolean,
+  internal_reference?: string,
+  external_id?: string,
+  external_url?: string,
+  book_date?: string,
+  process_date?: string,
+  interest_date?: string,
+  due_date?: string,
+  payment_date?: string,
+  invoice_date?: string,
+  piggy_bank_id?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `group_title` | `string \| number \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_journal_id?: string | number | null,
+  type?: string | number | null,
+  date?: string | number | null,
+  order?: number | string | null,
+  currency_code?: string | number | null,
+  amount?: string | number | null,
+  source_balance_after?: string | number | null,
+  destination_balance_after?: string | number | null,
+  description?: string | number | null,
+  source_id?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_id?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  reconciled?: boolean | number | string | null,
+  tags?: JsonValue[] | null,
+  has_attachments?: boolean | number | string | null,
+  category_id?: string | number | null,
+  category_name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`transactions.delete`
+
+Deletes a transaction with all its splits, links and attachments for good. The balances of its accounts change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.transactions.delete({ transactionId: '17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | Id of the transaction, from transactions.list. Not a transaction_journal_id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteSplit
+
+`transactions.deleteSplit`
+
+Deletes one split of a transaction for good, with its links and attachments. The balances of its accounts change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.transactions.deleteSplit({ splitId: '18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `splitId` | `string \| number` | Yes | transaction_journal_id of the split, from transactions.get. Not the id of the transaction |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`transactions.get`
+
+Reads one transaction with all its splits.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.transactions.get({ transactionId: '17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | Id of the transaction, from transactions.list. Not a transaction_journal_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `group_title` | `string \| number \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_journal_id?: string | number | null,
+  type?: string | number | null,
+  date?: string | number | null,
+  order?: number | string | null,
+  currency_code?: string | number | null,
+  amount?: string | number | null,
+  source_balance_after?: string | number | null,
+  destination_balance_after?: string | number | null,
+  description?: string | number | null,
+  source_id?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_id?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  reconciled?: boolean | number | string | null,
+  tags?: JsonValue[] | null,
+  has_attachments?: boolean | number | string | null,
+  category_id?: string | number | null,
+  category_name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBySplit
+
+`transactions.getBySplit`
+
+Reads the transaction that a split belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.transactions.getBySplit({ splitId: '18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `splitId` | `string \| number` | Yes | transaction_journal_id of the split, from transactions.get. Not the id of the transaction |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `group_title` | `string \| number \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_journal_id?: string | number | null,
+  type?: string | number | null,
+  date?: string | number | null,
+  order?: number | string | null,
+  currency_code?: string | number | null,
+  amount?: string | number | null,
+  source_balance_after?: string | number | null,
+  destination_balance_after?: string | number | null,
+  description?: string | number | null,
+  source_id?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_id?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  reconciled?: boolean | number | string | null,
+  tags?: (string | number)[] | null,
+  has_attachments?: boolean | number | string | null,
+  budget_id?: string | number | null,
+  budget_name?: string | number | null,
+  category_id?: string | number | null,
+  category_name?: string | number | null,
+  bill_id?: string | number | null,
+  bill_name?: string | number | null,
+  subscription_id?: string | number | null,
+  subscription_name?: string | number | null,
+  internal_reference?: string | number | null,
+  external_url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+Lists transactions, newest first, each with all its splits.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+| `type` | `withdrawal \| deposit \| transfer \| opening_balance \| reconciliation` | No | Only this kind |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: (string | number)[] | null,
+    has_attachments?: boolean | number | string | null,
+    foreign_currency_code?: string | number | null,
+    foreign_amount?: string | number | null,
+    category_id?: string | number | null,
+    category_name?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    bill_id?: string | number | null,
+    bill_name?: string | number | null,
+    subscription_id?: string | number | null,
+    subscription_name?: string | number | null,
+    internal_reference?: string | number | null,
+    external_url?: string | number | null
+  }[] | null,
+  group_title?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`transactions.listAttachments`
+
+Lists the files attached to a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.transactions.listAttachments({ transactionId: '17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | Id of the transaction, from transactions.list. Not a transaction_journal_id |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  attachable_id?: string | number | null,
+  attachable_type?: string | number | null,
+  hash?: string | number | null,
+  filename?: string | number | null,
+  title?: string | number | null,
+  notes?: string | number | null,
+  mime?: string | number | null,
+  size?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinks
+
+`transactions.listLinks`
+
+Lists the links between a split and other transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.transactions.listLinks({ splitId: '18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `splitId` | `string \| number` | Yes | transaction_journal_id of the split, from transactions.get. Not the id of the transaction |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  inward_id?: string | number | null,
+  outward_id?: string | number | null,
+  link_type_id?: string | number | null,
+  notes?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPiggyBankEvents
+
+`transactions.listPiggyBankEvents`
+
+Lists what a transaction put into or took out of piggy banks.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.transactions.listPiggyBankEvents({ transactionId: '17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | Id of the transaction, from transactions.list. Not a transaction_journal_id |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  amount?: string | number | null,
+  has_currency_setting?: boolean | number | string | null,
+  currency_code?: string | number | null,
+  transaction_journal_id?: string | number | null,
+  transaction_group_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`transactions.search`
+
+Searches transactions with words and operators such as category_is:Groceries amount_more:50 date_after:2027-01-01.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.transactions.search({ query: 'category_is:"Eating out" amount_more:50 date_after:2027-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Words and operators, all of which must match. A word is looked for in the description. Operators: category_is, budget_is, bill_is, tag_is, account_is, source_account_is, destination_account_contains, description_contains, amount_more, amount_less, amount_is, date_after, date_before, date_on, transaction_type, currency_is, notes_contains, external_id_is, has_no_category:true, reconciled:true and more. Put a value with spaces in quotes. - in front turns one around |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  group_title?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    category_id?: string | number | null,
+    category_name?: string | number | null,
+    bill_id?: string | number | null,
+    bill_name?: string | number | null,
+    subscription_id?: string | number | null,
+    subscription_name?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: (string | number)[] | null,
+    internal_reference?: string | number | null,
+    external_url?: string | number | null,
+    has_attachments?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`transactions.update`
+
+Changes splits of a transaction, or its title. Splits you do not name stay as they are. Your rules run on it again, and can change more, unless apply_rules is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.transactions.update({
+	transactionId: '17',
+	splits: [{ transaction_journal_id: '18', amount: '14.20', category_id: '3' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | Id of the transaction, from transactions.list. Not a transaction_journal_id |
+| `splits` | `object[]` | No | Splits to change, each with only what changes |
+| `group_title` | `string` | No | New title of the whole |
+| `apply_rules` | `boolean` | No | false keeps your rules from running on it. true is the default |
+| `fire_webhooks` | `boolean` | No | false sends no webhooks. true is the default |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  transaction_journal_id: string | number,
+  date?: string | string,
+  amount?: string,
+  description?: string,
+  source_id?: string | number,
+  source_name?: string,
+  destination_id?: string | number,
+  destination_name?: string,
+  foreign_amount?: string,
+  foreign_currency_code?: string,
+  category_id?: string | number | null,
+  category_name?: string,
+  budget_id?: string | number | null,
+  bill_id?: string | number | null,
+  tags?: string[],
+  notes?: string | null,
+  reconciled?: boolean,
+  internal_reference?: string | null,
+  external_id?: string | null,
+  external_url?: string,
+  book_date?: string | null,
+  process_date?: string | null,
+  interest_date?: string | null,
+  due_date?: string | null,
+  payment_date?: string | null,
+  invoice_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `group_title` | `string \| number \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_journal_id?: string | number | null,
+  type?: string | number | null,
+  date?: string | number | null,
+  order?: number | string | null,
+  currency_code?: string | number | null,
+  amount?: string | number | null,
+  source_balance_after?: string | number | null,
+  destination_balance_after?: string | number | null,
+  description?: string | number | null,
+  source_id?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_id?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  reconciled?: boolean | number | string | null,
+  tags?: JsonValue[] | null,
+  has_attachments?: boolean | number | string | null,
+  category_id?: string | number | null,
+  category_name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
