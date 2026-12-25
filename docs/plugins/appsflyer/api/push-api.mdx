@@ -1,0 +1,222 @@
+---
+title: "AppsFlyer API: Push Api"
+sidebarTitle: "Push Api"
+description: "AppsFlyer API reference for Push Api: 6 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteToken
+
+`pushApi.deleteToken`
+
+Remove the token AppsFlyer adds to the events of an app. A server that checks the token then refuses the events. A new token can only be set in another tool.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.pushApi.deleteToken({ app_id: 'com.example.app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## get
+
+`pushApi.get`
+
+See where AppsFlyer sends the live events of an app, and which ones. Passwords and query values in the addresses show as [set].
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.pushApi.get({ app_id: 'com.example.app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## listEventTypes
+
+`pushApi.listEventTypes`
+
+List the event types that can be sent on.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.pushApi.listEventTypes({ attributing_entity: 'appsflyer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributing_entity` | `appsflyer \| skadnetwork` | Yes | appsflyer, or skadnetwork for iOS postbacks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_types` | `(string \| number)[]` | Yes | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listFields
+
+`pushApi.listFields`
+
+List the fields an event can carry on a platform.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.pushApi.listFields({ platform: 'android' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `android \| ios \| windowsphone` | Yes | Platform |
+
+
+
+**Output:** `string[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string[] | {
+  fields: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## testUrl
+
+`pushApi.testUrl`
+
+Let AppsFlyer send a test request to an address, to see whether it can take live events. The reply has the status the address answered with.
+
+**Risk:** `write`
+
+```ts
+await corsair.appsflyer.api.pushApi.testUrl({ url: 'https://example.org/hook', method: 'POST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Address to test |
+| `method` | `POST \| GET` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tested_endpoint_url_http_response` | `number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`pushApi.update`
+
+Set where AppsFlyer sends the live events of an app. The list replaces all addresses that are set now, and each address gets personal device data. Read pushApi.get first and give the ones to keep again, with their whole address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.pushApi.update({
+	app_id: 'com.example.app',
+	endpoints: [{
+		method: 'POST',
+		url: 'https://example.org/hook',
+		event_types: ['install'],
+		selected_fields: 'default',
+		enabled: true,
+		attributing_entity: 'appsflyer',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `endpoints` | `object[]` | Yes | All addresses with their events. selected_fields is all, default or names from pushApi.listFields; selected_inapps is all or event names |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+{
+  method: GET | POST,
+  url: string,
+  event_types: (install | organic-install | install-in-app-event | organic-install-in-app-event | re-engagement | re-attribution | re-engagement-in-app-event | re-attribution-in-app-event | reinstall | organic-reinstall | re-download | in-app-event | postback | postbacks-copy)[],
+  selected_fields?: all | default | string[],
+  selected_inapps?: all | string[],
+  enabled: boolean,
+  attributing_entity: appsflyer | skadnetwork
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number` | Yes | — |
+
+
+
+---
+

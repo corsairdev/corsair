@@ -103,6 +103,7 @@ export const BaseProviders = [
 	'apitemplate',
 	'apollo',
 	'appointo',
+	'appsflyer',
 	'appveyor',
 	'appwrite',
 	'argocd',
@@ -1933,6 +1934,7 @@ export const ProviderDisplayNames = {
 	apitemplate: 'APITemplate',
 	apollo: 'Apollo',
 	appointo: 'Appointo',
+	appsflyer: 'AppsFlyer',
 	appveyor: 'AppVeyor',
 	appwrite: 'Appwrite',
 	argocd: 'Argo CD',
@@ -3770,6 +3772,7 @@ export type AllProviders =
 	| 'apitemplate'
 	| 'apollo'
 	| 'appointo'
+	| 'appsflyer'
 	| 'appveyor'
 	| 'appwrite'
 	| 'argocd'

@@ -1,0 +1,210 @@
+---
+title: "AppsFlyer API: Links"
+sidebarTitle: "Links"
+description: "AppsFlyer API reference for Links: 6 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`links.create`
+
+Create a OneLink short link that opens the app or its store page. It works at once for anyone who has it, and it is not shown in the link list of AppsFlyer, so keep the address.
+
+**Risk:** `write`
+
+```ts
+await corsair.appsflyer.api.links.create({
+	onelink_id: 'A1b2',
+	data: { pid: 'my_media_source_SMS', c: 'my_campaign' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onelink_id` | `string \| number` | Yes | ID of the OneLink template, from the OneLink page in AppsFlyer |
+| `shortlink_id` | `string` | No | Last part of the link. Without it, AppsFlyer picks one. One that is in use is refused |
+| `ttl` | `string` | No | How long the link works, up to 730d, such as 10m, 20h or 14d. Without it, 31 days |
+| `brand_domain` | `string` | No | Branded domain of the template |
+| `data` | `Record<string, string \| number \| boolean>` | Yes | Parameters of the link, up to 3000 characters. pid, the media source, is needed; others are c for the campaign, af_dp, af_web_dp, deep_link_value and af_sub1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shortlink_url` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`links.delete`
+
+Delete a OneLink short link. It stops working wherever it was shared.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.links.delete({ onelink_id: 'A1b2', shortlink_id: 'a1b2e3h5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onelink_id` | `string \| number` | Yes | ID of the OneLink template, from the OneLink page in AppsFlyer |
+| `shortlink_id` | `string \| number` | Yes | Last part of the short link: qwer9876 in myapp.onelink.me/abc123/qwer9876 |
+
+
+
+**Output:** `string \| number \| null`
+
+
+---
+
+## get
+
+`links.get`
+
+Get the parameters of a OneLink short link and when it ends.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.links.get({ onelink_id: 'A1b2', shortlink_id: 'a1b2e3h5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onelink_id` | `string \| number` | Yes | ID of the OneLink template, from the OneLink page in AppsFlyer |
+| `shortlink_id` | `string \| number` | Yes | Last part of the short link: qwer9876 in myapp.onelink.me/abc123/qwer9876 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+| `expiry` | `string \| number \| null` | No | — |
+| `ttl` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getQrCode
+
+`links.getQrCode`
+
+Get a QR code for a OneLink short link that was made with this API, as an image in a data address.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.links.getQrCode({ onelink_id: 'A1b2', shortlink_id: 'a1b2e3h5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onelink_id` | `string \| number` | Yes | ID of the OneLink template, from the OneLink page in AppsFlyer |
+| `shortlink_id` | `string \| number` | Yes | Last part of the short link: qwer9876 in myapp.onelink.me/abc123/qwer9876 |
+| `size` | `number` | No | Width and height in pixels. Without it, 300 |
+| `format` | `png \| jpg \| jpeg` | No | — |
+| `brand_domain` | `string` | No | Branded domain of the template |
+| `margin` | `boolean` | No | Leave a white border |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `qr` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getQuota
+
+`links.getQuota`
+
+See how many OneLink changes are left this month.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.links.getQuota({ account_id: 'acc-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account ID, from the account profile in AppsFlyer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remaining_api_calls` | `number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`links.update`
+
+Replace the parameters of a OneLink short link. Everyone who has the link goes to the new place. Parameters you leave out are gone, so read it with links.get first. Links made in the AppsFlyer dashboard cannot be changed here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.links.update({
+	onelink_id: 'A1b2',
+	shortlink_id: 'a1b2e3h5',
+	data: { pid: 'my_media_source_SMS', c: 'my_campaign' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onelink_id` | `string \| number` | Yes | ID of the OneLink template, from the OneLink page in AppsFlyer |
+| `shortlink_id` | `string \| number` | Yes | Last part of the short link: qwer9876 in myapp.onelink.me/abc123/qwer9876 |
+| `ttl` | `string` | No | How long the link works, up to 730d, such as 10m, 20h or 14d. Without it, 31 days |
+| `brand_domain` | `string` | No | Branded domain of the template |
+| `data` | `Record<string, string \| number \| boolean>` | Yes | Parameters of the link, up to 3000 characters. pid, the media source, is needed; others are c for the campaign, af_dp, af_web_dp, deep_link_value and af_sub1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shortlink_url` | `string \| number` | Yes | — |
+
+
+
+---
+

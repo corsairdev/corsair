@@ -1,0 +1,224 @@
+---
+title: "AppsFlyer API: Net Revenue"
+sidebarTitle: "Net Revenue"
+description: "AppsFlyer API reference for Net Revenue: 5 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTaxRates
+
+`netRevenue.createTaxRates`
+
+Set tax rates of your own for an app. After that, AppsFlyer does not update the default tax any more for that app and country. The API has no way to remove one.
+
+**Risk:** `write`
+
+```ts
+await corsair.appsflyer.api.netRevenue.createTaxRates({
+	app_id: 'com.example.app',
+	taxes: [{
+		tax_name: 'Sales',
+		tax_rate: 7.25,
+		country: 'US',
+		subdivision: 'US-CA',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `taxes` | `object[]` | Yes | One entry per tax. country is a two-letter code and subdivision a code such as US-CA |
+
+<AccordionGroup>
+<Accordion title="taxes full type">
+
+```text
+{
+  tax_name: string,
+  tax_rate: number,
+  country: string,
+  subdivision?: string,
+  postal_code?: string,
+  tax_exclusive?: boolean,
+  deduction_order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteCommissionRates
+
+`netRevenue.deleteCommissionRates`
+
+Go back to the default store commission for apps. Net revenue in reports changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.netRevenue.deleteCommissionRates({
+	app_ids: ['com.example.app'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_ids` | `string[]` | Yes | App IDs, from apps.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listCommissionRates
+
+`netRevenue.listCommissionRates`
+
+See the store commission AppsFlyer takes off the revenue of apps, where it is not the default.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.netRevenue.listCommissionRates({
+	app_ids: ['com.example.app'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_ids` | `string[]` | Yes | App IDs, from apps.list, or ["all"] |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  app_id?: string | number | null,
+  store_commission_rate?: number | string | null,
+  store_commission_reason?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTaxRates
+
+`netRevenue.listTaxRates`
+
+List the tax rates AppsFlyer takes off the revenue of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.netRevenue.listTaxRates({ app_id: 'com.example.app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `tax_name` | `string` | No | Name of the tax on the invoice |
+| `tax_rate` | `number` | No | Percentage, up to 4 decimal places |
+| `country` | `string` | No | Country code |
+| `subdivision` | `string` | No | Region code |
+| `postal_code` | `string` | No | — |
+| `tax_exclusive` | `boolean` | No | The tax comes on top of the price |
+| `deduction_order` | `number` | No | Order in which it is taken off: 0, 1 or 2 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxes` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## setCommissionRates
+
+`netRevenue.setCommissionRates`
+
+Set the store commission AppsFlyer takes off the revenue of apps. It changes the net revenue in reports and replaces a rate that was set before.
+
+**Risk:** `write`
+
+```ts
+await corsair.appsflyer.api.netRevenue.setCommissionRates({
+	rates: [{ app_id: 'id123456789', store_commission_rate: 15, store_commission_reason: 'apple_sbp' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rates` | `object[]` | Yes | One entry per app. The rate is a percentage from 1 to 30; apple_sbp is the App Store Small Business Program |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  app_id: string,
+  store_commission_rate: number,
+  store_commission_reason: apple_sbp | google_15pct_tier_first_1m | google_media_experience | other
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+
+
+---
+

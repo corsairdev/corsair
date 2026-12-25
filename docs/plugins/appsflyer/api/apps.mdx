@@ -1,0 +1,262 @@
+---
+title: "AppsFlyer API: Apps"
+sidebarTitle: "Apps"
+description: "AppsFlyer API reference for Apps: 4 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apps.create`
+
+Add an app to the AppsFlyer account. An app in a store needs app_url; one that is pending or outside the stores needs app_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.appsflyer.api.apps.create({
+	platform: 'android',
+	status: 'available',
+	time_zone: 'UTC',
+	currency: 'USD',
+	app_url: 'https://play.google.com/store/apps/details?id=com.publisher.name',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `android \| ios \| windowsphone` | Yes | Platform |
+| `status` | `available \| pending \| out_of_store` | Yes | available: in the App Store, Google Play or the Windows Phone Store. pending: not published yet. out_of_store: Android app outside Google Play |
+| `time_zone` | `string` | Yes | As the Add app page of AppsFlyer writes it: UTC, or country and city such as Andorra - Andorra |
+| `currency` | `string` | Yes | Currency code |
+| `app_name` | `string` | No | A name of your own |
+| `app_url` | `string` | No | Address in the store |
+| `app_id` | `string \| number` | No | App ID, for pending and out_of_store |
+| `country` | `string` | No | Country of the store, for a pending iOS app |
+| `channel_name` | `string` | No | Store the app is in, for out_of_store |
+| `kidsPrivacy` | `boolean` | No | The app is directed at children, fully or in part. Ask the user, this changes how data is handled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  status?: number | string | null,
+  message?: string | number | null,
+  code?: string | number | null,
+  resource?: string | number | null,
+  documentation?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apps.delete`
+
+Delete an app from the AppsFlyer account. Upper and lower case count in the app ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.apps.delete({ app_id: 'com.example.app', platform: 'android' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `platform` | `android \| ios \| windowsphone \| roku \| smartcast \| tizen \| webos \| playstation \| vidaa \| steam \| quest \| battlenet \| web \| switch \| xbox \| epic \| nativepc \| chatgpt` | Yes | Platform of the app |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  status?: number | string | null,
+  message?: string | number | null,
+  code?: string | number | null,
+  resource?: string | number | null,
+  documentation?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+List the apps this account can reach, with platform, currency and time zone. AppsFlyer allows 20 of these calls a minute and 100 a day.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capabilities` | `protect_360 \| cost` | No | Only for ad networks: apps with this permission |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on while the reply has links.next |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    platform?: string | number | null,
+    currency?: string | number | null,
+    time_zone?: string | number | null,
+    enable_retargetting?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_items?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  prev?: string | number | null,
+  self?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`apps.updateSettings`
+
+Change how AppsFlyer measures an app: attribution windows, retargeting, IP masking and privacy. This changes how all new installs and events of the live app are attributed. Only the settings you give are sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.apps.updateSettings({ app_id: 'com.example.app', platform: 'android', enableIpMasking: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `platform` | `android \| ios \| windowsphone` | Yes | Platform of the app |
+| `enableProbabilisticViewThroughAttribution` | `boolean` | No | Probabilistic view-through attribution |
+| `enableIpMasking` | `boolean` | No | Hide IP addresses |
+| `minTimeBetweenSessions` | `number` | No | Seconds between sessions: whole minutes from 60 to 3540, or whole hours from 3600 to 86400 |
+| `reAttributionWindow` | `number` | No | Days in which a reinstall is not a new install: whole months from 30 to 690, or 730 |
+| `reEngagementAttribution` | `object` | No | Retargeting attribution, and the seconds between two re-engagements: whole hours to 82800, or whole days to 2592000 |
+| `enableSeoAppAttribution` | `boolean` | No | Organic search attribution, iOS and Android |
+| `enableAggregatedAdvancedPrivacy` | `boolean` | No | Aggregated Advanced Privacy, iOS only |
+| `enableReinstallDetection` | `boolean` | No | Find reinstalls without advertising IDs, iOS only |
+
+<AccordionGroup>
+<Accordion title="reEngagementAttribution full type">
+
+```text
+{
+  isEnabled: boolean,
+  minTimeBetweenReEngagements?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  status?: number | string | null,
+  message?: string | number | null,
+  code?: string | number | null,
+  resource?: string | number | null,
+  documentation?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

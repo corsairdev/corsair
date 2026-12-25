@@ -1,0 +1,198 @@
+---
+title: "AppsFlyer API: Users"
+sidebarTitle: "Users"
+description: "AppsFlyer API reference for Users: 4 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Give people access to the AppsFlyer account, with a role and the apps they may see. Name the apps, or say all when the user asked for that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.users.create({
+	users: [{
+		email: 'sam@example.org',
+		username: 'Sam',
+		role: 'Marketer',
+		allow_access_to_all_future_apps: false,
+		app_ids: ['com.example.app'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | Up to 20 people. role is a name from users.listRoles. app_ids lists the apps they may see; all stands for every app. Without geos or media_sources they see all of them |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  email: string,
+  username: string,
+  role: string,
+  allow_access_to_all_future_apps: boolean,
+  app_ids: string[] | all,
+  geos?: string[],
+  media_sources?: string[],
+  department?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | number | null,
+  username?: string | number | null,
+  pending?: boolean | number | string | null,
+  role?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Remove people from the AppsFlyer account. They lose access.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.users.delete({
+	emails: ['sam@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Their email addresses, from users.list |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## list
+
+`users.list`
+
+List the people in the AppsFlyer account with their role and what they can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  username?: string | number | null,
+  email?: string | number | null,
+  role?: string | number | null,
+  apps?: JsonValue | null,
+  media_sources?: JsonValue | null,
+  geos?: JsonValue | null,
+  last_login?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoles
+
+`users.listRoles`
+
+List the roles of the AppsFlyer account, what each allows and who has it.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.users.listRoles({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  capabilities?: {
+    section?: string | number | null,
+    capabilities?: {
+      name?: JsonValue | null,
+      access_level?: JsonValue | null
+    }[] | null
+  }[] | null,
+  users?: {
+    email?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

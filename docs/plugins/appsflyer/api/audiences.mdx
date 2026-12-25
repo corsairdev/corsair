@@ -1,0 +1,823 @@
+---
+title: "AppsFlyer API: Audiences"
+sidebarTitle: "Audiences"
+description: "AppsFlyer API reference for Audiences: 17 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addIdentifiers
+
+`audiences.addIdentifiers`
+
+Add hashed email addresses and phone numbers to users of an app, so that ad partners can recognise them. New values replace old ones. The reply says how many entries AppsFlyer could not use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.audiences.addIdentifiers({
+	app_id: 'com.example.app',
+	key_type: 'idfa',
+	data: [{
+		key_value: 'customer-42',
+		identifiers: {
+			hashed_emails: ['aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `key_type` | `idfa \| gaid \| idfv \| customer_user_id \| imei \| oaid` | Yes | Kind of ID in key_value |
+| `data` | `object[]` | Yes | One entry per user, with SHA-256 hashes in small letters |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key_value: string,
+  identifiers: {
+    hashed_emails?: string[],
+    phone_number_sha256?: string,
+    phone_number_e164_sha256?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `received` | `JsonValue \| null` | No | — |
+| `invalid` | `JsonValue \| null` | No | — |
+| `trace-id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## addPeople
+
+`audiences.addPeople`
+
+Add people to an imported audience. Ad partners that are connected to it get their identifiers with the next upload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.audiences.addPeople({
+	import_key: 'WERWER1234',
+	platform: 'android',
+	devices: [{ app_id: 'com.example.app', gaid: '9c9a82fb-d5de-4cd1-90c3-527441c11828' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_key` | `string` | Yes | Import key of the audience, from audiences.create or its page in AppsFlyer |
+| `platform` | `android \| ios` | Yes | — |
+| `devices` | `object[]` | Yes | Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  app_id: string,
+  gaid?: string,
+  idfa?: string,
+  idfv?: string,
+  oaid?: string,
+  imei?: string,
+  cuid?: string,
+  emails?: string,
+  phone?: string,
+  phone_e164?: string,
+  braze_id?: string,
+  amplitude_id?: string,
+  ad_user_data_enabled?: true | false,
+  ad_personalization_enabled?: true | false
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`audiences.create`
+
+Create an empty audience to import people into. The reply has its ID and the import key that audiences.addPeople needs. Without connections, no ad partner gets it.
+
+**Risk:** `write`
+
+```ts
+await corsair.appsflyer.api.audiences.create({ audience_name: 'Buyers', platform: 'android' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_name` | `string` | Yes | Name. One that exists is refused |
+| `platform` | `android \| ios` | Yes | — |
+| `ignore_account_identifiers_policy` | `boolean` | No | Do not use the identifier policy of the account |
+| `connections` | `object[]` | No | Ad partners that get the people as soon as there are any. integration_id is from audiences.listPartners, or control_group for people who get no ads. split_ratio is a percentage; the ratios add up to 100 |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  integration_id: number | control_group,
+  split_ratio?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getPartners
+
+`audiences.getPartners`
+
+See which ad partners get an audience, and how the last upload went.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.audiences.getPartners({ audience_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| number` | Yes | Audience ID, from audiences.list or audiences.create |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  connections?: {
+    integration_id?: JsonValue | null,
+    partner_id?: string | number | null,
+    integration_name?: string | number | null,
+    split_ratio?: JsonValue | null,
+    integration_last_upload_status?: string | number | null,
+    integration_last_upload_time?: string | number | null,
+    integration_last_upload_error_message?: string | number | null,
+    integration_upload_size?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSplitPartners
+
+`audiences.getSplitPartners`
+
+See which connections of an audience take only a part of it.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.audiences.getSplitPartners({ audience_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| number` | Yes | Audience ID, from audiences.list or audiences.create |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  connections?: {
+    integration_id?: JsonValue | null,
+    partner_id?: string | number | null,
+    integration_name?: string | number | null,
+    split_ratio?: JsonValue | null,
+    integration_last_upload_status?: string | number | null,
+    integration_last_upload_time?: string | number | null,
+    integration_last_upload_error_message?: string | number | null,
+    integration_upload_size?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`audiences.list`
+
+List the active audiences with their size and last upload.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.audiences.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  results?: {
+    audience_id?: string | number | null,
+    name?: string | number | null,
+    updating_user?: string | number | null,
+    audience_last_upload_status?: string | number | null,
+    audience_last_upload_time?: string | number | null,
+    audience_size?: number | string | null,
+    audience_upload_size?: number | string | null,
+    app_id?: string | number | null,
+    count_failed_connections?: number | string | null,
+    count_total_connections?: number | string | null,
+    count_total_partners?: number | string | null,
+    count_campaigns?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPartners
+
+`audiences.listPartners`
+
+List the ad partners an audience can go to, with their integration IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.audiences.listPartners({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  connections?: {
+    integration_id?: JsonValue | null,
+    partner_id?: string | number | null,
+    integration_name?: string | number | null,
+    split_ratio?: JsonValue | null,
+    integration_last_upload_status?: string | number | null,
+    integration_last_upload_time?: string | number | null,
+    integration_last_upload_error_message?: string | number | null,
+    integration_upload_size?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSplitPartners
+
+`audiences.listSplitPartners`
+
+List the partner connections of the account that can take part of an audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.audiences.listSplitPartners({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  connections?: {
+    integration_id?: JsonValue | null,
+    partner_id?: string | number | null,
+    integration_name?: string | number | null,
+    split_ratio?: JsonValue | null,
+    integration_last_upload_status?: string | number | null,
+    integration_last_upload_time?: string | number | null,
+    integration_last_upload_error_message?: string | number | null,
+    integration_upload_size?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`audiences.pause`
+
+Stop sending audiences to ad partners. The API has no way to start them again; that is done in AppsFlyer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.audiences.pause({
+	audience_ids: ['123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_ids` | `(string \| number)[]` | Yes | Audience IDs, from audiences.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## removeAllPartners
+
+`audiences.removeAllPartners`
+
+Disconnect an audience from every ad partner. Campaigns that use it stop getting new people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.audiences.removeAllPartners({ audience_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| number` | Yes | Audience ID, from audiences.list or audiences.create |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## removeIdentifiers
+
+`audiences.removeIdentifiers`
+
+Remove the hashed email addresses or phone numbers of users of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.audiences.removeIdentifiers({
+	app_id: 'com.example.app',
+	key_type: 'idfa',
+	data: [{
+		key_value: 'customer-42',
+		identifiers: ['hashed_emails'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `key_type` | `idfa \| gaid \| idfv \| customer_user_id \| imei \| oaid` | Yes | Kind of ID in key_value |
+| `data` | `object[]` | Yes | One entry per user, with the kinds to remove |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key_value: string,
+  identifiers: (hashed_emails | phone_number_sha256 | phone_number_e164_sha256)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `received` | `JsonValue \| null` | No | — |
+| `invalid` | `JsonValue \| null` | No | — |
+| `trace-id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## removePeople
+
+`audiences.removePeople`
+
+Remove people from an imported audience.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.audiences.removePeople({
+	import_key: 'WERWER1234',
+	platform: 'android',
+	devices: [{ app_id: 'com.example.app', gaid: '9c9a82fb-d5de-4cd1-90c3-527441c11828' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_key` | `string` | Yes | Import key of the audience, from audiences.create or its page in AppsFlyer |
+| `platform` | `android \| ios` | Yes | — |
+| `devices` | `object[]` | Yes | Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  app_id: string,
+  gaid?: string,
+  idfa?: string,
+  idfv?: string,
+  oaid?: string,
+  imei?: string,
+  cuid?: string,
+  emails?: string,
+  phone?: string,
+  phone_e164?: string,
+  braze_id?: string,
+  amplitude_id?: string,
+  ad_user_data_enabled?: true | false,
+  ad_personalization_enabled?: true | false
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## replacePeople
+
+`audiences.replacePeople`
+
+Replace everyone in an imported audience with the people you give. All others are removed from it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.audiences.replacePeople({
+	import_key: 'WERWER1234',
+	platform: 'android',
+	devices: [{ app_id: 'com.example.app', gaid: '9c9a82fb-d5de-4cd1-90c3-527441c11828' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_key` | `string` | Yes | Import key of the audience, from audiences.create or its page in AppsFlyer |
+| `platform` | `android \| ios` | Yes | — |
+| `devices` | `object[]` | Yes | Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  app_id: string,
+  gaid?: string,
+  idfa?: string,
+  idfv?: string,
+  oaid?: string,
+  imei?: string,
+  cuid?: string,
+  emails?: string,
+  phone?: string,
+  phone_e164?: string,
+  braze_id?: string,
+  amplitude_id?: string,
+  ad_user_data_enabled?: true | false,
+  ad_personalization_enabled?: true | false
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## setPartners
+
+`audiences.setPartners`
+
+Set which ad partners get an audience. The list replaces the one that is set now. Partners on it get the identifiers of the people for ads.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.audiences.setPartners({
+	audience_id: '123',
+	connections: [{ integration_id: 1234, split_ratio: 40 }, { integration_id: 5678, split_ratio: 60 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| number` | Yes | Audience ID, from audiences.list or audiences.create |
+| `connections` | `object[]` | Yes | All partners that get it. integration_id is from audiences.listPartners, or control_group for people who get no ads. split_ratio is a percentage; the ratios add up to 100 |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  integration_id: number | control_group,
+  split_ratio?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## setSplitPartners
+
+`audiences.setSplitPartners`
+
+Set which connections of an audience take only a part of it. The list replaces the one that is set now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.audiences.setSplitPartners({
+	audience_id: '123',
+	connections: [{ integration_id: 1234 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| number` | Yes | Audience ID, from audiences.list or audiences.create |
+| `connections` | `object[]` | Yes | Connections, from audiences.listSplitPartners. Shares are set with audiences.setPartners |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  integration_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## setUserAttributes
+
+`audiences.setUserAttributes`
+
+Save values about users, such as a score, to build audiences with. Users who match an audience can then go to its ad partners.
+
+**Risk:** `write`
+
+```ts
+await corsair.appsflyer.api.audiences.setUserAttributes({
+	import_key: 'c733e4d7-b538-4d12-a2ef-ffffffffffff',
+	attributes_values: [{
+		device_id: '0bcfc579-f1f3-4452-9111f',
+		customer_id: '2222222',
+		app_ids: ['com.example.app'],
+		attributes: [{ attribute_key: 'score', attribute_value: 5 }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_key` | `string` | Yes | Import key of the user attributes, from AppsFlyer |
+| `attributes_values` | `object[]` | Yes | One entry per user |
+
+<AccordionGroup>
+<Accordion title="attributes_values full type">
+
+```text
+{
+  device_id?: string,
+  customer_id?: string,
+  app_ids: string[],
+  attributes: {
+    attribute_key: string,
+    attribute_value: string | number | boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## uploadNow
+
+`audiences.uploadNow`
+
+Send an audience to its ad partners right away. They get the identifiers of the people in it for ads.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.audiences.uploadNow({ audience_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| number` | Yes | Audience ID, from audiences.list or audiences.create |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+

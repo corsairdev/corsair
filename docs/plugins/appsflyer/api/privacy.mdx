@@ -1,0 +1,267 @@
+---
+title: "AppsFlyer API: Privacy"
+sidebarTitle: "Privacy"
+description: "AppsFlyer API reference for Privacy: 6 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelRequest
+
+`privacy.cancelRequest`
+
+Cancel a privacy request that is still pending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.privacy.cancelRequest({ subject_request_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_request_id` | `string \| number` | Yes | ID given when the request was made |
+
+
+
+**Output:** `string \| number \| null`
+
+
+---
+
+## downloadReport
+
+`privacy.downloadReport`
+
+Download the data AppsFlyer collected for a finished access or portability request. It is personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.privacy.downloadReport({ subject_request_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_request_id` | `string \| number` | Yes | ID given when the request was made |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getRequest
+
+`privacy.getRequest`
+
+See how far a privacy request is.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.privacy.getRequest({ subject_request_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_request_id` | `string \| number` | Yes | ID given when the request was made |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_request_id` | `string \| number \| null` | No | — |
+| `controller_id` | `string \| number \| null` | No | — |
+| `expected_completion_time` | `string \| number \| null` | No | — |
+| `request_status` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getSupported
+
+`privacy.getSupported`
+
+See which privacy requests and which kinds of ID AppsFlyer supports.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.privacy.getSupported({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| number \| null` | No | — |
+| `supported_subject_request_types` | `JsonValue \| null` | No | — |
+| `supported_identities` | `object[]` | Yes | — |
+| `processor_certificate` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supported_identities full type">
+
+```text
+{
+  identity_type?: string | number | null,
+  identity_format?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestData
+
+`privacy.requestData`
+
+Ask AppsFlyer for the data it holds about a person, or to correct it, for a privacy request.
+
+**Risk:** `write`
+
+```ts
+await corsair.appsflyer.api.privacy.requestData({
+	subject_request_type: 'access',
+	subject_request_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	property_id: 'com.example.app',
+	platform: 'android',
+	subject_identities: [{ identity_type: 'customer_user_id', identity_value: 'customer-42' }],
+	submitted_time: '2026-12-01T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_request_type` | `access \| portability \| rectification` | Yes | What the person asked for |
+| `subject_request_id` | `string` | Yes | New random UUID. It names the request later, so keep it |
+| `property_id` | `string \| number` | Yes | App ID |
+| `platform` | `string` | Yes | Platform of the app |
+| `subject_identities` | `object[]` | Yes | IDs of the person whose data it is about |
+| `submitted_time` | `string` | Yes | When the person asked |
+| `requester` | `string` | No | Email address of the person who files the request |
+| `status_callback_urls` | `string[]` | No | Addresses AppsFlyer tells when the state changes |
+
+<AccordionGroup>
+<Accordion title="subject_identities full type">
+
+```text
+{
+  identity_type: ios_advertising_id | android_advertising_id | fire_advertising_id | microsoft_advertising_id | appsflyer_id | customer_user_id | idfv,
+  identity_value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_request_id` | `string \| number` | Yes | — |
+| `original_request_id` | `string \| number \| null` | No | — |
+| `expected_completion_time` | `string \| number \| null` | No | — |
+| `received_time` | `string \| number \| null` | No | — |
+| `encoded_request` | `string \| number \| null` | No | — |
+| `info` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## requestErasure
+
+`privacy.requestErasure`
+
+Ask AppsFlyer to erase all data it holds about a person. It can be cancelled only while it is pending; after that the data is gone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.privacy.requestErasure({
+	subject_request_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	property_id: 'com.example.app',
+	platform: 'android',
+	subject_identities: [{ identity_type: 'customer_user_id', identity_value: 'customer-42' }],
+	submitted_time: '2026-12-01T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_request_id` | `string` | Yes | New random UUID. It names the request later, so keep it |
+| `property_id` | `string \| number` | Yes | App ID |
+| `platform` | `string` | Yes | Platform of the app |
+| `subject_identities` | `object[]` | Yes | IDs of the person whose data it is about |
+| `submitted_time` | `string` | Yes | When the person asked |
+| `requester` | `string` | No | Email address of the person who files the request |
+| `status_callback_urls` | `string[]` | No | Addresses AppsFlyer tells when the state changes |
+
+<AccordionGroup>
+<Accordion title="subject_identities full type">
+
+```text
+{
+  identity_type: ios_advertising_id | android_advertising_id | fire_advertising_id | microsoft_advertising_id | appsflyer_id | customer_user_id | idfv,
+  identity_value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_request_id` | `string \| number` | Yes | — |
+| `original_request_id` | `string \| number \| null` | No | — |
+| `expected_completion_time` | `string \| number \| null` | No | — |
+| `received_time` | `string \| number \| null` | No | — |
+| `encoded_request` | `string \| number \| null` | No | — |
+| `info` | `string \| number \| null` | No | — |
+
+
+
+---
+

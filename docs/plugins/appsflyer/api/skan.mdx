@@ -1,0 +1,249 @@
+---
+title: "AppsFlyer API: Skan"
+sidebarTitle: "Skan"
+description: "AppsFlyer API reference for Skan: 7 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyConversionSchema
+
+`skan.copyConversionSchema`
+
+Copy the conversion value settings of one iOS app to another. This replaces the settings of the second app, and its live campaigns are measured with the new ones.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.skan.copyConversionSchema({ from_app_id: 'id123456789', to_app_id: 'id987654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_app_id` | `string \| number` | Yes | App to copy from |
+| `to_app_id` | `string \| number` | Yes | App to copy to |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## exportConversionSchema
+
+`skan.exportConversionSchema`
+
+Get the conversion value schema of an iOS app as a CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.skan.exportConversionSchema({ app_id: 'com.example.app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getConversionSchema
+
+`skan.getConversionSchema`
+
+Get the conversion value settings of an iOS app: measurement windows and what each value means.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.skan.getConversionSchema({ app_id: 'com.example.app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getPerformance
+
+`skan.getPerformance`
+
+SKAdNetwork campaign performance of an iOS app, as a CSV or text file. Fields of SKAN 4 are empty for older postbacks.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.skan.getPerformance({ app_id: 'com.example.app', start_date: '2026-12-01', end_date: '2026-12-02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `start_date` | `string` | Yes | First day |
+| `end_date` | `string` | Yes | Last day |
+| `date_type` | `install \| arrival` | No | Whether the days are those of the install or of the postback |
+| `view_type` | `acquisition \| retargeting \| unified` | No | — |
+| `modeled_conversion_values` | `boolean` | No | Add values AppsFlyer estimated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getPostbacks
+
+`skan.getPostbacks`
+
+Counts of the SKAdNetwork postbacks of an iOS app by the day they arrived, as a CSV or text file.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.skan.getPostbacks({ app_id: 'com.example.app', start_date: '2026-12-01', end_date: '2026-12-02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `start_date` | `string` | Yes | First day |
+| `end_date` | `string` | Yes | Last day |
+| `ad_network_name` | `string` | No | One media source |
+| `geo` | `string` | No | One country code |
+| `skad_redownload` | `boolean` | No | Only downloads by people who had the app before |
+| `skad_source_app_id` | `string \| number` | No | One app the ad ran in |
+| `ad_network_campaign_id` | `string \| number` | No | Campaign ID of the ad network |
+| `modeled_conversion_values` | `boolean` | No | Fill the count with values AppsFlyer estimated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## listPartnerSchemas
+
+`skan.listPartnerSchemas`
+
+For ad networks: what each SKAN 3 conversion value of the apps of your advertisers means.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.skan.listPartnerSchemas({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `(string \| number)[]` | No | iOS apps, such as id123456789. Without them, all apps this account can reach |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## listPartnerSchemasV4
+
+`skan.listPartnerSchemasV4`
+
+For ad networks: what each SKAN 4 conversion value of the apps of your advertisers means, per postback.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.skan.listPartnerSchemasV4({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `(string \| number)[]` | No | iOS apps, such as id123456789. Without them, all apps this account can reach |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+

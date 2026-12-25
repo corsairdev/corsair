@@ -1,0 +1,84 @@
+---
+title: "AppsFlyer API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "AppsFlyer API reference for Audit Logs: 1 `appsflyer.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+See who changed what in the AppsFlyer account. At most 10,000 entries fit in one range of dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.auditLogs.list({ limit: 100, offset: 0, to_date: '2026-12-02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | How many to return |
+| `offset` | `number` | Yes | How many to skip. Go on by limit until pagination_metadata.total_results is reached |
+| `from_date` | `string` | No | First day. Without it, today |
+| `to_date` | `string` | Yes | Last day. Needed by AppsFlyer |
+| `services` | `string[]` | No | Only these parts of AppsFlyer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_metadata` | `object \| null` | No | — |
+| `pagination_links` | `object \| null` | No | — |
+| `logs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  total_pages?: number | string | null,
+  total_results?: number | string | null,
+  current_page?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination_links full type">
+
+```text
+{
+  next?: string | number | null,
+  last?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="logs full type">
+
+```text
+{
+  date_time?: string | number | null,
+  entity_type?: string | number | null,
+  user?: string | number | null,
+  service?: string | number | null,
+  action?: string | number | null,
+  details?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

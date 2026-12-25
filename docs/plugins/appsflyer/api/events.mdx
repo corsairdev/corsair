@@ -1,0 +1,273 @@
+---
+title: "AppsFlyer API: Events"
+sidebarTitle: "Events"
+description: "AppsFlyer API reference for Events: 5 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInstallData
+
+`events.getInstallData`
+
+See which media source and campaign an install came from. Needs the dev key.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.events.getInstallData({ app_id: 'com.example.app', device_id: '1234567890123-1234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `device_id` | `string \| number` | Yes | AppsFlyer ID of the install |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## sendDeviceEvent
+
+`events.sendDeviceEvent`
+
+Record an in-app event such as a purchase. For apps on TVs, consoles and computers. Needs the dev key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.
+
+**Risk:** `write` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.events.sendDeviceEvent({
+	platform: 'roku',
+	app_id: 'com.example.app',
+	ip: '198.51.100.7',
+	device_ids: [{ type: 'rida', value: 'fa73d67d-f55c-5af3-883a-726253dc7d0e' }],
+	event_name: 'af_purchase',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `roku \| smartcast \| tizen \| webos \| playstation \| vidaa \| steam \| quest \| battlenet \| epic \| switch \| xbox \| nativepc \| vega` | Yes | Platform of the device |
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `timestamp` | `number` | No | Unix time in milliseconds, at most 96 hours ago. Without it, now |
+| `request_id` | `string \| number` | No | Your own ID of this request |
+| `ip` | `string` | Yes | IP address of the device |
+| `device_ids` | `object[]` | Yes | IDs of the device |
+| `user_agent` | `string` | No | — |
+| `device_os_version` | `string` | No | — |
+| `device_model` | `string` | No | — |
+| `limit_ad_tracking` | `boolean` | No | The user limits ad tracking |
+| `customer_user_id` | `string \| number` | No | Your own ID of the user |
+| `app_version` | `string` | No | — |
+| `sharing_filter` | `string[]` | No | Ad partners that must not get this event, or ["all"] |
+| `event_name` | `string` | Yes | Name of the event |
+| `event_parameters` | `object` | No | Revenue and its currency |
+| `event_custom_parameters` | `Record<string, JsonValue>` | No | Values of your own |
+
+<AccordionGroup>
+<Accordion title="device_ids full type">
+
+```text
+{
+  type: custom | rida | vida | tifa | lgudid | vidaaid | steamid | epicid | psid | vegaid,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="event_parameters full type">
+
+```text
+{
+  af_revenue?: number,
+  af_currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## sendFirstOpen
+
+`events.sendFirstOpen`
+
+Record the first time someone opens an app, which counts as an install. Send it before any other event of that device. For apps on TVs, consoles and computers. Needs the dev key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.
+
+**Risk:** `write` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.events.sendFirstOpen({
+	platform: 'roku',
+	app_id: 'com.example.app',
+	ip: '198.51.100.7',
+	device_ids: [{ type: 'rida', value: 'fa73d67d-f55c-5af3-883a-726253dc7d0e' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `roku \| smartcast \| tizen \| webos \| playstation \| vidaa \| steam \| quest \| battlenet \| epic \| switch \| xbox \| nativepc \| vega` | Yes | Platform of the device |
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `timestamp` | `number` | No | Unix time in milliseconds, at most 96 hours ago. Without it, now |
+| `request_id` | `string \| number` | No | Your own ID of this request |
+| `ip` | `string` | Yes | IP address of the device |
+| `device_ids` | `object[]` | Yes | IDs of the device |
+| `user_agent` | `string` | No | — |
+| `device_os_version` | `string` | No | — |
+| `device_model` | `string` | No | — |
+| `limit_ad_tracking` | `boolean` | No | The user limits ad tracking |
+| `customer_user_id` | `string \| number` | No | Your own ID of the user |
+| `app_version` | `string` | No | — |
+| `sharing_filter` | `string[]` | No | Ad partners that must not get this event, or ["all"] |
+
+<AccordionGroup>
+<Accordion title="device_ids full type">
+
+```text
+{
+  type: custom | rida | vida | tifa | lgudid | vidaaid | steamid | epicid | psid | vegaid,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## sendInApp
+
+`events.sendInApp`
+
+Record an event of a mobile app user that happened outside the app, such as a renewal. Needs the S2S key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.
+
+**Risk:** `write` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.events.sendInApp({
+	app_id: 'com.example.app',
+	appsflyer_id: '1234567890123-1234567',
+	eventName: 'af_purchase',
+	eventValue: { af_revenue: '6.72', af_content_type: 'wallets', af_content_id: '15854' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `appsflyer_id` | `string \| number` | Yes | ID AppsFlyer gave this install |
+| `eventName` | `string` | Yes | Name of the event |
+| `eventValue` | `Record<string, JsonValue>` | Yes | Details, such as af_revenue and af_content_id. Give &#123;&#125; for none |
+| `eventCurrency` | `string` | No | Currency of the revenue |
+| `eventTime` | `string` | No | When it happened, in UTC, as 2026-12-01 21:45:23. Without it, now |
+| `customer_user_id` | `string \| number` | No | Your own ID of the user |
+| `ip` | `string` | No | IP address of the device |
+| `advertising_id` | `string \| number` | No | Google advertising ID |
+| `oaid` | `string` | No | — |
+| `amazon_aid` | `string` | No | — |
+| `imei` | `string` | No | — |
+| `idfa` | `string` | No | — |
+| `idfv` | `string` | No | — |
+| `att` | `number` | No | App Tracking Transparency answer on iOS |
+| `bundleIdentifier` | `string` | No | Bundle ID of the app |
+| `app_version_name` | `string` | No | — |
+| `app_store` | `string` | No | — |
+| `os` | `string` | No | Version of the operating system. AppsFlyer asks for it on iOS 14.5 and later |
+| `ua` | `string` | No | — |
+| `aie` | `boolean` | No | The user allows the use of the advertising ID |
+| `email_hashed` | `string` | No | Email address, as a SHA-256 hash in small letters |
+| `phone_number_hashed` | `string` | No | Phone number, as a SHA-256 hash in small letters |
+| `phone_number_e164_hashed` | `string` | No | Phone number with + and country code, as a SHA-256 hash in small letters |
+| `first_name_hashed` | `string` | No | First name, as a SHA-256 hash in small letters |
+| `last_name_hashed` | `string` | No | Last name, as a SHA-256 hash in small letters |
+| `fb_login_id` | `string \| number` | No | — |
+| `sharing_filter` | `string[]` | No | Ad partners that must not get this event, or ["all"] |
+| `custom_data` | `Record<string, JsonValue>` | No | Values of your own |
+| `consent_data` | `Record<string, JsonValue>` | No | Consent of the user as the AppsFlyer documentation writes it |
+
+
+
+**Output:** `string \| number \| null`
+
+
+---
+
+## sendSession
+
+`events.sendSession`
+
+Record that someone opened an app again. For apps on TVs, consoles and computers. Needs the dev key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.
+
+**Risk:** `write` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.events.sendSession({
+	platform: 'roku',
+	app_id: 'com.example.app',
+	ip: '198.51.100.7',
+	device_ids: [{ type: 'rida', value: 'fa73d67d-f55c-5af3-883a-726253dc7d0e' }],
+	device_model: '3920X',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `roku \| smartcast \| tizen \| webos \| playstation \| vidaa \| steam \| quest \| battlenet \| epic \| switch \| xbox \| nativepc \| vega` | Yes | Platform of the device |
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+| `timestamp` | `number` | No | Unix time in milliseconds, at most 96 hours ago. Without it, now |
+| `request_id` | `string \| number` | No | Your own ID of this request |
+| `ip` | `string` | Yes | IP address of the device |
+| `device_ids` | `object[]` | Yes | IDs of the device |
+| `user_agent` | `string` | No | — |
+| `device_os_version` | `string` | No | — |
+| `device_model` | `string` | Yes | — |
+| `limit_ad_tracking` | `boolean` | No | The user limits ad tracking |
+| `customer_user_id` | `string \| number` | No | Your own ID of the user |
+| `app_version` | `string` | No | — |
+| `sharing_filter` | `string[]` | No | Ad partners that must not get this event, or ["all"] |
+
+<AccordionGroup>
+<Accordion title="device_ids full type">
+
+```text
+{
+  type: custom | rida | vida | tifa | lgudid | vidaaid | steamid | epicid | psid | vegaid,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
