@@ -13,6 +13,12 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+/** Names a field. A key that someone made up can be personal, so only a plain name is repeated. */
+const named = (keys: readonly PropertyKey[]) =>
+	keys
+		.map((key) => (/^[A-Za-z0-9_]{1,40}$/.test(String(key)) ? key : '[name]'))
+		.join('.');
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<PiHoleContext, Input<K>, Output<K>> {
@@ -20,8 +26,12 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args ?? {});
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			const why =
+				issue?.code === 'unrecognized_keys'
+					? `there is no field ${issue.keys.map((key) => named([key])).join(', ')}`
+					: (issue?.message ?? 'not accepted');
 			throw new Error(
-				`Invalid Pi-hole ${id} input at ${issue?.path.join('.') || 'request'}: ${issue?.message ?? 'not accepted'}`,
+				`Invalid Pi-hole ${id} input at ${named(issue?.path ?? []) || 'request'}: ${why}`,
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
@@ -38,7 +48,8 @@ function operation<K extends Id>(
 		)
 			return null as Output<K>;
 		if (!output.success) {
-			const place = output.error.issues[0]?.path.join('.') || 'the top level';
+			const place =
+				named(output.error.issues[0]?.path ?? []) || 'the top level';
 			throw new Error(
 				riskLevel === 'read'
 					? `Pi-hole ${id} answered in a shape this operation does not know, at ${place}.`

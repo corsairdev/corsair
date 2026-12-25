@@ -305,6 +305,24 @@ describe('changes to rules, lists, groups and clients', () => {
 			date_added: '2026-12-25T11:20:53.000Z',
 		});
 	});
+	it('makes a second change of a rule wait for the first', async () => {
+		door['PUT /domains/deny/exact/ads.example.com'] = json({ domains: [RULE] });
+		const change = (more: object) =>
+			run('domains.update', {
+				type: 'deny',
+				kind: 'exact',
+				domain: 'ads.example.com',
+				...more,
+			});
+		await Promise.all([change({ enabled: true }), change({ comment: 'New' })]);
+		expect(work().map(({ method }) => method)).toEqual([
+			'GET',
+			'PUT',
+			'GET',
+			'PUT',
+		]);
+		expect(auth()).toEqual(['POST', 'DELETE']);
+	});
 	it('sends a regular expression as one part of the path', async () => {
 		const path = `/domains/deny/regex/${encodeURIComponent(REGEX.domain)}`;
 		door[`PUT ${path}`] = json({ domains: [REGEX] });
@@ -636,6 +654,20 @@ describe('settings', () => {
 		expect((door['GET /dns/blocking'] as unknown[]).length).toBe(1);
 		expect(wrote()[0]?.body).toEqual({ config: { misc: { privacylevel: 2 } } });
 		expect(auth()).toEqual(['POST', 'DELETE']);
+	});
+	it('changes one setting after the other, because each restarts Pi-hole', async () => {
+		const up = json({ blocking: 'enabled', timer: null });
+		door['GET /dns/blocking'] = [offline, up];
+		await Promise.all([
+			run('dns.updateSettings', { dnssec: true }),
+			run('settings.setPrivacyLevel', { level: 2 }),
+		]);
+		const order = calls.map(({ method, url }) => `${method} ${url}`);
+		const second = order.lastIndexOf('PATCH /api/config');
+		expect(
+			order.slice(order.indexOf('PATCH /api/config') + 1, second),
+		).toContain('GET /api/dns/blocking');
+		expect(second).toBeGreaterThan(1);
 	});
 	it('switches DHCP on only with a whole range', async () => {
 		const error = await failure(run('dhcp.updateSettings', { active: true }));

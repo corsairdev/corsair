@@ -3,6 +3,7 @@ import type { Loose } from './shapes';
 import { list, record, shape } from './shapes';
 import type { Problem, Route, Target } from './transport';
 import { run } from './transport';
+import { inTurn } from './turns';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
 export function server(raw: string) {
@@ -158,9 +159,19 @@ async function signedIn<T>(
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
-	return signedIn(id, `${server(baseUrl)}/api`, key, async (target) =>
-		shape(id, await perform(id, args, tools(id, target)), args),
-	);
+	const base = `${server(baseUrl)}/api`;
+	// A changed setting restarts Pi-hole, so those changes wait for each other too.
+	const settings = routes[id].path.startsWith('/config')
+		? 'settings'
+		: undefined;
+	return signedIn(id, base, key, async (target) => {
+		const work = () => perform(id, args, tools(id, target));
+		return shape(
+			id,
+			await inTurn(base, id, routes[id], args, work, settings),
+			args,
+		);
+	});
 }
 
 type Tools = {
