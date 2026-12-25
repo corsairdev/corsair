@@ -1,0 +1,170 @@
+---
+title: "CallTrackingMetrics API: Custom Panels"
+sidebarTitle: "Custom Panels"
+description: "CallTrackingMetrics API reference for Custom Panels: 3 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`customPanels.get`
+
+Get one panel.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.customPanels.get({ custom_panel_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `custom_panel_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customPanels.list`
+
+List panels, which group custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.customPanels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## save
+
+`customPanels.save`
+
+Save panels and their fields in one go. An ID that starts with an underscore, such as _0, makes a new panel. Existing ones change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.customPanels.save({
+	body: {
+		panels: [{
+			name: 'Car',
+			icon: 'user',
+			description: 'About the car',
+			id: '_0',
+			log_type: 'none',
+		}],
+		fields: [{
+			name: 'Model',
+			api_name: 'model',
+			field_type: 'text',
+			object_type: 'Caller',
+			panel: '_0',
+			released: false,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  panels: {
+    id: string,
+    name: string,
+    icon?: string,
+    description?: string,
+    log_type?: string
+  }[],
+  fields?: {
+    id?: string | number,
+    name: string,
+    api_name: string,
+    field_type: number | float | text | date | email | url | phone | picker | bool | rating | duration | country | region | textarea | geo,
+    object_type: string,
+    panel?: string,
+    released?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
