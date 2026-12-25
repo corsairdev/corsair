@@ -1,0 +1,1280 @@
+---
+title: "tawk.to API: Widgets"
+sidebarTitle: "Widgets"
+description: "tawk.to API reference for Widgets: 9 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCard
+
+`widgets.addCard`
+
+Add a card to a widget. Visitors see it when the widget is live.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.widgets.addCard({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	widgetId: '1dkfs0q8e',
+	state: 'online',
+	card: {
+		type: 'agents',
+		section: 'header',
+		position: 0,
+		enabled: true,
+		content: {
+			agentIds: ['agentid0000001', 'agentid0000002', 'agentid0000003'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property id |
+| `widgetId` | `string` | Yes | Widget id |
+| `state` | `online \| away \| prechat \| offline` | Yes | Widget state |
+| `card` | `object` | Yes | Card to be added in a widget |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  type: agents | logo | heading | text | image | video | kb-search | kb-featured-articles | kb-featured-article | chat | form,
+  section: header | body,
+  position?: number,
+  enabled?: boolean,
+  content: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card: {
+    id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`widgets.create`
+
+Add a chat widget to a property.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.widgets.create({
+	propertyId: '5bb247d2dd3be23da280cf8e',
+	widget: { type: 'inline', name: 'Property Widget Name', language: 'en' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property to where the widgets belongs |
+| `widget` | `object` | Yes | Settings for the widget |
+
+<AccordionGroup>
+<Accordion title="widget full type">
+
+```text
+{
+  type?: embed | inline,
+  name: string,
+  language?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  widget: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    language?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`widgets.get`
+
+Read the settings of one widget. Name the settings to return in fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.widgets.get({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	widgetId: '1dkfs0q8e',
+	fields: ['name', 'enabled', 'theme'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property to where the widgets belongs |
+| `widgetId` | `string` | Yes | ID of widgets to retrieve |
+| `fields` | `(id \| propertyId \| name \| type \| enabled \| version \| language \| sessionShareable \| minimized \| maximized \| bubble \| theme \| notification \| behavior \| visibility \| features \| components \| consent \| usPrivacyShield \| scheduler \| restrictions \| states)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  propertyId?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  version?: number | null,
+  language?: string | null,
+  sessionShareable?: boolean | null,
+  minimized?: {
+    desktop?: {
+      type?: string | null,
+      height?: number | null,
+      width?: number | null,
+      borderRadiusTop?: number | null,
+      borderRadiusBottom?: number | null
+    } | null,
+    mobile?: {
+      type?: string | null
+    } | null
+  } | null,
+  maximized?: {
+    desktop?: {
+      height?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  theme?: {
+    header?: {
+      text?: string | null,
+      background?: string | null
+    } | null,
+    agent?: {
+      messageText?: string | null,
+      messageBackground?: string | null
+    } | null,
+    visitor?: {
+      messageText?: string | null,
+      messageBackground?: string | null
+    } | null
+  } | null,
+  notification?: {
+    all?: {
+      estimatedWaitTime?: boolean | null,
+      sound?: boolean | null,
+      agentTyping?: boolean | null,
+      visitorTyping?: boolean | null,
+      tab?: boolean | null
+    } | null,
+    desktop?: {
+      preview?: boolean | null
+    } | null,
+    mobile?: {
+      preview?: boolean | null
+    } | null
+  } | null,
+  behavior?: {
+    click?: string | null
+  } | null,
+  visibility?: {
+    all?: {
+      showWhenOffline?: boolean | null
+    } | null,
+    mobile?: {
+      position?: string | null,
+      show?: boolean | null
+    } | null,
+    desktop?: {
+      position?: string | null,
+      show?: boolean | null
+    } | null
+  } | null,
+  features?: {
+    emoji?: boolean | null,
+    uploads?: boolean | null,
+    rating?: boolean | null,
+    transcript?: boolean | null
+  } | null,
+  components?: {
+    liveChat?: boolean | null,
+    kb?: boolean | null,
+    webrtc?: boolean | null
+  } | null,
+  consent?: {
+    enabled?: boolean | null,
+    form?: {
+      target?: string | null,
+      message?: string | null,
+      policy?: {
+        text?: string | null,
+        url?: string | null
+      } | null,
+      actions?: {
+        accept?: string | null,
+        reject?: string | null
+      } | null,
+      aiLabeling?: boolean | null
+    } | null
+  } | null,
+  usPrivacyShield?: {
+    default?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    CA?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    CT?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    DE?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    FL?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    IL?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    MA?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    MD?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    MI?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    MT?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    NH?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    NV?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    OR?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    PA?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null,
+    WA?: {
+      enabled?: boolean | null,
+      form?: {
+        aiLabeling?: boolean | null,
+        message?: string | null,
+        policy?: {
+          text?: string | null,
+          url?: string | null
+        } | null,
+        actions?: {
+          accept?: string | null,
+          reject?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  scheduler?: {
+    enabled?: boolean | null,
+    config?: {
+      timezone?: string | null,
+      schedule?: {
+        day?: number | null,
+        start?: number | null,
+        end?: number | null
+      }[] | null
+    } | null
+  } | null,
+  restrictions?: {
+    country?: {
+      enabled?: boolean | null,
+      conditions?: {
+        mode?: boolean | null,
+        items?: string[] | null
+      } | null
+    } | null,
+    url?: {
+      enabled?: boolean | null,
+      conditions?: {
+        allow?: string[] | null,
+        deny?: string[] | null
+      } | null
+    } | null,
+    platform?: {
+      enabled?: boolean | null,
+      conditions?: {
+        mode?: boolean | null,
+        items?: string[] | null
+      } | null
+    } | null
+  } | null,
+  states?: {
+    online?: {
+      minimizedText?: string | null,
+      cards?: {
+        id?: string | null,
+        type?: string | null,
+        enabled?: boolean | null,
+        content?: Record<string, JsonValue> | null
+      }[] | null,
+      header?: string[] | null,
+      body?: string[] | null
+    } | null,
+    away?: {
+      minimizedText?: string | null,
+      cards?: {
+        id?: string | null,
+        type?: string | null,
+        enabled?: boolean | null,
+        content?: Record<string, JsonValue> | null
+      }[] | null,
+      header?: string[] | null,
+      body?: string[] | null
+    } | null,
+    prechat?: {
+      handlers?: {
+        form?: boolean | null
+      } | null,
+      cards?: {
+        id?: string | null,
+        type?: string | null,
+        enabled?: boolean | null,
+        content?: Record<string, JsonValue> | null
+      }[] | null,
+      header?: string[] | null,
+      body?: string[] | null
+    } | null,
+    offline?: {
+      minimizedText?: string | null,
+      cards?: {
+        id?: string | null,
+        type?: string | null,
+        enabled?: boolean | null,
+        content?: Record<string, JsonValue> | null
+      }[] | null,
+      header?: string[] | null,
+      body?: string[] | null
+    } | null
+  } | null,
+  bubble?: {
+    type?: string | null,
+    config?: {
+      content?: string | null,
+      background?: string | null,
+      foreground?: string | null
+    } | {
+      width?: number | null,
+      height?: number | null,
+      zIndex?: number | null,
+      rotate?: number | null,
+      offsetX?: number | null,
+      offsetY?: number | null,
+      image?: {
+        type?: string | null,
+        content?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGlobalSettings
+
+`widgets.getGlobalSettings`
+
+Read the widget settings that apply to a whole property.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.widgets.getGlobalSettings({ propertyId: '59071d1915a96b0c8ab35b74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Id of property to retrieve settings for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  settings: {
+    secureJsAPI?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`widgets.remove`
+
+Remove a widget from a property. It stops working on the site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.widgets.remove({ propertyId: '5bb247d2dd3be23da280cf8e', widgetId: '1duf6cbf9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `widgetId` | `string` | Yes | ID of widget of the property |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeCard
+
+`widgets.removeCard`
+
+Remove a card from a widget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.widgets.removeCard({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	widgetId: '1dkfs0q8e',
+	cardId: 'c1a2b3',
+	state: 'online',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property id |
+| `widgetId` | `string` | Yes | Widget id |
+| `cardId` | `string` | Yes | Card id |
+| `state` | `online \| away \| prechat \| offline` | Yes | Widget state |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`widgets.update`
+
+Change the settings of a live widget: whether it is on, its look, consent form, schedule, countries and features. Only the settings given are sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.widgets.update({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	widgetId: '1dkfs0q8e',
+	widget: {
+		name: 'Support chat',
+		behavior: { click: 'max' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `string` | Yes | Widget Id |
+| `propertyId` | `string` | Yes | Property Id |
+| `widget` | `object` | Yes | Widget information |
+
+<AccordionGroup>
+<Accordion title="widget full type">
+
+```text
+{
+  name?: string,
+  enabled?: boolean,
+  language?: string,
+  sessionShareable?: boolean,
+  minimized?: {
+    desktop?: {
+      type?: rectangle | round,
+      height?: number,
+      width?: number,
+      borderRadiusTop?: number,
+      borderRadiusBottom?: number
+    },
+    mobile?: {
+      type?: round | rectangle
+    }
+  },
+  maximized?: {
+    desktop?: {
+      height?: number,
+      width?: number
+    }
+  },
+  theme?: {
+    header?: {
+      text?: string,
+      background?: string
+    },
+    agent?: {
+      messageText?: string,
+      messageBackground?: string
+    },
+    visitor?: {
+      messageText?: string,
+      messageBackground?: string
+    }
+  },
+  notification?: {
+    all?: {
+      estimatedWaitTime?: boolean,
+      sound?: boolean,
+      agentTyping?: boolean,
+      visitorTyping?: boolean,
+      tab?: boolean
+    },
+    desktop?: {
+      preview?: boolean
+    },
+    mobile?: {
+      preview?: boolean
+    }
+  },
+  behavior?: {
+    click?: max | pop | slide
+  },
+  visibility?: {
+    all?: {
+      showWhenOffline?: boolean
+    },
+    mobile?: {
+      position?: br | bl | tr | tl | cr | cl,
+      show?: boolean
+    },
+    desktop?: {
+      position?: br | bl | tr | tl | cr | cl,
+      show?: boolean
+    }
+  },
+  features?: {
+    emoji?: boolean,
+    uploads?: boolean,
+    rating?: boolean,
+    transcript?: boolean
+  },
+  components?: {
+    liveChat?: boolean,
+    kb?: boolean,
+    webrtc?: boolean
+  },
+  consent?: {
+    enabled?: boolean,
+    form?: {
+      target?: europe | all,
+      message?: string,
+      policy?: {
+        text?: string,
+        url?: string
+      },
+      actions?: {
+        accept?: string,
+        reject?: string
+      },
+      aiLabeling?: boolean
+    }
+  },
+  usPrivacyShield?: {
+    default?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    CA?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    CT?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    DE?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    FL?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    IL?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    MA?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    MD?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    MI?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    MT?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    NH?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    NV?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    OR?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    PA?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    },
+    WA?: {
+      enabled?: boolean,
+      form?: {
+        aiLabeling?: boolean,
+        message?: string,
+        policy?: {
+          text?: string,
+          url?: string
+        },
+        actions?: {
+          accept?: string,
+          reject?: string
+        }
+      }
+    }
+  },
+  scheduler?: {
+    enabled?: boolean,
+    config?: {
+      timezone?: string,
+      schedule?: {
+        day?: number,
+        start?: number,
+        end?: number
+      }[]
+    }
+  },
+  restrictions?: {
+    country?: {
+      enabled?: boolean,
+      conditions?: {
+        mode?: boolean,
+        items?: string[]
+      }
+    },
+    url?: {
+      enabled?: boolean,
+      conditions?: {
+        allow?: string[],
+        deny?: string[]
+      }
+    },
+    platform?: {
+      enabled?: boolean,
+      conditions?: {
+        mode?: boolean,
+        items?: string[]
+      }
+    }
+  },
+  states?: {
+    online?: {
+      minimizedText?: string
+    },
+    away?: {
+      minimizedText?: string
+    },
+    prechat?: {
+      handlers?: {
+        form?: boolean
+      }
+    },
+    offline?: {
+      minimizedText?: string
+    }
+  },
+  bubble?: {
+    type?: text | image,
+    config?: {
+      content?: string,
+      background?: string,
+      foreground?: string
+    } | {
+      width?: number,
+      height?: number,
+      zIndex?: number,
+      rotate?: 0 | 90 | -90,
+      offsetX?: number,
+      offsetY?: number,
+      image?: {
+        type?: file | gallery,
+        content?: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateCard
+
+`widgets.updateCard`
+
+Change a card in a widget. Visitors see it when the widget is live.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.widgets.updateCard({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	widgetId: '1dkfs0q8e',
+	cardId: 'c1a2b3',
+	state: 'online',
+	card: {
+		section: 'header',
+		position: 0,
+		enabled: true,
+		content: {
+			agentIds: ['agentid0000001', 'agentid0000002', 'agentid0000003'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property id |
+| `widgetId` | `string` | Yes | Widget id |
+| `cardId` | `string` | Yes | Card id |
+| `state` | `online \| away \| prechat \| offline` | Yes | Widget state |
+| `card` | `object` | Yes | Card to be updated in a widget |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  section?: header | body,
+  position?: number,
+  enabled?: boolean,
+  content?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateGlobalSettings
+
+`widgets.updateGlobalSettings`
+
+Change the widget settings of a whole property. secureJsAPI decides whether the site must sign visitor details, so changing it can break a live site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.widgets.updateGlobalSettings({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	settings: { secureJsAPI: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property id |
+| `settings` | `object` | Yes | Settings to be updated (at least one required) |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  secureJsAPI?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
