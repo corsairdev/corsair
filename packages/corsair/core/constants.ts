@@ -783,6 +783,7 @@ export const BaseProviders = [
 	'hetzner',
 	'aiven',
 	'bitrise',
+	'chembl',
 	'clinicaltrials',
 	'confluent',
 	'europepmc',
@@ -2711,6 +2712,7 @@ export const ProviderDisplayNames = {
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
+	chembl: 'ChEMBL',
 	clinicaltrials: 'ClinicalTrials.gov',
 	confluent: 'Confluent Cloud',
 	europepmc: 'Europe PMC',
@@ -4646,6 +4648,7 @@ export type AllProviders =
 	| 'hetzner'
 	| 'aiven'
 	| 'bitrise'
+	| 'chembl'
 	| 'clinicaltrials'
 	| 'confluent'
 	| 'europepmc'
