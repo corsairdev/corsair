@@ -574,7 +574,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Set all members of an organization. People you leave out are taken out of it.',
+			'Set all members of an organization. People you leave out are taken out of it, and an empty list takes out everyone.',
 	},
 	'organizations.setActive': {
 		method: 'PUT',
@@ -619,7 +619,7 @@ export const routes = {
 		path: '/groups/search?expand=true&with_total_count=true',
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
-		description: 'Find groups, the teams that work on tickets by text.',
+		description: 'Find groups by text, the teams that work on tickets.',
 	},
 	'groups.get': {
 		method: 'GET',
@@ -661,7 +661,7 @@ export const routes = {
 		path: '/roles/search?expand=true&with_total_count=true',
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
-		description: 'Find roles with the rights they give by text.',
+		description: 'Find roles by text with the rights they give.',
 	},
 	'roles.get': {
 		method: 'GET',
@@ -787,7 +787,7 @@ export const routes = {
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
 		description:
-			'Find overviews, the saved ticket lists of agents and customers by text.',
+			'Find overviews by text, the saved ticket lists of agents and customers.',
 	},
 	'overviews.get': {
 		method: 'GET',
@@ -839,7 +839,7 @@ export const routes = {
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
 		description:
-			'Find macros, the sets of changes agents run on tickets by text.',
+			'Find macros by text, the sets of changes agents run on tickets.',
 	},
 	'macros.get': {
 		method: 'GET',
@@ -883,7 +883,7 @@ export const routes = {
 		path: '/triggers/search?expand=true&with_total_count=true',
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
-		description: 'Find triggers, which act on tickets by themselves by text.',
+		description: 'Find triggers by text, which act on tickets by themselves.',
 	},
 	'triggers.get': {
 		method: 'GET',
@@ -928,7 +928,7 @@ export const routes = {
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
 		description:
-			'Find scheduler jobs, which change tickets at set times by text.',
+			'Find scheduler jobs by text, which change tickets at set times.',
 	},
 	'jobs.get': {
 		method: 'GET',
@@ -1053,7 +1053,7 @@ export const routes = {
 		path: '/text_modules/search?expand=true&with_total_count=true',
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
-		description: 'Find text modules, the ready answers of agents by text.',
+		description: 'Find text modules by text, the ready answers of agents.',
 	},
 	'textModules.get': {
 		method: 'GET',
@@ -1125,7 +1125,8 @@ export const routes = {
 		path: '/webhooks?expand=true',
 		query: ['page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
-		description: 'List webhooks. Secrets are shown as **********.',
+		description:
+			'List webhooks. Secrets are shown as **********, and only the server of an address.',
 	},
 	'webhooks.create': {
 		method: 'POST',
@@ -1140,7 +1141,8 @@ export const routes = {
 		path: '/webhooks/search?expand=true&with_total_count=true',
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
-		description: 'Find webhooks. Secrets are shown as ********** by text.',
+		description:
+			'Find webhooks by text. Secrets are shown as **********, and only the server of an address.',
 	},
 	'webhooks.get': {
 		method: 'GET',
@@ -1192,7 +1194,7 @@ export const routes = {
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
 		description:
-			'Find report profiles, the ticket filters for reports by text.',
+			'Find report profiles by text, the ticket filters for reports.',
 	},
 	'reportProfiles.get': {
 		method: 'GET',
@@ -1236,7 +1238,7 @@ export const routes = {
 		path: '/core_workflows/search?expand=true&with_total_count=true',
 		query: ['query', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
-		description: 'Find core workflows, the rules for fields in forms by text.',
+		description: 'Find core workflows by text, the rules for fields in forms.',
 	},
 	'workflows.get': {
 		method: 'GET',

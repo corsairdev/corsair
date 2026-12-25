@@ -316,7 +316,7 @@ describe('secrets', () => {
 	};
 	const shown = {
 		id: 1,
-		endpoint: 'https://example.org/a?key=[set]',
+		endpoint: 'https://example.org/[set]',
 		signature_token: '**********',
 		bearer_token: null,
 	};
@@ -329,7 +329,7 @@ describe('secrets', () => {
 		await expect(send(options, 'webhooks.list', {})).resolves.toEqual([shown]);
 		await expect(send(options, 'calendars.get', { id: 1 })).resolves.toEqual({
 			id: 1,
-			ical_url: 'https://example.org/a.ics?token=[set]',
+			ical_url: 'https://example.org/[set]',
 		});
 		await expect(send(options, 'auditLogs.get', { id: 1 })).resolves.toEqual({
 			id: 1,
@@ -348,7 +348,7 @@ describe('secrets', () => {
 		options: [{ api_key: 'hidden', note: 'token: a' }],
 	};
 	const open = {
-		search_url: 'https://example.org/find?key=[set]&q=[set]',
+		search_url: 'https://example.org/[set]',
 		http_basic_auth_username: 'sam',
 		http_basic_auth_password: '**********',
 		http_basic_auth_password_confirm: '**********',

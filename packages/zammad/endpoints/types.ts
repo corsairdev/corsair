@@ -1473,7 +1473,7 @@ export const zammadEndpointInputSchemas = {
 		),
 	'organizations.setMembers': z.strictObject({
 		id: segment,
-		member_ids: z.array(id).min(1).describe('Ids of users'),
+		member_ids: z.array(id).describe('Ids of users'),
 	}),
 	'organizations.setActive': z.strictObject({
 		id: segment,
