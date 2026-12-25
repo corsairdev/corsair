@@ -24,9 +24,75 @@ const moment = z
 		},
 	);
 const day = z.iso.date();
-// Follow-up comments, sharing and automatic deletion have many shapes, so they are passed on as JSON.
+// The plan of an account is passed on as Publer sends it.
 const custom = z.record(z.string(), z.json());
-const callback = z.record(z.string(), z.json());
+// When a follow-up runs, as https://publer.com/docs/posting/create-posts/content-types/post-callbacks.md describes it.
+const span = z.strictObject({
+	duration: z.number().int().min(0),
+	unit: z.enum(['Minute', 'Hour', 'Day', 'Week']),
+});
+const limit = z.strictObject({
+	comparison: z
+		.enum(['gt', 'lt'])
+		.describe('gt for more than, lt for less than.'),
+	value: z.number().min(0),
+});
+const conditions = z.strictObject({
+	relation: z
+		.enum(['AND', 'OR'])
+		.optional()
+		.describe('Whether all clauses must hold, or one.'),
+	clauses: z
+		.strictObject({
+			age: span.optional().describe('Time since the post went out.'),
+			engagements: limit.optional(),
+			reach: limit.optional(),
+		})
+		.refine((v) => Boolean(v.age || v.engagements || v.reach), {
+			message: 'Give at least one clause: age, engagements or reach.',
+		}),
+});
+const share = z
+	.strictObject({
+		account_ids: z
+			.array(z.string().min(1))
+			.min(1)
+			.optional()
+			.describe('Accounts to share the post to, from accounts.list.'),
+		crossshare: z
+			.strictObject({ enabled: z.boolean(), dark_mode: z.boolean().optional() })
+			.optional()
+			.describe(
+				'For a Threads account: also share the post to the Story of its linked Instagram account.',
+			),
+		text: z
+			.string()
+			.optional()
+			.describe('Text of the share. Google Business Profiles need one.'),
+		conditions: conditions.optional(),
+		delay: span.optional().describe('Time between two shares.'),
+	})
+	.refine((v) => Boolean(v.account_ids || v.crossshare), {
+		message: 'Name the accounts to share to, or crossshare for Threads.',
+	});
+const removal = z.strictObject({
+	conditions,
+	hide: z
+		.boolean()
+		.optional()
+		.describe('true hides the post instead, where the network can.'),
+});
+// Every post of one call goes to the same accounts, in the same order. Publer doesn't say what happens otherwise.
+const sameAccounts = (posts: { accounts: { id: string }[] }[]) =>
+	posts.every(
+		(p) =>
+			JSON.stringify(p.accounts.map((a) => a.id)) ===
+			JSON.stringify(posts[0]?.accounts.map((a) => a.id)),
+	);
+const same = {
+	message:
+		'Every post of one call needs the same accounts in the same order. Use one call per set of accounts.',
+};
 const blocks = z.array(
 	z.looseObject({
 		id: identifier.describe('Block unique identifier'),
@@ -68,7 +134,11 @@ const blocks = z.array(
 				content: z.array(z.string()).optional().describe('Table content'),
 				code: z.string().optional().describe('Code content'),
 				html: z.string().optional().describe('HTML content'),
-				caption: z.string().optional().describe('Quote caption/author'),
+				caption: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Quote caption/author'),
 			})
 			.describe('Block-specific data'),
 	}),
@@ -83,6 +153,7 @@ const mediaItems = z.array(
 		type: z.enum(['photo', 'video', 'gif']).optional(),
 		caption: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				"Alt text for the image. There is no `alt_text` field: alt text is the media item's `caption`. Used as alt text on Instagram, Threads, LinkedIn, Bluesky, Mastodon, X and Facebook, and on the first image only on Pinterest. Telegram shows it as a visible photo caption. TikTok and Google Business Profile ignore it.",
@@ -133,7 +204,11 @@ const cards = z.array(
 			.describe(
 				'Index of the default image to display in the preview (0-based)',
 			),
-		caption: z.string().optional().describe('Additional caption for the link'),
+		caption: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional caption for the link'),
 		call_to_action: z
 			.enum([
 				'NO_BUTTON',
@@ -931,16 +1006,25 @@ export const publerEndpointInputSchemas = {
 									.optional()
 									.describe('When to publish, such as 2027-05-15T14:30:00Z.'),
 								comments: z
-									.array(callback)
+									.array(
+										z.looseObject({
+											text: z.string().optional(),
+											language: z.string().optional(),
+											media: mediaItems.optional(),
+											conditions: conditions.optional(),
+										}),
+									)
 									.optional()
 									.describe('Follow-up comments to post under the post.'),
-								share: callback
-									.optional()
-									.describe('Share the published post to other accounts.'),
-								delete: callback
+								share: share
 									.optional()
 									.describe(
-										'Delete or hide the post later, under the conditions you set.',
+										'Also publish the post on these other accounts, under the conditions you set.',
+									),
+								delete: removal
+									.optional()
+									.describe(
+										'Delete or hide the published post by itself once the conditions hold. With only a limit such as fewer than 10 engagements it can go right away, so give an age too. Not for Instagram, TikTok and stories.',
 									),
 								ai_generated: z
 									.boolean()
@@ -981,7 +1065,7 @@ export const publerEndpointInputSchemas = {
 								.boolean()
 								.optional()
 								.describe('Whether to recycle as a solo post'),
-							gap: z.number().int().optional().describe('Gap between recycles'),
+							gap: z.number().int().min(1).describe('Gap between recycles'),
 							gap_freq: z
 								.enum(['Day', 'Week', 'Month'])
 								.optional()
@@ -991,7 +1075,10 @@ export const publerEndpointInputSchemas = {
 								.optional()
 								.describe('Start date for recycling'),
 							expire_count: z
-								.string()
+								.union([
+									z.number().int().min(1),
+									z.string().regex(/^[1-9]\d*$/),
+								])
 								.optional()
 								.describe('Number of times to recycle'),
 							expire_date: z
@@ -999,11 +1086,21 @@ export const publerEndpointInputSchemas = {
 								.optional()
 								.describe('Date when recycling expires'),
 						})
+						.refine(
+							(v) =>
+								v.expire_count !== undefined || v.expire_date !== undefined,
+							{
+								message:
+									'Set expire_count or expire_date, or the post repeats without an end.',
+							},
+						)
 						.optional()
 						.describe('Publish the post again and again.'),
 				}),
 			)
-			.min(1),
+			.min(1)
+			.max(500)
+			.refine(sameAccounts, same),
 		workspace_id: workspaceId
 			.optional()
 			.describe(
@@ -1028,28 +1125,42 @@ export const publerEndpointInputSchemas = {
 						),
 					accounts: z
 						.array(
-							z.looseObject({
-								id: z
-									.string()
-									.min(1)
-									.describe('Account ID, from accounts.list.'),
-								comments: z
-									.array(callback)
-									.optional()
-									.describe('Follow-up comments to post under the post.'),
-								share: callback
-									.optional()
-									.describe('Share the published post to other accounts.'),
-								delete: callback
-									.optional()
-									.describe(
-										'Delete or hide the post later, under the conditions you set.',
-									),
-								ai_generated: z
-									.boolean()
-									.optional()
-									.describe('Label the post as made with AI.'),
-							}),
+							z
+								.looseObject({
+									id: z
+										.string()
+										.min(1)
+										.describe('Account ID, from accounts.list.'),
+									comments: z
+										.array(
+											z.looseObject({
+												text: z.string().optional(),
+												language: z.string().optional(),
+												media: mediaItems.optional(),
+												conditions: conditions.optional(),
+											}),
+										)
+										.optional()
+										.describe('Follow-up comments to post under the post.'),
+									share: share
+										.optional()
+										.describe(
+											'Also publish the post on these other accounts, under the conditions you set.',
+										),
+									delete: removal
+										.optional()
+										.describe(
+											'Delete or hide the published post by itself once the conditions hold. With only a limit such as fewer than 10 engagements it can go right away, so give an age too. Not for Instagram, TikTok and stories.',
+										),
+									ai_generated: z
+										.boolean()
+										.optional()
+										.describe('Label the post as made with AI.'),
+								})
+								.refine((v) => !('scheduled_at' in v), {
+									message:
+										'This call takes no scheduled_at. Use posts.schedule for a set time.',
+								}),
 						)
 						.min(1),
 					labels: z
@@ -1065,7 +1176,7 @@ export const publerEndpointInputSchemas = {
 						),
 					recurring: z.strictObject({
 						start_date: moment.describe('First time.'),
-						end_date: moment.optional().describe('Last time.'),
+						end_date: moment.describe('Last time.'),
 						repeat: z.enum(['daily', 'weekly', 'monthly', 'yearly']),
 						repeat_rate: z
 							.number()
@@ -1077,11 +1188,13 @@ export const publerEndpointInputSchemas = {
 						days_of_week: z
 							.array(z.number().int().min(0).max(6))
 							.optional()
-							.describe('For weekly posts: the days, from 0 to 6.'),
+							.describe(
+								'For weekly posts: the days. 0 is Monday and 6 is Sunday.',
+							),
 					}),
 				}),
 			)
-			.min(1),
+			.length(1),
 		workspace_id: workspaceId
 			.optional()
 			.describe(
@@ -1106,28 +1219,42 @@ export const publerEndpointInputSchemas = {
 						),
 					accounts: z
 						.array(
-							z.looseObject({
-								id: z
-									.string()
-									.min(1)
-									.describe('Account ID, from accounts.list.'),
-								comments: z
-									.array(callback)
-									.optional()
-									.describe('Follow-up comments to post under the post.'),
-								share: callback
-									.optional()
-									.describe('Share the published post to other accounts.'),
-								delete: callback
-									.optional()
-									.describe(
-										'Delete or hide the post later, under the conditions you set.',
-									),
-								ai_generated: z
-									.boolean()
-									.optional()
-									.describe('Label the post as made with AI.'),
-							}),
+							z
+								.looseObject({
+									id: z
+										.string()
+										.min(1)
+										.describe('Account ID, from accounts.list.'),
+									comments: z
+										.array(
+											z.looseObject({
+												text: z.string().optional(),
+												language: z.string().optional(),
+												media: mediaItems.optional(),
+												conditions: conditions.optional(),
+											}),
+										)
+										.optional()
+										.describe('Follow-up comments to post under the post.'),
+									share: share
+										.optional()
+										.describe(
+											'Also publish the post on these other accounts, under the conditions you set.',
+										),
+									delete: removal
+										.optional()
+										.describe(
+											'Delete or hide the published post by itself once the conditions hold. With only a limit such as fewer than 10 engagements it can go right away, so give an age too. Not for Instagram, TikTok and stories.',
+										),
+									ai_generated: z
+										.boolean()
+										.optional()
+										.describe('Label the post as made with AI.'),
+								})
+								.refine((v) => !('scheduled_at' in v), {
+									message:
+										'This call takes no scheduled_at. Use posts.schedule for a set time.',
+								}),
 						)
 						.min(1),
 					labels: z
@@ -1143,7 +1270,9 @@ export const publerEndpointInputSchemas = {
 						),
 				}),
 			)
-			.min(1),
+			.min(1)
+			.max(500)
+			.refine(sameAccounts, same),
 		workspace_id: workspaceId
 			.optional()
 			.describe(
@@ -1177,16 +1306,25 @@ export const publerEndpointInputSchemas = {
 									.optional()
 									.describe('Date to show the draft at in the calendar.'),
 								comments: z
-									.array(callback)
+									.array(
+										z.looseObject({
+											text: z.string().optional(),
+											language: z.string().optional(),
+											media: mediaItems.optional(),
+											conditions: conditions.optional(),
+										}),
+									)
 									.optional()
 									.describe('Follow-up comments to post under the post.'),
-								share: callback
-									.optional()
-									.describe('Share the published post to other accounts.'),
-								delete: callback
+								share: share
 									.optional()
 									.describe(
-										'Delete or hide the post later, under the conditions you set.',
+										'Also publish the post on these other accounts, under the conditions you set.',
+									),
+								delete: removal
+									.optional()
+									.describe(
+										'Delete or hide the published post by itself once the conditions hold. With only a limit such as fewer than 10 engagements it can go right away, so give an age too. Not for Instagram, TikTok and stories.',
 									),
 								ai_generated: z
 									.boolean()
@@ -1208,7 +1346,9 @@ export const publerEndpointInputSchemas = {
 						),
 				}),
 			)
-			.min(1),
+			.min(1)
+			.max(500)
+			.refine(sameAccounts, same),
 		workspace_id: workspaceId
 			.optional()
 			.describe(
@@ -1432,7 +1572,7 @@ export const publerEndpointInputSchemas = {
 	}),
 	'posts.remove': z.strictObject({
 		post_ids: z
-			.array(z.string().min(1))
+			.array(z.string().regex(/\S/))
 			.min(1)
 			.describe(
 				'Array of post IDs to delete. Can include both MongoDB ObjectIDs and PostgreSQL IDs.',

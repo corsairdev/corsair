@@ -13,7 +13,7 @@ Part of the [Publer API reference](/plugins/publer/api), which lists every opera
 
 `posts.changeState`
 
-Turn a draft into a scheduled post, which then goes out on its own, or move a scheduled post back to draft.
+Turn a draft into a scheduled post, which then goes out on its own, or move a scheduled post back to draft. Publer doesn't say what happens to a draft without a date or with a past one, so read scheduled_at with posts.get first.
 
 **Risk:** `destructive`
 
@@ -367,7 +367,7 @@ await corsair.publer.api.posts.list({
 
 `posts.publish`
 
-Publish posts on social media right now. Runs in the background: check jobs.get with the returned job_id.
+Publish posts on social media right now. For a later time use posts.schedule. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.
 
 **Risk:** `destructive`
 
@@ -418,7 +418,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -438,7 +438,7 @@ await corsair.publer.api.posts.publish({
         title: string,
         images: string[],
         default_image?: number,
-        caption?: string,
+        caption?: string | null,
         call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK,
         phone_number?: string,
         customized?: boolean
@@ -456,7 +456,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -484,7 +484,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -510,7 +510,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -533,7 +533,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -552,7 +552,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -569,7 +569,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       title?: string,
@@ -586,7 +586,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -621,7 +621,7 @@ await corsair.publer.api.posts.publish({
           content?: string[],
           code?: string,
           html?: string,
-          caption?: string
+          caption?: string | null
         }
       }[],
       categories?: string[],
@@ -651,7 +651,7 @@ await corsair.publer.api.posts.publish({
           content?: string[],
           code?: string,
           html?: string,
-          caption?: string
+          caption?: string | null
         }
       }[],
       categories?: string[],
@@ -666,7 +666,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -683,7 +683,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -701,7 +701,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -717,7 +717,7 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -733,16 +733,89 @@ await corsair.publer.api.posts.publish({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[]
     }
   },
   accounts: {
     id: string,
-    comments?: Record<string, JsonValue>[],
-    share?: Record<string, JsonValue>,
-    delete?: Record<string, JsonValue>,
+    comments?: {
+      text?: string,
+      language?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      }
+    }[],
+    share?: {
+      account_ids?: string[],
+      crossshare?: {
+        enabled: boolean,
+        dark_mode?: boolean
+      },
+      text?: string,
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      delay?: {
+        duration: number,
+        unit: Minute | Hour | Day | Week
+      }
+    },
+    delete?: {
+      conditions: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      hide?: boolean
+    },
     ai_generated?: boolean
   }[],
   labels?: {
@@ -914,7 +987,7 @@ await corsair.publer.api.posts.reschedule({
 
 `posts.saveDrafts`
 
-Save draft posts for accounts. Nothing is published, even with a date. Runs in the background: check jobs.get with the returned job_id.
+Save draft posts for accounts. Nothing is published, even with a date. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.
 
 **Risk:** `write`
 
@@ -965,7 +1038,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -985,7 +1058,7 @@ await corsair.publer.api.posts.saveDrafts({
         title: string,
         images: string[],
         default_image?: number,
-        caption?: string,
+        caption?: string | null,
         call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK,
         phone_number?: string,
         customized?: boolean
@@ -1003,7 +1076,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -1031,7 +1104,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1057,7 +1130,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1080,7 +1153,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1099,7 +1172,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -1116,7 +1189,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       title?: string,
@@ -1133,7 +1206,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -1168,7 +1241,7 @@ await corsair.publer.api.posts.saveDrafts({
           content?: string[],
           code?: string,
           html?: string,
-          caption?: string
+          caption?: string | null
         }
       }[],
       categories?: string[],
@@ -1198,7 +1271,7 @@ await corsair.publer.api.posts.saveDrafts({
           content?: string[],
           code?: string,
           html?: string,
-          caption?: string
+          caption?: string | null
         }
       }[],
       categories?: string[],
@@ -1213,7 +1286,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1230,7 +1303,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1248,7 +1321,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1264,7 +1337,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1280,7 +1353,7 @@ await corsair.publer.api.posts.saveDrafts({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[]
     }
@@ -1288,9 +1361,82 @@ await corsair.publer.api.posts.saveDrafts({
   accounts: {
     id: string,
     scheduled_at?: string,
-    comments?: Record<string, JsonValue>[],
-    share?: Record<string, JsonValue>,
-    delete?: Record<string, JsonValue>,
+    comments?: {
+      text?: string,
+      language?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      }
+    }[],
+    share?: {
+      account_ids?: string[],
+      crossshare?: {
+        enabled: boolean,
+        dark_mode?: boolean
+      },
+      text?: string,
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      delay?: {
+        duration: number,
+        unit: Minute | Hour | Day | Week
+      }
+    },
+    delete?: {
+      conditions: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      hide?: boolean
+    },
     ai_generated?: boolean
   }[],
   labels?: {
@@ -1360,13 +1506,13 @@ await corsair.publer.api.posts.saveIdeas({
       content?: string[],
       code?: string,
       html?: string,
-      caption?: string
+      caption?: string | null
     }
   }[],
   media?: {
     id?: string | number,
     type?: photo | video | gif,
-    caption?: string,
+    caption?: string | null,
     path?: string
   }[],
   link?: {
@@ -1393,7 +1539,7 @@ await corsair.publer.api.posts.saveIdeas({
 
 `posts.schedule`
 
-Schedule posts to go out on their own. An account without scheduled_at gets the next free slot of its posting schedule, inside range if you set one. Runs in the background: check jobs.get with the returned job_id.
+Schedule posts to go out on their own. An account without scheduled_at gets the next free slot of its posting schedule, inside range if you set one. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.
 
 **Risk:** `destructive`
 
@@ -1450,7 +1596,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1470,7 +1616,7 @@ await corsair.publer.api.posts.schedule({
         title: string,
         images: string[],
         default_image?: number,
-        caption?: string,
+        caption?: string | null,
         call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK,
         phone_number?: string,
         customized?: boolean
@@ -1488,7 +1634,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -1516,7 +1662,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1542,7 +1688,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1565,7 +1711,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1584,7 +1730,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -1601,7 +1747,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       title?: string,
@@ -1618,7 +1764,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -1653,7 +1799,7 @@ await corsair.publer.api.posts.schedule({
           content?: string[],
           code?: string,
           html?: string,
-          caption?: string
+          caption?: string | null
         }
       }[],
       categories?: string[],
@@ -1683,7 +1829,7 @@ await corsair.publer.api.posts.schedule({
           content?: string[],
           code?: string,
           html?: string,
-          caption?: string
+          caption?: string | null
         }
       }[],
       categories?: string[],
@@ -1698,7 +1844,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1715,7 +1861,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1733,7 +1879,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1749,7 +1895,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1765,7 +1911,7 @@ await corsair.publer.api.posts.schedule({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[]
     }
@@ -1773,9 +1919,82 @@ await corsair.publer.api.posts.schedule({
   accounts: {
     id: string,
     scheduled_at?: string,
-    comments?: Record<string, JsonValue>[],
-    share?: Record<string, JsonValue>,
-    delete?: Record<string, JsonValue>,
+    comments?: {
+      text?: string,
+      language?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      }
+    }[],
+    share?: {
+      account_ids?: string[],
+      crossshare?: {
+        enabled: boolean,
+        dark_mode?: boolean
+      },
+      text?: string,
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      delay?: {
+        duration: number,
+        unit: Minute | Hour | Day | Week
+      }
+    },
+    delete?: {
+      conditions: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      hide?: boolean
+    },
     ai_generated?: boolean
   }[],
   labels?: {
@@ -1790,10 +2009,10 @@ await corsair.publer.api.posts.schedule({
   share_next?: boolean,
   recycling?: {
     solo?: boolean,
-    gap?: number,
+    gap: number,
     gap_freq?: Day | Week | Month,
     start_date?: string,
-    expire_count?: string,
+    expire_count?: number | string,
     expire_date?: string
   }
 }[]
@@ -1817,7 +2036,7 @@ await corsair.publer.api.posts.schedule({
 
 `posts.scheduleRecurring`
 
-Schedule posts that repeat every day, week, month or year. They keep going out until the end date, or until you delete them. Runs in the background: check jobs.get with the returned job_id.
+Schedule a post that repeats every day, week, month or year, until its end date. One post per call. Weekdays count from 0 for Monday to 6 for Sunday, so check the dates with posts.list afterwards. Runs in the background: check jobs.get with the returned job_id.
 
 **Risk:** `destructive`
 
@@ -1875,7 +2094,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1895,7 +2114,7 @@ await corsair.publer.api.posts.scheduleRecurring({
         title: string,
         images: string[],
         default_image?: number,
-        caption?: string,
+        caption?: string | null,
         call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK,
         phone_number?: string,
         customized?: boolean
@@ -1913,7 +2132,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -1941,7 +2160,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1967,7 +2186,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -1990,7 +2209,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -2009,7 +2228,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -2026,7 +2245,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       title?: string,
@@ -2043,7 +2262,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       details?: {
@@ -2078,7 +2297,7 @@ await corsair.publer.api.posts.scheduleRecurring({
           content?: string[],
           code?: string,
           html?: string,
-          caption?: string
+          caption?: string | null
         }
       }[],
       categories?: string[],
@@ -2108,7 +2327,7 @@ await corsair.publer.api.posts.scheduleRecurring({
           content?: string[],
           code?: string,
           html?: string,
-          caption?: string
+          caption?: string | null
         }
       }[],
       categories?: string[],
@@ -2123,7 +2342,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -2140,7 +2359,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -2158,7 +2377,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -2174,7 +2393,7 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[],
       link?: {
@@ -2190,16 +2409,89 @@ await corsair.publer.api.posts.scheduleRecurring({
       media?: {
         id?: string | number,
         type?: photo | video | gif,
-        caption?: string,
+        caption?: string | null,
         path?: string
       }[]
     }
   },
   accounts: {
     id: string,
-    comments?: Record<string, JsonValue>[],
-    share?: Record<string, JsonValue>,
-    delete?: Record<string, JsonValue>,
+    comments?: {
+      text?: string,
+      language?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      }
+    }[],
+    share?: {
+      account_ids?: string[],
+      crossshare?: {
+        enabled: boolean,
+        dark_mode?: boolean
+      },
+      text?: string,
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      delay?: {
+        duration: number,
+        unit: Minute | Hour | Day | Week
+      }
+    },
+    delete?: {
+      conditions: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      hide?: boolean
+    },
     ai_generated?: boolean
   }[],
   labels?: {
@@ -2208,7 +2500,7 @@ await corsair.publer.api.posts.scheduleRecurring({
   }[],
   recurring: {
     start_date: string,
-    end_date?: string,
+    end_date: string,
     repeat: daily | weekly | monthly | yearly,
     repeat_rate: number,
     days_of_week?: number[]
@@ -2234,7 +2526,7 @@ await corsair.publer.api.posts.scheduleRecurring({
 
 `posts.update`
 
-Change the content of a post. Fields you leave out stay, but a list you send (media, labels, options) replaces the whole list. On a published post the change is live at once, as far as the network allows it. Only the creator of a post can change it.
+Change the content of a post. Fields you leave out stay, but a list you send (media, labels, options) replaces the whole list. On a published post the change is live at once, as far as the network allows it. The creator of the post, the workspace owner and members with access to post actions can change it. On a recurring post the change reaches every upcoming one. If the workspace approves posts, the post goes back for approval and the approvers are notified.
 
 **Risk:** `destructive`
 

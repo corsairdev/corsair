@@ -87,7 +87,7 @@ export const routes = {
 		path: '/posts/schedule',
 		query: [],
 		description:
-			'Schedule posts to go out on their own. An account without scheduled_at gets the next free slot of its posting schedule, inside range if you set one. Runs in the background: check jobs.get with the returned job_id.',
+			'Schedule posts to go out on their own. An account without scheduled_at gets the next free slot of its posting schedule, inside range if you set one. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.',
 		riskLevel: 'destructive',
 		empty: false,
 		bulk: 'scheduled',
@@ -97,7 +97,7 @@ export const routes = {
 		path: '/posts/schedule',
 		query: [],
 		description:
-			'Schedule posts that repeat every day, week, month or year. They keep going out until the end date, or until you delete them. Runs in the background: check jobs.get with the returned job_id.',
+			'Schedule a post that repeats every day, week, month or year, until its end date. One post per call. Weekdays count from 0 for Monday to 6 for Sunday, so check the dates with posts.list afterwards. Runs in the background: check jobs.get with the returned job_id.',
 		riskLevel: 'destructive',
 		empty: false,
 		bulk: 'recurring',
@@ -107,7 +107,7 @@ export const routes = {
 		path: '/posts/schedule/publish',
 		query: [],
 		description:
-			'Publish posts on social media right now. Runs in the background: check jobs.get with the returned job_id.',
+			'Publish posts on social media right now. For a later time use posts.schedule. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.',
 		riskLevel: 'destructive',
 		empty: false,
 		bulk: 'scheduled',
@@ -117,7 +117,7 @@ export const routes = {
 		path: '/posts/schedule',
 		query: [],
 		description:
-			'Save draft posts for accounts. Nothing is published, even with a date. Runs in the background: check jobs.get with the returned job_id.',
+			'Save draft posts for accounts. Nothing is published, even with a date. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.',
 		riskLevel: 'write',
 		empty: false,
 		bulk: 'draft',
@@ -137,7 +137,7 @@ export const routes = {
 		path: '/posts/{id}',
 		query: [],
 		description:
-			'Change the content of a post. Fields you leave out stay, but a list you send (media, labels, options) replaces the whole list. On a published post the change is live at once, as far as the network allows it. Only the creator of a post can change it.',
+			'Change the content of a post. Fields you leave out stay, but a list you send (media, labels, options) replaces the whole list. On a published post the change is live at once, as far as the network allows it. The creator of the post, the workspace owner and members with access to post actions can change it. On a recurring post the change reaches every upcoming one. If the workspace approves posts, the post goes back for approval and the approvers are notified.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -155,7 +155,7 @@ export const routes = {
 		path: '/posts/{id}/state',
 		query: [],
 		description:
-			'Turn a draft into a scheduled post, which then goes out on its own, or move a scheduled post back to draft.',
+			"Turn a draft into a scheduled post, which then goes out on its own, or move a scheduled post back to draft. Publer doesn't say what happens to a draft without a date or with a past one, so read scheduled_at with posts.get first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -191,7 +191,7 @@ export const routes = {
 		path: '/job_status/{job_id}',
 		query: [],
 		description:
-			'See how a background job went. Its result comes back once: after the first complete reply, Publer removes the job.',
+			"See how a background job went. Its result comes back once: after the first complete reply, Publer removes the job. complete doesn't mean that every post was made. Empty failures means they were. No payload on the first complete reply means that some or all were not, so check posts.list.",
 		riskLevel: 'read',
 		empty: false,
 	},

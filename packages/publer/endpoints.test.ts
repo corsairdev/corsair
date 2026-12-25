@@ -11,11 +11,12 @@ type Sample = {
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
+	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
+	expected?: unknown;
 	url: string;
 	method: string;
 	status: number;
 	risk: string;
-	expected?: unknown;
 	sent?: string;
 	type?: string | null;
 	accept?: string;
@@ -160,7 +161,12 @@ it('honors stored fields and permits per-field fallback only in confirmed defaul
 it('refuses to delete posts without naming them', async () => {
 	const mock = intercept();
 	const before = mock.mock.calls.length;
-	for (const args of [{}, { post_ids: [] }, { post_ids: [''] }])
+	for (const args of [
+		{},
+		{ post_ids: [] },
+		{ post_ids: [''] },
+		{ post_ids: [' '] },
+	])
 		await expect(call('posts.remove', args)).rejects.toThrow('post_ids');
 	expect(mock.mock.calls).toHaveLength(before);
 });
@@ -241,6 +247,105 @@ it('takes back the media of a post as it was read', async () => {
 	expect(
 		JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).post.media[0].path,
 	).toBe('https://example.com/photo.jpg');
+});
+it('never publishes at another time, on other accounts or without an end by accident', async () => {
+	const post = (more: object = {}, account: object = {}) => ({
+		networks: { default: { type: 'status', text: 'x' } },
+		accounts: [{ id: 'a1', ...account }],
+		...more,
+	});
+	const at = { scheduled_at: '2099-05-15T14:30:00Z' };
+	const recurring = {
+		start_date: '2099-06-05T13:29+02:00',
+		end_date: '2099-07-21T13:29+02:00',
+		repeat: 'weekly',
+		repeat_rate: 1,
+		days_of_week: [0],
+	};
+	const other = {
+		networks: { default: { type: 'status', text: 'y' } },
+		accounts: [{ id: 'a2' }],
+	};
+	const refused: [Id, object[]][] = [
+		['posts.publish', [post({}, at)]],
+		['posts.scheduleRecurring', [post({ recurring }, at)]],
+		['posts.scheduleRecurring', [post({ recurring }), post({ recurring })]],
+		[
+			'posts.scheduleRecurring',
+			[post({ recurring: { ...recurring, end_date: undefined } })],
+		],
+		['posts.publish', [post(), other]],
+		['posts.schedule', [post(), other]],
+		['posts.saveDrafts', [post(), other]],
+		['posts.schedule', [post({ recycling: { gap: 1, gap_freq: 'Week' } })]],
+		[
+			'posts.schedule',
+			[post({ recycling: { gap: 0, gap_freq: 'Week', expire_count: 3 } })],
+		],
+		[
+			'posts.schedule',
+			[post({ recycling: { gap: 1, gap_freq: 'Week', expire_count: 0 } })],
+		],
+	];
+	for (const [id, posts] of refused)
+		await expect(call(id, { posts })).rejects.toThrow('Invalid Publer');
+	const ok = (id: Id, posts: object[]) =>
+		expect(schemas[id].input.safeParse({ posts }).success).toBe(true);
+	ok('posts.schedule', [post({}, at), post()]);
+	ok('posts.scheduleRecurring', [post({ recurring })]);
+	for (const expire_count of [3, '3'])
+		ok('posts.schedule', [
+			post({ recycling: { gap: 2, gap_freq: 'Week', expire_count } }),
+		]);
+});
+it('takes only real conditions for a post that deletes or shares itself', () => {
+	const ok = (id: Id, account: object) =>
+		schemas[id].input.safeParse({
+			posts: [
+				{
+					networks: { default: { type: 'status', text: 'x' } },
+					accounts: [{ id: 'a1', ...account }],
+				},
+			],
+		}).success;
+	const age = { duration: 7, unit: 'Day' };
+	expect(
+		ok('posts.publish', {
+			delete: {
+				conditions: {
+					clauses: { age, engagements: { comparison: 'lt', value: 10 } },
+				},
+				hide: false,
+			},
+		}),
+	).toBe(true);
+	expect(
+		ok('posts.publish', {
+			share: {
+				account_ids: ['a2'],
+				text: 'Look',
+				conditions: { relation: 'AND', clauses: { age } },
+				delay: { duration: 0, unit: 'Minute' },
+			},
+			comments: [{ text: 'More', conditions: { clauses: { age } } }],
+		}),
+	).toBe(true);
+	expect(
+		ok('posts.publish', { share: { crossshare: { enabled: true } } }),
+	).toBe(true);
+	for (const more of [
+		{ delete: {} },
+		{ delete: { conditions: { clauses: {} } } },
+		{ delete: { conditions: { clauses: { ago: age } } } },
+		{
+			delete: {
+				conditions: { clauses: { age: { duration: 7, unit: 'days' } } },
+			},
+		},
+		{ share: {} },
+		{ share: { account_ids: [] } },
+	])
+		expect(ok('posts.publish', more)).toBe(false);
 });
 it('never publishes from the draft operations', async () => {
 	const posts = [

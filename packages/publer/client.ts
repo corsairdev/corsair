@@ -135,7 +135,7 @@ export async function send(
 			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 			if ('noReply' in route) {
-				// Any other JSON means it worked, because the vendor documents no reply here.
+				// The vendor documents no reply here. Blank, true or a record without an error is a finished change; false, 0 or a word isn't.
 				const said =
 					data && typeof data === 'object'
 						? (data as {
@@ -143,12 +143,13 @@ export async function send(
 								errors?: object;
 								success?: boolean;
 							})
-						: {};
-				if (
-					said.error ||
-					said.success === false ||
-					(Array.isArray(said.errors) && said.errors.length)
-				) {
+						: undefined;
+				const failed =
+					said &&
+					(said.error ||
+						said.success === false ||
+						(Array.isArray(said.errors) ? said.errors.length : said.errors));
+				if (failed || (!said && data !== true && data !== null)) {
 					accepted = false;
 					throw new Error();
 				}
