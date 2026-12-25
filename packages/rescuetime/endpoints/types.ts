@@ -11,7 +11,20 @@ const segment = identifier.refine(
 const anyId = z.union([z.string(), z.number()]);
 // Free-form details and settings hold whatever the person or a client app put there, so they are read as JSON.
 const custom = z.record(z.string(), z.json());
-const when = z.union([z.iso.datetime({ offset: true }), z.number().positive()]);
+// A number this large would be milliseconds, which RescueTime reads as a date thousands of years away.
+const when = z.union([
+	z.iso.datetime({ offset: true }),
+	z
+		.number()
+		.positive()
+		.max(99_999_999_999, { message: 'Send Unix seconds, not milliseconds.' }),
+]);
+// Keys of entries hold their name, so a slash is allowed: the path encodes it.
+const entryKey = identifier.refine(
+	(value) =>
+		!['.', '..'].includes(String(value)) &&
+		!/[\x00-\x1f\x7f]/.test(String(value)),
+);
 const iso = z.iso.datetime({ offset: true });
 const day = z.iso.date();
 const seconds = z.number().int().min(1);
@@ -130,11 +143,31 @@ export const rescuetimeEndpointInputSchemas = {
 		body: z.strictObject({
 			account: z
 				.strictObject({
-					window_titles_enabled: z.boolean().optional(),
+					window_titles_enabled: z
+						.literal(false)
+						.optional()
+						.describe('false stops recording window titles.'),
 					global_ignore_entity_kind_adult: z
-						.boolean()
+						.literal(true)
 						.optional()
 						.describe('true leaves adult content out of the log.'),
+				})
+				.refine((b) => Object.values(b).some((v) => v !== undefined)),
+		}),
+	}),
+	'accounts.startRecording': z.strictObject({
+		id: segment.describe('Account ID, from accounts.get.'),
+		body: z.strictObject({
+			account: z
+				.strictObject({
+					window_titles_enabled: z
+						.literal(true)
+						.optional()
+						.describe('true starts recording the title of every window.'),
+					global_ignore_entity_kind_adult: z
+						.literal(false)
+						.optional()
+						.describe('false starts recording adult content.'),
 				})
 				.refine((b) => Object.values(b).some((v) => v !== undefined)),
 		}),
@@ -173,7 +206,7 @@ export const rescuetimeEndpointInputSchemas = {
 		}),
 	}),
 	'extraWork.update': z.strictObject({
-		id: segment.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
 		body: z.strictObject({
 			labeled_time_extra_work: z
 				.strictObject({
@@ -184,7 +217,7 @@ export const rescuetimeEndpointInputSchemas = {
 		}),
 	}),
 	'extraWork.remove': z.strictObject({
-		id: segment.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
 	}),
 	'offlineTime.list': z.strictObject({
 		kind: z
@@ -206,7 +239,7 @@ export const rescuetimeEndpointInputSchemas = {
 		kind: z
 			.enum(['focus', 'meeting', 'other'])
 			.describe('What the time was: focused work, a meeting or anything else.'),
-		id: segment.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
 	}),
 	'offlineTime.add': z.strictObject({
 		kind: z
@@ -226,7 +259,7 @@ export const rescuetimeEndpointInputSchemas = {
 		kind: z
 			.enum(['focus', 'meeting', 'other'])
 			.describe('What the time was: focused work, a meeting or anything else.'),
-		id: segment.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
 		duration: seconds.optional(),
 		extra: custom.optional(),
 	}),
@@ -234,24 +267,20 @@ export const rescuetimeEndpointInputSchemas = {
 		kind: z
 			.enum(['focus', 'meeting', 'other'])
 			.describe('What the time was: focused work, a meeting or anything else.'),
-		id: segment.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
 	}),
 	'timeline.getDay': z.strictObject({ date: day }),
 	'timeline.removeRange': z.strictObject({
 		body: z
-			.strictObject({ start_time: when, end_time: when })
-			.refine(
-				(b) =>
-					+new Date(
-						typeof b.start_time === 'number'
-							? b.start_time * 1000
-							: b.start_time,
-					) <
-					+new Date(
-						typeof b.end_time === 'number' ? b.end_time * 1000 : b.end_time,
-					),
-				{ message: 'The end must be after the start.' },
-			),
+			.strictObject({
+				start_time: iso.describe(
+					'Start with a time zone, such as 2026-04-15T09:00:00-07:00.',
+				),
+				end_time: iso.describe('End with a time zone.'),
+			})
+			.refine((b) => +new Date(b.start_time) < +new Date(b.end_time), {
+				message: 'The end must be after the start.',
+			}),
 	}),
 	'dailySummaries.list': z.strictObject({
 		start_date: day,
@@ -289,11 +318,12 @@ export const rescuetimeEndpointInputSchemas = {
 	}),
 	'focus.startStrictSession': z.strictObject({
 		body: z.strictObject({
-			duration: seconds.describe('Length in seconds.'),
-			is_timer: z
-				.boolean()
-				.optional()
-				.describe('Count up without an end instead of down.'),
+			duration: z
+				.number()
+				.int()
+				.min(1)
+				.max(28800)
+				.describe('Length in seconds, at most 28800.'),
 			label_name: z.string().optional().describe('What you work on.'),
 			location_name: z.string().optional(),
 			block_apps_sites: z
@@ -780,7 +810,7 @@ export const rescuetimeEndpointInputSchemas = {
 			}),
 	}),
 	'projectTimes.remove': z.strictObject({
-		id: segment.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
 	}),
 	'projectTimes.listUnreviewedDays': z.strictObject({}),
 	'projectTimes.removeDrafts': z.strictObject({ date: day }),
@@ -916,23 +946,71 @@ export const rescuetimeEndpointInputSchemas = {
 					.optional()
 					.describe('When it applies, from schedules.list. 0 means always.'),
 				is_blocking: z
-					.number()
-					.int()
-					.optional()
+					.literal(0)
+					.default(0)
 					.describe(
-						'0 blocks nothing. A positive number blocks for that many minutes, a negative one until the end of the schedule or day.',
+						'0 blocks nothing. alerts.createBlocking makes an alert that blocks.',
 					),
 				via_client: z
 					.boolean()
 					.optional()
 					.describe('Show it in the RescueTime app.'),
-				via_email: z.boolean().optional().describe('Email it to you.'),
+				via_email: z
+					.literal(false)
+					.default(false)
+					.describe('Email comes from alerts.createBlocking.'),
 				message: z.string().optional(),
 				display_name: z.string().optional(),
 			}),
 		}),
 	}),
-	'alerts.update': z.strictObject({
+	'alerts.createBlocking': z.strictObject({
+		body: z.strictObject({
+			alert: z
+				.strictObject({
+					taxonomy_id: z
+						.number()
+						.int()
+						.describe('What kind of thing to measure, from taxonomies.list.'),
+					taxon_id: z
+						.number()
+						.int()
+						.describe('Which item of that kind, such as a category ID.'),
+					amount: z
+						.number()
+						.positive()
+						.describe('Limit in hours, such as 0.5 for 30 minutes.'),
+					schedule_id: z
+						.number()
+						.int()
+						.optional()
+						.describe('When it applies, from schedules.list. 0 means always.'),
+					is_blocking: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'0 blocks nothing. A positive number blocks for that many minutes, a negative one until the end of the schedule or day.',
+						),
+					via_client: z
+						.boolean()
+						.optional()
+						.describe('Show it in the RescueTime app.'),
+					via_email: z.boolean().optional().describe('Email it to you.'),
+					message: z.string().optional(),
+					display_name: z.string().optional(),
+				})
+				.refine(
+					(b) =>
+						(b.is_blocking !== undefined && b.is_blocking !== 0) ||
+						b.via_email === true,
+					{
+						message: 'Choose blocking or email. alerts.create is for the rest.',
+					},
+				),
+		}),
+	}),
+	'alerts.updateBlocking': z.strictObject({
 		id: segment.describe('Alert ID, from alerts.list.'),
 		body: z.strictObject({
 			alert: z
@@ -972,6 +1050,58 @@ export const rescuetimeEndpointInputSchemas = {
 					message: z.string().optional(),
 					display_name: z.string().optional(),
 				})
+				.refine(
+					(b) =>
+						(b.is_blocking !== undefined && b.is_blocking !== 0) ||
+						b.via_email === true,
+					{
+						message: 'Choose blocking or email. alerts.create is for the rest.',
+					},
+				),
+		}),
+	}),
+	'alerts.update': z.strictObject({
+		id: segment.describe('Alert ID, from alerts.list.'),
+		body: z.strictObject({
+			alert: z
+				.strictObject({
+					taxonomy_id: z
+						.number()
+						.int()
+						.optional()
+						.describe('What kind of thing to measure, from taxonomies.list.'),
+					taxon_id: z
+						.number()
+						.int()
+						.optional()
+						.describe('Which item of that kind, such as a category ID.'),
+					amount: z
+						.number()
+						.positive()
+						.optional()
+						.describe('Limit in hours, such as 0.5 for 30 minutes.'),
+					schedule_id: z
+						.number()
+						.int()
+						.optional()
+						.describe('When it applies, from schedules.list. 0 means always.'),
+					is_blocking: z
+						.literal(0)
+						.optional()
+						.describe(
+							'0 blocks nothing. alerts.createBlocking makes an alert that blocks.',
+						),
+					via_client: z
+						.boolean()
+						.optional()
+						.describe('Show it in the RescueTime app.'),
+					via_email: z
+						.literal(false)
+						.optional()
+						.describe('Email comes from alerts.createBlocking.'),
+					message: z.string().optional(),
+					display_name: z.string().optional(),
+				})
 				.refine((b) => Object.values(b).some((v) => v !== undefined)),
 		}),
 	}),
@@ -1002,10 +1132,50 @@ export const rescuetimeEndpointInputSchemas = {
 					.optional()
 					.describe('Let RescueTime adjust the target.'),
 				description: z.string().optional(),
-				alert_params: custom
+				alert_params: z
+					.strictObject({
+						taxonomy_id: z
+							.number()
+							.int()
+							.optional()
+							.describe('What kind of thing to measure, from taxonomies.list.'),
+						taxon_id: z
+							.number()
+							.int()
+							.optional()
+							.describe('Which item of that kind, such as a category ID.'),
+						amount: z
+							.number()
+							.positive()
+							.optional()
+							.describe('Limit in hours, such as 0.5 for 30 minutes.'),
+						schedule_id: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'When it applies, from schedules.list. 0 means always.',
+							),
+						is_blocking: z
+							.literal(0)
+							.default(0)
+							.describe(
+								'0 blocks nothing. alerts.createBlocking makes an alert that blocks.',
+							),
+						via_client: z
+							.boolean()
+							.optional()
+							.describe('Show it in the RescueTime app.'),
+						via_email: z
+							.literal(false)
+							.default(false)
+							.describe('Email comes from alerts.createBlocking.'),
+						message: z.string().optional(),
+						display_name: z.string().optional(),
+					})
 					.optional()
 					.describe(
-						'An alert to create with the goal, with the fields of alerts.create.',
+						'An alert to create or attach with the goal. It blocks nothing and sends no email.',
 					),
 			}),
 		}),
@@ -1045,10 +1215,52 @@ export const rescuetimeEndpointInputSchemas = {
 						.optional()
 						.describe('Let RescueTime adjust the target.'),
 					description: z.string().optional(),
-					alert_params: custom
+					alert_params: z
+						.strictObject({
+							taxonomy_id: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'What kind of thing to measure, from taxonomies.list.',
+								),
+							taxon_id: z
+								.number()
+								.int()
+								.optional()
+								.describe('Which item of that kind, such as a category ID.'),
+							amount: z
+								.number()
+								.positive()
+								.optional()
+								.describe('Limit in hours, such as 0.5 for 30 minutes.'),
+							schedule_id: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'When it applies, from schedules.list. 0 means always.',
+								),
+							is_blocking: z
+								.literal(0)
+								.default(0)
+								.describe(
+									'0 blocks nothing. alerts.createBlocking makes an alert that blocks.',
+								),
+							via_client: z
+								.boolean()
+								.optional()
+								.describe('Show it in the RescueTime app.'),
+							via_email: z
+								.literal(false)
+								.default(false)
+								.describe('Email comes from alerts.createBlocking.'),
+							message: z.string().optional(),
+							display_name: z.string().optional(),
+						})
 						.optional()
 						.describe(
-							'An alert to create with the goal, with the fields of alerts.create.',
+							'An alert to create or attach with the goal. It blocks nothing and sends no email.',
 						),
 				})
 				.refine((b) => Object.values(b).some((v) => v !== undefined)),
@@ -1344,6 +1556,11 @@ export const rescuetimeEndpointOutputSchemas = {
 		window_titles_enabled: z.boolean().nullish(),
 		global_ignore_entity_kind_adult: z.boolean().nullish(),
 	}),
+	'accounts.startRecording': z.looseObject({
+		id: anyId,
+		window_titles_enabled: z.boolean().nullish(),
+		global_ignore_entity_kind_adult: z.boolean().nullish(),
+	}),
 	'accounts.setBeta': z.looseObject({
 		id: anyId,
 		window_titles_enabled: z.boolean().nullish(),
@@ -1486,6 +1703,8 @@ export const rescuetimeEndpointOutputSchemas = {
 	'overrides.remove': z.null(),
 	'alerts.list': z.array(record),
 	'alerts.create': record,
+	'alerts.createBlocking': record,
+	'alerts.updateBlocking': record,
 	'alerts.update': record,
 	'alerts.remove': z.null(),
 	'goals.list': z.array(record),

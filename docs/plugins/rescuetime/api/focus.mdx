@@ -65,9 +65,9 @@ await corsair.rescuetime.api.focus.countBuddies({});
 
 `focus.extendSession`
 
-Make the running session longer. Send the new total length, not the extra time. The most is 8 hours.
+Make the running session longer. A strict session keeps blocking for the longer time, with nothing you can unblock. Send the new total length, not the extra time. The most is 8 hours.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.rescuetime.api.focus.extendSession({
@@ -195,7 +195,7 @@ await corsair.rescuetime.api.focus.startSession({
 
 `focus.startStrictSession`
 
-Start a focus session in which nothing can be unblocked until it ends.
+Start a focus session that allows no unblocking. RescueTime doesn't say whether it can be ended early. The most is 8 hours.
 
 **Risk:** `destructive`
 
@@ -217,7 +217,6 @@ await corsair.rescuetime.api.focus.startStrictSession({
 ```text
 {
   duration: number,
-  is_timer?: boolean,
   label_name?: string,
   location_name?: string,
   block_apps_sites?: boolean,
@@ -293,7 +292,7 @@ await corsair.rescuetime.api.focus.startZone({
 
 `focus.stopSession`
 
-Stop the running session. One stopped very early is thrown away, others are kept with their real length.
+Stop the running session. One stopped very early is thrown away, others are kept with their real length. RescueTime also cleans up project time linked to the session, which can change a timesheet. It doesn't say whether a strict session can be stopped.
 
 **Risk:** `write`
 

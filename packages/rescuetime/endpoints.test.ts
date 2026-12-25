@@ -167,6 +167,64 @@ it('reads the Analytic Data API answer to a wrong key as a failed sign-in', asyn
 	await expect(call('data.query', {})).rejects.toMatchObject({ status: 400 });
 });
 it('never deletes logged time or locks the devices from a plain write', async () => {
+	const alert = { taxonomy_id: 4, taxon_id: 2, amount: 1 };
+	const goal = {
+		taxonomy_id: 1,
+		taxon_id: 1,
+		is_more: true,
+		amount_seconds: 60,
+	};
+	const refused: [Id, object][] = [
+		['alerts.create', { body: { alert: { ...alert, is_blocking: 5 } } }],
+		['alerts.create', { body: { alert: { ...alert, via_email: true } } }],
+		['alerts.update', { id: 1, body: { alert: { is_blocking: -1 } } }],
+		[
+			'goals.create',
+			{
+				body: {
+					goal: { ...goal, alert_params: { amount: 1, is_blocking: 5 } },
+				},
+			},
+		],
+		[
+			'goals.update',
+			{ id: 1, body: { goal: { alert_params: { via_email: true } } } },
+		],
+		['alerts.createBlocking', { body: { alert } }],
+		[
+			'accounts.update',
+			{ id: 1, body: { account: { window_titles_enabled: true } } },
+		],
+		[
+			'accounts.update',
+			{ id: 1, body: { account: { global_ignore_entity_kind_adult: false } } },
+		],
+		['focus.startStrictSession', { body: { duration: 28801 } }],
+		['focus.startStrictSession', { body: { duration: 60, is_timer: true } }],
+	];
+	for (const [id, args] of refused)
+		await expect(call(id, args)).rejects.toThrow('Invalid RescueTime');
+	for (const id of [
+		'focus.extendSession',
+		'alerts.createBlocking',
+		'alerts.updateBlocking',
+		'accounts.startRecording',
+		'timeline.removeRange',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ id: 1 }));
+	mock.mockResolvedValueOnce(Response.json({ id: 1 }));
+	await call('alerts.create', { body: { alert } });
+	expect(
+		JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).alert,
+	).toMatchObject({ is_blocking: 0, via_email: false });
+	await call('goals.create', {
+		body: { goal: { ...goal, alert_params: { amount: 1 } } },
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).goal.alert_params,
+	).toEqual({ amount: 1, is_blocking: 0, via_email: false });
 	await expect(
 		call('users.ignoreActivity', { body: { name: 'slack', delete: true } }),
 	).rejects.toThrow('Invalid RescueTime');
@@ -182,6 +240,8 @@ it('refuses a delete without a real period', async () => {
 		{ start_time: '2026-04-15T00:00:00Z' },
 		{ start_time: '2026-04-16T00:00:00Z', end_time: '2026-04-15T00:00:00Z' },
 		{ start_time: '2026-02-30T00:00:00Z', end_time: '2026-04-15T00:00:00Z' },
+		{ start_time: 1776236400, end_time: 1776322800000 },
+		{ start_time: 1776236400, end_time: 1776322800 },
 	])
 		await expect(call('timeline.removeRange', { body })).rejects.toThrow(
 			'Invalid RescueTime',
@@ -217,6 +277,56 @@ it('keeps free-form details whole, whatever their keys are called', async () => 
 	const mock = intercept();
 	mock.mockResolvedValueOnce(Response.json([{ id: '1,x', extra }]));
 	expect(await call('extraWork.list', {})).toEqual([{ id: '1,x', extra }]);
+});
+it('reaches entries whose name has a slash, as listed or already encoded', async () => {
+	const mock = intercept();
+	for (const id of ['1776268800.0,QA/Review', '1776268800.0%2CQA%2FReview']) {
+		mock.mockResolvedValueOnce(Response.json({ id }));
+		await call('extraWork.update', {
+			id,
+			body: { labeled_time_extra_work: { duration: 60 } },
+		});
+		expect(String(mock.mock.calls.at(-1)![0])).toBe(
+			'https://www.rescuetime.com/api/resource/labeled_time_extra_works/1776268800.0%2CQA%2FReview',
+		);
+	}
+	await expect(
+		call('extraWork.create', {
+			body: {
+				labeled_time_extra_work: {
+					name: 'x',
+					start_time: 1776236400000,
+					duration: 60,
+				},
+			},
+		}),
+	).rejects.toThrow('start_time');
+});
+it('leaves push tokens of a device out of the reply', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json([
+			{
+				id: 77,
+				device: { name: 'Phone', pushToken: 't1', push_to_start_token: 't2' },
+			},
+		]),
+	);
+	expect(await call('devices.list', {})).toEqual([
+		{ id: 77, device: { name: 'Phone' } },
+	]);
+});
+it('takes an error flag or a list of errors in a success reply as a failure', async () => {
+	for (const body of [{ error: true }, { errors: ['private'] }]) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json(body));
+		await expect(
+			call(
+				'projects.create',
+				wire.find((t) => t.id === 'projects.create')!.args,
+			),
+		).rejects.toThrow('invalid request 400');
+	}
 });
 it('accepts an empty day', async () => {
 	const mock = intercept();

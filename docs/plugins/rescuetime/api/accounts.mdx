@@ -1,7 +1,7 @@
 ---
 title: "RescueTime API: Accounts"
 sidebarTitle: "Accounts"
-description: "RescueTime API reference for Accounts: 3 `rescuetime.api.*` operations with input and output types."
+description: "RescueTime API reference for Accounts: 4 `rescuetime.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -91,11 +91,63 @@ await corsair.rescuetime.api.accounts.setBeta({
 
 ---
 
+## startRecording
+
+`accounts.startRecording`
+
+Record more private activity from now on: the title of every window, which can hold names of documents, emails and chats, or the time on adult sites.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.accounts.startRecording({
+	id: 456,
+	body: {
+		account: { window_titles_enabled: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Account ID, from accounts.get. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account: {
+    window_titles_enabled?: true,
+    global_ignore_entity_kind_adult?: false
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `window_titles_enabled` | `boolean \| null` | No | — |
+| `global_ignore_entity_kind_adult` | `boolean \| null` | No | — |
+
+
+
+---
+
 ## update
 
 `accounts.update`
 
-Choose whether RescueTime records window titles, and whether it leaves out adult content.
+Stop recording window titles, or leave adult content out of the log. To record more, use accounts.startRecording.
 
 **Risk:** `write`
 
@@ -121,8 +173,8 @@ await corsair.rescuetime.api.accounts.update({
 ```text
 {
   account: {
-    window_titles_enabled?: boolean,
-    global_ignore_entity_kind_adult?: boolean
+    window_titles_enabled?: false,
+    global_ignore_entity_kind_adult?: true
   }
 }
 ```

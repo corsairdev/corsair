@@ -216,6 +216,27 @@
     "risk": "write"
   },
   {
+    "id": "accounts.startRecording",
+    "args": {
+      "id": 456,
+      "body": {
+        "account": {
+          "window_titles_enabled": true
+        }
+      }
+    },
+    "url": "https://www.rescuetime.com/api/resource/accounts/456",
+    "method": "PATCH",
+    "response": {
+      "id": 456,
+      "window_titles_enabled": true,
+      "global_ignore_entity_kind_adult": false,
+      "created_at": "2020-01-15T10:30:00Z"
+    },
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
     "id": "accounts.setBeta",
     "args": {
       "body": {
@@ -624,7 +645,7 @@
       "duration": 5400
     },
     "status": 200,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "focus.stopSession",
@@ -1985,7 +2006,9 @@
           "taxonomy_id": 4,
           "taxon_id": 2,
           "amount": 0.5,
+          "is_blocking": 0,
           "via_client": true,
+          "via_email": false,
           "message": "30 min of distractions"
         }
       }
@@ -2005,6 +2028,63 @@
     },
     "status": 200,
     "risk": "write"
+  },
+  {
+    "id": "alerts.createBlocking",
+    "args": {
+      "body": {
+        "alert": {
+          "taxonomy_id": 4,
+          "taxon_id": 2,
+          "amount": 0.5,
+          "is_blocking": 30,
+          "via_client": true,
+          "via_email": false,
+          "message": "30 min of distractions"
+        }
+      }
+    },
+    "url": "https://www.rescuetime.com/api/resource/alerts",
+    "method": "POST",
+    "response": {
+      "id": 123,
+      "taxonomy_id": 4,
+      "taxon_id": 2,
+      "amount_seconds": 1800,
+      "schedule_id": 0,
+      "is_blocking": 30,
+      "via_client": true,
+      "via_email": false,
+      "message": "Heads up, 30 minutes of distractions"
+    },
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "alerts.updateBlocking",
+    "args": {
+      "id": 123,
+      "body": {
+        "alert": {
+          "is_blocking": -1
+        }
+      }
+    },
+    "url": "https://www.rescuetime.com/api/resource/alerts/123",
+    "method": "PATCH",
+    "response": {
+      "id": 123,
+      "taxonomy_id": 4,
+      "taxon_id": 2,
+      "amount_seconds": 1800,
+      "schedule_id": 0,
+      "is_blocking": -1,
+      "via_client": true,
+      "via_email": false,
+      "message": "Heads up, 30 minutes of distractions"
+    },
+    "status": 200,
+    "risk": "destructive"
   },
   {
     "id": "alerts.update",

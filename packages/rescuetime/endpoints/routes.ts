@@ -30,7 +30,7 @@ export const routes = {
 		path: '/api/resource/users/settings',
 		query: [],
 		description:
-			'Change one or more settings. users.getSettings lists the numbers and the values they take.',
+			'Change one or more settings. users.getSettings lists the numbers, what each one does and the values it takes, so read the setting first.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -84,8 +84,17 @@ export const routes = {
 		path: '/api/resource/accounts/{id}',
 		query: [],
 		description:
-			'Choose whether RescueTime records window titles, and whether it leaves out adult content.',
+			'Stop recording window titles, or leave adult content out of the log. To record more, use accounts.startRecording.',
 		riskLevel: 'write',
+		empty: false,
+	},
+	'accounts.startRecording': {
+		method: 'PATCH',
+		path: '/api/resource/accounts/{id}',
+		query: [],
+		description:
+			'Record more private activity from now on: the title of every window, which can hold names of documents, emails and chats, or the time on adult sites.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'accounts.setBeta': {
@@ -159,7 +168,7 @@ export const routes = {
 		path: '/api/resource/labeled_time_extra_works/{id}',
 		query: [],
 		description:
-			'Change the length or details of extra work. New details replace the old ones.',
+			'Change the length or details of extra work. Details you send replace all the old ones, so read the entry first and send what should stay.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -204,7 +213,7 @@ export const routes = {
 		path: '/api/resource/labeled_time_offline_{kind}/{id}',
 		query: [],
 		description:
-			'Change the length or details of an offline time entry. New details replace the old ones.',
+			'Change the length or details of an offline time entry. Details you send replace all the old ones, so read the entry first and send what should stay.',
 		riskLevel: 'write',
 		empty: false,
 		offline: true,
@@ -259,7 +268,7 @@ export const routes = {
 		path: '/api/resource/focus/start_session',
 		query: [],
 		description:
-			'Start a focus session in which nothing can be unblocked until it ends.',
+			"Start a focus session that allows no unblocking. RescueTime doesn't say whether it can be ended early. The most is 8 hours.",
 		riskLevel: 'destructive',
 		empty: false,
 		fixed: { strict_focus: true },
@@ -278,8 +287,8 @@ export const routes = {
 		path: '/api/resource/focus/extend_session',
 		query: [],
 		description:
-			'Make the running session longer. Send the new total length, not the extra time. The most is 8 hours.',
-		riskLevel: 'write',
+			'Make the running session longer. A strict session keeps blocking for the longer time, with nothing you can unblock. Send the new total length, not the extra time. The most is 8 hours.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'focus.stopSession': {
@@ -287,7 +296,7 @@ export const routes = {
 		path: '/api/resource/focus/cancel_or_stop_session',
 		query: [],
 		description:
-			'Stop the running session. One stopped very early is thrown away, others are kept with their real length.',
+			"Stop the running session. One stopped very early is thrown away, others are kept with their real length. RescueTime also cleans up project time linked to the session, which can change a timesheet. It doesn't say whether a strict session can be stopped.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -338,7 +347,7 @@ export const routes = {
 		path: '/api/resource/labeled_time_focus_sessions/{id}',
 		query: [],
 		description:
-			'Change the length or details of a past session. New details replace the old ones.',
+			'Change the length or details of a past session. Details you send replace all the old ones, its project and task included, so read the session first and send what should stay.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -405,7 +414,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/resource/v2_projects/{id}',
 		query: [],
-		description: 'Change the name, rate or other details of a project.',
+		description:
+			"Change the name, rate or other details of a project. In an organization it changes for everyone who uses it. RescueTime doesn't say whether time already logged gets a new rate. details may be replaced whole, so read the project first and send all of it.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -414,7 +424,7 @@ export const routes = {
 		path: '/api/resource/v2_projects/{id}/archive',
 		query: [],
 		description:
-			'Hide a project and keep its history. Undo it with projects.restore.',
+			'Hide a project and keep its history. In an organization it is hidden for everyone who uses it. Undo it with projects.restore.',
 		riskLevel: 'write',
 		empty: false,
 		fixed: {},
@@ -486,7 +496,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/resource/tasks/{id}',
 		query: [],
-		description: 'Change the name, rate or other details of a task.',
+		description:
+			"Change the name, rate or other details of a task. In an organization it changes for everyone who uses it. RescueTime doesn't say whether time already logged gets a new rate. details may be replaced whole, so read the task first and send all of it.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -495,7 +506,7 @@ export const routes = {
 		path: '/api/resource/tasks/{id}/archive',
 		query: [],
 		description:
-			'Hide a task and keep its history. Undo it with tasks.restore.',
+			'Hide a task and keep its history. In an organization it is hidden for everyone who uses it. Undo it with tasks.restore.',
 		riskLevel: 'write',
 		empty: false,
 		fixed: {},
@@ -567,7 +578,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/resource/timesheets_clients/{id}',
 		query: [],
-		description: 'Change the name, rate or other details of a client.',
+		description:
+			"Change the name, rate or other details of a client. In an organization it changes for everyone who uses it. RescueTime doesn't say whether time already logged gets a new rate. details may be replaced whole, so read the client first and send all of it.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -576,7 +588,7 @@ export const routes = {
 		path: '/api/resource/timesheets_clients/{id}/archive',
 		query: [],
 		description:
-			'Hide a client and keep its history. Undo it with clients.restore.',
+			'Hide a client and keep its history. In an organization it is hidden for everyone who uses it. Undo it with clients.restore.',
 		riskLevel: 'write',
 		empty: false,
 		fixed: {},
@@ -697,7 +709,7 @@ export const routes = {
 		path: '/api/resource/labeled_time_project_times/update_for_project_task',
 		query: [],
 		description:
-			'Change an entry by deleting it and writing a new one. Send the comment again if you want to keep it.',
+			'Change an entry by deleting it and writing a new one. Send the comment again if you want to keep it. Other details of the old entry are lost.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -931,15 +943,34 @@ export const routes = {
 		path: '/api/resource/alerts',
 		query: [],
 		description:
-			'Create an alert that tells you when you spent a set time on something.',
+			'Create an alert that tells you in the RescueTime app when you spent a set time on something. It blocks nothing and sends no email: use alerts.createBlocking for that.',
 		riskLevel: 'write',
+		empty: false,
+	},
+	'alerts.createBlocking': {
+		method: 'POST',
+		path: '/api/resource/alerts',
+		query: [],
+		description:
+			'Create an alert that blocks distracting apps and sites, or emails you, each time you reach the limit. RescueTime documents no call that ends such a block early.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'alerts.updateBlocking': {
+		method: 'PATCH',
+		path: '/api/resource/alerts/{id}',
+		query: [],
+		description:
+			'Change an alert so that it blocks distracting apps and sites, or emails you, each time you reach the limit. RescueTime documents no call that ends such a block early.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'alerts.update': {
 		method: 'PATCH',
 		path: '/api/resource/alerts/{id}',
 		query: [],
-		description: 'Change an alert.',
+		description:
+			'Change an alert, or switch its blocking or email off. If the alert blocks, a lower limit blocks sooner, so read it first.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1119,7 +1150,7 @@ export const routes = {
 		path: '/api/resource/user_client_events/{id}',
 		query: [],
 		description:
-			'Change the details or length of an event. New details replace the old ones.',
+			'Change the details or length of an event. Details you send replace all the old ones, so read the event first and send what should stay.',
 		riskLevel: 'write',
 		empty: false,
 	},

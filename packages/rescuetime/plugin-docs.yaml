@@ -21,9 +21,10 @@ overviewNote: 'In RescueTime, open the API key management page (rescuetime.com/a
   for whole days. Free accounts sync every 30 minutes, paid ones every 3.
 
 
-  Durations are in seconds, with two exceptions: `focusSessions.listStarted` gives minutes, and the limit of an alert is in
-  hours. Times are ISO 8601 with a time zone, or Unix seconds. Entries for extra work, offline time and project time have
-  a key made of their start time and name: pass the `id` you got back unchanged.
+  Durations are in seconds, with these exceptions: `focusSessions.listStarted` and the block of an alert (`is_blocking`) are
+  in minutes, the limit of an alert (`amount`) is in hours, and `dailySummaries.listFeed` gives hours. Times are ISO 8601
+  with a time zone, or Unix seconds. Entries for extra work, offline time and project time have a key made of their start
+  time and name: pass the `id` you got back unchanged.
 
 
   To name what a goal or alert measures, use a taxonomy and an item in it. `taxonomies.list` has the kinds, and `categories.list`,
@@ -85,6 +86,12 @@ apiExamples:
       body:
         account:
           window_titles_enabled: false
+  accounts.startRecording:
+    args:
+      id: 456
+      body:
+        account:
+          window_titles_enabled: true
   accounts.setBeta:
     args:
       body:
@@ -491,8 +498,27 @@ apiExamples:
           taxonomy_id: 4
           taxon_id: 2
           amount: 0.5
+          is_blocking: 0
           via_client: true
+          via_email: false
           message: 30 min of distractions
+  alerts.createBlocking:
+    args:
+      body:
+        alert:
+          taxonomy_id: 4
+          taxon_id: 2
+          amount: 0.5
+          is_blocking: 30
+          via_client: true
+          via_email: false
+          message: 30 min of distractions
+  alerts.updateBlocking:
+    args:
+      id: 123
+      body:
+        alert:
+          is_blocking: -1
   alerts.update:
     args:
       id: 123

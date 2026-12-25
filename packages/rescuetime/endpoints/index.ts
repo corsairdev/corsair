@@ -78,6 +78,7 @@ export const endpoints = {
 	accounts: {
 		get: operation('accounts.get'),
 		update: operation('accounts.update'),
+		startRecording: operation('accounts.startRecording'),
 		setBeta: operation('accounts.setBeta'),
 	},
 	organizations: {
@@ -214,6 +215,8 @@ export const endpoints = {
 	alerts: {
 		list: operation('alerts.list'),
 		create: operation('alerts.create'),
+		createBlocking: operation('alerts.createBlocking'),
+		updateBlocking: operation('alerts.updateBlocking'),
 		update: operation('alerts.update'),
 		remove: operation('alerts.remove'),
 		listTriggered: operation('alerts.listTriggered'),

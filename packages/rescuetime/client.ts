@@ -11,7 +11,7 @@ export async function send(
 	const route = routes[id];
 	const { method } = route;
 	let target = route.path.replace(/\{([\w-]+)\}/g, (_, field: string) =>
-		encodeURIComponent(String(args[field])),
+		encodeURIComponent(plainKey(String(args[field]))),
 	);
 	if ('kind' in args)
 		target = target.replace(
@@ -128,7 +128,7 @@ export async function send(
 			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 			if ('noReply' in route) {
-				// Any other JSON means it worked, because the vendor documents no reply here.
+				// The vendor documents no reply here. Blank, true or a record without an error is a finished change; false, 0 or a word isn't.
 				const said =
 					data && typeof data === 'object'
 						? (data as {
@@ -136,18 +136,19 @@ export async function send(
 								errors?: object;
 								success?: boolean;
 							})
-						: {};
-				if (
-					said.error ||
-					said.success === false ||
-					(Array.isArray(said.errors) && said.errors.length)
-				) {
+						: undefined;
+				const failed =
+					said &&
+					(said.error ||
+						said.success === false ||
+						(Array.isArray(said.errors) ? said.errors.length : said.errors));
+				if (failed || (!said && data !== true && data !== null)) {
 					accepted = false;
 					throw new Error();
 				}
 				return null;
 			}
-
+			if (id.startsWith('devices.')) return withoutPushTokens(data);
 			return data;
 		} catch (e) {
 			if (e instanceof ApiError) throw e;
@@ -182,7 +183,12 @@ function parseJson(text: string): unknown {
 function errorInfo(data: unknown) {
 	const v =
 		data && typeof data === 'object' && !Array.isArray(data)
-			? (data as { success?: boolean; error?: string; messages?: string })
+			? (data as {
+					success?: boolean;
+					error?: string | boolean;
+					errors?: object;
+					messages?: string;
+				})
 			: undefined;
 	const error =
 		typeof v?.error === 'string'
@@ -190,12 +196,33 @@ function errorInfo(data: unknown) {
 			: undefined;
 	// The older API answers a wrong key with 400 and this text.
 	return {
-		failed: v?.success === false || Boolean(error),
+		failed:
+			v?.success === false ||
+			Boolean(v?.error) ||
+			Boolean(v?.errors && Object.keys(v.errors).length),
 		badKey: error === 'key_not_found',
 		code: error,
 		field: undefined,
 		status: 400,
 	};
+}
+// A device record can hold tokens that push to the phone.
+function withoutPushTokens(data: unknown): unknown {
+	if (Array.isArray(data)) return data.map(withoutPushTokens);
+	if (!data || typeof data !== 'object') return data;
+	return Object.fromEntries(
+		Object.entries(data)
+			.filter(([k]) => !/push.*token/i.test(k))
+			.map(([k, v]) => [k, withoutPushTokens(v)]),
+	);
+}
+// A single record comes with its key already encoded, a list with the plain key. Both must reach the same entry.
+function plainKey(key: string) {
+	try {
+		return /%[0-9a-f]{2}/i.test(key) ? decodeURIComponent(key) : key;
+	} catch {
+		return key;
+	}
 }
 const offlineKinds = {
 	focus: 'focus_work',
