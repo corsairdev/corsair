@@ -1,11 +1,11 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -205,10 +205,26 @@ export const trengoEndpointInputSchemas = {
 			components: z
 				.array(
 					z.strictObject({
-						type: z.enum(['HEADER', 'FOOTER', 'BUTTONS']),
-						sub_type: z.string().optional(),
-						value: z.string(),
-						details: z.string().optional(),
+						type: z
+							.enum(['HEADER', 'FOOTER', 'BUTTONS'])
+							.describe('HEADER, FOOTER or BUTTONS.'),
+						sub_type: z
+							.string()
+							.optional()
+							.describe(
+								'HEADER: TEXT, IMAGE, VIDEO or DOCUMENT. FOOTER: leave it out, or CODE_EXPIRATION for an AUTHENTICATION template. BUTTONS: QUICK_REPLY, URL, PHONE_NUMBER, or OTP for an AUTHENTICATION template.',
+							),
+						value: z
+							.string()
+							.describe(
+								'Text header and footer: the text, up to 60 characters, without placeholders. Media header: the integer id of a file from Upload a file (JPG or PNG for IMAGE, MP4 for VIDEO, PDF for DOCUMENT). CODE_EXPIRATION footer: minutes, 1 to 90. Button: the button text, 2 to 25 characters.',
+							),
+						details: z
+							.string()
+							.optional()
+							.describe(
+								'URL button: the full URL, up to 2000 characters. A dynamic URL ends in {{1}}, for example https://example.com/orders/{{1}}, and needs an example in button_url_examples. PHONE_NUMBER button: the phone number with + and the country code. Leave it out for other components.',
+							),
 					}),
 				)
 				.optional()
@@ -267,7 +283,11 @@ export const trengoEndpointInputSchemas = {
 				identifier: z
 					.strictObject({
 						type: z.enum(['ID', 'PHONE', 'EMAIL']),
-						value: z.string(),
+						value: z
+							.union([z.string(), z.number().int()])
+							.describe(
+								'When identifying the contact by email, it must be a valid email address. When identifying the contact by phone number, it must be provided in E.164 format (e.g., +316123456789). When identifying the contact by ID, it must be an existing contact ID.',
+							),
 					})
 					.optional()
 					.describe(
@@ -275,16 +295,22 @@ export const trengoEndpointInputSchemas = {
 					),
 				attributes: z
 					.strictObject({
-						name: z.string().optional(),
-						phone: z.string().optional(),
-						email: z.string().optional(),
-						groups: z.array(z.number().int()).optional(),
+						name: z.string().optional().describe('The contact name'),
+						phone: z.string().optional().describe('The contact phone number.'),
+						email: z.string().optional().describe('The contact email address.'),
+						groups: z
+							.array(z.number().int())
+							.optional()
+							.describe('The groups this contact is in'),
 						custom_fields: z
 							.union([
 								z.array(z.strictObject({ id: id, value: z.string() })),
 								z.strictObject({ id: id, value: z.string() }),
 							])
-							.optional(),
+							.optional()
+							.describe(
+								'One custom field as {id, value}, which is what the API reference shows, or a list.',
+							),
 					})
 					.optional()
 					.describe(
@@ -295,7 +321,16 @@ export const trengoEndpointInputSchemas = {
 				'The contact associated with the current journey, such as the recipient of messages sent during this journey.',
 			),
 		variables: z
-			.array(z.strictObject({ key: z.string(), value: z.string() }))
+			.array(
+				z.strictObject({
+					key: z
+						.string()
+						.describe('The name of the variable. Max 75 characters.'),
+					value: z
+						.string()
+						.describe('The value of the variable. Max 255 characters.'),
+				}),
+			)
 			.optional()
 			.describe(
 				'An optional field to send custom data to your webhook, such as a status_url or order_id, with a maximum of 32 variables.',
@@ -334,9 +369,7 @@ export const trengoEndpointInputSchemas = {
 	}),
 	'messages.addNote': z.strictObject({
 		ticket_id: segment.describe('The ticket id'),
-		message: z
-			.string()
-			.describe('The message. May contain HTML when sending emails.'),
+		message: z.string().describe('The note.'),
 	}),
 	'channels.listVoice': z.strictObject({}),
 	'reports.getHistogram': z.strictObject({
@@ -451,9 +484,21 @@ export const trengoEndpointInputSchemas = {
 			params: z
 				.array(
 					z.strictObject({
-						type: z.enum(['body', 'header', 'button', 'otp']),
-						key: z.union([z.string(), z.number().int()]),
-						value: z.union([z.string(), z.number().int()]),
+						type: z
+							.enum(['body', 'header', 'button', 'otp'])
+							.describe(
+								'What it fills: text in the body, a media header, a button address or a one-time code.',
+							),
+						key: z
+							.union([z.string(), z.number().int()])
+							.describe(
+								'body: {{1}}, {{2}} and so on. header: image, video or document. button: 0 for the first button, 1 for the second. otp: {{1}}.',
+							),
+						value: z
+							.union([z.string(), z.number().int()])
+							.describe(
+								'body: the text for the placeholder. header: the file ID from files.upload, or text. button: the end of the address. otp: the code.',
+							),
 					}),
 				)
 				.optional()
@@ -622,7 +667,14 @@ export const trengoEndpointInputSchemas = {
 		variables: z
 			.union([
 				z.array(z.strictObject({ key: z.string(), value: z.string() })),
-				z.strictObject({ key: z.string(), value: z.string() }),
+				z.strictObject({
+					key: z
+						.string()
+						.describe('The name of the variable. Max 75 characters.'),
+					value: z
+						.string()
+						.describe('The value of the variable. Max 255 characters.'),
+				}),
 			])
 			.describe(
 				'One variable as {key, value}, which is what the API reference shows, or a list of up to 32. Others keep their value.',

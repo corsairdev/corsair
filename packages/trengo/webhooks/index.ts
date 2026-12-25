@@ -121,7 +121,9 @@ function kind(
 	if (type || (!has('ticket_id') && !has('contact_id'))) return undefined;
 	if (has('ivr_menu_route_number_id')) return 'CALL_ROUTED';
 	if (has('failure_reason')) return 'CALL_MISSED';
-	if (has('from') || has('to') || has('direction')) return 'CALL';
+	// Every call has a direction but a missed one, which can come without a reason.
+	if (has('direction')) return 'CALL';
+	if (has('from') || has('to')) return 'CALL_MISSED';
 	if (has('message_id')) return has('contact_id') ? 'POSTED' : 'NOTE';
 	if (!has('ticket_id')) return 'CONTACT';
 	if (has('merged_and_deleted_ticket_id')) return 'MERGED';

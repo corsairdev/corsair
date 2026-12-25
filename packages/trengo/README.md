@@ -17,11 +17,11 @@ pnpm add @corsair-dev/trengo
 | `boards.setCardPeople` | `trengo.api.boards.setCardPeople` | `destructive` | Set the owners or the contacts of a card. The list you send takes the place of the one there. What you leave out stays. |
 | `boards.updateCard` | `trengo.api.boards.updateCard` | `write` | Rename a card or move it to another stage. What you leave out stays. |
 | `channels.listVoice` | `trengo.api.channels.listVoice` | `read` | List the voice channels. Their passwords are left out. |
-| `contacts.create` | `trengo.api.contacts.create` | `write` | Add a contact to a channel. Trengo does not say what happens when the email or phone number is there already, so search with contacts.list first. Journeys and rules of the account may message the customer. |
+| `contacts.create` | `trengo.api.contacts.create` | `write` | Add a contact to a channel. If the email or phone number is there already, Trengo adds nobody and returns the contact that has it. It does not say whether the name you send changes that contact. Journeys and rules of the account may message the customer. |
 | `contacts.delete` | `trengo.api.contacts.delete` | `destructive` | Delete a contact. |
 | `contacts.get` | `trengo.api.contacts.get` | `read` | Get one contact. |
 | `contacts.list` | `trengo.api.contacts.list` | `read` | List contacts, or search them by email, phone number or name. |
-| `contacts.update` | `trengo.api.contacts.update` | `destructive` | Change the name or the groups of a contact. The groups you send take the place of those there. Trengo does not say what happens to a value you leave out, so send both. |
+| `contacts.update` | `trengo.api.contacts.update` | `destructive` | Change the name or the groups of a contact. The groups you send take the place of those there. Trengo does not say what happens to a value you leave out, and contacts.get does not show the groups. So to change only the name, ask which groups the contact is in and send them too. |
 | `files.upload` | `trengo.api.files.upload` | `write` | Upload an image (JPEG or PNG, 5 MB), video (MP4, 16 MB) or document (PDF or DOCX, 5 MB) for a WhatsApp template. The reply has the ID and the web address of the file. |
 | `journeys.abortRun` | `trengo.api.journeys.abortRun` | `destructive` | Stop a run. It cannot go on afterwards. |
 | `journeys.run` | `trengo.api.journeys.run` | `destructive` | Start a journey for a contact. The journey can send messages. An unknown phone number or email becomes a new contact, and attributes change a contact that exists. |
@@ -32,9 +32,9 @@ pnpm add @corsair-dev/trengo
 | `messages.send` | `trengo.api.messages.send` | `destructive` | Send a message to the customer of a ticket, through the channel of the ticket. |
 | `profiles.create` | `trengo.api.profiles.create` | `write` | Create a profile, which joins the contacts of one person or company. |
 | `reports.getHistogram` | `trengo.api.reports.getHistogram` | `read` | Get one ticket metric over time, by hour, day, week, month or year. |
-| `reports.getMetrics` | `trengo.api.reports.getMetrics` | `read` | Get totals for a period, such as new tickets and first response time. |
-| `reports.listAgents` | `trengo.api.reports.listAgents` | `read` | List the performance of each person: replies, assigned and closed tickets, and response times. |
-| `reports.listTickets` | `trengo.api.reports.listTickets` | `read` | List tickets with their resolution and response times. |
+| `reports.getMetrics` | `trengo.api.reports.getMetrics` | `read` | Get totals for a period, such as new tickets and first response time. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds. |
+| `reports.listAgents` | `trengo.api.reports.listAgents` | `read` | List the performance of each person: replies, assigned and closed tickets, and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds. |
+| `reports.listTickets` | `trengo.api.reports.listTickets` | `read` | List tickets with their resolution and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds. |
 | `tickets.assign` | `trengo.api.tickets.assign` | `write` | Assign a ticket to a person or a team. Journeys and rules of the account may message the customer. |
 | `tickets.close` | `trengo.api.tickets.close` | `write` | Close a ticket. The API has no call to open it again. Journeys and rules of the account may message the customer. |
 | `tickets.create` | `trengo.api.tickets.create` | `write` | Open a ticket for a contact in a channel. Write to the customer with messages.send. Journeys and rules of the account may message the customer. |

@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { createCorsair, processWebhook } from 'corsair';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { trengo } from './index';
 
 // A delivery is handled without a request to anyone.
@@ -142,6 +143,12 @@ const cases: [string, Record<string, string>, string, object][] = [
 			duration: '9',
 			failureReason: 'NO_AGENTS_AVAILABLE',
 		},
+	],
+	[
+		'VOICE_CALL_MISSED without a reason',
+		call,
+		'call.missed',
+		{ ticketId: '1', contactId: '2', channelId: '736' },
 	],
 	[
 		'VOICE_CALL_ROUTE_NUMBER',
@@ -299,6 +306,52 @@ test.each(cases)(
 		);
 	},
 );
+
+test('runs under the tenant whose secret fitted', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'trengo', 'harbor');
+		const seen: unknown[] = [];
+		const corsair = createCorsair({
+			plugins: [
+				trengo({
+					webhookHooks: {
+						message: {
+							posted: {
+								before: (ctx, args) => {
+									seen.push(ctx.tenantId);
+									return { ctx, args };
+								},
+							},
+						},
+					},
+				}),
+			],
+			database: db,
+			kek: '0123456789abcdef0123456789abcdef',
+			multiTenancy: true,
+		});
+		const { keys } = corsair.withTenant('harbor').trengo;
+		await keys.issue_new_dek();
+		await keys.set_webhook_signature('harbor-secret');
+		// The steps from the docs: check the raw form with the secret of a tenant, then hand over the fields with that tenant.
+		const request = signed(inbound, 'harbor-secret');
+		const stored = await keys.get_webhook_signature();
+		expect(await contract.verify(request, stored!)).toBe(true);
+		expect(
+			await processWebhook(
+				corsair,
+				request.headers,
+				Object.fromEntries(new URLSearchParams(request.rawBody)),
+				{ tenantId: 'harbor' },
+				{ plugin: 'trengo', hubVerified: true },
+			),
+		).toMatchObject({ action: 'message.posted', response: { success: true } });
+		expect(seen).toEqual(['harbor']);
+	} finally {
+		cleanup();
+	}
+});
 
 test('knows every event, and leaves others alone', () => {
 	expect(new Set(cases.map(([, , name]) => name))).toEqual(

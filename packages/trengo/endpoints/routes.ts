@@ -16,7 +16,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List the performance of each person: replies, assigned and closed tickets, and response times.',
+			'List the performance of each person: replies, assigned and closed tickets, and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds.',
 	},
 	'tickets.assign': {
 		method: 'POST',
@@ -115,7 +115,7 @@ export const routes = {
 		repeat: ['channel_id'],
 		riskLevel: 'write',
 		description:
-			'Add a contact to a channel. Trengo does not say what happens when the email or phone number is there already, so search with contacts.list first. Journeys and rules of the account may message the customer.',
+			'Add a contact to a channel. If the email or phone number is there already, Trengo adds nobody and returns the contact that has it. It does not say whether the name you send changes that contact. Journeys and rules of the account may message the customer.',
 	},
 	'contacts.get': {
 		method: 'GET',
@@ -131,7 +131,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change the name or the groups of a contact. The groups you send take the place of those there. Trengo does not say what happens to a value you leave out, so send both.',
+			'Change the name or the groups of a contact. The groups you send take the place of those there. Trengo does not say what happens to a value you leave out, and contacts.get does not show the groups. So to change only the name, ask which groups the contact is in and send them too.',
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -231,7 +231,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Get totals for a period, such as new tickets and first response time.',
+			'Get totals for a period, such as new tickets and first response time. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds.',
 	},
 	'whatsapp.sendTemplate': {
 		method: 'POST',
@@ -263,7 +263,8 @@ export const routes = {
 			'start_after_ticket_id',
 		],
 		riskLevel: 'read',
-		description: 'List tickets with their resolution and response times.',
+		description:
+			'List tickets with their resolution and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds.',
 	},
 	'boards.updateCard': {
 		method: 'PUT',

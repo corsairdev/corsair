@@ -176,7 +176,7 @@ await corsair.trengo.api.channels.listVoice({});
 
 `contacts.create`
 
-Add a contact to a channel. Trengo does not say what happens when the email or phone number is there already, so search with contacts.list first. Journeys and rules of the account may message the customer.
+Add a contact to a channel. If the email or phone number is there already, Trengo adds nobody and returns the contact that has it. It does not say whether the name you send changes that contact. Journeys and rules of the account may message the customer.
 
 **Risk:** `write`
 
@@ -356,7 +356,7 @@ await corsair.trengo.api.contacts.list({});
 
 `contacts.update`
 
-Change the name or the groups of a contact. The groups you send take the place of those there. Trengo does not say what happens to a value you leave out, so send both.
+Change the name or the groups of a contact. The groups you send take the place of those there. Trengo does not say what happens to a value you leave out, and contacts.get does not show the groups. So to change only the name, ask which groups the contact is in and send them too.
 
 **Risk:** `destructive`
 
@@ -511,7 +511,7 @@ await corsair.trengo.api.journeys.run({
 {
   identifier?: {
     type: ID | PHONE | EMAIL,
-    value: string
+    value: string | number
   },
   attributes?: {
     name?: string,
@@ -627,7 +627,7 @@ await corsair.trengo.api.messages.addNote({ ticket_id: 25, message: 'Your order 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ticket_id` | `string \| number` | Yes | The ticket id |
-| `message` | `string` | Yes | The message. May contain HTML when sending emails. |
+| `message` | `string` | Yes | The note. |
 
 
 
@@ -930,7 +930,7 @@ await corsair.trengo.api.reports.getHistogram({ metric: 'created_tickets', start
 
 `reports.getMetrics`
 
-Get totals for a period, such as new tickets and first response time.
+Get totals for a period, such as new tickets and first response time. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds.
 
 **Risk:** `read`
 
@@ -982,7 +982,7 @@ await corsair.trengo.api.reports.getMetrics({
 
 `reports.listAgents`
 
-List the performance of each person: replies, assigned and closed tickets, and response times.
+List the performance of each person: replies, assigned and closed tickets, and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds.
 
 **Risk:** `read`
 
@@ -1057,7 +1057,7 @@ await corsair.trengo.api.reports.listAgents({});
 
 `reports.listTickets`
 
-List tickets with their resolution and response times.
+List tickets with their resolution and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds.
 
 **Risk:** `read`
 
