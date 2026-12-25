@@ -756,6 +756,7 @@ export const BaseProviders = [
 	'krisp',
 	'memberful',
 	'meraki',
+	'onepagecrm',
 	'ontraport',
 	'ovhcloud',
 	'plugandpay',
@@ -2568,6 +2569,7 @@ export const ProviderDisplayNames = {
 	krisp: 'Krisp',
 	memberful: 'Memberful',
 	meraki: 'Cisco Meraki',
+	onepagecrm: 'OnePageCRM',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
 	plugandpay: 'Plug&Pay',
@@ -4387,6 +4389,7 @@ export type AllProviders =
 	| 'krisp'
 	| 'memberful'
 	| 'meraki'
+	| 'onepagecrm'
 	| 'ontraport'
 	| 'ovhcloud'
 	| 'plugandpay'
