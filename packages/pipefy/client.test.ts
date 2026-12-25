@@ -103,6 +103,44 @@ it('says when the service account is not accepted, and tries afresh next time', 
 	expect(await api.users.me({})).toEqual({ id: '1' });
 });
 
+it('says when there were too many sign-ins', async () => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 429 }));
+	const error = await caught(app().users.me({}));
+	expect(error).toMatchObject({ status: 429 });
+	expect(error.message).toContain('too many requests');
+});
+
+it('never repeats a name that holds the key or the token', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(token('one-token'));
+	for (const secret of ['fixture-secret', 'one-token']) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				data: { moveCardToPhase: null },
+				errors: [
+					{
+						message: 'x',
+						extensions: { code: `E_${secret}`, argumentName: `a.${secret}.b` },
+					},
+				],
+			}),
+		);
+		const error = await caught(
+			api.cards.move({ card_id: '1', destination_phase_id: '2' }),
+		);
+		expect(error.message).toContain('failed (422)');
+		expect(error.message).not.toContain(secret);
+	}
+});
+
+it('leaves who can find a pipe out of its other settings', async () => {
+	const preferences = { findable: true, inboxEmailEnabled: true };
+	await expect(app().pipes.update({ id: '1', preferences })).rejects.toThrow(
+		'findable',
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+
 it('turns an error inside a good reply into words', async () => {
 	const api = app();
 	mock.mockResolvedValueOnce(token());
@@ -380,11 +418,27 @@ it('hides what the address and headers of a webhook or automation hold', async (
 			headers: '[set]',
 		},
 	});
-	await expect(
-		api.webhooks.update({
-			id: '2',
-			url: 'https://example.org/hook?token=[set]',
-		}),
-	).rejects.toThrow('stands for a value');
+	for (const refused of [
+		() =>
+			api.webhooks.update({
+				id: '2',
+				url: 'https://example.org/hook?token=[set]',
+			}),
+		() =>
+			api.webhooks.update({ id: '2', url: 'https://example.org/?a=%5Bset%5D' }),
+		() => api.webhooks.update({ id: '2', headers: '[set]' }),
+		() =>
+			api.automations.update({
+				id: '3',
+				action_params: { url: '//[set]@a.org' },
+			}),
+	])
+		await expect(refused()).rejects.toThrow('stands for a value');
 	expect(mock).toHaveBeenCalledTimes(3);
+	// Only the address and the headers are ever shown with the mark.
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { updateWebhook: { webhook: { id: '2' } } } }),
+	);
+	await api.webhooks.update({ id: '2', name: 'Cards [set] today' });
+	expect(mock).toHaveBeenCalledTimes(4);
 });

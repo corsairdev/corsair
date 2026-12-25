@@ -105,6 +105,13 @@ function problem(_status: number, body: unknown): Problem {
 	return code === undefined ? {} : refusal(errors);
 }
 
+/** Codes and names come from the reply, so one that touches a secret is not repeated. */
+const isPlain = (value: string, secrets: readonly string[]) =>
+	/^[\w.[\]-]{1,96}$/.test(value) &&
+	!secrets.some(
+		(secret) => secret && (secret.includes(value) || value.includes(secret)),
+	);
+
 function failed(
 	id: string,
 	status: number,
@@ -112,9 +119,9 @@ function failed(
 	// Any part of a reply; only plain words are repeated.
 	code?: unknown,
 	fields: readonly string[] = [],
+	secrets: readonly string[] = [],
 ) {
-	// Codes and names come from the reply.
-	const plain = (value: unknown) => /^[\w.[\]-]{1,96}$/.test(String(value));
+	const plain = (value: unknown) => isPlain(String(value), secrets);
 	const named = fields.filter(plain).slice(0, 12);
 	const write = (routes[id as Id]?.riskLevel ?? 'read') !== 'read';
 	return new ApiError(
@@ -157,7 +164,13 @@ async function exchange(clientId: string, key: string): Promise<Grant> {
 					401,
 					'the credentials were not accepted, so check the Client ID and Client Secret of the service account',
 				)
-			: failed('sign-in', response.status, 'the server had a fault');
+			: failed(
+					'sign-in',
+					response.status,
+					response.status === 429
+						? 'too many requests, so wait before you try again'
+						: 'the server had a fault',
+				);
 	const { access_token, expires_in } = Object(
 		await response.json().catch(() => undefined),
 	);
@@ -233,8 +246,16 @@ function masked(value: unknown): unknown {
 	);
 }
 
+/** The fields of a change that `masked` hides in a reply. */
+function shown(value: unknown): unknown[] {
+	if (!value || typeof value !== 'object') return [];
+	return Object.entries(value).flatMap(([name, inner]) =>
+		name === 'url' || name === 'headers' ? [inner] : shown(inner),
+	);
+}
+
 /** The path of an error in the tidied reply. */
-function where(path: unknown, list: boolean) {
+function where(path: unknown, list: boolean, secrets: readonly string[]) {
 	if (!Array.isArray(path)) return;
 	const parts = path
 		.slice(1)
@@ -246,11 +267,20 @@ function where(path: unknown, list: boolean) {
 					: [part],
 		);
 	const text = [...(list ? ['items'] : []), ...parts].join('.');
-	return parts.length && /^[\w.]{1,200}$/.test(text) ? text : undefined;
+	return parts.length &&
+		/^[\w.]{1,200}$/.test(text) &&
+		!secrets.some((secret) => secret && text.includes(secret))
+		? text
+		: undefined;
 }
 
 /** What the reply holds for this operation, or the refusal in words. */
-function result(id: Id, document: Document, reply: unknown) {
+function result(
+	id: Id,
+	document: Document,
+	reply: unknown,
+	secrets: readonly string[],
+) {
 	const { data, errors } = Object(reply);
 	const value = Object(data)[document.field];
 	const refused = Array.isArray(errors) && errors.length > 0;
@@ -258,7 +288,7 @@ function result(id: Id, document: Document, reply: unknown) {
 	if (shown === null || shown === undefined) {
 		if (refused) {
 			const { status, text, code, fields } = refusal(errors);
-			throw failed(id, status, text, code, fields);
+			throw failed(id, status, text, code, fields, secrets);
 		}
 		if (value === null) throw failed(id, 404, MISSING);
 		if (value === undefined)
@@ -277,6 +307,7 @@ function result(id: Id, document: Document, reply: unknown) {
 				: 'Pipefy answered that it did not do this',
 			undefined,
 			told.flatMap((error) => Object(error).field ?? []).map(String),
+			secrets,
 		);
 	const tidied = /^(webhooks|automations)\./.test(id)
 		? masked(tidy(value))
@@ -286,7 +317,7 @@ function result(id: Id, document: Document, reply: unknown) {
 	const named = new Set<string>();
 	let unnamed = 0;
 	for (const error of refused ? errors : []) {
-		const path = where(Object(error).path, Array.isArray(tidied));
+		const path = where(Object(error).path, Array.isArray(tidied), secrets);
 		if (path && named.size < 50) named.add(path);
 		else if (!path || !named.has(path)) unnamed++;
 	}
@@ -300,7 +331,7 @@ function result(id: Id, document: Document, reply: unknown) {
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key, clientId } = JSON.parse(resolved);
 	const document: Document = documents[id];
-	if (/^(webhooks|automations)\./.test(id)) refuseHidden(args);
+	if (/^(webhooks|automations)\./.test(id)) refuseHidden(...shown(args));
 	const { file: input, ...rest } = args;
 	const upload =
 		id === 'files.upload'
@@ -336,8 +367,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				variables: document.input ? { input: numbered } : numbered,
 			};
 	// Pipefy also refuses a token inside a reply with status 200, so both are read here.
-	const ask = async (token: string) =>
-		result(
+	const ask = async (token: string) => {
+		const secrets = [key, clientId, token];
+		return result(
 			id,
 			document,
 			await run(
@@ -347,12 +379,14 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				{
 					base: 'https://api.pipefy.com',
 					headers: { Authorization: `Bearer ${token}` },
-					secrets: [key, clientId, token],
+					secrets,
 				},
 				{ body },
 				problem,
 			),
+			secrets,
 		);
+	};
 	const first = await grant(clientId, key);
 	const value = await ask(first.token).catch(async (error) => {
 		// A held token may have ended early. Status 401 means that nothing ran.

@@ -49,10 +49,6 @@ const phaseInputInput = z.strictObject({
 	name: z.string().optional().describe('The phase name'),
 });
 const repoPreferenceInputInput = z.strictObject({
-	findable: z
-		.boolean()
-		.optional()
-		.describe('Can be added to Company portal flag'),
 	inboxEmailEnabled: z
 		.boolean()
 		.optional()

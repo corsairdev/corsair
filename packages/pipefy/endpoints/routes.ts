@@ -334,7 +334,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the name, look, due time or views of a pipe. pipes.setCardRules sets who may edit or delete cards.',
+			'Change the name, look, due time, views or email inbox of a pipe. pipes.setCardRules sets who may edit or delete cards.',
 	},
 	'pipes.setPublicForm': {
 		method: 'POST',
@@ -357,7 +357,8 @@ export const routes = {
 		path: '/graphql',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Copy pipes, or create them from templates.',
+		description:
+			'Copy pipes, or create them from templates. A copy brings the automations of its pipe along, with new ids.',
 	},
 	'pipes.delete': {
 		method: 'POST',
