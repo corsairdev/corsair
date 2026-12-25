@@ -672,6 +672,7 @@ export const BaseProviders = [
 	'gladia',
 	'glean',
 	'gleap',
+	'glide',
 	'globalping',
 	'gmail',
 	'gmicloud',
@@ -2541,6 +2542,7 @@ export const ProviderDisplayNames = {
 	gladia: 'Gladia',
 	glean: 'Glean',
 	gleap: 'Gleap',
+	glide: 'Glide',
 	globalping: 'Globalping',
 	gmail: 'Gmail',
 	gmicloud: 'GMI Cloud',
@@ -4417,6 +4419,7 @@ export type AllProviders =
 	| 'gladia'
 	| 'glean'
 	| 'gleap'
+	| 'glide'
 	| 'globalping'
 	| 'gmail'
 	| 'gmicloud'
