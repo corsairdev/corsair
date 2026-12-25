@@ -5755,154 +5755,204 @@ export const glpiEndpointInputSchemas = {
 			.optional()
 			.describe('Records on one page. Left out, 100'),
 	}),
-	'notes.list': z.strictObject({
-		itemtype: z
-			.enum([
-				'Computer',
-				'Monitor',
-				'NetworkEquipment',
-				'Peripheral',
-				'Phone',
-				'Printer',
-				'Appliance',
-				'Software',
-				'SoftwareLicense',
-				'Certificate',
-				'Supplier',
-				'Budget',
-				'Change',
-				'Problem',
-				'Project',
-				'ProjectTask',
-				'Group',
-				'Entity',
-			])
-			.describe('Type of the record'),
-		items_id: whole.describe('Id of the record'),
-		start: z
-			.number()
-			.int()
-			.min(0)
-			.optional()
-			.describe(
-				'How many records to skip. For the next page, add the number of items you got',
-			),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(1000)
-			.optional()
-			.describe('Records on one page. Left out, 100'),
-	}),
-	'notes.create': z.strictObject({
-		itemtype: z
-			.enum([
-				'Computer',
-				'Monitor',
-				'NetworkEquipment',
-				'Peripheral',
-				'Phone',
-				'Printer',
-				'Appliance',
-				'Software',
-				'SoftwareLicense',
-				'Certificate',
-				'Supplier',
-				'Budget',
-				'Change',
-				'Problem',
-				'Project',
-				'ProjectTask',
-				'Group',
-				'Entity',
-			])
-			.describe('Type of the record'),
-		items_id: whole.describe('Id of the record'),
-		content: z.string().min(1).describe('Text. HTML, or plain text'),
-	}),
-	'notes.get': z.strictObject({
-		itemtype: z
-			.enum([
-				'Computer',
-				'Monitor',
-				'NetworkEquipment',
-				'Peripheral',
-				'Phone',
-				'Printer',
-				'Appliance',
-				'Software',
-				'SoftwareLicense',
-				'Certificate',
-				'Supplier',
-				'Budget',
-				'Change',
-				'Problem',
-				'Project',
-				'ProjectTask',
-				'Group',
-				'Entity',
-			])
-			.describe('Type of the record'),
-		items_id: whole.describe('Id of the record'),
-		id: whole.describe('Id from notes.list'),
-	}),
-	'notes.update': z.strictObject({
-		itemtype: z
-			.enum([
-				'Computer',
-				'Monitor',
-				'NetworkEquipment',
-				'Peripheral',
-				'Phone',
-				'Printer',
-				'Appliance',
-				'Software',
-				'SoftwareLicense',
-				'Certificate',
-				'Supplier',
-				'Budget',
-				'Change',
-				'Problem',
-				'Project',
-				'ProjectTask',
-				'Group',
-				'Entity',
-			])
-			.describe('Type of the record'),
-		items_id: whole.describe('Id of the record'),
-		id: whole.describe('Id from notes.list'),
-		content: z
-			.string()
-			.min(1)
-			.describe('The whole new text. HTML, or plain text'),
-	}),
-	'notes.delete': z.strictObject({
-		itemtype: z
-			.enum([
-				'Computer',
-				'Monitor',
-				'NetworkEquipment',
-				'Peripheral',
-				'Phone',
-				'Printer',
-				'Appliance',
-				'Software',
-				'SoftwareLicense',
-				'Certificate',
-				'Supplier',
-				'Budget',
-				'Change',
-				'Problem',
-				'Project',
-				'ProjectTask',
-				'Group',
-				'Entity',
-			])
-			.describe('Type of the record'),
-		items_id: whole.describe('Id of the record'),
-		id: whole.describe('Id from notes.list'),
-	}),
+	'notes.list': z
+		.strictObject({
+			itemtype: z
+				.enum([
+					'Computer',
+					'Monitor',
+					'NetworkEquipment',
+					'Peripheral',
+					'Phone',
+					'Printer',
+					'Appliance',
+					'Software',
+					'SoftwareLicense',
+					'Certificate',
+					'Supplier',
+					'Budget',
+					'Change',
+					'Problem',
+					'Project',
+					'ProjectTask',
+					'Group',
+					'Entity',
+				])
+				.describe('Type of the record'),
+			items_id: z
+				.union([
+					z.number().int().min(0),
+					z.string().regex(/^(0|[1-9]\d{0,14})$/),
+				])
+				.describe('Id of the record. 0 is the root entity'),
+			start: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe(
+					'How many records to skip. For the next page, add the number of items you got',
+				),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(1000)
+				.optional()
+				.describe('Records on one page. Left out, 100'),
+		})
+		.refine(
+			(value) => value.itemtype === 'Entity' || String(value.items_id) !== '0',
+			'Only an Entity can have the id 0',
+		),
+	'notes.create': z
+		.strictObject({
+			itemtype: z
+				.enum([
+					'Computer',
+					'Monitor',
+					'NetworkEquipment',
+					'Peripheral',
+					'Phone',
+					'Printer',
+					'Appliance',
+					'Software',
+					'SoftwareLicense',
+					'Certificate',
+					'Supplier',
+					'Budget',
+					'Change',
+					'Problem',
+					'Project',
+					'ProjectTask',
+					'Group',
+					'Entity',
+				])
+				.describe('Type of the record'),
+			items_id: z
+				.union([
+					z.number().int().min(0),
+					z.string().regex(/^(0|[1-9]\d{0,14})$/),
+				])
+				.describe('Id of the record. 0 is the root entity'),
+			content: z.string().min(1).describe('Text. HTML, or plain text'),
+		})
+		.refine(
+			(value) => value.itemtype === 'Entity' || String(value.items_id) !== '0',
+			'Only an Entity can have the id 0',
+		),
+	'notes.get': z
+		.strictObject({
+			itemtype: z
+				.enum([
+					'Computer',
+					'Monitor',
+					'NetworkEquipment',
+					'Peripheral',
+					'Phone',
+					'Printer',
+					'Appliance',
+					'Software',
+					'SoftwareLicense',
+					'Certificate',
+					'Supplier',
+					'Budget',
+					'Change',
+					'Problem',
+					'Project',
+					'ProjectTask',
+					'Group',
+					'Entity',
+				])
+				.describe('Type of the record'),
+			items_id: z
+				.union([
+					z.number().int().min(0),
+					z.string().regex(/^(0|[1-9]\d{0,14})$/),
+				])
+				.describe('Id of the record. 0 is the root entity'),
+			id: whole.describe('Id from notes.list'),
+		})
+		.refine(
+			(value) => value.itemtype === 'Entity' || String(value.items_id) !== '0',
+			'Only an Entity can have the id 0',
+		),
+	'notes.update': z
+		.strictObject({
+			itemtype: z
+				.enum([
+					'Computer',
+					'Monitor',
+					'NetworkEquipment',
+					'Peripheral',
+					'Phone',
+					'Printer',
+					'Appliance',
+					'Software',
+					'SoftwareLicense',
+					'Certificate',
+					'Supplier',
+					'Budget',
+					'Change',
+					'Problem',
+					'Project',
+					'ProjectTask',
+					'Group',
+					'Entity',
+				])
+				.describe('Type of the record'),
+			items_id: z
+				.union([
+					z.number().int().min(0),
+					z.string().regex(/^(0|[1-9]\d{0,14})$/),
+				])
+				.describe('Id of the record. 0 is the root entity'),
+			id: whole.describe('Id from notes.list'),
+			content: z
+				.string()
+				.min(1)
+				.describe('The whole new text. HTML, or plain text'),
+		})
+		.refine(
+			(value) => value.itemtype === 'Entity' || String(value.items_id) !== '0',
+			'Only an Entity can have the id 0',
+		),
+	'notes.delete': z
+		.strictObject({
+			itemtype: z
+				.enum([
+					'Computer',
+					'Monitor',
+					'NetworkEquipment',
+					'Peripheral',
+					'Phone',
+					'Printer',
+					'Appliance',
+					'Software',
+					'SoftwareLicense',
+					'Certificate',
+					'Supplier',
+					'Budget',
+					'Change',
+					'Problem',
+					'Project',
+					'ProjectTask',
+					'Group',
+					'Entity',
+				])
+				.describe('Type of the record'),
+			items_id: z
+				.union([
+					z.number().int().min(0),
+					z.string().regex(/^(0|[1-9]\d{0,14})$/),
+				])
+				.describe('Id of the record. 0 is the root entity'),
+			id: whole.describe('Id from notes.list'),
+		})
+		.refine(
+			(value) => value.itemtype === 'Entity' || String(value.items_id) !== '0',
+			'Only an Entity can have the id 0',
+		),
 	'slas.list': z.strictObject({
 		filter: filters(sLAFields)
 			.optional()

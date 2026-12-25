@@ -636,3 +636,27 @@ describe('errors', () => {
 		).toContain('only a link');
 	});
 });
+
+it('keeps notes on the root entity, which has the id 0', async () => {
+	const api = client();
+	mock.mockResolvedValueOnce(token());
+	mock.mockImplementation(async (_, init) =>
+		init?.method === 'POST'
+			? Response.json({ id: 5 }, { status: 201 })
+			: Response.json({ id: 5 }),
+	);
+	const root = { itemtype: 'Entity', items_id: 0 } as const;
+	await api.notes.create({ ...root, content: 'x' });
+	await api.notes.update({ ...root, id: 5, content: 'y' });
+	expect(sent().map(([method, path]) => [method, path])).toEqual([
+		['POST', '/Entity/0/Note'],
+		['GET', '/Entity/0/Note/5'],
+		['PATCH', '/Entity/0/Note/5'],
+	]);
+	mock.mockClear();
+	for (const items_id of [0, '0'])
+		await expect(
+			api.notes.list({ itemtype: 'Computer', items_id }),
+		).rejects.toThrow('Only an Entity');
+	expect(mock).not.toHaveBeenCalled();
+});
