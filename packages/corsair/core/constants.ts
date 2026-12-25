@@ -1757,6 +1757,7 @@ export const BaseProviders = [
 	'workday',
 	'workdayadaptiveplanning',
 	'workiom',
+	'workiz',
 	'workos',
 	'worksnaps',
 	'worldbank',
@@ -3567,6 +3568,7 @@ export const ProviderDisplayNames = {
 	workday: 'Workday',
 	workdayadaptiveplanning: 'Workday Adaptive Planning',
 	workiom: 'Workiom',
+	workiz: 'Workiz',
 	workos: 'WorkOS',
 	worksnaps: 'Worksnaps',
 	worldbank: 'World Bank',
@@ -5384,6 +5386,7 @@ export type AllProviders =
 	| 'workday'
 	| 'workdayadaptiveplanning'
 	| 'workiom'
+	| 'workiz'
 	| 'workos'
 	| 'worksnaps'
 	| 'worldbank'
