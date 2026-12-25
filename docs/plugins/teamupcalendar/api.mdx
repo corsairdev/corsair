@@ -826,6 +826,11 @@ await corsair.teamupcalendar.api.events.get({ eventId: '180353891' });
     update_dt?: string | number | null,
     email_hash?: string | number | null
   }[] | null,
+  notes?: string | number | null,
+  subcalendar_id?: string | number | null,
+  signup_count?: number | string | null,
+  signup_deadline_enabled?: boolean | number | string | null,
+  duration?: number | string | null,
   history?: {
     created?: {
       by?: string | number | null,
@@ -981,7 +986,12 @@ await corsair.teamupcalendar.api.events.list({ startDate: '2027-01-15', endDate:
     creation_dt?: string | number | null,
     update_dt?: string | number | null,
     email_hash?: string | number | null
-  }[] | null
+  }[] | null,
+  notes?: string | number | null,
+  subcalendar_id?: string | number | null,
+  signup_count?: number | string | null,
+  signup_deadline_enabled?: boolean | number | string | null,
+  duration?: number | string | null
 }[]
 ```
 </Accordion>
@@ -1085,7 +1095,12 @@ await corsair.teamupcalendar.api.events.listChanged({ modifiedSince: Math.floor(
     creation_dt?: string | number | null,
     update_dt?: string | number | null,
     email_hash?: string | number | null
-  }[] | null
+  }[] | null,
+  notes?: string | number | null,
+  subcalendar_id?: string | number | null,
+  signup_count?: number | string | null,
+  signup_deadline_enabled?: boolean | number | string | null,
+  duration?: number | string | null
 }[]
 ```
 </Accordion>
@@ -1195,7 +1210,12 @@ await corsair.teamupcalendar.api.events.search({ query: 'site visit', startDate:
     creation_dt?: string | number | null,
     update_dt?: string | number | null,
     email_hash?: string | number | null
-  }[] | null
+  }[] | null,
+  notes?: string | number | null,
+  subcalendar_id?: string | number | null,
+  signup_count?: number | string | null,
+  signup_deadline_enabled?: boolean | number | string | null,
+  duration?: number | string | null
 }[]
 ```
 </Accordion>
@@ -1263,8 +1283,8 @@ await corsair.teamupcalendar.api.events.update({
 | `start_dt` | `string \| number` | Yes | Start, such as 2027-01-15T10:00:00 in the time zone of the calendar, or a Unix time in seconds |
 | `end_dt` | `string \| number` | Yes | End, such as 2027-01-15T11:00:00, or a Unix time in seconds |
 | `all_day` | `boolean` | Yes | true for an all-day event, false for one with times |
-| `rrule` | `string` | Yes | Rule for a recurring event, in the iCal RRULE format, or an empty text for no rule |
-| `notes` | `string` | Yes | Text of the event. An empty text clears it |
+| `rrule` | `string \| null` | Yes | Rule for a recurring event, in the iCal RRULE format, or an empty text for no rule |
+| `notes` | `string \| null` | Yes | Text of the event. An empty text clears it. Read it in the format you send, which inputFormat names |
 | `version` | `string \| null` | No | Version you read. The change fails when the event has another one by now |
 | `remote_id` | `string \| number \| null` | No | This can be used to link Teamup events to events in third-party applications. |
 | `redit` | `single \| future \| all` | No | For a recurring event: single is this occurrence, future is it and all later ones, all is the whole series |
@@ -1278,7 +1298,25 @@ await corsair.teamupcalendar.api.events.update({
 | `comments_enabled` | `boolean` | Yes | Whether people can comment |
 | `comments_visibility` | `all_users \| users_with_modify_permission \| null` | No | — |
 | `custom` | `Record<string, JsonValue> \| null` | No | Values of custom fields by their id. calendar.get lists the fields |
-| `attachments` | `object[]` | No | Files to add, as attachments.upload returns them, and files to remove as id with deleted true. Other files stay |
+| `attachments` | `object[] \| null` | No | Files to add, as attachments.upload returns them, and files to remove as id with deleted true. Files as events.get gives them stay |
+| `id` | `any` | No | Read only: it is not sent |
+| `subcalendar_remote_ids` | `any` | No | Read only: it is not sent |
+| `creation_dt` | `any` | No | Read only: it is not sent |
+| `update_dt` | `any` | No | Read only: it is not sent |
+| `delete_dt` | `any` | No | Read only: it is not sent |
+| `tz` | `any` | No | Read only: it is not sent |
+| `series_id` | `any` | No | Read only: it is not sent |
+| `ristart_dt` | `any` | No | Read only: it is not sent |
+| `rsstart_dt` | `any` | No | Read only: it is not sent |
+| `readonly` | `any` | No | Read only: it is not sent |
+| `comments` | `any` | No | Read only: it is not sent |
+| `signups` | `any` | No | Read only: it is not sent |
+| `subcalendar_id` | `any` | No | Read only: it is not sent |
+| `signup_count` | `any` | No | Read only: it is not sent |
+| `signup_deadline_enabled` | `any` | No | Read only: it is not sent |
+| `duration` | `any` | No | Read only: it is not sent |
+| `history` | `any` | No | Read only: it is not sent |
+| `reminders` | `any` | No | Read only: it is not sent |
 
 <AccordionGroup>
 <Accordion title="attachments full type">
@@ -1293,8 +1331,10 @@ await corsair.teamupcalendar.api.events.update({
   } | {
     id: string,
     deleted: true
+  } | {
+    id: string
   }
-)[]
+)[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1769,12 +1809,14 @@ await corsair.teamupcalendar.api.reminders.setDefaults({
 
 ```text
 {
+  id?: number,
+  event_id?: any,
+  res_id?: any,
+  all_day: boolean,
   transport: string,
   offset: string,
   tz: string,
-  time_of_day?: string | null,
-  id?: number,
-  all_day: boolean
+  time_of_day?: string | null
 }[]
 ```
 </Accordion>
@@ -1838,6 +1880,10 @@ await corsair.teamupcalendar.api.reminders.setForEvent({
 
 ```text
 {
+  id?: any,
+  event_id?: any,
+  res_id?: any,
+  all_day?: any,
   transport: string,
   offset: string,
   tz: string,

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { calendar } from './client';
 import { teamupcalendar } from './index';
@@ -21,7 +23,7 @@ const api = createCorsair({
 }).teamupcalendar.api;
 const refusal = (id: string, status: number) =>
 	Response.json({ error: { id, title: 'private title' } }, { status });
-const body = () => JSON.parse(String(mock.mock.calls[0]![1]?.body));
+const body = () => JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
 
 test('takes a calendar key or the whole link', () => {
 	for (const raw of [
@@ -86,10 +88,12 @@ test('leaves secret keys and hashes out, and custom fields as they are', async (
 		keys: [{ id: 7, role: 'admin' }],
 	});
 	mock.mockResolvedValueOnce(
-		new Response(`URL:https://teamup.com/${secret}/events/5`),
+		new Response(
+			`BEGIN:VCALENDAR\r\nURL:https://teamup.com/${secret}/events/5\r\nEND:VCALENDAR`,
+		),
 	);
 	expect(await api.events.exportIcs({ eventId: '5' })).toBe(
-		'URL:https://teamup.com/calendar/events/5',
+		'BEGIN:VCALENDAR\r\nURL:https://teamup.com/calendar/events/5\r\nEND:VCALENDAR',
 	);
 });
 
@@ -227,4 +231,97 @@ describe('attachments.upload', () => {
 			'the calendar link does not allow this',
 		);
 	});
+});
+
+test('refuses a calendar file that is empty or none', async () => {
+	for (const wrong of ['', ' \n', '<html>Sign in</html>', 'Hello', '{}']) {
+		mock.mockResolvedValueOnce(new Response(wrong));
+		await expect(api.events.exportIcs({ eventId: '5' })).rejects.toThrow(
+			/the answer is (empty|not a calendar file)/,
+		);
+	}
+});
+
+test('visits no file address before Teamup gives an upload address', async () => {
+	mock.mockResolvedValueOnce(refusal('no_permission', 403));
+	await expect(
+		api.attachments.upload({
+			file: { url: 'https://files.example.com/plan.txt' },
+		}),
+	).rejects.toThrow('the calendar link does not allow this');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+test('takes an event back as it was read', async () => {
+	// The event of the delivery Teamup signs in its own library, with notes as events.get gives them.
+	const {
+		dispatch: [{ event }],
+	} = JSON.parse(
+		JSON.parse(readFileSync(join(__dirname, 'teamup-delivery.json'), 'utf8'))
+			.body,
+	);
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				event: { ...event, notes: '<p>Hi</p>', rrule: null, history: {} },
+			}),
+		)
+		.mockResolvedValueOnce(Response.json({ event: { id: event.id } }));
+	const { event: read } = await api.events.get({ eventId: event.id });
+	await api.events.update({
+		...read,
+		eventId: event.id,
+		title: 'Moved',
+		// The read types some of these more loosely.
+	} as never);
+	const sent = body();
+	expect(sent).toMatchObject({
+		id: event.id,
+		title: 'Moved',
+		notes: '<p>Hi</p>',
+		rrule: '',
+		all_day: event.all_day,
+		start_dt: event.start_dt,
+		version: event.version,
+		// The file of the event stays without being named.
+		attachments: [],
+	});
+	for (const name of ['history', 'signups', 'readonly', 'creation_dt', 'tz'])
+		expect(sent).not.toHaveProperty(name);
+	await expect(
+		api.events.update({
+			...read,
+			eventId: event.id,
+			attachments: [{ id: 'a', name: 'x', deleted: true }],
+		} as never),
+	).rejects.toThrow('attachments');
+});
+
+test('takes reminders back as they were read', async () => {
+	const own = { transport: 'email', offset: 'PT10M', tz: 'Europe/Amsterdam' };
+	const read = { ...own, id: 5, res_id: 3, all_day: false, time_of_day: null };
+	mock.mockImplementation(async () =>
+		Response.json({ reminders: [], data: [] }),
+	);
+	await api.reminders.setDefaults({ resId: 3, body: [read] });
+	expect(body()).toEqual([
+		{ ...own, id: 5, all_day: false, time_of_day: null },
+	]);
+	mock.mockClear();
+	await api.reminders.setForEvent({
+		eventId: '9',
+		body: [{ ...read, event_id: 9 }],
+	});
+	expect(body()).toEqual([{ ...own, time_of_day: null }]);
+});
+
+test('counts a flag given as undefined as left out', async () => {
+	mock.mockResolvedValueOnce(Response.json({ event: { id: '5' } }));
+	await api.events.create({
+		subcalendar_ids: [4822408],
+		start_dt: '2027-01-15T10:00:00',
+		end_dt: '2027-01-15T11:00:00',
+		signup_enabled: undefined,
+	});
+	expect(body()).toMatchObject({ signup_enabled: false, attachments: [] });
 });

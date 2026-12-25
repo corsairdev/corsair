@@ -51,10 +51,6 @@ const unclear = (step: string) =>
 
 /** Asks for an upload address, which is good for ten minutes, and sends the file there. */
 async function upload(key: string, base: string, input: FileInput) {
-	const { file, bytes, contentType } = await resolveFileInput(input, {
-		maxBytes: 25 * 1024 * 1024,
-		httpsOnly: true,
-	});
 	const asked = await fetch(`${base}/attachments/uploadurl`, {
 		headers: { 'Teamup-Token': key, Accept: 'application/json' },
 		redirect: 'manual',
@@ -75,6 +71,11 @@ async function upload(key: string, base: string, input: FileInput) {
 			text,
 		);
 	}
+	// Only now, so a file address is not visited for a key that Teamup refuses.
+	const { file, bytes, contentType } = await resolveFileInput(input, {
+		maxBytes: 25 * 1024 * 1024,
+		httpsOnly: true,
+	});
 	// The address is signed, so the keys stay out of this request.
 	const sent = await fetch(address, {
 		method: 'POST',
@@ -136,7 +137,7 @@ function withoutKey(value: unknown) {
 function origin(raw: unknown) {
 	const address = hidden(raw);
 	return typeof address === 'string'
-		? address.replace(/^([a-z]+:\/\/[^/?]*)[/?].+$/i, '$1/[set]')
+		? address.replace(/^([a-z]+:\/\/[^/?]*)[/?][\s\S]+$/i, '$1/[set]')
 		: address;
 }
 
@@ -150,11 +151,18 @@ function feed(value: unknown) {
 	};
 }
 
+// The reply has passed no schema yet, so anything can come in.
 function shown(id: string, reply: unknown, secret: string) {
 	const record = Object(reply);
 	// The file can link back to the calendar with its secret key.
-	if (id === 'events.exportIcs')
-		return String(reply).replaceAll(secret, 'calendar');
+	if (id === 'events.exportIcs') {
+		const file = String(reply);
+		if (!/^\uFEFF?\s*BEGIN:VCALENDAR/i.test(file))
+			throw new Error(
+				'Teamup Calendar events.exportIcs: the answer is not a calendar file.',
+			);
+		return file.replaceAll(secret, 'calendar');
+	}
 	if (/^(events|comments|signups)\./.test(id)) return withoutHashes(reply);
 	if (id === 'calendar.get' && record.configuration)
 		return {
@@ -187,8 +195,31 @@ function prepare(id: string, args: Loose): Loose {
 			attachments: [],
 			...args,
 		};
-	if (id === 'events.update')
-		return { attachments: [], ...args, id: String(args.eventId) };
+	if (id === 'events.update') {
+		// The input schema of this field is a list of records.
+		const files = (args.attachments ?? []) as Loose[];
+		return {
+			...args,
+			id: String(args.eventId),
+			notes: args.notes ?? '',
+			rrule: args.rrule ?? '',
+			// Files that are there stay without being named.
+			attachments: files.filter((file) => 'path' in file || 'deleted' in file),
+		};
+	}
+	if (id === 'reminders.setForEvent' || id === 'reminders.setDefaults') {
+		const dropped =
+			id === 'reminders.setDefaults'
+				? ['event_id', 'res_id']
+				: ['id', 'event_id', 'res_id', 'all_day'];
+		// The input schema of this field is a list of records.
+		const body = (args.body as Loose[]).map((reminder) =>
+			Object.fromEntries(
+				Object.entries(reminder).filter(([name]) => !dropped.includes(name)),
+			),
+		);
+		return { ...args, body };
+	}
 	if (id === 'keys.create') return { subcalendar_permissions: {}, ...args };
 	return args;
 }

@@ -33,6 +33,7 @@ test('accepts the delivery Teamup signed', async () => {
 });
 
 const event = JSON.parse(vendor.body).dispatch[0].event;
+// unknown: also shapes that Teamup would never send.
 const body = (dispatch: unknown) =>
 	JSON.stringify({ id: '01JB', calendar: 'jch4f8', dispatch });
 

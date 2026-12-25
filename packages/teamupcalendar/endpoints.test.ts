@@ -140,6 +140,25 @@ it.each(wire)('$id sends $method $path', async (c) => {
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 });
 
+it('sends no argument that is undefined', async () => {
+	for (const c of wire) {
+		const inputs = Object.keys(
+			(teamupcalendarEndpointSchemas[c.id].input as { shape?: object }).shape ??
+				{},
+		);
+		const optional = Object.fromEntries(
+			inputs.filter((n) => !(n in c.args)).map((n) => [n, undefined]),
+		);
+		mock.mockReset().mockImplementation(async () => Response.json(c.response));
+		// Only the request counts here.
+		await call(c.id, { ...optional, ...c.args }).catch(() => undefined);
+		const [address, init] = mock.mock.calls[0]!;
+		expect(decodeURIComponent(String(address))).not.toContain('undefined');
+		if (init?.body instanceof URLSearchParams || typeof init?.body === 'string')
+			expect(String(init.body)).not.toContain('undefined');
+	}
+});
+
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
 		Object.keys(teamupcalendarEndpointSchemas)

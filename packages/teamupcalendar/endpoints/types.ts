@@ -8,6 +8,8 @@ const segment = z
 		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+// unknown: a value from the read, of any type, that is not sent.
+const readOnly = z.unknown().optional();
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -29,6 +31,11 @@ const eventId = segment.refine(
 	'0 is not the id of an event',
 );
 const reminder = z.strictObject({
+	// The read has these too. They are accepted and not sent.
+	id: readOnly,
+	event_id: readOnly,
+	res_id: readOnly,
+	all_day: readOnly,
 	transport: z.string().min(1).describe('How to remind, such as email'),
 	offset: z
 		.string()
@@ -43,6 +50,10 @@ const reminder = z.strictObject({
 		.optional()
 		.describe('Time of day such as 08:00:00, for all-day events'),
 });
+/** A file the event already has, as events.get gives it. It stays, and is not sent. */
+const kept = z
+	.looseObject({ id: z.string().min(1) })
+	.refine((file) => !('deleted' in file), 'deleted goes with id alone');
 const defaultReminder = reminder.extend({
 	id: z
 		.number()
@@ -338,6 +349,11 @@ const eventReadReply = z.looseObject({
 	custom: map.nullish(),
 	comments: z.array(eventCommentReply).nullish(),
 	signups: z.array(eventSignupReply).nullish(),
+	notes: text.nullish(),
+	subcalendar_id: text.nullish(),
+	signup_count: count.nullish(),
+	signup_deadline_enabled: flag.nullish(),
+	duration: count.nullish(),
 });
 const eventWriteResponseReply = z.looseObject({
 	id: text.nullish(),
@@ -633,13 +649,17 @@ export const teamupcalendarEndpointInputSchemas = {
 			.describe('true for an all-day event, false for one with times'),
 		rrule: z
 			.string()
+			.nullable()
 			.describe(
 				'Rule for a recurring event, in the iCal RRULE format, or an empty text for no rule',
 			),
 		notes: z
 			.string()
 			.max(65535)
-			.describe('Text of the event. An empty text clears it'),
+			.nullable()
+			.describe(
+				'Text of the event. An empty text clears it. Read it in the format you send, which inputFormat names',
+			),
 		version: z
 			.string()
 			.max(12)
@@ -702,12 +722,31 @@ export const teamupcalendarEndpointInputSchemas = {
 						path: z.string(),
 					}),
 					z.strictObject({ id: z.string().min(1), deleted: z.literal(true) }),
+					kept,
 				]),
 			)
-			.optional()
+			.nullish()
 			.describe(
-				'Files to add, as attachments.upload returns them, and files to remove as id with deleted true. Other files stay',
+				'Files to add, as attachments.upload returns them, and files to remove as id with deleted true. Files as events.get gives them stay',
 			),
+		id: readOnly.describe('Read only: it is not sent'),
+		subcalendar_remote_ids: readOnly.describe('Read only: it is not sent'),
+		creation_dt: readOnly.describe('Read only: it is not sent'),
+		update_dt: readOnly.describe('Read only: it is not sent'),
+		delete_dt: readOnly.describe('Read only: it is not sent'),
+		tz: readOnly.describe('Read only: it is not sent'),
+		series_id: readOnly.describe('Read only: it is not sent'),
+		ristart_dt: readOnly.describe('Read only: it is not sent'),
+		rsstart_dt: readOnly.describe('Read only: it is not sent'),
+		readonly: readOnly.describe('Read only: it is not sent'),
+		comments: readOnly.describe('Read only: it is not sent'),
+		signups: readOnly.describe('Read only: it is not sent'),
+		subcalendar_id: readOnly.describe('Read only: it is not sent'),
+		signup_count: readOnly.describe('Read only: it is not sent'),
+		signup_deadline_enabled: readOnly.describe('Read only: it is not sent'),
+		duration: readOnly.describe('Read only: it is not sent'),
+		history: readOnly.describe('Read only: it is not sent'),
+		reminders: readOnly.describe('Read only: it is not sent'),
 	}),
 	'events.delete': z.strictObject({
 		eventId: eventId.describe('Event id'),
@@ -1213,6 +1252,11 @@ export const teamupcalendarEndpointOutputSchemas = {
 			custom: map.nullish(),
 			comments: z.array(eventCommentReply).nullish(),
 			signups: z.array(eventSignupReply).nullish(),
+			notes: text.nullish(),
+			subcalendar_id: text.nullish(),
+			signup_count: count.nullish(),
+			signup_deadline_enabled: flag.nullish(),
+			duration: count.nullish(),
 			history: eventHistoryReply.nullish(),
 			reminders: z.array(eventReminderReply).nullish(),
 		}),
