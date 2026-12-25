@@ -51,29 +51,39 @@ const status = z.enum([
 	'WITHHELD',
 	'UNKNOWN',
 ]);
+/** The registry answers a slip in the words in the same way as a search without studies. */
+const nothingFound = (reply: {
+	studies: object[];
+	totalCount?: number | null;
+}) =>
+	reply.studies.length || reply.totalCount
+		? undefined
+		: 'No study matches every input. That can be a slip in the request: small and, or and not are read as words, so write them in capitals. A misspelled word, an NCT number that does not exist and an unknown value in agg_filters find nothing either. Try fewer inputs before you say that there are no studies.';
 
 const operations = {
 	'studies.search': operation(
-		'Search clinical studies by condition, treatment, sponsor, place, status or ID. Without inputs it pages through every study.',
+		'Search clinical studies by condition, treatment, sponsor, place, status or ID. Without inputs it pages through every study. An empty reply has a note with what to check.',
 		z.strictObject({
 			condition: words
 				.optional()
 				.describe(
-					'Condition or disease. Plain words work, and AND, OR, NOT, brackets and "exact phrases" too.',
+					'Condition or disease. Plain words work, and AND, OR, NOT in capitals, brackets and "exact phrases" too. Small ones are read as words: diabetes or asthma finds 9 studies, diabetes OR asthma 30,000.',
 				),
 			intervention: words
 				.optional()
 				.describe(
-					'Drug, device, procedure or other treatment. Plain words work, and AND, OR, NOT, brackets and "exact phrases" too.',
+					'Drug, device, procedure or other treatment. Plain words work, and AND, OR, NOT in capitals, brackets and "exact phrases" too. Small ones are read as words: diabetes or asthma finds 9 studies, diabetes OR asthma 30,000.',
 				),
 			term: words
 				.optional()
 				.describe(
-					'Any other words, searched in most fields. AREA[Field]value searches one field, such as AREA[LocationCity]Boston.',
+					'Any other words, searched in most fields. AREA[Field]value searches one field, such as AREA[LocationCity]Boston. For studies with an open site in a city: SEARCH[Location](AREA[LocationCity]Boston AND AREA[LocationStatus]RECRUITING).',
 				),
 			location: words
 				.optional()
-				.describe('City, state, country or name of a site.'),
+				.describe(
+					'City, state, country or name of a site. The status is the one of the study. A site near by can be closed or not open yet: ask for LocationCity, LocationStatus and LocationContactName in fields, and check the site.',
+				),
 			title: words.optional().describe('Words in the title or acronym.'),
 			outcome: words.optional().describe('What the study measures.'),
 			sponsor: words.optional().describe('Lead sponsor or collaborator.'),
@@ -90,7 +100,9 @@ const operations = {
 				.array()
 				.min(1)
 				.optional()
-				.describe('Only studies with one of these recruitment statuses.'),
+				.describe(
+					'Only studies with one of these recruitment statuses. This is the status of the whole study, not of each site.',
+				),
 			near: z
 				.strictObject({
 					latitude: z.number().min(-90).max(90),
@@ -103,14 +115,16 @@ const operations = {
 				)
 				.optional()
 				.describe(
-					'Only studies with a site within this many miles of a point.',
+					'Only studies with a site within this many miles of a point. The status is the one of the study. A site near by can be closed or not open yet: ask for LocationCity, LocationStatus and LocationContactName in fields, and check the site.',
 				),
 			nct_ids: nctId
 				.array()
 				.min(1)
 				.max(1000)
 				.optional()
-				.describe('Only these studies.'),
+				.describe(
+					'Only these studies. A number that does not exist is left out of the reply, and the old number of a merged study returns the study under its new number.',
+				),
 			advanced: words
 				.optional()
 				.describe(
@@ -119,13 +133,13 @@ const operations = {
 			agg_filters: words
 				.optional()
 				.describe(
-					'The filters of the website, such as phase:3,results:with or sex:f,ages:child.',
+					'The filters of the website, such as phase:3,results:with or sex:f,ages:child. A value that does not exist, such as phase:9, finds nothing.',
 				),
 			fields: pieces
 				.min(1)
 				.optional()
 				.describe(
-					'Return only these parts, such as NCTId, BriefTitle, OverallStatus or a whole module such as EligibilityModule. A full study is about 17 KB on average. model.fields lists them all.',
+					'Return only these parts, such as NCTId, BriefTitle, OverallStatus or a whole module such as EligibilityModule. Name NCTId as well, or you cannot tell which study it is. A full study is about 17 KB on average. model.fields lists them all.',
 				),
 			sort: z
 				.string()
@@ -180,12 +194,13 @@ const operations = {
 				pageToken: a.page_token,
 			},
 		}),
+		nothingFound,
 	),
 	'studies.get': operation(
 		'Read one study: design, arms, eligibility, sites, contacts, outcomes and, when posted, results and side effects.',
 		z.strictObject({
 			nct_id: nctId.describe(
-				'NCT number, such as NCT04512547. An old number of a merged study works too.',
+				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare.',
 			),
 			fields: pieces
 				.min(1)
@@ -204,7 +219,7 @@ const operations = {
 		'Get a study as a citation in RIS format, for tools such as Zotero, EndNote or Mendeley.',
 		z.strictObject({
 			nct_id: nctId.describe(
-				'NCT number, such as NCT04512547. An old number of a merged study works too.',
+				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare.',
 			),
 		}),
 		exported,
@@ -218,7 +233,7 @@ const operations = {
 		'Get a study as a CSV table with a header row and one row.',
 		z.strictObject({
 			nct_id: nctId.describe(
-				'NCT number, such as NCT04512547. An old number of a merged study works too.',
+				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare.',
 			),
 		}),
 		exported,
@@ -232,7 +247,7 @@ const operations = {
 		'Get a study as a FHIR bundle, for health record systems.',
 		z.strictObject({
 			nct_id: nctId.describe(
-				'NCT number, such as NCT04512547. An old number of a merged study works too.',
+				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare.',
 			),
 		}),
 		FhirBundle,
@@ -277,7 +292,7 @@ const operations = {
 		() => ({ path: '/studies/enums' }),
 	),
 	'stats.sizes': operation(
-		'Read how many studies there are, their average size and the largest ones.',
+		'Read how many studies there are, their average size and the largest ones, in bytes.',
 		z.strictObject({}),
 		GzipStats,
 		() => ({ path: '/stats/size' }),

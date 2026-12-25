@@ -284,7 +284,7 @@ await corsair.clinicaltrials.api.stats.fieldValues({
 
 `stats.sizes`
 
-Read how many studies there are, their average size and the largest ones.
+Read how many studies there are, their average size and the largest ones, in bytes.
 
 **Risk:** `read`
 
@@ -349,7 +349,7 @@ await corsair.clinicaltrials.api.studies.exportCitation({ nct_id: 'NCT04512547' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too. |
+| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare. |
 
 
 
@@ -374,7 +374,7 @@ await corsair.clinicaltrials.api.studies.exportCsv({ nct_id: 'NCT04512547' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too. |
+| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare. |
 
 
 
@@ -399,7 +399,7 @@ await corsair.clinicaltrials.api.studies.get({ nct_id: 'NCT04512547' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too. |
+| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare. |
 | `fields` | `string[]` | No | Return only these parts, such as EligibilityModule or ContactsLocationsModule. Studies with results can be large. |
 
 
@@ -1036,7 +1036,7 @@ await corsair.clinicaltrials.api.studies.getFhir({ nct_id: 'NCT04512547' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too. |
+| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare. |
 
 
 
@@ -1071,7 +1071,7 @@ await corsair.clinicaltrials.api.studies.getFhir({ nct_id: 'NCT04512547' });
 
 `studies.search`
 
-Search clinical studies by condition, treatment, sponsor, place, status or ID. Without inputs it pages through every study.
+Search clinical studies by condition, treatment, sponsor, place, status or ID. Without inputs it pages through every study. An empty reply has a note with what to check.
 
 **Risk:** `read`
 
@@ -1079,7 +1079,8 @@ Search clinical studies by condition, treatment, sponsor, place, status or ID. W
 await corsair.clinicaltrials.api.studies.search({
 	condition: 'type 2 diabetes',
 	status: ['RECRUITING'],
-	fields: ['NCTId', 'BriefTitle', 'OverallStatus'],
+	near: { latitude: 42.36, longitude: -71.06, miles: 10 },
+	fields: ['NCTId', 'BriefTitle', 'OverallStatus', 'LocationCity', 'LocationStatus'],
 	count_total: true,
 	page_size: 2,
 });
@@ -1089,22 +1090,22 @@ await corsair.clinicaltrials.api.studies.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `condition` | `string` | No | Condition or disease. Plain words work, and AND, OR, NOT, brackets and "exact phrases" too. |
-| `intervention` | `string` | No | Drug, device, procedure or other treatment. Plain words work, and AND, OR, NOT, brackets and "exact phrases" too. |
-| `term` | `string` | No | Any other words, searched in most fields. AREA[Field]value searches one field, such as AREA[LocationCity]Boston. |
-| `location` | `string` | No | City, state, country or name of a site. |
+| `condition` | `string` | No | Condition or disease. Plain words work, and AND, OR, NOT in capitals, brackets and "exact phrases" too. Small ones are read as words: diabetes or asthma finds 9 studies, diabetes OR asthma 30,000. |
+| `intervention` | `string` | No | Drug, device, procedure or other treatment. Plain words work, and AND, OR, NOT in capitals, brackets and "exact phrases" too. Small ones are read as words: diabetes or asthma finds 9 studies, diabetes OR asthma 30,000. |
+| `term` | `string` | No | Any other words, searched in most fields. AREA[Field]value searches one field, such as AREA[LocationCity]Boston. For studies with an open site in a city: SEARCH[Location](AREA[LocationCity]Boston AND AREA[LocationStatus]RECRUITING). |
+| `location` | `string` | No | City, state, country or name of a site. The status is the one of the study. A site near by can be closed or not open yet: ask for LocationCity, LocationStatus and LocationContactName in fields, and check the site. |
 | `title` | `string` | No | Words in the title or acronym. |
 | `outcome` | `string` | No | What the study measures. |
 | `sponsor` | `string` | No | Lead sponsor or collaborator. |
 | `lead_sponsor` | `string` | No | Lead sponsor only. |
 | `study_id` | `string` | No | NCT number, or an ID the sponsor or a funder gave it. |
 | `patient` | `string` | No | Words that describe a patient, matched with the fields a patient would look at. |
-| `status` | `(ACTIVE_NOT_RECRUITING \| COMPLETED \| ENROLLING_BY_INVITATION \| NOT_YET_RECRUITING \| RECRUITING \| SUSPENDED \| TERMINATED \| WITHDRAWN \| AVAILABLE \| NO_LONGER_AVAILABLE \| TEMPORARILY_NOT_AVAILABLE \| APPROVED_FOR_MARKETING \| WITHHELD \| UNKNOWN)[]` | No | Only studies with one of these recruitment statuses. |
-| `near` | `object` | No | Only studies with a site within this many miles of a point. |
-| `nct_ids` | `string[]` | No | Only these studies. |
+| `status` | `(ACTIVE_NOT_RECRUITING \| COMPLETED \| ENROLLING_BY_INVITATION \| NOT_YET_RECRUITING \| RECRUITING \| SUSPENDED \| TERMINATED \| WITHDRAWN \| AVAILABLE \| NO_LONGER_AVAILABLE \| TEMPORARILY_NOT_AVAILABLE \| APPROVED_FOR_MARKETING \| WITHHELD \| UNKNOWN)[]` | No | Only studies with one of these recruitment statuses. This is the status of the whole study, not of each site. |
+| `near` | `object` | No | Only studies with a site within this many miles of a point. The status is the one of the study. A site near by can be closed or not open yet: ask for LocationCity, LocationStatus and LocationContactName in fields, and check the site. |
+| `nct_ids` | `string[]` | No | Only these studies. A number that does not exist is left out of the reply, and the old number of a merged study returns the study under its new number. |
 | `advanced` | `string` | No | A filter in the site's own search language, such as AREA[StartDate]RANGE[2024-01-01,MAX] or AREA[Phase]PHASE3. |
-| `agg_filters` | `string` | No | The filters of the website, such as phase:3,results:with or sex:f,ages:child. |
-| `fields` | `string[]` | No | Return only these parts, such as NCTId, BriefTitle, OverallStatus or a whole module such as EligibilityModule. A full study is about 17 KB on average. model.fields lists them all. |
+| `agg_filters` | `string` | No | The filters of the website, such as phase:3,results:with or sex:f,ages:child. A value that does not exist, such as phase:9, finds nothing. |
+| `fields` | `string[]` | No | Return only these parts, such as NCTId, BriefTitle, OverallStatus or a whole module such as EligibilityModule. Name NCTId as well, or you cannot tell which study it is. A full study is about 17 KB on average. model.fields lists them all. |
 | `sort` | `string[]` | No | Order by date or number fields, such as LastUpdatePostDate:desc, or @relevance. |
 | `count_total` | `boolean` | No | Also return totalCount. It comes with the first page only. |
 | `page_size` | `number` | No | How many studies to return, up to 1000. The default is 10. |
@@ -1129,6 +1130,7 @@ await corsair.clinicaltrials.api.studies.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string \| null` | No | — |
 | `nextPageToken` | `string \| null` | No | — |
 | `studies` | `object[]` | Yes | — |
 | `totalCount` | `number \| null` | No | — |

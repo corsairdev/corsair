@@ -532,6 +532,7 @@ export const Study = z.looseObject({
 	hasResults: z.boolean().nullish(),
 });
 export const PagedStudies = z.looseObject({
+	note: z.string().nullish(),
 	nextPageToken: z.string().nullish(),
 	studies: Study.array(),
 	totalCount: z.number().nullish(),

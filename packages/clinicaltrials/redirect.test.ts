@@ -89,3 +89,14 @@ it('checks statistics by their type', async () => {
 	reply({ type: 'INTEGER', min: 'invalid' });
 	await expect(read()).rejects.toThrow('unexpected reply');
 });
+it('says in an empty reply what to check, and only there', async () => {
+	const read = (body: object) => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(body));
+		return api.studies.search({ condition: 'diabetes or asthma' });
+	};
+	const { note } = await read({ totalCount: 0, studies: [] });
+	expect(note).toMatch(/in capitals.*NCT number.*agg_filters/);
+	expect(note).not.toContain('asthma');
+	expect((await read({ studies: [] })).note).toBe(note);
+	expect(await read({ studies: [study] })).not.toHaveProperty('note');
+});

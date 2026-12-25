@@ -8,11 +8,17 @@ Use **ClinicalTrials.gov** through Corsair: one client, typed API calls.
 
 [ClinicalTrials.gov](https://clinicaltrials.gov/) is the registry of clinical studies run by the U.S. National Library of Medicine. The plugin covers its [API v2](https://clinicaltrials.gov/data-api/api). No account or key is needed.
 
-Start with `studies.search`. `condition`, `intervention` and `location` take plain words. Use `status` for studies that take patients now, and `near` for sites close to a point. Name the parts you want in `fields`, because a full study is long. For one more page pass `nextPageToken` as `page_token` and keep the other inputs the same.
+Start with `studies.search`. `condition`, `intervention` and `location` take plain words. Use `status` for studies that take patients now, and `near` for sites close to a point.
+
+**A recruiting study near you may not recruit near you.** `status` belongs to the study, and `near` and `location` match any of its sites, also closed ones. Ask for `LocationCity`, `LocationStatus` and `LocationContactName`, and check the site itself. For one city, `term` can do it: `SEARCH[Location](AREA[LocationCity]Boston AND AREA[LocationStatus]RECRUITING)`.
+
+Write `AND`, `OR` and `NOT` in capitals, because small ones are read as words. A search that finds nothing returns a `note` with what to check.
+
+Name the parts you want in `fields`, because a full study is long. For one more page pass `nextPageToken` as `page_token` and keep the other inputs the same.
 
 For exact rules use `advanced` in the site's [search language](https://clinicaltrials.gov/find-studies/constructing-complex-search-queries), such as `AREA[Phase]PHASE3 AND AREA[StartDate]RANGE[2024-01-01,MAX]`. `model.fields` and `model.enums` list the field names and their values.
 
-The sponsor of a study writes its record. A study in the list has not been approved or recommended by the U.S. government. Talk to a doctor before joining one. The National Library of Medicine asks to be named as the source, to say when the data was last updated (`version.get`), and does not endorse Corsair. See the [terms](https://clinicaltrials.gov/about-site/terms-conditions).
+The sponsor of a study writes its record. A study in the list has not been approved or recommended by the U.S. government. Talk to a doctor before joining one. The [terms](https://clinicaltrials.gov/about-site/terms-conditions) ask you to name ClinicalTrials.gov as the source, to keep what you publish up to date, to show the date of the data (`version.get`) and to say what you changed. Email addresses from the registry must not be used for marketing. The National Library of Medicine does not endorse Corsair.
 
 **What you get:**
 
@@ -43,7 +49,8 @@ export const corsair = createCorsair({
 await corsair.clinicaltrials.api.studies.search({
 	condition: 'type 2 diabetes',
 	status: ['RECRUITING'],
-	fields: ['NCTId', 'BriefTitle', 'OverallStatus'],
+	near: { latitude: 42.36, longitude: -71.06, miles: 10 },
+	fields: ['NCTId', 'BriefTitle', 'OverallStatus', 'LocationCity', 'LocationStatus'],
 	count_total: true,
 	page_size: 2,
 });
