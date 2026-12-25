@@ -1,0 +1,266 @@
+---
+title: "Jellyfin API: Server"
+sidebarTitle: "Server"
+description: "Jellyfin API reference for Server: 5 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInfo
+
+`server.getInfo`
+
+Gives the version, name and state of the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.server.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalAddress` | `string \| number \| null` | No | — |
+| `ServerName` | `string \| number \| null` | No | — |
+| `Version` | `string \| number \| null` | No | — |
+| `OperatingSystem` | `string \| number \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `StartupWizardCompleted` | `boolean \| number \| string \| null` | No | — |
+| `HasPendingRestart` | `boolean \| number \| string \| null` | No | — |
+| `IsShuttingDown` | `boolean \| number \| string \| null` | No | — |
+| `CanSelfRestart` | `boolean \| number \| string \| null` | No | — |
+| `HasUpdateAvailable` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getLog
+
+`server.getLog`
+
+Gives a log file of the server as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.server.getLog({ name: 'log_20261225.log' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the log file, from server.listLogs |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## getStorage
+
+`server.getStorage`
+
+Gives the free space of the folders the server uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.server.getStorage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramDataFolder` | `object \| null` | No | — |
+| `WebFolder` | `object \| null` | No | — |
+| `ImageCacheFolder` | `object \| null` | No | — |
+| `CacheFolder` | `object \| null` | No | — |
+| `LogFolder` | `object \| null` | No | — |
+| `InternalMetadataFolder` | `object \| null` | No | — |
+| `TranscodingTempFolder` | `object \| null` | No | — |
+| `Libraries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ProgramDataFolder full type">
+
+```text
+{
+  Path?: string | number | null,
+  FreeSpace?: number | string | null,
+  UsedSpace?: number | string | null,
+  StorageType?: string | number | null,
+  DeviceId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="WebFolder full type">
+
+```text
+{
+  Path?: string | number | null,
+  FreeSpace?: number | string | null,
+  UsedSpace?: number | string | null,
+  StorageType?: string | number | null,
+  DeviceId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ImageCacheFolder full type">
+
+```text
+{
+  Path?: string | number | null,
+  FreeSpace?: number | string | null,
+  UsedSpace?: number | string | null,
+  StorageType?: string | number | null,
+  DeviceId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CacheFolder full type">
+
+```text
+{
+  Path?: string | number | null,
+  FreeSpace?: number | string | null,
+  UsedSpace?: number | string | null,
+  StorageType?: string | number | null,
+  DeviceId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LogFolder full type">
+
+```text
+{
+  Path?: string | number | null,
+  FreeSpace?: number | string | null,
+  UsedSpace?: number | string | null,
+  StorageType?: string | number | null,
+  DeviceId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="InternalMetadataFolder full type">
+
+```text
+{
+  Path?: string | number | null,
+  FreeSpace?: number | string | null,
+  UsedSpace?: number | string | null,
+  StorageType?: string | number | null,
+  DeviceId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TranscodingTempFolder full type">
+
+```text
+{
+  Path?: string | number | null,
+  FreeSpace?: number | string | null,
+  UsedSpace?: number | string | null,
+  StorageType?: string | number | null,
+  DeviceId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Libraries full type">
+
+```text
+{
+  Id?: string | number | null,
+  Name?: string | number | null,
+  Folders?: {
+    Path?: string | number | null,
+    FreeSpace?: number | string | null,
+    UsedSpace?: number | string | null,
+    StorageType?: string | number | null,
+    DeviceId?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`server.listLogs`
+
+Lists the log files of the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.server.listLogs({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  DateCreated?: string | number | null,
+  DateModified?: string | number | null,
+  Size?: number | string | null,
+  Name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restart
+
+`server.restart`
+
+Restarts the server. Everything that is playing stops.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.server.restart({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+

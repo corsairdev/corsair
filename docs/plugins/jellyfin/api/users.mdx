@@ -1,0 +1,392 @@
+---
+title: "Jellyfin API: Users"
+sidebarTitle: "Users"
+description: "Jellyfin API reference for Users: 6 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Adds a user. They may see all libraries until users.setAccess says otherwise.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.users.create({ Name: 'kim', Password: 'made-up-Pass-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | Name to sign in with |
+| `Password` | `string` | Yes | Password. Without one anybody could sign in, so it is required |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| number \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `HasPassword` | `boolean \| number \| string \| null` | No | — |
+| `LastLoginDate` | `string \| number \| null` | No | — |
+| `LastActivityDate` | `string \| number \| null` | No | — |
+| `Policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Policy full type">
+
+```text
+{
+  IsAdministrator?: boolean | number | string | null,
+  IsHidden?: boolean | number | string | null,
+  EnableCollectionManagement?: boolean | number | string | null,
+  EnableSubtitleManagement?: boolean | number | string | null,
+  EnableLyricManagement?: boolean | number | string | null,
+  IsDisabled?: boolean | number | string | null,
+  MaxParentalRating?: number | string | null,
+  MaxParentalSubRating?: number | string | null,
+  BlockedTags?: (string | number)[] | null,
+  AllowedTags?: (string | number)[] | null,
+  EnableUserPreferenceAccess?: boolean | number | string | null,
+  AccessSchedules?: {
+    Id?: string | number | null,
+    UserId?: string | number | null,
+    DayOfWeek?: string | number | null,
+    StartHour?: number | string | null,
+    EndHour?: number | string | null
+  }[] | null,
+  BlockUnratedItems?: (string | number)[] | null,
+  EnableRemoteControlOfOtherUsers?: boolean | number | string | null,
+  EnableSharedDeviceControl?: boolean | number | string | null,
+  EnableRemoteAccess?: boolean | number | string | null,
+  EnableLiveTvManagement?: boolean | number | string | null,
+  EnableLiveTvAccess?: boolean | number | string | null,
+  EnableMediaPlayback?: boolean | number | string | null,
+  EnableAudioPlaybackTranscoding?: boolean | number | string | null,
+  EnableVideoPlaybackTranscoding?: boolean | number | string | null,
+  EnablePlaybackRemuxing?: boolean | number | string | null,
+  ForceRemoteSourceTranscoding?: boolean | number | string | null,
+  EnableContentDeletion?: boolean | number | string | null,
+  EnableContentDeletionFromFolders?: (string | number)[] | null,
+  EnableContentDownloading?: boolean | number | string | null,
+  EnableSyncTranscoding?: boolean | number | string | null,
+  EnableMediaConversion?: boolean | number | string | null,
+  EnabledDevices?: (string | number)[] | null,
+  EnableAllDevices?: boolean | number | string | null,
+  EnabledChannels?: (string | number)[] | null,
+  EnableAllChannels?: boolean | number | string | null,
+  EnabledFolders?: (string | number)[] | null,
+  EnableAllFolders?: boolean | number | string | null,
+  InvalidLoginAttemptCount?: number | string | null,
+  LoginAttemptsBeforeLockout?: number | string | null,
+  MaxActiveSessions?: number | string | null,
+  EnablePublicSharing?: boolean | number | string | null,
+  BlockedMediaFolders?: (string | number)[] | null,
+  BlockedChannels?: (string | number)[] | null,
+  RemoteClientBitrateLimit?: number | string | null,
+  AuthenticationProviderId?: string | number | null,
+  PasswordResetProviderId?: string | number | null,
+  SyncPlayAccess?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Deletes a user with their playlists and what they watched. They are signed out everywhere.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.users.delete({ userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Id of the user, from users.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`users.get`
+
+Gives one user with their rights.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.users.get({ userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| number \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `HasPassword` | `boolean \| number \| string \| null` | No | — |
+| `LastLoginDate` | `string \| number \| null` | No | — |
+| `LastActivityDate` | `string \| number \| null` | No | — |
+| `Policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Policy full type">
+
+```text
+{
+  IsAdministrator?: boolean | number | string | null,
+  IsHidden?: boolean | number | string | null,
+  EnableCollectionManagement?: boolean | number | string | null,
+  EnableSubtitleManagement?: boolean | number | string | null,
+  EnableLyricManagement?: boolean | number | string | null,
+  IsDisabled?: boolean | number | string | null,
+  MaxParentalRating?: number | string | null,
+  MaxParentalSubRating?: number | string | null,
+  BlockedTags?: (string | number)[] | null,
+  AllowedTags?: (string | number)[] | null,
+  EnableUserPreferenceAccess?: boolean | number | string | null,
+  AccessSchedules?: {
+    Id?: string | number | null,
+    UserId?: string | number | null,
+    DayOfWeek?: string | number | null,
+    StartHour?: number | string | null,
+    EndHour?: number | string | null
+  }[] | null,
+  BlockUnratedItems?: (string | number)[] | null,
+  EnableRemoteControlOfOtherUsers?: boolean | number | string | null,
+  EnableSharedDeviceControl?: boolean | number | string | null,
+  EnableRemoteAccess?: boolean | number | string | null,
+  EnableLiveTvManagement?: boolean | number | string | null,
+  EnableLiveTvAccess?: boolean | number | string | null,
+  EnableMediaPlayback?: boolean | number | string | null,
+  EnableAudioPlaybackTranscoding?: boolean | number | string | null,
+  EnableVideoPlaybackTranscoding?: boolean | number | string | null,
+  EnablePlaybackRemuxing?: boolean | number | string | null,
+  ForceRemoteSourceTranscoding?: boolean | number | string | null,
+  EnableContentDeletion?: boolean | number | string | null,
+  EnableContentDeletionFromFolders?: (string | number)[] | null,
+  EnableContentDownloading?: boolean | number | string | null,
+  EnableSyncTranscoding?: boolean | number | string | null,
+  EnableMediaConversion?: boolean | number | string | null,
+  EnabledDevices?: (string | number)[] | null,
+  EnableAllDevices?: boolean | number | string | null,
+  EnabledChannels?: (string | number)[] | null,
+  EnableAllChannels?: boolean | number | string | null,
+  EnabledFolders?: (string | number)[] | null,
+  EnableAllFolders?: boolean | number | string | null,
+  InvalidLoginAttemptCount?: number | string | null,
+  LoginAttemptsBeforeLockout?: number | string | null,
+  MaxActiveSessions?: number | string | null,
+  EnablePublicSharing?: boolean | number | string | null,
+  BlockedMediaFolders?: (string | number)[] | null,
+  BlockedChannels?: (string | number)[] | null,
+  RemoteClientBitrateLimit?: number | string | null,
+  AuthenticationProviderId?: string | number | null,
+  PasswordResetProviderId?: string | number | null,
+  SyncPlayAccess?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the users with their rights. Their ids are what userId takes.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isHidden` | `boolean` | No | true gives only hidden tasks |
+| `isDisabled` | `boolean` | No | Filter by IsDisabled=true or false. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  Id?: string | number | null,
+  HasPassword?: boolean | number | string | null,
+  LastLoginDate?: string | number | null,
+  LastActivityDate?: string | number | null,
+  Policy?: {
+    IsAdministrator?: boolean | number | string | null,
+    IsHidden?: boolean | number | string | null,
+    EnableCollectionManagement?: boolean | number | string | null,
+    EnableSubtitleManagement?: boolean | number | string | null,
+    EnableLyricManagement?: boolean | number | string | null,
+    IsDisabled?: boolean | number | string | null,
+    MaxParentalRating?: number | string | null,
+    MaxParentalSubRating?: number | string | null,
+    BlockedTags?: (string | number)[] | null,
+    AllowedTags?: (string | number)[] | null,
+    EnableUserPreferenceAccess?: boolean | number | string | null,
+    AccessSchedules?: {
+      Id?: string | number | null,
+      UserId?: string | number | null,
+      DayOfWeek?: string | number | null,
+      StartHour?: number | string | null,
+      EndHour?: number | string | null
+    }[] | null,
+    BlockUnratedItems?: (string | number)[] | null,
+    EnableRemoteControlOfOtherUsers?: boolean | number | string | null,
+    EnableSharedDeviceControl?: boolean | number | string | null,
+    EnableRemoteAccess?: boolean | number | string | null,
+    EnableLiveTvManagement?: boolean | number | string | null,
+    EnableLiveTvAccess?: boolean | number | string | null,
+    EnableMediaPlayback?: boolean | number | string | null,
+    EnableAudioPlaybackTranscoding?: boolean | number | string | null,
+    EnableVideoPlaybackTranscoding?: boolean | number | string | null,
+    EnablePlaybackRemuxing?: boolean | number | string | null,
+    ForceRemoteSourceTranscoding?: boolean | number | string | null,
+    EnableContentDeletion?: boolean | number | string | null,
+    EnableContentDeletionFromFolders?: (string | number)[] | null,
+    EnableContentDownloading?: boolean | number | string | null,
+    EnableSyncTranscoding?: boolean | number | string | null,
+    EnableMediaConversion?: boolean | number | string | null,
+    EnabledDevices?: (string | number)[] | null,
+    EnableAllDevices?: boolean | number | string | null,
+    EnabledChannels?: (string | number)[] | null,
+    EnableAllChannels?: boolean | number | string | null,
+    EnabledFolders?: (string | number)[] | null,
+    EnableAllFolders?: boolean | number | string | null,
+    InvalidLoginAttemptCount?: number | string | null,
+    LoginAttemptsBeforeLockout?: number | string | null,
+    MaxActiveSessions?: number | string | null,
+    EnablePublicSharing?: boolean | number | string | null,
+    BlockedMediaFolders?: (string | number)[] | null,
+    BlockedChannels?: (string | number)[] | null,
+    RemoteClientBitrateLimit?: number | string | null,
+    AuthenticationProviderId?: string | number | null,
+    PasswordResetProviderId?: string | number | null,
+    SyncPlayAccess?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAccess
+
+`users.setAccess`
+
+Changes what a user may see and do. The plugin reads their rights first, so fields left out stay. Making someone an administrator is not possible here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.users.setAccess({
+	userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13',
+	EnableAllFolders: false,
+	EnabledFolders: ['f27caa37e5142225cceded48f6553502'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Id of the user, from users.list |
+| `IsDisabled` | `boolean` | No | true signs the person out everywhere and blocks them |
+| `IsHidden` | `boolean` | No | true hides the name on the sign-in page |
+| `EnableAllFolders` | `boolean` | No | true shows every library. false shows only EnabledFolders |
+| `EnabledFolders` | `string[]` | No | All libraries they may see, by ItemId from libraries.list. They replace the ones set before, and count when EnableAllFolders is false |
+| `MaxParentalRating` | `number \| null` | No | Highest age rating they may see, as a number. null removes the limit |
+| `BlockedTags` | `string[]` | No | Items with one of these tags are hidden from them. They replace the ones set before |
+| `EnableContentDeletion` | `boolean` | No | true lets them delete media files from any library |
+| `EnableContentDownloading` | `boolean` | No | true lets them download files |
+| `EnableRemoteAccess` | `boolean` | No | false lets them in only from the local network |
+| `EnableMediaPlayback` | `boolean` | No | false stops them from playing anything |
+| `EnableVideoPlaybackTranscoding` | `boolean` | No | false stops converting video for them |
+| `EnableLiveTvAccess` | `boolean` | No | true lets them watch live TV |
+| `EnableLiveTvManagement` | `boolean` | No | true lets them record TV |
+| `EnableSubtitleManagement` | `boolean` | No | true lets them change subtitles |
+| `EnableCollectionManagement` | `boolean` | No | true lets them change collections |
+| `EnableRemoteControlOfOtherUsers` | `boolean` | No | true lets them control the players of others |
+| `MaxActiveSessions` | `number` | No | Most players at the same time. 0 is no limit |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setPassword
+
+`users.setPassword`
+
+Gives a user a new password. They are signed out everywhere.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.users.setPassword({ userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13', NewPw: 'made-up-Pass-3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+| `NewPw` | `string` | Yes | The new password |
+
+
+
+**Output:** `null`
+
+
+---
+

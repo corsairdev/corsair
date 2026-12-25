@@ -1,0 +1,1271 @@
+---
+title: "Jellyfin API: Live Tv"
+sidebarTitle: "Live Tv"
+description: "Jellyfin API reference for Live Tv: 16 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelSeriesTimer
+
+`liveTv.cancelSeriesTimer`
+
+Stops recording a series and cancels its planned recordings. What is recorded stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.liveTv.cancelSeriesTimer({ timerId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | Id of the planned recording |
+
+
+
+**Output:** `null`
+
+
+---
+
+## cancelTimer
+
+`liveTv.cancelTimer`
+
+Cancels a planned recording, or stops one that is running.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.liveTv.cancelTimer({ timerId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | Id of the planned recording |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getGuideInfo
+
+`liveTv.getGuideInfo`
+
+Gives the first and last day of the TV guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.getGuideInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StartDate` | `string \| number \| null` | No | — |
+| `EndDate` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getInfo
+
+`liveTv.getInfo`
+
+Says whether live TV is set up.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Services` | `object[] \| null` | No | — |
+| `IsEnabled` | `boolean \| number \| string \| null` | No | — |
+| `EnabledUsers` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Services full type">
+
+```text
+{
+  Name?: string | number | null,
+  HomePageUrl?: string | number | null,
+  Status?: string | number | null,
+  StatusMessage?: string | number | null,
+  Version?: string | number | null,
+  HasUpdateAvailable?: boolean | number | string | null,
+  IsVisible?: boolean | number | string | null,
+  Tuners?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProgram
+
+`liveTv.getProgram`
+
+Gives one program of the TV guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.getProgram({ programId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `programId` | `string \| number` | Yes | Id of the program, from liveTv.listPrograms |
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| number \| null` | No | — |
+| `OriginalTitle` | `string \| number \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `PlaylistItemId` | `string \| number \| null` | No | — |
+| `DateCreated` | `string \| number \| null` | No | — |
+| `Container` | `string \| number \| null` | No | — |
+| `ForcedSortName` | `string \| number \| null` | No | — |
+| `PremiereDate` | `string \| number \| null` | No | — |
+| `MediaSources` | `object[] \| null` | No | — |
+| `CriticRating` | `number \| string \| null` | No | — |
+| `Path` | `string \| number \| null` | No | — |
+| `OfficialRating` | `string \| number \| null` | No | — |
+| `CustomRating` | `string \| number \| null` | No | — |
+| `ChannelId` | `string \| number \| null` | No | — |
+| `ChannelName` | `string \| number \| null` | No | — |
+| `Overview` | `string \| number \| null` | No | — |
+| `Taglines` | `(string \| number)[] \| null` | No | — |
+| `Genres` | `(string \| number)[] \| null` | No | — |
+| `CommunityRating` | `number \| string \| null` | No | — |
+| `RunTimeTicks` | `number \| string \| null` | No | — |
+| `ProductionYear` | `number \| string \| null` | No | — |
+| `IndexNumber` | `number \| string \| null` | No | — |
+| `IndexNumberEnd` | `number \| string \| null` | No | — |
+| `ParentIndexNumber` | `number \| string \| null` | No | — |
+| `ProviderIds` | `Record<string, string \| number> \| null` | No | — |
+| `IsFolder` | `boolean \| number \| string \| null` | No | — |
+| `ParentId` | `string \| number \| null` | No | — |
+| `Type` | `string \| number \| null` | No | — |
+| `People` | `object[] \| null` | No | — |
+| `Studios` | `object[] \| null` | No | — |
+| `UserData` | `object \| null` | No | — |
+| `RecursiveItemCount` | `number \| string \| null` | No | — |
+| `ChildCount` | `number \| string \| null` | No | — |
+| `SeriesName` | `string \| number \| null` | No | — |
+| `SeriesId` | `string \| number \| null` | No | — |
+| `SeasonId` | `string \| number \| null` | No | — |
+| `Status` | `string \| number \| null` | No | — |
+| `AirTime` | `string \| number \| null` | No | — |
+| `AirDays` | `(string \| number)[] \| null` | No | — |
+| `Tags` | `(string \| number)[] \| null` | No | — |
+| `Artists` | `(string \| number)[] \| null` | No | — |
+| `Album` | `string \| number \| null` | No | — |
+| `CollectionType` | `string \| number \| null` | No | — |
+| `AlbumId` | `string \| number \| null` | No | — |
+| `AlbumArtist` | `string \| number \| null` | No | — |
+| `SeasonName` | `string \| number \| null` | No | — |
+| `MediaStreams` | `object[] \| null` | No | — |
+| `ImageTags` | `Record<string, string \| number> \| null` | No | — |
+| `MediaType` | `string \| number \| null` | No | — |
+| `EndDate` | `string \| number \| null` | No | — |
+| `LockedFields` | `(string \| number)[] \| null` | No | — |
+| `LockData` | `boolean \| number \| string \| null` | No | — |
+| `SeriesTimerId` | `string \| number \| null` | No | — |
+| `StartDate` | `string \| number \| null` | No | — |
+| `EpisodeTitle` | `string \| number \| null` | No | — |
+| `IsSeries` | `boolean \| number \| string \| null` | No | — |
+| `IsLive` | `boolean \| number \| string \| null` | No | — |
+| `TimerId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="MediaSources full type">
+
+```text
+{
+  Id?: string | number | null,
+  Path?: string | number | null,
+  Container?: string | number | null,
+  Size?: number | string | null,
+  Name?: string | number | null,
+  RunTimeTicks?: number | string | null,
+  Bitrate?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="People full type">
+
+```text
+{
+  Name?: string | number | null,
+  Id?: string | number | null,
+  Role?: string | number | null,
+  Type?: string | number | null,
+  PrimaryImageTag?: string | number | null,
+  ImageBlurHashes?: {
+    Primary?: Record<string, string | number> | null,
+    Art?: Record<string, string | number> | null,
+    Backdrop?: Record<string, string | number> | null,
+    Banner?: Record<string, string | number> | null,
+    Logo?: Record<string, string | number> | null,
+    Thumb?: Record<string, string | number> | null,
+    Disc?: Record<string, string | number> | null,
+    Box?: Record<string, string | number> | null,
+    Screenshot?: Record<string, string | number> | null,
+    Menu?: Record<string, string | number> | null,
+    Chapter?: Record<string, string | number> | null,
+    BoxRear?: Record<string, string | number> | null,
+    Profile?: Record<string, string | number> | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Studios full type">
+
+```text
+{
+  Name?: string | number | null,
+  Id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="UserData full type">
+
+```text
+{
+  Rating?: number | string | null,
+  PlayedPercentage?: number | string | null,
+  UnplayedItemCount?: number | string | null,
+  PlaybackPositionTicks?: number | string | null,
+  PlayCount?: number | string | null,
+  IsFavorite?: boolean | number | string | null,
+  Likes?: boolean | number | string | null,
+  LastPlayedDate?: string | number | null,
+  Played?: boolean | number | string | null,
+  Key?: string | number | null,
+  ItemId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MediaStreams full type">
+
+```text
+{
+  Codec?: string | number | null,
+  Language?: string | number | null,
+  Title?: string | number | null,
+  DisplayTitle?: string | number | null,
+  BitRate?: number | string | null,
+  Channels?: number | string | null,
+  IsDefault?: boolean | number | string | null,
+  IsForced?: boolean | number | string | null,
+  IsHearingImpaired?: boolean | number | string | null,
+  Height?: number | string | null,
+  Width?: number | string | null,
+  Type?: string | number | null,
+  Index?: number | string | null,
+  IsExternal?: boolean | number | string | null,
+  Path?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimer
+
+`liveTv.getTimer`
+
+Gives one planned recording.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.getTimer({ timerId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | Id of the planned recording |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `ChannelId` | `string \| number \| null` | No | — |
+| `ChannelName` | `string \| number \| null` | No | — |
+| `ProgramId` | `string \| number \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `Overview` | `string \| number \| null` | No | — |
+| `StartDate` | `string \| number \| null` | No | — |
+| `EndDate` | `string \| number \| null` | No | — |
+| `Priority` | `number \| string \| null` | No | — |
+| `PrePaddingSeconds` | `number \| string \| null` | No | — |
+| `PostPaddingSeconds` | `number \| string \| null` | No | — |
+| `KeepUntil` | `string \| number \| null` | No | — |
+| `Status` | `string \| number \| null` | No | — |
+| `SeriesTimerId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listChannels
+
+`liveTv.listChannels`
+
+Lists the TV and radio channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.listChannels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `TV \| Radio` | No | TV or Radio |
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+| `isFavorite` | `boolean` | No | true gives favorites. It needs userId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrograms
+
+`liveTv.listPrograms`
+
+Lists what is on TV, by channel, time or kind.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.listPrograms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelIds` | `string[]` | No | Only these channels |
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `minStartDate` | `string` | No | Only what starts at this time or later |
+| `isAiring` | `boolean` | No | true gives only what is on now |
+| `maxStartDate` | `string` | No | Only what starts at this time or earlier |
+| `minEndDate` | `string` | No | Only what ends at this time or later |
+| `isMovie` | `boolean` | No | true gives only movies |
+| `isSeries` | `boolean` | No | true gives only shows |
+| `isNews` | `boolean` | No | true gives only news |
+| `isKids` | `boolean` | No | true gives only programs for children |
+| `isSports` | `boolean` | No | true gives only sports |
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+| `sortBy` | `(SortName \| Random \| DateCreated \| PremiereDate \| DatePlayed \| PlayCount \| CommunityRating \| CriticRating \| ProductionYear \| OfficialRating \| Runtime \| Album \| AlbumArtist \| Artist \| DateLastContentAdded \| ParentIndexNumber \| IndexNumber \| AiredEpisodeOrder \| IsFavoriteOrLiked \| Name \| StartDate)[]` | No | What to sort by, the first one first |
+| `sortOrder` | `(Ascending \| Descending)[]` | No | Ascending or Descending, one for each sortBy |
+| `genres` | `string[]` | No | Only these genres, by name |
+| `seriesTimerId` | `string \| number` | No | Only from this series recording |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecommended
+
+`liveTv.listRecommended`
+
+Recommends programs that are on now or soon.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.listRecommended({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+| `isAiring` | `boolean` | No | true gives only what is on now |
+| `isSeries` | `boolean` | No | true gives only shows |
+| `isMovie` | `boolean` | No | true gives only movies |
+| `isNews` | `boolean` | No | true gives only news |
+| `isKids` | `boolean` | No | true gives only programs for children |
+| `isSports` | `boolean` | No | true gives only sports |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecordings
+
+`liveTv.listRecordings`
+
+Lists TV recordings. items.delete deletes one with its file.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.listRecordings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string \| number` | No | Only this channel |
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+| `isInProgress` | `boolean` | No | true gives only what is being recorded now |
+| `seriesTimerId` | `string \| number` | No | Only from this series recording |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSeriesTimers
+
+`liveTv.listSeriesTimers`
+
+Lists the series that are recorded.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.listSeriesTimers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortOrder` | `Ascending \| Descending` | No | Ascending or Descending, one for each sortBy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Id?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  ProgramId?: string | number | null,
+  Name?: string | number | null,
+  Overview?: string | number | null,
+  StartDate?: string | number | null,
+  EndDate?: string | number | null,
+  Priority?: number | string | null,
+  PrePaddingSeconds?: number | string | null,
+  PostPaddingSeconds?: number | string | null,
+  KeepUntil?: string | number | null,
+  RecordAnyTime?: boolean | number | string | null,
+  SkipEpisodesInLibrary?: boolean | number | string | null,
+  RecordAnyChannel?: boolean | number | string | null,
+  KeepUpTo?: number | string | null,
+  RecordNewOnly?: boolean | number | string | null,
+  Days?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimers
+
+`liveTv.listTimers`
+
+Lists the recordings that are planned or running.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.liveTv.listTimers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string \| number` | No | Only this channel |
+| `seriesTimerId` | `string \| number` | No | Only from this series recording |
+| `isActive` | `boolean` | No | true gives only recordings that run now |
+| `isScheduled` | `boolean` | No | true gives only recordings that are still to come |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Id?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  ProgramId?: string | number | null,
+  Name?: string | number | null,
+  Overview?: string | number | null,
+  StartDate?: string | number | null,
+  EndDate?: string | number | null,
+  Priority?: number | string | null,
+  PrePaddingSeconds?: number | string | null,
+  PostPaddingSeconds?: number | string | null,
+  KeepUntil?: string | number | null,
+  Status?: string | number | null,
+  SeriesTimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recordProgram
+
+`liveTv.recordProgram`
+
+Plans the recording of a program. A program that is on now is recorded at once. It takes space on the disk.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.liveTv.recordProgram({ ProgramId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `string \| number` | Yes | Program to record, from liveTv.listPrograms |
+| `PrePaddingSeconds` | `number` | No | Seconds to start early |
+| `PostPaddingSeconds` | `number` | No | Seconds to go on after the end |
+
+
+
+**Output:** `null`
+
+
+---
+
+## recordSeries
+
+`liveTv.recordSeries`
+
+Plans the recording of all episodes of a series. It takes space on the disk each time.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.liveTv.recordSeries({ ProgramId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `string \| number` | Yes | Any program of the series, from liveTv.listPrograms |
+| `PrePaddingSeconds` | `number` | No | Seconds to start early |
+| `PostPaddingSeconds` | `number` | No | Seconds to go on after the end |
+| `RecordAnyTime` | `boolean` | No | true records it at any time of day |
+| `RecordAnyChannel` | `boolean` | No | true records it on any channel |
+| `RecordNewOnly` | `boolean` | No | true records only new episodes |
+| `SkipEpisodesInLibrary` | `boolean` | No | true skips episodes the library has |
+| `Days` | `(Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday)[]` | No | Days to record on |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateSeriesTimer
+
+`liveTv.updateSeriesTimer`
+
+Changes how a series is recorded. The plugin reads the settings first, so fields left out stay. With KeepUpTo older recordings are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.liveTv.updateSeriesTimer({ timerId: 'f27caa37e5142225cceded48f6553502', PrePaddingSeconds: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | Id of the planned recording |
+| `PrePaddingSeconds` | `number` | No | Seconds to start early |
+| `PostPaddingSeconds` | `number` | No | Seconds to go on after the end |
+| `RecordAnyTime` | `boolean` | No | true records it at any time of day |
+| `RecordAnyChannel` | `boolean` | No | true records it on any channel |
+| `RecordNewOnly` | `boolean` | No | true records only new episodes |
+| `SkipEpisodesInLibrary` | `boolean` | No | true skips episodes the library has |
+| `KeepUpTo` | `number` | No | Most recordings to keep, older ones are deleted. 0 keeps all |
+| `Days` | `(Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday)[]` | No | Days to record on |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateTimer
+
+`liveTv.updateTimer`
+
+Changes how early a recording starts and how late it ends.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.liveTv.updateTimer({ timerId: 'f27caa37e5142225cceded48f6553502', PrePaddingSeconds: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | Id of the planned recording |
+| `PrePaddingSeconds` | `number` | No | Seconds to start early |
+| `PostPaddingSeconds` | `number` | No | Seconds to go on after the end |
+
+
+
+**Output:** `null`
+
+
+---
+

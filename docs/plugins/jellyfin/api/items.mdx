@@ -1,0 +1,2307 @@
+---
+title: "Jellyfin API: Items"
+sidebarTitle: "Items"
+description: "Jellyfin API reference for Items: 24 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFavorite
+
+`items.addFavorite`
+
+Puts an item into the favorites of a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.items.addFavorite({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rating` | `number \| string \| null` | No | — |
+| `PlayedPercentage` | `number \| string \| null` | No | — |
+| `UnplayedItemCount` | `number \| string \| null` | No | — |
+| `PlaybackPositionTicks` | `number \| string \| null` | No | — |
+| `PlayCount` | `number \| string \| null` | No | — |
+| `IsFavorite` | `boolean \| number \| string \| null` | No | — |
+| `Likes` | `boolean \| number \| string \| null` | No | — |
+| `LastPlayedDate` | `string \| number \| null` | No | — |
+| `Played` | `boolean \| number \| string \| null` | No | — |
+| `Key` | `string \| number \| null` | No | — |
+| `ItemId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## clearLike
+
+`items.clearLike`
+
+Removes the like or dislike of a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.items.clearLike({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rating` | `number \| string \| null` | No | — |
+| `PlayedPercentage` | `number \| string \| null` | No | — |
+| `UnplayedItemCount` | `number \| string \| null` | No | — |
+| `PlaybackPositionTicks` | `number \| string \| null` | No | — |
+| `PlayCount` | `number \| string \| null` | No | — |
+| `IsFavorite` | `boolean \| number \| string \| null` | No | — |
+| `Likes` | `boolean \| number \| string \| null` | No | — |
+| `LastPlayedDate` | `string \| number \| null` | No | — |
+| `Played` | `boolean \| number \| string \| null` | No | — |
+| `Key` | `string \| number \| null` | No | — |
+| `ItemId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## count
+
+`items.count`
+
+Counts the movies, shows, episodes, songs and other items on the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `isFavorite` | `boolean` | No | true gives favorites. It needs userId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MovieCount` | `number \| string \| null` | No | — |
+| `SeriesCount` | `number \| string \| null` | No | — |
+| `EpisodeCount` | `number \| string \| null` | No | — |
+| `ArtistCount` | `number \| string \| null` | No | — |
+| `ProgramCount` | `number \| string \| null` | No | — |
+| `TrailerCount` | `number \| string \| null` | No | — |
+| `SongCount` | `number \| string \| null` | No | — |
+| `AlbumCount` | `number \| string \| null` | No | — |
+| `MusicVideoCount` | `number \| string \| null` | No | — |
+| `BoxSetCount` | `number \| string \| null` | No | — |
+| `BookCount` | `number \| string \| null` | No | — |
+| `ItemCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Deletes an item from the library and its files from the disk. A show, season, album or folder goes with everything in it. For a playlist or collection only the list goes, its items stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.items.delete({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`items.download`
+
+Gives the file of an item, up to 100 MB. That is enough for a song or a book, but not for most movies.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.download({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`items.get`
+
+Gives one item with all its metadata, its files and streams, and what the user watched of it.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.get({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| number \| null` | No | — |
+| `OriginalTitle` | `string \| number \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `PlaylistItemId` | `string \| number \| null` | No | — |
+| `DateCreated` | `string \| number \| null` | No | — |
+| `Container` | `string \| number \| null` | No | — |
+| `ForcedSortName` | `string \| number \| null` | No | — |
+| `PremiereDate` | `string \| number \| null` | No | — |
+| `MediaSources` | `object[] \| null` | No | — |
+| `CriticRating` | `number \| string \| null` | No | — |
+| `Path` | `string \| number \| null` | No | — |
+| `OfficialRating` | `string \| number \| null` | No | — |
+| `CustomRating` | `string \| number \| null` | No | — |
+| `ChannelId` | `string \| number \| null` | No | — |
+| `ChannelName` | `string \| number \| null` | No | — |
+| `Overview` | `string \| number \| null` | No | — |
+| `Taglines` | `(string \| number)[] \| null` | No | — |
+| `Genres` | `(string \| number)[] \| null` | No | — |
+| `CommunityRating` | `number \| string \| null` | No | — |
+| `RunTimeTicks` | `number \| string \| null` | No | — |
+| `ProductionYear` | `number \| string \| null` | No | — |
+| `IndexNumber` | `number \| string \| null` | No | — |
+| `IndexNumberEnd` | `number \| string \| null` | No | — |
+| `ParentIndexNumber` | `number \| string \| null` | No | — |
+| `ProviderIds` | `Record<string, string \| number> \| null` | No | — |
+| `IsFolder` | `boolean \| number \| string \| null` | No | — |
+| `ParentId` | `string \| number \| null` | No | — |
+| `Type` | `string \| number \| null` | No | — |
+| `People` | `object[] \| null` | No | — |
+| `Studios` | `object[] \| null` | No | — |
+| `UserData` | `object \| null` | No | — |
+| `RecursiveItemCount` | `number \| string \| null` | No | — |
+| `ChildCount` | `number \| string \| null` | No | — |
+| `SeriesName` | `string \| number \| null` | No | — |
+| `SeriesId` | `string \| number \| null` | No | — |
+| `SeasonId` | `string \| number \| null` | No | — |
+| `Status` | `string \| number \| null` | No | — |
+| `AirTime` | `string \| number \| null` | No | — |
+| `AirDays` | `(string \| number)[] \| null` | No | — |
+| `Tags` | `(string \| number)[] \| null` | No | — |
+| `Artists` | `(string \| number)[] \| null` | No | — |
+| `Album` | `string \| number \| null` | No | — |
+| `CollectionType` | `string \| number \| null` | No | — |
+| `AlbumId` | `string \| number \| null` | No | — |
+| `AlbumArtist` | `string \| number \| null` | No | — |
+| `SeasonName` | `string \| number \| null` | No | — |
+| `MediaStreams` | `object[] \| null` | No | — |
+| `ImageTags` | `Record<string, string \| number> \| null` | No | — |
+| `MediaType` | `string \| number \| null` | No | — |
+| `EndDate` | `string \| number \| null` | No | — |
+| `LockedFields` | `(string \| number)[] \| null` | No | — |
+| `LockData` | `boolean \| number \| string \| null` | No | — |
+| `SeriesTimerId` | `string \| number \| null` | No | — |
+| `StartDate` | `string \| number \| null` | No | — |
+| `EpisodeTitle` | `string \| number \| null` | No | — |
+| `IsSeries` | `boolean \| number \| string \| null` | No | — |
+| `IsLive` | `boolean \| number \| string \| null` | No | — |
+| `TimerId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="MediaSources full type">
+
+```text
+{
+  Id?: string | number | null,
+  Path?: string | number | null,
+  Container?: string | number | null,
+  Size?: number | string | null,
+  Name?: string | number | null,
+  RunTimeTicks?: number | string | null,
+  Bitrate?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="People full type">
+
+```text
+{
+  Name?: string | number | null,
+  Id?: string | number | null,
+  Role?: string | number | null,
+  Type?: string | number | null,
+  PrimaryImageTag?: string | number | null,
+  ImageBlurHashes?: {
+    Primary?: Record<string, string | number> | null,
+    Art?: Record<string, string | number> | null,
+    Backdrop?: Record<string, string | number> | null,
+    Banner?: Record<string, string | number> | null,
+    Logo?: Record<string, string | number> | null,
+    Thumb?: Record<string, string | number> | null,
+    Disc?: Record<string, string | number> | null,
+    Box?: Record<string, string | number> | null,
+    Screenshot?: Record<string, string | number> | null,
+    Menu?: Record<string, string | number> | null,
+    Chapter?: Record<string, string | number> | null,
+    BoxRear?: Record<string, string | number> | null,
+    Profile?: Record<string, string | number> | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Studios full type">
+
+```text
+{
+  Name?: string | number | null,
+  Id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="UserData full type">
+
+```text
+{
+  Rating?: number | string | null,
+  PlayedPercentage?: number | string | null,
+  UnplayedItemCount?: number | string | null,
+  PlaybackPositionTicks?: number | string | null,
+  PlayCount?: number | string | null,
+  IsFavorite?: boolean | number | string | null,
+  Likes?: boolean | number | string | null,
+  LastPlayedDate?: string | number | null,
+  Played?: boolean | number | string | null,
+  Key?: string | number | null,
+  ItemId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MediaStreams full type">
+
+```text
+{
+  Codec?: string | number | null,
+  Language?: string | number | null,
+  Title?: string | number | null,
+  DisplayTitle?: string | number | null,
+  BitRate?: number | string | null,
+  Channels?: number | string | null,
+  IsDefault?: boolean | number | string | null,
+  IsForced?: boolean | number | string | null,
+  IsHearingImpaired?: boolean | number | string | null,
+  Height?: number | string | null,
+  Width?: number | string | null,
+  Type?: string | number | null,
+  Index?: number | string | null,
+  IsExternal?: boolean | number | string | null,
+  Path?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilters
+
+`items.getFilters`
+
+Gives the genres, tags and years there are to filter by.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.getFilters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `parentId` | `string` | No | Only what is in this library, folder, series, album or collection, by its id |
+| `includeItemTypes` | `(Movie \| Series \| Season \| Episode \| Audio \| MusicAlbum \| MusicArtist \| MusicVideo \| BoxSet \| Playlist \| Book \| AudioBook \| Photo \| PhotoAlbum \| Trailer \| Video \| Folder \| Person \| Recording \| LiveTvChannel \| LiveTvProgram)[]` | No | Only these kinds of item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Genres` | `object[] \| null` | No | — |
+| `Tags` | `(string \| number)[] \| null` | No | — |
+| `AudioLanguages` | `object[] \| null` | No | — |
+| `SubtitleLanguages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Genres full type">
+
+```text
+{
+  Name?: string | number | null,
+  Id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="AudioLanguages full type">
+
+```text
+{
+  Name?: string | number | null,
+  Value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="SubtitleLanguages full type">
+
+```text
+{
+  Name?: string | number | null,
+  Value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserData
+
+`items.getUserData`
+
+Says whether a user watched an item, how often, how far, and if it is a favorite.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.getUserData({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rating` | `number \| string \| null` | No | — |
+| `PlayedPercentage` | `number \| string \| null` | No | — |
+| `UnplayedItemCount` | `number \| string \| null` | No | — |
+| `PlaybackPositionTicks` | `number \| string \| null` | No | — |
+| `PlayCount` | `number \| string \| null` | No | — |
+| `IsFavorite` | `boolean \| number \| string \| null` | No | — |
+| `Likes` | `boolean \| number \| string \| null` | No | — |
+| `LastPlayedDate` | `string \| number \| null` | No | — |
+| `Played` | `boolean \| number \| string \| null` | No | — |
+| `Key` | `string \| number \| null` | No | — |
+| `ItemId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listAncestors
+
+`items.listAncestors`
+
+Lists the folders, show and library an item is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.listAncestors({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCollections
+
+`items.listCollections`
+
+Lists the collections an item is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.listCollections({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+| `fields` | `(Overview \| Genres \| People \| Tags \| ProviderIds \| Path \| MediaSources \| MediaStreams \| DateCreated \| ChildCount \| RecursiveItemCount \| Studios \| Taglines \| OriginalTitle \| SortName \| ParentId \| ProductionLocations \| CustomRating \| CumulativeRunTimeTicks \| DateLastMediaAdded \| ExternalUrls \| Settings \| Etag \| CanDelete \| ItemCounts \| MediaSourceCount)[]` | No | More to give with each item than its name, type and dates |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstantMix
+
+`items.listInstantMix`
+
+Makes a mix of songs that go with a song, album, artist or playlist. Nothing is saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.listInstantMix({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `limit` | `number` | No | Most items to give back |
+| `fields` | `(Overview \| Genres \| People \| Tags \| ProviderIds \| Path \| MediaSources \| MediaStreams \| DateCreated \| ChildCount \| RecursiveItemCount \| Studios \| Taglines \| OriginalTitle \| SortName \| ParentId \| ProductionLocations \| CustomRating \| CumulativeRunTimeTicks \| DateLastMediaAdded \| ExternalUrls \| Settings \| Etag \| CanDelete \| ItemCounts \| MediaSourceCount)[]` | No | More to give with each item than its name, type and dates |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLatest
+
+`items.listLatest`
+
+Lists what was added last, for one user.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.listLatest({ userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+| `parentId` | `string` | No | Only what is in this library, folder, series, album or collection, by its id |
+| `fields` | `(Overview \| Genres \| People \| Tags \| ProviderIds \| Path \| MediaSources \| MediaStreams \| DateCreated \| ChildCount \| RecursiveItemCount \| Studios \| Taglines \| OriginalTitle \| SortName \| ParentId \| ProductionLocations \| CustomRating \| CumulativeRunTimeTicks \| DateLastMediaAdded \| ExternalUrls \| Settings \| Etag \| CanDelete \| ItemCounts \| MediaSourceCount)[]` | No | More to give with each item than its name, type and dates |
+| `includeItemTypes` | `(Movie \| Series \| Season \| Episode \| Audio \| MusicAlbum \| MusicArtist \| MusicVideo \| BoxSet \| Playlist \| Book \| AudioBook \| Photo \| PhotoAlbum \| Trailer \| Video \| Folder \| Person \| Recording \| LiveTvChannel \| LiveTvProgram)[]` | No | Only these kinds of item |
+| `isPlayed` | `boolean` | No | true gives watched items, false what is not watched. It needs userId |
+| `limit` | `number` | No | Most items to give back |
+| `groupItems` | `boolean` | No | false gives single episodes and songs. Left out, they are grouped into shows and albums |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listResumable
+
+`items.listResumable`
+
+Lists what a user started and did not finish.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.listResumable({ userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+| `searchTerm` | `string` | No | Words to look for in the name |
+| `parentId` | `string` | No | Only what is in this library, folder, series, album or collection, by its id |
+| `fields` | `(Overview \| Genres \| People \| Tags \| ProviderIds \| Path \| MediaSources \| MediaStreams \| DateCreated \| ChildCount \| RecursiveItemCount \| Studios \| Taglines \| OriginalTitle \| SortName \| ParentId \| ProductionLocations \| CustomRating \| CumulativeRunTimeTicks \| DateLastMediaAdded \| ExternalUrls \| Settings \| Etag \| CanDelete \| ItemCounts \| MediaSourceCount)[]` | No | More to give with each item than its name, type and dates |
+| `mediaTypes` | `(Unknown \| Video \| Audio \| Photo \| Book)[]` | No | Only Video, Audio, Photo or Book |
+| `includeItemTypes` | `(Movie \| Series \| Season \| Episode \| Audio \| MusicAlbum \| MusicArtist \| MusicVideo \| BoxSet \| Playlist \| Book \| AudioBook \| Photo \| PhotoAlbum \| Trailer \| Video \| Folder \| Person \| Recording \| LiveTvChannel \| LiveTvProgram)[]` | No | Only these kinds of item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSegments
+
+`items.listSegments`
+
+Lists where the intro, recap, credits and previews of a video are.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.listSegments({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `includeSegmentTypes` | `(Unknown \| Commercial \| Preview \| Recap \| Outro \| Intro)[]` | No | Optional filter of requested segment types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Id?: string | number | null,
+  ItemId?: string | number | null,
+  Type?: string | number | null,
+  StartTicks?: number | string | null,
+  EndTicks?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSimilar
+
+`items.listSimilar`
+
+Lists items like this one.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.listSimilar({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `limit` | `number` | No | Most items to give back |
+| `fields` | `(Overview \| Genres \| People \| Tags \| ProviderIds \| Path \| MediaSources \| MediaStreams \| DateCreated \| ChildCount \| RecursiveItemCount \| Studios \| Taglines \| OriginalTitle \| SortName \| ParentId \| ProductionLocations \| CustomRating \| CumulativeRunTimeTicks \| DateLastMediaAdded \| ExternalUrls \| Settings \| Etag \| CanDelete \| ItemCounts \| MediaSourceCount)[]` | No | More to give with each item than its name, type and dates |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSpecialFeatures
+
+`items.listSpecialFeatures`
+
+Lists the extras of a movie or show.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.listSpecialFeatures({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markPlayed
+
+`items.markPlayed`
+
+Marks an item as watched for a user. A show, season or album is marked with everything in it, and the place to go on is lost.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.items.markPlayed({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User it counts for, from users.list |
+| `datePlayed` | `string` | No | When it was watched. Left out, now |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rating` | `number \| string \| null` | No | — |
+| `PlayedPercentage` | `number \| string \| null` | No | — |
+| `UnplayedItemCount` | `number \| string \| null` | No | — |
+| `PlaybackPositionTicks` | `number \| string \| null` | No | — |
+| `PlayCount` | `number \| string \| null` | No | — |
+| `IsFavorite` | `boolean \| number \| string \| null` | No | — |
+| `Likes` | `boolean \| number \| string \| null` | No | — |
+| `LastPlayedDate` | `string \| number \| null` | No | — |
+| `Played` | `boolean \| number \| string \| null` | No | — |
+| `Key` | `string \| number \| null` | No | — |
+| `ItemId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## markUnplayed
+
+`items.markUnplayed`
+
+Marks an item as not watched for a user. The count and the date of when they watched it are lost, also for everything in a show, season or album.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.items.markUnplayed({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rating` | `number \| string \| null` | No | — |
+| `PlayedPercentage` | `number \| string \| null` | No | — |
+| `UnplayedItemCount` | `number \| string \| null` | No | — |
+| `PlaybackPositionTicks` | `number \| string \| null` | No | — |
+| `PlayCount` | `number \| string \| null` | No | — |
+| `IsFavorite` | `boolean \| number \| string \| null` | No | — |
+| `Likes` | `boolean \| number \| string \| null` | No | — |
+| `LastPlayedDate` | `string \| number \| null` | No | — |
+| `Played` | `boolean \| number \| string \| null` | No | — |
+| `Key` | `string \| number \| null` | No | — |
+| `ItemId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## quickSearch
+
+`items.quickSearch`
+
+Finds items, people, genres and artists by a few letters.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.quickSearch({ searchTerm: 'harb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `searchTerm` | `string` | Yes | Words to look for in the name |
+| `includeItemTypes` | `(Movie \| Series \| Season \| Episode \| Audio \| MusicAlbum \| MusicArtist \| MusicVideo \| BoxSet \| Playlist \| Book \| AudioBook \| Photo \| PhotoAlbum \| Trailer \| Video \| Folder \| Person \| Recording \| LiveTvChannel \| LiveTvProgram)[]` | No | Only these kinds of item |
+| `parentId` | `string` | No | Only what is in this library, folder, series, album or collection, by its id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SearchHints` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="SearchHints full type">
+
+```text
+{
+  ItemId?: string | number | null,
+  Id?: string | number | null,
+  Name?: string | number | null,
+  MatchedTerm?: string | number | null,
+  IndexNumber?: number | string | null,
+  ProductionYear?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  PrimaryImageTag?: string | number | null,
+  ThumbImageTag?: string | number | null,
+  ThumbImageItemId?: string | number | null,
+  BackdropImageTag?: string | number | null,
+  BackdropImageItemId?: string | number | null,
+  Type?: string | number | null,
+  IsFolder?: boolean | number | string | null,
+  RunTimeTicks?: number | string | null,
+  MediaType?: string | number | null,
+  StartDate?: string | number | null,
+  EndDate?: string | number | null,
+  Series?: string | number | null,
+  Status?: string | number | null,
+  Album?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  Artists?: (string | number)[] | null,
+  SongCount?: number | string | null,
+  EpisodeCount?: number | string | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  PrimaryImageAspectRatio?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFavorite
+
+`items.removeFavorite`
+
+Takes an item out of the favorites of a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.items.removeFavorite({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rating` | `number \| string \| null` | No | — |
+| `PlayedPercentage` | `number \| string \| null` | No | — |
+| `UnplayedItemCount` | `number \| string \| null` | No | — |
+| `PlaybackPositionTicks` | `number \| string \| null` | No | — |
+| `PlayCount` | `number \| string \| null` | No | — |
+| `IsFavorite` | `boolean \| number \| string \| null` | No | — |
+| `Likes` | `boolean \| number \| string \| null` | No | — |
+| `LastPlayedDate` | `string \| number \| null` | No | — |
+| `Played` | `boolean \| number \| string \| null` | No | — |
+| `Key` | `string \| number \| null` | No | — |
+| `ItemId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`items.search`
+
+Finds movies, shows, episodes, music and other items by words, library, genre, year, person or state.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+| `hasSubtitles` | `boolean` | No | true gives only items with subtitles |
+| `is4K` | `boolean` | No | true gives only 4K video |
+| `isMissing` | `boolean` | No | true gives episodes that are not on the server |
+| `isUnaired` | `boolean` | No | true gives episodes that have not aired yet |
+| `minCommunityRating` | `number` | No | Lowest community rating, from 0 to 10 |
+| `minCriticRating` | `number` | No | Lowest critic rating, from 0 to 100 |
+| `minDateLastSaved` | `string` | No | Only what was changed since then |
+| `hasOverview` | `boolean` | No | false finds items without a description |
+| `hasImdbId` | `boolean` | No | false finds items without an IMDb id |
+| `hasTmdbId` | `boolean` | No | false finds items without a TMDb id |
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+| `recursive` | `boolean` | No | true looks in folders below too. Without it only the top level is searched, so set it with searchTerm or includeItemTypes |
+| `searchTerm` | `string` | No | Words to look for in the name |
+| `sortOrder` | `(Ascending \| Descending)[]` | No | Ascending or Descending, one for each sortBy |
+| `parentId` | `string` | No | Only what is in this library, folder, series, album or collection, by its id |
+| `fields` | `(Overview \| Genres \| People \| Tags \| ProviderIds \| Path \| MediaSources \| MediaStreams \| DateCreated \| ChildCount \| RecursiveItemCount \| Studios \| Taglines \| OriginalTitle \| SortName \| ParentId \| ProductionLocations \| CustomRating \| CumulativeRunTimeTicks \| DateLastMediaAdded \| ExternalUrls \| Settings \| Etag \| CanDelete \| ItemCounts \| MediaSourceCount)[]` | No | More to give with each item than its name, type and dates |
+| `excludeItemTypes` | `(Movie \| Series \| Season \| Episode \| Audio \| MusicAlbum \| MusicArtist \| MusicVideo \| BoxSet \| Playlist \| Book \| AudioBook \| Photo \| PhotoAlbum \| Trailer \| Video \| Folder \| Person \| Recording \| LiveTvChannel \| LiveTvProgram)[]` | No | Not these kinds of item |
+| `includeItemTypes` | `(Movie \| Series \| Season \| Episode \| Audio \| MusicAlbum \| MusicArtist \| MusicVideo \| BoxSet \| Playlist \| Book \| AudioBook \| Photo \| PhotoAlbum \| Trailer \| Video \| Folder \| Person \| Recording \| LiveTvChannel \| LiveTvProgram)[]` | No | Only these kinds of item |
+| `filters` | `(IsFolder \| IsNotFolder \| IsUnplayed \| IsPlayed \| IsFavorite \| IsResumable \| Likes \| Dislikes \| IsFavoriteOrLikes)[]` | No | States such as IsUnplayed, IsPlayed, IsFavorite or IsResumable. They need userId |
+| `isFavorite` | `boolean` | No | true gives favorites. It needs userId |
+| `mediaTypes` | `(Unknown \| Video \| Audio \| Photo \| Book)[]` | No | Only Video, Audio, Photo or Book |
+| `sortBy` | `(SortName \| Random \| DateCreated \| PremiereDate \| DatePlayed \| PlayCount \| CommunityRating \| CriticRating \| ProductionYear \| OfficialRating \| Runtime \| Album \| AlbumArtist \| Artist \| DateLastContentAdded \| ParentIndexNumber \| IndexNumber \| AiredEpisodeOrder \| IsFavoriteOrLiked \| Name \| StartDate)[]` | No | What to sort by, the first one first |
+| `isPlayed` | `boolean` | No | true gives watched items, false what is not watched. It needs userId |
+| `genres` | `string[]` | No | Only these genres, by name |
+| `officialRatings` | `string[]` | No | Only these age ratings, such as PG-13 |
+| `tags` | `string[]` | No | Only items with one of these tags |
+| `years` | `number[]` | No | Only items from these years |
+| `person` | `string` | No | Only items with this person, by name |
+| `studios` | `string[]` | No | Only from these studios, by name |
+| `artists` | `string[]` | No | Only by these artists, by name |
+| `albums` | `string[]` | No | Only from these albums, by name |
+| `ids` | `string[]` | No | Only these items |
+| `seriesStatus` | `(Continuing \| Ended \| Unreleased)[]` | No | Only shows that are Continuing, Ended or Unreleased |
+| `nameStartsWith` | `string` | No | Only names that start with this |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setLike
+
+`items.setLike`
+
+Records that a user likes or dislikes an item.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.items.setLike({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13', likes: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+| `likes` | `boolean` | Yes | true for like, false for dislike |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rating` | `number \| string \| null` | No | — |
+| `PlayedPercentage` | `number \| string \| null` | No | — |
+| `UnplayedItemCount` | `number \| string \| null` | No | — |
+| `PlaybackPositionTicks` | `number \| string \| null` | No | — |
+| `PlayCount` | `number \| string \| null` | No | — |
+| `IsFavorite` | `boolean \| number \| string \| null` | No | — |
+| `Likes` | `boolean \| number \| string \| null` | No | — |
+| `LastPlayedDate` | `string \| number \| null` | No | — |
+| `Played` | `boolean \| number \| string \| null` | No | — |
+| `Key` | `string \| number \| null` | No | — |
+| `ItemId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setUserData
+
+`items.setUserData`
+
+Sets where a user goes on with an item, or how often and when they watched it. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.items.setUserData({ itemId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13', PlaybackPositionTicks: 600000000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+| `PlaybackPositionTicks` | `number` | No | Where to go on, in ticks: 600,000,000 are one minute. 0 starts over |
+| `PlayCount` | `number` | No | How often it was watched |
+| `LastPlayedDate` | `string` | No | When it was last watched |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rating` | `number \| string \| null` | No | — |
+| `PlayedPercentage` | `number \| string \| null` | No | — |
+| `UnplayedItemCount` | `number \| string \| null` | No | — |
+| `PlaybackPositionTicks` | `number \| string \| null` | No | — |
+| `PlayCount` | `number \| string \| null` | No | — |
+| `IsFavorite` | `boolean \| number \| string \| null` | No | — |
+| `Likes` | `boolean \| number \| string \| null` | No | — |
+| `LastPlayedDate` | `string \| number \| null` | No | — |
+| `Played` | `boolean \| number \| string \| null` | No | — |
+| `Key` | `string \| number \| null` | No | — |
+| `ItemId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## suggest
+
+`items.suggest`
+
+Suggests something to watch or hear for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.items.suggest({ userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+| `mediaType` | `(Unknown \| Video \| Audio \| Photo \| Book)[]` | No | Only Video, Audio, Photo or Book |
+| `type` | `(AggregateFolder \| Audio \| AudioBook \| BasePluginFolder \| Book \| BoxSet \| Channel \| ChannelFolderItem \| CollectionFolder \| Episode \| Folder \| Genre \| ManualPlaylistsFolder \| Movie \| LiveTvChannel \| LiveTvProgram \| MusicAlbum \| MusicArtist \| MusicGenre \| MusicVideo \| Person \| Photo \| PhotoAlbum \| Playlist \| PlaylistsFolder \| Program \| Recording \| Season \| Series \| Studio \| Trailer \| TvChannel \| TvProgram \| UserRootFolder \| UserView \| Video \| Year)[]` | No | Only these kinds of item |
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

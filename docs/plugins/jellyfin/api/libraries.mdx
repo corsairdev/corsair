@@ -1,0 +1,382 @@
+---
+title: "Jellyfin API: Libraries"
+sidebarTitle: "Libraries"
+description: "Jellyfin API reference for Libraries: 8 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPath
+
+`libraries.addPath`
+
+Adds a folder on the server to a library. The people who may see the library see what is in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.libraries.addPath({ Name: 'Movies', Path: '/media/movies2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refreshLibrary` | `boolean` | No | true scans the libraries afterwards |
+| `Name` | `string` | Yes | Name of the library |
+| `Path` | `string` | Yes | Folder on the server |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`libraries.create`
+
+Makes a library of folders on the server. Users who may see all libraries see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.libraries.create({
+	name: 'Home videos',
+	collectionType: 'homevideos',
+	paths: ['/media/home'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `collectionType` | `movies \| tvshows \| music \| musicvideos \| homevideos \| books \| mixed` | Yes | Kind of library |
+| `paths` | `string[]` | Yes | Folders on the server |
+| `refreshLibrary` | `boolean` | No | true scans the libraries afterwards |
+| `PreferredMetadataLanguage` | `string` | No | Language for descriptions, such as en |
+| `MetadataCountryCode` | `string` | No | Country for age ratings, such as US |
+| `EnableRealtimeMonitor` | `boolean` | No | true notices new files by itself |
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`libraries.delete`
+
+Removes a library with its settings. The files on the disk stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.libraries.delete({ name: 'Films' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the library |
+| `refreshLibrary` | `boolean` | No | true scans the libraries afterwards |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`libraries.list`
+
+Lists the libraries with their folders and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.libraries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  Locations?: (string | number)[] | null,
+  CollectionType?: string | number | null,
+  LibraryOptions?: {
+    Enabled?: boolean | number | string | null,
+    EnableRealtimeMonitor?: boolean | number | string | null,
+    PathInfos?: {
+      Path?: string | number | null
+    }[] | null,
+    SaveLocalMetadata?: boolean | number | string | null,
+    EnableInternetProviders?: boolean | number | string | null,
+    AutomaticRefreshIntervalDays?: number | string | null,
+    PreferredMetadataLanguage?: string | number | null,
+    MetadataCountryCode?: string | number | null
+  } | null,
+  ItemId?: string | number | null,
+  PrimaryImageItemId?: string | number | null,
+  RefreshProgress?: number | string | null,
+  RefreshStatus?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForUser
+
+`libraries.listForUser`
+
+Lists the libraries a user sees.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.libraries.listForUser({ userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePath
+
+`libraries.removePath`
+
+Takes a folder out of a library. The files on the disk stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.libraries.removePath({ name: 'Movies', path: '/media/movies2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the library |
+| `path` | `string` | Yes | Folder to take out |
+| `refreshLibrary` | `boolean` | No | true scans the libraries afterwards |
+
+
+
+**Output:** `null`
+
+
+---
+
+## rename
+
+`libraries.rename`
+
+Renames a library. Its id changes, and refreshLibrary true is needed to fill it again.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.libraries.rename({ name: 'Movies', newName: 'Films' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name it has now |
+| `newName` | `string` | Yes | New name |
+| `refreshLibrary` | `boolean` | No | true scans the libraries afterwards |
+
+
+
+**Output:** `null`
+
+
+---
+
+## scan
+
+`libraries.scan`
+
+Starts a scan of all libraries for new, changed and missing files. Files that are gone disappear from the library too. tasks.list shows how far it is.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.libraries.scan({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+

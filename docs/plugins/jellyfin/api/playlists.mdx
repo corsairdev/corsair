@@ -1,0 +1,269 @@
+---
+title: "Jellyfin API: Playlists"
+sidebarTitle: "Playlists"
+description: "Jellyfin API reference for Playlists: 4 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItems
+
+`playlists.addItems`
+
+Adds items to a playlist.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.playlists.addItems({
+	playlistId: 'f27caa37e5142225cceded48f6553502',
+	ids: ['f27caa37e5142225cceded48f6553502'],
+	userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | Id of the playlist |
+| `ids` | `string[]` | Yes | Items to add |
+| `position` | `number` | No | Place on the playlist, from 0. Left out, at the end |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`playlists.create`
+
+Makes a playlist for a user. Only they see it unless IsPublic is true.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.playlists.create({ Name: 'Friday evening', UserId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | Name |
+| `UserId` | `string` | Yes | User it belongs to, from users.list |
+| `Ids` | `string[]` | No | Items to put on it, in order |
+| `IsPublic` | `boolean` | No | true shows it to every user of the server |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## listItems
+
+`playlists.listItems`
+
+Lists what is on a playlist of a user. PlaylistItemId of each is what playlists.removeItems takes.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.playlists.listItems({ playlistId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | Id of the playlist |
+| `userId` | `string` | Yes | User to look with, from users.list. Their rights and watched items count |
+| `startIndex` | `number` | No | Number of items to skip, for the next page |
+| `limit` | `number` | No | Most items to give back |
+| `fields` | `(Overview \| Genres \| People \| Tags \| ProviderIds \| Path \| MediaSources \| MediaStreams \| DateCreated \| ChildCount \| RecursiveItemCount \| Studios \| Taglines \| OriginalTitle \| SortName \| ParentId \| ProductionLocations \| CustomRating \| CumulativeRunTimeTicks \| DateLastMediaAdded \| ExternalUrls \| Settings \| Etag \| CanDelete \| ItemCounts \| MediaSourceCount)[]` | No | More to give with each item than its name, type and dates |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  OriginalTitle?: string | number | null,
+  Id?: string | number | null,
+  PlaylistItemId?: string | number | null,
+  DateCreated?: string | number | null,
+  Container?: string | number | null,
+  ForcedSortName?: string | number | null,
+  PremiereDate?: string | number | null,
+  MediaSources?: {
+    Id?: string | number | null,
+    Path?: string | number | null,
+    Container?: string | number | null,
+    Size?: number | string | null,
+    Name?: string | number | null,
+    RunTimeTicks?: number | string | null,
+    Bitrate?: number | string | null
+  }[] | null,
+  CriticRating?: number | string | null,
+  Path?: string | number | null,
+  OfficialRating?: string | number | null,
+  CustomRating?: string | number | null,
+  ChannelId?: string | number | null,
+  ChannelName?: string | number | null,
+  Overview?: string | number | null,
+  Taglines?: (string | number)[] | null,
+  Genres?: (string | number)[] | null,
+  CommunityRating?: number | string | null,
+  RunTimeTicks?: number | string | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  ProviderIds?: Record<string, string | number> | null,
+  IsFolder?: boolean | number | string | null,
+  ParentId?: string | number | null,
+  Type?: string | number | null,
+  People?: {
+    Name?: string | number | null,
+    Id?: string | number | null,
+    Role?: string | number | null,
+    Type?: string | number | null,
+    PrimaryImageTag?: string | number | null,
+    ImageBlurHashes?: {
+      Primary?: Record<string, string | number> | null,
+      Art?: Record<string, string | number> | null,
+      Backdrop?: Record<string, string | number> | null,
+      Banner?: Record<string, string | number> | null,
+      Logo?: Record<string, string | number> | null,
+      Thumb?: Record<string, string | number> | null,
+      Disc?: Record<string, string | number> | null,
+      Box?: Record<string, string | number> | null,
+      Screenshot?: Record<string, string | number> | null,
+      Menu?: Record<string, string | number> | null,
+      Chapter?: Record<string, string | number> | null,
+      BoxRear?: Record<string, string | number> | null,
+      Profile?: Record<string, string | number> | null
+    } | null
+  }[] | null,
+  Studios?: {
+    Name?: string | number | null,
+    Id?: string | number | null
+  }[] | null,
+  UserData?: {
+    Rating?: number | string | null,
+    PlayedPercentage?: number | string | null,
+    UnplayedItemCount?: number | string | null,
+    PlaybackPositionTicks?: number | string | null,
+    PlayCount?: number | string | null,
+    IsFavorite?: boolean | number | string | null,
+    Likes?: boolean | number | string | null,
+    LastPlayedDate?: string | number | null,
+    Played?: boolean | number | string | null,
+    Key?: string | number | null,
+    ItemId?: string | number | null
+  } | null,
+  RecursiveItemCount?: number | string | null,
+  ChildCount?: number | string | null,
+  SeriesName?: string | number | null,
+  SeriesId?: string | number | null,
+  SeasonId?: string | number | null,
+  Status?: string | number | null,
+  AirTime?: string | number | null,
+  AirDays?: (string | number)[] | null,
+  Tags?: (string | number)[] | null,
+  Artists?: (string | number)[] | null,
+  Album?: string | number | null,
+  CollectionType?: string | number | null,
+  AlbumId?: string | number | null,
+  AlbumArtist?: string | number | null,
+  SeasonName?: string | number | null,
+  MediaStreams?: {
+    Codec?: string | number | null,
+    Language?: string | number | null,
+    Title?: string | number | null,
+    DisplayTitle?: string | number | null,
+    BitRate?: number | string | null,
+    Channels?: number | string | null,
+    IsDefault?: boolean | number | string | null,
+    IsForced?: boolean | number | string | null,
+    IsHearingImpaired?: boolean | number | string | null,
+    Height?: number | string | null,
+    Width?: number | string | null,
+    Type?: string | number | null,
+    Index?: number | string | null,
+    IsExternal?: boolean | number | string | null,
+    Path?: string | number | null
+  }[] | null,
+  ImageTags?: Record<string, string | number> | null,
+  MediaType?: string | number | null,
+  EndDate?: string | number | null,
+  LockedFields?: (string | number)[] | null,
+  LockData?: boolean | number | string | null,
+  SeriesTimerId?: string | number | null,
+  StartDate?: string | number | null,
+  EpisodeTitle?: string | number | null,
+  IsSeries?: boolean | number | string | null,
+  IsLive?: boolean | number | string | null,
+  TimerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeItems
+
+`playlists.removeItems`
+
+Takes items off a playlist. The items stay in the library.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.playlists.removeItems({
+	playlistId: 'f27caa37e5142225cceded48f6553502',
+	entryIds: ['f27caa37e5142225cceded48f6553502'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | Id of the playlist |
+| `entryIds` | `string[]` | Yes | PlaylistItemId of each one to take off, from playlists.listItems |
+
+
+
+**Output:** `null`
+
+
+---
+

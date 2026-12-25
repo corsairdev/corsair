@@ -1,0 +1,254 @@
+---
+title: "Jellyfin API: Metadata"
+sidebarTitle: "Metadata"
+description: "Jellyfin API reference for Metadata: 6 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## identify
+
+`metadata.identify`
+
+Ties an item to another movie or show and writes over all its details. Pictures go too unless replaceAllImages is false.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.metadata.identify({
+	itemId: 'f27caa37e5142225cceded48f6553502',
+	replaceAllImages: false,
+	ProviderIds: { Tmdb: '603' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `replaceAllImages` | `boolean` | Yes | true also replaces all pictures. The server does that when nothing is said, so it has to be said |
+| `ProviderIds` | `Record<string, JsonValue>` | Yes | Ids of the match in other databases, as the search gave them |
+| `Name` | `string` | No | Title |
+| `ProductionYear` | `number` | No | Year |
+| `SearchProviderName` | `string` | No | Source of the match, as the search gave it |
+
+
+
+**Output:** `null`
+
+
+---
+
+## refresh
+
+`metadata.refresh`
+
+Asks the server to look for missing details and pictures of an item. What it has stays. It runs in the background.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.metadata.refresh({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`metadata.replace`
+
+Fetches all details of an item again and writes over the ones it has, also those edited by hand. Locked items and fields are left alone. It runs in the background.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.metadata.replace({ itemId: 'f27caa37e5142225cceded48f6553502', replaceAllImages: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `replaceAllImages` | `boolean` | Yes | true also replaces all pictures |
+
+
+
+**Output:** `null`
+
+
+---
+
+## searchMovies
+
+`metadata.searchMovies`
+
+Finds a movie in the databases the server uses, to correct a wrong match.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.metadata.searchMovies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ItemId` | `string` | No | Item to find the right match for. Its file name is used too |
+| `Name` | `string` | No | Title to look for |
+| `Year` | `number` | No | Year it came out |
+| `ProviderIds` | `Record<string, JsonValue>` | No | Ids to look up, such as an Imdb one |
+| `IncludeDisabledProviders` | `boolean` | No | true also asks sources that are turned off for the library |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  ProviderIds?: Record<string, string | number> | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  PremiereDate?: string | number | null,
+  ImageUrl?: string | number | null,
+  SearchProviderName?: string | number | null,
+  Overview?: string | number | null,
+  AlbumArtist?: JsonValue | null,
+  Artists?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchShows
+
+`metadata.searchShows`
+
+Finds a show in the databases the server uses, to correct a wrong match.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.metadata.searchShows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ItemId` | `string` | No | Item to find the right match for. Its file name is used too |
+| `Name` | `string` | No | Title to look for |
+| `Year` | `number` | No | Year it came out |
+| `ProviderIds` | `Record<string, JsonValue>` | No | Ids to look up, such as an Imdb one |
+| `IncludeDisabledProviders` | `boolean` | No | true also asks sources that are turned off for the library |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  ProviderIds?: Record<string, string | number> | null,
+  ProductionYear?: number | string | null,
+  IndexNumber?: number | string | null,
+  IndexNumberEnd?: number | string | null,
+  ParentIndexNumber?: number | string | null,
+  PremiereDate?: string | number | null,
+  ImageUrl?: string | number | null,
+  SearchProviderName?: string | number | null,
+  Overview?: string | number | null,
+  AlbumArtist?: JsonValue | null,
+  Artists?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`metadata.update`
+
+Changes the title, description, genres, people and other details of an item. The plugin reads the item first, so fields left out stay. A later metadata.replace writes over it unless LockData is true.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.metadata.update({ itemId: 'f27caa37e5142225cceded48f6553502', Name: 'Glass Harbour' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `Name` | `string` | No | Title |
+| `ForcedSortName` | `string` | No | Name to sort by, where it differs from the title |
+| `OriginalTitle` | `string` | No | Title in the original language |
+| `Overview` | `string` | No | Description |
+| `Taglines` | `string[]` | No | One tagline in a list. An empty list removes it |
+| `Genres` | `string[]` | No | All genres. They replace the ones it has |
+| `Tags` | `string[]` | No | All tags. They replace the ones it has. On a show, season or album the change is passed on to what is in it |
+| `Studios` | `string[]` | No | All studios, by name. They replace the ones it has |
+| `People` | `object[]` | No | All people. They replace the ones it has |
+| `ProductionYear` | `number \| null` | No | Year it came out. null removes it |
+| `PremiereDate` | `string \| null` | No | Day it came out. null removes it |
+| `OfficialRating` | `string` | No | Age rating, such as PG-13. An empty text removes it. It is passed on to seasons, episodes and songs, and can hide the item from people with parental control |
+| `CommunityRating` | `number \| null` | No | Rating from 0 to 10. null removes it |
+| `CriticRating` | `number \| null` | No | Critic rating from 0 to 100. null removes it |
+| `IndexNumber` | `number \| null` | No | Number of the episode, season or song |
+| `ParentIndexNumber` | `number \| null` | No | Number of the season or disc |
+| `ProviderIds` | `Record<string, JsonValue>` | No | Ids in other databases to set, such as Tmdb. The others stay, and an empty text removes one |
+| `LockData` | `boolean` | No | true keeps the metadata as it is when the server refreshes it. On a folder or show it counts for everything in it |
+
+<AccordionGroup>
+<Accordion title="People full type">
+
+```text
+{
+  Name: string,
+  Type: Actor | Director | Writer | Producer | GuestStar | Composer | Conductor | Lyricist | Arranger | Engineer | Mixer | Remixer | Creator | Artist | AlbumArtist | Author | Illustrator | Penciller | Inker | Colorist | Letterer | CoverArtist | Editor | Translator,
+  Role?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,184 @@
+---
+title: "Jellyfin API: Subtitles"
+sidebarTitle: "Subtitles"
+description: "Jellyfin API reference for Subtitles: 5 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`subtitles.delete`
+
+Deletes a subtitle file of a video from the disk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.subtitles.delete({ itemId: 'f27caa37e5142225cceded48f6553502', index: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `index` | `number` | Yes | Index of the subtitle in the MediaStreams of the item, from items.get |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`subtitles.download`
+
+Has the server fetch subtitles that subtitles.search found. The server says done even when that fails, so look at the MediaStreams of the item afterwards.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.subtitles.download({ itemId: 'f27caa37e5142225cceded48f6553502', subtitleId: '3f1b6c0e_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `subtitleId` | `string \| number` | Yes | Id of the match, from subtitles.search |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`subtitles.get`
+
+Gives subtitles of a video as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.subtitles.get({
+	routeItemId: 'f27caa37e5142225cceded48f6553502',
+	routeMediaSourceId: 'f27caa37e5142225cceded48f6553502',
+	routeIndex: 2,
+	routeFormat: 'srt',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routeItemId` | `string` | Yes | Id of the video |
+| `routeMediaSourceId` | `string` | Yes | Id of the MediaSource of the video, from items.get. Mostly the id of the video without dashes |
+| `routeIndex` | `number` | Yes | Index of the subtitle in the MediaStreams of the item, from items.get |
+| `routeFormat` | `srt \| vtt \| ass \| ssa \| json` | Yes | Format to give them in |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## search
+
+`subtitles.search`
+
+Finds subtitles for a video with the subtitle plugins of the server. Without one the list is empty.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.subtitles.search({ itemId: 'f27caa37e5142225cceded48f6553502', language: 'eng' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `language` | `string` | Yes | Language code of three letters, such as eng |
+| `isPerfectMatch` | `boolean` | No | true gives only subtitles made for exactly this file |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ThreeLetterISOLanguageName?: string | number | null,
+  Id?: string | number | null,
+  ProviderName?: string | number | null,
+  Name?: string | number | null,
+  Format?: string | number | null,
+  Author?: string | number | null,
+  Comment?: string | number | null,
+  DateCreated?: string | number | null,
+  CommunityRating?: number | string | null,
+  FrameRate?: number | string | null,
+  DownloadCount?: number | string | null,
+  IsHashMatch?: boolean | number | string | null,
+  AiTranslated?: boolean | number | string | null,
+  MachineTranslated?: boolean | number | string | null,
+  Forced?: boolean | number | string | null,
+  HearingImpaired?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`subtitles.upload`
+
+Adds subtitles to a video.
+
+**Risk:** `write`
+
+```ts
+await corsair.jellyfin.api.subtitles.upload({
+	itemId: 'f27caa37e5142225cceded48f6553502',
+	Language: 'eng',
+	Format: 'srt',
+	content: '1\n00:00:01,000 --> 00:00:02,000\nHello\n',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `Language` | `string` | Yes | Language code, such as eng |
+| `Format` | `srt \| vtt \| ass \| ssa \| sub` | Yes | Format of the text |
+| `content` | `string` | Yes | The subtitles as text |
+| `IsForced` | `boolean` | No | true for subtitles that show only foreign speech |
+| `IsHearingImpaired` | `boolean` | No | true for subtitles that also describe sounds |
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,232 @@
+---
+title: "Jellyfin API: Lyrics"
+sidebarTitle: "Lyrics"
+description: "Jellyfin API reference for Lyrics: 4 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`lyrics.delete`
+
+Deletes the lyrics files of a song from the disk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.lyrics.delete({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`lyrics.download`
+
+Has the server fetch lyrics that lyrics.search found. They replace the ones the song has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.lyrics.download({ itemId: 'f27caa37e5142225cceded48f6553502', lyricId: '5d8e_77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+| `lyricId` | `string \| number` | Yes | Id of the match, from lyrics.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Metadata` | `object \| null` | No | — |
+| `Lyrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Metadata full type">
+
+```text
+{
+  Artist?: string | number | null,
+  Album?: string | number | null,
+  Title?: string | number | null,
+  Author?: string | number | null,
+  Length?: number | string | null,
+  By?: string | number | null,
+  Offset?: number | string | null,
+  Creator?: string | number | null,
+  Version?: string | number | null,
+  IsSynced?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Lyrics full type">
+
+```text
+{
+  Text?: string | number | null,
+  Start?: number | string | null,
+  Cues?: {
+    Position?: number | string | null,
+    EndPosition?: number | string | null,
+    Start?: number | string | null,
+    End?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`lyrics.get`
+
+Gives the lyrics of a song.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.lyrics.get({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Metadata` | `object \| null` | No | — |
+| `Lyrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Metadata full type">
+
+```text
+{
+  Artist?: string | number | null,
+  Album?: string | number | null,
+  Title?: string | number | null,
+  Author?: string | number | null,
+  Length?: number | string | null,
+  By?: string | number | null,
+  Offset?: number | string | null,
+  Creator?: string | number | null,
+  Version?: string | number | null,
+  IsSynced?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Lyrics full type">
+
+```text
+{
+  Text?: string | number | null,
+  Start?: number | string | null,
+  Cues?: {
+    Position?: number | string | null,
+    EndPosition?: number | string | null,
+    Start?: number | string | null,
+    End?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`lyrics.search`
+
+Finds lyrics for a song with the lyrics plugins of the server. Without one the list is empty.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.lyrics.search({ itemId: 'f27caa37e5142225cceded48f6553502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: string | number | null,
+  ProviderName?: string | number | null,
+  Lyrics?: {
+    Metadata?: {
+      Artist?: string | number | null,
+      Album?: string | number | null,
+      Title?: string | number | null,
+      Author?: string | number | null,
+      Length?: number | string | null,
+      By?: string | number | null,
+      Offset?: number | string | null,
+      Creator?: string | number | null,
+      Version?: string | number | null,
+      IsSynced?: boolean | number | string | null
+    } | null,
+    Lyrics?: {
+      Text?: string | number | null,
+      Start?: number | string | null,
+      Cues?: {
+        Position?: number | string | null,
+        EndPosition?: number | string | null,
+        Start?: number | string | null,
+        End?: number | string | null
+      }[] | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

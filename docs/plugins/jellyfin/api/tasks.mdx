@@ -1,0 +1,122 @@
+---
+title: "Jellyfin API: Tasks"
+sidebarTitle: "Tasks"
+description: "Jellyfin API reference for Tasks: 3 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`tasks.list`
+
+Lists the tasks of the server, such as the library scan, with how far they are and how the last run went.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isHidden` | `boolean` | No | true gives only hidden tasks |
+| `isEnabled` | `boolean` | No | true gives only tasks that are on |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  State?: string | number | null,
+  CurrentProgressPercentage?: number | string | null,
+  Id?: string | number | null,
+  LastExecutionResult?: {
+    StartTimeUtc?: string | number | null,
+    EndTimeUtc?: string | number | null,
+    Status?: string | number | null,
+    Name?: string | number | null,
+    Key?: string | number | null,
+    Id?: string | number | null,
+    ErrorMessage?: string | number | null,
+    LongErrorMessage?: string | number | null
+  } | null,
+  Triggers?: {
+    Type?: string | number | null,
+    TimeOfDayTicks?: number | string | null,
+    IntervalTicks?: number | string | null,
+    DayOfWeek?: string | number | null,
+    MaxRuntimeTicks?: number | string | null
+  }[] | null,
+  Description?: string | number | null,
+  Category?: string | number | null,
+  IsHidden?: boolean | number | string | null,
+  Key?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## start
+
+`tasks.start`
+
+Starts a task of the server now. What it does depends on the task: some delete old logs or caches, others read every file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.tasks.start({ taskId: '7738148ffcd07979c7ceb148e06b3aed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | Id of the task, from tasks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## stop
+
+`tasks.stop`
+
+Stops a task of the server that is running. For one that is not running the server reports a fault.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jellyfin.api.tasks.stop({ taskId: '7738148ffcd07979c7ceb148e06b3aed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | Id of the task, from tasks.list |
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,88 @@
+---
+title: "Jellyfin API: Devices"
+sidebarTitle: "Devices"
+description: "Jellyfin API reference for Devices: 2 `jellyfin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jellyfin API reference](/plugins/jellyfin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`devices.delete`
+
+Signs a device out and forgets it. Its user has to sign in again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jellyfin.api.devices.delete({
+	id: ['TW96aWxsYS81LjA'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | Yes | Ids of the devices, from devices.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`devices.list`
+
+Lists the devices that signed in, with who used them last.
+
+**Risk:** `read`
+
+```ts
+await corsair.jellyfin.api.devices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | User to look with, from users.list. Their rights and watched items count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalRecordCount` | `number \| string \| null` | No | — |
+| `StartIndex` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Name?: string | number | null,
+  CustomName?: string | number | null,
+  Id?: string | number | null,
+  LastUserName?: string | number | null,
+  AppName?: string | number | null,
+  AppVersion?: string | number | null,
+  LastUserId?: string | number | null,
+  DateLastActivity?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
