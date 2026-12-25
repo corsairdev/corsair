@@ -804,7 +804,7 @@ export const plunkEndpointInputSchemas = {
 			.datetime({ offset: true })
 			.optional()
 			.describe(
-				'When to send it, such as 2027-01-15T09:00:00Z. Now without it.',
+				'When to send it, such as 2099-01-15T09:00:00Z. Now without it.',
 			),
 	}),
 	'campaigns.cancel': z.strictObject({
@@ -871,7 +871,7 @@ export const plunkEndpointInputSchemas = {
 				})
 				.optional()
 				.describe(
-					'at is when to send it, such as 2027-01-15T09:00:00Z, up to 30 days ahead. throttle skips people who got it within window, and they come back with status throttled. With scope project, one person gets it and the others are skipped.',
+					'at is when to send it, such as 2099-01-15T09:00:00Z, up to 30 days ahead. throttle skips people who got it within window, and they come back with status throttled. With scope project, one person gets it and the others are skipped.',
 				),
 			attachments: z
 				.array(
@@ -908,7 +908,7 @@ export const plunkEndpointInputSchemas = {
 		id: segment.describe('Id of the email, from emails.send or activity.list.'),
 		at: z.iso
 			.datetime({ offset: true })
-			.describe('New time, such as 2026-12-29T09:00:00Z.'),
+			.describe('New time, such as 2099-12-29T09:00:00Z.'),
 	}),
 	'emails.cancel': z.strictObject({
 		id: segment.describe('Id of the email, from emails.send or activity.list.'),

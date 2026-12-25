@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { send, server } from './client';
 import { plunk } from './index';
 
@@ -262,6 +263,7 @@ test.each([
 test.each([
 	[{ url: shown.url }],
 	[{ url: 'https://hooks.example.org/%5Bset%5D' }],
+	[{ url: 'https://hooks.example.org/%5B%73et%5D' }],
 	[{ url: 'https://a.example', headers: shown.headers }],
 ])('does not save the mask %j', async (config) => {
 	replies = off();
@@ -442,9 +444,13 @@ test.each([
 			'Some of these people may already have got it. Check activity.list';
 		const text = { subject: 'Hi', body: 'Hi' };
 		replies = { [SEND]: refusal(code, message, status) };
-		await expect(
-			send(options, 'emails.send', { to: two, ...text }),
-		).rejects.toThrow(said);
+		const several = await send(options, 'emails.send', {
+			to: two,
+			...text,
+		}).catch((e) => e);
+		expect(several.message).toContain(said);
+		expect(several).toBeInstanceOf(ApiError);
+		expect(several.status).toBe(status);
 		replies = { [SEND]: refusal(code, message, status) };
 		const one = await send(options, 'emails.send', {
 			to: [two[0]],
@@ -466,6 +472,18 @@ test.each(['RUNNING', 'WAITING'])('stops a run that is %s', async (status) => {
 		send(options, 'workflows.cancelExecution', { id, executionId: other }),
 	).resolves.toEqual({ id: other, status: 'CANCELLED' });
 });
+test.each([{}, { id: other, status: 'WAITING' }])(
+	'takes a run for stopped only when the reply says so, not %j',
+	async (reply) => {
+		replies = {
+			[`GET ${RUN}`]: json({ id: other, status: 'WAITING' }),
+			[`DELETE ${RUN}`]: json(reply),
+		};
+		await expect(
+			send(options, 'workflows.cancelExecution', { id, executionId: other }),
+		).rejects.toThrow('does not show that the run has stopped');
+	},
+);
 test.each([{ status: 'COMPLETED' }, {}])(
 	'leaves a run alone that reads %j',
 	async (run) => {
@@ -492,9 +510,9 @@ test.each([true, false])(
 
 test('moves an email', async () => {
 	replies = { [`PATCH /emails/${id}`]: json({ id }) };
-	await send(options, 'emails.reschedule', { id, at: '2026-12-29T09:00:00Z' });
+	await send(options, 'emails.reschedule', { id, at: '2099-12-29T09:00:00Z' });
 	expect(body(`PATCH /emails/${id}`)).toEqual({
-		delivery: { at: '2026-12-29T09:00:00Z' },
+		delivery: { at: '2099-12-29T09:00:00Z' },
 	});
 });
 

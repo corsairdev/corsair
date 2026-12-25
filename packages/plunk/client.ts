@@ -217,9 +217,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			// The server takes one person after the other and stops at the first it refuses.
 			return sent.catch((error) => {
 				if (![400, 403, 409, 429].includes(Object(error).status)) throw error;
-				throw new Error(
-					`${error.message} Some of these people may already have got it. Check activity.list before sending again.`,
-				);
+				// The same error, so that its status and waiting time stay.
+				error.message +=
+					' Some of these people may already have got it. Check activity.list before sending again.';
+				throw error;
 			});
 		}
 		case 'workflows.cancelExecution': {
@@ -228,7 +229,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 			if (status !== 'RUNNING' && status !== 'WAITING')
 				refuse('this run has ended already.');
-			return hide(await call());
+			const run = await call();
+			if (Object(run).status !== 'CANCELLED')
+				throw new Error(
+					`Plunk ${id}: the answer does not show that the run has stopped. Look at it with workflows.getExecution.`,
+				);
+			return hide(run);
 		}
 		case 'emails.reschedule':
 			return call({ id: args.id, delivery: { at: args.at } });
@@ -263,7 +269,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 
 const HIDDEN = '[set]';
 /** The mark as it is, or as an address holds it. */
-const MARKED = /(\[|%5b)set(\]|%5d)/i;
+const MARKED = /(\[|%5b)(s|%73)(e|%65)(t|%74)(\]|%5d)/i;
 /** The address and headers of a webhook step carry the keys of other services. */
 // Any part of a reply; only webhook steps in it are changed.
 function hide(value: unknown): unknown {
