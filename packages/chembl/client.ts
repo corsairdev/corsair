@@ -78,8 +78,9 @@ export async function request(asked: Request): Promise<unknown> {
 		page_meta: {
 			...one.data.page_meta,
 			total_count: pages.reduce((sum, page) => sum + page.total_count, 0),
-			next: pages.find((page) => page.next)?.next ?? null,
-			previous: pages.find((page) => page.previous)?.previous ?? null,
+			// A link leads to the next page of one search only, so offset is the way to read on.
+			next: undefined,
+			previous: undefined,
 		},
 	};
 }

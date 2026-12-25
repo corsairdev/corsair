@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair/core';
-import { chembl } from './index';
+import { chembl, chemblEndpointInputSchemas } from './index';
 
 const { molecules, drugs, targets, activities, assays, documents, cellLines } =
 	createCorsair({ plugins: [chembl()] }).chembl.api;
@@ -51,7 +51,9 @@ it('reads similar papers both ways and joins them', async () => {
 		limit: '1',
 	});
 	expect(found.document_similarities).toHaveLength(2);
-	expect(found.page_meta).toMatchObject({ total_count: 3, next: '/more' });
+	expect(found.page_meta).toMatchObject({ total_count: 3, offset: 0 });
+	// It would lead to more of one search only.
+	expect(found.page_meta.next).toBeUndefined();
 	expect(found).not.toHaveProperty('note');
 });
 
@@ -144,4 +146,21 @@ it('explains a structure that is too short or cannot be read', async () => {
 	reply({ error_message: 'rdkit.Chem.rdmolops.SanitizeMol(NoneType)' }, 500);
 	const broken = molecules.findBySubstructure({ structure: 'C1CC((' });
 	await expect(broken).rejects.toThrow('could not be read');
+});
+
+it('gives advice that the search by substructure can follow', async () => {
+	reply({ page_meta, molecules: [] });
+	const { note } = await molecules.findBySubstructure({
+		structure: 'C1CCCCC1',
+	});
+	expect(note).toBe('Nothing matched. Try a smaller structure.');
+});
+
+it('names the fields that where takes', () => {
+	const text = (id: 'targets.list' | 'targets.listBindingSites') =>
+		chemblEndpointInputSchemas[id].shape.where.description;
+	expect(text('targets.list')).toMatch(/The fields are .*target_components/);
+	expect(text('targets.listBindingSites')).toMatch(
+		/The fields are .*site_name/,
+	);
 });

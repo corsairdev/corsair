@@ -181,7 +181,7 @@ const operations = {
 				'veterinary',
 				'withdrawn_flag',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are atc_classifications, availability_type, biotherapeutic, black_box_warning, chemical_probe, chirality, cross_references, dosed_ingredient, first_approval, first_in_class, helm_notation, inorganic_flag, max_phase, molecule_chembl_id, molecule_hierarchy, molecule_properties, molecule_structures, molecule_synonyms, molecule_type, natural_product, oral, orphan, parenteral, polymer_flag, pref_name, prodrug, structure_type, therapeutic_flag, topical, usan_stem, usan_stem_definition, usan_substem, usan_year, veterinary, withdrawn_flag.',
 			),
 			order_by: z
 				.string()
@@ -305,11 +305,7 @@ const operations = {
 			path: `/substructure/${encodeURIComponent(structure)}.json`,
 			query,
 		}),
-		(reply) =>
-			noted(
-				reply,
-				'Nothing matched. Try a lower percentage or a smaller structure.',
-			),
+		(reply) => noted(reply, 'Nothing matched. Try a smaller structure.'),
 	),
 	'molecules.getImage': operation(
 		'Draw the structure of a molecule as an SVG picture.',
@@ -334,7 +330,7 @@ const operations = {
 				.optional()
 				.describe('ChEMBL ID of the molecule, such as CHEMBL25.'),
 			where: where(['molecule_chembl_id', 'parent_chembl_id']).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are molecule_chembl_id, parent_chembl_id.',
 			),
 			order_by: z
 				.string()
@@ -395,7 +391,7 @@ const operations = {
 				'molecule_chembl_id',
 				'src_id',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are compound_key, compound_name, document_chembl_id, molecule_chembl_id, src_id.',
 			),
 			order_by: z
 				.string()
@@ -451,7 +447,7 @@ const operations = {
 				'cpd_str_alert_id',
 				'molecule_chembl_id',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are alert, cpd_str_alert_id, molecule_chembl_id.',
 			),
 			order_by: z
 				.string()
@@ -529,7 +525,7 @@ const operations = {
 				'usan_year',
 				'withdrawn_flag',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are availability_type, chirality, first_approval, first_in_class, max_phase, molecule_chembl_id, prodrug, usan_stem, usan_stem_definition, usan_year, withdrawn_flag.',
 			),
 			order_by: z
 				.string()
@@ -628,7 +624,7 @@ const operations = {
 				'molecule_chembl_id',
 				'parent_molecule_chembl_id',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are drugind_id, efo_id, efo_term, indication_refs, max_phase_for_ind, mesh_heading, mesh_id, molecule_chembl_id, parent_molecule_chembl_id.',
 			),
 			order_by: z
 				.string()
@@ -714,7 +710,7 @@ const operations = {
 				'target_chembl_id',
 				'variant_sequence',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are action_type, direct_interaction, disease_efficacy, max_phase, mec_id, mechanism_comment, mechanism_of_action, molecular_mechanism, molecule_chembl_id, parent_molecule_chembl_id, record_id, selectivity_comment, target_chembl_id, variant_sequence.',
 			),
 			order_by: z
 				.string()
@@ -790,7 +786,7 @@ const operations = {
 				'warning_type',
 				'warning_year',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are efo_id, efo_id_for_warning_class, efo_term, molecule_chembl_id, parent_molecule_chembl_id, warning_class, warning_country, warning_description, warning_id, warning_refs, warning_type, warning_year.',
 			),
 			order_by: z
 				.string()
@@ -862,7 +858,7 @@ const operations = {
 				'target_chembl_id',
 				'tax_id',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are drug_chembl_id, enzyme_name, met_comment, met_conversion, met_id, metabolite_chembl_id, metabolite_name, organism, pathway_id, pathway_key, substrate_chembl_id, substrate_name, target_chembl_id, tax_id.',
 			),
 			order_by: z
 				.string()
@@ -942,7 +938,7 @@ const operations = {
 				'level5',
 				'who_name',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are level1, level1_description, level2, level2_description, level3, level3_description, level4, level4_description, level5, who_name.',
 			),
 			order_by: z
 				.string()
@@ -1047,7 +1043,7 @@ const operations = {
 				'target_type',
 				'tax_id',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are organism, pref_name, species_group_flag, target_chembl_id, target_components, target_type, tax_id.',
 			),
 			order_by: z
 				.string()
@@ -1118,7 +1114,7 @@ const operations = {
 				'relationship',
 				'target_chembl_id',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are related_target_chembl_id, relationship, target_chembl_id.',
 			),
 			order_by: z
 				.string()
@@ -1184,7 +1180,7 @@ const operations = {
 				'protein_classifications',
 				'tax_id',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are accession, component_id, component_type, description, organism, protein_classifications, tax_id.',
 			),
 			order_by: z
 				.string()
@@ -1249,7 +1245,7 @@ const operations = {
 				'short_name',
 				'sort_order',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are class_level, definition, parent_id, pref_name, protein_class_desc, protein_class_id, short_name, sort_order.',
 			),
 			order_by: z
 				.string()
@@ -1299,7 +1295,7 @@ const operations = {
 		z.strictObject({
 			name: words.optional().describe('Part of the name.'),
 			where: where(['site_components', 'site_id', 'site_name']).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are site_components, site_id, site_name.',
 			),
 			order_by: z
 				.string()
@@ -1413,7 +1409,7 @@ const operations = {
 				'uo_units',
 				'value',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are activity_comment, activity_id, assay_chembl_id, assay_description, assay_type, bao_endpoint, canonical_smiles, data_validity_comment, document_chembl_id, document_journal, document_year, ligand_efficiency, molecule_chembl_id, molecule_pref_name, parent_molecule_chembl_id, pchembl_value, potential_duplicate, qudt_units, record_id, relation, standard_flag, standard_relation, standard_type, standard_units, standard_value, target_chembl_id, target_organism, target_pref_name, target_tax_id, type, units, uo_units, value.',
 			),
 			order_by: z
 				.string()
@@ -1552,7 +1548,7 @@ const operations = {
 				'target_chembl_id',
 				'variant_sequence',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are aidx, assay_cell_type, assay_chembl_id, assay_organism, assay_parameters, assay_subcellular_fraction, assay_tax_id, assay_test_type, assay_tissue, assay_type, bao_format, cell_chembl_id, confidence_score, description, document_chembl_id, relationship_type, src_id, target_chembl_id, variant_sequence.',
 			),
 			order_by: z
 				.string()
@@ -1616,7 +1612,7 @@ const operations = {
 			level1: words.optional().describe('Broadest class.'),
 			level2: words.optional().describe('Class below it.'),
 			where: where(['l1', 'l2', 'l3', 'source']).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are l1, l2, l3, source.',
 			),
 			order_by: z
 				.string()
@@ -1722,7 +1718,7 @@ const operations = {
 				'volume',
 				'year',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are abstract, authors, chembl_release, doc_type, document_chembl_id, doi, first_page, issue, journal, journal_full_title, last_page, patent_id, pubmed_id, title, volume, year.',
 			),
 			order_by: z
 				.string()
@@ -1786,10 +1782,10 @@ const operations = {
 			document_id: chemblId
 				.optional()
 				.describe(
-					'ChEMBL ID of the paper, such as CHEMBL1144014. Both places of a pair are searched, and limit and offset count for each of the two.',
+					'ChEMBL ID of the paper, such as CHEMBL1144014. Both places of a pair are searched, and limit and offset count for each of the two, so a page can hold twice the limit. Read the next page with a higher offset, until no more pairs come back.',
 				),
 			where: where(['mol_tani', 'tid_tani']).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are mol_tani, tid_tani.',
 			),
 			order_by: z
 				.string()
@@ -1855,7 +1851,7 @@ const operations = {
 				'clo_id',
 				'efo_id',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are cell_chembl_id, cell_description, cell_id, cell_name, cell_source_organism, cell_source_tax_id, cell_source_tissue, cellosaurus_id, clo_id, efo_id.',
 			),
 			order_by: z
 				.string()
@@ -1922,7 +1918,7 @@ const operations = {
 				'tissue_chembl_id',
 				'uberon_id',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are bto_id, caloha_id, efo_id, pref_name, tissue_chembl_id, uberon_id.',
 			),
 			order_by: z
 				.string()
@@ -1969,7 +1965,7 @@ const operations = {
 				.describe('NCBI taxon ID, such as 9606.'),
 			level1: words.optional().describe('Broadest class, such as Bacteria.'),
 			where: where(['l1', 'l2', 'l3', 'oc_id', 'tax_id']).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are l1, l2, l3, oc_id, tax_id.',
 			),
 			order_by: z
 				.string()
@@ -2023,7 +2019,7 @@ const operations = {
 				'src_short_name',
 				'src_url',
 			]).describe(
-				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way.',
+				'More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. The fields are src_comment, src_description, src_id, src_short_name, src_url.',
 			),
 			order_by: z
 				.string()
