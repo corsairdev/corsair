@@ -91,6 +91,7 @@ it('sends lists and boxes in the form of each service', async () => {
 	await sdk().readings.listLatest({ location_ids, area });
 	expect(query(sent).get('monitoring_location_id')).toBe(location_ids.join());
 	expect(query(sent).get('bbox')).toBe('-85,41,-84,42');
+	answer('Org_Identifier\n');
 	await sdk().quality.getResults({ location_ids, area });
 	expect(query(sent).getAll('monitoringLocationIdentifier')).toEqual(
 		location_ids,
@@ -131,4 +132,13 @@ it('does not repeat a 429 that gives no waiting time', async () => {
 	expect(String(error)).toContain('connect a free key');
 	const { handler } = errorHandlers.RATE_LIMIT_ERROR;
 	expect(await handler(error as Error)).toEqual({ maxRetries: 0 });
+});
+
+it('refuses a page that is not a table instead of saving it as one', async () => {
+	for (const page of ['', '<html>Down for maintenance</html>']) {
+		answer(page);
+		await expect(
+			sdk().quality.getSummary({ location_id: 'USGS-04183500' }),
+		).rejects.toThrow('did not send a table');
+	}
 });

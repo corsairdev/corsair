@@ -22,8 +22,8 @@ export function segment(value: string | number) {
 
 function retryDelay(value: string | null) {
 	if (!value) return undefined;
-	const ms = /^\d+$/.test(value)
-		? Number(value) * 1000
+	const ms = /^\d+(?:\.\d+)?$/.test(value)
+		? Math.ceil(Number(value) * 1000)
 		: Date.parse(value) - Date.now();
 	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
 }
@@ -106,6 +106,9 @@ export async function request(
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
 		);
 	}
+	// The first line of a table names its columns. A web page is not one, even in a 200.
+	if (file && !/^\uFEFF?[\w"]/.test(bytes.subarray(0, 10).toString('utf8')))
+		throw new Error('USGS Water did not send a table. Try again later.');
 	if (file)
 		return toFileOutput(bytes, 'text/csv', {
 			filename: file,
