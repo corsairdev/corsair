@@ -18,7 +18,7 @@ pnpm add @corsair-dev/checkfront
 | `bookings.create` | `checkfront.api.bookings.create` | `destructive` | Create a booking from slips or a session, with the customer details. The company can have messages set up for new bookings. The reply can have a link where the customer pays. |
 | `bookings.get` | `checkfront.api.bookings.get` | `read` | Get one booking with its customer, items and payments. |
 | `bookings.getForm` | `checkfront.api.bookings.getForm` | `read` | Get the customer fields for a booking and which are required, for staff and for customers. |
-| `bookings.getInvoice` | `checkfront.api.bookings.getInvoice` | `read` | Get the invoice of a booking as it is shown to the customer. |
+| `bookings.getInvoice` | `checkfront.api.bookings.getInvoice` | `read` | Get the invoice of a booking, formatted by Checkfront to show to the customer. |
 | `bookings.list` | `checkfront.api.bookings.list` | `read` | List bookings, or filter by status, customer, item or date. |
 | `bookings.listNotes` | `checkfront.api.bookings.listNotes` | `read` | List the notes of all bookings from the past 30 days, or from one day or month. private true means the note is not on the invoice of the customer. |
 | `bookings.markPaid` | `checkfront.api.bookings.markPaid` | `destructive` | Set an unpaid booking to PAID and record a point of sale payment for the rest of its price. It charges no card. |
@@ -42,7 +42,7 @@ pnpm add @corsair-dev/checkfront
 
 ## Auth
 
-In Checkfront, open Manage > Developer, click New Application and choose OAuth2 as the authentication type. Add your callback URL, and copy the Consumer Key and Consumer Secret.
+In Checkfront, open Manage > Developer, click New Application and choose OAuth2 as the authentication type. Add your callback URL, and copy the Consumer Key and Consumer Secret. Then pass the address you use to open Checkfront, such as your-company.checkfront.com, as host to the plugin.
 
 ## Webhooks
 

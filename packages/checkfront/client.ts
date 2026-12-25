@@ -60,6 +60,14 @@ function safe(id: keyof typeof routes, reply: unknown) {
 						]),
 					)
 				: list;
+	if (id === 'bookings.getInvoice') {
+		// Checkfront does not say whether the invoice comes as HTML or inside JSON.
+		try {
+			return JSON.parse(String(reply));
+		} catch {
+			return reply;
+		}
+	}
 	const { account, booking, 'booking/index': index } = Object(reply);
 	if (id === 'company.listStaff')
 		return { ...Object(reply), account: all(account, 'feed_token') };

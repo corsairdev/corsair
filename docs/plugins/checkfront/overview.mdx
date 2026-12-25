@@ -6,9 +6,9 @@ description: "Take bookings with Checkfront: check prices and availability, buil
 
 Use **Checkfront** through Corsair: one client, typed API calls.
 
-In Checkfront, open Manage &gt; Developer, click New Application and choose OAuth2 as the authentication type. Add your callback URL, and copy the Consumer Key and Consumer Secret.
+In Checkfront, open Manage &gt; Developer, click New Application and choose OAuth2 as the authentication type. Add your callback URL, and copy the Consumer Key and Consumer Secret. Then pass the address you use to open Checkfront, such as your-company.checkfront.com, as host to the plugin.
 
-Set host to the address you use to open Checkfront, such as your-company.checkfront.com. Checkfront is moving some companies to an address such as your-company.manage.na1.bookingplatform.app: then use that one. The plugin acts as the staff member who signs in, so give that account only the access you need. Sign in again if nobody has used the connection for 14 days.
+Pass the address you use to open Checkfront as host in checkfront(&#123; host: 'your-company.checkfront.com' &#125;), since the sign-in page is built from it. With several tenants, also save the same host on each one. One plugin setup signs in to one company. Checkfront is moving some companies to an address such as your-company.manage.na1.bookingplatform.app: then use that one. The plugin acts as the staff member who signs in, so give that account only the access you need. Sign in again if nobody has used the connection for 14 days.
 
 To book, call items.get with start_date, end_date and param, the quantities by the parameter ids of the company. The reply has a price, how many are left and a slip. Give the slip to bookings.create with the customer details in form, or collect several slips first with sessions.update and pass its session_id. bookings.getForm says which customer details are required. bookings.list takes limit and page, and says in request.pages how many pages there are.
 
@@ -56,6 +56,7 @@ export const corsair = createCorsair({
 	plugins: [
 		checkfront({
 			authType: 'oauth_2',
+			host: 'your-company.checkfront.com',
 		}),
 	],
 	database: new Database('corsair.db'),
@@ -76,11 +77,12 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="OAuth 2.0 (Recommended)">
 
-In Checkfront, open Manage &gt; Developer, click New Application and choose OAuth2. Register your callback URL and save the Consumer Key as client ID and the Consumer Secret as client secret. Save the address of the company as host before you sign in, since each company has its own sign-in page.
+In Checkfront, open Manage &gt; Developer, click New Application and choose OAuth2. Register your callback URL and save the Consumer Key as client ID and the Consumer Secret as client secret. Pass the address you use to open Checkfront as host in checkfront(&#123; host: 'your-company.checkfront.com' &#125;), since the sign-in page is built from it. With several tenants, also save the same host on each one. One plugin setup signs in to one company.
 
 ```ts
 checkfront({
 	authType: 'oauth_2',
+	host: 'your-company.checkfront.com',
 })
 ```
 

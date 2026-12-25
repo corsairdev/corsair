@@ -41,3 +41,19 @@ test('reads an item without dates, as the reference shows it', async () => {
 	mock.mockResolvedValueOnce(Response.json(reply));
 	expect(await api.items.get({ item_id: 18 })).toEqual(reply);
 });
+
+test('gives an invoice as HTML or as JSON, whichever comes', async () => {
+	const { api } = (await ready).checkfront;
+	const html = '<h1>Invoice PVCA-050314</h1>';
+	const invoice = { request, invoice: html };
+	mock
+		.mockResolvedValueOnce(new Response(html))
+		.mockResolvedValueOnce(Response.json(invoice))
+		.mockResolvedValueOnce(
+			Response.json({ request: { status: 'ERROR', error: { id: 'x' } } }),
+		);
+	const get = () => api.bookings.getInvoice({ booking_id: 'PVCA-050314' });
+	expect(await get()).toBe(html);
+	expect(await get()).toEqual(invoice);
+	await expect(get()).rejects.toThrow('reports an error');
+});

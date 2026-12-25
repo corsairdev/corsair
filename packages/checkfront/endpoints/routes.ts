@@ -43,8 +43,10 @@ export const routes = {
 	'bookings.getInvoice': {
 		method: 'GET',
 		path: '/api/3.0/booking/{booking_id}/invoice',
+		reply: 'text',
 		riskLevel: 'read',
-		description: 'Get the invoice of a booking as it is shown to the customer.',
+		description:
+			'Get the invoice of a booking, formatted by Checkfront to show to the customer.',
 	},
 	'bookings.checkIn': {
 		method: 'POST',
