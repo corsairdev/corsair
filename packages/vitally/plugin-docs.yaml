@@ -1,0 +1,638 @@
+displayName: Vitally
+domain: vitally.io
+description: 'Work with customer success data in Vitally: accounts, users, tasks, notes, projects, meetings, NPS and custom
+  objects.'
+category: crm
+readmeAuthLine: In Vitally, open Settings, then Integrations, then Vitally REST API, turn it on and copy the secret token
+  of a key. The workspace address is where you sign in, such as acme.vitally.io. For the EU data center it ends in vitally-eu.io.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: REST API key
+      required: true
+    workspace_domain:
+      label: Workspace address
+      required: true
+      example: acme.vitally.io
+  check:
+    op: admins.list
+overviewNote: 'In Vitally, open Settings, then Integrations, then Vitally REST API, turn it on and copy the secret token of
+  a key. The workspace address is where you sign in, such as acme.vitally.io. For the EU data center it ends in vitally-eu.io.
+
+
+  Lists return 100 records at most. When `next` is not null, pass it as `from` to get the next page. Changes during a long
+  read can move records, so add `sortBy` `createdAt` to every page.
+
+
+  **IDs.** Most paths take the Vitally ID or your own `externalId`. Fields that link a record, such as `accountId` on a task,
+  take the Vitally ID only.
+
+
+  **Traits** are your own fields. `customFields.list` gives the `path` to use as the name. A trait you leave out stays as
+  it is, and `null` clears it. An unknown name makes a new trait on accounts, organizations and users.
+
+
+  **Keys.** A read-only key can''t make changes. A custom key needs read access to team members, and read access to each kind
+  of record that comes along in a reply.
+
+
+  Your workspace can have playbooks that act when a record changes, such as sending an email.
+
+
+  [API reference](https://docs.vitally.io/en/articles/9880649-rest-api-overview)'
+examples:
+  read:
+    path: admins.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  accounts.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      status: activeOrChurned
+  accounts.listByOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  accounts.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  accounts.getHealthScores:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  accounts.create:
+    args:
+      body:
+        externalId: account-101
+        name: Big Corp
+        traits:
+          tier: Gold
+  accounts.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        name: Big Corp
+        traits:
+          tier: Gold
+  accounts.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  organizations.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  organizations.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  organizations.create:
+    args:
+      body:
+        externalId: org-101
+        name: Big Corp
+        traits:
+          tier: Gold
+  organizations.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        name: Big Corp
+        traits:
+          tier: Gold
+  organizations.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  users.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  users.listByAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  users.listByOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  users.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  users.search:
+    args:
+      email: jane@example.org
+  users.searchByAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      email: jane@example.org
+  users.create:
+    args:
+      body:
+        externalId: user-101
+        accountIds:
+        - "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+        name: Jane Doe
+        email: jane@example.org
+  users.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        name: Jane Doe
+  users.setEmailStatus:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        unsubscribedFromConversations: true
+  users.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      deleteOn: "2027-03-01"
+  admins.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  admins.search:
+    args:
+      email: jane@example.org
+  admins.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  meetings.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      archived: true
+      source: hubspot
+  meetings.listByAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      source: hubspot
+  meetings.listByOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      source: hubspot
+  meetings.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  meetings.find:
+    args:
+      body:
+        calendarEventId: abc123_20260115T170000Z
+        startDateTime: "2026-01-15T17:00:00Z"
+  meetings.save:
+    args:
+      body:
+        externalId: meeting-q1
+        title: Q1 business review
+        participants:
+        - userId: user-101
+          type: attendee
+        startDateTime: "2026-05-01T17:00:00Z"
+        endDateTime: "2026-05-01T18:00:00Z"
+        riskAssessment: Low
+  meetings.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        summary: Follow-up is booked.
+        riskAssessment: Medium
+  meetings.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  meetings.addParticipant:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        email: jane@example.org
+        type: attendee
+  meetings.removeParticipant:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      participantId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  transcripts.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      source: hubspot
+  transcripts.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  transcripts.getByMeeting:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  transcripts.setByMeeting:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        transcript:
+        - speaker:
+            externalId: speaker-1
+            name: Monica
+          sentences:
+          - text: Thanks for joining.
+            startTime: 0
+            endTime: 3200
+  transcripts.upload:
+    args:
+      body:
+        recorderCallId: call-1
+        transcript:
+        - speaker:
+            externalId: speaker-1
+            name: Monica
+          sentences:
+          - text: Thanks for joining.
+            startTime: 0
+            endTime: 3200
+  conversations.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  conversations.listByAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  conversations.listByOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  conversations.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  conversations.create:
+    args:
+      body:
+        subject: Regarding your account
+        messages:
+        - externalId: message-1
+          message: <p>Just checking in.</p>
+          from:
+            type: admin
+            id: a1
+          to:
+          - type: user
+            id: u1
+        externalId: thread-100
+  conversations.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        subject: Renewal
+  conversations.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  messages.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  messages.create:
+    args:
+      conversationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        externalId: message-1
+        message: <p>Hello there</p>
+        from:
+          type: admin
+          id: a1
+        to:
+        - type: user
+          id: u1
+        timestamp: "2026-12-11T20:16:27Z"
+  messages.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  notes.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      archived: true
+      source: hubspot
+  notes.listByAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      archived: true
+      source: hubspot
+  notes.listByOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      archived: true
+      source: hubspot
+  notes.listCategories:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  notes.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  notes.create:
+    args:
+      body:
+        accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+        note: <p>Check in on them.</p>
+        noteDate: "2026-12-11T20:16:27Z"
+        subject: Renewal
+  notes.save:
+    args:
+      body:
+        externalId: note-1
+        accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+        note: <p>Check in on them.</p>
+        noteDate: "2026-12-11T20:16:27Z"
+        subject: Renewal
+  notes.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        tags:
+        - Onboarding
+        note: <p>Check in on them.</p>
+        noteDate: "2026-12-11T20:16:27Z"
+        subject: Renewal
+  notes.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  tasks.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      archived: true
+      source: hubspot
+  tasks.listByAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      source: hubspot
+  tasks.listByOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      source: hubspot
+  tasks.listCategories:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  tasks.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  tasks.create:
+    args:
+      body:
+        name: Check in
+        accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+        description: <p>Ask how onboarding goes.</p>
+        dueDate: "2026-12-31"
+  tasks.save:
+    args:
+      body:
+        name: Check in
+        externalId: task-1
+        accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+        description: <p>Ask how onboarding goes.</p>
+        dueDate: "2026-12-31"
+  tasks.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        completedAt: "2026-12-29T20:16:27Z"
+  tasks.setCustomerText:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        externalDescription: <p>We will call you.</p>
+  tasks.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  projects.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      archived: true
+  projects.listByAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  projects.listByOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  projects.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  projects.create:
+    args:
+      body:
+        templateId: "4d2e9a10-8b6c-4f3d-a1e7-2c5b9f0d6e38"
+        accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+        name: Onboarding
+        targetStartDate: "2027-01-04"
+  projects.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        name: Onboarding
+        targetStartDate: "2027-01-04"
+  projects.moveFromAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      projectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        reparentTasks: true
+        accountId: "4d2e9a10-8b6c-4f3d-a1e7-2c5b9f0d6e38"
+  projects.moveFromOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      projectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        reparentTasks: true
+        accountId: "4d2e9a10-8b6c-4f3d-a1e7-2c5b9f0d6e38"
+  projects.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  projects.linkTask:
+    args:
+      projectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      taskId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        milestone: Kickoff
+  projects.unlinkTask:
+    args:
+      projectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      taskId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  projects.listTemplates:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      categoryId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  projects.listCategories:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  npsResponses.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      target: organizations
+      source: hubspot
+  npsResponses.listByAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      source: hubspot
+  npsResponses.listByOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      source: hubspot
+  npsResponses.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  npsResponses.create:
+    args:
+      body:
+        userId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+        score: 9
+        respondedAt: "2026-12-29T20:16:27Z"
+        feedback: Great product
+  npsResponses.save:
+    args:
+      body:
+        externalId: nps-1
+        userId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+        score: 9
+        respondedAt: "2026-12-29T20:16:27Z"
+        feedback: Great product
+  npsResponses.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        score: 9
+        respondedAt: "2026-12-29T20:16:27Z"
+        feedback: Great product
+  npsResponses.remove:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  customFields.list:
+    args:
+      model: users
+  customObjects.list:
+    args:
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  customObjects.get:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  customObjects.create:
+    args:
+      body:
+        name: risks
+        label: Risks
+        writeMode: writable
+        customFields:
+        - label: Severity
+          type: string
+          model: CustomObject
+  customObjects.update:
+    args:
+      id: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        name: risks
+        label: Risks
+        writeMode: writable
+        customFields:
+        - label: Severity
+          type: string
+          model: CustomObject
+  customObjectRecords.list:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      archived: true
+  customObjectRecords.listByAccount:
+    args:
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      archived: true
+  customObjectRecords.listByOrganization:
+    args:
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+      archived: true
+  customObjectRecords.search:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      externalId: risk-1
+  customObjectRecords.create:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        name: Late renewal
+        customerId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+        description: <p>Contract ends soon.</p>
+  customObjectRecords.update:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      recordId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      body:
+        name: Late renewal
+  customObjectRecords.archive:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      recordId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  customObjectRecords.unarchive:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      recordId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  customObjectRecords.linkAccount:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      recordId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  customObjectRecords.unlinkAccount:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      recordId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      accountId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  customObjectRecords.linkOrganization:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      recordId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  customObjectRecords.unlinkOrganization:
+    args:
+      customObjectId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      recordId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      organizationId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  surveys.listResponses:
+    args:
+      surveyId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+      limit: 10
+      from: c29tZWJhc2U2NA==
+  surveys.getResponse:
+    args:
+      responseId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"
+  surveys.getQuestion:
+    args:
+      questionId: "0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50"

@@ -1,0 +1,151 @@
+---
+title: "Vitally plugin"
+sidebarTitle: "Overview"
+description: "Work with customer success data in Vitally: accounts, users, tasks, notes, projects, meetings, NPS and custom objects."
+---
+
+Use **Vitally** through Corsair: one client, typed API calls.
+
+In Vitally, open Settings, then Integrations, then Vitally REST API, turn it on and copy the secret token of a key. The workspace address is where you sign in, such as acme.vitally.io. For the EU data center it ends in vitally-eu.io.
+
+Lists return 100 records at most. When `next` is not null, pass it as `from` to get the next page. Changes during a long read can move records, so add `sortBy` `createdAt` to every page.
+
+**IDs.** Most paths take the Vitally ID or your own `externalId`. Fields that link a record, such as `accountId` on a task, take the Vitally ID only.
+
+**Traits** are your own fields. `customFields.list` gives the `path` to use as the name. A trait you leave out stays as it is, and `null` clears it. An unknown name makes a new trait on accounts, organizations and users.
+
+**Keys.** A read-only key can't make changes. A custom key needs read access to team members, and read access to each kind of record that comes along in a reply.
+
+Your workspace can have playbooks that act when a record changes, such as sending an email.
+
+[API reference](https://docs.vitally.io/en/articles/9880649-rest-api-overview)
+
+**What you get:**
+
+- 110 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/vitally better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/vitally better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/vitally better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/vitally better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { vitally } from '@corsair-dev/vitally';
+
+export const corsair = createCorsair({
+	plugins: [
+		vitally({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Vitally credentials for the selected tenant and account. Supply `api_key`, `workspace_domain`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+vitally({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'vitally',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.vitally.api.admins.list({});
+```
+
+
+**`accounts.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.vitally.api.accounts.create({
+	body: {
+		externalId: 'account-101',
+		name: 'Big Corp',
+		traits: { tier: 'Gold' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/vitally/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/vitally/api">
+    Every `vitally.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
