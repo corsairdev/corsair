@@ -18,6 +18,8 @@ it('says in an empty reply that the request itself may be wrong', async () => {
 		...none,
 		note: expect.stringMatching(/OR is read as a word.*holdings\.getStatus/),
 	});
+	const { note } = await api.ligands.searchByStructure({ descriptor: 'C' });
+	expect(note).not.toContain('include_computed_models');
 	await expect(api.search.unreleased({ title: 'x' })).resolves.toEqual({
 		...none,
 		note: expect.stringContaining('unreleased'),

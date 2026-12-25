@@ -92,7 +92,7 @@ const queryPath = 'https://search.rcsb.org/rcsbsearch/v2/query';
 const none = {
 	total_count: 0,
 	result_set: [],
-	note: 'RCSB found nothing. That can be a slip in the request, so check it before you say that there is none: every filter and every word has to match, OR is read as a word (use |), and a value has to be written as RCSB has it. Replaced and unreleased entries are never found, holdings.getStatus tells about those. Computed models are only searched with include_computed_models.',
+	note: 'RCSB found nothing. That can be a slip in the request, so check it before you say that there is none: every filter and every word has to match, OR is read as a word (use |), and a value has to be written as RCSB has it. Replaced and unreleased entries are never found, holdings.getStatus tells about those.',
 };
 const lists = {
 	current_entries: 'current/entry_ids',
@@ -488,7 +488,7 @@ const operations = {
 				])
 				.default('graph-exact')
 				.describe(
-					'How close it has to be. graph-exact, the default, is the narrowest, and can still include the mirror image, so compare the SMILES. graph-relaxed also returns close relatives: for alanine it adds three other compounds. fingerprint-similarity finds similar molecules, and sub-struct those that hold it.',
+					'How close it has to be. graph-exact is the default. It can still include the mirror image, as it does for alanine, so compare the SMILES. graph-relaxed also returns close relatives: for alanine it adds three other compounds. fingerprint-similarity finds similar molecules, and sub-struct those that hold it.',
 				),
 			start: z
 				.number()
@@ -870,7 +870,7 @@ const operations = {
 		(a) => ({ path: '/holdings/status', query: { ids: a.ids.join(',') } }),
 	),
 	'holdings.getStatus': operation(
-		'Check whether one PDB ID is current, unreleased or removed. For a removed one, id_code_replaced_by_latest names the current entry. RCSB also answers CURRENT for an ID that never existed, but then without an update_id.',
+		'Check whether one PDB ID is current, unreleased or removed. For a removed one, id_code_replaced_by_latest names the current entry. Without it, nothing replaced the entry. RCSB also answers CURRENT for an ID that never existed, but then without an update_id.',
 		z.strictObject({ entry_id: entryId.describe('PDB ID, such as 4HHB.') }),
 		CombinedEntry,
 		({ entry_id }) => ({ path: `/holdings/status/${segment(entry_id)}` }),
@@ -884,7 +884,7 @@ const operations = {
 		({ entry_id }) => ({ path: `/holdings/unreleased/${segment(entry_id)}` }),
 	),
 	'holdings.getRemoved': operation(
-		'Read about a structure that was taken out of the archive, with the IDs that replaced it.',
+		'Read about a structure that was taken out of the archive, with the IDs that replaced it, if any.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID of a removed structure, such as 1ACE.',

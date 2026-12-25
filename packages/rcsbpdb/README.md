@@ -26,8 +26,8 @@ pnpm add @corsair-dev/rcsbpdb
 | `groups.getEntries` | `rcsbpdb.api.groups.getEntries` | `read` | Read a group of structures that were deposited together. |
 | `groups.getMethod` | `rcsbpdb.api.groups.getMethod` | `read` | Read how a kind of group is made. |
 | `groups.getProteins` | `rcsbpdb.api.groups.getProteins` | `read` | Read a group of the same or similar proteins across structures, by UniProt ID or by sequence cluster. |
-| `holdings.getRemoved` | `rcsbpdb.api.holdings.getRemoved` | `read` | Read about a structure that was taken out of the archive, with the IDs that replaced it. |
-| `holdings.getStatus` | `rcsbpdb.api.holdings.getStatus` | `read` | Check whether one PDB ID is current, unreleased or removed. For a removed one, id_code_replaced_by_latest names the current entry. RCSB also answers CURRENT for an ID that never existed, but then without an update_id. |
+| `holdings.getRemoved` | `rcsbpdb.api.holdings.getRemoved` | `read` | Read about a structure that was taken out of the archive, with the IDs that replaced it, if any. |
+| `holdings.getStatus` | `rcsbpdb.api.holdings.getStatus` | `read` | Check whether one PDB ID is current, unreleased or removed. For a removed one, id_code_replaced_by_latest names the current entry. Without it, nothing replaced the entry. RCSB also answers CURRENT for an ID that never existed, but then without an update_id. |
 | `holdings.getUnreleased` | `rcsbpdb.api.holdings.getUnreleased` | `read` | Read what is public about a structure that is not released yet: title, authors, status and hold date. |
 | `holdings.listIds` | `rcsbpdb.api.holdings.listIds` | `read` | List every ID of one kind. The list of current structures holds more than 250,000 IDs, so count or filter it in the script. |
 | `holdings.status` | `rcsbpdb.api.holdings.status` | `read` | Check which PDB IDs are current, unreleased or removed. RCSB also answers CURRENT for an ID that never existed, but then without an update_id. |
