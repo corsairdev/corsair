@@ -163,15 +163,18 @@ const LOG = [
 	'status',
 ];
 
+// Stands before a value to hide while a text is read. It is in no normal text.
+const MARK = '\uE000';
 /** Leaves logins, keys and the path of an address out of a text such as an error message. */
 const plain = (value: string) =>
 	value
 		.replace(/(:\/\/)[^\s/?#]*@/g, `$1${HIDDEN}@`)
-		.replace(/([?&])([\w-]+)=[^&\s"']+/g, (part, mark, name) =>
-			/key|secret|token|password|sig|auth/i.test(name)
-				? `${mark}${name}=${HIDDEN}`
-				: part,
+		// Names first and values after, so that an address inside another one is read as well.
+		.replace(/[?&]([\w-]+)=/g, (part, name) =>
+			/key|secret|token|password|sig|auth/i.test(name) ? part + MARK : part,
 		)
+		.replace(/\uE000[^&\s"']+/g, HIDDEN)
+		.replaceAll(MARK, '')
 		.replace(/\b(Bearer\s+)\S+/gi, `$1${HIDDEN}`)
 		.replace(/\bsk-(?!\.\.\.)[\w-]{8,}/g, HIDDEN);
 
@@ -328,10 +331,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if (left.length) return;
 		try {
 			// Adding to an empty list would put every model of the server in it.
-			await call('teams.update', { team_id, models });
+			const { team_id: filled } = Object(
+				await call('teams.update', { team_id, models }),
+			);
+			if (filled !== team_id) throw new Error('no answer that says so');
 		} catch {
 			throw new Error(
-				'The team has an empty list of models now, which LiteLLM reads as every model, and filling it again failed. Give it a list with teams.update, or use teams.block.',
+				'The team has an empty list of models now, which LiteLLM reads as every model, and it is not known whether it could be filled again. Give it a list with teams.update, or use teams.block.',
 			);
 		}
 		throw new Error(
@@ -447,10 +453,15 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'The team would have no list of models left, and LiteLLM reads that as every model. Nothing was changed. Use teams.update to give it another list, or teams.block.',
 				);
+			const back = models.filter((name) => gone.includes(name));
+			if (!back.length)
+				throw new Error(
+					'The team has none of these models in its list, so nothing was changed.',
+				);
 			after = () =>
 				refill(
 					args.team_id,
-					models.filter((name) => gone.includes(name)),
+					back,
 					'the ones this call took away are back in the list.',
 				);
 			break;

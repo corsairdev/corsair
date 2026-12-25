@@ -509,7 +509,24 @@ test('a team keeps at least one model, an empty list would mean all', async () =
 	];
 	expect(
 		(await failure(send(options, 'teams.removeModels', args))).message,
-	).toContain('filling it again failed');
+	).toContain('not known whether it could be filled again');
+	replies = [two.clone(), json({ team_id: 't1' }), empty.clone(), json({})];
+	expect(
+		(await failure(send(options, 'teams.removeModels', args))).message,
+	).toContain('not known whether it could be filled again');
+	calls = [];
+	replies = [two.clone()];
+	expect(
+		(
+			await failure(
+				send(options, 'teams.removeModels', {
+					team_id: 't1',
+					models: ['absent'],
+				}),
+			)
+		).message,
+	).toContain('nothing was changed');
+	expect(calls).toHaveLength(1);
 	replies = [two.clone(), json({ team_id: 't1' }), json({}, 500)];
 	expect(
 		(await failure(send(options, 'teams.removeModels', args))).message,
@@ -898,4 +915,15 @@ test('looks through a long text without delay', async () => {
 			(await time(start + 'key'.repeat(size / 3))) -
 				(await time('x'.repeat(size))),
 		).toBeLessThan(100);
+});
+
+test('hides a key in an address inside another address', async () => {
+	replies = [
+		json({
+			note: 'see https://a.example/go?url=https://b.example/v1?api_key=private&page=2, https://a.example/?api_key=private?token=private and ?api_key=&page=3',
+		}),
+	];
+	expect(await send(options, 'teams.get', { team_id: 't1' })).toEqual({
+		note: 'see https://a.example/go?url=https://b.example/v1?api_key=[hidden]&page=2, https://a.example/?api_key=[hidden] and ?api_key=&page=3',
+	});
 });
