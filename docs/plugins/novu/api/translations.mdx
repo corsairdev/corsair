@@ -1,0 +1,338 @@
+---
+title: "Novu API: Translations"
+sidebarTitle: "Translations"
+description: "Novu API reference for Translations: 7 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`translations.export`
+
+Get every text of the environment in one language.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.translations.export({ locale: 'en_US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Locale to export. If not provided, exports organization default locale |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workflows?: Record<string, JsonValue> | null,
+  layouts?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`translations.get`
+
+Get the texts of a workflow or layout in one language.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.translations.get({ resourceType: 'workflow', resourceId: 'order-shipped', locale: 'en_US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `string \| number` | Yes | Resource type |
+| `resourceId` | `string \| number` | Yes | Resource ID |
+| `locale` | `string \| number` | Yes | Locale code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resourceId?: string | number | null,
+  resourceType?: string | null,
+  locale?: string | null,
+  content?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroup
+
+`translations.getGroup`
+
+List the languages of a workflow or layout and which are out of date.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.translations.getGroup({ resourceType: 'workflow', resourceId: 'order-shipped' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `string \| number` | Yes | Resource type |
+| `resourceId` | `string \| number` | Yes | Resource ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resourceId?: string | number | null,
+  resourceType?: string | null,
+  resourceName?: string | null,
+  locales?: (string | null)[] | null,
+  outdatedLocales?: (string | null)[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`translations.import`
+
+Replace the texts of many workflows and layouts in one language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.translations.import({
+	body: {
+		locale: 'en_US',
+		masterJson: {
+			workflows: {
+				'order-shipped': {
+					orders: { title: 'Your order left' },
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  locale: string,
+  masterJson: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  successful?: (string | null)[] | null,
+  failed?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`translations.remove`
+
+Delete one language of a workflow or layout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.translations.remove({ resourceType: 'workflow', resourceId: 'order-shipped', locale: 'en_US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `string \| number` | Yes | Resource type |
+| `resourceId` | `string \| number` | Yes | Resource ID |
+| `locale` | `string \| number` | Yes | Locale code |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeGroup
+
+`translations.removeGroup`
+
+Delete every language of a workflow or layout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.translations.removeGroup({ resourceType: 'workflow', resourceId: 'order-shipped' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `string \| number` | Yes | Resource type |
+| `resourceId` | `string \| number` | Yes | Resource ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## save
+
+`translations.save`
+
+Save the texts of a workflow or layout in one language. Texts that exist for it are replaced.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.translations.save({
+	body: {
+		resourceId: 'order-shipped',
+		resourceType: 'workflow',
+		locale: 'en_US',
+		content: {
+			orders: { title: 'Your order left' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  resourceId: string | number,
+  resourceType: workflow | layout,
+  locale: string,
+  content: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resourceId?: string | number | null,
+  resourceType?: string | null,
+  locale?: string | null,
+  content?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

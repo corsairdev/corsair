@@ -1,0 +1,835 @@
+---
+title: "Novu API: Agents"
+sidebarTitle: "Agents"
+description: "Novu API reference for Agents: 10 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addIntegration
+
+`agents.addIntegration`
+
+Let an agent answer in a channel. People there can talk to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.agents.addIntegration({
+	identifier: 'support',
+	body: { integrationIdentifier: 'slack-main' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  integrationIdentifier?: string,
+  providerId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _agentId?: string | number | null,
+  integration?: {
+    _id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    providerId?: string | number | null,
+    channel?: string | null,
+    active?: boolean | null,
+    sharedInboundAddress?: string | null,
+    defaultSenderName?: string | null,
+    sharedInboxDisabled?: boolean | null
+  } | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  connectedAt?: Record<string, JsonValue> | null,
+  platformEvents?: {
+    forward?: (string | null)[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  exceedsPlanLimit?: boolean | null,
+  hasChannelEndpoints?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## callPlatform
+
+`agents.callPlatform`
+
+Call the chat platform's own API with an agent's saved access, such as Slack `conversations.list`. It can post, change or delete anything the agent's access allows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.agents.callPlatform({
+	identifier: 'support',
+	integrationIdentifier: 'slack-main',
+	body: {
+		method: 'GET',
+		path: '/conversations.list',
+		query: { limit: '20' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | Agent identifier. |
+| `integrationIdentifier` | `string \| number` | Yes | Integration identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  method: GET | POST | PUT | PATCH | DELETE,
+  path: string,
+  query?: Record<string, JsonValue>,
+  body?: Record<string, JsonValue>,
+  workspaceId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: number | string | null,
+  headers?: Record<string, JsonValue> | null,
+  body?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`agents.create`
+
+Create an agent. A managed one runs on an AI provider account and uses its credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.agents.create({
+	body: {
+		name: 'Support',
+		identifier: 'support',
+		description: 'Answers order questions',
+		active: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  identifier: string,
+  description?: string,
+  active?: boolean,
+  runtime?: self-hosted | managed,
+  managedRuntime?: {
+    providerId: anthropic | novu-anthropic | anthropic-aws,
+    integrationId: string | number,
+    externalAgentId?: string | number,
+    externalEnvironmentId?: string | number,
+    model?: string,
+    systemPrompt?: string,
+    tools?: string[],
+    mcpServers?: string[],
+    skills?: {
+      type: anthropic | custom,
+      skillId: string | number,
+      version?: Record<string, JsonValue> | null
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  description?: string | null,
+  behavior?: {
+    acknowledgeOnReceived?: boolean | null,
+    reactionOnResolved?: string | null,
+    subscriberAccess?: string | null,
+    accessRule?: Record<string, JsonValue> | null,
+    replyPolicy?: string | null,
+    welcomeMessage?: string | null
+  } | null,
+  active?: boolean | null,
+  bridgeUrl?: string | null,
+  devBridgeUrl?: string | null,
+  devBridgeActive?: boolean | null,
+  runtime?: string | null,
+  visibility?: string | null,
+  managedRuntime?: {
+    providerId?: string | number | null,
+    integrationId?: string | number | null,
+    externalAgentId?: string | number | null,
+    externalEnvironmentId?: string | number | null,
+    externalWorkspaceId?: string | number | null,
+    consoleUrl?: string | null,
+    tools?: {
+      externalId?: string | number | null,
+      name?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null,
+    mcpServers?: {
+      externalId?: string | number | null,
+      name?: string | null,
+      url?: string | null
+    }[] | null,
+    systemPrompt?: string | null
+  } | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  integrations?: {
+    integrationId?: string | number | null,
+    providerId?: string | number | null,
+    name?: string | null,
+    identifier?: string | null,
+    channel?: string | null,
+    active?: boolean | null
+  }[] | null,
+  exceedsPlanLimit?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Get one agent with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.agents.get({ identifier: 'support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  description?: string | null,
+  behavior?: {
+    acknowledgeOnReceived?: boolean | null,
+    reactionOnResolved?: string | null,
+    subscriberAccess?: string | null,
+    accessRule?: Record<string, JsonValue> | null,
+    replyPolicy?: string | null,
+    welcomeMessage?: string | null
+  } | null,
+  active?: boolean | null,
+  bridgeUrl?: string | null,
+  devBridgeUrl?: string | null,
+  devBridgeActive?: boolean | null,
+  runtime?: string | null,
+  visibility?: string | null,
+  managedRuntime?: {
+    providerId?: string | number | null,
+    integrationId?: string | number | null,
+    externalAgentId?: string | number | null,
+    externalEnvironmentId?: string | number | null,
+    externalWorkspaceId?: string | number | null,
+    consoleUrl?: string | null,
+    tools?: {
+      externalId?: string | number | null,
+      name?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null,
+    mcpServers?: {
+      externalId?: string | number | null,
+      name?: string | null,
+      url?: string | null
+    }[] | null,
+    systemPrompt?: string | null
+  } | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  integrations?: {
+    integrationId?: string | number | null,
+    providerId?: string | number | null,
+    name?: string | null,
+    identifier?: string | null,
+    channel?: string | null,
+    active?: boolean | null
+  }[] | null,
+  exceedsPlanLimit?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List the AI agents that answer in chat and email.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Cursor for pagination indicating the starting point after which to fetch results. |
+| `before` | `string` | No | Cursor for pagination indicating the ending point before which to fetch results. |
+| `limit` | `number` | No | Limit the number of items to return |
+| `orderDirection` | `ASC \| DESC` | No | Direction of sorting |
+| `orderBy` | `string` | No | Field to order by |
+| `includeCursor` | `boolean` | No | Include cursor item in response |
+| `identifier` | `string` | No | Filter agents by partial, case-insensitive match on identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `totalCountCapped` | `boolean \| null` | No | — |
+| `planUsage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  description?: string | null,
+  behavior?: {
+    acknowledgeOnReceived?: boolean | null,
+    reactionOnResolved?: string | null,
+    subscriberAccess?: string | null,
+    accessRule?: Record<string, JsonValue> | null,
+    replyPolicy?: string | null,
+    welcomeMessage?: string | null
+  } | null,
+  active?: boolean | null,
+  bridgeUrl?: string | null,
+  devBridgeUrl?: string | null,
+  devBridgeActive?: boolean | null,
+  runtime?: string | null,
+  visibility?: string | null,
+  managedRuntime?: {
+    providerId?: string | number | null,
+    integrationId?: string | number | null,
+    externalAgentId?: string | number | null,
+    externalEnvironmentId?: string | number | null,
+    externalWorkspaceId?: string | number | null,
+    consoleUrl?: string | null,
+    tools?: {
+      externalId?: string | number | null,
+      name?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null,
+    mcpServers?: {
+      externalId?: string | number | null,
+      name?: string | null,
+      url?: string | null
+    }[] | null,
+    systemPrompt?: string | null
+  } | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  integrations?: {
+    integrationId?: string | number | null,
+    providerId?: string | number | null,
+    name?: string | null,
+    identifier?: string | null,
+    channel?: string | null,
+    active?: boolean | null
+  }[] | null,
+  exceedsPlanLimit?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="planUsage full type">
+
+```text
+{
+  used?: number | string | null,
+  limit?: number | string | null,
+  totalCreated?: number | string | null,
+  creationLimit?: number | string | null,
+  limitSource?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIntegrations
+
+`agents.listIntegrations`
+
+List the channels an agent answers in.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.agents.listIntegrations({ identifier: 'support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | — |
+| `after` | `string` | No | Cursor for pagination indicating the starting point after which to fetch results. |
+| `before` | `string` | No | Cursor for pagination indicating the ending point before which to fetch results. |
+| `limit` | `number` | No | Limit the number of items to return |
+| `orderDirection` | `ASC \| DESC` | No | Direction of sorting |
+| `orderBy` | `string` | No | Field to order by |
+| `includeCursor` | `boolean` | No | Include cursor item in response |
+| `integrationIdentifier` | `string` | No | Return only links for this integration identifier (not the internal document _id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `totalCountCapped` | `boolean \| null` | No | — |
+| `planUsage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _agentId?: string | number | null,
+  integration?: {
+    _id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    providerId?: string | number | null,
+    channel?: string | null,
+    active?: boolean | null,
+    sharedInboundAddress?: string | null,
+    defaultSenderName?: string | null,
+    sharedInboxDisabled?: boolean | null
+  } | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  connectedAt?: Record<string, JsonValue> | null,
+  platformEvents?: {
+    forward?: (string | null)[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  exceedsPlanLimit?: boolean | null,
+  hasChannelEndpoints?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="planUsage full type">
+
+```text
+{
+  used?: number | string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`agents.remove`
+
+Delete an agent and take it out of the workflows that use it. deleteFromProvider also archives it at the AI provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.agents.remove({ identifier: 'support', deleteFromProvider: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | — |
+| `deleteFromProvider` | `boolean` | Yes | true also archives the agent at the AI provider. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeIntegration
+
+`agents.removeIntegration`
+
+Stop an agent from answering in a channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.agents.removeIntegration({ identifier: 'support', agentIntegrationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | — |
+| `agentIntegrationId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`agents.update`
+
+Change an agent's name, behavior, addresses or whether it is on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.agents.update({
+	identifier: 'support',
+	body: { active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  active?: boolean,
+  behavior?: {
+    acknowledgeOnReceived?: boolean,
+    reactionOnResolved?: string | null,
+    subscriberAccess?: open | restricted | rule,
+    accessRule?: Record<string, JsonValue>,
+    replyPolicy?: mention_only | auto_reply | smart,
+    welcomeMessage?: string | null
+  },
+  bridgeUrl?: string,
+  devBridgeUrl?: string,
+  devBridgeActive?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  description?: string | null,
+  behavior?: {
+    acknowledgeOnReceived?: boolean | null,
+    reactionOnResolved?: string | null,
+    subscriberAccess?: string | null,
+    accessRule?: Record<string, JsonValue> | null,
+    replyPolicy?: string | null,
+    welcomeMessage?: string | null
+  } | null,
+  active?: boolean | null,
+  bridgeUrl?: string | null,
+  devBridgeUrl?: string | null,
+  devBridgeActive?: boolean | null,
+  runtime?: string | null,
+  visibility?: string | null,
+  managedRuntime?: {
+    providerId?: string | number | null,
+    integrationId?: string | number | null,
+    externalAgentId?: string | number | null,
+    externalEnvironmentId?: string | number | null,
+    externalWorkspaceId?: string | number | null,
+    consoleUrl?: string | null,
+    tools?: {
+      externalId?: string | number | null,
+      name?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null,
+    mcpServers?: {
+      externalId?: string | number | null,
+      name?: string | null,
+      url?: string | null
+    }[] | null,
+    systemPrompt?: string | null
+  } | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  integrations?: {
+    integrationId?: string | number | null,
+    providerId?: string | number | null,
+    name?: string | null,
+    identifier?: string | null,
+    channel?: string | null,
+    active?: boolean | null
+  }[] | null,
+  exceedsPlanLimit?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIntegration
+
+`agents.updateIntegration`
+
+Change which channel or events an agent link uses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.agents.updateIntegration({
+	identifier: 'support',
+	agentIntegrationId: '507f1f77bcf86cd799439011',
+	body: { integrationIdentifier: 'slack-main' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | — |
+| `agentIntegrationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  integrationIdentifier?: string,
+  platformEvents?: {
+    forward: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _agentId?: string | number | null,
+  integration?: {
+    _id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    providerId?: string | number | null,
+    channel?: string | null,
+    active?: boolean | null,
+    sharedInboundAddress?: string | null,
+    defaultSenderName?: string | null,
+    sharedInboxDisabled?: boolean | null
+  } | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  connectedAt?: Record<string, JsonValue> | null,
+  platformEvents?: {
+    forward?: (string | null)[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  exceedsPlanLimit?: boolean | null,
+  hasChannelEndpoints?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

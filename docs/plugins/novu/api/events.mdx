@@ -1,0 +1,483 @@
+---
+title: "Novu API: Events"
+sidebarTitle: "Events"
+description: "Novu API reference for Events: 4 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## broadcast
+
+`events.broadcast`
+
+Send a workflow to every subscriber in the environment. This can reach everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.events.broadcast({
+	body: {
+		name: 'maintenance',
+		payload: { when: '2027-01-10' },
+		transactionId: 'maintenance-1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  payload: Record<string, JsonValue>,
+  overrides?: {
+    steps?: Record<string, {
+      providers?: Record<string, Record<string, JsonValue>>,
+      layoutId?: string | number | null
+    }>,
+    channels?: {
+      email?: {
+        layoutId?: string | number | null
+      }
+    },
+    providers?: Record<string, Record<string, JsonValue>>,
+    email?: Record<string, JsonValue>,
+    push?: Record<string, JsonValue>,
+    sms?: Record<string, JsonValue>,
+    chat?: Record<string, JsonValue>,
+    layoutIdentifier?: string,
+    severity?: high | medium | low | none
+  },
+  agentId?: string | number | null,
+  transactionId?: string | number,
+  actor?: string | {
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    avatar?: string | null,
+    locale?: string | null,
+    timezone?: string | null,
+    data?: Record<string, JsonValue> | null,
+    subscriberId: string | number,
+    channels?: {
+      providerId: slack | discord | google-chat | msteams | webex-messaging | mattermost | ryver | zulip | grafana-on-call | getstream | rocket-chat | whatsapp-business | line | chat-webhook | novu-slack | telegram | sendblue | photon-imessage | novu-web-chat | fcm | apns | expo | one-signal | pushpad | push-webhook | pusher-beams | appio,
+      integrationIdentifier?: string,
+      credentials: {
+        webhookUrl?: string,
+        deviceTokens?: string[]
+      }
+    }[]
+  },
+  tenant?: string | {
+    identifier?: string,
+    name?: string,
+    data?: Record<string, JsonValue>
+  },
+  context?: Record<string, string | {
+    id: string | number,
+    data?: Record<string, JsonValue>
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acknowledged?: boolean | null,
+  status?: string | null,
+  error?: (string | null)[] | null,
+  transactionId?: string | number | null,
+  activityFeedLink?: string | null,
+  jobData?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`events.cancel`
+
+Cancel what a trigger still has waiting, such as delays and digests. Messages already sent stay sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.events.cancel({ transactionId: 'order-1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | — |
+
+
+
+---
+
+## trigger
+
+`events.trigger`
+
+Send a workflow to up to 100 subscribers or topics. It can email, text, push and chat to them. Send transactionId so a repeated call can't send twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.events.trigger({
+	body: {
+		name: 'order-shipped',
+		to: ['customer-123'],
+		payload: { orderId: '1001' },
+		transactionId: 'order-1001',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  payload?: Record<string, JsonValue>,
+  overrides?: {
+    steps?: Record<string, {
+      providers?: Record<string, Record<string, JsonValue>>,
+      layoutId?: string | number | null
+    }>,
+    channels?: {
+      email?: {
+        layoutId?: string | number | null
+      }
+    },
+    providers?: Record<string, Record<string, JsonValue>>,
+    email?: Record<string, JsonValue>,
+    push?: Record<string, JsonValue>,
+    sms?: Record<string, JsonValue>,
+    chat?: Record<string, JsonValue>,
+    layoutIdentifier?: string,
+    severity?: high | medium | low | none
+  },
+  agentId?: string | number | null,
+  to: (
+    {
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      avatar?: string | null,
+      locale?: string | null,
+      timezone?: string | null,
+      data?: Record<string, JsonValue> | null,
+      subscriberId: string | number,
+      channels?: {
+        providerId: slack | discord | google-chat | msteams | webex-messaging | mattermost | ryver | zulip | grafana-on-call | getstream | rocket-chat | whatsapp-business | line | chat-webhook | novu-slack | telegram | sendblue | photon-imessage | novu-web-chat | fcm | apns | expo | one-signal | pushpad | push-webhook | pusher-beams | appio,
+        integrationIdentifier?: string,
+        credentials: {
+          webhookUrl?: string,
+          deviceTokens?: string[]
+        }
+      }[]
+    } | {
+      topicKey: string,
+      type: Subscriber | Topic,
+      exclude?: string[]
+    } | string
+  )[] | string | {
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    avatar?: string | null,
+    locale?: string | null,
+    timezone?: string | null,
+    data?: Record<string, JsonValue> | null,
+    subscriberId: string | number,
+    channels?: {
+      providerId: slack | discord | google-chat | msteams | webex-messaging | mattermost | ryver | zulip | grafana-on-call | getstream | rocket-chat | whatsapp-business | line | chat-webhook | novu-slack | telegram | sendblue | photon-imessage | novu-web-chat | fcm | apns | expo | one-signal | pushpad | push-webhook | pusher-beams | appio,
+      integrationIdentifier?: string,
+      credentials: {
+        webhookUrl?: string,
+        deviceTokens?: string[]
+      }
+    }[]
+  } | {
+    topicKey: string,
+    type: Subscriber | Topic,
+    exclude?: string[]
+  },
+  transactionId?: string | number,
+  actor?: string | {
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    avatar?: string | null,
+    locale?: string | null,
+    timezone?: string | null,
+    data?: Record<string, JsonValue> | null,
+    subscriberId: string | number,
+    channels?: {
+      providerId: slack | discord | google-chat | msteams | webex-messaging | mattermost | ryver | zulip | grafana-on-call | getstream | rocket-chat | whatsapp-business | line | chat-webhook | novu-slack | telegram | sendblue | photon-imessage | novu-web-chat | fcm | apns | expo | one-signal | pushpad | push-webhook | pusher-beams | appio,
+      integrationIdentifier?: string,
+      credentials: {
+        webhookUrl?: string,
+        deviceTokens?: string[]
+      }
+    }[]
+  },
+  tenant?: string | {
+    identifier?: string,
+    name?: string,
+    data?: Record<string, JsonValue>
+  },
+  context?: Record<string, string | {
+    id: string | number,
+    data?: Record<string, JsonValue>
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acknowledged?: boolean | null,
+  status?: string | null,
+  error?: (string | null)[] | null,
+  transactionId?: string | number | null,
+  activityFeedLink?: string | null,
+  jobData?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggerMany
+
+`events.triggerMany`
+
+Send up to 100 workflow triggers in one call. Each one takes the fields of events.trigger.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.events.triggerMany({
+	body: {
+		events: [{
+			name: 'order-shipped',
+			to: ['customer-123'],
+			payload: { orderId: '1001' },
+			transactionId: 'order-1001',
+		}, {
+			name: 'order-shipped',
+			to: [{ type: 'Topic', topicKey: 'product-updates' }],
+			payload: { orderId: '1001' },
+			transactionId: 'news-1',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  events: {
+    name: string,
+    payload?: Record<string, JsonValue>,
+    bridgeUrl?: string,
+    overrides?: {
+      steps?: Record<string, {
+        providers?: Record<string, Record<string, JsonValue>>,
+        layoutId?: string | number | null
+      }>,
+      channels?: {
+        email?: {
+          layoutId?: string | number | null
+        }
+      },
+      providers?: Record<string, Record<string, JsonValue>>,
+      email?: Record<string, JsonValue>,
+      push?: Record<string, JsonValue>,
+      sms?: Record<string, JsonValue>,
+      chat?: Record<string, JsonValue>,
+      layoutIdentifier?: string,
+      severity?: high | medium | low | none
+    },
+    agentId?: string | number | null,
+    to: (
+      {
+        firstName?: string | null,
+        lastName?: string | null,
+        email?: string | null,
+        phone?: string | null,
+        avatar?: string | null,
+        locale?: string | null,
+        timezone?: string | null,
+        data?: Record<string, JsonValue> | null,
+        subscriberId: string | number,
+        channels?: {
+          providerId: slack | discord | google-chat | msteams | webex-messaging | mattermost | ryver | zulip | grafana-on-call | getstream | rocket-chat | whatsapp-business | line | chat-webhook | novu-slack | telegram | sendblue | photon-imessage | novu-web-chat | fcm | apns | expo | one-signal | pushpad | push-webhook | pusher-beams | appio,
+          integrationIdentifier?: string,
+          credentials: {
+            webhookUrl?: string,
+            deviceTokens?: string[]
+          }
+        }[]
+      } | {
+        topicKey: string,
+        type: Subscriber | Topic,
+        exclude?: string[]
+      } | string
+    )[] | string | {
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      avatar?: string | null,
+      locale?: string | null,
+      timezone?: string | null,
+      data?: Record<string, JsonValue> | null,
+      subscriberId: string | number,
+      channels?: {
+        providerId: slack | discord | google-chat | msteams | webex-messaging | mattermost | ryver | zulip | grafana-on-call | getstream | rocket-chat | whatsapp-business | line | chat-webhook | novu-slack | telegram | sendblue | photon-imessage | novu-web-chat | fcm | apns | expo | one-signal | pushpad | push-webhook | pusher-beams | appio,
+        integrationIdentifier?: string,
+        credentials: {
+          webhookUrl?: string,
+          deviceTokens?: string[]
+        }
+      }[]
+    } | {
+      topicKey: string,
+      type: Subscriber | Topic,
+      exclude?: string[]
+    },
+    transactionId?: string | number,
+    actor?: string | {
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      avatar?: string | null,
+      locale?: string | null,
+      timezone?: string | null,
+      data?: Record<string, JsonValue> | null,
+      subscriberId: string | number,
+      channels?: {
+        providerId: slack | discord | google-chat | msteams | webex-messaging | mattermost | ryver | zulip | grafana-on-call | getstream | rocket-chat | whatsapp-business | line | chat-webhook | novu-slack | telegram | sendblue | photon-imessage | novu-web-chat | fcm | apns | expo | one-signal | pushpad | push-webhook | pusher-beams | appio,
+        integrationIdentifier?: string,
+        credentials: {
+          webhookUrl?: string,
+          deviceTokens?: string[]
+        }
+      }[]
+    },
+    tenant?: string | {
+      identifier?: string,
+      name?: string,
+      data?: Record<string, JsonValue>
+    },
+    context?: Record<string, string | {
+      id: string | number,
+      data?: Record<string, JsonValue>
+    }>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acknowledged?: boolean | null,
+  status?: string | null,
+  error?: (string | null)[] | null,
+  transactionId?: string | number | null,
+  activityFeedLink?: string | null,
+  jobData?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,391 @@
+---
+title: "Novu API: Messages"
+sidebarTitle: "Messages"
+description: "Novu API reference for Messages: 3 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`messages.list`
+
+List messages by channel, subscriber or transactionId, with their status and errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.messages.list({ subscriberId: 'customer-123', page: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `in_app \| email \| sms \| chat \| push \| tool` | No | — |
+| `subscriberId` | `string \| number` | No | — |
+| `transactionId` | `(string \| number)[]` | No | — |
+| `contextKeys` | `string[]` | No | Filter by exact context keys, order insensitive (format: "type:id") |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _templateId?: string | number | null,
+  _environmentId?: string | number | null,
+  _messageTemplateId?: string | number | null,
+  _organizationId?: string | number | null,
+  _notificationId?: string | number | null,
+  _subscriberId?: string | number | null,
+  subscriber?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    avatar?: string | null,
+    locale?: string | null,
+    channels?: {
+      providerId?: string | number | null,
+      integrationIdentifier?: string | null,
+      credentials?: {
+        webhookUrl?: string | null,
+        channel?: string | null,
+        deviceTokens?: (string | null)[] | null,
+        alertUid?: string | number | null,
+        title?: string | null,
+        imageUrl?: string | null,
+        state?: string | null,
+        externalUrl?: string | null
+      } | null,
+      _integrationId?: string | number | null
+    }[] | null,
+    topics?: (string | null)[] | null,
+    isOnline?: boolean | null,
+    lastOnlineAt?: string | null,
+    __v?: number | string | null,
+    data?: Record<string, JsonValue> | null,
+    timezone?: string | null,
+    subscriberId?: string | number | null,
+    _organizationId?: string | number | null,
+    _environmentId?: string | number | null,
+    deleted?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    redaction?: {
+      hidden?: (string | null)[] | null,
+      wholeBlocks?: (string | null)[] | null,
+      filtered?: {
+        path?: string | null,
+        word?: string | null
+      }[] | null
+    } | null
+  } | null,
+  template?: {
+    _id?: string | number | null,
+    name?: string | null,
+    description?: string | null,
+    active?: boolean | null,
+    draft?: boolean | null,
+    preferenceSettings?: {
+      email?: boolean | null,
+      sms?: boolean | null,
+      in_app?: boolean | null,
+      chat?: boolean | null,
+      push?: boolean | null,
+      tool?: boolean | null
+    } | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    steps?: {
+      _id?: string | number | null,
+      uuid?: string | null,
+      name?: string | null,
+      _templateId?: string | number | null,
+      active?: boolean | null,
+      shouldStopOnFail?: boolean | null,
+      template?: Record<string, JsonValue> | null,
+      filters?: {
+        isNegated?: boolean | null,
+        type?: string | null,
+        value?: string | null,
+        children?: {
+          field?: string | null,
+          value?: string | null,
+          operator?: string | null,
+          on?: string | null
+        }[] | null
+      }[] | null,
+      _parentId?: string | number | null,
+      metadata?: {
+        amount?: number | string | null,
+        unit?: string | null,
+        digestKey?: string | null,
+        type?: string | null,
+        backoff?: boolean | null,
+        backoffAmount?: number | string | null,
+        backoffUnit?: string | null,
+        updateMode?: boolean | null
+      } | {
+        amount?: number | string | null,
+        unit?: string | null,
+        digestKey?: string | null,
+        type?: string | null,
+        timed?: {
+          atTime?: string | null,
+          weekDays?: (string | null)[] | null,
+          monthDays?: (string | null)[] | null,
+          ordinal?: string | null,
+          ordinalValue?: string | null,
+          monthlyType?: string | null
+        } | null
+      } | {
+        amount?: number | string | null,
+        unit?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null,
+        delayPath?: string | null
+      } | null,
+      replyCallback?: {
+        active?: boolean | null,
+        url?: string | null
+      } | null,
+      variants?: {
+        _id?: string | number | null,
+        uuid?: string | null,
+        name?: string | null,
+        _templateId?: string | number | null,
+        active?: boolean | null,
+        shouldStopOnFail?: boolean | null,
+        template?: Record<string, JsonValue> | null,
+        filters?: {
+          isNegated?: boolean | null,
+          type?: string | null,
+          value?: string | null,
+          children?: {
+            field?: string | null,
+            value?: string | null,
+            operator?: string | null,
+            on?: string | null
+          }[] | null
+        }[] | null,
+        _parentId?: string | number | null,
+        metadata?: {
+          amount?: number | string | null,
+          unit?: string | null,
+          digestKey?: string | null,
+          type?: string | null,
+          backoff?: boolean | null,
+          backoffAmount?: number | string | null,
+          backoffUnit?: string | null,
+          updateMode?: boolean | null
+        } | {
+          amount?: number | string | null,
+          unit?: string | null,
+          digestKey?: string | null,
+          type?: string | null,
+          timed?: {
+            atTime?: string | null,
+            weekDays?: (string | null)[] | null,
+            monthDays?: (string | null)[] | null,
+            ordinal?: string | null,
+            ordinalValue?: string | null,
+            monthlyType?: string | null
+          } | null
+        } | {
+          amount?: number | string | null,
+          unit?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null,
+          delayPath?: string | null
+        } | null,
+        replyCallback?: {
+          active?: boolean | null,
+          url?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    _organizationId?: string | number | null,
+    _creatorId?: string | number | null,
+    _environmentId?: string | number | null,
+    triggers?: {
+      type?: string | null,
+      identifier?: string | null,
+      variables?: {
+        name?: string | null
+      }[] | null,
+      subscriberVariables?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    _notificationGroupId?: string | number | null,
+    _parentId?: string | number | null,
+    deleted?: boolean | null,
+    deletedAt?: string | null,
+    deletedBy?: string | null,
+    notificationGroup?: {
+      _id?: string | number | null,
+      name?: string | null,
+      _environmentId?: string | number | null,
+      _organizationId?: string | number | null,
+      _parentId?: string | number | null
+    } | null,
+    data?: Record<string, JsonValue> | null,
+    workflowIntegrationStatus?: Record<string, JsonValue> | null
+  } | null,
+  templateIdentifier?: string | null,
+  createdAt?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  lastSeenDate?: string | null,
+  lastReadDate?: string | null,
+  content?: {
+    type?: string | null,
+    content?: string | null,
+    url?: string | null,
+    styles?: {
+      textAlign?: string | null
+    } | null
+  }[] | string | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  channel?: string | null,
+  read?: boolean | null,
+  seen?: boolean | null,
+  snoozedUntil?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  directWebhookUrl?: string | null,
+  providerId?: string | number | null,
+  deviceTokens?: (string | null)[] | null,
+  title?: string | null,
+  cta?: {
+    type?: string | null,
+    data?: {
+      url?: string | null
+    } | null,
+    action?: {
+      status?: string | null,
+      buttons?: {
+        type?: string | null,
+        content?: string | null,
+        resultContent?: string | null
+      }[] | null,
+      result?: {
+        payload?: Record<string, JsonValue> | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  _feedId?: string | number | null,
+  status?: string | null,
+  errorId?: string | number | null,
+  errorText?: string | null,
+  payload?: Record<string, JsonValue> | null,
+  overrides?: Record<string, JsonValue> | null,
+  contextKeys?: (string | null)[] | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`messages.remove`
+
+Delete one message. It leaves the subscriber's inbox too. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.messages.remove({ messageId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acknowledged?: boolean | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeByTransaction
+
+`messages.removeByTransaction`
+
+Delete every message of one trigger, for all channels or one. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.messages.removeByTransaction({ channel: 'email', transactionId: 'order-1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `in_app \| email \| sms \| chat \| push \| tool` | No | The channel of the message to be deleted |
+| `transactionId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

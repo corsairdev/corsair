@@ -1,0 +1,739 @@
+displayName: Novu
+domain: novu.co
+description: Send notifications through Novu workflows, look up subscribers and why a message failed, and manage topics, templates
+  and channels.
+category: chat
+readmeAuthLine: In the Novu dashboard, open API Keys in the environment you want and copy the secret key. The API address
+  is `https://api.novu.co`, or `https://eu.api.novu.co` when your dashboard address starts with `eu`. For your own Novu server,
+  use its API address. Version 3 or later.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Secret key
+      required: true
+    base_url:
+      label: API address
+      required: true
+      example: https://api.novu.co
+  check:
+    op: subscribers.list
+overviewNote: 'In the Novu dashboard, open API Keys in the environment you want and copy the secret key. The API address is
+  `https://api.novu.co`, or `https://eu.api.novu.co` when your dashboard address starts with `eu`. For your own Novu server,
+  use its API address. Version 3 or later.
+
+
+  A secret key belongs to one environment, such as Development or Production, so connect the one you want to work in.
+
+
+  To send something, find the workflow with workflows.list, then call events.trigger with its `workflowId`, the subscriber
+  IDs in `to`, and the payload it expects. Send your own `transactionId`, so a repeated call can''t send twice. To see what
+  happened, pass that ID to activity.list, then open one with activity.get for the log of each step.
+
+
+  Most lists return `next` and `previous`. Pass `next` as `after` for the next page. workflows.list and layouts.list use `limit`
+  and `offset`, and activity.list and messages.list use `page`.
+
+
+  Keys, provider credentials and device tokens never come back in a reply.
+
+
+  [API reference](https://docs.novu.co/api-reference/overview)'
+examples:
+  read:
+    path: subscribers.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  events.trigger:
+    args:
+      body:
+        name: order-shipped
+        to:
+        - customer-123
+        payload:
+          orderId: '1001'
+        transactionId: order-1001
+  events.triggerMany:
+    args:
+      body:
+        events:
+        - name: order-shipped
+          to:
+          - customer-123
+          payload:
+            orderId: '1001'
+          transactionId: order-1001
+        - name: order-shipped
+          to:
+          - type: Topic
+            topicKey: product-updates
+          payload:
+            orderId: '1001'
+          transactionId: news-1
+  events.broadcast:
+    args:
+      body:
+        name: maintenance
+        payload:
+          when: '2027-01-10'
+        transactionId: maintenance-1
+  events.cancel:
+    args:
+      transactionId: order-1001
+  activity.list:
+    args:
+      page: 0
+      limit: 10
+      transactionId: order-1001
+  activity.get:
+    args:
+      notificationId: 507f1f77bcf86cd799439011
+  requestLogs.list:
+    args: {}
+  requestLogs.get:
+    args:
+      requestId: 507f1f77bcf86cd799439011
+  subscribers.list:
+    args:
+      limit: 10
+      email: sam@example.org
+  subscribers.get:
+    args:
+      subscriberId: customer-123
+  subscribers.create:
+    args:
+      body:
+        subscriberId: customer-123
+        firstName: Sam
+        email: sam@example.org
+        locale: en_US
+        data:
+          plan: pro
+  subscribers.createMany:
+    args:
+      body:
+        subscribers:
+        - subscriberId: customer-123
+          firstName: Sam
+          email: sam@example.org
+          locale: en_US
+          data:
+            plan: pro
+  subscribers.update:
+    args:
+      subscriberId: customer-123
+      body:
+        email: sam.lee@example.org
+  subscribers.remove:
+    args:
+      subscriberId: customer-123
+  subscribers.replaceCredentials:
+    args:
+      subscriberId: customer-123
+      body:
+        providerId: fcm
+        credentials:
+          deviceTokens:
+          - device-1
+  subscribers.addCredentials:
+    args:
+      subscriberId: customer-123
+      body:
+        providerId: fcm
+        credentials:
+          deviceTokens:
+          - device-1
+  subscribers.removeCredentials:
+    args:
+      subscriberId: customer-123
+      providerId: slack
+  subscribers.setOnline:
+    args:
+      subscriberId: customer-123
+      body:
+        isOnline: true
+  subscribers.createToken:
+    args:
+      subscriberId: customer-123
+      body:
+        expiresIn: 3600
+  preferences.get:
+    args:
+      subscriberId: customer-123
+  preferences.update:
+    args:
+      subscriberId: customer-123
+      body:
+        channels:
+          email: false
+        workflowId: product-news
+  preferences.updateMany:
+    args:
+      subscriberId: customer-123
+      body:
+        preferences:
+        - workflowId: product-news
+          channels:
+            email: false
+  subscribers.listTopics:
+    args:
+      subscriberId: customer-123
+  inbox.list:
+    args:
+      subscriberId: customer-123
+      limit: 10
+      read: false
+  inbox.count:
+    args:
+      subscriberId: customer-123
+      filters: '[{"read":false}]'
+  inbox.markRead:
+    args:
+      subscriberId: customer-123
+      notificationId: 507f1f77bcf86cd799439011
+  inbox.markUnread:
+    args:
+      subscriberId: customer-123
+      notificationId: 507f1f77bcf86cd799439011
+  inbox.archive:
+    args:
+      subscriberId: customer-123
+      notificationId: 507f1f77bcf86cd799439011
+  inbox.unarchive:
+    args:
+      subscriberId: customer-123
+      notificationId: 507f1f77bcf86cd799439011
+  inbox.snooze:
+    args:
+      subscriberId: customer-123
+      notificationId: 507f1f77bcf86cd799439011
+      body:
+        snoozeUntil: '2027-01-10T09:00:00.000Z'
+  inbox.unsnooze:
+    args:
+      subscriberId: customer-123
+      notificationId: 507f1f77bcf86cd799439011
+  inbox.completeAction:
+    args:
+      subscriberId: customer-123
+      notificationId: 507f1f77bcf86cd799439011
+      actionType: primary
+  inbox.revertAction:
+    args:
+      subscriberId: customer-123
+      notificationId: 507f1f77bcf86cd799439011
+      actionType: primary
+  inbox.markSeen:
+    args:
+      subscriberId: customer-123
+      body:
+        notificationIds:
+        - 507f1f77bcf86cd799439011
+  inbox.markAllRead:
+    args:
+      subscriberId: customer-123
+      body:
+        tags:
+        - orders
+  inbox.archiveAll:
+    args:
+      subscriberId: customer-123
+      body:
+        tags:
+        - orders
+  inbox.archiveRead:
+    args:
+      subscriberId: customer-123
+      body:
+        tags:
+        - orders
+  inbox.remove:
+    args:
+      subscriberId: customer-123
+      notificationId: 507f1f77bcf86cd799439011
+  inbox.removeAll:
+    args:
+      subscriberId: customer-123
+      body:
+        tags:
+        - orders
+  messages.list:
+    args:
+      subscriberId: customer-123
+      page: 0
+      limit: 10
+  messages.remove:
+    args:
+      messageId: 507f1f77bcf86cd799439011
+  messages.removeByTransaction:
+    args:
+      channel: email
+      transactionId: order-1001
+  topics.list:
+    args: {}
+  topics.get:
+    args:
+      topicKey: product-updates
+  topics.create:
+    args:
+      body:
+        key: product-updates
+        name: Product updates
+  topics.update:
+    args:
+      topicKey: product-updates
+      body:
+        name: Product news
+  topics.remove:
+    args:
+      topicKey: product-updates
+  topics.listSubscriptions:
+    args:
+      topicKey: product-updates
+  topics.getSubscription:
+    args:
+      topicKey: product-updates
+      identifier: sub-1
+  topics.hasSubscriber:
+    args:
+      externalSubscriberId: customer-123
+      topicKey: product-updates
+  topics.subscribe:
+    args:
+      topicKey: product-updates
+      body:
+        subscriberIds:
+        - customer-123
+  topics.updateSubscription:
+    args:
+      topicKey: product-updates
+      identifier: sub-1
+      body:
+        name: Updates for Sam
+  topics.unsubscribe:
+    args:
+      topicKey: product-updates
+      body:
+        subscriberIds:
+        - customer-123
+  workflows.list:
+    args:
+      limit: 20
+      offset: 0
+      query: order
+  workflows.get:
+    args:
+      workflowId: order-shipped
+  workflows.getStep:
+    args:
+      workflowId: order-shipped
+      stepId: email-step
+  workflows.previewStep:
+    args:
+      workflowId: order-shipped
+      stepId: email-step
+      body:
+        previewPayload:
+          payload:
+            orderId: '1001'
+  workflows.create:
+    args:
+      body:
+        name: Order shipped
+        workflowId: order-shipped
+        description: Tells a customer their order left
+        tags:
+        - orders
+        active: true
+        steps:
+        - name: Email
+          type: email
+          controlValues:
+            subject: Order {{payload.orderId}} is on its way
+            body: <p>It left today.</p>
+  workflows.update:
+    args:
+      workflowId: order-shipped
+      body:
+        active: false
+  workflows.updateDetails:
+    args:
+      workflowId: order-shipped
+      body:
+        description: Sent when the parcel leaves
+  workflows.replace:
+    args:
+      workflowId: order-shipped
+      body:
+        name: Order shipped
+        workflowId: order-shipped
+        description: Tells a customer their order left
+        tags:
+        - orders
+        active: true
+        steps:
+        - name: Email
+          type: email
+          controlValues:
+            subject: Order {{payload.orderId}} is on its way
+            body: <p>It left today.</p>
+          _id: 507f1f77bcf86cd799439011
+          stepId: email-step
+          slug: email-step_st_1
+        _id: 507f1f77bcf86cd799439011
+        slug: order-shipped_wf_1
+        preferences:
+          user: null
+          default:
+            all:
+              enabled: true
+              readOnly: false
+  workflows.sync:
+    args:
+      workflowId: order-shipped
+      body:
+        targetEnvironmentId: 507f1f77bcf86cd799439011
+  workflows.remove:
+    args:
+      workflowId: order-shipped
+  layouts.list:
+    args: {}
+  layouts.get:
+    args:
+      layoutId: receipt
+  layouts.getUsage:
+    args:
+      layoutId: receipt
+  layouts.preview:
+    args:
+      layoutId: receipt
+      body:
+        previewPayload: {}
+  layouts.create:
+    args:
+      body:
+        layoutId: receipt
+        name: Receipt
+  layouts.duplicate:
+    args:
+      layoutId: receipt
+      body:
+        name: Receipt 2
+  layouts.replace:
+    args:
+      layoutId: receipt
+      body:
+        name: Receipt
+        controlValues:
+          email:
+            body: <html>{{content}}</html>
+            editorType: html
+  layouts.remove:
+    args:
+      layoutId: receipt
+  translations.getGroup:
+    args:
+      resourceType: workflow
+      resourceId: order-shipped
+  translations.get:
+    args:
+      resourceType: workflow
+      resourceId: order-shipped
+      locale: en_US
+  translations.export:
+    args:
+      locale: en_US
+  translations.save:
+    args:
+      body:
+        resourceId: order-shipped
+        resourceType: workflow
+        locale: en_US
+        content:
+          orders:
+            title: Your order left
+  translations.import:
+    args:
+      body:
+        locale: en_US
+        masterJson:
+          workflows:
+            order-shipped:
+              orders:
+                title: Your order left
+  translations.remove:
+    args:
+      resourceType: workflow
+      resourceId: order-shipped
+      locale: en_US
+  translations.removeGroup:
+    args:
+      resourceType: workflow
+      resourceId: order-shipped
+  integrations.list:
+    args: {}
+  integrations.listActive:
+    args: {}
+  integrations.create:
+    args:
+      body:
+        providerId: sendgrid
+        channel: email
+        name: Main email
+        credentials:
+          apiKey: provider-key
+          from: hello@example.org
+          senderName: Acme
+        active: true
+        check: true
+  integrations.update:
+    args:
+      integrationId: 507f1f77bcf86cd799439011
+      body:
+        active: false
+  integrations.setPrimary:
+    args:
+      integrationId: 507f1f77bcf86cd799439011
+  integrations.autoConfigure:
+    args:
+      integrationId: 507f1f77bcf86cd799439011
+  integrations.remove:
+    args:
+      integrationId: 507f1f77bcf86cd799439011
+  environments.list:
+    args: {}
+  environments.listTags:
+    args:
+      environmentId: 507f1f77bcf86cd799439011
+  environments.create:
+    args:
+      body:
+        name: Staging
+        color: '#FF5733'
+  environments.update:
+    args:
+      environmentId: 507f1f77bcf86cd799439011
+      body:
+        name: QA
+  environments.remove:
+    args:
+      environmentId: 507f1f77bcf86cd799439011
+  environments.compare:
+    args:
+      targetEnvironmentId: 507f1f77bcf86cd799439011
+      body: {}
+  environments.publish:
+    args:
+      targetEnvironmentId: 507f1f77bcf86cd799439011
+      body:
+        dryRun: true
+  variables.list:
+    args: {}
+  variables.get:
+    args:
+      variableKey: SUPPORT_URL
+  variables.getUsage:
+    args:
+      variableKey: SUPPORT_URL
+  variables.create:
+    args:
+      body:
+        key: SUPPORT_URL
+        values:
+        - _environmentId: 507f1f77bcf86cd799439011
+          value: https://example.org/help
+  variables.update:
+    args:
+      variableKey: SUPPORT_URL
+      body:
+        values:
+        - _environmentId: 507f1f77bcf86cd799439011
+          value: https://example.org/support
+  variables.remove:
+    args:
+      variableKey: SUPPORT_URL
+  contexts.list:
+    args: {}
+  contexts.get:
+    args:
+      id: acme
+      type: tenant
+  contexts.create:
+    args:
+      body:
+        type: tenant
+        id: acme
+        data:
+          name: Acme
+  contexts.update:
+    args:
+      id: acme
+      type: tenant
+      body:
+        data:
+          name: Acme Inc
+  contexts.remove:
+    args:
+      id: acme
+      type: tenant
+  connections.list:
+    args: {}
+  connections.get:
+    args:
+      identifier: sub-1
+  connections.create:
+    args:
+      body:
+        integrationIdentifier: slack-main
+        subscriberId: customer-123
+        workspace:
+          id: T123
+          name: Acme
+        auth:
+          accessToken: workspace-token
+  connections.update:
+    args:
+      identifier: sub-1
+      body:
+        workspace:
+          id: T123
+          name: Acme
+        auth:
+          accessToken: workspace-token
+  connections.remove:
+    args:
+      identifier: sub-1
+  channelEndpoints.list:
+    args: {}
+  channelEndpoints.get:
+    args:
+      identifier: sub-1
+  channelEndpoints.create:
+    args:
+      body:
+        type: slack_channel
+        subscriberId: customer-123
+        integrationIdentifier: slack-main
+        connectionIdentifier: acme-slack
+        endpoint:
+          channelId: C123
+  channelEndpoints.update:
+    args:
+      identifier: sub-1
+      body:
+        endpoint:
+          channelId: C456
+  channelEndpoints.remove:
+    args:
+      identifier: sub-1
+  domains.list:
+    args: {}
+  domains.get:
+    args:
+      domain: mail.example.org
+  domains.checkAutoConfigure:
+    args:
+      domain: mail.example.org
+  domains.diagnose:
+    args:
+      domain: mail.example.org
+  domains.verify:
+    args:
+      domain: mail.example.org
+  domains.create:
+    args:
+      body:
+        name: mail.example.org
+  domains.update:
+    args:
+      domain: mail.example.org
+      body:
+        data:
+          team: support
+  domains.remove:
+    args:
+      domain: mail.example.org
+  domainRoutes.list:
+    args:
+      domain: mail.example.org
+  domainRoutes.get:
+    args:
+      domain: mail.example.org
+      address: help
+  domainRoutes.create:
+    args:
+      domain: mail.example.org
+      body:
+        address: help
+        type: agent
+        agentId: support
+  domainRoutes.update:
+    args:
+      domain: mail.example.org
+      address: help
+      body:
+        type: agent
+        agentId: sales
+  domainRoutes.remove:
+    args:
+      domain: mail.example.org
+      address: help
+  domainRoutes.test:
+    args:
+      domain: mail.example.org
+      address: help
+      body:
+        from:
+          address: sam@example.org
+        subject: Where is my order?
+        text: Order 1001
+        dryRun: true
+  agents.list:
+    args: {}
+  agents.get:
+    args:
+      identifier: support
+  agents.create:
+    args:
+      body:
+        name: Support
+        identifier: support
+        description: Answers order questions
+        active: true
+  agents.update:
+    args:
+      identifier: support
+      body:
+        active: false
+  agents.remove:
+    args:
+      identifier: support
+      deleteFromProvider: false
+  agents.listIntegrations:
+    args:
+      identifier: support
+  agents.addIntegration:
+    args:
+      identifier: support
+      body:
+        integrationIdentifier: slack-main
+  agents.updateIntegration:
+    args:
+      identifier: support
+      agentIntegrationId: 507f1f77bcf86cd799439011
+      body:
+        integrationIdentifier: slack-main
+  agents.removeIntegration:
+    args:
+      identifier: support
+      agentIntegrationId: 507f1f77bcf86cd799439011
+  agents.callPlatform:
+    args:
+      identifier: support
+      integrationIdentifier: slack-main
+      body:
+        method: GET
+        path: /conversations.list
+        query:
+          limit: '20'

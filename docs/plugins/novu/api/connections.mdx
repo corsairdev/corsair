@@ -1,0 +1,383 @@
+---
+title: "Novu API: Connections"
+sidebarTitle: "Connections"
+description: "Novu API reference for Connections: 5 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`connections.create`
+
+Save a connected workspace with its access token, so workflows can post there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.connections.create({
+	body: {
+		integrationIdentifier: 'slack-main',
+		subscriberId: 'customer-123',
+		workspace: { id: 'T123', name: 'Acme' },
+		auth: { accessToken: 'workspace-token' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  identifier?: string,
+  subscriberId?: string | number,
+  context?: Record<string, string | {
+    id: string | number,
+    data?: Record<string, JsonValue>
+  }>,
+  connectionMode?: subscriber | shared,
+  integrationIdentifier: string,
+  workspace: {
+    id: string | number,
+    name?: string,
+    botUserId?: string | number
+  },
+  auth: {
+    accessToken: string,
+    refreshToken?: string,
+    expiresAt?: string,
+    refreshTokenExpiresAt?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  channel?: string | null,
+  providerId?: string | number | null,
+  integrationIdentifier?: string | null,
+  subscriberId?: string | number | null,
+  contextKeys?: (string | null)[] | null,
+  workspace?: {
+    id?: string | number | null,
+    name?: string | null,
+    botUserId?: string | number | null
+  } | null,
+  auth?: {
+    accessToken?: string | null,
+    refreshToken?: string | null,
+    expiresAt?: string | null,
+    refreshTokenExpiresAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`connections.get`
+
+Get one connected workspace. Its tokens are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.connections.get({ identifier: 'sub-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | The unique identifier of the channel connection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  channel?: string | null,
+  providerId?: string | number | null,
+  integrationIdentifier?: string | null,
+  subscriberId?: string | number | null,
+  contextKeys?: (string | null)[] | null,
+  workspace?: {
+    id?: string | number | null,
+    name?: string | null,
+    botUserId?: string | number | null
+  } | null,
+  auth?: {
+    accessToken?: string | null,
+    refreshToken?: string | null,
+    expiresAt?: string | null,
+    refreshTokenExpiresAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`connections.list`
+
+List connected workspaces, such as a customer's Slack. Tokens are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Cursor for pagination indicating the starting point after which to fetch results. |
+| `before` | `string` | No | Cursor for pagination indicating the ending point before which to fetch results. |
+| `limit` | `number` | No | Limit the number of items to return (max 100) |
+| `orderDirection` | `ASC \| DESC` | No | Direction of sorting |
+| `orderBy` | `string` | No | Field to order by |
+| `includeCursor` | `boolean` | No | Include cursor item in response |
+| `subscriberId` | `string \| number` | No | The subscriber ID to filter results by |
+| `connectionMode` | `subscriber \| shared` | No | Filter by connection owner. `subscriber` returns only subscriber-owned connections (only that subscriber's when `subscriberId` is set). `shared` returns only shared (workspace-level) connections. When omitted, returns all connections, or only the subscriber's own when `subscriberId` is set. |
+| `channel` | `in_app \| email \| sms \| chat \| push \| tool` | No | Filter by channel type (email, sms, push, chat, etc.). |
+| `providerId` | `anypost \| emailjs \| mailgun \| mailjet \| mandrill \| nodemailer \| postmark \| sendgrid \| sendinblue \| ses \| netcore \| infobip-email \| resend \| plunk \| mailersend \| mailtrap \| clickatell \| outlook365 \| novu-email \| sparkpost \| email-webhook \| braze \| novu-email-agent \| agent-email-inbox \| nexmo \| plivo \| sms77 \| sms-central \| sns \| telnyx \| twilio \| gupshup \| firetext \| infobip-sms \| burst-sms \| bulk-sms \| isend-sms \| forty-six-elks \| kannel \| maqsam \| termii \| africas-talking \| novu-sms \| sendchamp \| generic-sms \| clicksend \| bandwidth \| messagebird \| simpletexting \| azure-sms \| ring-central \| brevo-sms \| eazy-sms \| mobishastra \| afro-message \| unifonic \| smsmode \| imedia \| sinch \| isendpro-sms \| cm-telecom \| ruach-sms \| fcm \| apns \| expo \| one-signal \| pushpad \| push-webhook \| pusher-beams \| appio \| novu \| slack \| discord \| google-chat \| msteams \| webex-messaging \| mattermost \| ryver \| zulip \| grafana-on-call \| getstream \| rocket-chat \| whatsapp-business \| line \| chat-webhook \| novu-slack \| telegram \| sendblue \| photon-imessage \| novu-web-chat \| anthropic \| novu-anthropic \| anthropic-aws \| pagerduty \| opsgenie \| grafana \| tool-webhook` | No | Filter by provider identifier (e.g., sendgrid, twilio, slack, etc.). |
+| `integrationIdentifier` | `string` | No | Filter by integration identifier. |
+| `contextKeys` | `string[]` | No | Filter by exact context keys, order insensitive (format: "type:id") |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `totalCountCapped` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  channel?: string | null,
+  providerId?: string | number | null,
+  integrationIdentifier?: string | null,
+  subscriberId?: string | number | null,
+  contextKeys?: (string | null)[] | null,
+  workspace?: {
+    id?: string | number | null,
+    name?: string | null,
+    botUserId?: string | number | null
+  } | null,
+  auth?: {
+    accessToken?: string | null,
+    refreshToken?: string | null,
+    expiresAt?: string | null,
+    refreshTokenExpiresAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`connections.remove`
+
+Delete a connected workspace. Messages to it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.connections.remove({ identifier: 'sub-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | The unique identifier of the channel connection |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`connections.update`
+
+Replace a connection's workspace and access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.connections.update({
+	identifier: 'sub-1',
+	body: {
+		workspace: { id: 'T123', name: 'Acme' },
+		auth: { accessToken: 'workspace-token' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | The unique identifier of the channel connection |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workspace: {
+    id: string | number,
+    name?: string,
+    botUserId?: string | number
+  },
+  auth: {
+    accessToken: string,
+    refreshToken?: string,
+    expiresAt?: string,
+    refreshTokenExpiresAt?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  channel?: string | null,
+  providerId?: string | number | null,
+  integrationIdentifier?: string | null,
+  subscriberId?: string | number | null,
+  contextKeys?: (string | null)[] | null,
+  workspace?: {
+    id?: string | number | null,
+    name?: string | null,
+    botUserId?: string | number | null
+  } | null,
+  auth?: {
+    accessToken?: string | null,
+    refreshToken?: string | null,
+    expiresAt?: string | null,
+    refreshTokenExpiresAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

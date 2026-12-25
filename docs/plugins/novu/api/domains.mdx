@@ -1,0 +1,467 @@
+---
+title: "Novu API: Domains"
+sidebarTitle: "Domains"
+description: "Novu API reference for Domains: 8 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkAutoConfigure
+
+`domains.checkAutoConfigure`
+
+Check whether a domain's DNS provider can be set up automatically.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.domains.checkAutoConfigure({ domain: 'mail.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  available?: boolean | null,
+  providerName?: string | null,
+  providerId?: string | number | null,
+  reason?: string | null,
+  reasonCode?: string | null,
+  manualRecords?: {
+    type?: string | null,
+    name?: string | null,
+    content?: string | null,
+    ttl?: string | null,
+    priority?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`domains.create`
+
+Add a domain that receives email. The reply lists the DNS records to add.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.domains.create({
+	body: { name: 'mail.example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  data?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  mxRecordConfigured?: boolean | null,
+  dnsProvider?: string | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expectedDnsRecords?: {
+    type?: string | null,
+    name?: string | null,
+    content?: string | null,
+    ttl?: string | null,
+    priority?: number | string | null
+  }[] | null,
+  data?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## diagnose
+
+`domains.diagnose`
+
+Check a domain's DNS for email and list what is wrong.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.domains.diagnose({ domain: 'mail.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ok?: boolean | null,
+  runAt?: string | null,
+  checks?: {
+    code?: string | null,
+    status?: string | null,
+    latencyMs?: number | string | null
+  }[] | null,
+  issues?: {
+    code?: string | null,
+    severity?: string | null,
+    message?: string | null,
+    fix?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Get one domain with its DNS records and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.domains.get({ domain: 'mail.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  mxRecordConfigured?: boolean | null,
+  dnsProvider?: string | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expectedDnsRecords?: {
+    type?: string | null,
+    name?: string | null,
+    content?: string | null,
+    ttl?: string | null,
+    priority?: number | string | null
+  }[] | null,
+  data?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+List the domains that receive email.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Cursor for pagination indicating the starting point after which to fetch results. |
+| `before` | `string` | No | Cursor for pagination indicating the ending point before which to fetch results. |
+| `limit` | `number` | No | Limit the number of items to return |
+| `orderDirection` | `ASC \| DESC` | No | Direction of sorting |
+| `orderBy` | `string` | No | Field to order by |
+| `includeCursor` | `boolean` | No | Include cursor item in response |
+| `name` | `string` | No | Domain name to filter results by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `totalCountCapped` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  mxRecordConfigured?: boolean | null,
+  dnsProvider?: string | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expectedDnsRecords?: {
+    type?: string | null,
+    name?: string | null,
+    content?: string | null,
+    ttl?: string | null,
+    priority?: number | string | null
+  }[] | null,
+  data?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`domains.remove`
+
+Delete a domain with its routes. Email to it no longer arrives.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.domains.remove({ domain: 'mail.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`domains.update`
+
+Replace a domain's own data fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.domains.update({
+	domain: 'mail.example.org',
+	body: {
+		data: { team: 'support' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  mxRecordConfigured?: boolean | null,
+  dnsProvider?: string | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expectedDnsRecords?: {
+    type?: string | null,
+    name?: string | null,
+    content?: string | null,
+    ttl?: string | null,
+    priority?: number | string | null
+  }[] | null,
+  data?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`domains.verify`
+
+Check a domain's DNS records again and update its status.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.domains.verify({ domain: 'mail.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  mxRecordConfigured?: boolean | null,
+  dnsProvider?: string | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expectedDnsRecords?: {
+    type?: string | null,
+    name?: string | null,
+    content?: string | null,
+    ttl?: string | null,
+    priority?: number | string | null
+  }[] | null,
+  data?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
