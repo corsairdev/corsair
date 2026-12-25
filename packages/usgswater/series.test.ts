@@ -182,6 +182,15 @@ describe('names', () => {
 		await locations.search({ state });
 		expect(query().get('state_name')).toBe(expected);
 	});
+	it('looks stations up under the name that this list has for them', async () => {
+		replies(page());
+		// Tried on 2026-12-25: USGS refuses monitoring_location_id here.
+		await locations.search({
+			location_ids: ['USGS-01646500', 'USGS-04183500'],
+		});
+		expect(query().get('id')).toBe('USGS-01646500,USGS-04183500');
+		expect(query().has('monitoring_location_id')).toBe(false);
+	});
 	it('sends groups, media and kinds of data in the capitals of USGS', async () => {
 		replies('Org_Identifier,Org_FormalName\nUSGS,U.S. Geological Survey\n');
 		const place = { location_ids: ['USGS-04183500'] };

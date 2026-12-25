@@ -125,6 +125,7 @@ it('does not repeat a 429 that gives no waiting time', async () => {
 		.catch((e: Error) => e);
 	expect(String(error)).toContain('connect a free key');
 	const { handler } = errorHandlers.RATE_LIMIT_ERROR;
+	// The text above came from the error, so it is one.
 	expect(await handler(error as Error)).toEqual({ maxRetries: 0 });
 });
 

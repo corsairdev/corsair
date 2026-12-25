@@ -58,6 +58,7 @@ type Page = {
 	links?: { rel?: string; href?: string }[];
 	next?: string | null;
 };
+// The reply is not checked yet, so it can be anything.
 const hasFeatures = (reply: unknown): reply is Page =>
 	typeof reply === 'object' &&
 	reply !== null &&
@@ -148,6 +149,7 @@ export async function request(asked: Request, key: string): Promise<unknown> {
 	return { ...reply, features, cut: next_cursor !== null };
 }
 
+// `unknown`, because the reply is checked against the schema of its operation only after this.
 async function send(
 	{ path, query = {}, file }: Request,
 	key: string,

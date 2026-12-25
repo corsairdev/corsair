@@ -57,6 +57,7 @@ export type UsgsWaterPlugin<T extends UsgsWaterPluginOptions> = CorsairPlugin<
 >;
 
 export function usgswater<const T extends UsgsWaterPluginOptions>(
+	// Without options T is inferred as {}, which every caller may pass. TypeScript cannot check a default against T.
 	incoming: UsgsWaterPluginOptions & T = {} as UsgsWaterPluginOptions & T,
 ): UsgsWaterPlugin<T> {
 	const options = { ...incoming, authType: 'api_key' as const };

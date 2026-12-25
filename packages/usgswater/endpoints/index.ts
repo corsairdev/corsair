@@ -168,7 +168,7 @@ const operations = {
 			path: '/ogcapi/v1/collections/monitoring-locations/items',
 			query: {
 				q: a.text,
-				monitoring_location_id: a.location_ids?.join(','),
+				id: a.location_ids?.join(','),
 				state_name: a.state,
 				county_name: a.county,
 				site_type_code: a.site_type,
@@ -1618,15 +1618,18 @@ export const usgsWaterEndpointSchemas = Object.fromEntries(
 		{ input, output },
 	]),
 ) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+// As above: each entry keeps its own ID.
 export const usgsWaterEndpointMeta = Object.fromEntries(
 	Object.entries(operations).map(([id, { description }]) => [
 		id,
 		{ riskLevel: 'read', description },
 	]),
 ) as { [Id in OperationId]: { riskLevel: 'read'; description: string } };
+// As above: each entry keeps its own ID.
 export const usgsWaterEndpointInputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { input }]) => [id, input]),
 ) as { [Id in OperationId]: Operations[Id]['input'] };
+// As above: each entry keeps its own ID.
 export const usgsWaterEndpointOutputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { output }]) => [id, output]),
 ) as { [Id in OperationId]: Operations[Id]['output'] };
