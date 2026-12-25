@@ -538,24 +538,21 @@ function without(
 			.map(([name, item]) => [name, without(item, paths, at + name + '.')]),
 	);
 }
-// A shipment is read with Boxes and written with Box.
-function boxed(body: Unchecked): Unchecked {
-	if (!body || typeof body !== 'object' || !('Lines' in body)) return body;
-	const { Lines } = body;
-	if (!Array.isArray(Lines)) return body;
-	return {
-		...body,
-		Lines: Lines.map((line) =>
-			line && typeof line === 'object' && 'Boxes' in line && !('Box' in line)
-				? { ...line, Box: line.Boxes }
-				: line,
-		),
-	};
+// A line of a shipment is read with Boxes and written with Box.
+function boxed(value: Unchecked): Unchecked {
+	if (Array.isArray(value)) return value.map(boxed);
+	if (!value || typeof value !== 'object') return value;
+	const copy = Object.fromEntries(
+		Object.entries(value).map(([name, item]) => [name, boxed(item)]),
+	);
+	return 'Boxes' in copy && !('Box' in copy)
+		? { ...copy, Box: copy.Boxes }
+		: copy;
 }
 export function writable(id: string, args: Unchecked): Unchecked {
 	const paths = readOnly[id];
 	if (!paths || !args || typeof args !== 'object' || !('body' in args))
 		return args;
-	const body = /Shipment/.test(id) ? boxed(args.body) : args.body;
+	const body = id.startsWith('fulfilments.') ? boxed(args.body) : args.body;
 	return { ...args, body: without(body, new Set(paths), '') };
 }

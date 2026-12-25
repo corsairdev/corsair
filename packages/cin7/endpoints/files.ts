@@ -24,7 +24,7 @@ const targets = {
 } as const;
 type Name = keyof typeof targets;
 const input = z.strictObject({
-	ID: z.string().min(1).describe('The ID of the record.'),
+	ID: z.guid().describe('The ID of the record.'),
 	file: FileInputSchema.describe('Up to 25 MB.'),
 });
 // Cin7 answers with one file or with all files of the record.

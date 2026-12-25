@@ -1304,7 +1304,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the goods received for a purchase as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.',
+			'Write the goods received for a purchase as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. purchases.saveReceipt authorises what is there.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'purchases.saveReceipt': {
@@ -1313,7 +1313,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the goods received for a purchase and authorise it if you like. Authorised goods are added to stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.',
+			'Write the goods received for a purchase and authorise it if you like. Authorised goods are added to stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send the status AUTHORISED with an empty list of lines.',
 	},
 	'purchases.getInvoices': {
 		method: 'GET',
@@ -1484,7 +1484,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the goods received for an advanced purchase as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines. advancedPurchases.updateReceipt changes lines.',
+			'Write the goods received for an advanced purchase as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. advancedPurchases.saveReceipt authorises what is there. advancedPurchases.updateReceipt changes lines.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'advancedPurchases.saveReceipt': {
@@ -1493,7 +1493,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the goods received for an advanced purchase and authorise it if you like. Authorised goods are added to stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines. advancedPurchases.updateReceipt changes lines.',
+			'Write the goods received for an advanced purchase and authorise it if you like. Authorised goods are added to stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send the status AUTHORISED with an empty list of lines. advancedPurchases.updateReceipt changes lines.',
 	},
 	'advancedPurchases.getInvoices': {
 		method: 'GET',
@@ -1603,7 +1603,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write where received goods go as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.',
+			'Write where received goods go as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. advancedPurchases.savePutAway authorises what is there.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'advancedPurchases.savePutAway': {
@@ -1612,7 +1612,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write where received goods go and authorise it if you like, which moves the stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.',
+			'Write where received goods go and authorise it if you like, which moves the stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send the status AUTHORISED with an empty list of lines.',
 	},
 	'advancedPurchasePayments.list': {
 		method: 'GET',
@@ -1713,7 +1713,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock adjustment, or complete it, and then stock changes. Lines you send replace the lines it has, so send all of them. stockAdjustments.get shows its lines as ExistingStockLines and NewStockLines. Send them as Lines.',
+			'Change a stock adjustment, or complete it, and then stock changes. Lines you send replace the lines it has, so send all of them. stockAdjustments.get shows its lines as ExistingStockLines and NewStockLines. Send each one in Lines with its product, location, batch and expiry date, and with Quantity as the new stock on hand: that is Adjustment in an existing line.',
 	},
 	'stockAdjustments.void': {
 		method: 'DELETE',
@@ -2477,7 +2477,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a production resource. Its capacities, costs and remarks can only be added or deleted.',
+			'Change a production resource. Its capacities, costs and remarks can only be added or deleted. Cin7 sets a switch to false when it is left out, so give all of them.',
 	},
 	'productionResources.delete': {
 		method: 'DELETE',
@@ -2697,7 +2697,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send an event to an address of yours. Webhooks need the Automation module of Cin7 Core.',
+			'Send an event to an address of yours. Webhooks need the Automation module of Cin7 Core. If this waits for approval, the password, token and header values are stored with the request.',
 	},
 	'webhooks.update': {
 		method: 'PUT',
@@ -2705,7 +2705,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a webhook. Send its address, password, token and headers again, because webhooks.list does not show them.',
+			'Change a webhook. Send its address, password, token and headers again, because webhooks.list does not show them. If this waits for approval, the password, token and header values are stored with the request.',
 	},
 	'webhooks.delete': {
 		method: 'DELETE',

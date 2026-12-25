@@ -83,6 +83,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
+	// The mock takes anything. A real fetch refuses a GET with a body, for example.
+	for (const [address, options] of spy.mock.calls)
+		expect(() => new Request(address, options)).not.toThrow();
 	const headers = new Headers(init?.headers);
 	expect(headers.get('api-auth-applicationkey')).toBe(key);
 	expect(headers.get('api-auth-accountid')).toBe('mock-account');
@@ -112,6 +115,7 @@ it.each(examples.requests)(
 	},
 );
 it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
@@ -475,6 +479,26 @@ it('sends back a record that was read, without what Cin7 Core works out itself',
 	});
 	expect(sent().Lines[0]).toMatchObject({ Box: 'Box 1' });
 	expect(sent().Lines[0]).not.toHaveProperty('Boxes');
+});
+it('keeps the box of a shipment inside a whole fulfilment', async () => {
+	const spy = mock().mockImplementation(async () => Response.json({}));
+	const Fulfilments = [
+		{ Ship: { Lines: [{ Carrier: 'DHL', Boxes: 'Box 1' }] } },
+	];
+	await call('fulfilments.create', { body: { SaleID: id, Fulfilments } });
+	const { body } = spy.mock.calls[0]![1]!;
+	expect(String(body)).toContain('"Box":"Box 1"');
+	expect(String(body)).not.toContain('Boxes');
+});
+it('takes a customer by name or by ID, and needs one of them', async () => {
+	const spy = mock().mockImplementation(async () => Response.json({}));
+	const sale = { Location: 'Main' };
+	await call('sales.create', { body: { ...sale, Customer: 'Acme' } });
+	await call('sales.create', { body: { ...sale, CustomerID: id } });
+	await expect(call('sales.create', { body: sale })).rejects.toThrow(
+		'body.CustomerID',
+	);
+	expect(spy).toHaveBeenCalledTimes(2);
 });
 it("names a refused field of Cin7 Core's, and no other key", async () => {
 	const refused = (key: string) =>
