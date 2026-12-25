@@ -111,7 +111,7 @@ export const formioEndpointInputSchemas = {
 			.optional()
 			.describe('Comma-separated fields to return, all of them without it.'),
 		filter: z
-			.record(z.string(), z.union([z.string().min(1), z.number(), z.boolean()]))
+			.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
 			.optional()
 			.describe(
 				'What to match, by field: title, name, path, type (form or resource), tags, display, owner, created or modified. Add __ne, __gt, __gte, __lt, __lte, __in, __nin (comma-separated values), __exists (true or false) or __regex to a name.',
@@ -286,7 +286,7 @@ export const formioEndpointInputSchemas = {
 			.optional()
 			.describe('Comma-separated fields to return, all of them without it.'),
 		filter: z
-			.record(z.string(), z.union([z.string().min(1), z.number(), z.boolean()]))
+			.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
 			.optional()
 			.describe(
 				'What to match, by field: data.KEY, such as data.email, metadata.KEY, owner, roles, created or modified. Add __ne, __gt, __gte, __lt, __lte, __in, __nin (comma-separated values), __exists (true or false) or __regex to a name.',
@@ -387,7 +387,7 @@ export const formioEndpointInputSchemas = {
 		),
 		format: z.enum(['json', 'csv']).optional().describe('json without it.'),
 		filter: z
-			.record(z.string(), z.union([z.string().min(1), z.number(), z.boolean()]))
+			.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
 			.optional()
 			.describe(
 				'What to match, by field: data.KEY, metadata.KEY, owner, roles, created or modified. Add __ne, __gt, __gte, __lt, __lte, __in, __nin (comma-separated values), __exists (true or false) or __regex to a name.',

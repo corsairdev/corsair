@@ -223,7 +223,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'read',
 		description:
-			'List what a form does when an entry comes in, changes or is deleted. The open source server gives an API key no ids of actions, so _id is missing there. A password of a webhook is not shown.',
+			'List what a form does when an entry comes in, changes or is deleted. The open source server gives an API key no ids of actions, so _id is missing there. The password of a webhook and the path of its address are not shown.',
 	},
 	'actions.create': {
 		method: 'POST',
@@ -232,7 +232,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Add an action to a form: every later entry can send an email, call a webhook, give a role or sign someone in. A password of a webhook is not shown.',
+			'Add an action to a form: every later entry can send an email, call a webhook, give a role or sign someone in. The password of a webhook and the path of its address are not shown.',
 	},
 	'actions.update': {
 		method: 'PUT',
@@ -241,7 +241,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Change an action. settings is replaced as a whole, the rest stays when it is not given. A password of a webhook is not shown.',
+			'Change an action. settings is replaced as a whole, the rest stays when it is not given. The password of a webhook and the path of its address are not shown.',
 	},
 	'actions.delete': {
 		method: 'DELETE',
@@ -305,7 +305,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'read',
 		description:
-			'Export all forms, resources, actions and roles as one template, without entries. A password of a webhook is not shown.',
+			'Export all forms, resources, actions and roles as one template, without entries. The password of a webhook and the path of its address are not shown.',
 	},
 	'project.import': {
 		method: 'POST',

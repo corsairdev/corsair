@@ -36,6 +36,17 @@ const form = {
 			key: 'address',
 			components: [{ type: 'textfield', key: 'city' }],
 		},
+		{
+			type: 'datagrid',
+			key: 'items',
+			components: [{ type: 'number', key: 'count' }],
+		},
+		{
+			type: 'datamap',
+			key: 'map',
+			valueComponent: { type: 'textfield', key: 'value' },
+		},
+		{ type: 'textfield', key: 'user.first' },
 	],
 };
 const accounts = {
@@ -67,7 +78,10 @@ const hook = {
 	name: 'webhook',
 	form: 'contact',
 	method: ['create'],
-	settings: { url: 'https://hooks.example.org', password: 'hook-secret' },
+	settings: {
+		url: 'https://hooks.example.org/T1/token?k=1',
+		password: 'hook-secret',
+	},
 };
 const row = { _id: submissionId, form: formId, data: { name: 'Ana' } };
 
@@ -243,6 +257,9 @@ test('adds an entry after reading the form and its actions', async () => {
 		left: 'l',
 		cell: 'c',
 		address: { city: 'Rome' },
+		items: [{ count: 1 }, {}],
+		map: { any: 'x' },
+		user: { first: 'A' },
 	};
 	await expect(
 		send(options, 'submissions.create', { formId, data }),
@@ -268,14 +285,27 @@ test('reads the actions from the export where the server refuses the key', async
 });
 
 test('writes nothing when the actions can not be read', async () => {
-	replies = {
-		[`GET ${F}`]: [json(form), json({ _id: formId })],
-		[`GET ${F}/action`]: text('Unauthorized', 401),
-		'GET /export': json({ actions: {} }),
-	};
-	await expect(
-		send(options, 'submissions.create', { formId, data: {} }),
-	).rejects.toThrow('the actions of the form could not be read');
+	for (const reply of [{}, null, [null], ['email']]) {
+		replies = { [`GET ${F}`]: json(form), [`GET ${F}/action`]: json(reply) };
+		await expect(
+			send(options, 'submissions.create', { formId, data: {} }),
+		).rejects.toThrow('the actions could not be read');
+	}
+	for (const [held, actions] of [
+		[{ _id: formId }, {}],
+		[form, null],
+		[form, []],
+		[form, { 'contact:save': 'save' }],
+	]) {
+		replies = {
+			[`GET ${F}`]: [json(form), json(held)],
+			[`GET ${F}/action`]: text('Unauthorized', 401),
+			'GET /export': json({ actions }),
+		};
+		await expect(
+			send(options, 'submissions.create', { formId, data: {} }),
+		).rejects.toThrow('the actions could not be read');
+	}
 	expect(seen().some((at) => at.startsWith('POST'))).toBe(false);
 });
 
@@ -342,6 +372,20 @@ test.each([
 		store,
 		{ entries: [{ data: {} }, { data: { zip: 1 } }] },
 		'has no field "zip"',
+	],
+	[
+		'submissions.create',
+		form,
+		store,
+		{ data: { address: { zip: 1 } } },
+		'address has no field "zip". Its fields are city.',
+	],
+	[
+		'submissions.create',
+		form,
+		store,
+		{ data: { items: [{ count: 1 }, { cuont: 2 }] } },
+		'items has no field "cuont"',
 	],
 ] as const)(
 	'%s refuses what an ordinary write should not do (%#)',
@@ -443,8 +487,11 @@ test('deletes', async () => {
 	);
 });
 
-test('keeps the password of a webhook to itself', async () => {
-	const shown = { ...hook, settings: { url: hook.settings.url } };
+test('keeps the password and the address of a webhook to itself', async () => {
+	const shown = {
+		...hook,
+		settings: { url: 'https://hooks.example.org/[set]' },
+	};
 	const login = {
 		name: 'login',
 		settings: { username: 'email', password: 'password' },
@@ -483,6 +530,62 @@ test('keeps the password of a webhook to itself', async () => {
 		title: 'Export',
 		actions: { 'contact:webhook': shown },
 	});
+	calls = [];
+	for (const [id, args] of [
+		['actions.create', { formId, name: 'webhook', settings: shown.settings }],
+		['actions.update', { formId, actionId, settings: shown.settings }],
+		[
+			'project.import',
+			{ template: { title: 'Export', actions: { 'contact:webhook': shown } } },
+		],
+	] as const)
+		await expect(send(options, id, args)).rejects.toThrow(
+			'give the real address of the webhook',
+		);
+	expect(calls.every(({ init }) => init.method === 'GET')).toBe(true);
+});
+
+test.each([
+	['https://hooks.example.org', 'https://hooks.example.org'],
+	['https://ana:pw@hooks.example.org/a', '/[set]'],
+	['https://hooks.example.org?key=1', 'https://hooks.example.org/[set]'],
+	['{{ data.hook }}', '/[set]'],
+])('shows the webhook address %s as %s', async (url, shown) => {
+	replies = {
+		[`GET ${F}/action`]: json([{ name: 'webhook', settings: { url } }]),
+	};
+	await expect(send(options, 'actions.list', { formId })).resolves.toEqual([
+		{ name: 'webhook', settings: { url: shown } },
+	]);
+});
+
+test('an export keeps no actions as they are, and is refused when they are odd', async () => {
+	replies = { 'GET /export': json({ title: 'Export' }) };
+	await expect(send(options, 'project.export', {})).resolves.toEqual({
+		title: 'Export',
+	});
+	replies = { 'GET /export': json({ title: 'Export', actions: 'x' }) };
+	await expect(send(options, 'project.export', {})).rejects.toThrow(
+		'the actions could not be read',
+	);
+});
+
+test('finds empty values', async () => {
+	const at = `GET ${S}?data.name=&data.age__ne=`;
+	replies = { [at]: json([row]) };
+	await expect(
+		send(options, 'submissions.list', {
+			formId,
+			filter: { 'data.name': '', 'data.age__ne': '' },
+		}),
+	).resolves.toEqual([row]);
+	for (const end of ['regex', 'in', 'gt', 'exists'])
+		await expect(
+			send(options, 'submissions.list', {
+				formId,
+				filter: { [`data.name__${end}`]: '' },
+			}),
+		).rejects.toThrow('needs a value');
 });
 
 test('refuses a kind of action the server does not have', async () => {
