@@ -1,0 +1,600 @@
+displayName: OfficeRnD Flex
+domain: officernd.com
+description: 'Run a flexible workspace or coworking space in OfficeRnD Flex: members, companies, contracts, memberships,
+  bookings, resources, check-ins, visitors, invoices, credits, events, posts and tickets.'
+category: crm
+readmeAuthLine: In OfficeRnD Flex, an owner opens Settings > Data & Extensibility > Developer Tools, chooses Add
+  Application and I am building it myself, and picks the scopes it needs. View shows the client ID and client secret.
+  The third value is the organization slug, the short name of your organization in web addresses. API access depends
+  on the plan.
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+      placeholder: abc123
+    client_secret:
+      required: true
+      label: Client secret
+    org_slug:
+      required: true
+      label: Organization slug
+      placeholder: my-space
+  instead_of_key:
+  - client_id
+  - client_secret
+  check:
+    op: organization.get
+overviewNote: 'In OfficeRnD Flex, an owner opens Settings > Data & Extensibility > Developer Tools, chooses Add
+  Application and I am building it myself, and picks the scopes it needs. View shows the client ID and client secret.
+  The third value is the organization slug, the short name of your organization in web addresses. API access depends
+  on the plan.
+
+
+  Give the application the scope flex.settings.organization.read, which the connection check needs, and the scopes
+  of the operations you want. Each operation signs in with its own scope, so a missing scope stops only that operation,
+  and the error names it.
+
+
+  Start with locations.list, then resources.list and members.list for ids. Lists return up to 50 records: pass cursorNext
+  back as cursorNext. Filters ending in From and Before are for times, and those ending in In take up to 50 values.
+
+
+  A booking notifies the member unless isSilent is true, and a cancellation can cost a fee unless skipCancellationPolicy
+  is true. checkout.preview shows what checkout.execute would cost.
+
+
+  Events are signed. Corsair creates one webhook for 39 event types. Events carry ids: read the record for the rest.
+
+
+  [OfficeRnD Flex API reference](https://developer.officernd.com/reference)'
+examples:
+  read:
+    path: bookings.listOccurrences
+    title: List the bookings of a week
+    args:
+      seriesStart: '2027-06-01T00:00:00Z'
+      seriesEnd: '2027-06-08T00:00:00Z'
+  write:
+    path: bookings.create
+    title: Book a room for a member
+    args:
+      resource: 6b24e3284bb5bdccc0475570
+      member: 603dfbc260f4054084125d33
+      start: '2027-06-01T10:00:00Z'
+      end: '2027-06-01T11:00:00Z'
+apiExamples:
+  amenities.get:
+    args:
+      amenityId: abc123
+  amenities.list:
+    args: {}
+  assignments.list:
+    args: {}
+  assignments.create:
+    args:
+      resource: 61f2736224071037dea8956c
+      membership: 6262b4de9d02c386771e3923
+      startDate: '2024-08-21T00:00:00.000Z'
+  assignments.delete:
+    args:
+      assignmentId: abc123
+  benefits.count:
+    args: {}
+  benefits.get:
+    args:
+      benefitId: abc123
+  benefits.list:
+    args: {}
+  organization.getBillingSettings:
+    args: {}
+  bookings.list:
+    args: {}
+  bookings.create:
+    args:
+      start: '2024-10-31T13:00:00.000Z'
+      end: '2024-10-31T13:00:00.000Z'
+      resource: 603dfbc260f4054084125d36
+  bookings.cancel:
+    args:
+      bookingId: abc123
+  bookings.count:
+    args: {}
+  bookings.get:
+    args:
+      bookingId: abc123
+  bookings.update:
+    args:
+      bookingId: abc123
+      start: '2024-10-31T13:00:00.000Z'
+      end: '2024-10-31T13:00:00.000Z'
+      resource: 603dfbc260f4054084125d36
+  bookings.delete:
+    args:
+      bookingId: abc123
+  bookings.listOccurrences:
+    args:
+      seriesStart: '2025-10-01T00:00:00.000Z'
+      seriesEnd: '2025-12-01T00:00:00.000Z'
+  bookings.check:
+    args:
+      resource: 603dfbc260f4054084125d36
+      start: '2024-10-31T13:00:00.000Z'
+      end: '2024-10-31T13:00:00.000Z'
+  organization.listBusinessHours:
+    args: {}
+  charges.list:
+    args: {}
+  charges.create:
+    args:
+      payment: 6080186f490fcf6e0547ec50
+      date: '2024-10-31T13:00:00.000Z'
+      amount: 1000
+      account: Cash
+  charges.update:
+    args:
+      chargeId: abc123
+      payment: 6080186f490fcf6e0547ec50
+  charges.delete:
+    args:
+      chargeId: abc123
+  checkins.checkIn:
+    args:
+      memberId: abc123
+      location: 6080186f490fcf6e0547ec57
+      start: '2024-10-31T13:15:00.000Z'
+  checkins.checkOut:
+    args:
+      memberId: abc123
+  checkins.get:
+    args:
+      checkinId: abc123
+  checkins.list:
+    args: {}
+  checkins.listVisitors:
+    args: {}
+  checkout.execute:
+    args:
+      member: 603dfbc260f4054084125d33
+      options:
+        shouldSendInvoice: false
+        shouldInvoiceImmediately: false
+        shouldChargeImmediately: false
+        shouldRequireCreditCard: false
+      location: 603dfbc260f4054084125d36
+      memberships:
+      - plan: 5d1bcda0dbd6e40010479eec
+        startDate: '2027-06-01T00:00:00.000Z'
+  checkout.preview:
+    args:
+      member: 603dfbc260f4054084125d33
+      location: 603dfbc260f4054084125d36
+      memberships:
+      - plan: 5d1bcda0dbd6e40010479eec
+        startDate: '2027-06-01T00:00:00.000Z'
+  credits.getCoinBalance:
+    args:
+      month: 2025-01
+  comments.list:
+    args:
+      targetType: payment
+  companies.list:
+    args: {}
+  companies.create:
+    args:
+      startDate: '2025-02-25T00:00:00.000Z'
+      location: 603dfbc260f4054084125d33
+      name: My Company
+  companies.get:
+    args:
+      companyId: abc123
+  companies.update:
+    args:
+      companyId: abc123
+      name: Acme
+  companies.setBilling:
+    args:
+      companyId: abc123
+      hasActiveMembersAllowance: true
+      activeMembersAllowanceLimit: 5
+  companies.delete:
+    args:
+      companyId: abc123
+  contracts.list:
+    args: {}
+  contracts.create:
+    args:
+      documentType: membershipagreement
+      company: 6080186f490fcf6e0547ec50
+      member: 6080186f490fcf6e0547ec51
+      startDate: '2024-08-21T00:00:00.000Z'
+      plans: []
+      oneOffPlans: []
+      resources: []
+  contracts.count:
+    args: {}
+  contracts.get:
+    args:
+      contractId: abc123
+  contracts.update:
+    args:
+      contractId: abc123
+      properties: {}
+  contracts.delete:
+    args:
+      contractId: abc123
+  contracts.sign:
+    args:
+      contractId: abc123
+  contracts.terminate:
+    args:
+      contractId: abc123
+  credits.list:
+    args: {}
+  credits.create:
+    args:
+      count: 5
+  credits.get:
+    args:
+      creditsId: abc123
+  credits.update:
+    args:
+      creditsId: abc123
+      count: 5
+  credits.delete:
+    args:
+      creditsId: abc123
+  organization.listCustomProperties:
+    args: {}
+  events.list:
+    args: {}
+  events.create:
+    args:
+      title: Lunch and Learn
+      location: 603dfbc260f4054084125d33
+      start: '2024-01-01T06:00:00Z'
+      end: '2024-01-01T12:00:00Z'
+  events.count:
+    args: {}
+  events.get:
+    args:
+      eventId: abc123
+  events.update:
+    args:
+      eventId: abc123
+      title: Summer drinks
+  events.delete:
+    args:
+      eventId: abc123
+  fees.list:
+    args: {}
+  fees.create:
+    args:
+      name: Day Pass
+      issueDate: '2025-03-03T00:00:00.000Z'
+      location: 603dfbc260f4054084125d30
+      plan: 603dfbc260f4054084125d30
+      price: 20
+  fees.count:
+    args: {}
+  fees.get:
+    args:
+      feeId: abc123
+  fees.update:
+    args:
+      feeId: abc123
+      price: 40
+  fees.delete:
+    args:
+      feeId: abc123
+  floors.get:
+    args:
+      floorId: abc123
+  floors.list:
+    args: {}
+  integrations.get:
+    args:
+      integrationId: abc123
+  locations.get:
+    args:
+      locationId: 603dfbc260f4054084125d36
+  locations.list:
+    args: {}
+  members.list:
+    args: {}
+  members.create:
+    args:
+      name: John Doe
+      location: 603dfbc260f4054084125d33
+      startDate: '2025-01-01T00:00:00.000Z'
+  members.count:
+    args: {}
+  members.get:
+    args:
+      memberId: abc123
+  members.update:
+    args:
+      memberId: abc123
+      phone: '+31201234567'
+  members.setBilling:
+    args:
+      memberId: abc123
+      isBillingPerson: true
+  members.delete:
+    args:
+      memberId: abc123
+  members.setPortalAccess:
+    args:
+      memberId: abc123
+      isPortalAccessEnabled: true
+  members.setCompany:
+    args:
+      memberId: abc123
+      company: 603dfbc260f4054084125d33
+  members.setStatus:
+    args:
+      memberId: abc123
+      status: former
+  memberships.list:
+    args: {}
+  memberships.create:
+    args:
+      name: Private Office
+      startDate: '2024-01-01T00:00:00Z'
+      location: 603dfbc260f4054084125d33
+      plan: 603dfbc260f4054084125d33
+  memberships.count:
+    args: {}
+  memberships.get:
+    args:
+      membershipId: abc123
+  memberships.update:
+    args:
+      membershipId: abc123
+      price: 250
+  memberships.delete:
+    args:
+      membershipId: abc123
+  opportunities.list:
+    args: {}
+  opportunities.create:
+    args:
+      name: John Doe
+  opportunities.count:
+    args: {}
+  opportunities.get:
+    args:
+      opportunityId: abc123
+  opportunities.update:
+    args:
+      opportunityId: abc123
+      name: Six desks
+  opportunities.delete:
+    args:
+      opportunityId: abc123
+  opportunities.listStatuses:
+    args: {}
+  organization.get:
+    args: {}
+  dayPasses.list:
+    args: {}
+  dayPasses.create:
+    args:
+      startDate: '2024-04-12T00:00:00.000Z'
+      count: 15
+      intervalLength: 25
+      isPersonal: true
+      resourceType: hotdesk
+  dayPasses.get:
+    args:
+      passesId: abc123
+  dayPasses.update:
+    args:
+      passesId: abc123
+      count: '5'
+  dayPasses.delete:
+    args:
+      passesId: abc123
+  paymentDetails.list:
+    args: {}
+  paymentDetails.delete:
+    args:
+      paymentDetailsId: abc123
+  invoices.allocateCredit:
+    args:
+      paymentId: abc123
+      target: 6780f1ba3a4b5c6d7e8f9a0b
+      amount: 60
+  invoices.list:
+    args: {}
+  invoices.createOverpayment:
+    args:
+      date: '2027-06-01T00:00:00Z'
+      location: 603dfbc260f4054084125d36
+      lines:
+      - unitPrice: 100
+        quantity: 1
+        description: Paid twice
+      member: 603dfbc260f4054084125d33
+  invoices.count:
+    args: {}
+  invoices.listEInvoices:
+    args:
+      payment: abc123
+  invoices.get:
+    args:
+      paymentId: abc123
+  invoices.update:
+    args:
+      paymentId: abc123
+      number: INV-0042
+  invoices.listDocuments:
+    args:
+      paymentId: abc123
+  invoices.listPaymentMethods:
+    args: {}
+  invoices.setAllocationAccounting:
+    args:
+      allocationId: abc123
+      paymentId: abc123
+      provider: quickbooks
+      externalOrgId: '456'
+  plans.count:
+    args: {}
+  plans.get:
+    args:
+      planId: abc123
+  plans.list:
+    args: {}
+  posts.list:
+    args: {}
+  posts.create:
+    args:
+      title: Example
+      description: example
+      locations: []
+  posts.get:
+    args:
+      postId: abc123
+  posts.delete:
+    args:
+      postId: abc123
+  proposals.list:
+    args: {}
+  proposals.createDraft:
+    args:
+      owner: 5f8a1c2b3d4e5f6071829355
+      member: 5f8a1c2b3d4e5f6071829333
+      location: 5f8a1c2b3d4e5f6071829311
+      validUntil: '2026-12-31T00:00:00.000Z'
+  proposals.get:
+    args:
+      id: 6740a1b2c3d4e5f6a7b8c9d0
+  proposals.setMetadata:
+    args:
+      id: 6740a1b2c3d4e5f6a7b8c9d0
+      externalReference: crm-311
+      metadata: {}
+  visits.listReceptionFlows:
+    args: {}
+  resourceRates.count:
+    args: {}
+  resourceRates.getCancellationPolicy:
+    args:
+      resourceRateId: abc123
+  resourceRates.get:
+    args:
+      resourceRateId: abc123
+  resourceRates.list:
+    args: {}
+  resources.count:
+    args: {}
+  resources.get:
+    args:
+      resourceId: abc123
+  resources.list:
+    args: {}
+  resources.getStatus:
+    args:
+      resourceId: abc123
+  resources.listTypes:
+    args: {}
+  accounting.getRevenueAccount:
+    args:
+      accountId: abc123
+  accounting.listRevenueAccounts:
+    args: {}
+  accounting.getCurrency:
+    args:
+      secondaryCurrencyId: abc123
+  accounting.setExchangeRate:
+    args:
+      secondaryCurrencyId: abc123
+      exchangeRate: 1.08
+  accounting.listCurrencies:
+    args: {}
+  accounting.getTaxRate:
+    args:
+      taxRateId: abc123
+  accounting.listTaxRates:
+    args: {}
+  tickets.listComments:
+    args:
+      ticketId: abc123
+  tickets.addComment:
+    args:
+      ticketId: abc123
+      text: This is the comment text
+      member: 6b24e3274bb5bdccc047556c
+      isPublic: true
+  tickets.listOptions:
+    args: {}
+  tickets.list:
+    args: {}
+  tickets.create:
+    args:
+      type: 6b24e3274bb5bdccc047555e
+      severity: 6b24e3274bb5bdccc047555f
+      priority: 6b24e3274bb5bdccc0475560
+      member: 6b24e3274bb5bdccc0475561
+      subject: Support query
+  tickets.count:
+    args: {}
+  tickets.get:
+    args:
+      ticketId: abc123
+  tickets.update:
+    args:
+      ticketId: abc123
+      priority: High
+  users.listRoles:
+    args: {}
+  users.get:
+    args:
+      userId: abc123
+  visitors.list:
+    args: {}
+  visitors.create:
+    args:
+      name: John Doe
+      type: reception
+  visitors.get:
+    args:
+      visitorId: abc123
+  visitors.delete:
+    args:
+      visitorId: abc123
+  visits.list:
+    args: {}
+  visits.create:
+    args:
+      visitor: 603dfbc260f4054084125d34
+      location: 603dfbc260f4054084125d36
+      start: '2022-02-07T10:03:33.169Z'
+      end: '2022-02-07T10:03:33.169Z'
+  visits.get:
+    args:
+      visitId: abc123
+  visits.delete:
+    args:
+      visitId: abc123
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      eventTypes:
+      - membership.created
+      - membership.updated
+      - proposal.created
+      url: https://webhook.site/1b1b1b1b-1b1b-1b1b-1b1b-1b1b1b1b1b1b
+  webhooks.get:
+    args:
+      webhookId: abc123
+  webhooks.update:
+    args:
+      webhookId: abc123
+      isEnabled: false
+  webhooks.delete:
+    args:
+      webhookId: abc123

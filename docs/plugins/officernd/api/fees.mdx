@@ -1,0 +1,481 @@
+---
+title: "OfficeRnD Flex API: Fees"
+sidebarTitle: "Fees"
+description: "OfficeRnD Flex API reference for Fees: 6 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`fees.count`
+
+Count one-off fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.fees.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  key?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`fees.create`
+
+Add a one-off fee for a member or company. They are billed for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.fees.create({
+	name: 'Day Pass',
+	issueDate: '2025-03-03T00:00:00.000Z',
+	location: '603dfbc260f4054084125d30',
+	plan: '603dfbc260f4054084125d30',
+	price: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shouldUseCoins` | `boolean` | No | Used to determine whether the fee you want to add should use coins valid for one-off fees. In order for this to work the fee you're adding must have a plan selected. |
+| `properties` | `Record<string, JsonValue>` | No | An object that contains all custom properties that can be applied to the item. |
+| `name` | `string` | Yes | The name of the fee. |
+| `issueDate` | `string` | Yes | The issue date of the fee. |
+| `location` | `string \| number` | Yes | The _id of the location of the fee. |
+| `plan` | `string \| number` | Yes | The _id of the plan of the fee. |
+| `price` | `number` | Yes | The price of the fee. |
+| `member` | `string \| number` | No | The _id of the member associated with the fee. |
+| `company` | `string \| number` | No | The _id of the company associated with the fee. |
+| `quantity` | `number` | No | The quantity of the fee. If ommited, the quantity will be set to 1. |
+| `shouldBillInAdvance` | `boolean` | No | If true, the one-off charge is billed in advance (respecting its date). By default one-off charges are not billed in advance. |
+| `isPersonal` | `boolean` | No | If true, the one-off charge is billed to the assigned member and not to the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `plan` | `string \| number \| null` | No | — |
+| `planType` | `string \| number \| null` | No | — |
+| `issueDate` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `discount` | `string \| number \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `calculatedDiscountAmount` | `number \| string \| null` | No | — |
+| `discountedPrice` | `number \| string \| null` | No | — |
+| `isRefundable` | `boolean \| number \| string \| null` | No | — |
+| `isPersonal` | `boolean \| number \| string \| null` | No | — |
+| `shouldBillInAdvance` | `boolean \| number \| string \| null` | No | — |
+| `shouldUseCoins` | `boolean \| number \| string \| null` | No | — |
+| `coins` | `object[] \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coins full type">
+
+```text
+{
+  _id?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  _id?: string | number | null,
+  status?: string | number | null,
+  creditNote?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fees.delete`
+
+Delete a fee.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.fees.delete({ feeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feeId` | `string \| number` | Yes | fee id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `plan` | `string \| number \| null` | No | — |
+| `planType` | `string \| number \| null` | No | — |
+| `issueDate` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `discount` | `string \| number \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `calculatedDiscountAmount` | `number \| string \| null` | No | — |
+| `discountedPrice` | `number \| string \| null` | No | — |
+| `isRefundable` | `boolean \| number \| string \| null` | No | — |
+| `isPersonal` | `boolean \| number \| string \| null` | No | — |
+| `shouldBillInAdvance` | `boolean \| number \| string \| null` | No | — |
+| `shouldUseCoins` | `boolean \| number \| string \| null` | No | — |
+| `coins` | `object[] \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coins full type">
+
+```text
+{
+  _id?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  _id?: string | number | null,
+  status?: string | number | null,
+  creditNote?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`fees.get`
+
+Get one fee.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.fees.get({ feeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feeId` | `string \| number` | Yes | fee id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `plan` | `string \| number \| null` | No | — |
+| `planType` | `string \| number \| null` | No | — |
+| `issueDate` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `discount` | `string \| number \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `calculatedDiscountAmount` | `number \| string \| null` | No | — |
+| `discountedPrice` | `number \| string \| null` | No | — |
+| `isRefundable` | `boolean \| number \| string \| null` | No | — |
+| `isPersonal` | `boolean \| number \| string \| null` | No | — |
+| `shouldBillInAdvance` | `boolean \| number \| string \| null` | No | — |
+| `shouldUseCoins` | `boolean \| number \| string \| null` | No | — |
+| `coins` | `object[] \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coins full type">
+
+```text
+{
+  _id?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  _id?: string | number | null,
+  status?: string | number | null,
+  creditNote?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fees.list`
+
+List one-off fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.fees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Filter by fee id. |
+| `idIn` | `string[]` | No | One or more of these. |
+| `company` | `string \| number` | No | Filter by company id. |
+| `member` | `string \| number` | No | Filter by member id. |
+| `location` | `string \| number` | No | Filter by location id. |
+| `plan` | `string \| number` | No | Filter by plan id. |
+| `issueDateFrom` | `string` | No | At or after this. |
+| `issueDateBefore` | `string` | No | Before this. |
+| `isRefundable` | `boolean` | No | Filter by whether the fee is refundable (e.g. deposit). |
+| `modifiedAtFrom` | `string` | No | At or after this. |
+| `modifiedAtBefore` | `string` | No | Before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtBefore` | `string` | No | Before this. |
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  name?: string | number | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  company?: string | number | null,
+  member?: string | number | null,
+  location?: string | number | null,
+  plan?: string | number | null,
+  planType?: string | number | null,
+  issueDate?: string | number | null,
+  status?: string | number | null,
+  discount?: string | number | null,
+  discountAmount?: number | string | null,
+  calculatedDiscountAmount?: number | string | null,
+  discountedPrice?: number | string | null,
+  isRefundable?: boolean | number | string | null,
+  isPersonal?: boolean | number | string | null,
+  shouldBillInAdvance?: boolean | number | string | null,
+  shouldUseCoins?: boolean | number | string | null,
+  coins?: {
+    _id?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  payment?: {
+    _id?: string | number | null,
+    status?: string | number | null,
+    creditNote?: string | number | null
+  } | null,
+  source?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fees.update`
+
+Change the name, price or payer of a fee. It changes what the customer is billed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.fees.update({ feeId: 'abc123', price: 40 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feeId` | `string \| number` | Yes | fee id |
+| `shouldUseCoins` | `boolean` | No | Used to determine whether the fee you want to add should use coins valid for one-off fees. In order for this to work the fee you're adding must have a plan selected. |
+| `properties` | `Record<string, JsonValue>` | No | An object that contains all custom properties that can be applied to the item. |
+| `name` | `string` | No | The updated name of the fee. |
+| `price` | `number` | No | The updated price of the fee. |
+| `billToMember` | `boolean` | No | Alias of isPersonal. If true, the one-off charge is billed to the assigned member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `plan` | `string \| number \| null` | No | — |
+| `planType` | `string \| number \| null` | No | — |
+| `issueDate` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `discount` | `string \| number \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `calculatedDiscountAmount` | `number \| string \| null` | No | — |
+| `discountedPrice` | `number \| string \| null` | No | — |
+| `isRefundable` | `boolean \| number \| string \| null` | No | — |
+| `isPersonal` | `boolean \| number \| string \| null` | No | — |
+| `shouldBillInAdvance` | `boolean \| number \| string \| null` | No | — |
+| `shouldUseCoins` | `boolean \| number \| string \| null` | No | — |
+| `coins` | `object[] \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coins full type">
+
+```text
+{
+  _id?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  _id?: string | number | null,
+  status?: string | number | null,
+  creditNote?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

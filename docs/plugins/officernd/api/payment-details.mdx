@@ -1,0 +1,169 @@
+---
+title: "OfficeRnD Flex API: Payment Details"
+sidebarTitle: "Payment Details"
+description: "OfficeRnD Flex API reference for Payment Details: 2 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`paymentDetails.delete`
+
+Delete a saved payment method. Automatic payments with it stop.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.paymentDetails.delete({ paymentDetailsId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentDetailsId` | `string \| number` | Yes | payment details id |
+| `member` | `string \| number` | No | The member for which the card is recorded. |
+| `company` | `string \| number` | No | The company for which the card is recorded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `details` | `object \| null` | No | — |
+| `authorization` | `object \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `method` | `string \| number \| null` | No | — |
+| `paymentCustomer` | `string \| number \| null` | No | — |
+| `paymentSource` | `string \| number \| null` | No | — |
+| `locations` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  brand?: string | number | null,
+  funding?: string | number | null,
+  expirationMonth?: number | string | null,
+  expirationYear?: number | string | null,
+  country?: string | number | null,
+  cvcCheck?: string | number | null,
+  last4?: string | number | null
+} | {
+  id?: string | number | null,
+  name?: string | number | null,
+  last4?: string | number | null,
+  bankName?: string | number | null,
+  accountHolderType?: string | number | null,
+  accountType?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorization full type">
+
+```text
+{
+  authProvider?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentDetails.list`
+
+List the saved payment methods of a member or company, with the last digits only.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.paymentDetails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `string \| number` | No | Filter by member. |
+| `company` | `string \| number` | No | Filter by company. |
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | number | null,
+  details?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    brand?: string | number | null,
+    funding?: string | number | null,
+    expirationMonth?: number | string | null,
+    expirationYear?: number | string | null,
+    country?: string | number | null,
+    cvcCheck?: string | number | null,
+    last4?: string | number | null
+  } | {
+    id?: string | number | null,
+    name?: string | number | null,
+    last4?: string | number | null,
+    bankName?: string | number | null,
+    accountHolderType?: string | number | null,
+    accountType?: string | number | null,
+    status?: string | number | null
+  } | null,
+  authorization?: {
+    authProvider?: string | number | null,
+    status?: string | number | null
+  } | null,
+  type?: string | number | null,
+  method?: string | number | null,
+  paymentCustomer?: string | number | null,
+  paymentSource?: string | number | null,
+  locations?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

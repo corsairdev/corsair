@@ -1,0 +1,1045 @@
+---
+title: "OfficeRnD Flex API: Members"
+sidebarTitle: "Members"
+description: "OfficeRnD Flex API reference for Members: 10 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`members.count`
+
+Count members.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.members.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Filter by the member id. |
+| `name` | `string` | No | Filter by the name of the member. This returns a result only if the name is an exact match. |
+| `email` | `string` | No | Filter by the email of the member. This returns a result only if the email is an exact match. |
+| `location` | `string \| number` | No | Filter by the location id of the member. |
+| `company` | `string \| number` | No | Filter by the company id of the member. |
+| `status` | `active \| former \| pending \| contact \| not_approved \| drop-in \| lead` | No | Filter by the status of the member. |
+| `statusIn` | `(active \| former \| pending \| contact \| not_approved \| drop-in \| lead)[]` | No | One or more of these. |
+| `isBillingPerson` | `boolean` | No | Filter by whether the member is the billing person for their company. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtBefore` | `string` | No | Before this. |
+| `modifiedAtFrom` | `string` | No | At or after this. |
+| `modifiedAtBefore` | `string` | No | Before this. |
+| `properties` | `Record<string, string>` | No | Values of custom properties, by key. |
+| `countBy` | `status \| company \| location` | No | The field to count by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  key?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`members.create`
+
+Add a member. Portal access is given with members.setPortalAccess, and the role as billing or contact person with members.setBilling. The organization's automations may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.officernd.api.members.create({ name: 'John Doe', location: '603dfbc260f4054084125d33', startDate: '2025-01-01T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue>` | No | An object that contains all custom properties that can be applied to the item. |
+| `name` | `string` | Yes | The name of the member. |
+| `location` | `string \| number` | Yes | Reference to the location of the member. |
+| `startDate` | `string` | Yes | The starting date of the member. |
+| `email` | `string` | No | The email the member will be associated with. |
+| `phone` | `string` | No | The primary phone number of the member. |
+| `image` | `string` | No | The logo/image URL of the member. |
+| `company` | `string \| number` | No | Reference to the company the member belongs to. If not provided, the member will not be associated with a company. |
+| `description` | `string` | No | The description/bio of the member. |
+| `address` | `object` | No | The address of the member. |
+| `billingDetails` | `object` | No | The billing details of the member. |
+| `portalPrivacy` | `object` | No | The portal privacy settings of the member. |
+| `socialProfiles` | `object` | No | Social media profiles of the member. |
+| `tags` | `string[]` | No | An array of tags associated with the member. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string,
+  street?: string,
+  zip?: string
+}
+```
+</Accordion>
+
+<Accordion title="billingDetails full type">
+
+```text
+{
+  billingName?: string,
+  vatNumber?: string,
+  registrationNumber?: string,
+  paymentMethod?: string,
+  shouldSendOverdueReminders?: boolean,
+  date?: number,
+  billingAddress?: {
+    country?: string,
+    state?: string,
+    city?: string,
+    street?: string,
+    zip?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="portalPrivacy full type">
+
+```text
+{
+  isVisible?: boolean,
+  showContactDetails?: boolean,
+  showSocialProfiles?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="socialProfiles full type">
+
+```text
+{
+  linkedin?: string,
+  twitter?: string,
+  instagram?: string,
+  facebook?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `isBillingPerson` | `boolean \| number \| string \| null` | No | — |
+| `isContactPerson` | `boolean \| number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `billingDetails` | `object \| null` | No | — |
+| `portalPrivacy` | `object \| null` | No | — |
+| `socialProfiles` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingDetails full type">
+
+```text
+{
+  billingName?: string | number | null,
+  vatNumber?: string | number | null,
+  registrationNumber?: string | number | null,
+  paymentMethod?: string | number | null,
+  taxRate?: string | number | null,
+  shouldSendOverdueReminders?: boolean | number | string | null,
+  date?: number | string | null,
+  billingAddress?: {
+    country?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    zip?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="portalPrivacy full type">
+
+```text
+{
+  isVisible?: boolean | number | string | null,
+  showContactDetails?: boolean | number | string | null,
+  showSocialProfiles?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socialProfiles full type">
+
+```text
+{
+  linkedin?: string | number | null,
+  twitter?: string | number | null,
+  instagram?: string | number | null,
+  facebook?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`members.delete`
+
+Delete a member.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.members.delete({ memberId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `string \| number` | Yes | member id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `isBillingPerson` | `boolean \| number \| string \| null` | No | — |
+| `isContactPerson` | `boolean \| number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `billingDetails` | `object \| null` | No | — |
+| `portalPrivacy` | `object \| null` | No | — |
+| `socialProfiles` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingDetails full type">
+
+```text
+{
+  billingName?: string | number | null,
+  vatNumber?: string | number | null,
+  registrationNumber?: string | number | null,
+  paymentMethod?: string | number | null,
+  taxRate?: string | number | null,
+  shouldSendOverdueReminders?: boolean | number | string | null,
+  date?: number | string | null,
+  billingAddress?: {
+    country?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    zip?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="portalPrivacy full type">
+
+```text
+{
+  isVisible?: boolean | number | string | null,
+  showContactDetails?: boolean | number | string | null,
+  showSocialProfiles?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socialProfiles full type">
+
+```text
+{
+  linkedin?: string | number | null,
+  twitter?: string | number | null,
+  instagram?: string | number | null,
+  facebook?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`members.get`
+
+Get one member.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.members.get({ memberId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `string \| number` | Yes | member id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `isBillingPerson` | `boolean \| number \| string \| null` | No | — |
+| `isContactPerson` | `boolean \| number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `billingDetails` | `object \| null` | No | — |
+| `portalPrivacy` | `object \| null` | No | — |
+| `socialProfiles` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingDetails full type">
+
+```text
+{
+  billingName?: string | number | null,
+  vatNumber?: string | number | null,
+  registrationNumber?: string | number | null,
+  paymentMethod?: string | number | null,
+  taxRate?: string | number | null,
+  shouldSendOverdueReminders?: boolean | number | string | null,
+  date?: number | string | null,
+  billingAddress?: {
+    country?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    zip?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="portalPrivacy full type">
+
+```text
+{
+  isVisible?: boolean | number | string | null,
+  showContactDetails?: boolean | number | string | null,
+  showSocialProfiles?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socialProfiles full type">
+
+```text
+{
+  linkedin?: string | number | null,
+  twitter?: string | number | null,
+  instagram?: string | number | null,
+  facebook?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+List members.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.members.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Filter by the member id. |
+| `name` | `string` | No | Filter by the name of the member. This returns a result only if the name is an exact match. |
+| `email` | `string` | No | Filter by the email of the member. This returns a result only if the email is an exact match. |
+| `location` | `string \| number` | No | Filter by the location id of the member. |
+| `company` | `string \| number` | No | Filter by the company id of the member. |
+| `status` | `active \| former \| pending \| contact \| not_approved \| drop-in \| lead` | No | Filter by the status of the member. |
+| `statusIn` | `(active \| former \| pending \| contact \| not_approved \| drop-in \| lead)[]` | No | One or more of these. |
+| `isBillingPerson` | `boolean` | No | Filter by whether the member is the billing person for their company. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtBefore` | `string` | No | Before this. |
+| `modifiedAtFrom` | `string` | No | At or after this. |
+| `modifiedAtBefore` | `string` | No | Before this. |
+| `properties` | `Record<string, string>` | No | Values of custom properties, by key. |
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+| `sort` | `string` | No | Field and direction, such as createdAt:desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  image?: string | number | null,
+  description?: string | number | null,
+  location?: string | number | null,
+  company?: string | number | null,
+  status?: string | number | null,
+  startDate?: string | number | null,
+  isBillingPerson?: boolean | number | string | null,
+  isContactPerson?: boolean | number | string | null,
+  address?: {
+    country?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    zip?: string | number | null
+  } | null,
+  billingDetails?: {
+    billingName?: string | number | null,
+    vatNumber?: string | number | null,
+    registrationNumber?: string | number | null,
+    paymentMethod?: string | number | null,
+    taxRate?: string | number | null,
+    shouldSendOverdueReminders?: boolean | number | string | null,
+    date?: number | string | null,
+    billingAddress?: {
+      country?: string | number | null,
+      state?: string | number | null,
+      city?: string | number | null,
+      street?: string | number | null,
+      zip?: string | number | null
+    } | null
+  } | null,
+  portalPrivacy?: {
+    isVisible?: boolean | number | string | null,
+    showContactDetails?: boolean | number | string | null,
+    showSocialProfiles?: boolean | number | string | null
+  } | null,
+  socialProfiles?: {
+    linkedin?: string | number | null,
+    twitter?: string | number | null,
+    instagram?: string | number | null,
+    facebook?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null,
+  tags?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setBilling
+
+`members.setBilling`
+
+Change a member's billing details, role as billing or contact person, privacy in the portal, or tags. It changes what the customer is billed. Send each object and list whole.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.members.setBilling({ memberId: 'abc123', isBillingPerson: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `string \| number` | Yes | member id |
+| `isBillingPerson` | `boolean` | No | True if the member is the billing person of his company and receives all the invoices. |
+| `isContactPerson` | `boolean` | No | True if the member is a contact person in his company. |
+| `billingDetails` | `object` | No | The billing details of the member. |
+| `portalPrivacy` | `object` | No | The portal privacy settings of the member. |
+| `tags` | `string[]` | No | An array of tags associated with the member. Replaces the stored array entirely. |
+
+<AccordionGroup>
+<Accordion title="billingDetails full type">
+
+```text
+{
+  billingName?: string,
+  vatNumber?: string,
+  registrationNumber?: string,
+  paymentMethod?: string,
+  shouldSendOverdueReminders?: boolean,
+  date?: number,
+  billingAddress?: {
+    country?: string,
+    state?: string,
+    city?: string,
+    street?: string,
+    zip?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="portalPrivacy full type">
+
+```text
+{
+  isVisible?: boolean,
+  showContactDetails?: boolean,
+  showSocialProfiles?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `isBillingPerson` | `boolean \| number \| string \| null` | No | — |
+| `isContactPerson` | `boolean \| number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `billingDetails` | `object \| null` | No | — |
+| `portalPrivacy` | `object \| null` | No | — |
+| `socialProfiles` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingDetails full type">
+
+```text
+{
+  billingName?: string | number | null,
+  vatNumber?: string | number | null,
+  registrationNumber?: string | number | null,
+  paymentMethod?: string | number | null,
+  taxRate?: string | number | null,
+  shouldSendOverdueReminders?: boolean | number | string | null,
+  date?: number | string | null,
+  billingAddress?: {
+    country?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    zip?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="portalPrivacy full type">
+
+```text
+{
+  isVisible?: boolean | number | string | null,
+  showContactDetails?: boolean | number | string | null,
+  showSocialProfiles?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socialProfiles full type">
+
+```text
+{
+  linkedin?: string | number | null,
+  twitter?: string | number | null,
+  instagram?: string | number | null,
+  facebook?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCompany
+
+`members.setCompany`
+
+Move a member to another company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.members.setCompany({ memberId: 'abc123', company: '603dfbc260f4054084125d33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `string \| number` | Yes | member id |
+| `company` | `string \| number` | Yes | Reference to the company the member should belong to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `isBillingPerson` | `boolean \| number \| string \| null` | No | — |
+| `isContactPerson` | `boolean \| number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `billingDetails` | `object \| null` | No | — |
+| `portalPrivacy` | `object \| null` | No | — |
+| `socialProfiles` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingDetails full type">
+
+```text
+{
+  billingName?: string | number | null,
+  vatNumber?: string | number | null,
+  registrationNumber?: string | number | null,
+  paymentMethod?: string | number | null,
+  taxRate?: string | number | null,
+  shouldSendOverdueReminders?: boolean | number | string | null,
+  date?: number | string | null,
+  billingAddress?: {
+    country?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    zip?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="portalPrivacy full type">
+
+```text
+{
+  isVisible?: boolean | number | string | null,
+  showContactDetails?: boolean | number | string | null,
+  showSocialProfiles?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socialProfiles full type">
+
+```text
+{
+  linkedin?: string | number | null,
+  twitter?: string | number | null,
+  instagram?: string | number | null,
+  facebook?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPortalAccess
+
+`members.setPortalAccess`
+
+Give a member access to the members portal, or take it away. New access sends the welcome email unless shouldSendInvitation is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.members.setPortalAccess({ memberId: 'abc123', isPortalAccessEnabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `string \| number` | Yes | member id |
+| `isPortalAccessEnabled` | `boolean` | Yes | Determines whether the member has access to the members portal. |
+| `shouldSendInvitation` | `boolean \| null` | No | Controls the invitation email. If omitted, the default behavior applies: a welcome email is sent when the member gets portal access for the first time, and nothing is sent when the member already has access. When false, this request does not send an email, even when the member gets portal access for the first time. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setStatus
+
+`members.setStatus`
+
+Set the status of a member to former or contact, or let OfficeRnD work it out again with auto.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.members.setStatus({ memberId: 'abc123', status: 'former' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `string \| number` | Yes | member id |
+| `status` | `former \| contact \| auto` | Yes | New member lifecycle status. Use "auto" to clear explicit status and let the system recalculate it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`members.update`
+
+Change the name, contacts, address or custom properties of a member. Send address and socialProfiles whole, because OfficeRnD does not say whether parts of them are kept. For billing, privacy and tags use members.setBilling. The organization's automations may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.officernd.api.members.update({ memberId: 'abc123', phone: '+31201234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `string \| number` | Yes | member id |
+| `properties` | `Record<string, JsonValue>` | No | An object that contains all custom properties that can be applied to the item. |
+| `name` | `string` | No | The new name of the member. If not provided, the name will not be updated. |
+| `startDate` | `string` | No | The starting date of the member. |
+| `email` | `string` | No | The email the member will be associated with. |
+| `phone` | `string` | No | The primary phone number of the member. |
+| `address` | `object` | No | The address of the member. |
+| `socialProfiles` | `object` | No | Social media profiles of the member. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string,
+  street?: string,
+  zip?: string
+}
+```
+</Accordion>
+
+<Accordion title="socialProfiles full type">
+
+```text
+{
+  linkedin?: string,
+  twitter?: string,
+  instagram?: string,
+  facebook?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `isBillingPerson` | `boolean \| number \| string \| null` | No | — |
+| `isContactPerson` | `boolean \| number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `billingDetails` | `object \| null` | No | — |
+| `portalPrivacy` | `object \| null` | No | — |
+| `socialProfiles` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingDetails full type">
+
+```text
+{
+  billingName?: string | number | null,
+  vatNumber?: string | number | null,
+  registrationNumber?: string | number | null,
+  paymentMethod?: string | number | null,
+  taxRate?: string | number | null,
+  shouldSendOverdueReminders?: boolean | number | string | null,
+  date?: number | string | null,
+  billingAddress?: {
+    country?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    zip?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="portalPrivacy full type">
+
+```text
+{
+  isVisible?: boolean | number | string | null,
+  showContactDetails?: boolean | number | string | null,
+  showSocialProfiles?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socialProfiles full type">
+
+```text
+{
+  linkedin?: string | number | null,
+  twitter?: string | number | null,
+  instagram?: string | number | null,
+  facebook?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

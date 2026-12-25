@@ -1,0 +1,703 @@
+---
+title: "OfficeRnD Flex API: Checkout"
+sidebarTitle: "Checkout"
+description: "OfficeRnD Flex API reference for Checkout: 2 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## execute
+
+`checkout.execute`
+
+Buy memberships, fees or a booking for a member. It can create an invoice, charge the member, send emails and have documents signed: options decides which. Use checkout.preview first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.checkout.execute({
+	member: '603dfbc260f4054084125d33',
+	options: {
+		shouldSendInvoice: false,
+		shouldInvoiceImmediately: false,
+		shouldChargeImmediately: false,
+		shouldRequireCreditCard: false,
+	},
+	location: '603dfbc260f4054084125d36',
+	memberships: [{ plan: '5d1bcda0dbd6e40010479eec', startDate: '2027-06-01T00:00:00.000Z' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enforceBookingPolicy` | `boolean` | No | Whether to enforce the booking policy and member validation rules when the request contains a booking. If true, member validations and booking-policy-driven tentative/approval flagging are applied to the booking checkout, and reflected in the checkout summary preview (note: policy-violation rejection is only applied at checkout, not in the summary preview). |
+| `member` | `string \| number` | Yes | The _id of the member who is purchasing. Used to resolve the member's billing context, location, and company. |
+| `location` | `string \| number` | No | Overrides the location for the order. If omitted, resolved from the member's assigned location. |
+| `memberships` | `object[]` | No | Memberships to check out. Mutually exclusive with booking. |
+| `fees` | `object[]` | No | One-time fees to check out. Mutually exclusive with booking. |
+| `booking` | `object` | No | Booking to check out. Mutually exclusive with memberships/fees. |
+| `discountCode` | `string` | No | A plan-level discount code. Applies the discount to all eligible plans in the order. Only one discount code is supported per checkout. |
+| `documents` | `string[]` | No | Legal document _ids to sign during checkout. Must be provided together with signatureMeta for document signing to occur. |
+| `options` | `object` | Yes | Controls the billing behavior for this checkout, including invoice generation, payment charging, and credit card requirements. These settings override the organization's default billing flow. |
+| `paymentProvider` | `object` | No | Payment provider configuration for processing charges. Required when shouldChargeImmediatelly is true. Currently only Stripe is supported. |
+| `notifications` | `object` | No | Controls which email notifications are sent after the checkout completes. |
+| `signatureMeta` | `string` | No | Base64-encoded signature data used when signing the legal documents specified in documents. Both fields must be provided together for document signing to occur. |
+| `shouldRequestApproval` | `boolean` | No | When true, the checkout creates the order but does not process payment. An approval request email is sent instead of the standard checkout confirmation. Payment validation is skipped in this mode. |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  plan: string | number,
+  startDate: string,
+  location?: string | number,
+  name?: string,
+  price?: number,
+  addOns?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  plan?: string | number,
+  date?: string,
+  location?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="booking full type">
+
+```text
+{
+  start: string,
+  end: string,
+  resource: string | number,
+  member?: string | number,
+  company?: string | number,
+  price?: number,
+  isFree?: boolean,
+  isTentative?: boolean,
+  extras?: {
+    _id: string | number,
+    count: number
+  }[],
+  description?: string,
+  title?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  shouldSendInvoice: boolean,
+  shouldInvoiceImmediately: boolean,
+  shouldChargeImmediately: boolean,
+  shouldRequireCreditCard: boolean
+}
+```
+</Accordion>
+
+<Accordion title="paymentProvider full type">
+
+```text
+{
+  providerType: stripe,
+  cardType?: string,
+  setupIntent?: string,
+  paymentIntent?: string,
+  method?: card | ach | sepa | sepa_debit | bacs | becs | pad | cashapp | ideal,
+  shouldSavePaymentDetails?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  member: boolean,
+  admin: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberships` | `object[] \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `booking` | `object \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  name?: string | number | null,
+  isPersonal?: boolean | number | string | null,
+  status?: string | number | null,
+  calculatedStatus?: string | number | null,
+  type?: string | number | null,
+  location?: string | number | null,
+  plan?: string | number | null,
+  company?: string | number | null,
+  member?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  intervalLength?: string | number | null,
+  intervalCount?: number | string | null,
+  isLocked?: boolean | number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  discount?: string | number | null,
+  discountAmount?: number | string | null,
+  calculatedDiscountAmount?: number | string | null,
+  discountedPrice?: number | string | null,
+  contract?: string | number | null,
+  source?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  name?: string | number | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  company?: string | number | null,
+  member?: string | number | null,
+  location?: string | number | null,
+  plan?: string | number | null,
+  planType?: string | number | null,
+  issueDate?: string | number | null,
+  status?: string | number | null,
+  discount?: string | number | null,
+  discountAmount?: number | string | null,
+  calculatedDiscountAmount?: number | string | null,
+  discountedPrice?: number | string | null,
+  isRefundable?: boolean | number | string | null,
+  isPersonal?: boolean | number | string | null,
+  shouldBillInAdvance?: boolean | number | string | null,
+  shouldUseCoins?: boolean | number | string | null,
+  coins?: {
+    _id?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  payment?: {
+    _id?: string | number | null,
+    status?: string | number | null,
+    creditNote?: string | number | null
+  } | null,
+  source?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="booking full type">
+
+```text
+{
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  timezone?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  recurrence?: {
+    rrule?: string | number | null,
+    exdates?: (string | number)[] | null
+  } | null,
+  seriesStart?: string | number | null,
+  seriesEnd?: string | number | null,
+  location?: string | number | null,
+  company?: string | number | null,
+  member?: string | number | null,
+  resource?: string | number | null,
+  fees?: {
+    date?: string | number | null,
+    fee?: string | number | null,
+    extraFees?: (string | number)[] | null,
+    passes?: (string | number)[] | null,
+    credits?: {
+      count?: number | string | null,
+      credit?: string | number | null
+    }[] | null,
+    coins?: {
+      _id?: string | number | null,
+      count?: number | string | null
+    }[] | null,
+    customPrice?: number | string | null
+  }[] | null,
+  reference?: string | number | null,
+  isCancelled?: boolean | number | string | null,
+  title?: string | number | null,
+  rate?: string | number | null,
+  description?: string | number | null,
+  isTentative?: boolean | number | string | null,
+  isFree?: boolean | number | string | null,
+  isAccounted?: boolean | number | string | null,
+  extras?: Record<string, JsonValue>[] | null,
+  visitors?: (string | number)[] | null,
+  members?: (string | number)[] | null,
+  serviceSlots?: {
+    before?: number | string | null,
+    after?: number | string | null
+  } | null,
+  source?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  number?: string | number | null,
+  documentType?: string | number | null,
+  date?: string | number | null,
+  dueDate?: string | number | null,
+  company?: string | number | null,
+  member?: string | number | null,
+  location?: string | number | null,
+  reference?: string | number | null,
+  taxType?: string | number | null,
+  allocations?: {
+    _id?: string | number | null,
+    target?: string | number | null,
+    amount?: number | string | null,
+    documentType?: string | number | null,
+    accounting?: {
+      provider?: string | number | null,
+      providerId?: string | number | null,
+      externalOrgId?: string | number | null,
+      deepLink?: string | number | null,
+      lastSync?: string | number | null,
+      error?: string | number | null
+    } | null
+  }[] | null,
+  lines?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null,
+    convertedAmounts?: {
+      taxPercent?: number | string | null,
+      taxAmount?: number | string | null,
+      price?: number | string | null,
+      discountAmount?: number | string | null,
+      unitPrice?: number | string | null,
+      baseUnitPrice?: number | string | null,
+      subTotal?: number | string | null,
+      baseTotal?: number | string | null,
+      total?: number | string | null
+    } | null,
+    description?: string | number | null,
+    account?: string | number | null,
+    plan?: string | number | null,
+    fee?: string | number | null,
+    location?: string | number | null,
+    membership?: string | number | null,
+    taxRate?: string | number | null,
+    discount?: number | string | null,
+    unitDiscount?: number | string | null,
+    quantity?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    addOns?: {
+      name?: string | number | null,
+      unitPrice?: number | string | null,
+      description?: string | number | null
+    } | null,
+    fees?: (string | number)[] | null,
+    memberships?: (string | number)[] | null
+  }[] | null,
+  processingFeeLine?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null,
+    convertedAmounts?: {
+      taxPercent?: number | string | null,
+      taxAmount?: number | string | null,
+      price?: number | string | null,
+      discountAmount?: number | string | null,
+      unitPrice?: number | string | null,
+      baseUnitPrice?: number | string | null,
+      subTotal?: number | string | null,
+      baseTotal?: number | string | null,
+      total?: number | string | null
+    } | null,
+    description?: string | number | null,
+    account?: string | number | null,
+    plan?: string | number | null,
+    fee?: string | number | null,
+    location?: string | number | null,
+    membership?: string | number | null,
+    taxRate?: string | number | null,
+    discount?: number | string | null,
+    unitDiscount?: number | string | null,
+    quantity?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    addOns?: {
+      name?: string | number | null,
+      unitPrice?: number | string | null,
+      description?: string | number | null
+    } | null,
+    fees?: (string | number)[] | null,
+    memberships?: (string | number)[] | null
+  } | null,
+  taxAmounts?: {
+    percent?: number | string | null,
+    total?: number | string | null,
+    taxRate?: string | number | null
+  }[] | null,
+  subTotal?: number | string | null,
+  amount?: number | string | null,
+  payableAmount?: number | string | null,
+  accounting?: {
+    provider?: string | number | null,
+    providerId?: string | number | null,
+    externalOrgId?: string | number | null,
+    deepLink?: string | number | null,
+    lastSync?: string | number | null,
+    error?: string | number | null
+  } | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  paidAmount?: number | string | null,
+  pendingAmount?: number | string | null,
+  allocatedAmount?: number | string | null,
+  currency?: string | number | null,
+  currencyConversionRate?: number | string | null,
+  isFailed?: boolean | number | string | null,
+  isPaid?: boolean | number | string | null,
+  isSent?: boolean | number | string | null,
+  status?: string | number | null,
+  chargeMethod?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`checkout.preview`
+
+Get what a checkout of memberships, fees or a booking would cost, without an order or a charge.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.checkout.preview({
+	member: '603dfbc260f4054084125d33',
+	location: '603dfbc260f4054084125d36',
+	memberships: [{ plan: '5d1bcda0dbd6e40010479eec', startDate: '2027-06-01T00:00:00.000Z' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enforceBookingPolicy` | `boolean` | No | Whether to enforce the booking policy and member validation rules when the request contains a booking. If true, member validations and booking-policy-driven tentative/approval flagging are applied to the booking checkout, and reflected in the checkout summary preview (note: policy-violation rejection is only applied at checkout, not in the summary preview). |
+| `member` | `string \| number` | Yes | The _id of the member. Used to resolve the member's billing context including billing flow, currency, and company. Required for memberships/fees summaries. |
+| `location` | `string \| number` | No | Overrides the location for the order. If omitted, resolved from the member's assigned location. |
+| `memberships` | `object[]` | No | Memberships to include in the checkout summary. Mutually exclusive with booking. |
+| `fees` | `object[]` | No | Fees to include in the checkout summary. Mutually exclusive with booking. |
+| `booking` | `object` | No | Booking details for the checkout summary. Mutually exclusive with memberships/fees. |
+| `discountCode` | `string` | No | A discount code to apply to see its effect on pricing. |
+| `cardType` | `string` | No | The card brand (e.g., "visa", "mastercard"). Used to calculate any card-specific processing fees in the summary. |
+| `paymentMethod` | `card \| ach` | No | The payment method type. Used to calculate any method-specific processing fees in the summary. |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  plan: string | number,
+  startDate: string,
+  location?: string | number,
+  name?: string,
+  price?: number,
+  addOns?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  plan?: string | number,
+  date?: string,
+  location?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="booking full type">
+
+```text
+{
+  start: string,
+  end: string,
+  resource: string | number,
+  member?: string | number,
+  company?: string | number,
+  price?: number,
+  isFree?: boolean,
+  isTentative?: boolean,
+  extras?: {
+    _id: string | number,
+    count: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stats` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  lines?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null,
+    convertedAmounts?: {
+      taxPercent?: number | string | null,
+      taxAmount?: number | string | null,
+      price?: number | string | null,
+      discountAmount?: number | string | null,
+      unitPrice?: number | string | null,
+      baseUnitPrice?: number | string | null,
+      subTotal?: number | string | null,
+      baseTotal?: number | string | null,
+      total?: number | string | null
+    } | null,
+    description?: string | number | null,
+    account?: string | number | null,
+    plan?: string | number | null,
+    fee?: string | number | null,
+    location?: string | number | null,
+    membership?: string | number | null,
+    taxRate?: string | number | null,
+    discount?: number | string | null,
+    unitDiscount?: number | string | null,
+    quantity?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    addOns?: {
+      name?: string | number | null,
+      unitPrice?: number | string | null,
+      description?: string | number | null
+    } | null,
+    fees?: (string | number)[] | null,
+    memberships?: (string | number)[] | null
+  }[] | null,
+  subtotal?: number | string | null,
+  total?: number | string | null,
+  processingFeeLine?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null,
+    convertedAmounts?: {
+      taxPercent?: number | string | null,
+      taxAmount?: number | string | null,
+      price?: number | string | null,
+      discountAmount?: number | string | null,
+      unitPrice?: number | string | null,
+      baseUnitPrice?: number | string | null,
+      subTotal?: number | string | null,
+      baseTotal?: number | string | null,
+      total?: number | string | null
+    } | null,
+    description?: string | number | null,
+    account?: string | number | null,
+    plan?: string | number | null,
+    fee?: string | number | null,
+    location?: string | number | null,
+    membership?: string | number | null,
+    taxRate?: string | number | null,
+    discount?: number | string | null,
+    unitDiscount?: number | string | null,
+    quantity?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    addOns?: {
+      name?: string | number | null,
+      unitPrice?: number | string | null,
+      description?: string | number | null
+    } | null,
+    fees?: (string | number)[] | null,
+    memberships?: (string | number)[] | null
+  } | null,
+  taxType?: string | number | null,
+  taxAmounts?: {
+    percent?: number | string | null,
+    total?: number | string | null,
+    taxRate?: string | number | null
+  }[] | null,
+  discountPercent?: number | string | null,
+  totalDiscount?: number | string | null,
+  paymentMethod?: string | number | null,
+  location?: string | number | null,
+  baseTotal?: number | string | null
+} | {
+  lines?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null,
+    convertedAmounts?: {
+      taxPercent?: number | string | null,
+      taxAmount?: number | string | null,
+      price?: number | string | null,
+      discountAmount?: number | string | null,
+      unitPrice?: number | string | null,
+      baseUnitPrice?: number | string | null,
+      subTotal?: number | string | null,
+      baseTotal?: number | string | null,
+      total?: number | string | null
+    } | null,
+    description?: string | number | null,
+    account?: string | number | null,
+    plan?: string | number | null,
+    fee?: string | number | null,
+    location?: string | number | null,
+    membership?: string | number | null,
+    taxRate?: string | number | null,
+    discount?: number | string | null,
+    unitDiscount?: number | string | null,
+    quantity?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    addOns?: {
+      name?: string | number | null,
+      unitPrice?: number | string | null,
+      description?: string | number | null
+    } | null,
+    fees?: (string | number)[] | null,
+    memberships?: (string | number)[] | null
+  }[] | null,
+  subtotal?: number | string | null,
+  total?: number | string | null,
+  timezone?: string | number | null,
+  plan?: string | number | null,
+  location?: string | number | null,
+  currentPrice?: number | string | null,
+  fees?: {
+    date?: string | number | null,
+    fee?: {
+      date?: string | number | null,
+      price?: number | string | null,
+      quantity?: number | string | null,
+      name?: string | number | null,
+      formattedPrice?: string | number | null
+    } | null,
+    extraFees?: (string | number)[] | null,
+    credits?: {
+      count?: number | string | null,
+      credit?: string | number | null
+    }[] | null,
+    coins?: {
+      _id?: string | number | null,
+      count?: number | string | null
+    }[] | null
+  }[] | null,
+  cancellation?: {
+    conditions?: {
+      hours?: number | string | null,
+      cancellationFeePercent?: number | string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
