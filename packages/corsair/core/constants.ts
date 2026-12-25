@@ -758,6 +758,7 @@ export const BaseProviders = [
 	'meraki',
 	'ontraport',
 	'ovhcloud',
+	'plugandpay',
 	'samcart',
 	'signoz',
 	'strapi',
@@ -2569,6 +2570,7 @@ export const ProviderDisplayNames = {
 	meraki: 'Cisco Meraki',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	plugandpay: 'Plug&Pay',
 	samcart: 'SamCart',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
@@ -4387,6 +4389,7 @@ export type AllProviders =
 	| 'meraki'
 	| 'ontraport'
 	| 'ovhcloud'
+	| 'plugandpay'
 	| 'samcart'
 	| 'signoz'
 	| 'strapi'
