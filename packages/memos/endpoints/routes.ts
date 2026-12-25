@@ -97,7 +97,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/memos',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Comments on a memo. The author is told, if the comment is not private. People it mentions are told if they can read it.',
 	},

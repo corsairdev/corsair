@@ -4,7 +4,7 @@ Work with notes on your own Memos server: write, find, change and comment on mem
 
 ## Connect
 
-In Memos, open Settings > My Account > Access Tokens and make a token. The server address is the one you open Memos at, such as https://memos.example.org. Corsair has to reach it over HTTPS from the internet.
+In Memos, open Settings > My Account > Access Tokens and make a token. The server address is the one you open Memos at, such as https://memos.example.org. Corsair has to reach it over HTTPS, from the internet unless you run Corsair yourself.
 
 Install `@corsair-dev/memos` next to `corsair`. Keep credentials on your server.
 

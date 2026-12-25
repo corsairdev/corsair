@@ -522,10 +522,7 @@ export const memosEndpointInputSchemas = {
 			'SPACE needs a space',
 		),
 	'links.getMetadata': z.strictObject({
-		url: z
-			.url({ protocol: /^https?$/ })
-			.optional()
-			.describe('Address of the page'),
+		url: z.url({ protocol: /^https?$/ }).describe('Address of the page'),
 	}),
 	'links.getManyMetadata': z.strictObject({
 		urls: z
