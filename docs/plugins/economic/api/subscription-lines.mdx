@@ -1,0 +1,263 @@
+---
+title: "e-conomic API: Subscription Lines"
+sidebarTitle: "Subscription Lines"
+description: "e-conomic API reference for Subscription Lines: 7 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`subscriptionLines.count`
+
+Count lines of all subscriptions. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.subscriptionLines.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, subscriptionNumber, productNumber, description, departmentNumber |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`subscriptionLines.create`
+
+Create a line of a subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.subscriptionLines.create({ subscriptionNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionNumber` | `string \| number` | Yes | Subscription number |
+| `number` | `number` | No | The unique number of the subscription line |
+| `productNumber` | `string \| null` | No | The unique number of the product that will appear on the invoice/order line. |
+| `description` | `string \| null` | No | A descriptive text associated with the invoice/order line. It can include the actual product name or any relevant note related to the specific line. The line description is required when the product number is provided. In this case it should consist of the product name as you want it to be displayed on the subscription line. |
+| `quantity` | `number \| null` | No | The quantity of the product or service specified on the subscription line. The property is required if the product number is set. |
+| `specialPrice` | `number \| null` | No | Custom price to be applied to the product on the invoices/orders created through subscription. |
+| `departmentNumber` | `number \| null` | No | The number of the department to be set on the invoices/orders generated through subscription. It requires the Dimension module to be installed. agreement.get lists the modules. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`subscriptionLines.delete`
+
+Delete a line of a subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.subscriptionLines.delete({ subscriptionNumber: 25, number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionNumber` | `string \| number` | Yes | Subscription number |
+| `number` | `string \| number` | Yes | Number of the line of a subscription, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`subscriptionLines.get`
+
+Get a line of a subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.subscriptionLines.get({ subscriptionNumber: 25, number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionNumber` | `string \| number` | Yes | Subscription number |
+| `number` | `string \| number` | Yes | Number of the line of a subscription, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `subscriptionNumber` | `number \| string \| null` | No | — |
+| `productNumber` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `specialPrice` | `number \| string \| null` | No | — |
+| `departmentNumber` | `number \| string \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`subscriptionLines.list`
+
+List lines of all subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.subscriptionLines.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, subscriptionNumber, productNumber, description, departmentNumber |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  subscriptionNumber?: number | string | null,
+  productNumber?: string | number | null,
+  description?: string | number | null,
+  quantity?: number | string | null,
+  specialPrice?: number | string | null,
+  departmentNumber?: number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOfSubscription
+
+`subscriptionLines.listOfSubscription`
+
+List the lines of one subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.subscriptionLines.listOfSubscription({ subscriptionNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionNumber` | `string \| number` | Yes | Subscription number |
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, subscriptionNumber, productNumber, description, departmentNumber |
+| `sort` | `string` | No | Field to sort by, with - in front for descending |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  number?: number | string | null,
+  subscriptionNumber?: number | string | null,
+  productNumber?: string | number | null,
+  description?: string | number | null,
+  quantity?: number | string | null,
+  specialPrice?: number | string | null,
+  departmentNumber?: number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`subscriptionLines.update`
+
+Update a line of a subscription. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.subscriptionLines.update({ subscriptionNumber: 25, number: 25, objectVersion: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionNumber` | `string \| number` | Yes | Subscription number |
+| `number` | `number` | Yes | The unique number of the subscription line |
+| `productNumber` | `string \| null` | No | The unique number of the product that will appear on the invoice/order line. |
+| `description` | `string \| null` | No | A descriptive text associated with the invoice/order line. It can include the actual product name or any relevant note related to the specific line. The line description is required when the product number is provided. In this case it should consist of the product name as you want it to be displayed on the subscription line. |
+| `quantity` | `number \| null` | No | The quantity of the product or service specified on the subscription line. The property is required if the product number is set. |
+| `specialPrice` | `number \| null` | No | Custom price to be applied to the product on the invoices/orders created through subscription. |
+| `departmentNumber` | `number \| null` | No | The number of the department to be set on the invoices/orders generated through subscription. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+

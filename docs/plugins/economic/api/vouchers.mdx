@@ -1,0 +1,1475 @@
+---
+title: "e-conomic API: Vouchers"
+sidebarTitle: "Vouchers"
+description: "e-conomic API reference for Vouchers: 8 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachmentPages
+
+`vouchers.addAttachmentPages`
+
+Add pages to the document of a voucher. Without a document yet, the file becomes the document.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.vouchers.addAttachmentPages({
+	journalNumber: 1,
+	accountingYear: '2026',
+	voucherNumber: 1,
+	file: { base64: 'JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgOTkgOTldPj5lbmRvYmoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTIgMDAwMDAgbiAKMDAwMDAwMDEwMSAwMDAwMCBuIAp0cmFpbGVyPDwvU2l6ZSA0L1Jvb3QgMSAwIFI+PgpzdGFydHhyZWYKMTYyCiUlRU9GCg==', filename: 'invoice.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Number of the journal |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `voucherNumber` | `string \| number` | Yes | Number of the voucher |
+| `file` | `string \| object` | Yes | The document, such as a PDF or PNG, up to 9 MB |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`vouchers.create`
+
+Create a voucher with its entries in a journal. It is not booked: that is journals.book.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.vouchers.create({
+	journalNumber: 1,
+	body: {
+		voucherNumber: 25,
+		accountingYear: { year: 'example' },
+		journal: { journalNumber: 25 },
+		entries: {
+			financeVouchers: [{ amount: 25, date: '2026-12-01' }],
+			customerPayments: [{ amount: 25, date: '2026-12-01' }],
+			supplierInvoices: [{ amount: 25, date: '2026-12-01' }],
+			supplierPayments: [{ amount: 25, date: '2026-12-01' }],
+			manualCustomerInvoices: [{ amount: 25, date: '2026-12-01' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Number of the journal |
+| `body` | `object` | Yes | The whole voucher |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  voucherNumber?: number,
+  accountingYear: {
+    year?: string
+  },
+  journal?: {
+    journalNumber: number
+  },
+  entries?: {
+    financeVouchers?: {
+      text?: string,
+      journal?: {
+        journalNumber: number
+      },
+      amount: number,
+      contraAccount?: {
+        accountNumber: number
+      },
+      contraVatAccount?: {
+        vatCode: string
+      },
+      costType?: {
+        costTypeNumber: number
+      },
+      currency?: {
+        code: string
+      },
+      date: string,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number,
+        distributionType?: string
+      },
+      employee?: {
+        employeeNumber: number
+      },
+      exchangeRate?: number,
+      entryType?: financeVoucher,
+      voucher?: {
+        voucherNumber: number
+      },
+      contraVatAmount?: number,
+      contraVatAmountInBaseCurrency?: number,
+      amountBaseCurrency?: number,
+      account?: {
+        accountNumber: number
+      },
+      project?: {
+        projectNumber: number
+      },
+      vatAccount?: {
+        vatCode: string
+      },
+      vatAmount?: number,
+      vatAmountBaseCurrency?: number,
+      quantity1?: number,
+      quantity2?: number,
+      unit1?: {
+        unitNumber: number
+      },
+      unit2?: {
+        unitNumber: number
+      }
+    }[],
+    customerPayments?: {
+      text?: string,
+      journal?: {
+        journalNumber: number
+      },
+      amount: number,
+      contraAccount?: {
+        accountNumber: number
+      },
+      contraVatAccount?: {
+        vatCode: string
+      },
+      currency?: {
+        code: string
+      },
+      date: string,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number,
+        distributionType?: string
+      },
+      employee?: {
+        employeeNumber: number
+      },
+      exchangeRate?: number,
+      entryType?: customerPayment,
+      voucher?: {
+        voucherNumber: number
+      },
+      contraVatAmount?: number,
+      contraVatAmountInBaseCurrency?: number,
+      amountBaseCurrency?: number,
+      customer?: {
+        customerNumber: number
+      },
+      customerInvoice?: number
+    }[],
+    supplierInvoices?: {
+      text?: string,
+      journal?: {
+        journalNumber: number
+      },
+      amount: number,
+      contraAccount?: {
+        accountNumber: number
+      },
+      contraVatAccount?: {
+        vatCode: string
+      },
+      costType?: {
+        costTypeNumber: number
+      },
+      currency?: {
+        code: string
+      },
+      date: string,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number,
+        distributionType?: string
+      },
+      employee?: {
+        employeeNumber: number
+      },
+      exchangeRate?: number,
+      entryType?: supplierInvoice,
+      voucher?: {
+        voucherNumber: number
+      },
+      contraVatAmount?: number,
+      contraVatAmountInBaseCurrency?: number,
+      amountBaseCurrency?: number,
+      supplier?: {
+        supplierNumber: number
+      },
+      supplierInvoiceNumber?: string,
+      paymentDetails?: {
+        paymentType?: {
+          paymentTypeNumber: number
+        }
+      },
+      dueDate?: string,
+      project?: {
+        projectNumber: number
+      },
+      quantity1?: number,
+      quantity2?: number,
+      unit1?: {
+        unitNumber: number
+      },
+      unit2?: {
+        unitNumber: number
+      }
+    }[],
+    supplierPayments?: {
+      text?: string,
+      journal?: {
+        journalNumber: number
+      },
+      amount: number,
+      contraAccount?: {
+        accountNumber: number
+      },
+      contraVatAccount?: {
+        vatCode: string
+      },
+      currency?: {
+        code: string
+      },
+      date: string,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number,
+        distributionType?: string
+      },
+      employee?: {
+        employeeNumber: number
+      },
+      exchangeRate?: number,
+      entryType?: supplierPayment,
+      voucher?: {
+        voucherNumber: number
+      },
+      contraVatAmount?: number,
+      contraVatAmountInBaseCurrency?: number,
+      amountBaseCurrency?: number,
+      supplier?: {
+        supplierNumber: number
+      },
+      supplierInvoiceNumber?: string
+    }[],
+    manualCustomerInvoices?: {
+      text?: string,
+      journal?: {
+        journalNumber: number
+      },
+      amount: number,
+      contraAccount?: {
+        accountNumber: number
+      },
+      contraVatAccount?: {
+        vatCode: string
+      },
+      currency?: {
+        code: string
+      },
+      date: string,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number,
+        distributionType?: string
+      },
+      employee?: {
+        employeeNumber: number
+      },
+      exchangeRate?: number,
+      entryType?: manualCustomerInvoice,
+      voucher?: {
+        voucherNumber: number
+      },
+      contraVatAmount?: number,
+      contraVatAmountInBaseCurrency?: number,
+      amountBaseCurrency?: number,
+      customer?: {
+        customerNumber: number
+      },
+      customerInvoice?: number,
+      dueDate?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountingYear?: {
+    year?: string | number | null,
+    self?: string | number | null
+  } | null,
+  journal?: {
+    journalNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  entries?: {
+    financeVouchers?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      costType?: {
+        costTypeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      account?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      project?: {
+        projectNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      vatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      vatAmount?: number | string | null,
+      vatAmountBaseCurrency?: number | string | null,
+      quantity1?: number | string | null,
+      quantity2?: number | string | null,
+      unit1?: {
+        unitNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      unit2?: {
+        unitNumber?: number | string | null,
+        self?: string | number | null
+      } | null
+    }[] | null,
+    customerPayments?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      customer?: {
+        customerNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      customerInvoice?: number | string | null
+    }[] | null,
+    supplierInvoices?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      costType?: {
+        costTypeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      supplier?: {
+        supplierNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      supplierInvoiceNumber?: string | number | null,
+      paymentDetails?: {
+        paymentType?: {
+          paymentTypeNumber?: number | string | null,
+          self?: string | number | null
+        } | null
+      } | null,
+      dueDate?: string | number | null,
+      project?: {
+        projectNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      quantity1?: number | string | null,
+      quantity2?: number | string | null,
+      unit1?: {
+        unitNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      unit2?: {
+        unitNumber?: number | string | null,
+        self?: string | number | null
+      } | null
+    }[] | null,
+    supplierPayments?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      supplier?: {
+        supplierNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      supplierInvoiceNumber?: string | number | null
+    }[] | null,
+    manualCustomerInvoices?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      customer?: {
+        customerNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      customerInvoice?: number | string | null,
+      dueDate?: string | number | null
+    }[] | null
+  } | null,
+  attachment?: string | number | null,
+  voucherNumber?: number | string | null,
+  self?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAttachment
+
+`vouchers.deleteAttachment`
+
+Delete the document attached to a voucher.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.vouchers.deleteAttachment({ journalNumber: 1, accountingYear: '2026', voucherNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Number of the journal |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `voucherNumber` | `string \| number` | Yes | Number of the voucher |
+
+
+
+**Output:** `null`
+
+
+---
+
+## downloadAttachment
+
+`vouchers.downloadAttachment`
+
+Download the document attached to a voucher. It is a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.vouchers.downloadAttachment({ journalNumber: 1, accountingYear: '2026', voucherNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Number of the journal |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `voucherNumber` | `string \| number` | Yes | Number of the voucher |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`vouchers.get`
+
+Get a voucher of a journal.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.vouchers.get({ journalNumber: 1, accountingYear: '2026', voucherNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Number of the journal |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `voucherNumber` | `string \| number` | Yes | Number of the voucher |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountingYear` | `object \| null` | No | — |
+| `journal` | `object \| null` | No | — |
+| `entries` | `object \| null` | No | — |
+| `attachment` | `string \| number \| null` | No | — |
+| `voucherNumber` | `number \| string \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accountingYear full type">
+
+```text
+{
+  year?: string | number | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="journal full type">
+
+```text
+{
+  journalNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entries full type">
+
+```text
+{
+  financeVouchers?: {
+    text?: string | number | null,
+    journal?: {
+      journalNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    amount?: number | string | null,
+    contraAccount?: {
+      accountNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAccount?: {
+      vatCode?: string | number | null,
+      self?: string | number | null
+    } | null,
+    costType?: {
+      costTypeNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    currency?: {
+      code?: string | number | null,
+      self?: string | number | null
+    } | null,
+    date?: string | number | null,
+    departmentalDistribution?: {
+      departmentalDistributionNumber?: number | string | null,
+      distributionType?: string | number | null,
+      self?: string | number | null
+    } | null,
+    employee?: {
+      employeeNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    exchangeRate?: number | string | null,
+    entryType?: string | number | null,
+    voucher?: {
+      voucherNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAmount?: number | string | null,
+    contraVatAmountInBaseCurrency?: number | string | null,
+    amountBaseCurrency?: number | string | null,
+    remainder?: number | string | null,
+    remainderInDefaultCurrency?: number | string | null,
+    account?: {
+      accountNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    project?: {
+      projectNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    vatAccount?: {
+      vatCode?: string | number | null,
+      self?: string | number | null
+    } | null,
+    vatAmount?: number | string | null,
+    vatAmountBaseCurrency?: number | string | null,
+    quantity1?: number | string | null,
+    quantity2?: number | string | null,
+    unit1?: {
+      unitNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    unit2?: {
+      unitNumber?: number | string | null,
+      self?: string | number | null
+    } | null
+  }[] | null,
+  customerPayments?: {
+    text?: string | number | null,
+    journal?: {
+      journalNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    amount?: number | string | null,
+    contraAccount?: {
+      accountNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAccount?: {
+      vatCode?: string | number | null,
+      self?: string | number | null
+    } | null,
+    currency?: {
+      code?: string | number | null,
+      self?: string | number | null
+    } | null,
+    date?: string | number | null,
+    departmentalDistribution?: {
+      departmentalDistributionNumber?: number | string | null,
+      distributionType?: string | number | null,
+      self?: string | number | null
+    } | null,
+    employee?: {
+      employeeNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    exchangeRate?: number | string | null,
+    entryType?: string | number | null,
+    voucher?: {
+      voucherNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAmount?: number | string | null,
+    contraVatAmountInBaseCurrency?: number | string | null,
+    amountBaseCurrency?: number | string | null,
+    remainder?: number | string | null,
+    remainderInDefaultCurrency?: number | string | null,
+    customer?: {
+      customerNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    customerInvoice?: number | string | null
+  }[] | null,
+  supplierInvoices?: {
+    text?: string | number | null,
+    journal?: {
+      journalNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    amount?: number | string | null,
+    contraAccount?: {
+      accountNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAccount?: {
+      vatCode?: string | number | null,
+      self?: string | number | null
+    } | null,
+    costType?: {
+      costTypeNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    currency?: {
+      code?: string | number | null,
+      self?: string | number | null
+    } | null,
+    date?: string | number | null,
+    departmentalDistribution?: {
+      departmentalDistributionNumber?: number | string | null,
+      distributionType?: string | number | null,
+      self?: string | number | null
+    } | null,
+    employee?: {
+      employeeNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    exchangeRate?: number | string | null,
+    entryType?: string | number | null,
+    voucher?: {
+      voucherNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAmount?: number | string | null,
+    contraVatAmountInBaseCurrency?: number | string | null,
+    amountBaseCurrency?: number | string | null,
+    remainder?: number | string | null,
+    remainderInDefaultCurrency?: number | string | null,
+    supplier?: {
+      supplierNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    supplierInvoiceNumber?: string | number | null,
+    paymentDetails?: {
+      paymentType?: {
+        paymentTypeNumber?: number | string | null,
+        self?: string | number | null
+      } | null
+    } | null,
+    dueDate?: string | number | null,
+    project?: {
+      projectNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    quantity1?: number | string | null,
+    quantity2?: number | string | null,
+    unit1?: {
+      unitNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    unit2?: {
+      unitNumber?: number | string | null,
+      self?: string | number | null
+    } | null
+  }[] | null,
+  supplierPayments?: {
+    text?: string | number | null,
+    journal?: {
+      journalNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    amount?: number | string | null,
+    contraAccount?: {
+      accountNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAccount?: {
+      vatCode?: string | number | null,
+      self?: string | number | null
+    } | null,
+    currency?: {
+      code?: string | number | null,
+      self?: string | number | null
+    } | null,
+    date?: string | number | null,
+    departmentalDistribution?: {
+      departmentalDistributionNumber?: number | string | null,
+      distributionType?: string | number | null,
+      self?: string | number | null
+    } | null,
+    employee?: {
+      employeeNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    exchangeRate?: number | string | null,
+    entryType?: string | number | null,
+    voucher?: {
+      voucherNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAmount?: number | string | null,
+    contraVatAmountInBaseCurrency?: number | string | null,
+    amountBaseCurrency?: number | string | null,
+    remainder?: number | string | null,
+    remainderInDefaultCurrency?: number | string | null,
+    supplier?: {
+      supplierNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    supplierInvoiceNumber?: string | number | null
+  }[] | null,
+  manualCustomerInvoices?: {
+    text?: string | number | null,
+    journal?: {
+      journalNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    amount?: number | string | null,
+    contraAccount?: {
+      accountNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAccount?: {
+      vatCode?: string | number | null,
+      self?: string | number | null
+    } | null,
+    currency?: {
+      code?: string | number | null,
+      self?: string | number | null
+    } | null,
+    date?: string | number | null,
+    departmentalDistribution?: {
+      departmentalDistributionNumber?: number | string | null,
+      distributionType?: string | number | null,
+      self?: string | number | null
+    } | null,
+    employee?: {
+      employeeNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    exchangeRate?: number | string | null,
+    entryType?: string | number | null,
+    voucher?: {
+      voucherNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    contraVatAmount?: number | string | null,
+    contraVatAmountInBaseCurrency?: number | string | null,
+    amountBaseCurrency?: number | string | null,
+    remainder?: number | string | null,
+    remainderInDefaultCurrency?: number | string | null,
+    customer?: {
+      customerNumber?: number | string | null,
+      self?: string | number | null
+    } | null,
+    customerInvoice?: number | string | null,
+    dueDate?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`vouchers.getAttachment`
+
+See if there is a document attached to a voucher.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.vouchers.getAttachment({ journalNumber: 1, accountingYear: '2026', voucherNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Number of the journal |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `voucherNumber` | `string \| number` | Yes | Number of the voucher |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`vouchers.list`
+
+List the vouchers of a journal. They are draft entries with the same voucher number and are not booked yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.vouchers.list({ journalNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Number of the journal |
+| `pagesize` | `number` | No | Rows on a page, 20 if left out |
+| `skippages` | `number` | No | Pages to skip, 0 for the first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object[]` | Yes | — |
+| `metaData` | `Record<string, JsonValue> \| null` | No | — |
+| `pagination` | `Record<string, JsonValue> \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  voucherNumber?: number | string | null,
+  accountingYear?: {
+    year?: string | number | null,
+    self?: string | number | null
+  } | null,
+  journal?: {
+    journalNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  entries?: {
+    financeVouchers?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      costType?: {
+        costTypeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      account?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      project?: {
+        projectNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      vatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      vatAmount?: number | string | null,
+      vatAmountBaseCurrency?: number | string | null,
+      quantity1?: number | string | null,
+      quantity2?: number | string | null,
+      unit1?: {
+        unitNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      unit2?: {
+        unitNumber?: number | string | null,
+        self?: string | number | null
+      } | null
+    }[] | null,
+    customerPayments?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      customer?: {
+        customerNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      customerInvoice?: number | string | null
+    }[] | null,
+    supplierInvoices?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      costType?: {
+        costTypeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      supplier?: {
+        supplierNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      supplierInvoiceNumber?: string | number | null,
+      paymentDetails?: {
+        paymentType?: {
+          paymentTypeNumber?: number | string | null,
+          self?: string | number | null
+        } | null
+      } | null,
+      dueDate?: string | number | null,
+      project?: {
+        projectNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      quantity1?: number | string | null,
+      quantity2?: number | string | null,
+      unit1?: {
+        unitNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      unit2?: {
+        unitNumber?: number | string | null,
+        self?: string | number | null
+      } | null
+    }[] | null,
+    supplierPayments?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      supplier?: {
+        supplierNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      supplierInvoiceNumber?: string | number | null
+    }[] | null,
+    manualCustomerInvoices?: {
+      text?: string | number | null,
+      journal?: {
+        journalNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      contraAccount?: {
+        accountNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAccount?: {
+        vatCode?: string | number | null,
+        self?: string | number | null
+      } | null,
+      currency?: {
+        code?: string | number | null,
+        self?: string | number | null
+      } | null,
+      date?: string | number | null,
+      departmentalDistribution?: {
+        departmentalDistributionNumber?: number | string | null,
+        distributionType?: string | number | null,
+        self?: string | number | null
+      } | null,
+      employee?: {
+        employeeNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      exchangeRate?: number | string | null,
+      entryType?: string | number | null,
+      voucher?: {
+        voucherNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      contraVatAmount?: number | string | null,
+      contraVatAmountInBaseCurrency?: number | string | null,
+      amountBaseCurrency?: number | string | null,
+      remainder?: number | string | null,
+      remainderInDefaultCurrency?: number | string | null,
+      customer?: {
+        customerNumber?: number | string | null,
+        self?: string | number | null
+      } | null,
+      customerInvoice?: number | string | null,
+      dueDate?: string | number | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadAttachment
+
+`vouchers.uploadAttachment`
+
+Attach a document to a voucher.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.vouchers.uploadAttachment({
+	journalNumber: 1,
+	accountingYear: '2026',
+	voucherNumber: 1,
+	file: { base64: 'JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgOTkgOTldPj5lbmRvYmoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTIgMDAwMDAgbiAKMDAwMDAwMDEwMSAwMDAwMCBuIAp0cmFpbGVyPDwvU2l6ZSA0L1Jvb3QgMSAwIFI+PgpzdGFydHhyZWYKMTYyCiUlRU9GCg==', filename: 'invoice.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Number of the journal |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `voucherNumber` | `string \| number` | Yes | Number of the voucher |
+| `file` | `string \| object` | Yes | The document, such as a PDF or PNG, up to 9 MB |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,601 @@
+---
+title: "e-conomic API: Accounts"
+sidebarTitle: "Accounts"
+description: "e-conomic API reference for Accounts: 10 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`accounts.count`
+
+Count accounts of the chart of accounts. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accounts.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, name, isBarred, isBlockedForDirectEntries, isCredit, currency, displayNumber, isUnitMandatory, vatCode, lastUpdated |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`accounts.create`
+
+Create an account.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.accounts.create({
+	number: 1010,
+	isBarred: false,
+	type: 1,
+	isBlockedForDirectEntries: false,
+	isDepartmentMandatory: false,
+	isUnitMandatory: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | The account number |
+| `name` | `string \| null` | No | The account name |
+| `isBarred` | `boolean` | Yes | Whether the account has been barred or not |
+| `type` | `number` | Yes | The entry type. It has 7 types: 1: Profit and Loss 2: Status 3: TotalFrom 4: Heading 5: Heading Start 6: Sum Interval 7: Sum Alpha |
+| `vatAccountNumber` | `number \| null` | No | Account number for VAT account |
+| `contraAccountNumber` | `number \| null` | No | Account number for contra account |
+| `totalFromAccountNumber` | `number \| null` | No | Account number for first account to sum from |
+| `openingAccountNumber` | `number \| null` | No | Account number for opening account |
+| `realisationAccountNumber` | `number \| null` | No | Account number for realisation account |
+| `isBlockedForDirectEntries` | `boolean` | Yes | Whether the account is blocked for direct entries |
+| `isCredit` | `boolean \| null` | No | Default debit/credit direction. null = no default, false = debit, true = credit |
+| `currency` | `string \| null` | No | The currency associated with the account |
+| `assetGroupNumber` | `number \| null` | No | The asset group number associated with the account |
+| `displayNumber` | `string \| null` | No | The number to be used in UIs |
+| `isDepartmentMandatory` | `boolean` | Yes | Whether a department must be defined for account |
+| `isUnitMandatory` | `boolean` | Yes | Whether a unit must be defined for account |
+| `keyFigureCodeNumber` | `number \| null` | No | The key figure code number associated with the account |
+| `vatCode` | `string \| null` | No | The VAT code associated with the account |
+| `note` | `string \| null` | No | Additional note for the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Delete an account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.accounts.delete({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the account, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accounts.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the account, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `isBarred` | `boolean \| number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `vatAccountNumber` | `number \| string \| null` | No | — |
+| `contraAccountNumber` | `number \| string \| null` | No | — |
+| `totalFromAccountNumber` | `number \| string \| null` | No | — |
+| `openingAccountNumber` | `number \| string \| null` | No | — |
+| `realisationAccountNumber` | `number \| string \| null` | No | — |
+| `totalIntervals` | `string \| number \| null` | No | — |
+| `isBlockedForDirectEntries` | `boolean \| number \| string \| null` | No | — |
+| `isCredit` | `boolean \| number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `assetGroupNumber` | `number \| string \| null` | No | — |
+| `displayNumber` | `string \| number \| null` | No | — |
+| `isDepartmentMandatory` | `boolean \| number \| string \| null` | No | — |
+| `isUnitMandatory` | `boolean \| number \| string \| null` | No | — |
+| `keyFigureCodeNumber` | `number \| string \| null` | No | — |
+| `vatCode` | `string \| number \| null` | No | — |
+| `lastUpdated` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getPeriodTotals
+
+`accounts.getPeriodTotals`
+
+Get the total of an account in an accounting period.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accounts.getPeriodTotals({ accountNumber: 1, accountingYear: '2026', accountingYearPeriod: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountNumber` | `string \| number` | Yes | Number of the account |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `accountingYearPeriod` | `string \| number` | Yes | Number of the period, from accountingPeriods.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalInBaseCurrency` | `number \| string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `fromDate` | `string \| number \| null` | No | — |
+| `toDate` | `string \| number \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotals
+
+`accounts.getTotals`
+
+Get the total of an account in an accounting year.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accounts.getTotals({ accountNumber: 1, accountingYear: '2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountNumber` | `string \| number` | Yes | Number of the account |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalInBaseCurrency` | `number \| string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `fromDate` | `string \| number \| null` | No | — |
+| `toDate` | `string \| number \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List accounts of the chart of accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, name, isBarred, isBlockedForDirectEntries, isCredit, currency, displayNumber, isUnitMandatory, vatCode, lastUpdated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  name?: string | number | null,
+  isBarred?: boolean | number | string | null,
+  type?: number | string | null,
+  vatAccountNumber?: number | string | null,
+  contraAccountNumber?: number | string | null,
+  totalFromAccountNumber?: number | string | null,
+  openingAccountNumber?: number | string | null,
+  realisationAccountNumber?: number | string | null,
+  totalIntervals?: string | number | null,
+  isBlockedForDirectEntries?: boolean | number | string | null,
+  isCredit?: boolean | number | string | null,
+  currency?: string | number | null,
+  assetGroupNumber?: number | string | null,
+  displayNumber?: string | number | null,
+  isDepartmentMandatory?: boolean | number | string | null,
+  isUnitMandatory?: boolean | number | string | null,
+  keyFigureCodeNumber?: number | string | null,
+  vatCode?: string | number | null,
+  lastUpdated?: string | number | null,
+  note?: string | number | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntries
+
+`accounts.listEntries`
+
+List the booked entries of an account in an accounting year.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accounts.listEntries({ accountNumber: 1, accountingYear: '2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountNumber` | `string \| number` | Yes | Number of the account |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `filter` | `string` | No | Only rows that match, such as date$gte:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. |
+| `sort` | `string` | No | Field to sort by, with - in front for descending. Fields: as for filter |
+| `pagesize` | `number` | No | Rows on a page, 20 if left out |
+| `skippages` | `number` | No | Pages to skip, 0 for the first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object[]` | Yes | — |
+| `metaData` | `Record<string, JsonValue> \| null` | No | — |
+| `pagination` | `Record<string, JsonValue> \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  account?: {
+    accountNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  amount?: number | string | null,
+  supplierInvoiceNumber?: string | number | null,
+  amountInBaseCurrency?: number | string | null,
+  currency?: string | number | null,
+  date?: string | number | null,
+  dueDate?: string | number | null,
+  departmentalDistribution?: {
+    departmentalDistributionNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  project?: {
+    projectNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  costType?: {
+    costTypeNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  entryNumber?: number | string | null,
+  text?: string | number | null,
+  entryType?: string | number | null,
+  vatAccount?: {
+    vatCode?: string | number | null,
+    self?: string | number | null
+  } | null,
+  customer?: {
+    customerNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  supplier?: {
+    supplierNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  unit1?: {
+    unitNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  unit2?: {
+    unitNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  quantity1?: number | string | null,
+  quantity2?: number | string | null,
+  voucherNumber?: number | string | null,
+  bookedInvoice?: {
+    bookedInvoiceNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  invoiceNumber?: number | string | null,
+  remainder?: number | string | null,
+  remainderInBaseCurrency?: number | string | null,
+  paymentDetails?: {
+    paymentType?: {
+      paymentTypeNumber?: number | string | null,
+      self?: string | number | null
+    } | null
+  } | null,
+  self?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPeriodEntries
+
+`accounts.listPeriodEntries`
+
+List the booked entries of an account in an accounting period.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accounts.listPeriodEntries({ accountNumber: 1, accountingYear: '2026', accountingYearPeriod: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountNumber` | `string \| number` | Yes | Number of the account |
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `accountingYearPeriod` | `string \| number` | Yes | Number of the period, from accountingPeriods.list |
+| `filter` | `string` | No | Only rows that match, such as date$gte:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. |
+| `sort` | `string` | No | Field to sort by, with - in front for descending. Fields: as for filter |
+| `pagesize` | `number` | No | Rows on a page, 20 if left out |
+| `skippages` | `number` | No | Pages to skip, 0 for the first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object[]` | Yes | — |
+| `metaData` | `Record<string, JsonValue> \| null` | No | — |
+| `pagination` | `Record<string, JsonValue> \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  account?: {
+    accountNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  amount?: number | string | null,
+  supplierInvoiceNumber?: string | number | null,
+  amountInBaseCurrency?: number | string | null,
+  currency?: string | number | null,
+  date?: string | number | null,
+  dueDate?: string | number | null,
+  departmentalDistribution?: {
+    departmentalDistributionNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  project?: {
+    projectNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  costType?: {
+    costTypeNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  entryNumber?: number | string | null,
+  text?: string | number | null,
+  entryType?: string | number | null,
+  vatAccount?: {
+    vatCode?: string | number | null,
+    self?: string | number | null
+  } | null,
+  customer?: {
+    customerNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  supplier?: {
+    supplierNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  unit1?: {
+    unitNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  unit2?: {
+    unitNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  quantity1?: number | string | null,
+  quantity2?: number | string | null,
+  voucherNumber?: number | string | null,
+  bookedInvoice?: {
+    bookedInvoiceNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  invoiceNumber?: string | number | null,
+  remainder?: number | string | null,
+  remainderInBaseCurrency?: number | string | null,
+  paymentDetails?: {
+    paymentType?: {
+      paymentTypeNumber?: number | string | null,
+      self?: string | number | null
+    } | null
+  } | null,
+  self?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Update an account. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.accounts.update({
+	number: 1010,
+	isBarred: false,
+	type: 1,
+	isBlockedForDirectEntries: false,
+	isDepartmentMandatory: false,
+	isUnitMandatory: false,
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | The account number |
+| `name` | `string \| null` | No | The account name |
+| `isBarred` | `boolean` | Yes | Whether the account has been barred or not |
+| `type` | `number` | Yes | The entry type. It has 7 types: 1: Profit and Loss 2: Status 3: TotalFrom 4: Heading 5: Heading Start 6: Sum Interval 7: Sum Alpha |
+| `vatAccountNumber` | `number \| null` | No | Account number for VAT account |
+| `contraAccountNumber` | `number \| null` | No | Account number for contra account |
+| `totalFromAccountNumber` | `number \| null` | No | Account number for first account to sum from |
+| `openingAccountNumber` | `number \| null` | No | Account number for opening account |
+| `realisationAccountNumber` | `number \| null` | No | Account number for realisation account |
+| `totalIntervals` | `string \| null` | No | Set by e-conomic. It can be sent back as it was read |
+| `isBlockedForDirectEntries` | `boolean` | Yes | Whether the account is blocked for direct entries |
+| `isCredit` | `boolean \| null` | No | Default debit/credit direction. null = no default, false = debit, true = credit |
+| `currency` | `string \| null` | No | The currency associated with the account |
+| `assetGroupNumber` | `number \| null` | No | The asset group number associated with the account |
+| `displayNumber` | `string \| null` | No | The number to be used in UIs |
+| `isDepartmentMandatory` | `boolean` | Yes | Whether a department must be defined for account |
+| `isUnitMandatory` | `boolean` | Yes | Whether a unit must be defined for account |
+| `keyFigureCodeNumber` | `number \| null` | No | The key figure code number associated with the account |
+| `vatCode` | `string \| null` | No | The VAT code associated with the account |
+| `lastUpdated` | `string \| null` | No | Set by e-conomic. It can be sent back as it was read |
+| `note` | `string \| null` | No | Additional note for the account |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+

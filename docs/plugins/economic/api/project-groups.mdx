@@ -1,0 +1,177 @@
+---
+title: "e-conomic API: Project Groups"
+sidebarTitle: "Project Groups"
+description: "e-conomic API reference for Project Groups: 4 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`projectGroups.count`
+
+Count project groups. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.projectGroups.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, name, type, includeCostPriceInFinance, costAccountOngoing, costContraAccountOngoing, costAccountClosed, includeSalesPriceInFinance, salesAccountOngoing, salesContraAccountOngoing, salesAccountClosed |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`projectGroups.create`
+
+Create a project group.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.projectGroups.create({ name: 'Example', type: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | No | The unique number of the project group. |
+| `name` | `string` | Yes | The name of the project group. |
+| `type` | `number` | Yes | The project group type determines whether a customer can be invoiced for the costs (time entries, mileage entries, expenses) registered on a project or not. Only projects that are part of an external, invoiceable group support billable costs. Project group types are: - 1: Internal - 2: External, invoiceable - 3: External non-invoiceable |
+| `includeCostPriceInFinance` | `boolean` | No | Flag indicating if project costs are to be included in accounting or not. |
+| `costAccountOngoingType` | `number` | No | The type of account to be used for booking the revenue from ongoing projects: - 0: Debit - 1: Credit If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. |
+| `costAccountOngoing` | `number \| null` | No | The account number to register costs for ongoing projects. If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed. |
+| `costContraAccountOngoing` | `number \| null` | No | The contra account number to register costs for ongoing projects. If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed. |
+| `costAccountClosed` | `number \| null` | No | The account number to register costs for closed projects. If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed. |
+| `includeSalesPriceInFinance` | `boolean` | No | Flag indicating if the project revenue is to be included in accounting or not. |
+| `salesAccountOngoingType` | `number` | No | The type of account to be used for revenue from ongoing projects: - 0: Debit - 1: Credit If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. |
+| `salesAccountOngoing` | `number \| null` | No | The account number to register revenue for ongoing projects. If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed. |
+| `salesContraAccountOngoing` | `number \| null` | No | The contra account number to register revenue for ongoing projects. If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed. |
+| `salesAccountClosed` | `number \| null` | No | The account number to register revenue for closed projects. If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`projectGroups.get`
+
+Get a project group.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.projectGroups.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the project group, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `includeCostPriceInFinance` | `boolean \| number \| string \| null` | No | — |
+| `costAccountClosed` | `number \| string \| null` | No | — |
+| `costAccountOngoing` | `number \| string \| null` | No | — |
+| `costAccountOngoingType` | `number \| string \| null` | No | — |
+| `costContraAccountOngoing` | `number \| string \| null` | No | — |
+| `includeSalesPriceInFinance` | `boolean \| number \| string \| null` | No | — |
+| `salesAccountClosed` | `number \| string \| null` | No | — |
+| `salesAccountOngoing` | `number \| string \| null` | No | — |
+| `salesAccountOngoingType` | `number \| string \| null` | No | — |
+| `salesContraAccountOngoing` | `number \| string \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectGroups.list`
+
+List project groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.projectGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, name, type, includeCostPriceInFinance, costAccountOngoing, costContraAccountOngoing, costAccountClosed, includeSalesPriceInFinance, salesAccountOngoing, salesContraAccountOngoing, salesAccountClosed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  name?: string | number | null,
+  type?: number | string | null,
+  includeCostPriceInFinance?: boolean | number | string | null,
+  costAccountClosed?: number | string | null,
+  costAccountOngoing?: number | string | null,
+  costAccountOngoingType?: number | string | null,
+  costContraAccountOngoing?: number | string | null,
+  includeSalesPriceInFinance?: boolean | number | string | null,
+  salesAccountClosed?: number | string | null,
+  salesAccountOngoing?: number | string | null,
+  salesAccountOngoingType?: number | string | null,
+  salesContraAccountOngoing?: number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

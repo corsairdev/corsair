@@ -1,0 +1,265 @@
+---
+title: "e-conomic API: Time Entries"
+sidebarTitle: "Time Entries"
+description: "e-conomic API reference for Time Entries: 7 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`timeEntries.approve`
+
+Approve time entries and choose the date on which they are booked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.timeEntries.approve({
+	numbers: [25],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numbers` | `number[]` | Yes | The numbers of the time entries to be approved. |
+| `bookOn` | `number` | No | Determines the date on which time entries should be booked during approval: - 0: EndOfMonthOrCurrentDay - end of registration month if the time entry was registered for a previous month and current day if the time entry was registered for the current month - 1: RegistrationDate - the registration day. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## count
+
+`timeEntries.count`
+
+Count time entries. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.timeEntries.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as lastUpdated$gt:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, projectNumber, activityNumber, employeeNumber, date, text, numberOfHours, isApproved, isReconciled, lastUpdated |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`timeEntries.create`
+
+Create a time entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.timeEntries.create({
+	projectNumber: 25,
+	activityNumber: 25,
+	employeeNumber: 25,
+	date: '2026-12-01T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | No | The time entry unique identifier. |
+| `projectNumber` | `number` | Yes | The number of the project that the time entry is to be registered on. |
+| `activityNumber` | `number` | Yes | The number of the activity that the time entry is to be registered on. |
+| `employeeNumber` | `number` | Yes | The number of the employee that the time entry is to be registered for. |
+| `date` | `string` | Yes | The date for which the time entry is registered. |
+| `text` | `string \| null` | No | Text description that can be used to add extra information related to the time entry. |
+| `numberOfHours` | `number \| null` | No | The number of hours reported in a time entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`timeEntries.delete`
+
+Delete a time entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.timeEntries.delete({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the time entry, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`timeEntries.get`
+
+Get a time entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.timeEntries.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the time entry, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `projectNumber` | `number \| string \| null` | No | — |
+| `activityNumber` | `number \| string \| null` | No | — |
+| `employeeNumber` | `number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `numberOfHours` | `number \| string \| null` | No | — |
+| `isApproved` | `boolean \| number \| string \| null` | No | — |
+| `isReconciled` | `boolean \| number \| string \| null` | No | — |
+| `lastUpdated` | `string \| number \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`timeEntries.list`
+
+List time entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.timeEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as lastUpdated$gt:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, projectNumber, activityNumber, employeeNumber, date, text, numberOfHours, isApproved, isReconciled, lastUpdated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  projectNumber?: number | string | null,
+  activityNumber?: number | string | null,
+  employeeNumber?: number | string | null,
+  date?: string | number | null,
+  text?: string | number | null,
+  numberOfHours?: number | string | null,
+  isApproved?: boolean | number | string | null,
+  isReconciled?: boolean | number | string | null,
+  lastUpdated?: string | number | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeEntries.update`
+
+Update a time entry. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.timeEntries.update({
+	number: 25,
+	projectNumber: 25,
+	activityNumber: 25,
+	employeeNumber: 25,
+	date: '2026-12-01T10:00:00Z',
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | The time entry unique identifier. |
+| `projectNumber` | `number` | Yes | The number of the project that the time entry is to be registered on. |
+| `activityNumber` | `number` | Yes | The number of the activity that the time entry is to be registered on. |
+| `employeeNumber` | `number` | Yes | The number of the employee that the time entry is to be registered for. |
+| `date` | `string` | Yes | The date for which the time entry is registered. |
+| `text` | `string \| null` | No | Text description that can be used to add extra information related to the time entry. |
+| `numberOfHours` | `number \| null` | No | The number of hours reported in a time entry. |
+| `isApproved` | `boolean` | No | Set by e-conomic. It can be sent back as it was read |
+| `isReconciled` | `boolean \| null` | No | Set by e-conomic. It can be sent back as it was read |
+| `lastUpdated` | `string` | No | Set by e-conomic. It can be sent back as it was read |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+

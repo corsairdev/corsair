@@ -1,0 +1,494 @@
+---
+title: "e-conomic API: Draft Entries"
+sidebarTitle: "Draft Entries"
+description: "e-conomic API reference for Draft Entries: 9 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`draftEntries.count`
+
+Count draft entries of all journals. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftEntries.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as date$gte:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: entryNumber, entryTypeNumber, voucherNumber, journalNumber, date, accountNumber, currency, contraAccountNumber, projectNumber, customerNumber, supplierNumber |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`draftEntries.create`
+
+Create a draft entry. It is not booked: that is journals.book.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.draftEntries.create({
+	entryTypeNumber: 25,
+	journalNumber: 25,
+	date: '2026-12-01T10:00:00Z',
+	amount: 25,
+	currency: 'EUR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `number \| null` | No | The unique number of the entry. It is assigned by the system when the entry is created and must be supplied when updating an entry. |
+| `entryTypeNumber` | `number` | Yes | The entry type. It has 5 types: - 2: Customer Payment - 3: Supplier Invoice - 4: Supplier Payment - 5: Finance Voucher - 10: Manual Customer Invoice |
+| `voucherNumber` | `number \| null` | No | The voucher number of the entry. Must be within the max/min value defined on the journal and always below or equal to 999999999. On create, omit to have the server generate a unique voucher number for the journal. |
+| `journalNumber` | `number` | Yes | The number of the journal that this entry belongs to. |
+| `date` | `string` | Yes | The date of the entry. |
+| `accountNumber` | `number \| null` | No | The account number of the entry. |
+| `vatCode` | `string \| null` | No | The VAT code of the entry. |
+| `amount` | `number` | Yes | The amount of the entry |
+| `currency` | `string` | Yes | The currency of the entry |
+| `exchangeRate` | `number \| null` | No | The exchange rate of the entry |
+| `contraAccountNumber` | `number \| null` | No | The contra account number of the entry |
+| `contraVatCode` | `string \| null` | No | The contra VAT code of the entry |
+| `text` | `string \| null` | No | Text description of the entry |
+| `projectNumber` | `number \| null` | No | The project number of the entry |
+| `costTypeNumber` | `number \| null` | No | The cost type number of the entry |
+| `customerNumber` | `number \| null` | No | The customer number of the entry |
+| `customerInvoiceNumber` | `string \| null` | No | The customer invoice number of the entry |
+| `supplierNumber` | `number \| null` | No | The supplier number |
+| `supplierInvoiceNumber` | `string \| null` | No | The supplier invoice number |
+| `supplierPaymentType` | `number \| null` | No | description: "The supplier payment type. It has 8 types: - -1: None - 1: Plus71 - 2: Plus73 - 5: Plus04 - 7: BankTransfer - 10: Iban - 17: Plus75 |
+| `supplierPaymentBank` | `string \| null` | No | The supplier payment bank details |
+| `supplierPaymentMessage` | `string \| null` | No | The supplier payment message |
+| `dueDate` | `string \| null` | No | The due date of the entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `number \| string` | Yes | — |
+
+
+
+---
+
+## createMany
+
+`draftEntries.createMany`
+
+Create up to 500 draft entries. They are not booked.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.draftEntries.createMany({
+	entries: [{
+		entryNumber: 25,
+		entryTypeNumber: 25,
+		voucherNumber: 25,
+		journalNumber: 25,
+		date: '2026-12-01T10:00:00Z',
+		accountNumber: 25,
+		vatCode: 'example',
+		amount: 25,
+		currency: 'EUR',
+		exchangeRate: 25,
+		contraAccountNumber: 25,
+		contraVatCode: 'example',
+		text: 'example',
+		projectNumber: 25,
+		costTypeNumber: 25,
+		customerNumber: 25,
+		customerInvoiceNumber: 'example',
+		supplierNumber: 25,
+		supplierInvoiceNumber: 'example',
+		supplierPaymentType: 25,
+		supplierPaymentBank: 'example',
+		supplierPaymentMessage: 'example',
+		dueDate: '2026-12-01T10:00:00Z',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | List of entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  entryNumber?: number | null,
+  entryTypeNumber: number,
+  voucherNumber?: number | null,
+  journalNumber: number,
+  date: string,
+  accountNumber?: number | null,
+  vatCode?: string | null,
+  amount: number,
+  currency: string,
+  exchangeRate?: number | null,
+  contraAccountNumber?: number | null,
+  contraVatCode?: string | null,
+  text?: string | null,
+  projectNumber?: number | null,
+  costTypeNumber?: number | null,
+  customerNumber?: number | null,
+  customerInvoiceNumber?: string | null,
+  supplierNumber?: number | null,
+  supplierInvoiceNumber?: string | null,
+  supplierPaymentType?: number | null,
+  supplierPaymentBank?: string | null,
+  supplierPaymentMessage?: string | null,
+  dueDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumbers` | `(number \| string)[]` | Yes | — |
+
+
+
+---
+
+## delete
+
+`draftEntries.delete`
+
+Delete a draft entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.draftEntries.delete({ entryNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `string \| number` | Yes | Entry number |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAllInJournal
+
+`draftEntries.deleteAllInJournal`
+
+Delete every draft entry in a journal at once, also those that other people made.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.draftEntries.deleteAllInJournal({ journalNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Journal number |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`draftEntries.get`
+
+Get one draft entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftEntries.get({ entryNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `string \| number` | Yes | Entry number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `number \| string \| null` | No | — |
+| `entryTypeNumber` | `number \| string \| null` | No | — |
+| `voucherNumber` | `number \| string \| null` | No | — |
+| `journalNumber` | `number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `accountNumber` | `number \| string \| null` | No | — |
+| `vatCode` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `exchangeRate` | `number \| string \| null` | No | — |
+| `contraAccountNumber` | `number \| string \| null` | No | — |
+| `contraVatCode` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `projectNumber` | `number \| string \| null` | No | — |
+| `costTypeNumber` | `number \| string \| null` | No | — |
+| `customerNumber` | `number \| string \| null` | No | — |
+| `customerInvoiceNumber` | `string \| number \| null` | No | — |
+| `supplierNumber` | `number \| string \| null` | No | — |
+| `supplierInvoiceNumber` | `string \| number \| null` | No | — |
+| `supplierPaymentType` | `number \| string \| null` | No | — |
+| `supplierPaymentBank` | `string \| number \| null` | No | — |
+| `supplierPaymentMessage` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`draftEntries.list`
+
+List draft entries of all journals.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as date$gte:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: entryNumber, entryTypeNumber, voucherNumber, journalNumber, date, accountNumber, currency, contraAccountNumber, projectNumber, customerNumber, supplierNumber |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  entryNumber?: number | string | null,
+  entryTypeNumber?: number | string | null,
+  voucherNumber?: number | string | null,
+  journalNumber?: number | string | null,
+  date?: string | number | null,
+  accountNumber?: number | string | null,
+  vatCode?: string | number | null,
+  amount?: number | string | null,
+  currency?: string | number | null,
+  exchangeRate?: number | string | null,
+  contraAccountNumber?: number | string | null,
+  contraVatCode?: string | number | null,
+  text?: string | number | null,
+  projectNumber?: number | string | null,
+  costTypeNumber?: number | string | null,
+  customerNumber?: number | string | null,
+  customerInvoiceNumber?: string | number | null,
+  supplierNumber?: number | string | null,
+  supplierInvoiceNumber?: string | number | null,
+  supplierPaymentType?: number | string | null,
+  supplierPaymentBank?: string | number | null,
+  supplierPaymentMessage?: string | number | null,
+  dueDate?: string | number | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`draftEntries.update`
+
+Update a draft entry. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.draftEntries.update({
+	entryNumber: 25,
+	entryTypeNumber: 25,
+	journalNumber: 25,
+	date: '2026-12-01T10:00:00Z',
+	amount: 25,
+	currency: 'EUR',
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `number` | Yes | The unique number of the entry. It is assigned by the system when the entry is created and must be supplied when updating an entry. |
+| `entryTypeNumber` | `number` | Yes | The entry type. It has 5 types: - 2: Customer Payment - 3: Supplier Invoice - 4: Supplier Payment - 5: Finance Voucher - 10: Manual Customer Invoice |
+| `voucherNumber` | `number \| null` | No | The voucher number of the entry. Must be within the max/min value defined on the journal and always below or equal to 999999999. On create, omit to have the server generate a unique voucher number for the journal. |
+| `journalNumber` | `number` | Yes | The number of the journal that this entry belongs to. |
+| `date` | `string` | Yes | The date of the entry. |
+| `accountNumber` | `number \| null` | No | The account number of the entry. |
+| `vatCode` | `string \| null` | No | The VAT code of the entry. |
+| `amount` | `number` | Yes | The amount of the entry |
+| `currency` | `string` | Yes | The currency of the entry |
+| `exchangeRate` | `number \| null` | No | The exchange rate of the entry |
+| `contraAccountNumber` | `number \| null` | No | The contra account number of the entry |
+| `contraVatCode` | `string \| null` | No | The contra VAT code of the entry |
+| `text` | `string \| null` | No | Text description of the entry |
+| `projectNumber` | `number \| null` | No | The project number of the entry |
+| `costTypeNumber` | `number \| null` | No | The cost type number of the entry |
+| `customerNumber` | `number \| null` | No | The customer number of the entry |
+| `customerInvoiceNumber` | `string \| null` | No | The customer invoice number of the entry |
+| `supplierNumber` | `number \| null` | No | The supplier number |
+| `supplierInvoiceNumber` | `string \| null` | No | The supplier invoice number |
+| `supplierPaymentType` | `number \| null` | No | description: "The supplier payment type. It has 8 types: - -1: None - 1: Plus71 - 2: Plus73 - 5: Plus04 - 7: BankTransfer - 10: Iban - 17: Plus75 |
+| `supplierPaymentBank` | `string \| null` | No | The supplier payment bank details |
+| `supplierPaymentMessage` | `string \| null` | No | The supplier payment message |
+| `dueDate` | `string \| null` | No | The due date of the entry |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateMany
+
+`draftEntries.updateMany`
+
+Update up to 500 draft entries. Read them first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.draftEntries.updateMany({
+	entries: [{
+		entryNumber: 25,
+		entryTypeNumber: 25,
+		voucherNumber: 25,
+		journalNumber: 25,
+		date: '2026-12-01T10:00:00Z',
+		accountNumber: 25,
+		vatCode: 'example',
+		amount: 25,
+		currency: 'EUR',
+		exchangeRate: 25,
+		contraAccountNumber: 25,
+		contraVatCode: 'example',
+		text: 'example',
+		projectNumber: 25,
+		costTypeNumber: 25,
+		customerNumber: 25,
+		customerInvoiceNumber: 'example',
+		supplierNumber: 25,
+		supplierInvoiceNumber: 'example',
+		supplierPaymentType: 25,
+		supplierPaymentBank: 'example',
+		supplierPaymentMessage: 'example',
+		dueDate: '2026-12-01T10:00:00Z',
+		objectVersion: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | List of entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  entryNumber: number,
+  entryTypeNumber: number,
+  voucherNumber?: number | null,
+  journalNumber: number,
+  date: string,
+  accountNumber?: number | null,
+  vatCode?: string | null,
+  amount: number,
+  currency: string,
+  exchangeRate?: number | null,
+  contraAccountNumber?: number | null,
+  contraVatCode?: string | null,
+  text?: string | null,
+  projectNumber?: number | null,
+  costTypeNumber?: number | null,
+  customerNumber?: number | null,
+  customerInvoiceNumber?: string | null,
+  supplierNumber?: number | null,
+  supplierInvoiceNumber?: string | null,
+  supplierPaymentType?: number | null,
+  supplierPaymentBank?: string | null,
+  supplierPaymentMessage?: string | null,
+  dueDate?: string | null,
+  objectVersion: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

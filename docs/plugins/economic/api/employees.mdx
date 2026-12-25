@@ -1,0 +1,336 @@
+---
+title: "e-conomic API: Employees"
+sidebarTitle: "Employees"
+description: "e-conomic API reference for Employees: 7 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`employees.count`
+
+Count employees. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.employees.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, groupNumber, name, isBarred, phone, email |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`employees.create`
+
+Create an employee.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.employees.create({
+	number: 25,
+	groupNumber: 25,
+	name: 'Example',
+	isBarred: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | The unique number of the employee. |
+| `groupNumber` | `number` | Yes | The number of the employee group that the employee belongs. |
+| `name` | `string` | Yes | The name of the employee. |
+| `isBarred` | `boolean` | Yes | Flag indicating if the employee can be registered on or is barred. |
+| `phone` | `string \| null` | No | The phone number of the employee. |
+| `email` | `string \| null` | No | The email address of the employee. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`employees.delete`
+
+Delete an employee.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.employees.delete({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the employee, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`employees.get`
+
+Get an employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.employees.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the employee, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `groupNumber` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `isBarred` | `boolean \| number \| string \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`employees.list`
+
+List employees.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.employees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, groupNumber, name, isBarred, phone, email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  groupNumber?: number | string | null,
+  name?: string | number | null,
+  isBarred?: boolean | number | string | null,
+  phone?: string | number | null,
+  email?: string | number | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomers
+
+`employees.listCustomers`
+
+List the customers of an employee (our reference).
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.employees.listCustomers({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Number of the employee |
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. |
+| `sort` | `string` | No | Field to sort by, with - in front for descending. Fields: address, balance, city, corporateIdentificationNumber, country, creditLimit, currency, customerNumber, ean, email, lastUpdated, name, publicEntryNumber, telephoneAndFaxNumber, mobilePhone, vatNumber, website, zip |
+| `pagesize` | `number` | No | Rows on a page, 20 if left out |
+| `skippages` | `number` | No | Pages to skip, 0 for the first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object[]` | Yes | — |
+| `metaData` | `Record<string, JsonValue> \| null` | No | — |
+| `pagination` | `Record<string, JsonValue> \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  address?: string | number | null,
+  balance?: number | string | null,
+  barred?: boolean | number | string | null,
+  city?: string | number | null,
+  corporateIdentificationNumber?: string | number | null,
+  pNumber?: string | number | null,
+  country?: string | number | null,
+  creditLimit?: number | string | null,
+  currency?: string | number | null,
+  customerNumber?: number | string | null,
+  ean?: string | number | null,
+  email?: string | number | null,
+  lastUpdated?: string | number | null,
+  name?: string | number | null,
+  publicEntryNumber?: string | number | null,
+  telephoneAndFaxNumber?: string | number | null,
+  mobilePhone?: string | number | null,
+  vatNumber?: string | number | null,
+  website?: string | number | null,
+  zip?: string | number | null,
+  contacts?: string | number | null,
+  deliveryLocations?: string | number | null,
+  attention?: {
+    customerContactNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  customerContact?: {
+    customerContactnumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  customerGroup?: {
+    customerGroupNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  layout?: {
+    layoutNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  paymentTerms?: {
+    paymentTermsNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  salesPerson?: {
+    employeeNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  vatZone?: {
+    vatZoneNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  templates?: {
+    invoice?: string | number | null,
+    invoiceLine?: string | number | null,
+    self?: string | number | null
+  } | null,
+  totals?: {
+    drafts?: string | number | null,
+    booked?: string | number | null,
+    self?: string | number | null
+  } | null,
+  invoices?: {
+    drafts?: string | number | null,
+    booked?: string | number | null,
+    self?: string | number | null
+  } | null,
+  self?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`employees.update`
+
+Update an employee. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.employees.update({
+	number: 25,
+	groupNumber: 25,
+	name: 'Example',
+	isBarred: true,
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | The unique number of the employee. |
+| `groupNumber` | `number` | Yes | The number of the employee group that the employee belongs. |
+| `name` | `string` | Yes | The name of the employee. |
+| `isBarred` | `boolean` | Yes | Flag indicating if the employee can be registered on or is barred. |
+| `phone` | `string \| null` | No | The phone number of the employee. |
+| `email` | `string \| null` | No | The email address of the employee. |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+

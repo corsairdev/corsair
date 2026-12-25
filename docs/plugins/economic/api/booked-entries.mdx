@@ -1,0 +1,183 @@
+---
+title: "e-conomic API: Booked Entries"
+sidebarTitle: "Booked Entries"
+description: "e-conomic API reference for Booked Entries: 4 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`bookedEntries.count`
+
+Count booked entries of the ledger. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.bookedEntries.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as date$gte:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## list
+
+`bookedEntries.list`
+
+List booked entries of the ledger.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.bookedEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as date$gte:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  entryNumber?: number | string | null,
+  accountNumber?: number | string | null,
+  projectNumber?: number | string | null,
+  amount?: number | string | null,
+  amountInBaseCurrency?: number | string | null,
+  currencyCode?: string | number | null,
+  date?: string | number | null,
+  dueDate?: string | number | null,
+  text?: string | number | null,
+  type?: number | string | null,
+  vatAccountNumber?: string | number | null,
+  voucherNumber?: number | string | null,
+  customerNumber?: number | string | null,
+  customerInvoiceNumber?: number | string | null,
+  supplierNumber?: number | string | null,
+  supplierInvoiceNumber?: string | number | null,
+  remainder?: number | string | null,
+  supplierPayment?: {
+    paymentType?: number | string | null,
+    bank?: string | number | null,
+    message?: string | number | null
+  } | null,
+  costTypeNumber?: number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMatchedPairs
+
+`bookedEntries.listMatchedPairs`
+
+List pairs of booked entries that are matched, such as an invoice and its payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.bookedEntries.listMatchedPairs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as fromEntry$eq:1. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: fromEntry, fromEntryDate, toEntry, toEntryDate, effectiveMatchDate, creationDate, matchedAmount, matchedAmountInBaseCurrency |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  fromEntry?: number | string | null,
+  fromEntryDate?: string | number | null,
+  fromEntryAmount?: number | string | null,
+  fromEntryAmountDKK?: number | string | null,
+  toEntry?: number | string | null,
+  toEntryDate?: string | number | null,
+  toEntryAmount?: number | string | null,
+  toEntryAmountDKK?: number | string | null,
+  effectiveMatchDate?: string | number | null,
+  creationDate?: string | number | null,
+  matchedAmount?: number | string | null,
+  matchedAmountInBaseCurrency?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## match
+
+`bookedEntries.match`
+
+Match booked entries of a customer or supplier, such as an invoice with its payment. It settles them against each other.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.bookedEntries.match({
+	entryIds: [25],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryIds` | `number[]` | Yes | List of entry IDs to be matched. |
+
+
+
+**Output:** `null`
+
+
+---
+

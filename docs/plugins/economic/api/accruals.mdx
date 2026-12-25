@@ -1,0 +1,235 @@
+---
+title: "e-conomic API: Accruals"
+sidebarTitle: "Accruals"
+description: "e-conomic API reference for Accruals: 6 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`accruals.count`
+
+Count accruals of draft entries. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accruals.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as journalNumber$eq:1. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: entryNumber, journalNumber, accountNumber |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`accruals.create`
+
+Create an accrual of a draft entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.accruals.create({
+	entryNumber: 25,
+	journalNumber: 25,
+	accountNumber: 25,
+	startDate: '2026-12-01T10:00:00Z',
+	endDate: '2026-12-01T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `number` | Yes | The unique entry number that relates to this accrual. |
+| `journalNumber` | `number` | Yes | The journal number where the related entry belongs |
+| `accountNumber` | `number` | Yes | The account number associated with the accrual |
+| `startDate` | `string` | Yes | The start date for the accrual |
+| `endDate` | `string` | Yes | The end date for the accrual |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`accruals.delete`
+
+Delete an accrual of a draft entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.accruals.delete({
+	entryNumber: 25,
+	journalNumber: 25,
+	accountNumber: 25,
+	startDate: '2026-12-01T10:00:00Z',
+	endDate: '2026-12-01T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `number` | Yes | The unique entry number that relates to this accrual. |
+| `journalNumber` | `number` | Yes | The journal number where the related entry belongs |
+| `accountNumber` | `number` | Yes | The account number associated with the accrual |
+| `startDate` | `string` | Yes | The start date for the accrual |
+| `endDate` | `string` | Yes | The end date for the accrual |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`accruals.get`
+
+Get the accrual of a draft entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accruals.get({ journalNumber: 25, entryNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Journal number |
+| `entryNumber` | `string \| number` | Yes | Entry number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `number \| string \| null` | No | — |
+| `journalNumber` | `number \| string \| null` | No | — |
+| `accountNumber` | `number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `months` | `number \| string \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accruals.list`
+
+List accruals of draft entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accruals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as journalNumber$eq:1. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: entryNumber, journalNumber, accountNumber |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  entryNumber?: number | string | null,
+  journalNumber?: number | string | null,
+  accountNumber?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  months?: number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accruals.update`
+
+Update an accrual of a draft entry. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.accruals.update({
+	entryNumber: 25,
+	journalNumber: 25,
+	accountNumber: 25,
+	startDate: '2026-12-01T10:00:00Z',
+	endDate: '2026-12-01T10:00:00Z',
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryNumber` | `number` | Yes | The unique entry number that relates to this accrual. |
+| `journalNumber` | `number` | Yes | The journal number where the related entry belongs |
+| `accountNumber` | `number` | Yes | The account number associated with the accrual |
+| `startDate` | `string` | Yes | The start date for the accrual |
+| `endDate` | `string` | Yes | The end date for the accrual |
+| `months` | `number \| null` | No | Set by e-conomic. It can be sent back as it was read |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+

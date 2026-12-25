@@ -1,0 +1,211 @@
+---
+title: "e-conomic API: Dimension Values"
+sidebarTitle: "Dimension Values"
+description: "e-conomic API reference for Dimension Values: 6 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`dimensionValues.count`
+
+Count values of dimensions. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.dimensionValues.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: dimensionNumber, key, name, active |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`dimensionValues.create`
+
+Create a value of a dimension.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.dimensionValues.create({ dimensionNumber: 3, key: 25, name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumber` | `number` | Yes | The unique number of the dimension that the dimension value belongs to. |
+| `key` | `number` | Yes | The unique number of the dimension value. Since distributions and values are both dimension keys, there can't be a value with the same key as a distribution. |
+| `name` | `string` | Yes | The name of the dimension value. It should reflect the possible values corresponding to a certain dimension. For example if you have a dimension called Product, a value name could be the name of a product you are selling or if you have a dimension called Location, a value name could be a city where you have a store. |
+| `active` | `boolean` | No | The flag that indicates dimension value is activated or disabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`dimensionValues.delete`
+
+Delete a value of a dimension.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.dimensionValues.delete({ dimensionNumber: 3, key: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumber` | `number` | Yes | The unique number of the dimension that the dimension value belongs to. |
+| `key` | `number` | Yes | The unique number of the dimension value. Since distributions and values are both dimension keys, there can't be a value with the same key as a distribution. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`dimensionValues.get`
+
+Get a value of a dimension.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.dimensionValues.get({ dimensionNumber: 25, key: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumber` | `string \| number` | Yes | Dimension number |
+| `key` | `string \| number` | Yes | Key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumber` | `number \| string \| null` | No | — |
+| `key` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`dimensionValues.list`
+
+List values of dimensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.dimensionValues.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: dimensionNumber, key, name, active |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  dimensionNumber?: number | string | null,
+  key?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dimensionValues.update`
+
+Update a value of a dimension. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.dimensionValues.update({
+	dimensionNumber: 3,
+	key: 25,
+	name: 'Example',
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumber` | `number` | Yes | The unique number of the dimension that the dimension value belongs to. |
+| `key` | `number` | Yes | The unique number of the dimension value. Since distributions and values are both dimension keys, there can't be a value with the same key as a distribution. |
+| `name` | `string` | Yes | The name of the dimension value. It should reflect the possible values corresponding to a certain dimension. For example if you have a dimension called Product, a value name could be the name of a product you are selling or if you have a dimension called Location, a value name could be a city where you have a store. |
+| `active` | `boolean` | No | The flag that indicates dimension value is activated or disabled. |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+

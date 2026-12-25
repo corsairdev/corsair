@@ -1,0 +1,281 @@
+---
+title: "e-conomic API: Subscribers"
+sidebarTitle: "Subscribers"
+description: "e-conomic API reference for Subscribers: 6 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`subscribers.count`
+
+Count subscribers. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.subscribers.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as lastUpdated$gt:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, subscriptionNumber, customerNumber, startDate, endDate, discountPercentage, quantityFactor, priceFactor, expiryDate, projectNumber, departmentNumber, bookedInvoiceId, draftDocumentId, extraTextForInvoice, lastUpdated |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`subscribers.create`
+
+Create a subscriber. Invoices or orders are made for the customer when the subscription is run in e-conomic.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.subscribers.create({
+	subscriptionNumber: 25,
+	customerNumber: 25,
+	startDate: '2026-12-01',
+	endDate: '2026-12-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | No | The unique number of the subscriber |
+| `subscriptionNumber` | `number` | Yes | The subscription that the subscriber is linked to. |
+| `customerNumber` | `number` | Yes | The customer who is to receive the invoices/orders generated through the subscription. |
+| `yourRef` | `number \| null` | No | The number of the customer contact that is referenced as a contact person for the subscriber |
+| `otherRef` | `string \| null` | No | A text field that can be used to save any custom reference on the invoice/order. |
+| `startDate` | `string` | Yes | The first day of the period for which the customer will be invoiced. For example if a subscriber has a Youtube subscription starting with 21.04.2023, 21.04.2023 needs to be set as start date. |
+| `endDate` | `string` | Yes | The last day of the period that will appear on the invoice. |
+| `specialPrice` | `number \| null` | No | The custom price to be applied to all the products that the subscriber is invoiced for through the subscription. It overwrites any special price set on the product. |
+| `discountPercentage` | `number \| null` | No | The discount to be applied to all the products that the subscriber is invoiced for through the subscription. It can be combined with special price - if both are set, the final price will be the special price minus discount. |
+| `discountExpiryDate` | `string \| null` | No | The last day when the discount is to be applied. |
+| `quantityFactor` | `number \| null` | No | It helps adjust the quantity set on the linked products. For example if the quantity set on the linked product is 2 and the customer wants 6, the quantity factor needs to be 3. |
+| `priceFactor` | `number \| null` | No | It helps adjust the price set on the products by a certain percentage. The default value is 1 (no adjustment needed), but if you want to increase the final price by 10%, price factor = 1.10. |
+| `registrationDate` | `string \| null` | No | The date when the subscriber was registered. |
+| `expiryDate` | `string \| null` | No | The last day for which the subscriber can be invoiced. Not to be mistaken for end date: end date is the last day of the interval on one invoice, but the subscriber can receive a new invoice for the next interval. After the expiry date however, the subscriber can't receive any new invoices. End date can never be after the expiry date. |
+| `projectNumber` | `number \| null` | No | The number of the project for which invoices/orders are generated. It can only be set on subscribers for subscription without accruals. Please make sure to specify a project linked to the same customer as the subscriber. It requires the Projects module to be installed. agreement.get lists the modules. |
+| `departmentNumber` | `number \| null` | No | The number of the department for which invoices are generated. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `extraTextForInvoice` | `string \| null` | No | Extra information that can be added as a top line on invoices/orders - just above the subscription name if the addName is true. |
+| `comments` | `string \| null` | No | Extra information about the subscription/customer that will not be shown on invoices/orders. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`subscribers.delete`
+
+Delete a subscriber.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.subscribers.delete({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the subscriber, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`subscribers.get`
+
+Get a subscriber.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.subscribers.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the subscriber, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `subscriptionNumber` | `number \| string \| null` | No | — |
+| `customerNumber` | `number \| string \| null` | No | — |
+| `yourRef` | `number \| string \| null` | No | — |
+| `otherRef` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `specialPrice` | `number \| string \| null` | No | — |
+| `discountPercentage` | `number \| string \| null` | No | — |
+| `discountExpiryDate` | `string \| number \| null` | No | — |
+| `quantityFactor` | `number \| string \| null` | No | — |
+| `priceFactor` | `number \| string \| null` | No | — |
+| `registrationDate` | `string \| number \| null` | No | — |
+| `expiryDate` | `string \| number \| null` | No | — |
+| `projectNumber` | `number \| string \| null` | No | — |
+| `departmentNumber` | `number \| string \| null` | No | — |
+| `bookedInvoiceId` | `number \| string \| null` | No | — |
+| `draftDocumentId` | `number \| string \| null` | No | — |
+| `extraTextForInvoice` | `string \| number \| null` | No | — |
+| `comments` | `string \| number \| null` | No | — |
+| `lastUpdated` | `string \| number \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`subscribers.list`
+
+List subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.subscribers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as lastUpdated$gt:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, subscriptionNumber, customerNumber, startDate, endDate, discountPercentage, quantityFactor, priceFactor, expiryDate, projectNumber, departmentNumber, bookedInvoiceId, draftDocumentId, extraTextForInvoice, lastUpdated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  subscriptionNumber?: number | string | null,
+  customerNumber?: number | string | null,
+  yourRef?: number | string | null,
+  otherRef?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  specialPrice?: number | string | null,
+  discountPercentage?: number | string | null,
+  discountExpiryDate?: string | number | null,
+  quantityFactor?: number | string | null,
+  priceFactor?: number | string | null,
+  registrationDate?: string | number | null,
+  expiryDate?: string | number | null,
+  projectNumber?: number | string | null,
+  departmentNumber?: number | string | null,
+  bookedInvoiceId?: number | string | null,
+  draftDocumentId?: number | string | null,
+  extraTextForInvoice?: string | number | null,
+  comments?: string | number | null,
+  lastUpdated?: string | number | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscribers.update`
+
+Update a subscriber. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.subscribers.update({
+	number: 25,
+	subscriptionNumber: 25,
+	customerNumber: 25,
+	startDate: '2026-12-01',
+	endDate: '2026-12-01',
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | The unique number of the subscriber |
+| `subscriptionNumber` | `number` | Yes | The subscription that the subscriber is linked to. |
+| `customerNumber` | `number` | Yes | The customer who is to receive the invoices/orders generated through the subscription. |
+| `yourRef` | `number \| null` | No | The number of the customer contact that is referenced as a contact person for the subscriber |
+| `otherRef` | `string \| null` | No | A text field that can be used to save any custom reference on the invoice/order. |
+| `startDate` | `string` | Yes | The first day of the period for which the customer will be invoiced. For example if a subscriber has a Youtube subscription starting with 21.04.2023, 21.04.2023 needs to be set as start date. |
+| `endDate` | `string` | Yes | The last day of the period that will appear on the invoice. |
+| `specialPrice` | `number \| null` | No | The custom price to be applied to all the products that the subscriber is invoiced for through the subscription. It overwrites any special price set on the product. |
+| `discountPercentage` | `number \| null` | No | The discount to be applied to all the products that the subscriber is invoiced for through the subscription. It can be combined with special price - if both are set, the final price will be the special price minus discount. |
+| `discountExpiryDate` | `string \| null` | No | The last day when the discount is to be applied. |
+| `quantityFactor` | `number \| null` | No | It helps adjust the quantity set on the linked products. For example if the quantity set on the linked product is 2 and the customer wants 6, the quantity factor needs to be 3. |
+| `priceFactor` | `number \| null` | No | It helps adjust the price set on the products by a certain percentage. The default value is 1 (no adjustment needed), but if you want to increase the final price by 10%, price factor = 1.10. |
+| `registrationDate` | `string \| null` | No | The date when the subscriber was registered. |
+| `expiryDate` | `string \| null` | No | The last day for which the subscriber can be invoiced. Not to be mistaken for end date: end date is the last day of the interval on one invoice, but the subscriber can receive a new invoice for the next interval. After the expiry date however, the subscriber can't receive any new invoices. End date can never be after the expiry date. |
+| `projectNumber` | `number \| null` | No | The number of the project for which invoices/orders are generated. It can only be set on subscribers for subscription without accruals. Please make sure to specify a project linked to the same customer as the subscriber. It requires the Projects module to be installed. agreement.get lists the modules. |
+| `departmentNumber` | `number \| null` | No | The number of the department for which invoices are generated. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `bookedInvoiceId` | `number \| null` | No | Set by e-conomic. It can be sent back as it was read |
+| `draftDocumentId` | `number \| null` | No | Set by e-conomic. It can be sent back as it was read |
+| `extraTextForInvoice` | `string \| null` | No | Extra information that can be added as a top line on invoices/orders - just above the subscription name if the addName is true. |
+| `comments` | `string \| null` | No | Extra information about the subscription/customer that will not be shown on invoices/orders. |
+| `lastUpdated` | `string \| null` | No | Set by e-conomic. It can be sent back as it was read |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+

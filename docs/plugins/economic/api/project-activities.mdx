@@ -1,0 +1,224 @@
+---
+title: "e-conomic API: Project Activities"
+sidebarTitle: "Project Activities"
+description: "e-conomic API reference for Project Activities: 6 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`projectActivities.count`
+
+Count activities of projects. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.projectActivities.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as lastUpdated$gt:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, projectNumber, activityNumber, startDate, endDate, responsibleEmployeeNumber, completed, lastUpdated |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`projectActivities.create`
+
+Create an activity of a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.projectActivities.create({ projectNumber: 25, activityNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | No | The system unique number of the project activity entry. This property is not visible in the UI. |
+| `projectNumber` | `number` | Yes | The number of the project that the activity is linked to. |
+| `activityNumber` | `number` | Yes | The number of the activity that is linked to the project. |
+| `startDate` | `string \| null` | No | The date when time registration on the project activity starts being allowed. |
+| `endDate` | `string \| null` | No | The date when time registration on the project activity stops being allowed. |
+| `responsibleEmployeeNumber` | `number \| null` | No | The number of the employee that is responsible for the project activity. |
+| `completed` | `boolean` | No | Flag indicating if a project activity is still ongoing or if it's completed. Time registration on completed activities is not possible. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`projectActivities.delete`
+
+Delete an activity of a project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.projectActivities.delete({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the activity of a project, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`projectActivities.get`
+
+Get an activity of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.projectActivities.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the activity of a project, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `projectNumber` | `number \| string \| null` | No | — |
+| `activityNumber` | `number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `responsibleEmployeeNumber` | `number \| string \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+| `lastUpdated` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectActivities.list`
+
+List activities of projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.projectActivities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as lastUpdated$gt:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, projectNumber, activityNumber, startDate, endDate, responsibleEmployeeNumber, completed, lastUpdated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  projectNumber?: number | string | null,
+  activityNumber?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  responsibleEmployeeNumber?: number | string | null,
+  completed?: boolean | number | string | null,
+  objectVersion?: string | number | null,
+  lastUpdated?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectActivities.update`
+
+Update an activity of a project. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.projectActivities.update({
+	number: 25,
+	projectNumber: 25,
+	activityNumber: 25,
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | The system unique number of the project activity entry. This property is not visible in the UI. |
+| `projectNumber` | `number` | Yes | The number of the project that the activity is linked to. |
+| `activityNumber` | `number` | Yes | The number of the activity that is linked to the project. |
+| `startDate` | `string \| null` | No | The date when time registration on the project activity starts being allowed. |
+| `endDate` | `string \| null` | No | The date when time registration on the project activity stops being allowed. |
+| `responsibleEmployeeNumber` | `number \| null` | No | The number of the employee that is responsible for the project activity. |
+| `completed` | `boolean` | No | Flag indicating if a project activity is still ongoing or if it's completed. Time registration on completed activities is not possible. |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+| `lastUpdated` | `string \| null` | No | Set by e-conomic. It can be sent back as it was read |
+
+
+
+**Output:** `null`
+
+
+---
+

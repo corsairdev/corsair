@@ -1,0 +1,330 @@
+---
+title: "e-conomic API: Agreement"
+sidebarTitle: "Agreement"
+description: "e-conomic API reference for Agreement: 4 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`agreement.get`
+
+Get the e-conomic agreement: company, signed-in user, bank details, base currency and modules.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.agreement.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreementNumber` | `number \| string \| null` | No | — |
+| `agreementType` | `object \| null` | No | — |
+| `userName` | `string \| number \| null` | No | — |
+| `signupDate` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `bankInformation` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `companyAffiliation` | `string \| number \| null` | No | — |
+| `canSendElectronicInvoice` | `boolean \| number \| string \| null` | No | — |
+| `modules` | `object[] \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreementType full type">
+
+```text
+{
+  agreementTypeNumber?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  loginId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  agreementNumber?: number | string | null,
+  language?: {
+    languageNumber?: number | string | null,
+    name?: string | number | null,
+    culture?: string | number | null,
+    self?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  addressLine1?: string | number | null,
+  addressLine2?: string | number | null,
+  zip?: string | number | null,
+  city?: string | number | null,
+  name?: string | number | null,
+  country?: string | number | null,
+  phoneNumber?: string | number | null,
+  attention?: string | number | null,
+  website?: string | number | null,
+  email?: string | number | null,
+  companyIdentificationNumber?: string | number | null,
+  vatNumber?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bankInformation full type">
+
+```text
+{
+  bankName?: string | number | null,
+  bankSortCode?: string | number | null,
+  bankAccountNumber?: string | number | null,
+  pbsCustomerGroupNumber?: string | number | null,
+  pbsFiSupplierNumber?: string | number | null,
+  bankGiroNumber?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  appNumber?: number | string | null,
+  name?: string | number | null,
+  appPublicToken?: string | number | null,
+  created?: string | number | null,
+  requiredRoles?: {
+    roleNumber?: number | string | null,
+    name?: string | number | null,
+    self?: string | number | null
+  }[] | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  baseCurrency?: string | number | null,
+  defaultPaymentTerm?: string | number | null,
+  internationalLedger?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  moduleNumber?: number | string | null,
+  name?: string | number | null,
+  self?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBank
+
+`agreement.updateBank`
+
+Replace the bank details of the company. Customers pay to them, so check every number with the person first. What you leave out is emptied, so start from bankInformation in agreement.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.agreement.updateBank({
+	body: {
+		bankName: 'example',
+		bankSortCode: 'example',
+		bankAccountNumber: 'example',
+		pbsCustomerGroupNumber: 'example',
+		pbsFiSupplierNumber: 'example',
+		bankGiroNumber: 'example',
+		swiftCode: 'example',
+		ibanNumber: 'example',
+		pbsNumber: 'example',
+		eanLocationNumber: '5790000000001',
+		giro: 'example',
+		plusGiroNumber: 'example',
+		bankgirotCustomerNumber: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | The whole bankInformation, as it was read, with your changes |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bankName?: string,
+  bankSortCode?: string,
+  bankAccountNumber?: string,
+  pbsCustomerGroupNumber: string,
+  pbsFiSupplierNumber?: string,
+  bankGiroNumber?: string,
+  swiftCode?: string,
+  ibanNumber?: string,
+  pbsNumber?: string,
+  eanLocationNumber?: string,
+  giro?: string,
+  plusGiroNumber?: string,
+  bankgirotCustomerNumber?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## updateCompany
+
+`agreement.updateCompany`
+
+Replace the name, address and contact data of the company. They are on new invoices. What you leave out is emptied, so start from company in agreement.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.agreement.updateCompany({
+	body: {
+		addressLine1: 'example',
+		addressLine2: 'example',
+		zip: 'example',
+		city: 'example',
+		name: 'Example',
+		country: 'example',
+		phoneNumber: '+14155550100',
+		attention: 'example',
+		website: 'example',
+		email: 'sam@example.org',
+		companyIdentificationNumber: 'example',
+		vatNumber: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | The whole company, as it was read, with your changes |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  addressLine1: string,
+  addressLine2?: string,
+  zip: string,
+  city: string,
+  name: string,
+  country?: string,
+  phoneNumber: string,
+  attention: string,
+  website?: string,
+  email: string,
+  companyIdentificationNumber?: string,
+  vatNumber?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## updateUser
+
+`agreement.updateUser`
+
+Replace the data of the signed-in user, also the login ID and the email address. What you leave out is emptied, so start from user in agreement.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.agreement.updateUser({
+	body: {
+		loginId: 'example',
+		email: 'sam@example.org',
+		name: 'Example',
+		agreementNumber: 25,
+		language: { languageNumber: 25, name: 'Example', culture: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | The whole user, as it was read, with your changes |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  loginId: string,
+  email: string,
+  name: string,
+  agreementNumber: number,
+  language: {
+    languageNumber: number,
+    name: string,
+    culture: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
