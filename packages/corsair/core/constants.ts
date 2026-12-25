@@ -795,6 +795,7 @@ export const BaseProviders = [
 	'simplybook',
 	'slicktext',
 	'strapi',
+	'surveysparrow',
 	'systemeio',
 	'tawkto',
 	'teamupcalendar',
@@ -2651,6 +2652,7 @@ export const ProviderDisplayNames = {
 	simplybook: 'SimplyBook.me',
 	slicktext: 'SlickText',
 	strapi: 'Strapi',
+	surveysparrow: 'SurveySparrow',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
@@ -4514,6 +4516,7 @@ export type AllProviders =
 	| 'simplybook'
 	| 'slicktext'
 	| 'strapi'
+	| 'surveysparrow'
 	| 'systemeio'
 	| 'tawkto'
 	| 'teamupcalendar'
