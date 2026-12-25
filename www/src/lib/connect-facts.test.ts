@@ -25,6 +25,9 @@ describe('connectFacts', () => {
 			);
 			for (const { text, source } of facts) {
 				assert.ok(!text.includes('—'), text);
+				// A new account's first link starts in Open, so Cautious never stands alone.
+				if (/Corsair asks you/.test(text))
+					assert.match(text, /starts in Open mode/);
 				if (source) assert.equal(new URL(source).protocol, 'https:');
 			}
 		}

@@ -15,6 +15,10 @@ export type ConnectFact = {
  */
 export const CONNECT_FACTS_CHECKED = '25 December 2026';
 
+/** Goes with every sentence that says Cautious mode asks first: a new link does not. */
+const STARTS_OPEN =
+	"A new account's first link starts in Open mode, which does not ask, so change the mode first.";
+
 const FACTS: Record<string, ConnectFact[]> = {
 	fitbit: [
 		{
@@ -61,7 +65,7 @@ const FACTS: Record<string, ConnectFact[]> = {
 		},
 		{
 			label: 'Approval',
-			text: 'In the default mode, Corsair asks you before your agent changes, sends or deletes an invoice.',
+			text: `In Cautious mode, Corsair asks you before your agent changes, sends or deletes an invoice. ${STARTS_OPEN}`,
 		},
 	],
 	alpaca: [
@@ -83,7 +87,7 @@ const FACTS: Record<string, ConnectFact[]> = {
 		},
 		{
 			label: 'Real money',
-			text: 'Orders on a live account use real money. In the default mode, Corsair asks you before each order.',
+			text: `Orders on a live account use real money. In Cautious mode, Corsair asks you before each order. ${STARTS_OPEN}`,
 		},
 		{
 			label: "Alpaca's own server",
@@ -112,7 +116,7 @@ const FACTS: Record<string, ConnectFact[]> = {
 		},
 		{
 			label: 'Real money',
-			text: 'In the default mode, Corsair asks you before each payment, transfer or currency exchange.',
+			text: `In Cautious mode, Corsair asks you before each payment, transfer or currency exchange. ${STARTS_OPEN}`,
 		},
 	],
 	tripo: [
@@ -133,7 +137,7 @@ const FACTS: Record<string, ConnectFact[]> = {
 		},
 		{
 			label: 'Approval',
-			text: 'Each model costs money, so in the default mode Corsair asks you before your agent makes one.',
+			text: `Each model costs money. In Cautious mode, Corsair asks you before your agent makes one. ${STARTS_OPEN}`,
 		},
 		{
 			label: "Tripo's own tools",
