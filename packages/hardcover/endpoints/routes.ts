@@ -53,7 +53,7 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'Read the Hardcover user this connection acts as.',
 		graphql:
-			'query Me { me { id username name bio location flair pro books_count followers_count followed_users_count account_privacy_setting_id activity_privacy_settings_id cached_image } }',
+			'query Me { me { id username name bio location flair pro books_count account_privacy_setting_id activity_privacy_settings_id } }',
 		at: 'me.0',
 	},
 	'catalog.search': {
@@ -62,9 +62,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Search books, authors, series, characters or publishers by name. ids are in the order of the matches.',
+			'Search books, authors, series, characters or publishers by name. The reply holds IDs only, the best match first: read them with books.getMany, authors.get, series.get, characters.get or publishers.get. An empty reply can also mean a wrong query_type or spelling.',
 		graphql:
-			'query Search($query: String!, $query_type: String, $per_page: Int, $page: Int, $sort: String) { search(query: $query, query_type: $query_type, per_page: $per_page, page: $page, sort: $sort) { error ids page per_page query query_type results } }',
+			'query Search($query: String!, $query_type: String, $per_page: Int, $page: Int) { search(query: $query, query_type: $query_type, per_page: $per_page, page: $page) { error ids page per_page query query_type } }',
 		at: 'search',
 	},
 	'books.get': {
@@ -75,7 +75,7 @@ export const routes = {
 		description:
 			'Read one book. The reply is null if there is none with this ID.',
 		graphql:
-			'query Book($book_id: Int!) { books_by_pk(id: $book_id) { id title subtitle slug description release_date release_year pages audio_seconds rating ratings_count users_count users_read_count reviews_count cached_contributors cached_featured_series cached_tags cached_image } }',
+			'query Book($book_id: Int!) { books_by_pk(id: $book_id) { id title subtitle slug description release_date release_year pages audio_seconds contributions(limit: 20) { contribution author { id name } } book_series(limit: 5) { position series { id name } } } }',
 		at: 'books_by_pk',
 	},
 	'books.getMany': {
@@ -83,31 +83,21 @@ export const routes = {
 		path: '/v1/graphql',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read up to 100 books by ID, such as the ones in a list.',
+		description:
+			'Read up to 100 books by ID, such as the ones in a list. An ID that Hardcover does not have is left out of the reply.',
 		graphql:
-			'query Books($where: books_bool_exp!, $limit: Int = 100) { books(where: $where, limit: $limit) { id title slug release_year pages rating cached_contributors cached_image } }',
+			'query Books($where: books_bool_exp!, $limit: Int = 100) { books(where: $where, limit: $limit) { id title slug release_year pages contributions(limit: 20) { contribution author { id name } } } }',
 		at: 'books',
 		where: { book_ids: ['id', '_in'] },
-	},
-	'books.listTrending': {
-		method: 'POST',
-		path: '/v1/graphql',
-		query: [],
-		riskLevel: 'read',
-		description:
-			'List the IDs of the books that most people add at the moment. Pass them to books.getMany.',
-		graphql:
-			'query Trending($duration: TrendingDuration, $limit: Int = 25, $offset: Int) { books_trending(duration: $duration, limit: $limit, offset: $offset) { error ids } }',
-		at: 'books_trending',
 	},
 	'books.listEditions': {
 		method: 'POST',
 		path: '/v1/graphql',
 		query: [],
 		riskLevel: 'read',
-		description: 'List the editions of a book, the most used first.',
+		description: 'List the editions of a book, the newest first.',
 		graphql:
-			'query Editions($where: editions_bool_exp!, $limit: Int = 25, $offset: Int) { editions(where: $where, limit: $limit, offset: $offset, order_by: {users_count: desc}) { id book_id title subtitle isbn_10 isbn_13 asin pages audio_seconds edition_format physical_format release_date users_count cached_contributors cached_image publisher { id name } language { id language } reading_format { id format } } }',
+			'query Editions($where: editions_bool_exp!, $limit: Int = 25, $offset: Int) { editions(where: $where, limit: $limit, offset: $offset, order_by: {release_date: desc_nulls_last}) { id book_id title subtitle isbn_10 isbn_13 asin pages audio_seconds edition_format physical_format release_date contributions(limit: 20) { contribution author { id name } } publisher { id name } language { id language } reading_format { id format } } }',
 		at: 'editions',
 		where: { book_id: ['book_id', '_eq'] },
 	},
@@ -119,7 +109,7 @@ export const routes = {
 		description:
 			'Read one edition. The reply is null if there is none with this ID.',
 		graphql:
-			'query Edition($edition_id: Int!) { editions_by_pk(id: $edition_id) { id book_id title subtitle isbn_10 isbn_13 asin pages audio_seconds edition_format physical_format release_date users_count cached_contributors cached_image publisher { id name } language { id language } reading_format { id format } } }',
+			'query Edition($edition_id: Int!) { editions_by_pk(id: $edition_id) { id book_id title subtitle isbn_10 isbn_13 asin pages audio_seconds edition_format physical_format release_date contributions(limit: 20) { contribution author { id name } } publisher { id name } language { id language } reading_format { id format } } }',
 		at: 'editions_by_pk',
 	},
 	'editions.findByIsbn': {
@@ -127,9 +117,10 @@ export const routes = {
 		path: '/v1/graphql',
 		query: [],
 		riskLevel: 'read',
-		description: 'Find the edition and its book by ISBN.',
+		description:
+			'Find the edition and its book by ISBN. An empty reply means that Hardcover does not know this ISBN, not that the book is missing: try catalog.search.',
 		graphql:
-			'query ByIsbn($isbn: String!) { editions(where: {_or: [{isbn_13: {_eq: $isbn}}, {isbn_10: {_eq: $isbn}}]}, limit: 10) { id book_id title subtitle isbn_10 isbn_13 asin pages audio_seconds edition_format physical_format release_date users_count cached_contributors cached_image publisher { id name } language { id language } reading_format { id format } book { id title slug release_year pages rating cached_contributors cached_image } } }',
+			'query ByIsbn($isbn: String!) { editions(where: {_or: [{isbn_13: {_eq: $isbn}}, {isbn_10: {_eq: $isbn}}]}, limit: 10) { id book_id title subtitle isbn_10 isbn_13 asin pages audio_seconds edition_format physical_format release_date contributions(limit: 20) { contribution author { id name } } publisher { id name } language { id language } reading_format { id format } book { id title slug release_year pages contributions(limit: 20) { contribution author { id name } } } } }',
 		at: 'editions',
 	},
 	'authors.get': {
@@ -140,7 +131,7 @@ export const routes = {
 		description:
 			'Read one author. The reply is null if there is none with this ID.',
 		graphql:
-			'query Author($author_id: Int!) { authors_by_pk(id: $author_id) { id name name_personal slug title bio born_date born_year death_date death_year location books_count users_count links cached_image } }',
+			'query Author($author_id: Int!) { authors_by_pk(id: $author_id) { id name name_personal slug title bio born_date born_year death_date death_year location books_count links } }',
 		at: 'authors_by_pk',
 	},
 	'authors.listBooks': {
@@ -148,9 +139,9 @@ export const routes = {
 		path: '/v1/graphql',
 		query: [],
 		riskLevel: 'read',
-		description: 'List the books of an author, the most read first.',
+		description: 'List the books of an author, the newest first.',
 		graphql:
-			'query AuthorBooks($author_id: Int!, $limit: Int = 25, $offset: Int) { books(where: {contributions: {author_id: {_eq: $author_id}}, canonical_id: {_is_null: true}}, limit: $limit, offset: $offset, order_by: {users_count: desc}) { id title slug release_year pages rating cached_contributors cached_image } }',
+			'query AuthorBooks($author_id: Int!, $limit: Int = 25, $offset: Int) { books(where: {contributions: {author_id: {_eq: $author_id}}, canonical_id: {_is_null: true}}, limit: $limit, offset: $offset, order_by: {release_date: desc_nulls_last}) { id title slug release_year pages contributions(limit: 20) { contribution author { id name } } } }',
 		at: 'books',
 	},
 	'series.get': {
@@ -172,7 +163,7 @@ export const routes = {
 		description:
 			'List the books of a series in order. Some positions hold several versions of a book.',
 		graphql:
-			'query SeriesBooks($series_id: Int!, $limit: Int = 25, $offset: Int) { book_series(where: {series_id: {_eq: $series_id}}, limit: $limit, offset: $offset, order_by: {position: asc}) { id position details featured book { id title slug release_year pages rating cached_contributors cached_image } } }',
+			'query SeriesBooks($series_id: Int!, $limit: Int = 25, $offset: Int) { book_series(where: {series_id: {_eq: $series_id}}, limit: $limit, offset: $offset, order_by: {position: asc}) { id position details featured book { id title slug release_year pages contributions(limit: 20) { contribution author { id name } } } } }',
 		at: 'book_series',
 	},
 	'characters.get': {
@@ -205,7 +196,7 @@ export const routes = {
 		description:
 			'List the books in your library, the last changed first. Filter by status or by date.',
 		graphql:
-			'query Library($where: user_books_bool_exp!, $limit: Int = 25, $offset: Int) { me { user_books(where: $where, limit: $limit, offset: $offset, order_by: {updated_at: desc}) { id book_id edition_id status_id rating owned read_count date_added first_started_reading_date last_read_date has_review review_has_spoilers review_markdown private_notes recommended_by recommended_for privacy_setting_id created_at updated_at book { id title slug release_year pages rating cached_contributors cached_image } } } }',
+			'query Library($where: user_books_bool_exp!, $limit: Int = 25, $offset: Int) { me { user_books(where: $where, limit: $limit, offset: $offset, order_by: {updated_at: desc}) { id book_id edition_id status_id rating owned read_count date_added first_started_reading_date last_read_date has_review review_has_spoilers review_markdown private_notes recommended_by recommended_for privacy_setting_id created_at updated_at book { id title slug release_year pages contributions(limit: 20) { contribution author { id name } } } } } }',
 		at: 'me.0.user_books',
 		where: {
 			status_id: ['status_id', '_eq'],
@@ -332,7 +323,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write a note or save a quote for a book. Only you can see it. journal.setPrivacy shares it.',
+			'Write a note or save a quote for a book. Only you can see it. journal.setPrivacy shares it. Add the book to your library first: journal.listForBook reads the entries of library books only.',
 		graphql:
 			'mutation AddJournal($object: ReadingJournalCreateType!) { insert_reading_journal(object: $object) { id errors reading_journal { id book_id edition_id event entry action_at metadata privacy_setting_id created_at updated_at } } }',
 		at: 'insert_reading_journal',
@@ -376,7 +367,7 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'List your own lists.',
 		graphql:
-			'query Lists($limit: Int = 25, $offset: Int) { me { lists(limit: $limit, offset: $offset, order_by: {updated_at: desc}) { id name description slug books_count followers_count likes_count ranked public privacy_setting_id created_at updated_at } } }',
+			'query Lists($limit: Int = 25, $offset: Int) { me { lists(limit: $limit, offset: $offset, order_by: {updated_at: desc}) { id name description slug books_count ranked public privacy_setting_id created_at updated_at } } }',
 		at: 'me.0.lists',
 	},
 	'lists.get': {
@@ -387,7 +378,7 @@ export const routes = {
 		description:
 			'Read one of your lists with the IDs of its books. Pass them to books.getMany for the titles. The reply is empty if you have no such list.',
 		graphql:
-			'query List($where: lists_bool_exp!, $limit: Int = 100, $offset: Int) { me { lists(where: $where, limit: 1) { id name description slug books_count followers_count likes_count ranked public privacy_setting_id created_at updated_at list_books(limit: $limit, offset: $offset, order_by: {position: asc}) { id book_id edition_id position date_added } } } }',
+			'query List($where: lists_bool_exp!, $limit: Int = 100, $offset: Int) { me { lists(where: $where, limit: 1) { id name description slug books_count ranked public privacy_setting_id created_at updated_at list_books(limit: $limit, offset: $offset, order_by: {position: asc}) { id book_id edition_id position date_added } } } }',
 		at: 'me.0.lists',
 		where: { list_id: ['id', '_eq'] },
 	},
@@ -399,7 +390,7 @@ export const routes = {
 		description:
 			'Create a list that only you can see. lists.setPrivacy shares it.',
 		graphql:
-			'mutation CreateList($object: ListInput!) { insert_list(object: $object) { id errors list { id name description slug books_count followers_count likes_count ranked public privacy_setting_id created_at updated_at } } }',
+			'mutation CreateList($object: ListInput!) { insert_list(object: $object) { id errors list { id name description slug books_count ranked public privacy_setting_id created_at updated_at } } }',
 		at: 'insert_list',
 		fixed: { privacy_setting_id: 3 },
 	},
@@ -411,7 +402,7 @@ export const routes = {
 		description:
 			'Change the name, description or ranking of a list. If the list is shared, others see the change at once. If you leave a setting out, check in the reply that it stayed: Hardcover does not say so.',
 		graphql:
-			'mutation UpdateList($list_id: Int!, $object: ListInput!) { update_list(id: $list_id, object: $object) { id errors list { id name description slug books_count followers_count likes_count ranked public privacy_setting_id created_at updated_at } } }',
+			'mutation UpdateList($list_id: Int!, $object: ListInput!) { update_list(id: $list_id, object: $object) { id errors list { id name description slug books_count ranked public privacy_setting_id created_at updated_at } } }',
 		at: 'update_list',
 	},
 	'lists.setPrivacy': {
@@ -421,7 +412,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Decide who can see a list with its books.',
 		graphql:
-			'mutation ListPrivacy($list_id: Int!, $object: ListInput!) { update_list(id: $list_id, object: $object) { id errors list { id name description slug books_count followers_count likes_count ranked public privacy_setting_id created_at updated_at } } }',
+			'mutation ListPrivacy($list_id: Int!, $object: ListInput!) { update_list(id: $list_id, object: $object) { id errors list { id name description slug books_count ranked public privacy_setting_id created_at updated_at } } }',
 		at: 'update_list',
 	},
 	'lists.delete': {
@@ -449,8 +440,9 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/graphql',
 		query: [],
-		riskLevel: 'write',
-		description: 'Take a book off a list.',
+		riskLevel: 'destructive',
+		description:
+			'Take a book off a list. If the list is shared, others see it at once. Adding it again gives it a new date.',
 		graphql:
 			'mutation RemoveFromList($list_book_id: Int!) { delete_list_book(id: $list_book_id) { id list_id } }',
 		at: 'delete_list_book',

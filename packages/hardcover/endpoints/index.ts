@@ -99,7 +99,6 @@ export const endpoints = {
 	books: {
 		get: operation('books.get'),
 		getMany: operation('books.getMany'),
-		listTrending: operation('books.listTrending'),
 		listEditions: operation('books.listEditions'),
 	},
 	editions: {

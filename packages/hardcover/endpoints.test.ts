@@ -206,6 +206,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'lists.removeBook',
 	'journal.update',
 	'lists.update',
 	'library.publishReview',
@@ -377,6 +378,29 @@ it('reads only the library of the person who signed in', () => {
 			graphql.startsWith('query')
 		)
 			expect([id, graphql.includes('{ me {')]).toEqual([id, true]);
+});
+// Hardcover's API rules allow the person's own data and facts about books. They rule out
+// what other readers wrote or rated, and links to its images.
+it('asks for no ratings, counts, tags or images of other readers', () => {
+	const others =
+		/cached_|image|ratings|reviews|users|likes|followers|trending|tagg|mood|results/;
+	const catalog =
+		/^(catalog|books|editions|authors|series|characters|publishers)\./;
+	for (const [id, { graphql }] of Object.entries(byId)) {
+		expect([id, others.exec(graphql)?.[0]]).toEqual([id, undefined]);
+		if (catalog.test(id))
+			expect([id, /rating|review/.test(graphql)]).toEqual([id, false]);
+	}
+	expect(JSON.stringify(cases)).not.toMatch(/assets\.hardcover|\.jpe?g/);
+});
+it('refuses a change that holds nothing but undefined', async () => {
+	const spy = mock();
+	// Only code can send undefined, JSON has no word for it.
+	const body = { rating: undefined } as unknown as Json;
+	await expect(
+		call('library.update', { user_book_id: 1, body }),
+	).rejects.toThrow('input at body.');
+	expect(spy).not.toHaveBeenCalled();
 });
 it('sends no condition that was not asked for', async () => {
 	const spy = mock().mockImplementation(async () =>

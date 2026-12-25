@@ -81,7 +81,7 @@ await corsair.hardcover.api.authors.get({ author_id: 132305 });
 
 `authors.listBooks`
 
-List the books of an author, the most read first.
+List the books of an author, the newest first.
 
 **Risk:** `read`
 
@@ -115,14 +115,20 @@ await corsair.hardcover.api.authors.listBooks({ author_id: 132305, limit: 10 });
   release_year?: number | null,
   pages?: number | null,
   audio_seconds?: number | null,
-  rating?: number | string | null,
-  ratings_count?: number | null,
-  users_count?: number | null,
-  users_read_count?: number | null,
-  cached_contributors?: JsonValue | null,
-  cached_featured_series?: JsonValue | null,
-  cached_tags?: JsonValue | null,
-  cached_image?: JsonValue | null
+  contributions?: {
+    contribution?: string | null,
+    author?: {
+      id: number | string,
+      name?: string | null
+    } | null
+  }[] | null,
+  book_series?: {
+    position?: number | null,
+    series?: {
+      id: number | string,
+      name?: string | null
+    } | null
+  }[] | null
 }[]
 ```
 </Accordion>
@@ -166,14 +172,36 @@ await corsair.hardcover.api.books.get({ book_id: 427578 });
 | `release_year` | `number \| null` | No | — |
 | `pages` | `number \| null` | No | — |
 | `audio_seconds` | `number \| null` | No | — |
-| `rating` | `number \| string \| null` | No | — |
-| `ratings_count` | `number \| null` | No | — |
-| `users_count` | `number \| null` | No | — |
-| `users_read_count` | `number \| null` | No | — |
-| `cached_contributors` | `JsonValue \| null` | No | — |
-| `cached_featured_series` | `JsonValue \| null` | No | — |
-| `cached_tags` | `JsonValue \| null` | No | — |
-| `cached_image` | `JsonValue \| null` | No | — |
+| `contributions` | `object[] \| null` | No | — |
+| `book_series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contributions full type">
+
+```text
+{
+  contribution?: string | null,
+  author?: {
+    id: number | string,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="book_series full type">
+
+```text
+{
+  position?: number | null,
+  series?: {
+    id: number | string,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -183,7 +211,7 @@ await corsair.hardcover.api.books.get({ book_id: 427578 });
 
 `books.getMany`
 
-Read up to 100 books by ID, such as the ones in a list.
+Read up to 100 books by ID, such as the ones in a list. An ID that Hardcover does not have is left out of the reply.
 
 **Risk:** `read`
 
@@ -217,14 +245,20 @@ await corsair.hardcover.api.books.getMany({
   release_year?: number | null,
   pages?: number | null,
   audio_seconds?: number | null,
-  rating?: number | string | null,
-  ratings_count?: number | null,
-  users_count?: number | null,
-  users_read_count?: number | null,
-  cached_contributors?: JsonValue | null,
-  cached_featured_series?: JsonValue | null,
-  cached_tags?: JsonValue | null,
-  cached_image?: JsonValue | null
+  contributions?: {
+    contribution?: string | null,
+    author?: {
+      id: number | string,
+      name?: string | null
+    } | null
+  }[] | null,
+  book_series?: {
+    position?: number | null,
+    series?: {
+      id: number | string,
+      name?: string | null
+    } | null
+  }[] | null
 }[]
 ```
 </Accordion>
@@ -237,7 +271,7 @@ await corsair.hardcover.api.books.getMany({
 
 `books.listEditions`
 
-List the editions of a book, the most used first.
+List the editions of a book, the newest first.
 
 **Risk:** `read`
 
@@ -272,6 +306,13 @@ await corsair.hardcover.api.books.listEditions({ book_id: 427578, limit: 5 });
   audio_seconds?: number | null,
   edition_format?: string | null,
   release_date?: string | null,
+  contributions?: {
+    contribution?: string | null,
+    author?: {
+      id: number | string,
+      name?: string | null
+    } | null
+  }[] | null,
   publisher?: {
     id: number | string,
     name?: string | null
@@ -292,51 +333,25 @@ await corsair.hardcover.api.books.listEditions({ book_id: 427578, limit: 5 });
     release_year?: number | null,
     pages?: number | null,
     audio_seconds?: number | null,
-    rating?: number | string | null,
-    ratings_count?: number | null,
-    users_count?: number | null,
-    users_read_count?: number | null,
-    cached_contributors?: JsonValue | null,
-    cached_featured_series?: JsonValue | null,
-    cached_tags?: JsonValue | null,
-    cached_image?: JsonValue | null
+    contributions?: {
+      contribution?: string | null,
+      author?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null,
+    book_series?: {
+      position?: number | null,
+      series?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null
   } | null
 }[]
 ```
 </Accordion>
 </AccordionGroup>
-
-
----
-
-### listTrending
-
-`books.listTrending`
-
-List the IDs of the books that most people add at the moment. Pass them to books.getMany.
-
-**Risk:** `read`
-
-```ts
-await corsair.hardcover.api.books.listTrending({ limit: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `duration` | `all \| month \| one_year \| three_month \| week` | No | — |
-| `limit` | `number` | No | How many to return. The default is 25. |
-| `offset` | `number` | No | How many to skip. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ids` | `(number \| null)[]` | Yes | — |
-
 
 
 ---
@@ -347,7 +362,7 @@ await corsair.hardcover.api.books.listTrending({ limit: 10 });
 
 `catalog.search`
 
-Search books, authors, series, characters or publishers by name. ids are in the order of the matches.
+Search books, authors, series, characters or publishers by name. The reply holds IDs only, the best match first: read them with books.getMany, authors.get, series.get, characters.get or publishers.get. An empty reply can also mean a wrong query_type or spelling.
 
 **Risk:** `read`
 
@@ -366,9 +381,8 @@ await corsair.hardcover.api.catalog.search({
 |------|------|----------|-------------|
 | `query` | `string` | Yes | — |
 | `query_type` | `book \| author \| series \| character \| publisher` | No | The default is book. |
-| `per_page` | `number` | No | — |
+| `per_page` | `number` | No | The default is 25. |
 | `page` | `number` | No | — |
-| `sort` | `string` | No | Such as users_count:desc. |
 
 
 
@@ -381,7 +395,6 @@ await corsair.hardcover.api.catalog.search({
 | `per_page` | `number \| null` | No | — |
 | `query` | `string \| null` | No | — |
 | `query_type` | `string \| null` | No | — |
-| `results` | `JsonValue \| null` | No | — |
 
 
 
@@ -427,7 +440,7 @@ await corsair.hardcover.api.characters.get({ character_id: 77 });
 
 `editions.findByIsbn`
 
-Find the edition and its book by ISBN.
+Find the edition and its book by ISBN. An empty reply means that Hardcover does not know this ISBN, not that the book is missing: try catalog.search.
 
 **Risk:** `read`
 
@@ -460,6 +473,13 @@ await corsair.hardcover.api.editions.findByIsbn({ isbn: '9780547928227' });
   audio_seconds?: number | null,
   edition_format?: string | null,
   release_date?: string | null,
+  contributions?: {
+    contribution?: string | null,
+    author?: {
+      id: number | string,
+      name?: string | null
+    } | null
+  }[] | null,
   publisher?: {
     id: number | string,
     name?: string | null
@@ -480,14 +500,20 @@ await corsair.hardcover.api.editions.findByIsbn({ isbn: '9780547928227' });
     release_year?: number | null,
     pages?: number | null,
     audio_seconds?: number | null,
-    rating?: number | string | null,
-    ratings_count?: number | null,
-    users_count?: number | null,
-    users_read_count?: number | null,
-    cached_contributors?: JsonValue | null,
-    cached_featured_series?: JsonValue | null,
-    cached_tags?: JsonValue | null,
-    cached_image?: JsonValue | null
+    contributions?: {
+      contribution?: string | null,
+      author?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null,
+    book_series?: {
+      position?: number | null,
+      series?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null
   } | null
 }[]
 ```
@@ -531,12 +557,26 @@ await corsair.hardcover.api.editions.get({ edition_id: 30400001 });
 | `audio_seconds` | `number \| null` | No | — |
 | `edition_format` | `string \| null` | No | — |
 | `release_date` | `string \| null` | No | — |
+| `contributions` | `object[] \| null` | No | — |
 | `publisher` | `object \| null` | No | — |
 | `language` | `object \| null` | No | — |
 | `reading_format` | `object \| null` | No | — |
 | `book` | `object \| null` | No | — |
 
 <AccordionGroup>
+<Accordion title="contributions full type">
+
+```text
+{
+  contribution?: string | null,
+  author?: {
+    id: number | string,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
 <Accordion title="publisher full type">
 
 ```text
@@ -578,14 +618,20 @@ await corsair.hardcover.api.editions.get({ edition_id: 30400001 });
   release_year?: number | null,
   pages?: number | null,
   audio_seconds?: number | null,
-  rating?: number | string | null,
-  ratings_count?: number | null,
-  users_count?: number | null,
-  users_read_count?: number | null,
-  cached_contributors?: JsonValue | null,
-  cached_featured_series?: JsonValue | null,
-  cached_tags?: JsonValue | null,
-  cached_image?: JsonValue | null
+  contributions?: {
+    contribution?: string | null,
+    author?: {
+      id: number | string,
+      name?: string | null
+    } | null
+  }[] | null,
+  book_series?: {
+    position?: number | null,
+    series?: {
+      id: number | string,
+      name?: string | null
+    } | null
+  }[] | null
 } | null
 ```
 </Accordion>
@@ -853,7 +899,7 @@ await corsair.hardcover.api.goals.update({
 
 `journal.add`
 
-Write a note or save a quote for a book. Only you can see it. journal.setPrivacy shares it.
+Write a note or save a quote for a book. Only you can see it. journal.setPrivacy shares it. Add the book to your library first: journal.listForBook reads the entries of library books only.
 
 **Risk:** `write`
 
@@ -1195,14 +1241,20 @@ await corsair.hardcover.api.library.addBook({
     release_year?: number | null,
     pages?: number | null,
     audio_seconds?: number | null,
-    rating?: number | string | null,
-    ratings_count?: number | null,
-    users_count?: number | null,
-    users_read_count?: number | null,
-    cached_contributors?: JsonValue | null,
-    cached_featured_series?: JsonValue | null,
-    cached_tags?: JsonValue | null,
-    cached_image?: JsonValue | null
+    contributions?: {
+      contribution?: string | null,
+      author?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null,
+    book_series?: {
+      position?: number | null,
+      series?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null
   } | null,
   user_book_reads?: {
     id: number,
@@ -1274,14 +1326,20 @@ await corsair.hardcover.api.library.getBook({ book_id: 427578 });
     release_year?: number | null,
     pages?: number | null,
     audio_seconds?: number | null,
-    rating?: number | string | null,
-    ratings_count?: number | null,
-    users_count?: number | null,
-    users_read_count?: number | null,
-    cached_contributors?: JsonValue | null,
-    cached_featured_series?: JsonValue | null,
-    cached_tags?: JsonValue | null,
-    cached_image?: JsonValue | null
+    contributions?: {
+      contribution?: string | null,
+      author?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null,
+    book_series?: {
+      position?: number | null,
+      series?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null
   } | null,
   user_book_reads?: {
     id: number,
@@ -1357,14 +1415,20 @@ await corsair.hardcover.api.library.list({ status_id: 2, updated_since: '2026-12
     release_year?: number | null,
     pages?: number | null,
     audio_seconds?: number | null,
-    rating?: number | string | null,
-    ratings_count?: number | null,
-    users_count?: number | null,
-    users_read_count?: number | null,
-    cached_contributors?: JsonValue | null,
-    cached_featured_series?: JsonValue | null,
-    cached_tags?: JsonValue | null,
-    cached_image?: JsonValue | null
+    contributions?: {
+      contribution?: string | null,
+      author?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null,
+    book_series?: {
+      position?: number | null,
+      series?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null
   } | null,
   user_book_reads?: {
     id: number,
@@ -1458,14 +1522,20 @@ await corsair.hardcover.api.library.publishReview({
     release_year?: number | null,
     pages?: number | null,
     audio_seconds?: number | null,
-    rating?: number | string | null,
-    ratings_count?: number | null,
-    users_count?: number | null,
-    users_read_count?: number | null,
-    cached_contributors?: JsonValue | null,
-    cached_featured_series?: JsonValue | null,
-    cached_tags?: JsonValue | null,
-    cached_image?: JsonValue | null
+    contributions?: {
+      contribution?: string | null,
+      author?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null,
+    book_series?: {
+      position?: number | null,
+      series?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null
   } | null,
   user_book_reads?: {
     id: number,
@@ -1588,14 +1658,20 @@ await corsair.hardcover.api.library.setPrivacy({
     release_year?: number | null,
     pages?: number | null,
     audio_seconds?: number | null,
-    rating?: number | string | null,
-    ratings_count?: number | null,
-    users_count?: number | null,
-    users_read_count?: number | null,
-    cached_contributors?: JsonValue | null,
-    cached_featured_series?: JsonValue | null,
-    cached_tags?: JsonValue | null,
-    cached_image?: JsonValue | null
+    contributions?: {
+      contribution?: string | null,
+      author?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null,
+    book_series?: {
+      position?: number | null,
+      series?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null
   } | null,
   user_book_reads?: {
     id: number,
@@ -1693,14 +1769,20 @@ await corsair.hardcover.api.library.update({
     release_year?: number | null,
     pages?: number | null,
     audio_seconds?: number | null,
-    rating?: number | string | null,
-    ratings_count?: number | null,
-    users_count?: number | null,
-    users_read_count?: number | null,
-    cached_contributors?: JsonValue | null,
-    cached_featured_series?: JsonValue | null,
-    cached_tags?: JsonValue | null,
-    cached_image?: JsonValue | null
+    contributions?: {
+      contribution?: string | null,
+      author?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null,
+    book_series?: {
+      position?: number | null,
+      series?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null
   } | null,
   user_book_reads?: {
     id: number,
@@ -2052,9 +2134,9 @@ await corsair.hardcover.api.lists.list({ limit: 25 });
 
 `lists.removeBook`
 
-Take a book off a list.
+Take a book off a list. If the list is shared, others see it at once. Adding it again gives it a new date.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.hardcover.api.lists.removeBook({ list_book_id: 901 });
@@ -2565,14 +2647,20 @@ await corsair.hardcover.api.series.listBooks({ series_id: 1130, limit: 25 });
     release_year?: number | null,
     pages?: number | null,
     audio_seconds?: number | null,
-    rating?: number | string | null,
-    ratings_count?: number | null,
-    users_count?: number | null,
-    users_read_count?: number | null,
-    cached_contributors?: JsonValue | null,
-    cached_featured_series?: JsonValue | null,
-    cached_tags?: JsonValue | null,
-    cached_image?: JsonValue | null
+    contributions?: {
+      contribution?: string | null,
+      author?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null,
+    book_series?: {
+      position?: number | null,
+      series?: {
+        id: number | string,
+        name?: string | null
+      } | null
+    }[] | null
   } | null
 }[]
 ```

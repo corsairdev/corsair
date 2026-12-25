@@ -14,20 +14,19 @@ pnpm add @corsair-dev/hardcover
 |-----------|--------------|------|-------------|
 | `account.get` | `hardcover.api.account.get` | `read` | Read the Hardcover user this connection acts as. |
 | `authors.get` | `hardcover.api.authors.get` | `read` | Read one author. The reply is null if there is none with this ID. |
-| `authors.listBooks` | `hardcover.api.authors.listBooks` | `read` | List the books of an author, the most read first. |
+| `authors.listBooks` | `hardcover.api.authors.listBooks` | `read` | List the books of an author, the newest first. |
 | `books.get` | `hardcover.api.books.get` | `read` | Read one book. The reply is null if there is none with this ID. |
-| `books.getMany` | `hardcover.api.books.getMany` | `read` | Read up to 100 books by ID, such as the ones in a list. |
-| `books.listEditions` | `hardcover.api.books.listEditions` | `read` | List the editions of a book, the most used first. |
-| `books.listTrending` | `hardcover.api.books.listTrending` | `read` | List the IDs of the books that most people add at the moment. Pass them to books.getMany. |
-| `catalog.search` | `hardcover.api.catalog.search` | `read` | Search books, authors, series, characters or publishers by name. ids are in the order of the matches. |
+| `books.getMany` | `hardcover.api.books.getMany` | `read` | Read up to 100 books by ID, such as the ones in a list. An ID that Hardcover does not have is left out of the reply. |
+| `books.listEditions` | `hardcover.api.books.listEditions` | `read` | List the editions of a book, the newest first. |
+| `catalog.search` | `hardcover.api.catalog.search` | `read` | Search books, authors, series, characters or publishers by name. The reply holds IDs only, the best match first: read them with books.getMany, authors.get, series.get, characters.get or publishers.get. An empty reply can also mean a wrong query_type or spelling. |
 | `characters.get` | `hardcover.api.characters.get` | `read` | Read one character. The reply is null if there is none with this ID. |
-| `editions.findByIsbn` | `hardcover.api.editions.findByIsbn` | `read` | Find the edition and its book by ISBN. |
+| `editions.findByIsbn` | `hardcover.api.editions.findByIsbn` | `read` | Find the edition and its book by ISBN. An empty reply means that Hardcover does not know this ISBN, not that the book is missing: try catalog.search. |
 | `editions.get` | `hardcover.api.editions.get` | `read` | Read one edition. The reply is null if there is none with this ID. |
 | `goals.create` | `hardcover.api.goals.create` | `write` | Set a reading goal. Only you can see it. |
 | `goals.delete` | `hardcover.api.goals.delete` | `destructive` | Delete a reading goal. |
 | `goals.list` | `hardcover.api.goals.list` | `read` | List your reading goals with their progress. |
 | `goals.update` | `hardcover.api.goals.update` | `destructive` | Replace a reading goal, and decide who can see it. Send every field: Hardcover needs them all, and new conditions replace the old ones. |
-| `journal.add` | `hardcover.api.journal.add` | `write` | Write a note or save a quote for a book. Only you can see it. journal.setPrivacy shares it. |
+| `journal.add` | `hardcover.api.journal.add` | `write` | Write a note or save a quote for a book. Only you can see it. journal.setPrivacy shares it. Add the book to your library first: journal.listForBook reads the entries of library books only. |
 | `journal.delete` | `hardcover.api.journal.delete` | `destructive` | Delete a journal entry. |
 | `journal.listForBook` | `hardcover.api.journal.listForBook` | `read` | List your journal for a book: progress, notes and quotes, newest first. |
 | `journal.setPrivacy` | `hardcover.api.journal.setPrivacy` | `destructive` | Decide who can read a journal entry. |
@@ -45,7 +44,7 @@ pnpm add @corsair-dev/hardcover
 | `lists.delete` | `hardcover.api.lists.delete` | `destructive` | Delete a list for good, and take all books off it. |
 | `lists.get` | `hardcover.api.lists.get` | `read` | Read one of your lists with the IDs of its books. Pass them to books.getMany for the titles. The reply is empty if you have no such list. |
 | `lists.list` | `hardcover.api.lists.list` | `read` | List your own lists. |
-| `lists.removeBook` | `hardcover.api.lists.removeBook` | `write` | Take a book off a list. |
+| `lists.removeBook` | `hardcover.api.lists.removeBook` | `destructive` | Take a book off a list. If the list is shared, others see it at once. Adding it again gives it a new date. |
 | `lists.setPrivacy` | `hardcover.api.lists.setPrivacy` | `destructive` | Decide who can see a list with its books. |
 | `lists.update` | `hardcover.api.lists.update` | `destructive` | Change the name, description or ranking of a list. If the list is shared, others see the change at once. If you leave a setting out, check in the reply that it stayed: Hardcover does not say so. |
 | `notifications.list` | `hardcover.api.notifications.list` | `read` | List your Hardcover notifications, newest first. |

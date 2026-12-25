@@ -7,10 +7,11 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
+// One part of a path. Anything that could lead to another route is refused, also
+// when it is encoded already. The client encodes the rest once.
 const segment = identifier.refine(
 	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
+		!/^\.{1,2}$/.test(String(v)) && !/[\\/%?#\s\x00-\x1f\x7f]/.test(String(v)),
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
@@ -28,7 +29,9 @@ const day = z
 	.refine(exists, 'Use a date that exists');
 const moment = z
 	.string()
-	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)$/)
+	.regex(
+		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)$/,
+	)
 	.refine(
 		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
 		'Use a date that exists',
@@ -69,9 +72,22 @@ const rating = z.number().min(0.5).max(5).multipleOf(0.5);
 const some = <T extends z.ZodRawShape>(shape: T) =>
 	z
 		.strictObject(shape)
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field');
-// Pictures, contributors and tags are stored as JSON that Hardcover may extend.
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		);
+// The journal metadata and the conditions of a goal are JSON that Hardcover may extend.
 const open = z.json().nullish();
+const contributors = z
+	.array(
+		z.looseObject({
+			contribution: z.string().nullish(),
+			author: z
+				.looseObject({ id: numeric, name: z.string().nullish() })
+				.nullish(),
+		}),
+	)
+	.nullish();
 const book = z.looseObject({
 	id,
 	title: z.string().nullish(),
@@ -82,14 +98,17 @@ const book = z.looseObject({
 	release_year: z.number().nullish(),
 	pages: z.number().nullish(),
 	audio_seconds: z.number().nullish(),
-	rating: numeric.nullish(),
-	ratings_count: z.number().nullish(),
-	users_count: z.number().nullish(),
-	users_read_count: z.number().nullish(),
-	cached_contributors: open,
-	cached_featured_series: open,
-	cached_tags: open,
-	cached_image: open,
+	contributions: contributors,
+	book_series: z
+		.array(
+			z.looseObject({
+				position: z.number().nullish(),
+				series: z
+					.looseObject({ id: numeric, name: z.string().nullish() })
+					.nullish(),
+			}),
+		)
+		.nullish(),
 });
 const named = z.looseObject({ id: numeric, name: z.string().nullish() });
 const edition = z.looseObject({
@@ -103,6 +122,7 @@ const edition = z.looseObject({
 	audio_seconds: z.number().nullish(),
 	edition_format: z.string().nullish(),
 	release_date: z.string().nullish(),
+	contributions: contributors,
 	publisher: named.nullish(),
 	language: z.looseObject({ language: z.string().nullish() }).nullish(),
 	reading_format: z.looseObject({ format: z.string().nullish() }).nullish(),
@@ -206,19 +226,17 @@ export const hardcoverEndpointInputSchemas = {
 			.enum(['book', 'author', 'series', 'character', 'publisher'])
 			.optional()
 			.describe('The default is book.'),
-		per_page: z.number().int().min(1).max(100).optional(),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('The default is 25.'),
 		page: z.number().int().min(1).optional(),
-		sort: z.string().optional().describe('Such as users_count:desc.'),
 	}),
 	'books.get': z.strictObject({ book_id: id }),
 	'books.getMany': z.strictObject({ book_ids: z.array(id).min(1).max(100) }),
-	'books.listTrending': z.strictObject({
-		duration: z
-			.enum(['all', 'month', 'one_year', 'three_month', 'week'])
-			.optional(),
-		limit: limit,
-		offset: offset,
-	}),
 	'books.listEditions': z.strictObject({
 		book_id: id,
 		limit: limit,
@@ -434,11 +452,9 @@ export const hardcoverEndpointOutputSchemas = {
 		per_page: z.number().nullish(),
 		query: z.string().nullish(),
 		query_type: z.string().nullish(),
-		results: open,
 	}),
 	'books.get': book.nullable(),
 	'books.getMany': z.array(book),
-	'books.listTrending': z.looseObject({ ids: z.array(z.number().nullable()) }),
 	'books.listEditions': z.array(edition),
 	'editions.get': edition.nullable(),
 	'editions.findByIsbn': z.array(edition),
