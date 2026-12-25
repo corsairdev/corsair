@@ -3435,7 +3435,7 @@ export const gandiEndpointInputSchemas = {
 			),
 		duration: z
 			.union([z.literal(1), z.literal(12)])
-			.describe('Months to add, 12 if you leave it out'),
+			.describe('Months to add. You pay for them'),
 		dry_run: z
 			.boolean()
 			.optional()
@@ -4481,6 +4481,7 @@ export const gandiEndpointOutputSchemas = {
 		grid: text.nullish(),
 		taxes: z.array(billingProductTaxReply),
 		products: z.array(billingProductReply),
+		total: count.nullish(),
 	}),
 	'certificates.previewValidation': z.looseObject({
 		dcv_method: text.nullish(),

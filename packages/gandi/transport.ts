@@ -203,6 +203,14 @@ async function encode(
 	return form;
 }
 
+/** Where a new record is, for an error. Anything odd, or with a secret in it, stays out. */
+export const where = (place: unknown, secrets: readonly string[]) =>
+	typeof place === 'string' &&
+	/^[\w./:%@-]{1,300}$/.test(place) &&
+	!secrets.some((secret) => secret && place.includes(secret))
+		? ` The record is at ${place}.`
+		: '';
+
 /** Sends one operation. The arguments have passed that operation's input schema. */
 export async function run(
 	id: string,
@@ -261,12 +269,7 @@ export async function run(
 		? (response.headers.get('Location') ??
 			response.headers.get('Content-Location'))
 		: null;
-	const known =
-		place &&
-		/^[\w./:%@-]{1,300}$/.test(place) &&
-		!target.secrets.some((secret) => secret && place.includes(secret))
-			? ` The record is at ${place}.`
-			: '';
+	const known = where(place, target.secrets);
 	// The body has passed no schema; only its code and field names are repeated.
 	const explain = (body: unknown) => {
 		const found = problem(status, body, id);
@@ -340,7 +343,7 @@ export async function run(
 	}
 	const text = bytes.toString('utf8');
 	const said = text.trim();
-	if (route.empty && (!said || (warning && said === '{}')))
+	if (route.empty && (!said || (warning && /^\{\s*\}$/.test(said))))
 		return route.method === 'POST' && place ? { location: place } : null;
 	let data = parse(text);
 	if (route.reply === 'text') {

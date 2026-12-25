@@ -259,6 +259,26 @@ it('says where an order is when its answer breaks off', async () => {
 	);
 });
 
+it('says where an order is when its answer has another shape', async () => {
+	const location = 'https://api.gandi.net/v5/domain/domains/example.com';
+	const shop = make({ key: 'pat-1a2b3c' });
+	const odd = (place: string) =>
+		mock.mockResolvedValueOnce(
+			Response.json(
+				{ message: {} },
+				{ status: 202, headers: { Location: place } },
+			),
+		);
+	odd(location);
+	await expect(shop.domains.renew(at)).rejects.toThrow(
+		`The record is at ${location}. Check the outcome`,
+	);
+	odd(`${location}/pat-1a2b3c`);
+	await expect(shop.domains.renew(at)).rejects.toThrow(
+		/does not know, at \w+\. Check/,
+	);
+});
+
 it('takes an empty environment as the real account', async () => {
 	mock.mockResolvedValueOnce(Response.json({ id: 'a' }));
 	await make({ environment: '' }).organizations.getUser({});
