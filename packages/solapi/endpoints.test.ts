@@ -309,6 +309,12 @@ it('renews a refused write once and gives up on the second refusal', async () =>
 		'Bearer fresh',
 	);
 });
+it.each(['messages.send', 'groups.send', 'groups.schedule'])(
+	'says that %s can charge a card',
+	(id) => {
+		expect(byId[id]!.description).toContain("charges the account's card");
+	},
+);
 it('never repeats a key that the caller chose', async () => {
 	const spy = mock();
 	const customFields = { '01012345678': 'x'.repeat(1001) };

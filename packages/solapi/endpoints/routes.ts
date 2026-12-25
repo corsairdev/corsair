@@ -77,7 +77,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send AlimTalk, brand, text, fax or voice messages to one or more people, now or at scheduledDate. It costs balance. failedMessageList in the reply names the ones that were refused. SOLAPI refuses SMS, LMS, MMS and RCS from servers outside Korea from 15 March 2027, and the whole request with them. AlimTalk and brand messages still go, with disableSms true.',
+			"Send AlimTalk, brand, text, fax or voice messages to one or more people, now or at scheduledDate. It costs balance. If automatic top-up is on, SOLAPI charges the account's card when the balance runs low. failedMessageList in the reply names the ones that were refused. SOLAPI refuses SMS, LMS, MMS and RCS from servers outside Korea from 15 March 2027, and the whole request with them. AlimTalk and brand messages still go, with disableSms true.",
 	},
 	'messages.list': {
 		method: 'GET',
@@ -168,7 +168,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send every message in a group now. It costs balance and cannot be stopped. SOLAPI refuses SMS, LMS, MMS and RCS from servers outside Korea from 15 March 2027, and the whole request with them. AlimTalk and brand messages still go, with disableSms true.',
+			"Send every message in a group now. It costs balance and cannot be stopped. If automatic top-up is on, SOLAPI charges the account's card when the balance runs low. SOLAPI refuses SMS, LMS, MMS and RCS from servers outside Korea from 15 March 2027, and the whole request with them. AlimTalk and brand messages still go, with disableSms true.",
 	},
 	'groups.schedule': {
 		method: 'POST',
@@ -176,7 +176,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send every message in a group at a time within six months. The cost is taken when it goes out. SOLAPI refuses SMS, LMS, MMS and RCS from servers outside Korea from 15 March 2027, and the whole request with them. AlimTalk and brand messages still go, with disableSms true.',
+			"Send every message in a group at a time within six months. The cost is taken when it goes out. If automatic top-up is on, SOLAPI charges the account's card when the balance runs low. SOLAPI refuses SMS, LMS, MMS and RCS from servers outside Korea from 15 March 2027, and the whole request with them. AlimTalk and brand messages still go, with disableSms true.",
 	},
 	'groups.cancelSchedule': {
 		method: 'DELETE',
