@@ -1,0 +1,607 @@
+---
+title: "Bento API: Chat"
+sidebarTitle: "Chat"
+description: "Bento API reference for Chat: 9 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`chat.addNote`
+
+Add a private note to a conversation. The customer does not get it.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.chat.addNote({ id: 'abc123', content: 'Asked for a refund.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Chat display id. |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  message_type?: string | number | null,
+  private?: boolean | number | string | null,
+  created_at?: string | number | null,
+  sender?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversation
+
+`chat.getConversation`
+
+Get a conversation with its latest messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.chat.getConversation({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Chat display id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contact` | `object \| null` | No | — |
+| `inbox` | `object \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `last_message` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inbox full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  inbox_type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  message_type?: string | number | null,
+  private?: boolean | number | string | null,
+  created_at?: string | number | null,
+  sender?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOverview
+
+`chat.getOverview`
+
+Count open and unanswered conversations, by teammate.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.chat.getOverview({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_open` | `number \| string \| null` | No | — |
+| `total_unanswered` | `number \| string \| null` | No | — |
+| `unassigned` | `object \| null` | No | — |
+| `breakdown_by_agent` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="unassigned full type">
+
+```text
+{
+  open_count?: number | string | null,
+  unanswered_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="breakdown_by_agent full type">
+
+```text
+{
+  agent_id?: string | number | null,
+  agent_name?: string | number | null,
+  agent_email?: string | number | null,
+  open_count?: number | string | null,
+  unanswered_count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversations
+
+`chat.listConversations`
+
+List support conversations, or search their messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.chat.listConversations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `open \| resolved \| pending \| snoozed \| all` | No | open, resolved, pending, snoozed, or all. |
+| `assignee_type` | `me \| unassigned \| assigned \| all` | No | me, unassigned, assigned, or all. |
+| `inbox_id` | `string \| number` | No | Limit results to one inbox. |
+| `q` | `string` | No | Search text matched against conversation messages. |
+| `page` | `number` | No | Page number, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations full type">
+
+```text
+{
+  id?: string | number | null,
+  contact?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    phone_number?: string | number | null
+  } | null,
+  inbox?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    inbox_type?: string | number | null
+  } | null,
+  assignee?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  status?: string | number | null,
+  last_message?: string | number | null,
+  url?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | string | null,
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversationsByEmail
+
+`chat.listConversationsByEmail`
+
+List the conversations of a customer by email.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.chat.listConversationsByEmail({ contact_email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_email` | `string` | Yes | Contact email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `conversations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversations full type">
+
+```text
+{
+  id?: string | number | null,
+  contact?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    phone_number?: string | number | null
+  } | null,
+  inbox?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    inbox_type?: string | number | null
+  } | null,
+  assignee?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  status?: string | number | null,
+  last_message?: string | number | null,
+  url?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboxes
+
+`chat.listInboxes`
+
+List the inboxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.chat.listInboxes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `inboxes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inboxes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  channel_type?: string | number | null,
+  email?: string | number | null,
+  greeting_enabled?: boolean | number | string | null,
+  greeting_message?: string | number | null,
+  timezone?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendReply
+
+`chat.sendReply`
+
+Send a reply to the customer of a conversation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bento.api.chat.sendReply({ id: 'abc123', message_content: 'It is on its way.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Chat display id. |
+| `message_content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  message_type?: string | number | null,
+  private?: boolean | number | string | null,
+  created_at?: string | number | null,
+  sender?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`chat.setStatus`
+
+Open, resolve, snooze or set aside a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.chat.setStatus({ id: 'abc123', status: 'resolved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Chat display id. |
+| `status` | `open \| resolved \| pending \| snoozed` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startConversation
+
+`chat.startConversation`
+
+Write to a customer by email address, in a new conversation or the one they have.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bento.api.chat.startConversation({ inbox_id: 3, contact_email: 'ann@example.org', message_content: 'Hello Ann' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string \| number` | Yes | — |
+| `contact_email` | `string` | Yes | — |
+| `message_content` | `string` | Yes | — |
+| `contact_name` | `string` | No | Used when creating a new contact. |
+| `mail_subject` | `string` | No | Subject for email inbox conversations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  message_type?: string | number | null,
+  private?: boolean | number | string | null,
+  created_at?: string | number | null,
+  sender?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
