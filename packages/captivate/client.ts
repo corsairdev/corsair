@@ -210,12 +210,18 @@ async function signIn(key: string, userId: string): Promise<string> {
 		redirect: 'error',
 		signal: AbortSignal.timeout(30000),
 	});
-	const data = parseJson(await read(res).catch(() => '')) as
-		| { user?: { token?: string } }
-		| undefined;
+	// A reply that breaks off says nothing about the credentials.
+	const text = await read(res).catch(() => {
+		if (res.ok)
+			throw new Error('Captivate sign-in reply could not be read. Try again.');
+		return '';
+	});
+	const data = parseJson(text) as { user?: { token?: string } } | undefined;
 	const token = data?.user?.token;
 	if (res.ok && token && !/[^!-~]/.test(token)) return token;
 	// Any refusal of the user ID and token means they are wrong. A busy or broken server keeps its own status.
+	if (res.ok && data === undefined)
+		throw new Error('Captivate sign-in reply could not be read. Try again.');
 	const status =
 		res.ok || (res.status < 500 && res.status !== 429) ? 401 : res.status;
 	throw new ApiError(

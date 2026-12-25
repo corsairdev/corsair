@@ -11,11 +11,12 @@ type Sample = {
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
+	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
+	expected?: unknown;
 	url: string;
 	method: string;
 	status: number;
 	risk: string;
-	expected?: unknown;
 	sent?: string;
 	type?: string | null;
 	accept?: string;
@@ -215,6 +216,22 @@ it('shares one sign-in between calls, and reads a refused one as a wrong key', a
 	await expect(wrong.captivate.api.shows.list({})).rejects.toMatchObject({
 		status: 503,
 	});
+});
+it('does not blame the credentials for a sign-in reply that breaks off', async () => {
+	const cut = createCorsair({
+		plugins: [captivate({ key: 'cut', userId: 'u4' })],
+	});
+	const mock = intercept();
+	mock.mockResolvedValueOnce(new Response('{"user":', { status: 200 }));
+	const e = await cut.captivate.api.shows.list({}).catch((err) => err);
+	expect(e).not.toBeInstanceOf(ApiError);
+	expect(e.message).toBe(
+		'Captivate sign-in reply could not be read. Try again.',
+	);
+	mock
+		.mockResolvedValueOnce(login())
+		.mockResolvedValueOnce(Response.json({ shows: [] }));
+	expect(await cut.captivate.api.shows.list({})).toEqual({ shows: [] });
 });
 it('never publishes a draft and takes only times of the show', async () => {
 	await expect(
