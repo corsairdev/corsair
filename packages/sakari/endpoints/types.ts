@@ -110,6 +110,7 @@ const dripMessages = z
 const executions = z.looseObject({
 	id: z.union([z.string(), z.number()]).nullish(),
 	status: z.string().nullish(),
+	// The contact as it is in this list, which the reference does not describe.
 	contact: z.record(z.string(), z.json()).nullish(),
 	entered: z.string().nullish(),
 });
@@ -3153,13 +3154,13 @@ export const sakariEndpointOutputSchemas = {
 		pagination: paginationReply.nullish(),
 		data: z.array(accountAttributeReply),
 	}),
-	'attributes.create': open.nullable(),
+	'attributes.create': map.nullable(),
 	'attributes.get': z.looseObject({
 		success: flag.nullish(),
 		pagination: paginationReply.nullish(),
 		data: z.array(accountAttributeReply),
 	}),
-	'attributes.update': open.nullable(),
+	'attributes.update': map.nullable(),
 	'attributes.delete': z.looseObject({ success: flag }).nullable(),
 	'autoresponders.list': z.looseObject({
 		success: flag.nullish(),

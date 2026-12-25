@@ -280,7 +280,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			"Change the name, email or custom attributes of a contact. The contact is read first and what you leave out is sent along. Afterwards it is read again, and an error says so if the number, lists, consent or blocking are no longer the same. The account's automations may message the contact.",
+			"Change the name, email or custom attributes of a contact. Sakari does not say that fields left out stay, so the contact is read right before and what you leave out is sent along, its number too. Another change of the same contact at that moment is undone by this: make them one after the other. Afterwards it is read again, and an error says so if the number, lists, consent or blocking are no longer the same. The account's automations may message the contact.",
 	},
 	'contacts.setMobileNumber': {
 		method: 'PUT',
@@ -288,7 +288,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Give a contact another mobile number. Messages go to the new number from then on, so the consent of the person has to cover it. The contact is read first and the name, email and attributes are sent along. Afterwards it is read again, and an error says so if the lists, consent or blocking are no longer the same. The account's automations may message the contact.",
+			"Give a contact another mobile number. Messages go to the new number from then on, so the consent of the person has to cover it. The contact is read first and the name, email and attributes are sent along. Another change of the same contact at that moment is undone by this: make them one after the other. Afterwards it is read again, and an error says so if the lists, consent or blocking are no longer the same. The account's automations may message the contact.",
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -379,7 +379,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the name and text of a campaign of the manual type. The campaign is read first and its other settings are sent along. Afterwards it is read again, and an error says so if its audience or schedule is no longer the same. Other types, and audiences made of a list or conditions, are refused: change those in Sakari.',
+			'Change the name and text of a campaign of the manual type. The campaign is read first and its other settings are sent along. Another change of the same campaign at that moment is undone by this: make them one after the other. Afterwards it is read again, and an error says so if its audience or schedule is no longer the same. Other types, and audiences made of a list or conditions, are refused: change those in Sakari.',
 	},
 	'campaigns.delete': {
 		method: 'DELETE',
@@ -655,7 +655,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the name, time or notes of a meeting. The rest is read first and sent along unchanged, as Sakari asks for the whole meeting. The attendees may be told.',
+			'Change the name, time or notes of a meeting. The rest is read first and sent along unchanged, as Sakari asks for the whole meeting. Another change of the same meeting at that moment is undone by this: make them one after the other. The attendees may be told.',
 	},
 	'meetings.cancel': {
 		method: 'PUT',
@@ -692,7 +692,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change an event type. People see the new settings on an open booking page. The rest is read first and sent along unchanged, as Sakari asks for the whole event type.',
+			'Change an event type. People see the new settings on an open booking page. The rest is read first and sent along unchanged, as Sakari asks for the whole event type. Another change of the same event type at that moment is undone by this: make them one after the other.',
 	},
 	'meetingEvents.delete': {
 		method: 'DELETE',

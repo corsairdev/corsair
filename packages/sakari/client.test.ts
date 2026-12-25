@@ -24,6 +24,10 @@ afterAll(() => {
 
 const token = (access_token = 'one') =>
 	Response.json({ access_token, token_type: 'Bearer' });
+// The rows differ per list.
+const page = (data: unknown[], hasNext = false) =>
+	Response.json({ success: true, data, pagination: { hasNext } });
+// The data differs per operation.
 const ok = (data: unknown = {}) => Response.json({ success: true, data });
 const reply = (...replies: Response[]) => {
 	for (const one of replies) mock.mockResolvedValueOnce(one);
@@ -147,8 +151,6 @@ describe('sign-in', () => {
 
 describe('account', () => {
 	const open = () => JSON.stringify({ key: 's', clientId: `open-${account}` });
-	const page = (data: unknown[], hasNext = false) =>
-		Response.json({ success: true, data, pagination: { hasNext } });
 
 	it('is looked up when the credentials reach one', async () => {
 		reply(token(), page([{ id: 'a1' }]), ok());
@@ -239,6 +241,25 @@ describe('webhooks', () => {
 			send(options, 'webhooks.unsubscribe', { webhookId: '2' }),
 		).rejects.toThrow('nothing was changed');
 		expect(calls()).toHaveLength(4);
+	});
+
+	it('are found by id on a later page', async () => {
+		const other = { id: '2', destination: 'https://example.org/other' };
+		reply(
+			token(),
+			page([other, { ...other, id: '3' }], true),
+			page([{ id: '1', destination: url }]),
+			new Response(null, { status: 204 }),
+		);
+		await send(options, 'webhooks.unsubscribe', { webhookId: '1' });
+		expect(
+			calls()
+				.map((call) => call.url)
+				.slice(2),
+		).toEqual([
+			'v1/accounts/acc5/webhooks?offset=2',
+			`v1/accounts/acc5/webhooks/${encodeURIComponent(url)}`,
+		]);
 	});
 
 	it('take the whole address only', async () => {
@@ -442,7 +463,7 @@ it('sends back only what can be written', async () => {
 		},
 		messages: [
 			{ id: 'm1', message: 'Hi', delay },
-			{ id: 'm2', message: 'Yo', delay },
+			{ id: 'm2', message: 'Yo', delay, media: [] },
 		],
 	});
 	const steps = { nodes: [], edges: [] };

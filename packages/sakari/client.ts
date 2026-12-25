@@ -224,6 +224,7 @@ const pick = (record: Loose, fields: string[]): Loose =>
 			.filter((name) => record[name] != null)
 			.map((name) => [name, record[name]]),
 	);
+// A part of a record that has no schema of its own here.
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 /** A campaign is read in one form and written in another. */
@@ -249,9 +250,12 @@ function campaign(record: Loose, kept: Loose): Loose {
 
 /** The parts of a drip campaign and of a workflow that can only be read. */
 function writable(id: Id, args: Loose): Loose {
+	// The input schemas have checked these parts. They are read by name only.
 	const named = (value: unknown) =>
 		value && pick(Object(value), ['id', 'name']);
+	// The same for the lines between the steps.
 	const edges = (value: unknown) => list(value).map(filled);
+	// And for the values a workflow starts with.
 	const properties = (value: unknown) =>
 		value
 			? list(value).map((one) => pick(Object(one), ['name', 'dataType']))
@@ -266,13 +270,14 @@ function writable(id: Id, args: Loose): Loose {
 				group: named(trigger.group),
 				groups: list(trigger.groups).map(named),
 			}),
-			messages: list(args.messages).map((one) =>
-				filled({
-					...Object(one),
-					media: list(Object(one).media).map(filled),
-					stats: undefined,
-				}),
-			),
+			messages: list(args.messages).map((one) => {
+				const { stats, media, ...rest } = Object(one);
+				// An empty list says that the message has no picture, so it goes along.
+				return {
+					...filled(rest),
+					...(Array.isArray(media) && { media: media.map(filled) }),
+				};
+			}),
 		};
 	}
 	if (id === 'workflows.updateVersion')
@@ -334,18 +339,7 @@ export async function send(resolved: string, id: Id, given: Loose) {
 	}
 	if (id === 'webhooks.unsubscribe') {
 		if (args.webhookId !== undefined) {
-			const { data } = Object(
-				await call(
-					'webhooks.list',
-					routes['webhooks.list'],
-					pick(args, ['accountId']),
-				),
-			);
-			const { destination } = Object(
-				list(data).find(
-					(one) => String(Object(one).id) === String(args.webhookId),
-				),
-			);
+			const destination = await addressOf(args, call);
 			if (typeof destination !== 'string' || !destination)
 				throw new Error(
 					'Sakari webhooks.unsubscribe: there is no webhook with this id, so nothing was changed. webhooks.list has the ids.',
@@ -414,11 +408,32 @@ export async function send(resolved: string, id: Id, given: Loose) {
 				Number.parseFloat(below) !== args.below)
 		)
 			throw new Error(
-				'Sakari accounts.setAutoTopup: Sakari did not confirm these values, and automatic top-ups may be on with others. Check them in Sakari, or turn them off with accounts.disableAutoTopup.',
+				'Sakari accounts.setAutoTopup: Sakari did not confirm these values, and automatic top-ups may be on with others. Check the outcome before retrying. accounts.disableAutoTopup turns them off.',
 			);
 		return closed(reply);
 	}
 	return id.startsWith('webhooks.') ? masked(reply) : reply;
+}
+
+/** The whole address of a webhook, which the list shows only in part. */
+async function addressOf(
+	{ accountId, webhookId }: Loose,
+	// Replies of the list, read by name below.
+	call: (name: Id, route: Route, args: Loose) => Promise<unknown>,
+) {
+	for (let offset = 0; offset < 10_000; ) {
+		const { data, pagination } = Object(
+			await call('webhooks.list', routes['webhooks.list'], {
+				accountId,
+				...(offset && { offset }),
+			}),
+		);
+		const rows = list(data).map(Object);
+		const found = rows.find(({ id }) => String(id) === String(webhookId));
+		if (found) return found.destination;
+		if (!Object(pagination).hasNext || !rows.length) return;
+		offset += rows.length;
+	}
 }
 
 /** The account of a sign-in that reaches one account only. */
