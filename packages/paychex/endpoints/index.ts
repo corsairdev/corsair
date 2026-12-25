@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
-import { sendAuthorized } from '../client';
+import { named, sendAuthorized, uncertain } from '../client';
 import type { PaychexContext } from '../index';
 import { download, fileMeta, fileSchemas, upload } from './files';
 import type { Route } from './routes';
@@ -35,12 +35,9 @@ const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
 const reason = (issue?: z.core.$ZodIssue) => {
 	if (issue?.code === 'custom' && issue.message !== 'Invalid input')
 		return ' ' + issue.message + '.';
-	if (issue?.code !== 'unrecognized_keys') return '';
-	const names = issue.keys.filter((name) =>
-		/^[A-Za-z][A-Za-z_]{1,40}$/.test(name),
-	);
-	return names.length
-		? ' It does not take ' + names.slice(0, 5).join(', ') + '.'
+	// Someone made up the name of an unknown field, so it is not repeated.
+	return issue?.code === 'unrecognized_keys'
+		? ' It has a field that this operation does not take.'
 		: '';
 };
 
@@ -58,13 +55,10 @@ function operation<K extends Id>(
 					'.' +
 					reason(input.error.issues[0]),
 			);
-		const raw = await sendAuthorized(
-			ctx,
-			id,
-			// Every input schema is an object. The client reads the fields its route names.
-			input.data as Record<string, unknown>,
-		);
 		const route: Route = routes[id];
+		// Every input schema is an object. The client reads the fields its route names.
+		const request = named(input.data as Record<string, unknown>);
+		const raw = await sendAuthorized(ctx, id, request);
 		const output = outputs[id].safeParse(raw);
 		// Fields can be missing from a record, but a read that returns none has failed.
 		const empty =
@@ -82,9 +76,7 @@ function operation<K extends Id>(
 						'Paychex accepted ' + id + ', but its reply was unexpected at ') +
 					place(outputs[id], output.error?.issues[0]) +
 					'.' +
-					(routes[id].riskLevel === 'read'
-						? ''
-						: ' Check the outcome before retrying.'),
+					uncertain(route, request.requestId),
 			);
 		// The schema chosen by this ID checked the value. Indexing by it widened the type.
 		return output.data as Output<K>;

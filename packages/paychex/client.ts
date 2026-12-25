@@ -10,7 +10,7 @@ export type Unchecked = unknown;
 type Id = keyof typeof routes;
 // Each operation has its own input, checked by its schema before it gets here.
 type Fields = Record<string, Unchecked>;
-const MAX_REPLY = 32 * 1024 * 1024;
+export const MAX_REPLY = 32 * 1024 * 1024;
 
 export function retryAfter(headers: Headers) {
 	const value = headers.get('retry-after');
@@ -241,6 +241,20 @@ async function readBody(response: Response) {
 	return Buffer.concat(chunks);
 }
 
+/** Every request has a name, so that a change can be sent again as the same one. */
+export const named = <T extends Fields>(args: T) => ({
+	...args,
+	requestId: String(args.requestId ?? randomUUID()),
+});
+/** What an error says when a change may have been made, or was made. */
+export const uncertain = (route: Route, requestId: Unchecked) =>
+	route.riskLevel === 'read'
+		? ''
+		: ' Check the outcome before retrying.' +
+			(route.method === 'POST'
+				? ' To send the same request again, use requestId ' + requestId + '.'
+				: '');
+
 export async function send(
 	key: string,
 	id: string,
@@ -306,15 +320,7 @@ export async function send(
 		if (route.method !== 'GET')
 			headers.set('Content-Type', route.sends ?? 'application/json');
 	}
-	const warning =
-		route.riskLevel === 'read'
-			? ''
-			: ' Check the outcome before retrying.' +
-				(route.method === 'POST'
-					? ' To send the same request again, use requestId ' +
-						args.requestId +
-						'.'
-					: '');
+	const warning = uncertain(route, args.requestId);
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -398,7 +404,8 @@ const printable = (value: string) => value && !/[^!-~]/.test(value);
 export async function sendAuthorized(
 	ctx: { key: string },
 	id: string,
-	args: Fields,
+	// Named by the operation, which also needs the name to check the reply.
+	sent: Fields & { requestId: string },
 	route: Route = routes[id as Id],
 ) {
 	// Made by the key builder in index.ts.
@@ -410,13 +417,12 @@ export async function sendAuthorized(
 		throw new AuthMissingError('paychex', 'api_key');
 	const credentials = { clientId: client_id, clientSecret: key };
 	const token = await accessToken(credentials);
-	// The same for both tries, so that Paychex can tell them for one request.
-	const sent = { ...args, requestId: args.requestId ?? randomUUID() };
 	try {
 		return await send(token, id, sent, route);
 	} catch (error) {
 		if (!(error instanceof ApiError) || error.status !== 401) throw error;
-		// A refused call never ran, so it can be sent once more with a new token.
+		// A refused call never ran, so it can be sent once more with a new token and
+		// the same name.
 		forget(credentials, token);
 		return send(await accessToken(credentials), id, sent, route);
 	}

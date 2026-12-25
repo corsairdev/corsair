@@ -6,7 +6,7 @@ import {
 	toFileOutput,
 } from 'corsair/http';
 import { z } from 'zod';
-import { sendAuthorized } from '../client';
+import { MAX_REPLY, named, sendAuthorized, uncertain } from '../client';
 import type { PaychexContext } from '../index';
 import type { Route } from './routes';
 import { moment, segment } from './types';
@@ -71,7 +71,7 @@ export const fileRoutes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Download a document of a worker. Such documents are often private: pass on only what was asked for.',
+			'Download a document of a worker. Such documents are often private: pass on only what was asked for. The file comes back as it is. Nothing in it is masked, so it can hold full tax IDs and bank account numbers.',
 	},
 	'documents.upload': {
 		method: 'POST',
@@ -102,16 +102,23 @@ export const download: CorsairEndpoint<
 	const input = inputs[id].safeParse(args);
 	if (!input.success) throw invalid(id, input.error);
 	const reply = held.safeParse(
-		await sendAuthorized(ctx, id, input.data, fileRoutes[id]),
+		await sendAuthorized(ctx, id, named(input.data), fileRoutes[id]),
 	);
 	const { document, name } = reply.data?.content[0] ?? {};
 	// data:application/pdf;base64,…
 	const [, type, data] =
 		/^data:([^;,]*);base64,(.+)$/s.exec(document ?? '') ?? [];
 	if (!data) throw new Error('Paychex ' + id + ' returned no file.');
-	return toFileOutput(Buffer.from(data, 'base64'), type, {
-		filename: name ?? undefined,
-	});
+	const output = outputs[id].safeParse(
+		toFileOutput(Buffer.from(data, 'base64'), type, {
+			filename: name ?? undefined,
+			// Without a host that stores files, the default leaves out the content of
+			// a file over 700 kB.
+			maxBytes: MAX_REPLY,
+		}),
+	);
+	if (!output.success) throw new Error('Invalid Paychex ' + id + ' response.');
+	return output.data;
 };
 
 export const upload: CorsairEndpoint<
@@ -140,18 +147,16 @@ export const upload: CorsairEndpoint<
 		new Blob([JSON.stringify(metadata)], { type: 'application/json' }),
 	);
 	body.append('notificationToggle', String(notifyWorker ?? false));
-	const reply = await sendAuthorized(
-		ctx,
-		id,
-		{ requestId, workerId, body },
-		fileRoutes[id],
-	);
+	const { [id]: route } = fileRoutes;
+	const request = named({ requestId, workerId, body });
+	const reply = await sendAuthorized(ctx, id, request, route);
 	const checked = outputs[id].safeParse(reply);
 	if (!checked.success)
 		throw new Error(
 			'Paychex accepted ' +
 				id +
-				', but its reply was unexpected. Check the outcome before retrying.',
+				', but its reply was unexpected.' +
+				uncertain(route, request.requestId),
 		);
 	return checked.data;
 };

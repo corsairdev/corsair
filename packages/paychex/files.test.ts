@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import { endpoints } from './endpoints';
+import { fileSchemas } from './endpoints/files';
 
 jest.mock('./auth', () => ({
 	accessToken: async () => 'mock-access',
@@ -31,6 +33,24 @@ it('returns the document as a file', async () => {
 	});
 	expect(String(spy.mock.calls[0]![0])).toBe(
 		'https://api.paychex.com/workers/W1/documents/97155644',
+	);
+});
+it('returns a document over the usual inline size whole, and checks the result', async () => {
+	const large = Buffer.alloc(3 * 1024 * 1024, 7);
+	const document = 'data:application/pdf;base64,' + large.toString('base64');
+	mock().mockImplementation(async () =>
+		Response.json({ content: [{ name: 'a.pdf', document }] }),
+	);
+	const got = await endpoints.documents.download(ctx, target);
+	expect(got.contentOmitted).toBeUndefined();
+	expect(Buffer.from(got.contentBase64 ?? '', 'base64').equals(large)).toBe(
+		true,
+	);
+	jest
+		.spyOn(fileSchemas['documents.download'].output as z.ZodType, 'safeParse')
+		.mockReturnValueOnce(z.never().safeParse('private'));
+	await expect(endpoints.documents.download(ctx, target)).rejects.toThrow(
+		/^Invalid Paychex documents.download response\.$/,
 	);
 });
 it.each([{ content: [] }, { content: [{ document: 'private' }] }])(
@@ -89,13 +109,25 @@ it('refuses an http link, a bad ID and an unknown field before any request', asy
 	expect(spy).not.toHaveBeenCalled();
 });
 it('says to check when the upload may have worked', async () => {
-	mock()
+	const spy = mock()
 		.mockResolvedValueOnce(Response.json({ content: 'text' }))
 		.mockResolvedValueOnce(Response.json({ status: 'rejected' }))
 		.mockResolvedValueOnce(Response.json({ content: [] }))
 		.mockRejectedValueOnce(new Error('private'));
-	for (let i = 0; i < 4; i++)
-		await expect(endpoints.documents.upload(ctx, upload)).rejects.toThrow(
-			'Check the outcome before retrying',
+	for (let i = 0; i < 4; i++) {
+		const error: Error = await endpoints.documents.upload(ctx, upload).then(
+			() => {
+				throw new Error('taken for done');
+			},
+			(e: Error) => e,
 		);
+		const sent = new Headers(spy.mock.calls[i]![1]?.headers).get(
+			'X-payx-client-correlationId',
+		);
+		expect(sent).toMatch(/^[\w-]{36}$/);
+		expect(error.message).toContain(
+			'Check the outcome before retrying. To send the same request again, use requestId ' +
+				sent,
+		);
+	}
 });

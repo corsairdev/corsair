@@ -940,7 +940,7 @@ export const routes = {
 		query: ['payperiodid'],
 		riskLevel: 'destructive',
 		description:
-			'Remove every check this app added to a pay period that has not been processed, for all workers. That includes the checks other tools added with the same app. Read checks.listForCompany with processed false and filterbyuserid true first, and show what goes.',
+			'Remove every check this app added to a pay period that has not been processed, for all workers. That includes the checks other tools added with the same app. Read checks.listForCompany with processed false and filterbyuserid true first, and show what goes. Paychex picks the checks when this runs, so one that was added after you looked goes too.',
 		empty: true,
 		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},

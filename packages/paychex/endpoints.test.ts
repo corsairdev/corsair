@@ -152,12 +152,13 @@ it('keeps path values inside their segment', async () => {
 	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
-it('names an unknown field without sending it', async () => {
+it('refuses an unknown field without repeating its name', async () => {
 	const spy = mock();
 	const c = byRisk('read');
-	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
-		'Invalid Paychex',
-	);
+	const { message } = await refusal({ ...c, args: { ...c.args, Jane_Doe: 1 } });
+	expect(message).toContain('Invalid Paychex ' + c.id);
+	expect(message).toContain('a field that this operation does not take');
+	expect(message).not.toContain('Jane');
 	expect(spy).not.toHaveBeenCalled();
 });
 it('reports the status, code and wait of a throttled read', async () => {
@@ -345,7 +346,7 @@ it.each<[string, Json, string]>([
 	[
 		'directDeposits.update',
 		{ workerId: 'a', directDepositId: 'b', body: { accountNumber: '1' } },
-		'body. It does not take accountNumber',
+		'body. It has a field that this operation does not take',
 	],
 	[
 		'workers.create',
@@ -364,7 +365,7 @@ it.each<[string, Json, string]>([
 	[
 		'directDeposits.updateMany',
 		{ workerId: 'a', body: [{ directDepositId: 'b', accountNumber: '1' }] },
-		'body.0. It does not take accountNumber',
+		'body.0. It has a field that this operation does not take',
 	],
 	[
 		'workers.setStatus',
@@ -430,12 +431,12 @@ it.each<[string, Json, string]>([
 				},
 			],
 		},
-		'body.0. It does not take currentStatus',
+		'body.0. It has a field that this operation does not take',
 	],
 	[
 		'workers.update',
 		{ workerId: 'a', body: { currentStatus: { statusType: 'TERMINATED' } } },
-		'body. It does not take currentStatus',
+		'body. It has a field that this operation does not take',
 	],
 	[
 		'workers.update',
@@ -1992,6 +1993,33 @@ it('names every change, and keeps the name when it is sent again', async () => {
 		expect(byId[other.id]!.headers).toEqual({
 			'X-payx-client-correlationId': 'requestId',
 		});
+});
+it('names the request in every error after a change was accepted', async () => {
+	const changes = cases.filter((c) => byId[c.id]!.method === 'POST');
+	expect(changes.length).toBeGreaterThan(5);
+	const spy = mock();
+	for (const c of changes)
+		for (const body of [
+			'{"content":"text"}',
+			'{"content":[1]}',
+			'"text"',
+			'{"status":"rejected"}',
+			'{"id":',
+		])
+			for (const requestId of [undefined, 'my-own-request-1']) {
+				spy.mockResolvedValueOnce(new Response(body));
+				const given = requestId ? { ...c.args, requestId } : c.args;
+				const { message } = await refusal({ ...c, args: given });
+				const [, init] = spy.mock.calls.at(-1)!;
+				const sent = new Headers(init?.headers).get(
+					'X-payx-client-correlationId',
+				);
+				expect(sent).toMatch(requestId ? /^my-own-request-1$/ : /^[\w-]{36}$/);
+				expect(message).toContain(
+					'Check the outcome before retrying. To send the same request again, use requestId ' +
+						sent,
+				);
+			}
 });
 it.each(['checks.listForCompany', 'checks.listForWorker', 'checks.get'])(
 	'%s asks for the version that fits the pay period',
