@@ -53,7 +53,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result).toEqual({ id: 'email_1' });
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'emails',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'POST',
 			}),
@@ -82,7 +82,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.data).toHaveLength(2);
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'emails/batch',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'POST',
 			}),
@@ -98,7 +98,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.id).toBe('email_1');
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'emails/email_1/cancel',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'POST',
 			}),
@@ -115,7 +115,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.id).toBe('email_1');
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'emails/email_1',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'GET',
 			}),
@@ -128,7 +128,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.data).toEqual([]);
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'emails',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'GET',
 			}),
@@ -144,7 +144,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.id).toBe('dom_1');
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'domains',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'POST',
 			}),
@@ -161,7 +161,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.id).toBe('dom_1');
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'domains/dom_1',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'GET',
 			}),
@@ -174,7 +174,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.data).toEqual([]);
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'domains',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'GET',
 			}),
@@ -190,7 +190,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.id).toBe('dom_1');
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'domains/dom_1/verify',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'POST',
 			}),
@@ -202,14 +202,14 @@ describe('Resend endpoints routing & event logging', () => {
 		await Domains.verify(ctx, { id: 'dom_1', scope: ['forge'] });
 		expect(mockMakeResendRequest).toHaveBeenLastCalledWith(
 			'domains/dom_1/verify',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			{ method: 'POST', body: { scope: ['forge'] } },
 		);
 		mockMakeResendRequest.mockResolvedValueOnce({ id: 'dom_1' } as any);
 		await Domains.verify(ctx, { id: 'dom_1' });
 		expect(mockMakeResendRequest).toHaveBeenLastCalledWith(
 			'domains/dom_1/verify',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			{ method: 'POST' },
 		);
 	});
@@ -224,7 +224,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.deleted).toBe(true);
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'domains/dom_1',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'DELETE',
 			}),
@@ -240,7 +240,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.id).toBe('c_1');
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'contacts',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'POST',
 			}),
@@ -256,7 +256,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.id).toBe('c_1');
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'contacts/c_1',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'GET',
 			}),
@@ -269,7 +269,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.data).toEqual([]);
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'contacts',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'GET',
 			}),
@@ -288,7 +288,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.id).toBe('c_1');
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'contacts/c_1',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'PATCH',
 			}),
@@ -305,7 +305,7 @@ describe('Resend endpoints routing & event logging', () => {
 		expect(result.deleted).toBe(true);
 		expect(mockMakeResendRequest).toHaveBeenCalledWith(
 			'contacts/c_1',
-			're_test_key',
+			expect.objectContaining({ key: 're_test_key' }),
 			expect.objectContaining({
 				method: 'DELETE',
 			}),

@@ -1,9 +1,28 @@
 displayName: Resend
 description: Send and schedule email, run broadcasts to segments, manage contacts, topics, templates, domains, webhooks and API keys, read received email and logs, and work agent inboxes.
+recommendedAuth: api_key
+authInstructions:
+  managed: Sign in with Resend through Corsair Hub, with no key to paste. It works once Hub offers Resend sign-in. Until then,
+    use an API key or your own OAuth client.
+  oauth_2: 'Register a client once with [`POST https://api.resend.com/oauth/register`](https://resend.com/docs/api-reference/oauth/register).
+    Send your callback URL in `redirect_uris`, `token_endpoint_auth_method: "client_secret_post"` and `scope: "full_access"`,
+    then save the `client_id` and `client_secret` it returns.'
 connect:
   check:
     op: usage.get
     refused: { status: 400, says: api key is invalid }
+overviewNote: |
+  Connect with an API key or by signing in with Resend. Each connection uses one of the two, never both.
+
+  | | API key | Sign-in |
+  | --- | --- | --- |
+  | What it reaches | What the key allows (full access, or sending only) | Every operation, as a key with full access does |
+  | How long it lasts | Until you delete the key | Tokens renew by themselves. After 60 days without a call, sign in again |
+  | Webhooks | `webhooks.create` returns the signing secret | The same |
+
+  **Webhooks.** Either way, Corsair checks deliveries with the webhook's signing secret, not with the key or the sign-in. Store it as the account's `webhook_signature`.
+
+  **`oauthGrants.revoke` can end your own sign-in.** The list from `oauthGrants.list` includes the connection Corsair uses.
 examples:
   read:
     path: emails.list

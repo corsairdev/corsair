@@ -1,0 +1,41 @@
+/** What a request reads from the endpoint context to send a key or a sign-in token. */
+export type ResendCaller = {
+	key: string;
+	authType?: string;
+	/** Set by core for a sign-in: asks for a new access token. */
+	_refreshAuth?: () => Promise<string>;
+};
+
+/** True for a connection that signed in with Resend, false for an API key. */
+export function isSignedIn(ctx: { authType?: string }): boolean {
+	return ctx.authType === 'managed' || ctx.authType === 'oauth_2';
+}
+
+const renewed = new WeakSet<object>();
+
+/**
+ * Sends one request. When Resend refuses a sign-in token with 401, the token is
+ * renewed once per call and only the refused request is sent again: it never
+ * ran, so this is safe for writes too. An API key is never renewed.
+ */
+export async function withRenewal<T>(
+	ctx: ResendCaller,
+	send: (key: string) => Promise<T>,
+): Promise<T> {
+	try {
+		return await send(ctx.key);
+	} catch (error) {
+		if (
+			!isSignedIn(ctx) ||
+			!ctx._refreshAuth ||
+			renewed.has(ctx) ||
+			(error as { status?: number } | null)?.status !== 401
+		) {
+			throw error;
+		}
+		renewed.add(ctx);
+		// Later requests of the same call start with the new token.
+		ctx.key = await ctx._refreshAuth();
+		return send(ctx.key);
+	}
+}
