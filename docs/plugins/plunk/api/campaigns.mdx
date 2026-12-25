@@ -114,8 +114,8 @@ await corsair.plunk.api.campaigns.cancel({ id: '53156334-89cd-4612-86f2-4704d390
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| number \| string \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `success` | `boolean \| number \| string` | Yes | — |
+| `data` | `object` | Yes | — |
 | `revertPending` | `boolean \| number \| string \| null` | No | — |
 | `message` | `string \| number \| null` | No | — |
 
@@ -164,7 +164,7 @@ await corsair.plunk.api.campaigns.cancel({ id: '53156334-89cd-4612-86f2-4704d390
     condition?: Record<string, JsonValue> | null
   } | null,
   audienceCondition?: Record<string, JsonValue> | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -204,7 +204,7 @@ await corsair.plunk.api.campaigns.create({
 | `from` | `string` | Yes | Sender address, on a verified domain of the project. |
 | `fromName` | `string` | No | — |
 | `replyTo` | `string` | No | — |
-| `type` | `TRANSACTIONAL \| MARKETING \| HEADLESS` | Yes | MARKETING adds an unsubscribe link and only reaches subscribed contacts. HEADLESS only reaches them too, without the link. TRANSACTIONAL reaches everyone. |
+| `type` | `TRANSACTIONAL \| MARKETING \| HEADLESS` | Yes | In campaigns and workflows, MARKETING adds an unsubscribe link and only reaches subscribed contacts, HEADLESS only reaches them too, without the link, and TRANSACTIONAL reaches everyone. See emails.send for what it does there. |
 | `audienceType` | `ALL \| SEGMENT \| FILTERED` | Yes | ALL is every contact, SEGMENT needs segmentId, FILTERED needs audienceCondition. |
 | `segmentId` | `string \| number` | No | — |
 | `audienceCondition` | `object` | No | Who gets it, for FILTERED. The filters of a group all have to match, and logic joins the groups. |
@@ -717,7 +717,7 @@ await corsair.plunk.api.campaigns.listRecipients({ id: '53156334-89cd-4612-86f2-
 
 `campaigns.send`
 
-Send a draft to its whole audience, now or at a time. Plunk forbids cold email: write only to people who agreed.
+Send a draft to its whole audience, now or at a time. A campaign that is scheduled already goes out now when no time is given. Who gets it is worked out when it is sent. TRANSACTIONAL also reaches people who unsubscribed. Plunk forbids cold email: write only to people who agreed.
 
 **Risk:** `destructive`
 
@@ -738,8 +738,8 @@ await corsair.plunk.api.campaigns.send({ id: '53156334-89cd-4612-86f2-4704d39044
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| number \| string \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `success` | `boolean \| number \| string` | Yes | — |
+| `data` | `object` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
@@ -787,7 +787,7 @@ await corsair.plunk.api.campaigns.send({ id: '53156334-89cd-4612-86f2-4704d39044
     condition?: Record<string, JsonValue> | null
   } | null,
   audienceCondition?: Record<string, JsonValue> | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -821,7 +821,7 @@ await corsair.plunk.api.campaigns.sendTest({ id: '53156334-89cd-4612-86f2-4704d3
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| number \| string \| null` | No | — |
+| `success` | `boolean \| number \| string` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
 
 
@@ -967,7 +967,7 @@ await corsair.plunk.api.campaigns.update({ id: '53156334-89cd-4612-86f2-4704d390
 | `from` | `string` | No | Sender address, on a verified domain of the project. |
 | `fromName` | `string \| null` | No | — |
 | `replyTo` | `string \| null` | No | — |
-| `type` | `TRANSACTIONAL \| MARKETING \| HEADLESS` | No | MARKETING adds an unsubscribe link and only reaches subscribed contacts. HEADLESS only reaches them too, without the link. TRANSACTIONAL reaches everyone. |
+| `type` | `TRANSACTIONAL \| MARKETING \| HEADLESS` | No | In campaigns and workflows, MARKETING adds an unsubscribe link and only reaches subscribed contacts, HEADLESS only reaches them too, without the link, and TRANSACTIONAL reaches everyone. See emails.send for what it does there. |
 | `audienceType` | `ALL \| SEGMENT \| FILTERED` | No | ALL is every contact, SEGMENT needs segmentId, FILTERED needs audienceCondition. |
 | `segmentId` | `string \| number` | No | — |
 | `audienceCondition` | `object` | No | Who gets it, for FILTERED. The filters of a group all have to match, and logic joins the groups. |

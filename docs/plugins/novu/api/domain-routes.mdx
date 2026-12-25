@@ -1,0 +1,372 @@
+---
+title: "Novu API: Domain Routes"
+sidebarTitle: "Domain Routes"
+description: "Novu API reference for Domain Routes: 6 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`domainRoutes.create`
+
+Send the email of an address to an agent or a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.domainRoutes.create({
+	domain: 'mail.example.org',
+	body: { address: 'help', type: 'agent', agentId: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: string,
+  agentId?: string | number,
+  type: agent | webhook,
+  data?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _domainId?: string | number | null,
+  address?: string | null,
+  agentId?: string | number | null,
+  type?: string | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  data?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`domainRoutes.get`
+
+Get one address of a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.domainRoutes.get({ domain: 'mail.example.org', address: 'help' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `address` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _domainId?: string | number | null,
+  address?: string | null,
+  agentId?: string | number | null,
+  type?: string | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  data?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domainRoutes.list`
+
+List which addresses of a domain go to which agent or webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.domainRoutes.list({ domain: 'mail.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `after` | `string` | No | Cursor for pagination indicating the starting point after which to fetch results. |
+| `before` | `string` | No | Cursor for pagination indicating the ending point before which to fetch results. |
+| `limit` | `number` | No | Limit the number of items to return. Default 10. |
+| `orderDirection` | `ASC \| DESC` | No | Direction of sorting |
+| `orderBy` | `string` | No | Field to order by |
+| `includeCursor` | `boolean` | No | Include cursor item in response |
+| `agentId` | `string \| number` | No | Agent identifier to filter routes by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `totalCountCapped` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _domainId?: string | number | null,
+  address?: string | null,
+  agentId?: string | number | null,
+  type?: string | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  data?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`domainRoutes.remove`
+
+Stop receiving email at an address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.domainRoutes.remove({ domain: 'mail.example.org', address: 'help' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `address` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## test
+
+`domainRoutes.test`
+
+Send a test email through an address to its agent or webhook, which acts on it. dryRun only shows what would be sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.domainRoutes.test({
+	domain: 'mail.example.org',
+	address: 'help',
+	body: {
+		from: { address: 'sam@example.org' },
+		subject: 'Where is my order?',
+		text: 'Order 1001',
+		dryRun: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `address` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from: {
+    address: string,
+    name?: string
+  },
+  subject: string,
+  text?: string,
+  html?: string,
+  dryRun: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  matched?: boolean | null,
+  dryRun?: boolean | null,
+  domainStatus?: string | null,
+  mxRecordConfigured?: boolean | null,
+  type?: string | null,
+  wouldDeliverTo?: string | null,
+  payload?: Record<string, JsonValue> | null,
+  webhook?: {
+    skipped?: boolean | null,
+    latencyMs?: number | string | null
+  } | null,
+  agent?: {
+    agentId?: string | number | null,
+    httpStatus?: number | string | null,
+    agentReply?: JsonValue | null,
+    latencyMs?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`domainRoutes.update`
+
+Change where the email of an address goes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.domainRoutes.update({
+	domain: 'mail.example.org',
+	address: 'help',
+	body: { type: 'agent', agentId: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `address` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  agentId?: string | number,
+  type?: agent | webhook,
+  data?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _domainId?: string | number | null,
+  address?: string | null,
+  agentId?: string | number | null,
+  type?: string | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  data?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

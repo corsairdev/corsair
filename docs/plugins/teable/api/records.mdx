@@ -1,0 +1,1024 @@
+---
+title: "Teable API: Records"
+sidebarTitle: "Records"
+description: "Teable API reference for Records: 17 `teable.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teable API reference](/plugins/teable/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clickButton
+
+`records.clickButton`
+
+Press a button field. It starts the automation behind the button, which can send messages or change data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.records.clickButton({ tableId: 'tblR8kT2pVqXyZ1aBcD', recordId: 'recR8kT2pVqXyZ1aBcD', fieldId: 'fldR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `recordId` | `number \| string` | Yes | — |
+| `fieldId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| null` | No | — |
+| `tableId` | `string \| null` | No | — |
+| `fieldId` | `string \| null` | No | — |
+| `record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  fields: Record<string, JsonValue>,
+  autoNumber?: number | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null,
+  createdBy?: string | null,
+  lastModifiedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`records.create`
+
+Add up to 1,000 records. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.records.create({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	body: {
+		fieldKeyType: 'name',
+		typecast: true,
+		records: [{
+			fields: { Task: 'Write the brief', Status: 'Todo' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  records: {
+    fields: Record<string, JsonValue>
+  }[],
+  fieldKeyType?: name | id | dbFieldName,
+  typecast?: boolean,
+  order?: {
+    viewId: string,
+    anchorId: string,
+    position: before | after
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  fields: Record<string, JsonValue>,
+  autoNumber?: number | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null,
+  createdBy?: string | null,
+  lastModifiedBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`records.delete`
+
+Delete one record. The Teable reference calls this permanent. trash.listItems shows whether it can still be restored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.records.delete({ tableId: 'tblR8kT2pVqXyZ1aBcD', recordId: 'recR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `recordId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`records.deleteMany`
+
+Delete the named records. The Teable reference calls this permanent. trash.listItems shows whether they can still be restored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.records.deleteMany({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	recordIds: ['recR8kT2pVqXyZ1aBcD', 'recS9kT2pVqXyZ1aBcD'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `recordIds` | `string[]` | Yes | Up to 200, because they go in the address of the request. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## duplicate
+
+`records.duplicate`
+
+Copy a record. If a user field has notifications on, Teable tells each person in the copied record, by email too. Automations of the table can run on it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.records.duplicate({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	recordId: 'recR8kT2pVqXyZ1aBcD',
+	body: { viewId: 'viwR8kT2pVqXyZ1aBcD', anchorId: 'recR8kT2pVqXyZ1aBcD', position: 'after' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `recordId` | `number \| string` | Yes | — |
+| `body` | `object` | No | Where to place the copy in a view. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  viewId: string,
+  anchorId: string,
+  position: before | after
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  fields: Record<string, JsonValue>,
+  autoNumber?: number | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null,
+  createdBy?: string | null,
+  lastModifiedBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fillWithAi
+
+`records.fillWithAi`
+
+Fill one cell of an AI field. It uses the AI credits of the space and replaces the value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.records.fillWithAi({ tableId: 'tblR8kT2pVqXyZ1aBcD', recordId: 'recR8kT2pVqXyZ1aBcD', fieldId: 'fldR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `recordId` | `number \| string` | Yes | — |
+| `fieldId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`records.get`
+
+Read one record.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.records.get({ tableId: 'tblR8kT2pVqXyZ1aBcD', recordId: 'recR8kT2pVqXyZ1aBcD', fieldKeyType: 'name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `recordId` | `number \| string` | Yes | — |
+| `projection` | `string[]` | No | — |
+| `cellFormat` | `json \| text` | No | — |
+| `fieldKeyType` | `name \| id \| dbFieldName` | No | How fields are named in the request and the reply. The default is name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `autoNumber` | `number \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+
+
+
+---
+
+## getHistory
+
+`records.getHistory`
+
+List the changes of one record with the values before and after. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.records.getHistory({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	recordId: 'recR8kT2pVqXyZ1aBcD',
+	fieldIds: ['fldR8kT2pVqXyZ1aBcD'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `recordId` | `number \| string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `fieldIds` | `string[]` | No | — |
+| `createdByIds` | `string[]` | No | Changes by these users. |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `historyList` | `object[]` | Yes | — |
+| `userMap` | `JsonValue \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="historyList full type">
+
+```text
+{
+  id?: number | string | null,
+  tableId?: number | string | null,
+  recordId?: number | string | null,
+  fieldId?: number | string | null,
+  before?: JsonValue | null,
+  after?: JsonValue | null,
+  createdTime?: string | null,
+  createdBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`records.list`
+
+List records, filtered, sorted and searched. A filter on a field that does not exist is ignored, so check the field ID before you change or delete what this returns. Page with skip, or with nextCursor from extra. A take of more than 100 is refused for personal access tokens made since September 10, 2026.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.records.list({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	projection: ['Task', 'Status'],
+	fieldKeyType: 'name',
+	filter: {
+		conjunction: 'and',
+		filterSet: [{ fieldId: 'fldR8kT2pVqXyZ1aBcD', operator: 'is', value: 'Todo' }],
+	},
+	search: ['brief', 'fldR8kT2pVqXyZ1aBcD', 'true'],
+	orderBy: [{ fieldId: 'fldR8kT2pVqXyZ1aBcD', order: 'desc' }],
+	take: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `projection` | `string[]` | No | Only these fields, named as fieldKeyType says. |
+| `cellFormat` | `json \| text` | No | — |
+| `fieldKeyType` | `name \| id \| dbFieldName` | No | How fields are named in the request and the reply. The default is name. |
+| `viewId` | `string` | No | Use the filter, sort and visible fields of this view. |
+| `filter` | `object` | No | Conditions on fields, such as &#123;"conjunction":"and","filterSet":[&#123;"fieldId":"fld…","operator":"is","value":"Done"&#125;]&#125;. Groups can be nested twice. Teable ignores a condition on a field that does not exist. |
+| `filterByTql` | `string` | No | A filter written as text, such as &#123;Status&#125; = 'Done' AND &#123;Amount&#125; &gt; 5. |
+| `search` | `string[]` | No | Text to find, then optionally the field ID to look in, then "true" to return only the matches, such as ["mug","fld…","true"]. |
+| `ignoreViewQuery` | `boolean` | No | Ignore the filter and sort of the view. |
+| `orderBy` | `object[]` | No | — |
+| `selectedRecordIds` | `string[]` | No | Only these records. |
+| `take` | `number` | No | How many to return. The default is 100. |
+| `skip` | `number` | No | How many to skip. |
+| `cursor` | `string` | No | nextCursor of the page before, with the same filter and sort. Not together with skip. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  conjunction: and | or,
+  filterSet: (
+    {
+      fieldId: string,
+      operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+      value?: JsonValue,
+      isSymbol?: boolean
+    } | {
+      conjunction: and | or,
+      filterSet: (
+        {
+          fieldId: string,
+          operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+          value?: JsonValue,
+          isSymbol?: boolean
+        } | {
+          conjunction: and | or,
+          filterSet: {
+            fieldId: string,
+            operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+            value?: JsonValue,
+            isSymbol?: boolean
+          }[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="orderBy full type">
+
+```text
+{
+  fieldId: string,
+  order: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `extra` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  fields: Record<string, JsonValue>,
+  autoNumber?: number | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null,
+  createdBy?: string | null,
+  lastModifiedBy?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFieldUsers
+
+`records.listFieldUsers`
+
+List the people chosen in a user field across the table.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.records.listFieldUsers({ tableId: 'tblR8kT2pVqXyZ1aBcD', fieldId: 'fldR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `fieldId` | `string` | Yes | — |
+| `skip` | `number` | No | How many to skip. |
+| `take` | `number` | No | How many to return. The default is 50. |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: number | string | null,
+  userName?: string | null,
+  email?: string | null,
+  avatar?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHistory
+
+`records.listHistory`
+
+List the changes of all records in a table with the values before and after. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.records.listHistory({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	startDate: '2026-12-01T00:00:00Z',
+	createdByIds: ['usrR8kT2pVqXyZ1aBcD'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `fieldIds` | `string[]` | No | — |
+| `createdByIds` | `string[]` | No | Changes by these users. |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `historyList` | `object[]` | Yes | — |
+| `userMap` | `JsonValue \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="historyList full type">
+
+```text
+{
+  id?: number | string | null,
+  tableId?: number | string | null,
+  recordId?: number | string | null,
+  fieldId?: number | string | null,
+  before?: JsonValue | null,
+  after?: JsonValue | null,
+  createdTime?: string | null,
+  createdBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetButton
+
+`records.resetButton`
+
+Set the click count of a button field back to zero, so it can be pressed again.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.records.resetButton({ tableId: 'tblR8kT2pVqXyZ1aBcD', recordId: 'recR8kT2pVqXyZ1aBcD', fieldId: 'fldR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `recordId` | `number \| string` | Yes | — |
+| `fieldId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `autoNumber` | `number \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+
+
+
+---
+
+## submitForm
+
+`records.submitForm`
+
+Send in a form view as a person would. It adds a record and runs the automations that wait for the form, which can send messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.records.submitForm({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	body: {
+		viewId: 'viwR8kT2pVqXyZ1aBcD',
+		fields: { fldR8kT2pVqXyZ1aBcD: 'Write the brief' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  viewId: string,
+  fields: Record<string, JsonValue>,
+  typecast?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `autoNumber` | `number \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`records.update`
+
+Change some fields of a record. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.records.update({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	recordId: 'recR8kT2pVqXyZ1aBcD',
+	body: {
+		fieldKeyType: 'name',
+		record: {
+			fields: { Status: 'Done', Notes: null },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `recordId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  record: {
+    fields: Record<string, JsonValue>
+  },
+  fieldKeyType?: name | id | dbFieldName,
+  typecast?: boolean,
+  order?: {
+    viewId: string,
+    anchorId: string,
+    position: before | after
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `autoNumber` | `number \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+
+
+
+---
+
+## updateMany
+
+`records.updateMany`
+
+Change some fields of several records at once. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.records.updateMany({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	body: {
+		fieldKeyType: 'name',
+		records: [{
+			id: 'recR8kT2pVqXyZ1aBcD',
+			fields: { Status: 'Done' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  records: {
+    id: string,
+    fields: Record<string, JsonValue>
+  }[],
+  fieldKeyType?: name | id | dbFieldName,
+  typecast?: boolean,
+  order?: {
+    viewId: string,
+    anchorId: string,
+    position: before | after
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  fields: Record<string, JsonValue>,
+  autoNumber?: number | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null,
+  createdBy?: string | null,
+  lastModifiedBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadAttachment
+
+`records.uploadAttachment`
+
+Add a file to an attachment field of a record. It is added after the files that are already there. Automations of the table can run on it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.records.uploadAttachment({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	recordId: 'recR8kT2pVqXyZ1aBcD',
+	fieldId: 'fldR8kT2pVqXyZ1aBcD',
+	file: 'https://example.org/photo.jpg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `tableId` | `number \| string` | Yes | — |
+| `recordId` | `number \| string` | Yes | — |
+| `fieldId` | `number \| string` | Yes | An attachment field. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `autoNumber` | `number \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+
+
+
+---
+
+## upsert
+
+`records.upsert`
+
+Sync records from another source by a unique field, such as an order number. Records without a match are created. For a match, update overwrites the fields you send, ignore skips it, and error refuses the whole request. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.records.upsert({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	body: {
+		fieldKeyType: 'id',
+		matchField: 'fldOrderNumber',
+		onConflict: 'update',
+		records: [{
+			fields: { fldOrderNumber: 'ORDER-001', fldStatus: 'Paid' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  matchField: string,
+  onConflict: error | ignore | update,
+  records: {
+    fields: Record<string, JsonValue>
+  }[],
+  fieldKeyType?: name | id | dbFieldName,
+  typecast?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index: number,
+  status: string,
+  recordId?: string | null,
+  record?: {
+    id: string,
+    name?: string | null,
+    fields: Record<string, JsonValue>,
+    autoNumber?: number | null,
+    createdTime?: string | null,
+    lastModifiedTime?: string | null,
+    createdBy?: string | null,
+    lastModifiedBy?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  requested?: number | null,
+  created?: number | null,
+  updated?: number | null,
+  unchanged?: number | null,
+  skipped?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

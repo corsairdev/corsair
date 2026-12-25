@@ -111,7 +111,7 @@ await corsair.plunk.api.emails.get({ id: '6aa4ae4e-110a-40ed-9239-7aeaaa6a69ff' 
 
 `emails.getBody`
 
-Get the HTML of an email as it was sent.
+Get the HTML of an email as it was sent. It can hold codes and links that only the recipient should have.
 
 **Risk:** `read`
 
@@ -191,7 +191,7 @@ await corsair.plunk.api.emails.reschedule({ id: '6aa4ae4e-110a-40ed-9239-7aeaaa6
 
 `emails.send`
 
-Send an email to one or more people, from a template or with a subject and body. Each address gets an email of its own and becomes a contact if it is none. Plunk forbids cold email.
+Send an email to one or more people, from a template or with a subject and body. Each address gets an email of its own and becomes a contact if it is none, unsubscribed without subscribed. For mail to one person at a time, such as a receipt: it reaches people who unsubscribed too and has no unsubscribe link. Only a MARKETING template is refused for them, and it takes one address here, so use campaigns for news and offers. Each email costs a credit, two with attachments. A refused email can still have added or changed the contact. Plunk forbids cold email.
 
 **Risk:** `destructive`
 
@@ -210,7 +210,7 @@ await corsair.plunk.api.emails.send({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `to` | `object[]` | Yes | — |
+| `to` | `string \| object \| object[]` | Yes | Who gets it: one address, or a list with addresses and names. A name is saved as data.name of the contact. |
 | `template` | `string` | No | Id of a template. |
 | `subject` | `string` | No | Needed without a template. |
 | `body` | `string` | No | HTML, needed without a template. |
@@ -219,15 +219,18 @@ await corsair.plunk.api.emails.send({
 | `data` | `Record<string, JsonValue>` | No | Values for the text, such as firstName. They are saved on the contact, except those given as &#123; "value": ..., "persistent": false &#125;. |
 | `subscribed` | `boolean` | No | Sets whether these people get marketing emails. Leave it out to change nothing. |
 | `headers` | `Record<string, string>` | No | Extra headers. |
-| `delivery` | `object` | No | at is when to send it, up to 30 days ahead. throttle skips people who got it lately, and they come back with status throttled. |
+| `delivery` | `object` | No | at is when to send it, such as 2027-01-15T09:00:00Z, up to 30 days ahead. throttle skips people who got it within window, and they come back with status throttled. With scope project, one person gets it and the others are skipped. |
 | `attachments` | `object[]` | No | Files, up to 10 MB together. |
-| `idempotencyKey` | `string` | No | Own unique text for this email. For 24 hours, a second call with it is refused and sends nothing. |
+| `idempotencyKey` | `string` | No | Own unique text for this email. For 24 hours, a second call with it is refused and sends nothing. A call that Plunk refused does not count, also when some people got their email before that. |
 
 <AccordionGroup>
 <Accordion title="to full type">
 
 ```text
-{
+string | {
+  email: string,
+  name?: string
+} | {
   email: string,
   name?: string
 }[]
@@ -250,7 +253,7 @@ await corsair.plunk.api.emails.send({
 {
   at?: string,
   throttle?: {
-    window?: string,
+    window: string,
     key?: string,
     scope?: recipient | project
   }

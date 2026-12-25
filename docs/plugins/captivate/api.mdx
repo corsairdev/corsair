@@ -1,0 +1,1628 @@
+---
+title: "Captivate API reference"
+sidebarTitle: "API"
+description: "API reference for the Captivate plugin in Corsair: every `captivate.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Analytics
+
+### compareEpisodes
+
+`analytics.compareEpisodes`
+
+Compare the downloads of episodes since each of them came out.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.compareEpisodes({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	body: [{ id: '1b2c3d4e-1111-4222-8333-444455556666', title: 'My Episode Title', published_date: '2026-11-30' }, { id: '9c8d7e6f-1111-4222-8333-444455556666', title: 'My Episode Title 2', published_date: '2026-11-01' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  title: string,
+  published_date: string | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+### getAverage
+
+`analytics.getAverage`
+
+Get the average downloads of a show per stretch of days.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getAverage({ show_id: '8a7b6c5d-1111-4222-8333-444455556666', intervalDays: 28 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `intervalDays` | `number` | Yes | Length of a stretch, such as 28. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `number \| string` | Yes | — |
+| `average` | `number \| string \| null` | No | — |
+| `numberOfIntervals` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### getEpisodeMonthly
+
+`analytics.getEpisodeMonthly`
+
+Get the downloads of an episode for each of the last 12 months.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getEpisodeMonthly({ show_id: '8a7b6c5d-1111-4222-8333-444455556666', episode_id: '1b2c3d4e-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `episode_id` | `string \| number` | Yes | Episode ID, from episodes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `past_12_months` | `object[]` | Yes | — |
+| `this_month` | `number \| null` | No | — |
+| `total_downloads_in_past_12_months` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="past_12_months full type">
+
+```text
+{
+  x: string,
+  y: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getEpisodeOverview
+
+`analytics.getEpisodeOverview`
+
+Get downloads and unique listeners of one episode in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getEpisodeOverview({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	episode_id: '1b2c3d4e-1111-4222-8333-444455556666',
+	start: '2026-11-01',
+	end: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `episode_id` | `string \| number` | Yes | Episode ID, from episodes.list. |
+| `start` | `string \| string` | Yes | Start of the period, such as 2026-11-01. |
+| `end` | `string \| string` | Yes | End of the period. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `number \| string \| null` | No | — |
+| `unique_listeners` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### getEpisodeRange
+
+`analytics.getEpisodeRange`
+
+Split the downloads of one episode in a period by place, app, system, device or private subscriber.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getEpisodeRange({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	episode_id: '1b2c3d4e-1111-4222-8333-444455556666',
+	body: {
+		start: '2026-11-01',
+		end: '2026-11-30',
+		interval: '1d',
+		timezone: 'America/New_York',
+		countryCode: null,
+		types: ['byLocation', 'byUserAgentDevice'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `episode_id` | `string \| number` | Yes | Episode ID, from episodes.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start: string | string,
+  end: string | string,
+  interval: string,
+  timezone: string,
+  countryCode: string | null,
+  types: (byLocation | byUserAgentBrowser | byUserAgentOs | byUserAgentDevice | byPrivateSubscriber)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+### getEpisodeTotal
+
+`analytics.getEpisodeTotal`
+
+Get all downloads an episode ever had.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getEpisodeTotal({ show_id: '8a7b6c5d-1111-4222-8333-444455556666', episode_id: '1b2c3d4e-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `episode_id` | `string \| number` | Yes | Episode ID, from episodes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `number \| string` | Yes | — |
+
+
+
+---
+
+### getMonthly
+
+`analytics.getMonthly`
+
+Get the downloads of a show for each of the last 12 months.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getMonthly({ show_id: '8a7b6c5d-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `past_12_months` | `object[]` | Yes | — |
+| `this_month` | `number \| null` | No | — |
+| `total_downloads_in_past_12_months` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="past_12_months full type">
+
+```text
+{
+  x: string,
+  y: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getOverview
+
+`analytics.getOverview`
+
+Get downloads and unique listeners of a show in a period, with its top episodes if you ask.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getOverview({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	start: '2026-11-01',
+	end: '2026-11-30',
+	includeTopEpisodes: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `start` | `string \| string` | Yes | Start of the period, such as 2026-11-01. |
+| `end` | `string \| string` | Yes | End of the period. |
+| `includeTopEpisodes` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `number \| string \| null` | No | — |
+| `unique_listeners` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### getRange
+
+`analytics.getRange`
+
+Split the downloads of a show in a period by place, app, system, device, episode or private subscriber.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getRange({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	body: {
+		start: '2026-11-01',
+		end: '2026-11-30',
+		interval: '1d',
+		timezone: 'America/New_York',
+		countryCode: null,
+		types: ['byLocation', 'byUserAgentDevice'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start: string | string,
+  end: string | string,
+  interval: string,
+  timezone: string,
+  countryCode: string | null,
+  types: (byLocation | byUserAgentBrowser | byUserAgentOs | byUserAgentDevice | byEpisode | byPrivateSubscriber)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+### getTotal
+
+`analytics.getTotal`
+
+Get all downloads a show ever had.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getTotal({ show_id: '8a7b6c5d-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `number \| string` | Yes | — |
+
+
+
+---
+
+### getWebPlayer
+
+`analytics.getWebPlayer`
+
+See how far people listened to an episode in the web player. averageCoverage gives the share of listeners who heard each part. Its keys are seconds from the start, in Captivate's example one for every 10 seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.analytics.getWebPlayer({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	episode_id: '1b2c3d4e-1111-4222-8333-444455556666',
+	body: {
+		dateRange: { gte: '2026-11-01', lte: '2026-11-30' },
+		duration: '1700',
+		timezone: 'America/New_York',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `episode_id` | `string \| number` | Yes | Episode ID, from episodes.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dateRange: {
+    gte: string | string,
+    lte: string | string
+  },
+  duration: string,
+  timezone: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listenerCount` | `number` | Yes | — |
+| `averagePercentageListened` | `number \| null` | No | — |
+| `averageCoverage` | `Record<string, number> \| null` | No | — |
+
+
+
+---
+
+## Episodes
+
+### get
+
+`episodes.get`
+
+Get one episode.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.episodes.get({ episode_id: '1b2c3d4e-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode_id` | `string \| number` | Yes | Episode ID, from episodes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `episode` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="episode full type">
+
+```text
+{
+  id: string,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`episodes.list`
+
+List every episode of a show, drafts and scheduled ones too. There is one long page.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.episodes.list({ show_id: '8a7b6c5d-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `episodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="episodes full type">
+
+```text
+{
+  id: string,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listScheduled
+
+`episodes.listScheduled`
+
+List the episodes of a show that are scheduled to go out.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.episodes.listScheduled({ show_id: '8a7b6c5d-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `episodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="episodes full type">
+
+```text
+{
+  id: string,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`episodes.publish`
+
+Publish an episode now. It goes out to every subscriber and to the podcast apps. With a later date Captivate only schedules it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.captivate.api.episodes.publish({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	title: 'My Demo Episode',
+	media_id: '9c8d7e6f-1111-4222-8333-444455556666',
+	date: '2026-12-01T09:00:00',
+	shownotes: 'In this episode',
+	episode_type: 'full',
+	episode_season: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `title` | `string` | Yes | — |
+| `itunes_title` | `string` | No | Title for Apple Podcasts, if it differs. |
+| `shownotes` | `string` | No | Show notes. They may hold HTML. |
+| `summary` | `string` | No | Summary for Apple Podcasts. |
+| `itunes_subtitle` | `string` | No | — |
+| `author` | `string` | No | — |
+| `episode_art` | `string` | No | Address of a picture for this episode. |
+| `explicit` | `clean \| explicit` | No | The setting of the show counts if you leave it out. |
+| `episode_type` | `full \| bonus \| trailer` | No | A trailer should be under 10 minutes. |
+| `episode_season` | `number` | No | Season number. |
+| `episode_number` | `number` | No | Episode number. It matters for serial shows. |
+| `donation_link` | `string` | No | — |
+| `donation_text` | `string` | No | — |
+| `link` | `string` | No | Website of the episode. |
+| `media_id` | `string` | Yes | Audio of the episode, from media.upload or media.list. |
+| `date` | `string` | Yes | Now or earlier, in the time zone of the show, such as 2026-12-01T09:00:00. A later date needs episodes.schedule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `record` | `object \| null` | No | — |
+| `episode` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="episode full type">
+
+```text
+{
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+} | {
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### saveDraft
+
+`episodes.saveDraft`
+
+Create a draft episode. Nothing is published.
+
+**Risk:** `write`
+
+```ts
+await corsair.captivate.api.episodes.saveDraft({ show_id: '8a7b6c5d-1111-4222-8333-444455556666', title: 'My Demo Episode', shownotes: 'Notes to follow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `title` | `string` | Yes | — |
+| `itunes_title` | `string` | No | Title for Apple Podcasts, if it differs. |
+| `shownotes` | `string` | No | Show notes. They may hold HTML. |
+| `summary` | `string` | No | Summary for Apple Podcasts. |
+| `itunes_subtitle` | `string` | No | — |
+| `author` | `string` | No | — |
+| `episode_art` | `string` | No | Address of a picture for this episode. |
+| `explicit` | `clean \| explicit` | No | The setting of the show counts if you leave it out. |
+| `episode_type` | `full \| bonus \| trailer` | No | A trailer should be under 10 minutes. |
+| `episode_season` | `number` | No | Season number. |
+| `episode_number` | `number` | No | Episode number. It matters for serial shows. |
+| `donation_link` | `string` | No | — |
+| `donation_text` | `string` | No | — |
+| `link` | `string` | No | Website of the episode. |
+| `media_id` | `string` | No | Audio of the episode, from media.upload or media.list. It can be added later. |
+| `date` | `string` | No | Planned date, in the time zone of the show, such as 2026-12-31T09:00:00. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `record` | `object \| null` | No | — |
+| `episode` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="episode full type">
+
+```text
+{
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+} | {
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### schedule
+
+`episodes.schedule`
+
+Create an episode that goes out on its own at the time you set. If that time has passed, Captivate publishes it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.captivate.api.episodes.schedule({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	title: 'My Demo Episode',
+	media_id: '9c8d7e6f-1111-4222-8333-444455556666',
+	date: '2030-01-15T09:00:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `title` | `string` | Yes | — |
+| `itunes_title` | `string` | No | Title for Apple Podcasts, if it differs. |
+| `shownotes` | `string` | No | Show notes. They may hold HTML. |
+| `summary` | `string` | No | Summary for Apple Podcasts. |
+| `itunes_subtitle` | `string` | No | — |
+| `author` | `string` | No | — |
+| `episode_art` | `string` | No | Address of a picture for this episode. |
+| `explicit` | `clean \| explicit` | No | The setting of the show counts if you leave it out. |
+| `episode_type` | `full \| bonus \| trailer` | No | A trailer should be under 10 minutes. |
+| `episode_season` | `number` | No | Season number. |
+| `episode_number` | `number` | No | Episode number. It matters for serial shows. |
+| `donation_link` | `string` | No | — |
+| `donation_text` | `string` | No | — |
+| `link` | `string` | No | Website of the episode. |
+| `media_id` | `string` | Yes | Audio of the episode, from media.upload or media.list. |
+| `date` | `string` | Yes | When it goes out, in the time zone of the show, such as 2030-01-15T09:00:00. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `record` | `object \| null` | No | — |
+| `episode` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="episode full type">
+
+```text
+{
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+} | {
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`episodes.update`
+
+Change an episode, or publish, schedule or unpublish it through its status. On a published episode listeners get the change. Captivate does not say what happens to fields you leave out, so read the episode first and send all of these you want to keep. Status and date stay as they are if you leave them out. A members-only episode (private, Exclusive, Early Access or with an expiry) can only be changed in Captivate, because this call could make it public.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.captivate.api.episodes.update({
+	episode_id: '1b2c3d4e-1111-4222-8333-444455556666',
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	title: 'My Demo Episode',
+	media_id: '9c8d7e6f-1111-4222-8333-444455556666',
+	date: '2030-01-15T09:00:00',
+	status: 'Scheduled',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode_id` | `string \| number` | Yes | Episode ID, from episodes.list. |
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `title` | `string` | Yes | — |
+| `itunes_title` | `string` | No | Title for Apple Podcasts, if it differs. |
+| `shownotes` | `string` | No | Show notes. They may hold HTML. |
+| `summary` | `string` | No | Summary for Apple Podcasts. |
+| `itunes_subtitle` | `string` | No | — |
+| `author` | `string` | No | — |
+| `episode_art` | `string` | No | Address of a picture for this episode. |
+| `explicit` | `clean \| explicit` | No | The setting of the show counts if you leave it out. |
+| `episode_type` | `full \| bonus \| trailer` | No | A trailer should be under 10 minutes. |
+| `episode_season` | `number` | No | Season number. |
+| `episode_number` | `number` | No | Episode number. It matters for serial shows. |
+| `donation_link` | `string` | No | — |
+| `donation_text` | `string` | No | — |
+| `link` | `string` | No | Website of the episode. |
+| `media_id` | `string` | No | Audio of the episode. |
+| `date` | `string` | No | New date in the time zone of the show, such as 2030-01-15T09:00:00. Leave it out to keep the date of the episode. To send the one you read, copy the clock time of published_date without the Z. |
+| `status` | `Draft \| Scheduled \| Published` | No | New status. Leave it out to keep the status of the episode. |
+| `itunes_block` | `boolean` | No | true takes the episode out of Apple Podcasts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `record` | `object \| null` | No | — |
+| `episode` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="episode full type">
+
+```text
+{
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+} | {
+  id?: string | null,
+  shows_id?: string | null,
+  media_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  published_date?: string | null,
+  shownotes?: string | null,
+  episode_type?: string | null,
+  episode_season?: number | string | null,
+  episode_number?: number | string | null,
+  media_url?: string | null,
+  episodes_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Media
+
+### get
+
+`media.get`
+
+Get one audio file.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.media.get({ media_id: '9c8d7e6f-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string \| number` | Yes | Media ID, from media.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `media` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  media_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`media.list`
+
+List the audio files of a show, 20 at a time. Raise offset by 20 until you have totalCount of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.media.list({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	offset: 0,
+	order: 'created_at',
+	sort: 'DESC',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `offset` | `number` | No | How many to skip. A page has 20. |
+| `order` | `string` | No | Field to sort by, such as created_at. |
+| `sort` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object[]` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  media_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`media.search`
+
+Find audio files of a show by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.media.search({ show_id: '8a7b6c5d-1111-4222-8333-444455556666', search: 'interview', offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `search` | `string` | Yes | — |
+| `offset` | `number` | No | How many to skip. A page has 20. |
+| `order` | `string` | No | Field to sort by, such as created_at. |
+| `sort` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object[]` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  media_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`media.upload`
+
+Upload the audio of an episode as an MP3 with a fixed bit rate, up to 250 MB. This publishes nothing.
+
+**Risk:** `write`
+
+```ts
+await corsair.captivate.api.media.upload({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	file: { url: 'https://example.com/episode-1.mp3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `media` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  media_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Shows
+
+### get
+
+`shows.get`
+
+Get one show with all its settings and its time zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.shows.get({ show_id: '8a7b6c5d-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="show full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  author?: string | null,
+  artwork?: string | null,
+  link?: string | null,
+  time_zone?: string | null,
+  role?: string | null,
+  type?: string | null,
+  language?: string | null,
+  created?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFeedUrl
+
+`shows.getFeedUrl`
+
+Get the address of the RSS feed of a show. The feed of a private show is meant for its subscribers only.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.shows.getFeedUrl({ show_id: '8a7b6c5d-1111-4222-8333-444455556666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`shows.list`
+
+List the shows you can open, with your role in each.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.shows.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shows full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  author?: string | null,
+  artwork?: string | null,
+  link?: string | null,
+  time_zone?: string | null,
+  role?: string | null,
+  type?: string | null,
+  language?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listManaged
+
+`shows.listManaged`
+
+List the shows you own or manage, where you can invite people.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.shows.listManaged({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_user` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="show_user full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  author?: string | null,
+  artwork?: string | null,
+  link?: string | null,
+  time_zone?: string | null,
+  role?: string | null,
+  type?: string | null,
+  language?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setArtwork
+
+`shows.setArtwork`
+
+Replace the cover art of a show. It must be a square JPG or PNG in RGB, 1400 to 3000 pixels wide and under 2 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.captivate.api.shows.setArtwork({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	file: { url: 'https://example.com/cover.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### update
+
+`shows.update`
+
+Change a show. Podcast apps show the change to every listener. Captivate does not say what happens to fields you leave out, so read the show first and send all of these you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.captivate.api.shows.update({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	title: 'My Demo Show',
+	author: 'Demo User',
+	categories: ['01.00'],
+	explicit: 'clean',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | Show ID, from shows.list. |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `summary` | `string` | No | Summary for Apple Podcasts. |
+| `subtitle` | `string` | No | — |
+| `author` | `string` | No | — |
+| `name` | `string` | No | Name of the author. |
+| `categories` | `string[]` | No | Apple Podcasts category IDs, such as 01.00. |
+| `itunes_email` | `string` | No | Email for Apple Podcasts. It is public in the feed. |
+| `copyright` | `string` | No | — |
+| `explicit` | `clean \| explicit` | No | — |
+| `order` | `ASC \| DESC` | No | Order of episodes in the feed, for episodic shows. |
+| `limit` | `number` | No | Most episodes in the feed. Older ones drop out of podcast apps. Captivate suggests up to 300. |
+| `type` | `episodic \| serial` | No | episodic puts the latest episode first, serial puts it last. |
+| `language` | `string` | No | Language code, such as en. |
+| `donation_link` | `string` | No | — |
+| `link` | `string` | No | Website of the show. |
+| `third_party_analytics` | `string` | No | Address of an outside analytics service. All downloads go through it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="show full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  author?: string | null,
+  artwork?: string | null,
+  link?: string | null,
+  time_zone?: string | null,
+  role?: string | null,
+  type?: string | null,
+  language?: string | null,
+  created?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### me
+
+`users.me`
+
+Get your own Captivate profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.captivate.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  default_show?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

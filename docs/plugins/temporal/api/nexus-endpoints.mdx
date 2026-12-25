@@ -1,0 +1,455 @@
+---
+title: "Temporal API: Nexus Endpoints"
+sidebarTitle: "Nexus Endpoints"
+description: "Temporal API reference for Nexus Endpoints: 6 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`nexusEndpoints.create`
+
+Create a Nexus endpoint. The namespaces you allow can call its task queue. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.nexusEndpoints.create({
+	body: {
+		spec: {
+			name: 'payments',
+			targetSpec: {
+				workerTargetSpec: { namespaceId: 'orders.a1b2c', taskQueue: 'payments' },
+			},
+			policySpecs: [{
+				allowedCloudNamespacePolicySpec: { namespaceId: 'web.a1b2c' },
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  projectId?: string | number,
+  spec: {
+    description?: {
+      data?: string,
+      metadata?: Record<string, string>
+    },
+    name?: string,
+    policySpecs?: {
+      allowedCloudNamespacePolicySpec?: {
+        namespaceId?: string | number
+      }
+    }[],
+    targetSpec?: {
+      workerTargetSpec?: {
+        namespaceId?: string | number,
+        taskQueue?: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+| `endpointId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`nexusEndpoints.get`
+
+Get one Nexus endpoint with its target and who may call it.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.nexusEndpoints.get({ endpointId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string \| number` | Yes | The id of the nexus endpoint to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  projectId?: string | number | null,
+  resourceVersion?: string | null,
+  spec?: {
+    description?: {
+      data?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    name?: string | null,
+    policySpecs?: {
+      allowedCloudNamespacePolicySpec?: {
+        namespaceId?: string | number | null
+      } | null
+    }[] | null,
+    targetSpec?: {
+      workerTargetSpec?: {
+        namespaceId?: string | number | null,
+        taskQueue?: string | null
+      } | null
+    } | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`nexusEndpoints.list`
+
+List Nexus endpoints, which let one namespace call another.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.nexusEndpoints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+| `targetNamespaceId` | `string \| number` | No | optional, treated as an AND if specified |
+| `targetTaskQueue` | `string` | No | optional, treated as an AND if specified |
+| `name` | `string` | No | Filter endpoints by their name - optional, treated as an AND if specified. Specifying this will result in zero or one results. |
+| `projectId` | `string \| number` | No | Filter endpoints by their project id - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  projectId?: string | number | null,
+  resourceVersion?: string | null,
+  spec?: {
+    description?: {
+      data?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    name?: string | null,
+    policySpecs?: {
+      allowedCloudNamespacePolicySpec?: {
+        namespaceId?: string | number | null
+      } | null
+    }[] | null,
+    targetSpec?: {
+      workerTargetSpec?: {
+        namespaceId?: string | number | null,
+        taskQueue?: string | null
+      } | null
+    } | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`nexusEndpoints.move`
+
+Move a Nexus endpoint to another project. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.nexusEndpoints.move({
+	endpointId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { destinationProjectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', expectedSourceProjectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', resourceVersion: '3f9a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string \| number` | Yes | The id of the nexus endpoint to move. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  destinationProjectId: string | number,
+  expectedSourceProjectId?: string | number,
+  resourceVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`nexusEndpoints.remove`
+
+Delete a Nexus endpoint. Workflows that call it fail. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.nexusEndpoints.remove({ endpointId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string \| number` | Yes | The id of the nexus endpoint to delete. |
+| `resourceVersion` | `string` | Yes | The version of the endpoint for which this delete is intended for. The latest version can be found in the GetNexusEndpoint operation response. |
+| `asyncOperationId` | `string \| number` | No | The id to use for this async operation - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`nexusEndpoints.update`
+
+Change a Nexus endpoint's target or who may call it. The spec replaces the old one, so send all of it. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.nexusEndpoints.update({
+	endpointId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		spec: {
+			name: 'payments',
+			targetSpec: {
+				workerTargetSpec: { namespaceId: 'orders.a1b2c', taskQueue: 'payments' },
+			},
+			policySpecs: [{
+				allowedCloudNamespacePolicySpec: { namespaceId: 'web.a1b2c' },
+			}],
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string \| number` | Yes | The id of the nexus endpoint to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec: {
+    description?: {
+      data?: string,
+      metadata?: Record<string, string>
+    },
+    name: string,
+    policySpecs: {
+      allowedCloudNamespacePolicySpec?: {
+        namespaceId?: string | number
+      }
+    }[],
+    targetSpec: {
+      workerTargetSpec?: {
+        namespaceId?: string | number,
+        taskQueue?: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

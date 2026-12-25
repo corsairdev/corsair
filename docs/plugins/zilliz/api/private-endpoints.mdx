@@ -1,0 +1,271 @@
+---
+title: "Zilliz API: Private Endpoints"
+sidebarTitle: "Private Endpoints"
+description: "Zilliz API reference for Private Endpoints: 5 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allowAccount
+
+`privateEndpoints.allowAccount`
+
+Let a cloud account make private connections to a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.privateEndpoints.allowAccount({
+	projectId: 'proj-0123456789abcdef01234',
+	body: { regionId: 'aws-us-west-2', outerUserId: '123456789012' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  regionId: string | number,
+  outerUserId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `string` | Yes | — |
+
+
+
+---
+
+## create
+
+`privateEndpoints.create`
+
+Accept a private connection to a project's clusters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.privateEndpoints.create({
+	projectId: 'proj-0123456789abcdef01234',
+	body: { regionId: 'aws-us-west-2', endpointId: 'vpce-xxxxxxxxxxxxxxxxx' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  regionId: string | number,
+  endpointId: string | number,
+  gcpProjectId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endpointId?: string | number | null,
+  regionId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`privateEndpoints.list`
+
+List the private connections of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.privateEndpoints.list({ projectId: 'proj-0123456789abcdef01234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project. |
+| `currentPage` | `number` | No | The page number to return. The first page is 1. |
+| `pageSize` | `number` | No | The number of items to return per page. Values outside 1 to 100 use the default value of 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endpoints?: {
+    regionId?: string | number | null,
+    cloudId?: string | number | null,
+    endpointService?: string | null,
+    endpointServiceStatus?: string | null,
+    endpointId?: string | number | null,
+    endpointStatus?: string | null,
+    gcpProjectId?: string | number | null
+  }[] | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null,
+  count?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServices
+
+`privateEndpoints.listServices`
+
+List the services that private connections use.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.privateEndpoints.listServices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | The ID of a project used to scope the available services. |
+| `regionId` | `string \| number` | No | The ID of a cloud region used to filter the services. |
+| `currentPage` | `number` | No | The page number to return. The first page is 1. |
+| `pageSize` | `number` | No | The number of items to return per page. Values outside 1 to 100 use the default value of 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endpointServices?: {
+    regionId?: string | number | null,
+    cloudId?: string | number | null,
+    endpointService?: string | null,
+    whitelistRequired?: boolean | null
+  }[] | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null,
+  count?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`privateEndpoints.remove`
+
+Remove a private connection. Clients behind it lose their access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.privateEndpoints.remove({ projectId: 'proj-0123456789abcdef01234', endpointId: 'vpce-0123456789abcdef0', regionId: 'aws-us-west-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project. |
+| `endpointId` | `string \| number` | Yes | The ID of the private endpoint. |
+| `regionId` | `string \| number` | Yes | The ID of the cloud region that contains the private endpoint. |
+| `gcpProjectId` | `string \| number` | No | The Google Cloud project ID owning the Private Service Connect endpoint. Required only for GCP private endpoints. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endpointId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,339 @@
+---
+title: "Guesty API: Contacts"
+sidebarTitle: "Contacts"
+description: "Guesty API reference for Contacts: 5 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add a contact to the phone book.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.contacts.create({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  nickname?: string,
+  title?: string,
+  company?: string,
+  picture?: {
+    thumbnail?: string,
+    regular?: string,
+    large?: string
+  },
+  emails?: string[],
+  phones?: string[],
+  preferredContactMethod?: string,
+  email?: string,
+  phone?: string,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `picture` | `object \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `phones` | `string[] \| null` | No | — |
+| `preferredContactMethod` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="picture full type">
+
+```text
+{
+  thumbnail?: string | null,
+  regular?: string | null,
+  large?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Permanently deletes a contact from the phonebook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.contacts.delete({ contactId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number \| string` | Yes | The ID of the contact to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.contacts.get({ contactId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number \| string` | Yes | The ID of the contact to retrieve. |
+| `fields` | `string` | No | Comma-separated list of fields to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `picture` | `object \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `phones` | `string[] \| null` | No | — |
+| `preferredContactMethod` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="picture full type">
+
+```text
+{
+  thumbnail?: string | null,
+  regular?: string | null,
+  large?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List the contacts of the phone book.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.contacts.list({ limit: 200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Search term for fullName, emails, or phones |
+| `fields` | `string` | No | Fields to include in the response |
+| `sort` | `string` | No | Field to sort by, e.g., "fullName" |
+| `skip` | `number` | No | Number of records to skip |
+| `limit` | `number` | No | 200 if you leave it out, 400 at most. |
+| `ids` | `number \| string \| (number \| string)[]` | No | Limit results to these ids (can be provided as comma-separated string or as multiple values) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `fields` | `string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: number | string | null,
+  accountId?: number | string | null,
+  fullName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  nickname?: string | null,
+  title?: string | null,
+  company?: string | null,
+  picture?: {
+    thumbnail?: string | null,
+    regular?: string | null,
+    large?: string | null
+  } | null,
+  emails?: string[] | null,
+  phones?: string[] | null,
+  preferredContactMethod?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  notes?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a contact. A list you send replaces the old one.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.contacts.update({
+	contactId: 'a1b2c3',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number \| string` | Yes | The ID of the contact to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  nickname?: string,
+  title?: string,
+  company?: string,
+  picture?: {
+    thumbnail?: string,
+    regular?: string,
+    large?: string
+  },
+  emails?: string[],
+  phones?: string[],
+  preferredContactMethod?: string,
+  email?: string,
+  phone?: string,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `picture` | `object \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `phones` | `string[] \| null` | No | — |
+| `preferredContactMethod` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="picture full type">
+
+```text
+{
+  thumbnail?: string | null,
+  regular?: string | null,
+  large?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

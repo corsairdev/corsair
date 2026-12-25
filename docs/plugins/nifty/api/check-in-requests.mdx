@@ -1,0 +1,410 @@
+---
+title: "Nifty API: Check In Requests"
+sidebarTitle: "Check In Requests"
+description: "Nifty API reference for Check In Requests: 6 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAssignees
+
+`checkInRequests.addAssignees`
+
+Add assignees to a check-in request. Those already there stay. Nifty asks them to answer it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.checkInRequests.addAssignees({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in request. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`checkInRequests.create`
+
+Send a check-in out now. Its assignees are asked to answer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.checkInRequests.create({ checkInId: '8cQSsSK8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkInId` | `string \| number` | Yes | The check-in this request belongs to. Required when creating one, and immutable afterwards: the parent check-in decides both the workspace it lives in and the form that is answered. |
+| `assignees` | `string[]` | No | Members asked to answer. Copied from the check-in when left out. Change them later with checkInRequests.addAssignees and checkInRequests.removeAssignees. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `checkInId` | `string \| number \| null` | No | — |
+| `reminderSentAt` | `string \| number \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `respondedBy` | `object[] \| null` | No | — |
+| `checkIn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="respondedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="checkIn full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`checkInRequests.delete`
+
+Delete a check-in request for good. This cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.checkInRequests.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in request. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`checkInRequests.get`
+
+Get one check-in request.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.checkInRequests.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in request. |
+| `expand` | `(checkIn \| assignees \| respondedBy)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `checkInId` | `string \| number \| null` | No | — |
+| `reminderSentAt` | `string \| number \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `respondedBy` | `object[] \| null` | No | — |
+| `checkIn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="respondedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="checkIn full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkInRequests.list`
+
+List check-in requests, one for each time a check-in was sent out.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.checkInRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `createdAt \| updatedAt \| reminderSentAt \| -createdAt \| -updatedAt \| -reminderSentAt` | No | Field to sort by. Put - in front for the opposite order. Default: -createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(checkIn \| assignees \| respondedBy)[]` | No | Related records to return inline instead of only their ids. |
+| `checkInId` | `string \| number` | No | — |
+| `checkInIdIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+| `reminderSentAtFrom` | `string` | No | At or after this. |
+| `reminderSentAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  checkInId?: string | number | null,
+  reminderSentAt?: string | number | null,
+  assignees?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    avatar?: string | number | null,
+    initials?: string | number | null,
+    color?: string | number | null,
+    online?: boolean | number | string | null,
+    tzIana?: string | number | null
+  }[] | null,
+  respondedBy?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    avatar?: string | number | null,
+    initials?: string | number | null,
+    color?: string | number | null,
+    online?: boolean | number | string | null,
+    tzIana?: string | number | null
+  }[] | null,
+  checkIn?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAssignees
+
+`checkInRequests.removeAssignees`
+
+Remove assignees from a check-in request.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.checkInRequests.removeAssignees({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in request. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

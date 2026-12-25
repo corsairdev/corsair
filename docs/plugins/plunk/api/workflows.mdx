@@ -34,7 +34,7 @@ await corsair.plunk.api.workflows.addStep({
 | `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
 | `type` | `EXIT \| SEND_EMAIL \| DELAY \| WAIT_FOR_EVENT \| CONDITION \| WEBHOOK \| UPDATE_CONTACT` | Yes | — |
 | `name` | `string` | Yes | — |
-| `config` | `Record<string, JsonValue>` | Yes | DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient &#123;type: CUSTOM, customEmail&#125;. WAIT_FOR_EVENT: eventName and timeout in seconds. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason. |
+| `config` | `Record<string, JsonValue>` | Yes | DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient &#123;type: CUSTOM, customEmail&#125;. WAIT_FOR_EVENT: eventName and timeout in seconds, without which it waits forever. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason. |
 | `templateId` | `string \| number` | No | Id of the template, for SEND_EMAIL. Put it in config as well. |
 | `position` | `object` | Yes | Place in the editor. |
 | `autoConnect` | `boolean` | No | Put it after the last step, true without it. |
@@ -140,7 +140,7 @@ await corsair.plunk.api.workflows.cancelAllExecutions({ id: '05211170-153d-4d9d-
 
 `workflows.cancelExecution`
 
-Stop one run. An email that a step has queued still goes out.
+Stop a run that has not ended. An email that a step has queued still goes out.
 
 **Risk:** `destructive`
 
@@ -249,8 +249,8 @@ await corsair.plunk.api.workflows.configure({ id: '05211170-153d-4d9d-aad0-a6a6b
 | `enabled` | `boolean` | No | — |
 | `triggerType` | `EVENT \| MANUAL` | No | — |
 | `triggerConfig` | `object` | No | The event that starts it. |
-| `allowReentry` | `boolean` | No | Whether a contact can enter more than once. |
-| `throttle` | `object \| null` | No | Limits how often a contact enters. null removes the limit. |
+| `allowReentry` | `boolean` | No | Whether a contact can enter more than once. false also removes the throttle. |
+| `throttle` | `object \| null` | No | Limits how often a contact enters, and lets contacts enter again. null removes the limit. |
 
 <AccordionGroup>
 <Accordion title="triggerConfig full type">
@@ -266,7 +266,7 @@ await corsair.plunk.api.workflows.configure({ id: '05211170-153d-4d9d-aad0-a6a6b
 
 ```text
 {
-  window?: string,
+  window: string,
   key?: string
 } | null
 ```
@@ -531,12 +531,12 @@ await corsair.plunk.api.workflows.deleteMany({
 
 `workflows.deleteStep`
 
-Delete a step. Contacts do not get past its place unless splice joins the steps around it.
+Delete a step. With splice true only this step goes, and the step before leads to the one after. With splice false every step after it is deleted as well, for good. A CONDITION step cannot be spliced.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.plunk.api.workflows.deleteStep({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a', stepId: '2e041850-afaa-497a-ae09-ff414ca318de' });
+await corsair.plunk.api.workflows.deleteStep({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a', stepId: '2e041850-afaa-497a-ae09-ff414ca318de', splice: true });
 ```
 
 **Input**
@@ -545,7 +545,7 @@ await corsair.plunk.api.workflows.deleteStep({ id: '05211170-153d-4d9d-aad0-a6a6
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
 | `stepId` | `string \| number` | Yes | Id of the step, from workflows.get. |
-| `splice` | `boolean` | No | Connect the step before to the one after. |
+| `splice` | `boolean` | Yes | true keeps the steps after it, false deletes them too. |
 
 
 
@@ -863,7 +863,7 @@ await corsair.plunk.api.workflows.insertStep({
 | `transitionId` | `string \| number` | Yes | Id of the transition, from workflows.get. |
 | `type` | `SEND_EMAIL \| DELAY \| WAIT_FOR_EVENT \| CONDITION \| WEBHOOK \| UPDATE_CONTACT` | Yes | — |
 | `name` | `string` | Yes | — |
-| `config` | `Record<string, JsonValue>` | Yes | DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient &#123;type: CUSTOM, customEmail&#125;. WAIT_FOR_EVENT: eventName and timeout in seconds. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason. |
+| `config` | `Record<string, JsonValue>` | Yes | DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient &#123;type: CUSTOM, customEmail&#125;. WAIT_FOR_EVENT: eventName and timeout in seconds, without which it waits forever. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason. |
 | `templateId` | `string \| number` | No | Id of the template, for SEND_EMAIL. Put it in config as well. |
 | `position` | `object` | No | Place in the editor. |
 
@@ -1350,7 +1350,7 @@ await corsair.plunk.api.workflows.update({ id: '05211170-153d-4d9d-aad0-a6a6b07c
 
 `workflows.updateStep`
 
-Change a step. The workflow has to be off, with nobody in it.
+Change a step. config replaces all settings of the step: for a webhook, ask for its address and headers again, since they show as [set] and headers that are not given are removed. The workflow has to be off, with nobody in it.
 
 **Risk:** `write`
 
@@ -1369,7 +1369,7 @@ await corsair.plunk.api.workflows.updateStep({
 | `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
 | `stepId` | `string \| number` | Yes | Id of the step, from workflows.get. |
 | `name` | `string` | No | — |
-| `config` | `Record<string, JsonValue>` | No | The complete new settings. DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient &#123;type: CUSTOM, customEmail&#125;. WAIT_FOR_EVENT: eventName and timeout in seconds. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason. |
+| `config` | `Record<string, JsonValue>` | No | The complete new settings. DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient &#123;type: CUSTOM, customEmail&#125;. WAIT_FOR_EVENT: eventName and timeout in seconds, without which it waits forever. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason. |
 | `templateId` | `string \| number \| null` | No | Id of the template, for SEND_EMAIL. Put it in config as well. |
 | `position` | `object` | No | Place in the editor. |
 

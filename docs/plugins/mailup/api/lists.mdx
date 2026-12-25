@@ -1,0 +1,455 @@
+---
+title: "MailUp API: Lists"
+sidebarTitle: "Lists"
+description: "MailUp API reference for Lists: 9 `mailup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailUp API reference](/plugins/mailup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countRecipients
+
+`lists.countRecipients`
+
+Count who is subscribed to a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.lists.countRecipients({ list_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `number`
+
+
+---
+
+## create
+
+`lists.create`
+
+Create a list. MailUp advises against a list per campaign: use groups for that. The list is not public and sends no welcome texts or goodbye emails. Every other setting comes from the list in IdSettings, or from the default list with UseDefaultSettings true. Send one of the two, not both.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailup.api.lists.create({
+	body: {
+		Name: 'New arrivals',
+		Business: false,
+		Customer: true,
+		OwnerEmail: 'jane@example.com',
+		ReplyTo: 'mike@example.com',
+		NLSenderName: 'Acme',
+		CompanyName: 'Acme',
+		ContactName: 'Jane Doe',
+		Address: 'Via Roma 1',
+		City: 'Milano',
+		CountryCode: 'IT',
+		PermissionReminder: 'You signed up on our site.',
+		WebSiteUrl: 'www.example.com',
+		UseDefaultSettings: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Business: boolean,
+  Customer: boolean,
+  OwnerEmail: string,
+  ReplyTo: string,
+  NLSenderName: string,
+  CompanyName: string,
+  ContactName: string,
+  Address: string,
+  City: string,
+  CountryCode: string,
+  PermissionReminder: string,
+  WebSiteUrl: string,
+  Description?: string,
+  TimeZoneCode?: string,
+  IdSettings?: number,
+  UseDefaultSettings?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BouncedEmail` | `string \| null` | No | — |
+| `Charset` | `string \| null` | No | — |
+| `ConversionlabTrackCode` | `string \| null` | No | — |
+| `DefaultPrefix` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Disclaimer` | `string \| null` | No | — |
+| `Format` | `string \| null` | No | — |
+| `FrontendForm` | `boolean \| null` | No | — |
+| `HeaderListUnsubscriber` | `string \| null` | No | — |
+| `HeaderXAbuse` | `string \| null` | No | — |
+| `KBMax` | `number \| string \| null` | No | — |
+| `LinkTrackingParameters` | `string \| null` | No | — |
+| `MultiOptoutList` | `string \| null` | No | — |
+| `MultipartText` | `boolean \| null` | No | — |
+| `NotifyEmail` | `string \| null` | No | — |
+| `OptoutType` | `number \| string \| null` | No | — |
+| `Public` | `boolean \| null` | No | — |
+| `ScopeCode` | `number \| string \| null` | No | — |
+| `SendConfirmSms` | `boolean \| null` | No | — |
+| `SendEmailOptout` | `boolean \| null` | No | — |
+| `SmsSenderName` | `string \| null` | No | — |
+| `SubscribedEmail` | `boolean \| null` | No | — |
+| `TimeZoneCode` | `string \| null` | No | — |
+| `TrackOnOpened` | `boolean \| null` | No | — |
+| `Address` | `string \| null` | No | — |
+| `Business` | `boolean \| null` | No | — |
+| `City` | `string \| null` | No | — |
+| `CompanyName` | `string \| null` | No | — |
+| `ContactName` | `string \| null` | No | — |
+| `CountryCode` | `string \| null` | No | — |
+| `Customer` | `boolean \| null` | No | — |
+| `DisplayAs` | `string \| null` | No | — |
+| `IdList` | `number \| string \| null` | No | — |
+| `ListGuid` | `string \| null` | No | — |
+| `NLSenderName` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `OwnerEmail` | `string \| null` | No | — |
+| `PermissionReminder` | `string \| null` | No | — |
+| `Phone` | `string \| null` | No | — |
+| `PostalCode` | `string \| null` | No | — |
+| `ReplyTo` | `string \| null` | No | — |
+| `StateOrProvince` | `string \| null` | No | — |
+| `WebSiteUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete a list. MailUp checks the list_guid against the list. It does not say what happens to the messages and groups, so expect to lose them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailup.api.lists.delete({ list_id: 12, list_guid: '57f9c675-63d6-498f-91b6-7f60f9f30b2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `list_guid` | `string` | Yes | ListGuid of the same list, from lists.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`lists.get`
+
+Read one list with all its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.lists.get({ list_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BouncedEmail` | `string \| null` | No | — |
+| `Charset` | `string \| null` | No | — |
+| `ConversionlabTrackCode` | `string \| null` | No | — |
+| `DefaultPrefix` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Disclaimer` | `string \| null` | No | — |
+| `Format` | `string \| null` | No | — |
+| `FrontendForm` | `boolean \| null` | No | — |
+| `HeaderListUnsubscriber` | `string \| null` | No | — |
+| `HeaderXAbuse` | `string \| null` | No | — |
+| `KBMax` | `number \| string \| null` | No | — |
+| `LinkTrackingParameters` | `string \| null` | No | — |
+| `MultiOptoutList` | `string \| null` | No | — |
+| `MultipartText` | `boolean \| null` | No | — |
+| `NotifyEmail` | `string \| null` | No | — |
+| `OptoutType` | `number \| string \| null` | No | — |
+| `Public` | `boolean \| null` | No | — |
+| `ScopeCode` | `number \| string \| null` | No | — |
+| `SendConfirmSms` | `boolean \| null` | No | — |
+| `SendEmailOptout` | `boolean \| null` | No | — |
+| `SmsSenderName` | `string \| null` | No | — |
+| `SubscribedEmail` | `boolean \| null` | No | — |
+| `TimeZoneCode` | `string \| null` | No | — |
+| `TrackOnOpened` | `boolean \| null` | No | — |
+| `Address` | `string \| null` | No | — |
+| `Business` | `boolean \| null` | No | — |
+| `City` | `string \| null` | No | — |
+| `CompanyName` | `string \| null` | No | — |
+| `ContactName` | `string \| null` | No | — |
+| `CountryCode` | `string \| null` | No | — |
+| `Customer` | `boolean \| null` | No | — |
+| `DisplayAs` | `string \| null` | No | — |
+| `IdList` | `number \| string \| null` | No | — |
+| `ListGuid` | `string \| null` | No | — |
+| `NLSenderName` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `OwnerEmail` | `string \| null` | No | — |
+| `PermissionReminder` | `string \| null` | No | — |
+| `Phone` | `string \| null` | No | — |
+| `PostalCode` | `string \| null` | No | — |
+| `ReplyTo` | `string \| null` | No | — |
+| `StateOrProvince` | `string \| null` | No | — |
+| `WebSiteUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## getTemplate
+
+`lists.getTemplate`
+
+Read one email template with its HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.lists.getTemplate({ list_id: 12, template_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `template_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Text` | `string \| null` | No | — |
+| `Thumbnail` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `Content` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`lists.list`
+
+List the mailing lists the user can work with.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.lists.list({ pageNumber: 0, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The first page is 0. |
+| `pageSize` | `number` | No | The default is 20. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
+| `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `PageNumber` | `number \| null` | No | — |
+| `PageSize` | `number \| null` | No | — |
+| `TotalElementsCount` | `number \| null` | No | — |
+| `IsPaginated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Company?: string | null,
+  Description?: string | null,
+  IdList?: number | string | null,
+  ListGuid?: string | null,
+  Name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCountries
+
+`lists.listCountries`
+
+List the country codes for lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.lists.listCountries({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  CountryCode?: string | null,
+  CountryName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTemplates
+
+`lists.listTemplates`
+
+List the email templates of a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.lists.listTemplates({ list_id: 12, pageNumber: 0, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `pageNumber` | `number` | No | The first page is 0. |
+| `pageSize` | `number` | No | The default is 20. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
+| `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `PageNumber` | `number \| null` | No | — |
+| `PageSize` | `number \| null` | No | — |
+| `TotalElementsCount` | `number \| null` | No | — |
+| `IsPaginated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Id?: number | string | null,
+  Text?: string | null,
+  Thumbnail?: string | null,
+  Title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimezones
+
+`lists.listTimezones`
+
+List the time zone codes for lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.lists.listTimezones({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  OffsetFromUTC?: string | null,
+  TimeZoneCode?: string | null,
+  TimeZoneDescription?: string | null,
+  TimeZoneName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
