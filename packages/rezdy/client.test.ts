@@ -154,3 +154,29 @@ test('asks for a product, a time and a change before it touches sessions', async
 	).rejects.toThrow('time zone of the supplier');
 	expect(mock).not.toHaveBeenCalled();
 });
+
+test('takes a booking back as it was read, also with empty parts', async () => {
+	const read = {
+		...booking,
+		fields: null,
+		items: [
+			{
+				productCode: 'P12345',
+				quantities: [{ optionLabel: 'Adult', value: '1' }],
+				participants: null,
+			},
+		],
+		creditCard: undefined,
+	};
+	mock.mockImplementation(async () =>
+		Response.json({ requestStatus, booking: read }),
+	);
+	const { booking: got } = await api.bookings.get({ orderNumber: 'RSQ6K2F' });
+	mock.mockClear();
+	await api.bookings.update({
+		orderNumber: 'RSQ6K2F',
+		// What was read is accepted as it is.
+		body: got as never,
+	});
+	expect(body()).toEqual(JSON.parse(JSON.stringify(read)));
+});

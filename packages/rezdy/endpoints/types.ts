@@ -43,9 +43,14 @@ const wholeBooking = z.looseObject({
 		.array(
 			z.looseObject({
 				productCode: z.string().min(1),
-				quantities: z.array(z.looseObject({ value: z.number() })),
+				quantities: z
+					.array(
+						z.looseObject({ value: z.union([z.number(), z.string().min(1)]) }),
+					)
+					.nullable(),
 				participants: z
 					.array(z.looseObject({}))
+					.nullable()
 					.describe(
 						'Every participant, in the order they were read. Leaving one out deletes it',
 					),
@@ -53,7 +58,7 @@ const wholeBooking = z.looseObject({
 		)
 		.min(1)
 		.describe('Every item, in the order they were read'),
-	fields: z.array(z.looseObject({})).optional(),
+	fields: z.array(z.looseObject({})).nullish(),
 	resellerComments: z.string().nullable().optional(),
 	resellerReference: z.string().nullable().optional(),
 });
@@ -707,7 +712,7 @@ const requestStatusReply = z.looseObject({
 const priceOptionReply = z.looseObject({
 	price: count.nullish(),
 	label: text.nullish(),
-	id: id.nullish(),
+	id: text.nullish(),
 	seatsUsed: count.nullish(),
 	minQuantity: count.nullish(),
 	maxQuantity: count.nullish(),
@@ -715,7 +720,7 @@ const priceOptionReply = z.looseObject({
 	productCode: text.nullish(),
 });
 const sessionReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	productCode: text.nullish(),
 	startTime: text.nullish(),
 	endTime: text.nullish(),
@@ -741,7 +746,7 @@ const userReply = z.looseObject({
 	email: text.nullish(),
 });
 const customerReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	firstName: text.nullish(),
 	middleName: text.nullish(),
 	lastName: text.nullish(),
@@ -775,14 +780,14 @@ const quantityReply = z.looseObject({
 	commissionValue: count.nullish(),
 });
 const imageReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	itemUrl: text.nullish(),
 	thumbnailUrl: text.nullish(),
 	mediumSizeUrl: text.nullish(),
 	largeSizeUrl: text.nullish(),
 });
 const extraReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	name: text.nullish(),
 	description: text.nullish(),
 	price: count.nullish(),
@@ -866,11 +871,11 @@ const creditCardReply = z.looseObject({
 const bookingReply = z.looseObject({
 	orderNumber: text.nullish(),
 	status: text.nullish(),
-	supplierId: id.nullish(),
+	supplierId: text.nullish(),
 	supplierName: text.nullish(),
 	supplierAlias: text.nullish(),
 	createdBy: userReply.nullish(),
-	resellerId: id.nullish(),
+	resellerId: text.nullish(),
 	resellerName: text.nullish(),
 	resellerAlias: text.nullish(),
 	resellerUser: userReply.nullish(),
@@ -909,14 +914,14 @@ const responseBookingReply = z.looseObject({
 	booking: bookingReply.nullish(),
 });
 const categorySeoTagReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	metaType: text.nullish(),
 	attrKey: text.nullish(),
 	attrValue: text.nullish(),
-	categoryId: id.nullish(),
+	categoryId: text.nullish(),
 });
 const categoryReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	name: text.nullish(),
 	description: text.nullish(),
 	visible: flag.nullish(),
@@ -924,7 +929,7 @@ const categoryReply = z.looseObject({
 	categorySeoTags: z.array(categorySeoTagReply).nullish(),
 });
 const videoReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	platform: text.nullish(),
 	url: text.nullish(),
 });
@@ -939,7 +944,7 @@ const addressReply = z.looseObject({
 	longitude: count.nullish(),
 });
 const taxReply = z.looseObject({
-	supplierId: id.nullish(),
+	supplierId: text.nullish(),
 	label: text.nullish(),
 	taxFeeType: text.nullish(),
 	taxType: text.nullish(),
@@ -949,7 +954,7 @@ const taxReply = z.looseObject({
 	compound: flag.nullish(),
 });
 const productSeoTagReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	metaType: text.nullish(),
 	attrKey: text.nullish(),
 	attrValue: text.nullish(),
@@ -962,7 +967,7 @@ const productReply = z.looseObject({
 	description: text.nullish(),
 	productCode: text.nullish(),
 	internalCode: text.nullish(),
-	supplierId: id.nullish(),
+	supplierId: text.nullish(),
 	supplierAlias: text.nullish(),
 	supplierName: text.nullish(),
 	timezone: text.nullish(),
@@ -994,7 +999,7 @@ const productReply = z.looseObject({
 	minimumNoticeMinutes: count.nullish(),
 	durationMinutes: count.nullish(),
 	dateUpdated: text.nullish(),
-	pickupId: id.nullish(),
+	pickupId: text.nullish(),
 	locationAddress: addressReply.nullish(),
 	additionalInformation: text.nullish(),
 	languages: z.array(text).nullish(),
@@ -1020,7 +1025,7 @@ const productRateReply = z.looseObject({
 	netRates: z.array(netRateReply).nullish(),
 });
 const rateReply = z.looseObject({
-	rateId: id.nullish(),
+	rateId: text.nullish(),
 	name: text.nullish(),
 	productRates: z.array(productRateReply).nullish(),
 });
@@ -1059,7 +1064,7 @@ const companyReply = z.looseObject({
 	pinterest: text.nullish(),
 	youtubeChannel: text.nullish(),
 	tripAdvisor: text.nullish(),
-	fbPageId: id.nullish(),
+	fbPageId: text.nullish(),
 	twitter: text.nullish(),
 	website: text.nullish(),
 	bookingSystem: text.nullish(),
@@ -1070,7 +1075,7 @@ const responseCustomerReply = z.looseObject({
 	customer: customerReply.nullish(),
 });
 const extraRequestReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	name: text.nullish(),
 	description: text.nullish(),
 	price: count.nullish(),
@@ -1082,7 +1087,7 @@ const responseExtraReply = z.looseObject({
 });
 const checkinReply = z.looseObject({ isCheckedIn: flag.nullish() });
 const pickupListReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	name: text.nullish(),
 	additionalNotes: text.nullish(),
 	otherLocationInstructions: text.nullish(),
@@ -1101,7 +1106,7 @@ const responseImageReply = z.looseObject({
 	img: imageReply.nullish(),
 });
 const resourceReply = z.looseObject({
-	id: id.nullish(),
+	id: text.nullish(),
 	name: text.nullish(),
 	type: text.nullish(),
 	seats: count.nullish(),
@@ -2307,18 +2312,18 @@ export const rezdyEndpointInputSchemas = {
 		commissionType: z
 			.enum(['NET_RATE', 'PERCENT'])
 			.optional()
-			.describe('Commission type: PERCENTAGE, NET_RATE'),
+			.describe('Commission type: PERCENT, NET_RATE'),
 		percentageCommission: z
 			.number()
 			.optional()
 			.describe(
-				'Percentage value of the commission. This should be mandatory if Commission Type is PERCENTAGE',
+				'Percentage value of the commission. This should be mandatory if Commission Type is PERCENT',
 			),
 		percentageIncludeExtras: z
 			.boolean()
 			.optional()
 			.describe(
-				"Includes extras, This is mandatory if Commission Type is PERCENTAGE. If true, the product's extras will be included in the agent commission, otherwise the commission will be calculated based on the product price only.",
+				"Includes extras, This is mandatory if Commission Type is PERCENT. If true, the product's extras will be included in the agent commission, otherwise the commission will be calculated based on the product price only.",
 			),
 		netRates: z
 			.array(netRateInput)
