@@ -41,6 +41,18 @@ function drop(node: object, [head, ...rest]: string[]): void {
 		if (child && typeof child === 'object') drop(child, rest);
 }
 
+const hints: Record<string, string> = {
+	'409 flows.archive': 'It has an active schedule. Pause the deployment first',
+	'409 deployments.run':
+		'The parameters do not fit the deployment. See parameter_openapi_schema in deployments.get',
+	'409 variables.create': 'The name exists. Use variables.updateByName',
+	'409 blocks.create': 'The name exists. Use blocks.update',
+	'409 workPools.create': 'The name exists. Use workPools.update',
+	'409 concurrencyLimits.create':
+		'The name exists. Use concurrencyLimits.update',
+	'409 workQueues.create': 'The name exists. Use workQueues.update',
+	'409 flowRunInputs.create': 'The run already has an input with this key',
+};
 type Id = keyof typeof routes;
 // Each route validates its own body before this shared transport runs.
 export async function send(
@@ -142,7 +154,7 @@ export async function send(
 						(status >= 500 || status === 408
 							? '.' + warning.replace(/\.$/, '')
 							: '') +
-						'',
+						(hints[status + ' ' + id] ? '. ' + hints[status + ' ' + id] : ''),
 					{ retryAfter: retryAfter(res) },
 				);
 			}
@@ -204,14 +216,27 @@ function parseJson(text: string): unknown {
 		return undefined;
 	}
 }
-// Prefect explains an error in a sentence that can quote what was sent, so only the status is passed on.
-function errorInfo(_data: unknown): {
+// Prefect explains an error in a sentence that can quote what was sent, so only the name of a refused field is passed on.
+function errorInfo(data: unknown): {
 	failed: boolean;
 	code?: string;
 	status: number;
 	field?: string;
 } {
-	return { failed: false, status: 400 };
+	type Issue = { loc?: (string | number)[] };
+	const v =
+		data && typeof data === 'object'
+			? (data as {
+					detail?: Issue[] | string;
+					exception_detail?: Issue[] | string;
+				})
+			: undefined;
+	const list = v?.exception_detail ?? v?.detail;
+	const loc =
+		Array.isArray(list) && Array.isArray(list[0]?.loc)
+			? list[0].loc.filter((part) => part !== 'body').join('.')
+			: undefined;
+	return { failed: false, status: 400, field: loc };
 }
 
 function retryAfter(response: Response) {

@@ -231,6 +231,119 @@ it('refuses a bulk change that would match everything', async () => {
 	).rejects.toThrow('Invalid Prefect');
 	expect(mock).not.toHaveBeenCalled();
 });
+it('refuses bulk filters that nearly everything passes, and takes real ones', async () => {
+	const mock = intercept();
+	const open = [
+		{ name: { like_: '%' } },
+		{ name: { like_: ' _%' } },
+		{ deployment_version_id: { deployment_id: 'd1' } },
+		{ deployment_version_info: { deployment_id: 'd1' } },
+		{ state: { type: { not_any_: ['RUNNING'] } } },
+		{ parent_task_run_id: { is_null_: true } },
+		{ start_time: { after_: '1970-01-01T00:00:00Z' } },
+		{ start_time: { before_: '2999-01-01T00:00:00Z' } },
+		{ start_time: { before_: '2026-01-01T00:00:00' } },
+		{ id: { any_: [''] } },
+	];
+	for (const flow_runs of open)
+		await expect(
+			call('flowRuns.removeMany', { body: { flow_runs } }),
+		).rejects.toThrow('Invalid Prefect');
+	await expect(
+		call('flowRuns.removeMany', { body: { flow_runs: open[0] } }),
+	).rejects.toThrow('Name what to change');
+	await expect(
+		call('deployments.removeMany', {
+			body: { deployments: { flow_or_deployment_name: { like_: '%%' } } },
+		}),
+	).rejects.toThrow('Invalid Prefect');
+	expect(mock).not.toHaveBeenCalled();
+	for (const flow_runs of [
+		{ name: { like_: 'old%' } },
+		{ start_time: { before_: '2026-01-01T00:00:00Z' } },
+		{ state: { type: { any_: ['CANCELLED'], not_any_: ['RUNNING'] } } },
+		{ tags: { all_: ['backfill'] } },
+	])
+		expect(
+			schemas['flowRuns.removeMany'].input.safeParse({ body: { flow_runs } })
+				.error?.issues,
+		).toBeUndefined();
+});
+it('asks for the field that decides, and never stores asterisks as a secret', async () => {
+	const mock = intercept();
+	for (const body of [undefined, {}])
+		for (const [id, args] of [
+			['automations.setEnabled', { id: 'a1' }],
+			['webhooks.setEnabled', { webhook_id: 'w1' }],
+			['managedAutomations.save', { automation_type: 'x' }],
+			['rateLimits.saveAllocations', {}],
+			['billing.updateSlots', {}],
+		] as const)
+			await expect(call(id, { ...args, body })).rejects.toThrow(
+				'Invalid Prefect ' + id,
+			);
+	for (const data of [
+		{ password: '********' },
+		{ auth: { keys: ['ok', '********'] } },
+	])
+		await expect(
+			call('blocks.create', {
+				body: {
+					name: 'copy',
+					block_type_id: 't1',
+					block_schema_id: 's1',
+					data,
+				},
+			}),
+		).rejects.toThrow('Give the real value');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('names the field Prefect refuses and explains a conflict, without quoting either', async () => {
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					exception_message: 'private',
+					exception_detail: [{ loc: ['body', 'name'], msg: 'private' }],
+				},
+				{ status: 422 },
+			),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ detail: 'private' }, { status: 409 }),
+		);
+	const said = async (id: Id) => {
+		const t = wire.find((x) => x.id === id)!;
+		return call(id, t.args).then(
+			() => '',
+			(err: Error) => err.message,
+		);
+	};
+	const first422 = await said('variables.create');
+	expect(first422).toContain('field name');
+	expect(first422).not.toContain('private');
+	const conflict = await said('flows.archive');
+	expect(conflict).toContain('active schedule');
+	expect(conflict).not.toContain('private');
+});
+it("leaves a storage block's data out of the account settings", async () => {
+	const mock = intercept();
+	const read = wire.find((t) => t.id === 'account.getSettings')!
+		.response as object;
+	mock.mockResolvedValueOnce(
+		Response.json({
+			...read,
+			default_result_storage: {
+				block_type_slug: 's3-bucket',
+				data: { credentials: { key: 'private' } },
+			},
+		}),
+	);
+	const said = JSON.stringify(await call('account.getSettings', {}));
+	expect(said).toContain('s3-bucket');
+	expect(said).not.toContain('private');
+});
 it('never asks for the secrets in a block', async () => {
 	const mock = intercept();
 	await expect(

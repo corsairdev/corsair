@@ -506,7 +506,7 @@ await corsair.prefect.api.deployments.count({
 
 `deployments.create`
 
-Create a deployment for a flow. If the flow already has one with this name, it is updated and its future auto-scheduled runs are deleted. An active schedule starts creating runs at once.
+Create a deployment for a flow. If the flow already has one with this name, it is updated: its schedules are removed and replaced by the ones you send, so with none it stops running on its own, and its future auto-scheduled runs are deleted. An active schedule starts creating runs at once.
 
 **Risk:** `destructive`
 
@@ -1734,7 +1734,7 @@ await corsair.prefect.api.deployments.list({
 
 `deployments.pause`
 
-Pause a deployment. Its schedules stop and auto-scheduled runs that have not started are deleted. Runs you scheduled yourself stay.
+Pause a deployment. Its schedules stop, and auto-scheduled runs that are still in state Scheduled and never ran are deleted. A Pending run can still start, and runs you scheduled yourself stay.
 
 **Risk:** `destructive`
 
@@ -2426,7 +2426,7 @@ await corsair.prefect.api.deployments.scheduleRuns({
 
 `deployments.update`
 
-Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future auto-scheduled runs, and active schedules make new ones. A list of schedules replaces the old ones, and so do parameters and job_variables.
+Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future auto-scheduled runs, and active schedules make new ones. parameters and job_variables replace the old ones. schedules replaces the old ones only when the deployment's schedules have no slug. When all have slugs, only the ones you name change: the others and an empty list keep starting runs. Use schedules.remove or deployments.pause to stop them.
 
 **Risk:** `destructive`
 

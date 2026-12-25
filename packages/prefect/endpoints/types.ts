@@ -9,25 +9,42 @@ const segment = identifier.refine(
 );
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
-const dateTime = z.iso.datetime({ offset: true, local: true });
-// A bulk change needs at least one real condition. {} or an empty list would match every record.
+const dateTime = z.iso.datetime({ offset: true });
+// A bulk change needs at least one condition that picks something. {}, an empty list, a pattern of wildcards,
+// an exclusion or a date everything passes would match nearly every record.
 // With or_, every condition has to be real: one empty branch matches everything. Prefect ignores concurrency_limit.
+type Condition = object | string | number | boolean | null | undefined;
 function narrows(filter: object | null | undefined): boolean {
 	const real = Object.entries(filter ?? {})
 		.filter(
 			([name, value]) =>
 				!['operator', 'concurrency_limit'].includes(name) && value != null,
 		)
-		.map(([, value]) =>
-			Array.isArray(value)
-				? value.length > 0
-				: typeof value === 'object'
-					? narrows(value)
-					: value !== '',
-		);
+		.map(([name, value]) => picks(name, value));
 	return filter && 'operator' in filter && filter.operator === 'or_'
 		? real.length > 0 && real.every(Boolean)
 		: real.some(Boolean);
+}
+function picks(name: string, value: Condition): boolean {
+	if (['any_', 'all_', 'id_', 'type_'].includes(name))
+		return Array.isArray(value)
+			? value.length > 0 && !value.includes('')
+			: Boolean(value);
+	if (name === 'like_') return /[^%_\s]/.test(String(value));
+	if (name === 'eq_') return value === true;
+	if (name === 'before_') return Date.parse(String(value)) <= Date.now();
+	// Prefect is younger than this.
+	if (name === 'after_') return Date.parse(String(value)) >= Date.UTC(2018, 0);
+	return typeof value === 'object' && !Array.isArray(value) && narrows(value);
+}
+// Prefect shows a secret as asterisks. In a new block they would be stored as the secret.
+// A block's data is the customer's own, so its values can be anything.
+function masked(value: unknown): boolean {
+	return typeof value === 'string'
+		? /^\*{3,}$/.test(value)
+		: Boolean(value) &&
+				typeof value === 'object' &&
+				Object.values(value as object).some(masked);
 }
 const accountDefaultResultStorageBlockTypeRecord = z.looseObject({
 	name: z.string().nullish(),
@@ -4589,12 +4606,15 @@ const sendSlackMessageInput = z.strictObject({
 	channel_id: identifier.describe(
 		'The ID of the Slack channel to post to, such as C0123456789',
 	),
-	text: z.string().describe('A templatable message to post'),
+	text: z.string().min(1).describe('A templatable message to post'),
 });
 const sendTeamsMessageInput = z.strictObject({
 	type: z.literal('send-teams-message').optional(),
 	channel_id: identifier.describe('The ID of the Teams channel to post to'),
-	text: z.string().describe('A templatable message to post, in Markdown'),
+	text: z
+		.string()
+		.min(1)
+		.describe('A templatable message to post, in Markdown'),
 });
 const sendRunNotificationsInput = z.strictObject({
 	type: z.literal('send-run-notifications').optional(),
@@ -5887,114 +5907,128 @@ const executionPlanRunRecord = z.looseObject({
 export const prefectEndpointInputSchemas = {
 	'account.get': z.strictObject({}),
 	'account.update': z.strictObject({
-		body: z.strictObject({
-			name: z.string().nullable().optional().describe('The account name.'),
-			handle: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'A unique identifier for the account containing only lowercase letters, numbers, and dashes.',
-				),
-			location: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'An optional physical location for the account, e.g. Washington, D.C.',
-				),
-			link: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'An optional for an external url associated with the account, e.g. https://prefect.io/.',
-				),
-			auth_expiration_seconds: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe(
-					'The number of seconds a user should be considered to be authenticated against this Account.',
-				),
-			billing_email: z
-				.string()
-				.nullable()
-				.optional()
-				.describe("Billing email to apply to the account's stripe customer."),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().nullable().optional().describe('The account name.'),
+				handle: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'A unique identifier for the account containing only lowercase letters, numbers, and dashes.',
+					),
+				location: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'An optional physical location for the account, e.g. Washington, D.C.',
+					),
+				link: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'An optional for an external url associated with the account, e.g. https://prefect.io/.',
+					),
+				auth_expiration_seconds: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe(
+						'The number of seconds a user should be considered to be authenticated against this Account.',
+					),
+				billing_email: z
+					.string()
+					.nullable()
+					.optional()
+					.describe("Billing email to apply to the account's stripe customer."),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'account.getSettings': z.strictObject({}),
 	'account.updateSettings': z.strictObject({
-		body: z.strictObject({
-			allow_public_workspaces: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe('Whether or not this account allows public workspaces.'),
-			ai_log_summaries: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe('Whether to use AI to generate log summaries.'),
-			managed_execution: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe('Whether to enable the use of managed work pools'),
-			enforce_ip_allowlist: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe("Whether to enforce account's IP allowlist."),
-			enforce_webhook_authentication: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe('Whether to enforce webhook authentication.'),
-			enforce_vpce_binding: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe(
-					"Whether to enforce that requests over PrivateLink present a vpce-id in the account's trusted_vpce_ids.",
-				),
-			trusted_vpce_ids: z
-				.array(z.string())
-				.nullable()
-				.optional()
-				.describe(
-					'AWS VPC endpoint IDs trusted to authenticate as this account over PrivateLink. Replaces the existing set when provided.',
-				),
-			self_healing_enabled: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe(
-					'Whether to automatically create managed automations for new workspaces.',
-				),
-			scim_role_sync_enabled: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe(
-					"Whether SCIM directory sync may set and update members' account roles from the identity provider's role assignments.",
-				),
-			default_result_storage: accountDefaultResultStorageInput
-				.nullable()
-				.optional()
-				.describe(
-					"The account-owned template to use when materializing the account's default result storage into inheriting workspaces.",
-				),
-			allow_chat_app_actions: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe(
-					'Whether people may act in Prefect from a chat app such as Slack or Teams. Send null to unset it, so that actions are allowed unless the account enforces an IP allowlist or a private endpoint.',
-				),
-		}),
+		body: z
+			.strictObject({
+				allow_public_workspaces: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe('Whether or not this account allows public workspaces.'),
+				ai_log_summaries: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe('Whether to use AI to generate log summaries.'),
+				managed_execution: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe('Whether to enable the use of managed work pools'),
+				enforce_ip_allowlist: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe("Whether to enforce account's IP allowlist."),
+				enforce_webhook_authentication: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe('Whether to enforce webhook authentication.'),
+				enforce_vpce_binding: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe(
+						"Whether to enforce that requests over PrivateLink present a vpce-id in the account's trusted_vpce_ids.",
+					),
+				trusted_vpce_ids: z
+					.array(z.string())
+					.nullable()
+					.optional()
+					.describe(
+						'AWS VPC endpoint IDs trusted to authenticate as this account over PrivateLink. Replaces the existing set when provided.',
+					),
+				self_healing_enabled: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe(
+						'Whether to automatically create managed automations for new workspaces.',
+					),
+				scim_role_sync_enabled: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe(
+						"Whether SCIM directory sync may set and update members' account roles from the identity provider's role assignments.",
+					),
+				default_result_storage: accountDefaultResultStorageInput
+					.nullable()
+					.optional()
+					.describe(
+						"The account-owned template to use when materializing the account's default result storage into inheriting workspaces.",
+					),
+				allow_chat_app_actions: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe(
+						'Whether people may act in Prefect from a chat app such as Slack or Teams. Send null to unset it, so that actions are allowed unless the account enforces an IP allowlist or a private endpoint.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			)
+			.refine(
+				(body) => !masked(body),
+				'Asterisks are not a secret. Give the real value.',
+			),
 	}),
 	'account.listDomains': z.strictObject({}),
 	'account.replaceDomains': z.strictObject({
@@ -6063,7 +6097,6 @@ export const prefectEndpointInputSchemas = {
 		body: z.strictObject({
 			allocations: z
 				.array(workspaceRateLimitAllocationEntryInput)
-				.optional()
 				.describe(
 					'List of workspace allocations. Workspaces not in this list will have their allocations removed.',
 				),
@@ -6110,7 +6143,10 @@ export const prefectEndpointInputSchemas = {
 					.optional()
 					.describe('The number of additional user slots to update to.'),
 			})
-			.optional(),
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'teams.list': z.strictObject({
 		body: z
@@ -6264,13 +6300,18 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'serviceAccounts.update': z.strictObject({
 		id: segment,
-		body: z.strictObject({
-			name: z.string().nullable().optional().describe('The name of the bot.'),
-			account_role_id: identifier
-				.nullable()
-				.optional()
-				.describe('The account role id to assign the bot.'),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().nullable().optional().describe('The name of the bot.'),
+				account_role_id: identifier
+					.nullable()
+					.optional()
+					.describe('The account role id to assign the bot.'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'serviceAccounts.remove': z.strictObject({ id: segment }),
 	'serviceAccounts.rotateKey': z.strictObject({
@@ -6304,41 +6345,51 @@ export const prefectEndpointInputSchemas = {
 		}),
 	}),
 	'workspaces.update': z.strictObject({
-		body: z.strictObject({
-			name: z.string().nullable().optional().describe('The workspace name'),
-			handle: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('A unique handle for the workspace'),
-			description: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('A description of the workspace'),
-			default_workspace_role_id: identifier
-				.nullable()
-				.optional()
-				.describe('The default workspace role id.'),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().nullable().optional().describe('The workspace name'),
+				handle: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('A unique handle for the workspace'),
+				description: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('A description of the workspace'),
+				default_workspace_role_id: identifier
+					.nullable()
+					.optional()
+					.describe('The default workspace role id.'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'workspaces.getSettings': z.strictObject({}),
 	'workspaces.updateSettings': z.strictObject({
-		body: z.strictObject({
-			inherit_default_result_storage: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe(
-					'Whether the workspace should inherit its default result storage from the account.',
-				),
-			default_result_storage_block_id: identifier
-				.nullable()
-				.optional()
-				.describe(
-					"The block document ID of the workspace's default result storage block.",
-				),
-		}),
+		body: z
+			.strictObject({
+				inherit_default_result_storage: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe(
+						'Whether the workspace should inherit its default result storage from the account.',
+					),
+				default_result_storage_block_id: identifier
+					.nullable()
+					.optional()
+					.describe(
+						"The block document ID of the workspace's default result storage block.",
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'workspaceRoles.list': z.strictObject({
 		body: z
@@ -6371,28 +6422,33 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'workspaceRoles.update': z.strictObject({
 		id: segment,
-		body: z.strictObject({
-			name: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('The workspace role name.'),
-			description: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('A short description of the role.'),
-			scopes: z
-				.array(z.string())
-				.optional()
-				.describe("The workspace role's scopes."),
-			inherited_role_id: identifier
-				.nullable()
-				.optional()
-				.describe(
-					'An optional built-in workspace role id from which this workspace role inherits.',
-				),
-		}),
+		body: z
+			.strictObject({
+				name: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('The workspace role name.'),
+				description: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('A short description of the role.'),
+				scopes: z
+					.array(z.string())
+					.optional()
+					.describe("The workspace role's scopes."),
+				inherited_role_id: identifier
+					.nullable()
+					.optional()
+					.describe(
+						'An optional built-in workspace role id from which this workspace role inherits.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'workspaceRoles.remove': z.strictObject({ id: segment }),
 	'workspaceRoles.listScopes': z.strictObject({}),
@@ -6536,19 +6592,24 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'flows.update': z.strictObject({
 		id: segment.describe('The flow id'),
-		body: z.strictObject({
-			tags: z.array(z.string()).optional().describe('A list of flow tags'),
-			labels: z
-				.record(
-					z.string(),
-					z.union([z.boolean(), z.number().int(), z.number(), z.string()]),
-				)
-				.nullable()
-				.optional()
-				.describe(
-					'A dictionary of key-value labels. Values can be strings, numbers, or booleans.',
-				),
-		}),
+		body: z
+			.strictObject({
+				tags: z.array(z.string()).optional().describe('A list of flow tags'),
+				labels: z
+					.record(
+						z.string(),
+						z.union([z.boolean(), z.number().int(), z.number(), z.string()]),
+					)
+					.nullable()
+					.optional()
+					.describe(
+						'A dictionary of key-value labels. Values can be strings, numbers, or booleans.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'flows.archive': z.strictObject({ id: segment.describe('The flow id') }),
 	'flows.unarchive': z.strictObject({ id: segment.describe('The flow id') }),
@@ -6566,7 +6627,8 @@ export const prefectEndpointInputSchemas = {
 					.describe('Maximum number of flows to archive'),
 			})
 			.refine((body) => narrows(body['flows']), {
-				message: 'Name at least one flow, run or deployment to change.',
+				message:
+					'Name what to change: IDs, names, tags, a state or a real date range. Wildcards and exclusions alone match nearly everything.',
 			}),
 	}),
 	'flows.unarchiveMany': z.strictObject({
@@ -6584,7 +6646,8 @@ export const prefectEndpointInputSchemas = {
 					.describe('Maximum number of flows to unarchive'),
 			})
 			.refine((body) => narrows(body['flows']), {
-				message: 'Name at least one flow, run or deployment to change.',
+				message:
+					'Name what to change: IDs, names, tags, a state or a real date range. Wildcards and exclusions alone match nearly everything.',
 			}),
 	}),
 	'flows.removeMany': z.strictObject({
@@ -6600,7 +6663,8 @@ export const prefectEndpointInputSchemas = {
 					.describe('Maximum number of flows to delete'),
 			})
 			.refine((body) => narrows(body['flows']), {
-				message: 'Name at least one flow, run or deployment to change.',
+				message:
+					'Name what to change: IDs, names, tags, a state or a real date range. Wildcards and exclusions alone match nearly everything.',
 			}),
 	}),
 	'deployments.list': z.strictObject({
@@ -6807,84 +6871,92 @@ export const prefectEndpointInputSchemas = {
 	// Open JSON in parameters, parameter_openapi_schema, pull_steps, job_variables: the API leaves the shape to the customer or does not document it.
 	'deployments.update': z.strictObject({
 		id: segment.describe('The deployment id'),
-		body: z.strictObject({
-			version: z.string().nullable().optional(),
-			version_info: versionInfoInput.nullable().optional(),
-			description: z.string().nullable().optional(),
-			paused: z
-				.boolean()
-				.optional()
-				.describe('Whether or not the deployment is paused.'),
-			pending_claim: pendingClaimPolicyInputInput
-				.nullable()
-				.optional()
-				.describe('Pending-claim policy overrides for this deployment.'),
-			schedules: z
-				.array(deploymentScheduleUpdateInput)
-				.optional()
-				.describe('A list of schedule updates for the deployment.'),
-			concurrency_limit: z
-				.number()
-				.int()
-				.gt(0.0)
-				.nullable()
-				.optional()
-				.describe("The deployment's concurrency limit."),
-			concurrency_options: concurrencyOptionsInput
-				.nullable()
-				.optional()
-				.describe('Options for configuring deployment concurrency.'),
-			global_concurrency_limit_id: identifier
-				.nullable()
-				.optional()
-				.describe(
-					'The ID of the global concurrency limit to apply to the deployment.',
-				),
-			parameters: z
-				.record(z.string(), z.json())
-				.nullable()
-				.optional()
-				.describe('Parameters for flow runs scheduled by the deployment.'),
-			parameter_openapi_schema: z
-				.record(z.string(), z.json())
-				.nullable()
-				.optional()
-				.describe('The parameter schema of the flow, including defaults.'),
-			tags: z
-				.array(z.string())
-				.optional()
-				.describe('A list of deployment tags.'),
-			labels: z
-				.record(
-					z.string(),
-					z.union([z.boolean(), z.number().int(), z.number(), z.string()]),
-				)
-				.nullable()
-				.optional()
-				.describe(
-					'A dictionary of key-value labels. Values can be strings, numbers, or booleans.',
-				),
-			pull_steps: z.array(z.record(z.string(), z.json())).nullable().optional(),
-			work_queue_name: z.string().nullable().optional(),
-			work_pool_name: z
-				.string()
-				.nullable()
-				.optional()
-				.describe("The name of the deployment's work pool."),
-			path: z.string().nullable().optional(),
-			job_variables: z.record(z.string(), z.json()).nullable().optional(),
-			entrypoint: z.string().nullable().optional(),
-			manifest_path: z.string().nullable().optional(),
-			storage_document_id: identifier.nullable().optional(),
-			infrastructure_document_id: identifier.nullable().optional(),
-			enforce_parameter_schema: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe(
-					'Whether or not the deployment should enforce the parameter schema.',
-				),
-		}),
+		body: z
+			.strictObject({
+				version: z.string().nullable().optional(),
+				version_info: versionInfoInput.nullable().optional(),
+				description: z.string().nullable().optional(),
+				paused: z
+					.boolean()
+					.optional()
+					.describe('Whether or not the deployment is paused.'),
+				pending_claim: pendingClaimPolicyInputInput
+					.nullable()
+					.optional()
+					.describe('Pending-claim policy overrides for this deployment.'),
+				schedules: z
+					.array(deploymentScheduleUpdateInput)
+					.optional()
+					.describe('A list of schedule updates for the deployment.'),
+				concurrency_limit: z
+					.number()
+					.int()
+					.gt(0.0)
+					.nullable()
+					.optional()
+					.describe("The deployment's concurrency limit."),
+				concurrency_options: concurrencyOptionsInput
+					.nullable()
+					.optional()
+					.describe('Options for configuring deployment concurrency.'),
+				global_concurrency_limit_id: identifier
+					.nullable()
+					.optional()
+					.describe(
+						'The ID of the global concurrency limit to apply to the deployment.',
+					),
+				parameters: z
+					.record(z.string(), z.json())
+					.nullable()
+					.optional()
+					.describe('Parameters for flow runs scheduled by the deployment.'),
+				parameter_openapi_schema: z
+					.record(z.string(), z.json())
+					.nullable()
+					.optional()
+					.describe('The parameter schema of the flow, including defaults.'),
+				tags: z
+					.array(z.string())
+					.optional()
+					.describe('A list of deployment tags.'),
+				labels: z
+					.record(
+						z.string(),
+						z.union([z.boolean(), z.number().int(), z.number(), z.string()]),
+					)
+					.nullable()
+					.optional()
+					.describe(
+						'A dictionary of key-value labels. Values can be strings, numbers, or booleans.',
+					),
+				pull_steps: z
+					.array(z.record(z.string(), z.json()))
+					.nullable()
+					.optional(),
+				work_queue_name: z.string().nullable().optional(),
+				work_pool_name: z
+					.string()
+					.nullable()
+					.optional()
+					.describe("The name of the deployment's work pool."),
+				path: z.string().nullable().optional(),
+				job_variables: z.record(z.string(), z.json()).nullable().optional(),
+				entrypoint: z.string().nullable().optional(),
+				manifest_path: z.string().nullable().optional(),
+				storage_document_id: identifier.nullable().optional(),
+				infrastructure_document_id: identifier.nullable().optional(),
+				enforce_parameter_schema: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe(
+						'Whether or not the deployment should enforce the parameter schema.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'deployments.pause': z.strictObject({
 		id: segment.describe('The deployment id'),
@@ -6910,7 +6982,8 @@ export const prefectEndpointInputSchemas = {
 					.describe('Maximum number of deployments to delete'),
 			})
 			.refine((body) => narrows(body['deployments']), {
-				message: 'Name at least one flow, run or deployment to change.',
+				message:
+					'Name what to change: IDs, names, tags, a state or a real date range. Wildcards and exclusions alone match nearly everything.',
 			}),
 	}),
 	'deployments.scheduleRuns': z.strictObject({
@@ -6966,56 +7039,61 @@ export const prefectEndpointInputSchemas = {
 	'schedules.update': z.strictObject({
 		id: segment.describe('The deployment id'),
 		schedule_id: segment.describe('The schedule id'),
-		body: z.strictObject({
-			active: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe('Whether or not the schedule is active.'),
-			schedule: z
-				.union([intervalScheduleInput, cronScheduleInput, rRuleScheduleInput])
-				.nullable()
-				.optional()
-				.describe('The schedule for the deployment.'),
-			max_active_runs: z
-				.number()
-				.int()
-				.gt(0.0)
-				.nullable()
-				.optional()
-				.describe('The maximum number of active runs for the schedule.'),
-			max_scheduled_runs: z
-				.number()
-				.int()
-				.gt(0.0)
-				.nullable()
-				.optional()
-				.describe('The maximum number of scheduled runs for the schedule.'),
-			catchup: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe(
-					'Whether or not a worker should catch up on Late runs for the schedule.',
-				),
-			parameters: z
-				.record(z.string(), z.json())
-				.nullable()
-				.optional()
-				.describe('Parameters for the schedule.'),
-			slug: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('A unique slug for the schedule.'),
-			replaces: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'The slug of an existing schedule that this schedule replaces. Used for renaming slugs.',
-				),
-		}),
+		body: z
+			.strictObject({
+				active: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe('Whether or not the schedule is active.'),
+				schedule: z
+					.union([intervalScheduleInput, cronScheduleInput, rRuleScheduleInput])
+					.nullable()
+					.optional()
+					.describe('The schedule for the deployment.'),
+				max_active_runs: z
+					.number()
+					.int()
+					.gt(0.0)
+					.nullable()
+					.optional()
+					.describe('The maximum number of active runs for the schedule.'),
+				max_scheduled_runs: z
+					.number()
+					.int()
+					.gt(0.0)
+					.nullable()
+					.optional()
+					.describe('The maximum number of scheduled runs for the schedule.'),
+				catchup: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe(
+						'Whether or not a worker should catch up on Late runs for the schedule.',
+					),
+				parameters: z
+					.record(z.string(), z.json())
+					.nullable()
+					.optional()
+					.describe('Parameters for the schedule.'),
+				slug: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('A unique slug for the schedule.'),
+				replaces: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'The slug of an existing schedule that this schedule replaces. Used for renaming slugs.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'schedules.remove': z.strictObject({
 		id: segment.describe('The deployment id'),
@@ -7183,24 +7261,34 @@ export const prefectEndpointInputSchemas = {
 	// Open JSON in parameters, job_variables: the API leaves the shape to the customer or does not document it.
 	'flowRuns.update': z.strictObject({
 		id: segment.describe('The flow run id'),
-		body: z.strictObject({
-			name: z.string().nullable().optional(),
-			flow_version: z.string().nullable().optional(),
-			parameters: z.record(z.string(), z.json()).optional(),
-			empirical_policy: flowRunPolicyInput
-				.optional()
-				.describe('Defines of how a flow run should retry.'),
-			tags: z.array(z.string()).optional(),
-			infrastructure_pid: z.string().nullable().optional(),
-			job_variables: z.record(z.string(), z.json()).nullable().optional(),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().nullable().optional(),
+				flow_version: z.string().nullable().optional(),
+				parameters: z.record(z.string(), z.json()).optional(),
+				empirical_policy: flowRunPolicyInput
+					.optional()
+					.describe('Defines of how a flow run should retry.'),
+				tags: z.array(z.string()).optional(),
+				infrastructure_pid: z.string().nullable().optional(),
+				job_variables: z.record(z.string(), z.json()).nullable().optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'flowRuns.updateDetails': z.strictObject({
 		id: segment.describe('The flow run id'),
-		body: z.strictObject({
-			name: z.string().nullable().optional(),
-			tags: z.array(z.string()).optional(),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().nullable().optional(),
+				tags: z.array(z.string()).optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'flowRuns.updateLabels': z.strictObject({
 		id: segment.describe('The flow run id'),
@@ -7255,7 +7343,8 @@ export const prefectEndpointInputSchemas = {
 					),
 			})
 			.refine((body) => narrows(body['flow_runs']), {
-				message: 'Name at least one flow, run or deployment to change.',
+				message:
+					'Name what to change: IDs, names, tags, a state or a real date range. Wildcards and exclusions alone match nearly everything.',
 			}),
 	}),
 	// Open JSON in run_input: the API leaves the shape to the customer or does not document it.
@@ -7285,7 +7374,8 @@ export const prefectEndpointInputSchemas = {
 					.describe('Maximum number of flow runs to delete. Defaults to 50.'),
 			})
 			.refine((body) => narrows(body['flow_runs']), {
-				message: 'Name at least one flow, run or deployment to change.',
+				message:
+					'Name what to change: IDs, names, tags, a state or a real date range. Wildcards and exclusions alone match nearly everything.',
 			}),
 	}),
 	'flowRunInputs.list': z.strictObject({
@@ -7409,7 +7499,12 @@ export const prefectEndpointInputSchemas = {
 	'taskRuns.listStates': z.strictObject({ task_run_id: identifier }),
 	'taskRuns.rename': z.strictObject({
 		id: segment.describe('The task run id'),
-		body: z.strictObject({ name: z.string().optional() }),
+		body: z
+			.strictObject({ name: z.string().optional() })
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'taskRuns.remove': z.strictObject({
 		id: segment.describe('The task run id'),
@@ -7685,14 +7780,19 @@ export const prefectEndpointInputSchemas = {
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.update': z.strictObject({
 		id: segment.describe('The ID of the artifact to update.'),
-		body: z.strictObject({
-			data: z
-				.union([z.record(z.string(), z.json()), z.json()])
-				.nullable()
-				.optional(),
-			description: z.string().nullable().optional(),
-			metadata_: z.record(z.string(), z.string()).nullable().optional(),
-		}),
+		body: z
+			.strictObject({
+				data: z
+					.union([z.record(z.string(), z.json()), z.json()])
+					.nullable()
+					.optional(),
+				description: z.string().nullable().optional(),
+				metadata_: z.record(z.string(), z.string()).nullable().optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'artifacts.remove': z.strictObject({
 		id: segment.describe('The ID of the artifact to delete.'),
@@ -7788,19 +7888,24 @@ export const prefectEndpointInputSchemas = {
 	// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 	'workPools.update': z.strictObject({
 		name: segment.describe('The work pool name'),
-		body: z.strictObject({
-			description: z.string().nullable().optional(),
-			is_paused: z.boolean().nullable().optional(),
-			base_job_template: z.record(z.string(), z.json()).optional(),
-			pending_claim: pendingClaimPolicyInputInput
-				.nullable()
-				.optional()
-				.describe('Pending-claim policy overrides for this work pool.'),
-			concurrency_limit: z.number().int().min(0.0).nullable().optional(),
-			storage_configuration: workPoolStorageConfigurationInput
-				.optional()
-				.describe('The storage configuration for the work pool.'),
-		}),
+		body: z
+			.strictObject({
+				description: z.string().nullable().optional(),
+				is_paused: z.boolean().nullable().optional(),
+				base_job_template: z.record(z.string(), z.json()).optional(),
+				pending_claim: pendingClaimPolicyInputInput
+					.nullable()
+					.optional()
+					.describe('Pending-claim policy overrides for this work pool.'),
+				concurrency_limit: z.number().int().min(0.0).nullable().optional(),
+				storage_configuration: workPoolStorageConfigurationInput
+					.optional()
+					.describe('The storage configuration for the work pool.'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'workPools.remove': z.strictObject({
 		name: segment.describe('The work pool name'),
@@ -7923,20 +8028,25 @@ export const prefectEndpointInputSchemas = {
 	'workQueues.update': z.strictObject({
 		work_pool_name: segment.describe('The work pool name'),
 		name: segment.describe('The work pool queue name'),
-		body: z.strictObject({
-			name: z.string().nullable().optional(),
-			description: z.string().nullable().optional(),
-			is_paused: z
-				.boolean()
-				.optional()
-				.describe('Whether or not the work queue is paused.'),
-			concurrency_limit: z.number().int().min(0.0).nullable().optional(),
-			priority: z.number().int().gt(0.0).nullable().optional(),
-			filter: queueFilterInput
-				.nullable()
-				.optional()
-				.describe('DEPRECATED: Filter criteria for the work queue.'),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().nullable().optional(),
+				description: z.string().nullable().optional(),
+				is_paused: z
+					.boolean()
+					.optional()
+					.describe('Whether or not the work queue is paused.'),
+				concurrency_limit: z.number().int().min(0.0).nullable().optional(),
+				priority: z.number().int().gt(0.0).nullable().optional(),
+				filter: queueFilterInput
+					.nullable()
+					.optional()
+					.describe('DEPRECATED: Filter criteria for the work queue.'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'workQueues.remove': z.strictObject({
 		work_pool_name: segment.describe('The work pool name'),
@@ -8275,7 +8385,6 @@ export const prefectEndpointInputSchemas = {
 		body: z.strictObject({
 			enabled: z
 				.boolean()
-				.optional()
 				.describe('Whether this automation will be evaluated'),
 		}),
 	}),
@@ -8285,12 +8394,10 @@ export const prefectEndpointInputSchemas = {
 	// Open JSON in settings: the API leaves the shape to the customer or does not document it.
 	'managedAutomations.save': z.strictObject({
 		automation_type: segment,
-		body: z
-			.strictObject({
-				enabled: z.boolean().optional(),
-				settings: z.record(z.string(), z.json()).optional(),
-			})
-			.optional(),
+		body: z.strictObject({
+			enabled: z.boolean(),
+			settings: z.record(z.string(), z.json()).optional(),
+		}),
 	}),
 	'managedAutomations.remove': z.strictObject({ automation_type: segment }),
 	'slas.list': z.strictObject({
@@ -8399,10 +8506,7 @@ export const prefectEndpointInputSchemas = {
 	'webhooks.setEnabled': z.strictObject({
 		webhook_id: segment,
 		body: z.strictObject({
-			enabled: z
-				.boolean()
-				.optional()
-				.describe('Whether the webhook is enabled'),
+			enabled: z.boolean().describe('Whether the webhook is enabled'),
 		}),
 	}),
 	'webhooks.rotate': z.strictObject({ webhook_id: segment }),
@@ -8498,7 +8602,9 @@ export const prefectEndpointInputSchemas = {
 			.optional()
 			.describe('Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.'),
 	}),
-	'tags.remove': z.strictObject({ tag: z.string().describe('The tag name') }),
+	'tags.remove': z.strictObject({
+		tag: z.string().min(1).describe('The tag name'),
+	}),
 	'resources.list': z.strictObject({
 		body: z
 			.strictObject({
@@ -8558,7 +8664,7 @@ export const prefectEndpointInputSchemas = {
 			.describe('next_page from the page before, as it is.'),
 	}),
 	'assets.getNeighbors': z.strictObject({
-		key: z.string().describe('The asset key to get neighbors for'),
+		key: z.string().min(1).describe('The asset key to get neighbors for'),
 	}),
 	'assets.listMaterializations': z.strictObject({
 		key: z.string().describe('The asset key to get materializations for'),
@@ -8627,58 +8733,68 @@ export const prefectEndpointInputSchemas = {
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.update': z.strictObject({
 		id: segment,
-		body: z.strictObject({
-			name: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('The name of the variable'),
-			value: z
-				.union([
-					z.string(),
-					z.number().int(),
-					z.number(),
-					z.boolean(),
-					z.record(z.string(), z.json()),
-					z.array(z.json()),
-				])
-				.nullable()
-				.optional()
-				.describe('The value of the variable'),
-			tags: z
-				.array(z.string())
-				.nullable()
-				.optional()
-				.describe('A list of variable tags'),
-		}),
+		body: z
+			.strictObject({
+				name: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('The name of the variable'),
+				value: z
+					.union([
+						z.string(),
+						z.number().int(),
+						z.number(),
+						z.boolean(),
+						z.record(z.string(), z.json()),
+						z.array(z.json()),
+					])
+					.nullable()
+					.optional()
+					.describe('The value of the variable'),
+				tags: z
+					.array(z.string())
+					.nullable()
+					.optional()
+					.describe('A list of variable tags'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.updateByName': z.strictObject({
 		name: segment,
-		body: z.strictObject({
-			name: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('The name of the variable'),
-			value: z
-				.union([
-					z.string(),
-					z.number().int(),
-					z.number(),
-					z.boolean(),
-					z.record(z.string(), z.json()),
-					z.array(z.json()),
-				])
-				.nullable()
-				.optional()
-				.describe('The value of the variable'),
-			tags: z
-				.array(z.string())
-				.nullable()
-				.optional()
-				.describe('A list of variable tags'),
-		}),
+		body: z
+			.strictObject({
+				name: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('The name of the variable'),
+				value: z
+					.union([
+						z.string(),
+						z.number().int(),
+						z.number(),
+						z.boolean(),
+						z.record(z.string(), z.json()),
+						z.array(z.json()),
+					])
+					.nullable()
+					.optional()
+					.describe('The value of the variable'),
+				tags: z
+					.array(z.string())
+					.nullable()
+					.optional()
+					.describe('A list of variable tags'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'variables.remove': z.strictObject({ id: segment }),
 	'variables.removeByName': z.strictObject({ name: segment }),
@@ -8729,19 +8845,24 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'concurrencyLimits.update': z.strictObject({
 		id_or_name: segment.describe('The ID or name of the concurrency limit'),
-		body: z.strictObject({
-			active: z.boolean().nullable().optional(),
-			name: z.string().nullable().optional(),
-			limit: z.number().int().min(0.0).nullable().optional(),
-			active_slots: z.number().int().min(0.0).nullable().optional(),
-			denied_slots: z.number().int().min(0.0).nullable().optional(),
-			slot_decay_per_second: z
-				.number()
-				.min(0.0)
-				.max(1000000.0)
-				.nullable()
-				.optional(),
-		}),
+		body: z
+			.strictObject({
+				active: z.boolean().nullable().optional(),
+				name: z.string().nullable().optional(),
+				limit: z.number().int().min(0.0).nullable().optional(),
+				active_slots: z.number().int().min(0.0).nullable().optional(),
+				denied_slots: z.number().int().min(0.0).nullable().optional(),
+				slot_decay_per_second: z
+					.number()
+					.min(0.0)
+					.max(1000000.0)
+					.nullable()
+					.optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'concurrencyLimits.remove': z.strictObject({
 		id_or_name: segment.describe('The ID or name of the concurrency limit'),
@@ -8857,42 +8978,52 @@ export const prefectEndpointInputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.create': z.strictObject({
-		body: z.strictObject({
-			name: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					"The block document's name. Not required for anonymous block documents.",
-				),
-			data: z
-				.record(z.string(), z.json())
-				.optional()
-				.describe("The block document's data"),
-			block_schema_id: identifier.describe('A block schema ID'),
-			block_type_id: identifier.describe('A block type ID'),
-			is_anonymous: z
-				.boolean()
-				.optional()
-				.describe(
-					'Whether the block is anonymous (anonymous blocks are usually created by Prefect automatically)',
-				),
-		}),
+		body: z
+			.strictObject({
+				name: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						"The block document's name. Not required for anonymous block documents.",
+					),
+				data: z
+					.record(z.string(), z.json())
+					.optional()
+					.describe("The block document's data"),
+				block_schema_id: identifier.describe('A block schema ID'),
+				block_type_id: identifier.describe('A block type ID'),
+				is_anonymous: z
+					.boolean()
+					.optional()
+					.describe(
+						'Whether the block is anonymous (anonymous blocks are usually created by Prefect automatically)',
+					),
+			})
+			.refine(
+				(body) => !masked(body.data),
+				'Asterisks are not a secret. Give the real value.',
+			),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.update': z.strictObject({
 		id: segment.describe('The block document id'),
-		body: z.strictObject({
-			block_schema_id: identifier
-				.nullable()
-				.optional()
-				.describe('A block schema ID'),
-			data: z
-				.record(z.string(), z.json())
-				.optional()
-				.describe("The block document's data"),
-			merge_existing_data: z.boolean().optional(),
-		}),
+		body: z
+			.strictObject({
+				block_schema_id: identifier
+					.nullable()
+					.optional()
+					.describe('A block schema ID'),
+				data: z
+					.record(z.string(), z.json())
+					.optional()
+					.describe("The block document's data"),
+				merge_existing_data: z.boolean().optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'blocks.remove': z.strictObject({
 		id: segment.describe('The block document id'),
@@ -8960,18 +9091,27 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'publications.update': z.strictObject({
 		publication_id: segment,
-		body: z.strictObject({
-			enabled: z.boolean().nullable().optional(),
-			event: z.array(z.string()).nullable().optional(),
-			resource: z
-				.array(z.record(z.string(), z.union([z.string(), z.array(z.string())])))
-				.nullable()
-				.optional(),
-			related: z
-				.array(z.record(z.string(), z.union([z.string(), z.array(z.string())])))
-				.nullable()
-				.optional(),
-		}),
+		body: z
+			.strictObject({
+				enabled: z.boolean().nullable().optional(),
+				event: z.array(z.string()).nullable().optional(),
+				resource: z
+					.array(
+						z.record(z.string(), z.union([z.string(), z.array(z.string())])),
+					)
+					.nullable()
+					.optional(),
+				related: z
+					.array(
+						z.record(z.string(), z.union([z.string(), z.array(z.string())])),
+					)
+					.nullable()
+					.optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'publications.remove': z.strictObject({ publication_id: segment }),
 	'subscriptions.list': z.strictObject({
@@ -8996,18 +9136,27 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'subscriptions.update': z.strictObject({
 		subscription_id: segment,
-		body: z.strictObject({
-			enabled: z.boolean().nullable().optional(),
-			event: z.array(z.string()).nullable().optional(),
-			resource: z
-				.array(z.record(z.string(), z.union([z.string(), z.array(z.string())])))
-				.nullable()
-				.optional(),
-			related: z
-				.array(z.record(z.string(), z.union([z.string(), z.array(z.string())])))
-				.nullable()
-				.optional(),
-		}),
+		body: z
+			.strictObject({
+				enabled: z.boolean().nullable().optional(),
+				event: z.array(z.string()).nullable().optional(),
+				resource: z
+					.array(
+						z.record(z.string(), z.union([z.string(), z.array(z.string())])),
+					)
+					.nullable()
+					.optional(),
+				related: z
+					.array(
+						z.record(z.string(), z.union([z.string(), z.array(z.string())])),
+					)
+					.nullable()
+					.optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'subscriptions.remove': z.strictObject({ subscription_id: segment }),
 	'agentSessions.list': z.strictObject({
@@ -9022,7 +9171,7 @@ export const prefectEndpointInputSchemas = {
 	'agentSessions.listActivity': z.strictObject({
 		session_id: segment,
 		limit: z.number().int().min(1).max(100).optional(),
-		cursor: z.string().nullable().optional(),
+		cursor: z.string().min(1).nullable().optional(),
 		operation: z
 			.string()
 			.optional()

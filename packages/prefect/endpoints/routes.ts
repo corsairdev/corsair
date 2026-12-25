@@ -21,9 +21,11 @@ export const routes = {
 		method: 'GET',
 		path: '/api/accounts/{account_id}/settings',
 		query: [],
-		description: 'Read the account settings.',
+		description:
+			'Read the account settings. The data of a default result storage block is left out.',
 		riskLevel: 'read',
 		empty: false,
+		hide: ['default_result_storage.data'],
 	},
 	'account.updateSettings': {
 		method: 'PATCH',
@@ -33,6 +35,7 @@ export const routes = {
 			'Change account settings such as public workspaces, the IP allowlist, webhook authentication and AI log summaries. Some of them decide who can reach the account.',
 		riskLevel: 'destructive',
 		empty: true,
+		hide: ['default_result_storage.data'],
 		noReply: true,
 	},
 	'account.listDomains': {
@@ -130,7 +133,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/rate-limit-allocations/',
 		query: [],
 		description:
-			"Share the account's rate limit between workspaces. A workspace with a small share can have its runs refused.",
+			"Share the account's rate limit between workspaces. Name every workspace of the account, or send an empty list to clear all shares. A workspace with a small share can have its runs refused.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -172,7 +175,7 @@ export const routes = {
 		path: '/api/billing/{account_id}/update_slots',
 		query: [],
 		description:
-			'Change how many extra users and workspaces the account pays for. This changes the bill.',
+			'Change how many extra users and workspaces the account pays for. Each number is the new total, not an addition. This changes the bill.',
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -345,7 +348,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/invitations/',
 		query: [],
 		description:
-			'Invite people to the account by email, each with a role. Prefect emails them.',
+			'Invite people to the account by email, each with a role. Prefect emails them, and takes back earlier invitations of the same person that are still open.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -558,7 +561,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/user_access/{id}',
 		query: [],
 		description:
-			"Take away a person's access to the workspace. Use the ID from access.listUsers.",
+			"Take away a person's access to the workspace. When their account role is Collaborator and this was their last workspace, they also lose their membership of the account. Use the ID from access.listUsers.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -708,7 +711,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flows/{id}/archive',
 		query: [],
-		description: 'Archive a flow. flows.unarchive brings it back.',
+		description:
+			'Archive a flow. Its scheduled runs that have not started are deleted, late ones too. flows.unarchive brings the flow back, not those runs. A flow with an active schedule is refused with 409.',
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -737,7 +741,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flows/bulk_archive',
 		query: [],
 		description:
-			'Archive every flow that matches a filter, up to limit. Check the match with flows.count first.',
+			'Archive every flow that matches a filter, up to limit. Their scheduled runs that have not started are deleted, late ones too, and unarchiving does not bring those back. A flow with an active schedule is reported as BLOCKED. Check the match with flows.count first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -816,7 +820,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/deployments/',
 		query: [],
 		description:
-			'Create a deployment for a flow. If the flow already has one with this name, it is updated and its future auto-scheduled runs are deleted. An active schedule starts creating runs at once.',
+			'Create a deployment for a flow. If the flow already has one with this name, it is updated: its schedules are removed and replaced by the ones you send, so with none it stops running on its own, and its future auto-scheduled runs are deleted. An active schedule starts creating runs at once.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -825,7 +829,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/deployments/{id}',
 		query: [],
 		description:
-			'Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future auto-scheduled runs, and active schedules make new ones. A list of schedules replaces the old ones, and so do parameters and job_variables.',
+			"Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future auto-scheduled runs, and active schedules make new ones. parameters and job_variables replace the old ones. schedules replaces the old ones only when the deployment's schedules have no slug. When all have slugs, only the ones you name change: the others and an empty list keep starting runs. Use schedules.remove or deployments.pause to stop them.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -835,7 +839,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/deployments/{id}/pause_deployment',
 		query: [],
 		description:
-			'Pause a deployment. Its schedules stop and auto-scheduled runs that have not started are deleted. Runs you scheduled yourself stay.',
+			'Pause a deployment. Its schedules stop, and auto-scheduled runs that are still in state Scheduled and never ran are deleted. A Pending run can still start, and runs you scheduled yourself stay.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1084,7 +1088,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flow_runs/{id}/set_state',
 		query: [],
 		description:
-			"Move a flow run to another state. CANCELLING stops it, and SCHEDULED runs it again. force skips Prefect's own rules. Read state in the reply for the state the run is in now: with status REJECT Prefect can put another one in its place, and ABORT or WAIT leave it as it was.",
+			"Move a flow run to another state. CANCELLING asks for it to be stopped, which a worker has to act on, so check flowRuns.get later. SCHEDULED runs it again. force skips Prefect's own rules. Read state in the reply for the state the run is in now: with status REJECT Prefect can put another one in its place, and ABORT or WAIT leave it as it was.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1093,7 +1097,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flow_runs/bulk_set_state',
 		query: [],
 		description:
-			'Move every matching flow run to another state, up to limit. CANCELLING stops them. Check the match with flowRuns.count first.',
+			'Move every matching flow run to another state, up to limit. CANCELLING asks for them to be stopped, which a worker has to act on. Check the match with flowRuns.count first. With estimated_run_time in the filter, that count can differ.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1120,7 +1124,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flow_runs/bulk_delete',
 		query: [],
 		description:
-			"Delete every flow run that matches a filter, up to limit. This can't be undone. Check the match with flowRuns.count first.",
+			"Delete every flow run that matches a filter, up to limit. This can't be undone. Check the match with flowRuns.count first. With estimated_run_time in the filter, that count can differ.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2146,7 +2150,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/block_documents/',
 		query: [],
 		description:
-			'Save a block, such as credentials or a storage location. Get the type and schema IDs from blockTypes.list and blockTypes.listSchemas.',
+			'Save a block, such as credentials or a storage location. A copy of another block needs its real secrets, because reads show asterisks. Get the type and schema IDs from blockTypes.list and blockTypes.listSchemas.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

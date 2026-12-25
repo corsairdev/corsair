@@ -17,12 +17,12 @@ pnpm add @corsair-dev/prefect
 | `access.listUsers` | `prefect.api.access.listUsers` | `read` | List people with access to the workspace. Uses limit and offset. |
 | `access.removeServiceAccount` | `prefect.api.access.removeServiceAccount` | `destructive` | Take away a service account's access to the workspace. Use the ID from access.listServiceAccounts. |
 | `access.removeTeam` | `prefect.api.access.removeTeam` | `destructive` | Take away a team's access to the workspace. |
-| `access.removeUser` | `prefect.api.access.removeUser` | `destructive` | Take away a person's access to the workspace. Use the ID from access.listUsers. |
+| `access.removeUser` | `prefect.api.access.removeUser` | `destructive` | Take away a person's access to the workspace. When their account role is Collaborator and this was their last workspace, they also lose their membership of the account. Use the ID from access.listUsers. |
 | `access.saveServiceAccount` | `prefect.api.access.saveServiceAccount` | `destructive` | Give service accounts a role in the workspace, or change the role they have. |
 | `access.saveTeams` | `prefect.api.access.saveTeams` | `destructive` | Give teams a role in the workspace, or change the role they have. |
 | `access.saveUser` | `prefect.api.access.saveUser` | `destructive` | Give people a role in the workspace, or change the role they have. |
 | `account.get` | `prefect.api.account.get` | `read` | Get the account: its plan, features, limits and settings. |
-| `account.getSettings` | `prefect.api.account.getSettings` | `read` | Read the account settings. |
+| `account.getSettings` | `prefect.api.account.getSettings` | `read` | Read the account settings. The data of a default result storage block is left out. |
 | `account.getUsage` | `prefect.api.account.getUsage` | `read` | Read what the account has used. |
 | `account.getUsageLimits` | `prefect.api.account.getUsageLimits` | `read` | Read what the plan allows. |
 | `account.listDomains` | `prefect.api.account.listDomains` | `read` | List the email domains tied to the account. |
@@ -62,9 +62,9 @@ pnpm add @corsair-dev/prefect
 | `billing.getAlertThresholds` | `prefect.api.billing.getAlertThresholds` | `read` | Read when Prefect warns about credits or cost. |
 | `billing.getRestrictions` | `prefect.api.billing.getRestrictions` | `read` | See what the subscription does not allow. |
 | `billing.saveAlertThresholds` | `prefect.api.billing.saveAlertThresholds` | `write` | Set when Prefect warns about credits or cost. The list you send replaces the old one for that kind of alert. |
-| `billing.updateSlots` | `prefect.api.billing.updateSlots` | `destructive` | Change how many extra users and workspaces the account pays for. This changes the bill. |
+| `billing.updateSlots` | `prefect.api.billing.updateSlots` | `destructive` | Change how many extra users and workspaces the account pays for. Each number is the new total, not an addition. This changes the bill. |
 | `blocks.count` | `prefect.api.blocks.count` | `read` | Count saved blocks. |
-| `blocks.create` | `prefect.api.blocks.create` | `destructive` | Save a block, such as credentials or a storage location. Get the type and schema IDs from blockTypes.list and blockTypes.listSchemas. |
+| `blocks.create` | `prefect.api.blocks.create` | `destructive` | Save a block, such as credentials or a storage location. A copy of another block needs its real secrets, because reads show asterisks. Get the type and schema IDs from blockTypes.list and blockTypes.listSchemas. |
 | `blocks.get` | `prefect.api.blocks.get` | `read` | Get one block. Secret fields come back as asterisks. |
 | `blocks.getAccess` | `prefect.api.blocks.getAccess` | `read` | See who can view and manage a block. |
 | `blocks.getByName` | `prefect.api.blocks.getByName` | `read` | Get one block by its type's slug and its name. Secret fields come back as asterisks. |
@@ -82,12 +82,12 @@ pnpm add @corsair-dev/prefect
 | `concurrencyLimits.update` | `prefect.api.concurrencyLimits.update` | `destructive` | Change a global concurrency limit. Set active_slots to 0 to free slots that a crashed run left behind. |
 | `deployments.branch` | `prefect.api.deployments.branch` | `destructive` | Copy a deployment for a code branch. The copy can carry active schedules that start runs. |
 | `deployments.count` | `prefect.api.deployments.count` | `read` | Count deployments that match the filters. |
-| `deployments.create` | `prefect.api.deployments.create` | `destructive` | Create a deployment for a flow. If the flow already has one with this name, it is updated and its future auto-scheduled runs are deleted. An active schedule starts creating runs at once. |
+| `deployments.create` | `prefect.api.deployments.create` | `destructive` | Create a deployment for a flow. If the flow already has one with this name, it is updated: its schedules are removed and replaced by the ones you send, so with none it stops running on its own, and its future auto-scheduled runs are deleted. An active schedule starts creating runs at once. |
 | `deployments.get` | `prefect.api.deployments.get` | `read` | Get one deployment with its schedules, parameters and work pool. |
 | `deployments.getAccess` | `prefect.api.deployments.getAccess` | `read` | See who can view, run and manage a deployment. |
 | `deployments.getByName` | `prefect.api.deployments.getByName` | `read` | Get one deployment by flow name and deployment name. |
 | `deployments.list` | `prefect.api.deployments.list` | `read` | List deployments, with filters for flows, runs, deployments and work pools. Uses limit and offset. |
-| `deployments.pause` | `prefect.api.deployments.pause` | `destructive` | Pause a deployment. Its schedules stop and auto-scheduled runs that have not started are deleted. Runs you scheduled yourself stay. |
+| `deployments.pause` | `prefect.api.deployments.pause` | `destructive` | Pause a deployment. Its schedules stop, and auto-scheduled runs that are still in state Scheduled and never ran are deleted. A Pending run can still start, and runs you scheduled yourself stay. |
 | `deployments.remove` | `prefect.api.deployments.remove` | `destructive` | Delete a deployment. Its schedules stop. This can't be undone. |
 | `deployments.removeMany` | `prefect.api.deployments.removeMany` | `destructive` | Delete every deployment that matches a filter, up to limit. This can't be undone. Check the match with deployments.count first. |
 | `deployments.replaceAccess` | `prefect.api.deployments.replaceAccess` | `destructive` | Set who can view, run and manage a deployment. Anyone you leave out loses that access. |
@@ -95,7 +95,7 @@ pnpm add @corsair-dev/prefect
 | `deployments.run` | `prefect.api.deployments.run` | `destructive` | Start a run of a deployment. It is scheduled for now unless you pass a state with a later scheduled_time. Parameters you leave out come from the deployment. Send idempotency_key so a repeated call can't start a second run. |
 | `deployments.runMany` | `prefect.api.deployments.runMany` | `destructive` | Start several runs of one deployment in one call. Each entry takes the same fields as deployments.run. |
 | `deployments.scheduleRuns` | `prefect.api.deployments.scheduleRuns` | `destructive` | Create the runs a deployment's schedules call for between two times. Times in the past make a backfill, which can start many runs at once. |
-| `deployments.update` | `prefect.api.deployments.update` | `destructive` | Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future auto-scheduled runs, and active schedules make new ones. A list of schedules replaces the old ones, and so do parameters and job_variables. |
+| `deployments.update` | `prefect.api.deployments.update` | `destructive` | Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future auto-scheduled runs, and active schedules make new ones. parameters and job_variables replace the old ones. schedules replaces the old ones only when the deployment's schedules have no slug. When all have slugs, only the ones you name change: the others and an empty list keep starting runs. Use schedules.remove or deployments.pause to stop them. |
 | `deploymentVersions.get` | `prefect.api.deploymentVersions.get` | `read` | Get one deployment version. |
 | `deploymentVersions.list` | `prefect.api.deploymentVersions.list` | `read` | List a deployment's versions, a page at a time. |
 | `deploymentVersions.promote` | `prefect.api.deploymentVersions.promote` | `destructive` | Make a version the live one. Later runs use it. |
@@ -123,15 +123,15 @@ pnpm add @corsair-dev/prefect
 | `flowRuns.listEvents` | `prefect.api.flowRuns.listEvents` | `read` | List the events of a flow run. |
 | `flowRuns.listStates` | `prefect.api.flowRuns.listStates` | `read` | List every state a flow run has been through. |
 | `flowRuns.remove` | `prefect.api.flowRuns.remove` | `destructive` | Delete a flow run with its task runs. This can't be undone. |
-| `flowRuns.removeMany` | `prefect.api.flowRuns.removeMany` | `destructive` | Delete every flow run that matches a filter, up to limit. This can't be undone. Check the match with flowRuns.count first. |
+| `flowRuns.removeMany` | `prefect.api.flowRuns.removeMany` | `destructive` | Delete every flow run that matches a filter, up to limit. This can't be undone. Check the match with flowRuns.count first. With estimated_run_time in the filter, that count can differ. |
 | `flowRuns.resume` | `prefect.api.flowRuns.resume` | `destructive` | Continue a paused or suspended flow run, with the input it waits for. |
-| `flowRuns.setState` | `prefect.api.flowRuns.setState` | `destructive` | Move a flow run to another state. CANCELLING stops it, and SCHEDULED runs it again. force skips Prefect's own rules. Read state in the reply for the state the run is in now: with status REJECT Prefect can put another one in its place, and ABORT or WAIT leave it as it was. |
-| `flowRuns.setStateMany` | `prefect.api.flowRuns.setStateMany` | `destructive` | Move every matching flow run to another state, up to limit. CANCELLING stops them. Check the match with flowRuns.count first. |
+| `flowRuns.setState` | `prefect.api.flowRuns.setState` | `destructive` | Move a flow run to another state. CANCELLING asks for it to be stopped, which a worker has to act on, so check flowRuns.get later. SCHEDULED runs it again. force skips Prefect's own rules. Read state in the reply for the state the run is in now: with status REJECT Prefect can put another one in its place, and ABORT or WAIT leave it as it was. |
+| `flowRuns.setStateMany` | `prefect.api.flowRuns.setStateMany` | `destructive` | Move every matching flow run to another state, up to limit. CANCELLING asks for them to be stopped, which a worker has to act on. Check the match with flowRuns.count first. With estimated_run_time in the filter, that count can differ. |
 | `flowRuns.update` | `prefect.api.flowRuns.update` | `destructive` | Change a flow run's name, tags, parameters or job variables. Parameters and job variables replace the old ones and only matter before the run starts. |
 | `flowRuns.updateDetails` | `prefect.api.flowRuns.updateDetails` | `write` | Rename a flow run or change its tags. The tags you send replace the old ones. |
 | `flowRuns.updateLabels` | `prefect.api.flowRuns.updateLabels` | `write` | Add or change labels on a flow run. Labels you leave out stay. |
-| `flows.archive` | `prefect.api.flows.archive` | `destructive` | Archive a flow. flows.unarchive brings it back. |
-| `flows.archiveMany` | `prefect.api.flows.archiveMany` | `destructive` | Archive every flow that matches a filter, up to limit. Check the match with flows.count first. |
+| `flows.archive` | `prefect.api.flows.archive` | `destructive` | Archive a flow. Its scheduled runs that have not started are deleted, late ones too. flows.unarchive brings the flow back, not those runs. A flow with an active schedule is refused with 409. |
+| `flows.archiveMany` | `prefect.api.flows.archiveMany` | `destructive` | Archive every flow that matches a filter, up to limit. Their scheduled runs that have not started are deleted, late ones too, and unarchiving does not bring those back. A flow with an active schedule is reported as BLOCKED. Check the match with flows.count first. |
 | `flows.count` | `prefect.api.flows.count` | `read` | Count flows that match the filters. |
 | `flows.create` | `prefect.api.flows.create` | `write` | Register a flow by name so deployments can use it. If the name exists, Prefect returns that flow unchanged. |
 | `flows.get` | `prefect.api.flows.get` | `read` | Get one flow. |
@@ -142,7 +142,7 @@ pnpm add @corsair-dev/prefect
 | `flows.unarchive` | `prefect.api.flows.unarchive` | `destructive` | Bring an archived flow back. |
 | `flows.unarchiveMany` | `prefect.api.flows.unarchiveMany` | `destructive` | Bring back every archived flow that matches a filter, up to limit. |
 | `flows.update` | `prefect.api.flows.update` | `write` | Change a flow's tags or labels. The tags you send replace the old ones. |
-| `invitations.create` | `prefect.api.invitations.create` | `destructive` | Invite people to the account by email, each with a role. Prefect emails them. |
+| `invitations.create` | `prefect.api.invitations.create` | `destructive` | Invite people to the account by email, each with a role. Prefect emails them, and takes back earlier invitations of the same person that are still open. |
 | `invitations.get` | `prefect.api.invitations.get` | `read` | Get one invitation. |
 | `invitations.list` | `prefect.api.invitations.list` | `read` | List invitations to the account. Uses limit and offset. |
 | `invitations.revoke` | `prefect.api.invitations.revoke` | `destructive` | Take back an invitation, so its link stops working. |
@@ -179,7 +179,7 @@ pnpm add @corsair-dev/prefect
 | `rateLimits.getStatus` | `prefect.api.rateLimits.getStatus` | `read` | See whether the account is close to its API rate limits. |
 | `rateLimits.getUsage` | `prefect.api.rateLimits.getUsage` | `read` | Read API usage against the rate limits over a period. |
 | `rateLimits.listAllocations` | `prefect.api.rateLimits.listAllocations` | `read` | List how the account's rate limit is shared between workspaces. |
-| `rateLimits.saveAllocations` | `prefect.api.rateLimits.saveAllocations` | `destructive` | Share the account's rate limit between workspaces. A workspace with a small share can have its runs refused. |
+| `rateLimits.saveAllocations` | `prefect.api.rateLimits.saveAllocations` | `destructive` | Share the account's rate limit between workspaces. Name every workspace of the account, or send an empty list to clear all shares. A workspace with a small share can have its runs refused. |
 | `resources.list` | `prefect.api.resources.list` | `read` | Find resources that events name, such as flows, deployments and your own. next_page leads to more. |
 | `resources.nextPage` | `prefect.api.resources.nextPage` | `read` | Get the next page of resources.list. Pass next_page from the page before. |
 | `savedSearches.list` | `prefect.api.savedSearches.list` | `read` | List saved searches. Uses limit and offset. |
