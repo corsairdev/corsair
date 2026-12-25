@@ -21,7 +21,7 @@ pnpm add @corsair-dev/propertyradar
 | `fields.listPersonFields` | `propertyradar.api.fields.listPersonFields` | `read` | List the fields the record of an owner can have. |
 | `fields.listPropertyFields` | `propertyradar.api.fields.listPropertyFields` | `read` | List the fields a property record can have. |
 | `lists.addProperties` | `propertyradar.api.lists.addProperties` | `destructive` | Add every property that fits the criteria to a static list. To add some, give the RadarID criterion. An automation of the list runs for each: it can email people, buy phone numbers and send mail. |
-| `lists.create` | `propertyradar.api.lists.create` | `write` | Create a list. A dynamic list fills itself from Criteria, a static list gets properties with lists.addProperties, and an import list with lists.importItems. |
+| `lists.create` | `propertyradar.api.lists.create` | `write` | Create a list. A dynamic list fills itself from Criteria, a static list gets properties with lists.addProperties, and an import list with lists.importItems. It is not monitored: lists.setMonitoring turns that on. |
 | `lists.delete` | `propertyradar.api.lists.delete` | `destructive` | Delete a list. |
 | `lists.get` | `propertyradar.api.lists.get` | `read` | Get one list with its type and counts. |
 | `lists.importItems` | `propertyradar.api.lists.importItems` | `destructive` | Match people or addresses with properties and put them in an import list. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. |

@@ -15,6 +15,8 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Values the API reference leaves open: search values differ per criterion, and some fields hold a record or a list.
 const open = z.json();
+// Named values the API reference does not list.
+const map = z.record(z.string(), z.json());
 
 /** A field or a fieldset. A minus in front leaves it out. */
 const field = z
@@ -212,7 +214,7 @@ export const propertyradarEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						name: z.string().min(1),
-						value: z.array(open).min(1),
+						value: z.union([z.array(open).min(1), map]),
 					}),
 				)
 				.min(1)
@@ -228,12 +230,6 @@ export const propertyradarEndpointInputSchemas = {
 			ListType: z
 				.enum(['dynamic', 'static', 'import'])
 				.describe('Type of list between dynamic, static and import.'),
-			isMonitored: z
-				.literal([0, 1])
-				.optional()
-				.describe(
-					'Whether monitoring, insights & automations are turned on or off.',
-				),
 			ImportSource: z
 				.enum(['file', 'zapier', 'api'])
 				.optional()
@@ -406,11 +402,10 @@ export const propertyradarEndpointInputSchemas = {
 			ListID: segment.describe('Unique identifier for the list.'),
 			ListName: z
 				.string()
+				.min(1)
 				.max(50)
 				.optional()
-				.describe(
-					'Name displayed and identifier for the list. Will be truncated to 50 chars',
-				),
+				.describe('Name of the list, at most 50 characters.'),
 			DisplayOrder: z
 				.number()
 				.int()
@@ -492,7 +487,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.array(open).min(1),
+					value: z.union([z.array(open).min(1), map]),
 				}),
 			)
 			.min(1)
@@ -510,7 +505,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.array(open).min(1),
+					value: z.union([z.array(open).min(1), map]),
 				}),
 			)
 			.min(1)
@@ -548,7 +543,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.array(open).min(1),
+					value: z.union([z.array(open).min(1), map]),
 				}),
 			)
 			.min(1)
@@ -937,7 +932,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.array(open).min(1),
+					value: z.union([z.array(open).min(1), map]),
 				}),
 			)
 			.min(1)
@@ -995,7 +990,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.array(open).min(1),
+					value: z.union([z.array(open).min(1), map]),
 				}),
 			)
 			.min(1)
@@ -1014,7 +1009,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.array(open).min(1),
+					value: z.union([z.array(open).min(1), map]),
 				}),
 			)
 			.min(1)
@@ -1033,7 +1028,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.array(open).min(1),
+					value: z.union([z.array(open).min(1), map]),
 				}),
 			)
 			.min(1)
@@ -1052,7 +1047,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.array(open).min(1),
+					value: z.union([z.array(open).min(1), map]),
 				}),
 			)
 			.min(1)
@@ -1180,7 +1175,6 @@ export const propertyradarEndpointInputSchemas = {
 			),
 		Purchase: z
 			.literal([0, 1])
-			.optional()
 			.describe(
 				'0 only tells the cost. 1 charges the account for every record returned, without refund.',
 			),

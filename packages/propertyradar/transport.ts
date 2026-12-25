@@ -11,6 +11,8 @@ export type Route = {
 	/** The `body` argument is the whole request body. */
 	whole?: boolean;
 	files?: readonly string[];
+	/** Values this operation always sends. */
+	fixed?: Readonly<Record<string, string | number | boolean | null>>;
 	/** Path fields the body carries as well. */
 	repeat?: readonly string[];
 	contentType?: string;
@@ -147,7 +149,9 @@ async function encode(
 	const fields = Object.entries(args).filter(
 		([name, value]) => !used.has(name) && value !== undefined,
 	);
-	const whole = route.whole ? args.body : Object.fromEntries(fields);
+	const whole = route.whole
+		? args.body
+		: { ...Object.fromEntries(fields), ...route.fixed };
 	if (route.body === 'json') {
 		headers['Content-Type'] = route.contentType ?? 'application/json';
 		return JSON.stringify(whole ?? {});

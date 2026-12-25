@@ -56,9 +56,10 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/lists',
 		body: 'json',
+		fixed: { isMonitored: 0 },
 		riskLevel: 'write',
 		description:
-			'Create a list. A dynamic list fills itself from Criteria, a static list gets properties with lists.addProperties, and an import list with lists.importItems.',
+			'Create a list. A dynamic list fills itself from Criteria, a static list gets properties with lists.addProperties, and an import list with lists.importItems. It is not monitored: lists.setMonitoring turns that on.',
 	},
 	'properties.listOwners': {
 		method: 'GET',

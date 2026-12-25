@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import {
 	propertyradarEndpointInputSchemas as inputs,
@@ -50,6 +52,9 @@ test('buying a search takes a limit, and other records a decision', () => {
 	for (const id of ['properties.get', 'properties.listOwners'] as const)
 		expect(inputs[id].safeParse({ RadarID: 'P1' }).success).toBe(false);
 	expect(
+		inputs['persons.listRelatives'].safeParse({ PersonKey: 'p1' }).success,
+	).toBe(false);
+	expect(
 		inputs['persons.buyPhones'].safeParse({ PersonKey: 'p1' }).success,
 	).toBe(false);
 });
@@ -75,6 +80,25 @@ test('takes every form of a criterion in the vendor guide', () => {
 	).toBe(true);
 });
 
+// Every example of https://developers.propertyradar.com/criteria_reference, map areas among them.
+test('takes every criterion of the reference', () => {
+	const all: { name: string }[] = JSON.parse(
+		readFileSync(join(__dirname, 'criteria.json'), 'utf8'),
+	);
+	const refused = all.filter(
+		(one) =>
+			!inputs['properties.findIds'].safeParse({ Criteria: [one] }).success,
+	);
+	expect(all.length).toBeGreaterThan(200);
+	expect(refused).toEqual([]);
+	for (const value of [[], null, 'x'])
+		expect(
+			inputs['properties.findIds'].safeParse({
+				Criteria: [{ name: 'City', value }],
+			}).success,
+		).toBe(false);
+});
+
 test('sends fields with commas, and a minus to leave one out', async () => {
 	mock.mockResolvedValueOnce(Response.json({ results: [] }));
 	await api.properties.get({
@@ -83,6 +107,12 @@ test('sends fields with commas, and a minus to leave one out', async () => {
 		Fields: ['Overview', '-ListingPrice'],
 	});
 	expect(address().searchParams.get('Fields')).toBe('Overview,-ListingPrice');
+});
+
+test('a new list is not monitored', async () => {
+	mock.mockResolvedValueOnce(Response.json({ results: [{ ListID: 9 }] }));
+	await api.lists.create({ ListName: 'A', ListType: 'static' });
+	expect(sent()).toEqual({ ListName: 'A', ListType: 'static', isMonitored: 0 });
 });
 
 test('a rename cannot turn on automations', () => {

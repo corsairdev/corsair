@@ -40,7 +40,7 @@ await corsair.propertyradar.api.lists.addProperties({
 ```text
 {
   name: string,
-  value: JsonValue[]
+  value: JsonValue[] | Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -62,7 +62,7 @@ await corsair.propertyradar.api.lists.addProperties({
 
 `lists.create`
 
-Create a list. A dynamic list fills itself from Criteria, a static list gets properties with lists.addProperties, and an import list with lists.importItems.
+Create a list. A dynamic list fills itself from Criteria, a static list gets properties with lists.addProperties, and an import list with lists.importItems. It is not monitored: lists.setMonitoring turns that on.
 
 **Risk:** `write`
 
@@ -87,7 +87,6 @@ await corsair.propertyradar.api.lists.create({
 | `Criteria` | `object[]` | No | What to search by: a list of name and value, such as &#123;"name":"ZipFive","value":[97202]&#125;. All of them have to fit. |
 | `ListName` | `string` | Yes | Name of the list, at most 50 characters. |
 | `ListType` | `dynamic \| static \| import` | Yes | Type of list between dynamic, static and import. |
-| `isMonitored` | `0 \| 1` | No | Whether monitoring, insights & automations are turned on or off. |
 | `ImportSource` | `file \| zapier \| api` | No | For an import list: api when lists.importItems fills it. |
 | `ImportMatchThreshold` | `number` | No | For Import lists indicates the threshold to match against a property. |
 | `ImportType` | `property \| person` | No | For Import lists indicates if the list is focused on matching by property or by person. |
@@ -99,7 +98,7 @@ await corsair.propertyradar.api.lists.create({
 ```text
 {
   name: string,
-  value: JsonValue[]
+  value: JsonValue[] | Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -649,7 +648,7 @@ await corsair.propertyradar.api.lists.update({ ListID: 353795, ListName: 'Homes 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ListID` | `string \| number` | Yes | Unique identifier for the list. |
-| `ListName` | `string` | No | Name displayed and identifier for the list. Will be truncated to 50 chars |
+| `ListName` | `string` | No | Name of the list, at most 50 characters. |
 | `DisplayOrder` | `number` | No | Display order of the list within its group. |
 
 
