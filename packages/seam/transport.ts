@@ -211,7 +211,12 @@ export async function run(
 		const field = name.replace('[]', '');
 		used.add(field);
 		const value = args[field];
-		if (value === undefined || value === null) continue;
+		if (value === undefined) continue;
+		// Seam reads an empty value as null: records that have none.
+		if (value === null) {
+			url.searchParams.append(name, '');
+			continue;
+		}
 		if (Array.isArray(value) && route.comma?.includes(name))
 			url.searchParams.append(name, value.join(','));
 		else

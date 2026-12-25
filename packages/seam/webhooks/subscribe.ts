@@ -14,6 +14,7 @@ const hook = z.looseObject({
 	secret: z.string().nullish(),
 });
 const one = z.looseObject({ webhook: hook });
+const done = z.looseObject({ ok: z.literal(true) });
 const many = z.looseObject({ webhooks: z.array(hook) });
 
 /** The webhooks at an address. Each connection has an address of its own, so these are ours. */
@@ -24,7 +25,7 @@ async function at(ctx: Context, target: string) {
 
 async function remove(ctx: Context, webhook_id: string) {
 	try {
-		await request(ctx.key, 'webhooks.delete', { webhook_id });
+		done.parse(await request(ctx.key, 'webhooks.delete', { webhook_id }));
 	} catch (error) {
 		if (!(error instanceof ApiError && error.status === 404)) throw error;
 	}
@@ -47,10 +48,12 @@ export const subscriber = (events: string[]) => ({
 				had.length !== events.length ||
 				!events.every((event) => had.includes(event))
 			)
-				await request(ctx.key, 'webhooks.update', {
-					webhook_id: ours.webhook_id,
-					event_types: events,
-				});
+				done.parse(
+					await request(ctx.key, 'webhooks.update', {
+						webhook_id: ours.webhook_id,
+						event_types: events,
+					}),
+				);
 		} else {
 			const made = one.parse(
 				await request(ctx.key, 'webhooks.create', {

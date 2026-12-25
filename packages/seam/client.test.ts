@@ -59,6 +59,35 @@ test('sends lists in the address by repeating the name', async () => {
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
+test('asks for records without a value with an empty one, as Seam writes null', async () => {
+	reply({ ok: true, client_sessions: [] });
+	await api.clientSessions.list({ user_identity_id: null });
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://connect.getseam.com/client_sessions/list?user_identity_id=',
+	);
+	await expect(api.accessCodes.get({})).rejects.toThrow('access_code_id');
+	await expect(api.devices.get({})).rejects.toThrow('Give device_id or name');
+	const temperature_setting = {
+		heating_set_point_celsius: 25,
+		heating_set_point_fahrenheit: 25,
+	};
+	await expect(
+		api.poolSchedules.create({
+			device_id: id,
+			starts_at: '2027-06-01T10:00:00Z',
+			ends_at: '2027-06-01T12:00:00Z',
+			temperature_setting,
+		}),
+	).rejects.toThrow('not both');
+	reply({ ok: true });
+	await api.devices.update({ device_id: id, custom_metadata: { room: null } });
+	reply({ ok: true });
+	await api.systemUsers.update({
+		acs_user_id: id,
+		access_schedule: { ends_at: '2027-06-01T12:00:00Z' },
+	});
+});
+
 test('shows tokens and links only where they are asked for', async () => {
 	const session = { client_session_id: 's1', token: 'private' };
 	reply({ ok: true, client_session: session });

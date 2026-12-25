@@ -8,13 +8,13 @@ Use **Seam** through Corsair: one client, typed API calls, and incoming webhooks
 
 In Seam Console, choose the workspace, open Developer tools &gt; API keys and choose Create API key. A key belongs to one workspace: a key of a sandbox workspace controls virtual devices only, a key of a production workspace controls real ones.
 
-A key can open every door in its workspace, so give it only to agents you trust with that. Unlocking and locking, every change to who may enter, and every change to a thermostat or pool need approval.
+A key can open every door in its workspace, so give it only to agents you trust with that. Unlocking and locking, every change to who may enter, and every change that a thermostat or pool acts on are marked destructive: permission mode cautious asks a person before each of them, strict refuses them.
 
 Start with devices.list or entrances.list for ids. To let someone in, accessGrants.create is the way Seam recommends: it takes the person, the doors or spaces, a start and an end, and makes a door code, key card or mobile key. A grant or code without an end stays valid until you delete it.
 
 Devices answer late. Many operations return an action attempt that is still pending: call actionAttempts.get until its status is success or error before you say that it is done.
 
-Lists that have more pages return pagination.next_page_cursor: pass it back as page_cursor. Door codes are part of the replies. Sign-in tokens of client sessions are shown only when you create one, and links that open doors only by accessMethods.get, instantKeys.get and userIdentities.generateInstantKey.
+Lists that have more pages return pagination.next_page_cursor: pass it back as page_cursor. Door codes are part of the replies. Sign-in tokens of client sessions are shown only by clientSessions.create and clientSessions.getOrCreate, and links that open doors only by accessMethods.get, instantKeys.get and userIdentities.generateInstantKey.
 
 Events are signed. Corsair creates one webhook with 67 event types. Events carry ids, not codes or names. Seam bills for each managed device.
 

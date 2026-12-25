@@ -2035,25 +2035,32 @@ export const seamEndpointInputSchemas = {
 			'ID of the device for which you want to generate a code.',
 		),
 	}),
-	'accessCodes.get': z.strictObject({
-		device_id: id
-			.optional()
-			.describe(
-				'ID of the device containing the access code that you want to get. You must specify either access_code_id or both device_id and code.',
-			),
-		access_code_id: id
-			.optional()
-			.describe(
-				'ID of the access code that you want to get. You must specify either access_code_id or both device_id and code.',
-			),
-		code: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'Code of the access code that you want to get. You must specify either access_code_id or both device_id and code.',
-			),
-	}),
+	'accessCodes.get': z
+		.strictObject({
+			device_id: id
+				.optional()
+				.describe(
+					'ID of the device containing the access code that you want to get. You must specify either access_code_id or both device_id and code.',
+				),
+			access_code_id: id
+				.optional()
+				.describe(
+					'ID of the access code that you want to get. You must specify either access_code_id or both device_id and code.',
+				),
+			code: z
+				.string()
+				.min(1)
+				.optional()
+				.describe(
+					'Code of the access code that you want to get. You must specify either access_code_id or both device_id and code.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.access_code_id !== undefined ||
+				(value.device_id !== undefined && value.code !== undefined),
+			'Give access_code_id, or device_id with code',
+		),
 	'accessCodes.list': z.strictObject({
 		customer_key: z
 			.string()
@@ -2146,25 +2153,32 @@ export const seamEndpointInputSchemas = {
 			'ID of the unmanaged access code that you want to delete.',
 		),
 	}),
-	'unmanagedAccessCodes.get': z.strictObject({
-		device_id: id
-			.optional()
-			.describe(
-				'ID of the device containing the unmanaged access code that you want to get. You must specify either access_code_id or both device_id and code.',
-			),
-		access_code_id: id
-			.optional()
-			.describe(
-				'ID of the unmanaged access code that you want to get. You must specify either access_code_id or both device_id and code.',
-			),
-		code: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'Code of the unmanaged access code that you want to get. You must specify either access_code_id or both device_id and code.',
-			),
-	}),
+	'unmanagedAccessCodes.get': z
+		.strictObject({
+			device_id: id
+				.optional()
+				.describe(
+					'ID of the device containing the unmanaged access code that you want to get. You must specify either access_code_id or both device_id and code.',
+				),
+			access_code_id: id
+				.optional()
+				.describe(
+					'ID of the unmanaged access code that you want to get. You must specify either access_code_id or both device_id and code.',
+				),
+			code: z
+				.string()
+				.min(1)
+				.optional()
+				.describe(
+					'Code of the unmanaged access code that you want to get. You must specify either access_code_id or both device_id and code.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.access_code_id !== undefined ||
+				(value.device_id !== undefined && value.code !== undefined),
+			'Give access_code_id, or device_id with code',
+		),
 	'unmanagedAccessCodes.list': z.strictObject({
 		device_id: id.describe(
 			'ID of the device for which you want to list unmanaged access codes.',
@@ -2432,60 +2446,74 @@ export const seamEndpointInputSchemas = {
 	'accessGrants.delete': z.strictObject({
 		access_grant_id: id.describe('ID of Access Grant to delete.'),
 	}),
-	'accessGrants.get': z.strictObject({
-		access_grant_id: id.optional().describe('ID of Access Grant to get.'),
-		access_grant_key: z
-			.string()
-			.min(1)
-			.optional()
-			.describe('Unique key of Access Grant to get.'),
-	}),
-	'accessGrants.getRelated': z.strictObject({
-		access_grant_ids: z
-			.array(id)
-			.min(1)
-			.optional()
-			.describe(
-				'IDs of the access grants that you want to get along with their related resources.',
-			),
-		access_grant_keys: z
-			.array(z.string().min(1))
-			.min(1)
-			.optional()
-			.describe(
-				'Keys of the access grants that you want to get along with their related resources.',
-			),
-		include: z
-			.array(
-				z.enum([
-					'spaces',
-					'devices',
-					'acs_entrances',
-					'connected_accounts',
-					'acs_systems',
-					'user_identities',
-					'acs_access_groups',
-					'access_methods',
-				]),
-			)
-			.min(1)
-			.optional(),
-		exclude: z
-			.array(
-				z.enum([
-					'spaces',
-					'devices',
-					'acs_entrances',
-					'connected_accounts',
-					'acs_systems',
-					'user_identities',
-					'acs_access_groups',
-					'access_methods',
-				]),
-			)
-			.min(1)
-			.optional(),
-	}),
+	'accessGrants.get': z
+		.strictObject({
+			access_grant_id: id.optional().describe('ID of Access Grant to get.'),
+			access_grant_key: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('Unique key of Access Grant to get.'),
+		})
+		.refine(
+			(value) =>
+				value.access_grant_id !== undefined ||
+				value.access_grant_key !== undefined,
+			'Give access_grant_id or access_grant_key',
+		),
+	'accessGrants.getRelated': z
+		.strictObject({
+			access_grant_ids: z
+				.array(id)
+				.min(1)
+				.optional()
+				.describe(
+					'IDs of the access grants that you want to get along with their related resources.',
+				),
+			access_grant_keys: z
+				.array(z.string().min(1))
+				.min(1)
+				.optional()
+				.describe(
+					'Keys of the access grants that you want to get along with their related resources.',
+				),
+			include: z
+				.array(
+					z.enum([
+						'spaces',
+						'devices',
+						'acs_entrances',
+						'connected_accounts',
+						'acs_systems',
+						'user_identities',
+						'acs_access_groups',
+						'access_methods',
+					]),
+				)
+				.min(1)
+				.optional(),
+			exclude: z
+				.array(
+					z.enum([
+						'spaces',
+						'devices',
+						'acs_entrances',
+						'connected_accounts',
+						'acs_systems',
+						'user_identities',
+						'acs_access_groups',
+						'access_methods',
+					]),
+				)
+				.min(1)
+				.optional(),
+		})
+		.refine(
+			(value) =>
+				value.access_grant_ids !== undefined ||
+				value.access_grant_keys !== undefined,
+			'Give access_grant_ids or access_grant_keys',
+		),
 	'accessGrants.list': z.strictObject({
 		access_grant_ids: z
 			.array(id)
@@ -2540,6 +2568,7 @@ export const seamEndpointInputSchemas = {
 		access_grant_key: z
 			.string()
 			.min(1)
+			.nullable()
 			.optional()
 			.describe(
 				'Filter Access Grants by access_grant_key. Use null to filter for Access Grants without an access_grant_key.',
@@ -2880,89 +2909,101 @@ export const seamEndpointInputSchemas = {
 				(value.user_identity_id !== undefined),
 			'Give acs_user_id or user_identity_id, not both',
 		),
-	'credentials.create': z.strictObject({
-		access_method: z
-			.enum(['code', 'card', 'mobile_key', 'cloud_key'])
-			.describe(
-				'Access method for the new credential. Supported values: code, card, mobile_key, cloud_key.',
-			),
-		acs_system_id: id
-			.optional()
-			.describe(
-				'ID of the access system to which the new credential belongs. You must provide either acs_user_id or the combination of user_identity_id and acs_system_id.',
-			),
-		acs_user_id: id
-			.optional()
-			.describe(
-				'ID of the access system user to whom the new credential belongs. You must provide either acs_user_id or the combination of user_identity_id and acs_system_id.',
-			),
-		allowed_acs_entrance_ids: z
-			.array(id)
-			.optional()
-			.describe(
-				'Set of IDs of the entrances for which the new credential grants access.',
-			),
-		assa_abloy_vostio_metadata: z
-			.strictObject({
-				auto_join: z.boolean().optional(),
-				join_all_guest_acs_entrances: z.boolean().optional(),
-				override_all_guest_acs_entrances: z.boolean().optional(),
-				override_guest_acs_entrance_ids: z.array(id).optional(),
-			})
-			.optional()
-			.describe('Vostio-specific metadata for the new credential.'),
-		code: z
-			.string()
-			.optional()
-			.describe(
-				'Access (PIN) code for the new credential. There may be manufacturer-specific code restrictions. For details, see the applicable device or system integration guide.',
-			),
-		credential_manager_acs_system_id: id
-			.optional()
-			.describe(
-				'ACS system ID of the credential manager for the new credential.',
-			),
-		ends_at: instant
-			.optional()
-			.describe(
-				'Date and time at which the validity of the new credential ends, in ISO 8601 format. Must be a time in the future and after starts_at.',
-			),
-		is_multi_phone_sync_credential: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether the new credential is a multi-phone sync credential.',
-			),
-		salto_space_metadata: z
-			.strictObject({
-				assign_new_key: z
-					.boolean()
-					.optional()
-					.describe('Indicates whether to assign a first, new card to a user.'),
-			})
-			.optional()
-			.describe('Salto Space-specific metadata for the new credential.'),
-		starts_at: instant
-			.optional()
-			.describe(
-				'Date and time at which the validity of the new credential starts, in ISO 8601 format.',
-			),
-		user_identity_id: id
-			.optional()
-			.describe(
-				'ID of the user identity to whom the new credential belongs. You must provide either acs_user_id or the combination of user_identity_id and acs_system_id. If the access system contains a user with the same email_address or phone_number as the user identity that you specify, they are linked, and the credential belongs to the access system user. If the access system does not have a corresponding user, one is created.',
-			),
-		visionline_metadata: z
-			.strictObject({
-				auto_join: z.boolean().optional(),
-				card_format: z.enum(['TLCode', 'rfid48']).optional(),
-				card_function_type: z.enum(['guest', 'staff']).optional(),
-				joiner_acs_credential_ids: z.array(id).optional(),
-				override: z.boolean().optional(),
-			})
-			.optional()
-			.describe('Visionline-specific metadata for the new credential.'),
-	}),
+	'credentials.create': z
+		.strictObject({
+			access_method: z
+				.enum(['code', 'card', 'mobile_key', 'cloud_key'])
+				.describe(
+					'Access method for the new credential. Supported values: code, card, mobile_key, cloud_key.',
+				),
+			acs_system_id: id
+				.optional()
+				.describe(
+					'ID of the access system to which the new credential belongs. You must provide either acs_user_id or the combination of user_identity_id and acs_system_id.',
+				),
+			acs_user_id: id
+				.optional()
+				.describe(
+					'ID of the access system user to whom the new credential belongs. You must provide either acs_user_id or the combination of user_identity_id and acs_system_id.',
+				),
+			allowed_acs_entrance_ids: z
+				.array(id)
+				.optional()
+				.describe(
+					'Set of IDs of the entrances for which the new credential grants access.',
+				),
+			assa_abloy_vostio_metadata: z
+				.strictObject({
+					auto_join: z.boolean().optional(),
+					join_all_guest_acs_entrances: z.boolean().optional(),
+					override_all_guest_acs_entrances: z.boolean().optional(),
+					override_guest_acs_entrance_ids: z.array(id).optional(),
+				})
+				.optional()
+				.describe('Vostio-specific metadata for the new credential.'),
+			code: z
+				.string()
+				.optional()
+				.describe(
+					'Access (PIN) code for the new credential. There may be manufacturer-specific code restrictions. For details, see the applicable device or system integration guide.',
+				),
+			credential_manager_acs_system_id: id
+				.optional()
+				.describe(
+					'ACS system ID of the credential manager for the new credential.',
+				),
+			ends_at: instant
+				.optional()
+				.describe(
+					'Date and time at which the validity of the new credential ends, in ISO 8601 format. Must be a time in the future and after starts_at.',
+				),
+			is_multi_phone_sync_credential: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicates whether the new credential is a multi-phone sync credential.',
+				),
+			salto_space_metadata: z
+				.strictObject({
+					assign_new_key: z
+						.boolean()
+						.optional()
+						.describe(
+							'Indicates whether to assign a first, new card to a user.',
+						),
+				})
+				.optional()
+				.describe('Salto Space-specific metadata for the new credential.'),
+			starts_at: instant
+				.optional()
+				.describe(
+					'Date and time at which the validity of the new credential starts, in ISO 8601 format.',
+				),
+			user_identity_id: id
+				.optional()
+				.describe(
+					'ID of the user identity to whom the new credential belongs. You must provide either acs_user_id or the combination of user_identity_id and acs_system_id. If the access system contains a user with the same email_address or phone_number as the user identity that you specify, they are linked, and the credential belongs to the access system user. If the access system does not have a corresponding user, one is created.',
+				),
+			visionline_metadata: z
+				.strictObject({
+					auto_join: z.boolean().optional(),
+					card_format: z.enum(['TLCode', 'rfid48']).optional(),
+					card_function_type: z.enum(['guest', 'staff']).optional(),
+					joiner_acs_credential_ids: z.array(id).optional(),
+					override: z.boolean().optional(),
+				})
+				.optional()
+				.describe('Visionline-specific metadata for the new credential.'),
+		})
+		.refine(
+			(value) =>
+				value.acs_user_id !== undefined
+					? value.user_identity_id === undefined &&
+						value.acs_system_id === undefined
+					: value.user_identity_id !== undefined &&
+						value.acs_system_id !== undefined,
+			'Give acs_user_id, or acs_system_id with user_identity_id',
+		),
 	'credentials.delete': z.strictObject({
 		acs_credential_id: id.describe(
 			'ID of the credential that you want to delete.',
@@ -3359,23 +3400,33 @@ export const seamEndpointInputSchemas = {
 						value.acs_system_id !== undefined,
 			'Give acs_user_id, or acs_system_id with user_identity_id',
 		),
-	'systemUsers.get': z.strictObject({
-		acs_user_id: id
-			.optional()
-			.describe(
-				'ID of the access system user that you want to get. You can only provide acs_user_id or user_identity_id.',
-			),
-		user_identity_id: id
-			.optional()
-			.describe(
-				'ID of the user identity that you want to get. You can only provide acs_user_id or user_identity_id.',
-			),
-		acs_system_id: id
-			.optional()
-			.describe(
-				'ID of the access system that you want to get. You can only provide acs_user_id or user_identity_id.',
-			),
-	}),
+	'systemUsers.get': z
+		.strictObject({
+			acs_user_id: id
+				.optional()
+				.describe(
+					'ID of the access system user that you want to get. You can only provide acs_user_id or user_identity_id.',
+				),
+			user_identity_id: id
+				.optional()
+				.describe(
+					'ID of the user identity that you want to get. You can only provide acs_user_id or user_identity_id.',
+				),
+			acs_system_id: id
+				.optional()
+				.describe(
+					'ID of the access system that you want to get. You can only provide acs_user_id or user_identity_id.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.acs_user_id !== undefined
+					? value.user_identity_id === undefined &&
+						value.acs_system_id === undefined
+					: value.user_identity_id !== undefined &&
+						value.acs_system_id !== undefined,
+			'Give acs_user_id, or acs_system_id with user_identity_id',
+		),
 	'systemUsers.list': z.strictObject({
 		user_identity_id: id
 			.optional()
@@ -3384,12 +3435,14 @@ export const seamEndpointInputSchemas = {
 			),
 		user_identity_phone_number: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Phone number of the user identity for which you want to retrieve all access system users, in E.164 format (for example, +15555550100). Specify null to retrieve access system users whose user identity has no phone number.',
 			),
 		user_identity_email_address: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Email address of the user identity for which you want to retrieve all access system users. Specify null to retrieve access system users whose user identity has no email address.',
@@ -3422,23 +3475,33 @@ export const seamEndpointInputSchemas = {
 			.optional()
 			.describe('pagination.next_page_cursor of the page before.'),
 	}),
-	'systemUsers.listEntrances': z.strictObject({
-		acs_user_id: id
-			.optional()
-			.describe(
-				'ID of the access system user for whom you want to list accessible entrances. You can only provide acs_user_id or user_identity_id.',
-			),
-		user_identity_id: id
-			.optional()
-			.describe(
-				'ID of the user identity for whom you want to list accessible entrances. You can only provide acs_user_id or user_identity_id.',
-			),
-		acs_system_id: id
-			.optional()
-			.describe(
-				'ID of the access system for which you want to list accessible entrances. You can only provide acs_system_id with user_identity_id.',
-			),
-	}),
+	'systemUsers.listEntrances': z
+		.strictObject({
+			acs_user_id: id
+				.optional()
+				.describe(
+					'ID of the access system user for whom you want to list accessible entrances. You can only provide acs_user_id or user_identity_id.',
+				),
+			user_identity_id: id
+				.optional()
+				.describe(
+					'ID of the user identity for whom you want to list accessible entrances. You can only provide acs_user_id or user_identity_id.',
+				),
+			acs_system_id: id
+				.optional()
+				.describe(
+					'ID of the access system for which you want to list accessible entrances. You can only provide acs_system_id with user_identity_id.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.acs_user_id !== undefined
+					? value.user_identity_id === undefined &&
+						value.acs_system_id === undefined
+					: value.user_identity_id !== undefined &&
+						value.acs_system_id !== undefined,
+			'Give acs_user_id, or acs_system_id with user_identity_id',
+		),
 	'systemUsers.removeFromGroup': z
 		.strictObject({
 			acs_user_id: id
@@ -3546,12 +3609,14 @@ export const seamEndpointInputSchemas = {
 		.strictObject({
 			access_schedule: z
 				.strictObject({
-					ends_at: instant.describe(
-						"Ending timestamp for the access system user's access.",
-					),
-					starts_at: instant.describe(
-						"Starting timestamp for the access system user's access.",
-					),
+					ends_at: instant
+						.optional()
+						.describe("Ending timestamp for the access system user's access."),
+					starts_at: instant
+						.optional()
+						.describe(
+							"Starting timestamp for the access system user's access.",
+						),
 				})
 				.nullable()
 				.optional()
@@ -3595,9 +3660,11 @@ export const seamEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.acs_user_id !== undefined ||
-				(value.user_identity_id !== undefined &&
-					value.acs_system_id !== undefined),
+				value.acs_user_id !== undefined
+					? value.user_identity_id === undefined &&
+						value.acs_system_id === undefined
+					: value.user_identity_id !== undefined &&
+						value.acs_system_id !== undefined,
 			'Give acs_user_id, or acs_system_id with user_identity_id',
 		),
 	'actionAttempts.get': z.strictObject({
@@ -3699,18 +3766,25 @@ export const seamEndpointInputSchemas = {
 			'ID of the client session that you want to delete.',
 		),
 	}),
-	'clientSessions.get': z.strictObject({
-		client_session_id: id
-			.optional()
-			.describe('ID of the client session that you want to get.'),
-		user_identifier_key: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'User identifier key associated with the client session that you want to get.',
-			),
-	}),
+	'clientSessions.get': z
+		.strictObject({
+			client_session_id: id
+				.optional()
+				.describe('ID of the client session that you want to get.'),
+			user_identifier_key: z
+				.string()
+				.min(1)
+				.optional()
+				.describe(
+					'User identifier key associated with the client session that you want to get.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.client_session_id !== undefined ||
+				value.user_identifier_key !== undefined,
+			'Give client_session_id or user_identifier_key',
+		),
 	'clientSessions.getOrCreate': z
 		.strictObject({
 			connect_webview_ids: z
@@ -3806,6 +3880,7 @@ export const seamEndpointInputSchemas = {
 				'Your user ID for the user by which you want to filter client sessions.',
 			),
 		connect_webview_id: id
+			.nullable()
 			.optional()
 			.describe(
 				'ID of the Connect Webview for which you want to retrieve client sessions. Specify null to retrieve client sessions that are not associated with a Connect Webview.',
@@ -3817,6 +3892,7 @@ export const seamEndpointInputSchemas = {
 				'Indicates whether to retrieve only client sessions without associated user identifier keys.',
 			),
 		user_identity_id: id
+			.nullable()
 			.optional()
 			.describe(
 				'ID of the user identity for which you want to retrieve client sessions. Specify null to retrieve client sessions that are not associated with a user identity.',
@@ -3861,7 +3937,10 @@ export const seamEndpointInputSchemas = {
 				'Indicates whether newly-added devices should appear as managed devices.',
 			),
 		custom_metadata: z
-			.record(z.string(), z.union([z.string().max(500), z.boolean()]))
+			.record(
+				z.string(),
+				z.union([z.string().max(500), z.boolean()]).nullable(),
+			)
 			.optional()
 			.describe(
 				'Custom metadata that you want to associate with the Connect Webview. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.). Adding custom metadata to a Connect Webview enables you to store custom information, like customer details or internal IDs from your application.',
@@ -3972,16 +4051,22 @@ export const seamEndpointInputSchemas = {
 			'ID of the connected account that you want to delete.',
 		),
 	}),
-	'connectedAccounts.get': z.strictObject({
-		connected_account_id: id
-			.optional()
-			.describe('ID of the connected account that you want to get.'),
-		email: email
-			.optional()
-			.describe(
-				'Email address associated with the connected account that you want to get.',
-			),
-	}),
+	'connectedAccounts.get': z
+		.strictObject({
+			connected_account_id: id
+				.optional()
+				.describe('ID of the connected account that you want to get.'),
+			email: email
+				.optional()
+				.describe(
+					'Email address associated with the connected account that you want to get.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.connected_account_id !== undefined || value.email !== undefined,
+			'Give connected_account_id or email',
+		),
 	'connectedAccounts.list': z.strictObject({
 		user_identifier_key: z
 			.string()
@@ -4056,7 +4141,10 @@ export const seamEndpointInputSchemas = {
 				'ID of the connected account that you want to update.',
 			),
 			custom_metadata: z
-				.record(z.string(), z.union([z.string().max(500), z.boolean()]))
+				.record(
+					z.string(),
+					z.union([z.string().max(500), z.boolean()]).nullable(),
+				)
 				.optional()
 				.describe(
 					'Custom metadata that you want to associate with the connected account. Entirely replaces the existing custom metadata object. If a new Connect Webview contains custom metadata and is used to reconnect a connected account, the custom metadata from the Connect Webview will entirely replace the entire custom metadata object on the connected account.',
@@ -4081,14 +4169,21 @@ export const seamEndpointInputSchemas = {
 			(value) => Object.keys(value).length > 1,
 			'Give at least one value to change',
 		),
-	'devices.get': z.strictObject({
-		device_id: id.optional().describe('ID of the device that you want to get.'),
-		name: z
-			.string()
-			.min(1)
-			.optional()
-			.describe('Name of the device that you want to get.'),
-	}),
+	'devices.get': z
+		.strictObject({
+			device_id: id
+				.optional()
+				.describe('ID of the device that you want to get.'),
+			name: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('Name of the device that you want to get.'),
+		})
+		.refine(
+			(value) => value.device_id !== undefined || value.name !== undefined,
+			'Give device_id or name',
+		),
 	'devices.list': z.strictObject({
 		customer_key: z
 			.string()
@@ -4286,16 +4381,21 @@ export const seamEndpointInputSchemas = {
 			'ID of the device that you want to simulate removing from Seam.',
 		),
 	}),
-	'unmanagedDevices.get': z.strictObject({
-		device_id: id
-			.optional()
-			.describe('ID of the unmanaged device that you want to get.'),
-		name: z
-			.string()
-			.min(1)
-			.optional()
-			.describe('Name of the unmanaged device that you want to get.'),
-	}),
+	'unmanagedDevices.get': z
+		.strictObject({
+			device_id: id
+				.optional()
+				.describe('ID of the unmanaged device that you want to get.'),
+			name: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('Name of the unmanaged device that you want to get.'),
+		})
+		.refine(
+			(value) => value.device_id !== undefined || value.name !== undefined,
+			'Give device_id or name',
+		),
 	'unmanagedDevices.list': z.strictObject({
 		customer_key: z
 			.string()
@@ -4441,7 +4541,10 @@ export const seamEndpointInputSchemas = {
 	}),
 	'unmanagedDevices.update': z.strictObject({
 		custom_metadata: z
-			.record(z.string(), z.union([z.string().max(500), z.boolean()]))
+			.record(
+				z.string(),
+				z.union([z.string().max(500), z.boolean()]).nullable(),
+			)
 			.optional()
 			.describe(
 				'Custom metadata that you want to associate with the device. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.). Set a key to null or to an empty string to remove that key from the custom metadata.',
@@ -4459,7 +4562,10 @@ export const seamEndpointInputSchemas = {
 	'devices.update': z
 		.strictObject({
 			custom_metadata: z
-				.record(z.string(), z.union([z.string().max(500), z.boolean()]))
+				.record(
+					z.string(),
+					z.union([z.string().max(500), z.boolean()]).nullable(),
+				)
 				.optional()
 				.describe(
 					'Custom metadata that you want to associate with the device. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.). Adding custom metadata to a device enables you to store custom information, like customer details or internal IDs from your application. Then, you can filter devices by the desired metadata.',
@@ -4491,20 +4597,28 @@ export const seamEndpointInputSchemas = {
 			(value) => Object.keys(value).length > 1,
 			'Give at least one value to change',
 		),
-	'events.get': z.strictObject({
-		event_id: id
-			.optional()
-			.describe('Unique identifier for the event that you want to get.'),
-		event_type: z
-			.string()
-			.optional()
-			.describe('Type of event, such as lock.unlocked.'),
-		device_id: id
-			.optional()
-			.describe(
-				'Unique identifier for the device that triggered the event that you want to get.',
-			),
-	}),
+	'events.get': z
+		.strictObject({
+			event_id: id
+				.optional()
+				.describe('Unique identifier for the event that you want to get.'),
+			event_type: z
+				.string()
+				.optional()
+				.describe('Type of event, such as lock.unlocked.'),
+			device_id: id
+				.optional()
+				.describe(
+					'Unique identifier for the device that triggered the event that you want to get.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.event_id !== undefined ||
+				value.event_type !== undefined ||
+				value.device_id !== undefined,
+			'Give event_id or event_type or device_id',
+		),
 	'events.list': z
 		.strictObject({
 			customer_key: z
@@ -4644,13 +4758,20 @@ export const seamEndpointInputSchemas = {
 			'ID of the Instant Key that you want to delete.',
 		),
 	}),
-	'instantKeys.get': z.strictObject({
-		instant_key_id: id.optional().describe('ID of the instant key to get.'),
-		instant_key_url: z
-			.string()
-			.optional()
-			.describe('URL of the instant key to get.'),
-	}),
+	'instantKeys.get': z
+		.strictObject({
+			instant_key_id: id.optional().describe('ID of the instant key to get.'),
+			instant_key_url: z
+				.string()
+				.optional()
+				.describe('URL of the instant key to get.'),
+		})
+		.refine(
+			(value) =>
+				value.instant_key_id !== undefined ||
+				value.instant_key_url !== undefined,
+			'Give instant_key_id or instant_key_url',
+		),
 	'instantKeys.list': z.strictObject({
 		user_identity_id: id
 			.optional()
@@ -5010,9 +5131,9 @@ export const seamEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.heating_set_point_celsius !== undefined ||
-				value.heating_set_point_fahrenheit !== undefined,
-			'Give heating_set_point_celsius or heating_set_point_fahrenheit',
+				(value.heating_set_point_celsius !== undefined) !==
+				(value.heating_set_point_fahrenheit !== undefined),
+			'Give heating_set_point_celsius or heating_set_point_fahrenheit, not both',
 		),
 	'pools.list': z.strictObject({
 		customer_key: z
@@ -5040,41 +5161,49 @@ export const seamEndpointInputSchemas = {
 			.optional()
 			.describe('Types of device, such as august_lock.'),
 	}),
-	'poolSchedules.create': z.strictObject({
-		device_id: id.describe(
-			'ID of the device for the pool or spa water that the schedule heats.',
-		),
-		ends_at: instant.describe(
-			'Date and time at which Seam stops heating for this schedule, in ISO 8601 format.',
-		),
-		name: z.string().optional().describe('Name of the pool schedule.'),
-		pool_schedule_key: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'Your key for the pool schedule, for example the ID of the reservation it heats the pool for. Use it to find the schedule with /pools/schedules/list.',
+	'poolSchedules.create': z
+		.strictObject({
+			device_id: id.describe(
+				'ID of the device for the pool or spa water that the schedule heats.',
 			),
-		starts_at: instant.describe(
-			'Date and time at which Seam starts heating the water, in ISO 8601 format. Heating can take hours, so set this early enough for the water to reach the set point.',
+			ends_at: instant.describe(
+				'Date and time at which Seam stops heating for this schedule, in ISO 8601 format.',
+			),
+			name: z.string().optional().describe('Name of the pool schedule.'),
+			pool_schedule_key: z
+				.string()
+				.min(1)
+				.optional()
+				.describe(
+					'Your key for the pool schedule, for example the ID of the reservation it heats the pool for. Use it to find the schedule with /pools/schedules/list.',
+				),
+			starts_at: instant.describe(
+				'Date and time at which Seam starts heating the water, in ISO 8601 format. Heating can take hours, so set this early enough for the water to reach the set point.',
+			),
+			temperature_setting: z
+				.strictObject({
+					heating_set_point_celsius: z
+						.number()
+						.optional()
+						.describe(
+							'Temperature to which Seam heats the water, in °C. Provide exactly one of heating_set_point_celsius and heating_set_point_fahrenheit.',
+						),
+					heating_set_point_fahrenheit: z
+						.number()
+						.optional()
+						.describe(
+							'Temperature to which Seam heats the water, in °F. Provide exactly one of heating_set_point_celsius and heating_set_point_fahrenheit.',
+						),
+				})
+				.describe('Temperature setting that Seam applies during the schedule.'),
+		})
+		.refine(
+			({ temperature_setting: set }) =>
+				!set ||
+				(set.heating_set_point_celsius !== undefined) !==
+					(set.heating_set_point_fahrenheit !== undefined),
+			'Give heating_set_point_celsius or heating_set_point_fahrenheit, not both',
 		),
-		temperature_setting: z
-			.strictObject({
-				heating_set_point_celsius: z
-					.number()
-					.optional()
-					.describe(
-						'Temperature to which Seam heats the water, in °C. Provide exactly one of heating_set_point_celsius and heating_set_point_fahrenheit.',
-					),
-				heating_set_point_fahrenheit: z
-					.number()
-					.optional()
-					.describe(
-						'Temperature to which Seam heats the water, in °F. Provide exactly one of heating_set_point_celsius and heating_set_point_fahrenheit.',
-					),
-			})
-			.describe('Temperature setting that Seam applies during the schedule.'),
-	}),
 	'poolSchedules.delete': z.strictObject({
 		pool_schedule_id: id.describe(
 			'ID of the pool schedule that you want to delete.',
@@ -5153,6 +5282,13 @@ export const seamEndpointInputSchemas = {
 		.refine(
 			(value) => Object.keys(value).length > 1,
 			'Give at least one value to change',
+		)
+		.refine(
+			({ temperature_setting: set }) =>
+				!set ||
+				(set.heating_set_point_celsius !== undefined) !==
+					(set.heating_set_point_fahrenheit !== undefined),
+			'Give heating_set_point_celsius or heating_set_point_fahrenheit, not both',
 		),
 	'pools.turnOff': z.strictObject({
 		device_id: id.describe(
@@ -5248,56 +5384,67 @@ export const seamEndpointInputSchemas = {
 	'spaces.delete': z.strictObject({
 		space_id: id.describe('ID of the space that you want to delete.'),
 	}),
-	'spaces.get': z.strictObject({
-		space_id: id.optional().describe('ID of the space that you want to get.'),
-		space_key: z
-			.string()
-			.min(1)
-			.optional()
-			.describe('Unique key of the space that you want to get.'),
-	}),
-	'spaces.getRelated': z.strictObject({
-		space_ids: z
-			.array(id)
-			.min(1)
-			.optional()
-			.describe(
-				'IDs of the spaces that you want to get along with their related resources.',
-			),
-		space_keys: z
-			.array(z.string().min(1))
-			.min(1)
-			.optional()
-			.describe(
-				'Keys of the spaces that you want to get along with their related resources.',
-			),
-		include: z
-			.array(
-				z.enum([
-					'spaces',
-					'devices',
-					'acs_entrances',
-					'connected_accounts',
-					'acs_systems',
-					'access_methods',
-				]),
-			)
-			.min(1)
-			.optional(),
-		exclude: z
-			.array(
-				z.enum([
-					'spaces',
-					'devices',
-					'acs_entrances',
-					'connected_accounts',
-					'acs_systems',
-					'access_methods',
-				]),
-			)
-			.min(1)
-			.optional(),
-	}),
+	'spaces.get': z
+		.strictObject({
+			space_id: id.optional().describe('ID of the space that you want to get.'),
+			space_key: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('Unique key of the space that you want to get.'),
+		})
+		.refine(
+			(value) => value.space_id !== undefined || value.space_key !== undefined,
+			'Give space_id or space_key',
+		),
+	'spaces.getRelated': z
+		.strictObject({
+			space_ids: z
+				.array(id)
+				.min(1)
+				.optional()
+				.describe(
+					'IDs of the spaces that you want to get along with their related resources.',
+				),
+			space_keys: z
+				.array(z.string().min(1))
+				.min(1)
+				.optional()
+				.describe(
+					'Keys of the spaces that you want to get along with their related resources.',
+				),
+			include: z
+				.array(
+					z.enum([
+						'spaces',
+						'devices',
+						'acs_entrances',
+						'connected_accounts',
+						'acs_systems',
+						'access_methods',
+					]),
+				)
+				.min(1)
+				.optional(),
+			exclude: z
+				.array(
+					z.enum([
+						'spaces',
+						'devices',
+						'acs_entrances',
+						'connected_accounts',
+						'acs_systems',
+						'access_methods',
+					]),
+				)
+				.min(1)
+				.optional(),
+		})
+		.refine(
+			(value) =>
+				value.space_ids !== undefined || value.space_keys !== undefined,
+			'Give space_ids or space_keys',
+		),
 	'spaces.list': z.strictObject({
 		customer_key: z
 			.string()
@@ -5468,9 +5615,9 @@ export const seamEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.cooling_set_point_celsius !== undefined ||
-				value.cooling_set_point_fahrenheit !== undefined,
-			'Give cooling_set_point_celsius or cooling_set_point_fahrenheit',
+				(value.cooling_set_point_celsius !== undefined) !==
+				(value.cooling_set_point_fahrenheit !== undefined),
+			'Give cooling_set_point_celsius or cooling_set_point_fahrenheit, not both',
 		),
 	'thermostats.createPreset': z.strictObject({
 		climate_preset_key: z
@@ -5606,9 +5753,9 @@ export const seamEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.heating_set_point_celsius !== undefined ||
-				value.heating_set_point_fahrenheit !== undefined,
-			'Give heating_set_point_celsius or heating_set_point_fahrenheit',
+				(value.heating_set_point_celsius !== undefined) !==
+				(value.heating_set_point_fahrenheit !== undefined),
+			'Give heating_set_point_celsius or heating_set_point_fahrenheit, not both',
 		),
 	'thermostats.heatCool': z
 		.strictObject({
@@ -5642,15 +5789,15 @@ export const seamEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.heating_set_point_celsius !== undefined ||
-				value.heating_set_point_fahrenheit !== undefined,
-			'Give heating_set_point_celsius or heating_set_point_fahrenheit',
+				(value.heating_set_point_celsius !== undefined) !==
+				(value.heating_set_point_fahrenheit !== undefined),
+			'Give heating_set_point_celsius or heating_set_point_fahrenheit, not both',
 		)
 		.refine(
 			(value) =>
-				value.cooling_set_point_celsius !== undefined ||
-				value.cooling_set_point_fahrenheit !== undefined,
-			'Give cooling_set_point_celsius or cooling_set_point_fahrenheit',
+				(value.cooling_set_point_celsius !== undefined) !==
+				(value.cooling_set_point_fahrenheit !== undefined),
+			'Give cooling_set_point_celsius or cooling_set_point_fahrenheit, not both',
 		),
 	'thermostats.list': z.strictObject({
 		customer_key: z
@@ -5829,25 +5976,25 @@ export const seamEndpointInputSchemas = {
 				.number()
 				.optional()
 				.describe(
-					'Cooling set point in °C that you want to set for the thermostat. You must set one of the cooling_set_point parameters.',
+					'Cooling set point in °C. The modes cool and heat_cool need one, in °C or °F. Leave it out for the others.',
 				),
 			cooling_set_point_fahrenheit: z
 				.number()
 				.optional()
 				.describe(
-					'Cooling set point in °F that you want to set for the thermostat. You must set one of the cooling_set_point parameters.',
+					'Cooling set point in °F. The modes cool and heat_cool need one, in °C or °F. Leave it out for the others.',
 				),
 			heating_set_point_celsius: z
 				.number()
 				.optional()
 				.describe(
-					'Heating set point in °C that you want to set for the thermostat. You must set one of the heating_set_point parameters.',
+					'Heating set point in °C. The modes heat and heat_cool need one, in °C or °F. Leave it out for the others.',
 				),
 			heating_set_point_fahrenheit: z
 				.number()
 				.optional()
 				.describe(
-					'Heating set point in °F that you want to set for the thermostat. You must set one of the heating_set_point parameters.',
+					'Heating set point in °F. The modes heat and heat_cool need one, in °C or °F. Leave it out for the others.',
 				),
 		})
 		.refine(
@@ -5864,39 +6011,53 @@ export const seamEndpointInputSchemas = {
 				value.cooling_set_point_fahrenheit !== undefined,
 			'Give cooling_set_point_celsius or cooling_set_point_fahrenheit',
 		),
-	'thermostats.setAlertRange': z.strictObject({
-		device_id: id.describe(
-			'ID of the thermostat device for which you want to set a temperature threshold.',
+	'thermostats.setAlertRange': z
+		.strictObject({
+			device_id: id.describe(
+				'ID of the thermostat device for which you want to set a temperature threshold.',
+			),
+			lower_limit_celsius: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Lower temperature limit in in °C. Seam alerts you if the reported temperature is lower than this value. You can specify either lower_limit but not both.',
+				),
+			lower_limit_fahrenheit: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Lower temperature limit in in °F. Seam alerts you if the reported temperature is lower than this value. You can specify either lower_limit but not both.',
+				),
+			upper_limit_celsius: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Upper temperature limit in in °C. Seam alerts you if the reported temperature is higher than this value. You can specify either upper_limit but not both.',
+				),
+			upper_limit_fahrenheit: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Upper temperature limit in °F. Seam alerts you when it is warmer. Give it in °C or °F, not both.',
+				),
+		})
+		.refine((value) => Object.keys(value).length > 1, 'Give at least one limit')
+		.refine(
+			(value) =>
+				value.lower_limit_celsius === undefined ||
+				value.lower_limit_fahrenheit === undefined,
+			'Give lower_limit_celsius or lower_limit_fahrenheit, not both',
+		)
+		.refine(
+			(value) =>
+				value.upper_limit_celsius === undefined ||
+				value.upper_limit_fahrenheit === undefined,
+			'Give upper_limit_celsius or upper_limit_fahrenheit, not both',
 		),
-		lower_limit_celsius: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Lower temperature limit in in °C. Seam alerts you if the reported temperature is lower than this value. You can specify either lower_limit but not both.',
-			),
-		lower_limit_fahrenheit: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Lower temperature limit in in °F. Seam alerts you if the reported temperature is lower than this value. You can specify either lower_limit but not both.',
-			),
-		upper_limit_celsius: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Upper temperature limit in in °C. Seam alerts you if the reported temperature is higher than this value. You can specify either upper_limit but not both.',
-			),
-		upper_limit_fahrenheit: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Upper temperature limit in in °C. Seam alerts you if the reported temperature is higher than this value. You can specify either upper_limit but not both.',
-			),
-	}),
 	'sandbox.adjustThermostat': z
 		.strictObject({
 			device_id: id.describe(
@@ -5909,25 +6070,25 @@ export const seamEndpointInputSchemas = {
 				.number()
 				.optional()
 				.describe(
-					'Cooling set point in °C that you want to simulate. You must set cooling_set_point_celsius or cooling_set_point_fahrenheit.',
+					'Cooling set point in °C. The modes cool and heat_cool need one, in °C or °F. Leave it out for the others.',
 				),
 			cooling_set_point_fahrenheit: z
 				.number()
 				.optional()
 				.describe(
-					'Cooling set point in °F that you want to simulate. You must set cooling_set_point_fahrenheit or cooling_set_point_celsius.',
+					'Cooling set point in °F. The modes cool and heat_cool need one, in °C or °F. Leave it out for the others.',
 				),
 			heating_set_point_celsius: z
 				.number()
 				.optional()
 				.describe(
-					'Heating set point in °C that you want to simulate. You must set heating_set_point_celsius or heating_set_point_fahrenheit.',
+					'Heating set point in °C. The modes heat and heat_cool need one, in °C or °F. Leave it out for the others.',
 				),
 			heating_set_point_fahrenheit: z
 				.number()
 				.optional()
 				.describe(
-					'Heating set point in °F that you want to simulate. You must set heating_set_point_fahrenheit or heating_set_point_celsius.',
+					'Heating set point in °F. The modes heat and heat_cool need one, in °C or °F. Leave it out for the others.',
 				),
 		})
 		.refine(
@@ -6131,12 +6292,19 @@ export const seamEndpointInputSchemas = {
 			'ID of the user identity for which you want to generate an instant key.',
 		),
 	}),
-	'userIdentities.get': z.strictObject({
-		user_identity_id: id
-			.optional()
-			.describe('ID of the user identity that you want to get.'),
-		user_identity_key: z.string().min(1).optional(),
-	}),
+	'userIdentities.get': z
+		.strictObject({
+			user_identity_id: id
+				.optional()
+				.describe('ID of the user identity that you want to get.'),
+			user_identity_key: z.string().min(1).optional(),
+		})
+		.refine(
+			(value) =>
+				value.user_identity_id !== undefined ||
+				value.user_identity_key !== undefined,
+			'Give user_identity_id or user_identity_key',
+		),
 	'userIdentities.grantDevice': z.strictObject({
 		device_id: id.describe(
 			'ID of the managed device to which you want to grant access to the user identity.',

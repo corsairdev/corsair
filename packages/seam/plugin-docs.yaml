@@ -22,7 +22,8 @@ overviewNote: 'In Seam Console, choose the workspace, open Developer tools > API
 
 
   A key can open every door in its workspace, so give it only to agents you trust with that. Unlocking and locking,
-  every change to who may enter, and every change to a thermostat or pool need approval.
+  every change to who may enter, and every change that a thermostat or pool acts on are marked destructive: permission
+  mode cautious asks a person before each of them, strict refuses them.
 
 
   Start with devices.list or entrances.list for ids. To let someone in, accessGrants.create is the way Seam recommends:
@@ -35,8 +36,8 @@ overviewNote: 'In Seam Console, choose the workspace, open Developer tools > API
 
 
   Lists that have more pages return pagination.next_page_cursor: pass it back as page_cursor. Door codes are part
-  of the replies. Sign-in tokens of client sessions are shown only when you create one, and links that open doors
-  only by accessMethods.get, instantKeys.get and userIdentities.generateInstantKey.
+  of the replies. Sign-in tokens of client sessions are shown only by clientSessions.create and clientSessions.getOrCreate,
+  and links that open doors only by accessMethods.get, instantKeys.get and userIdentities.generateInstantKey.
 
 
   Events are signed. Corsair creates one webhook with 67 event types. Events carry ids, not codes or names. Seam
@@ -84,7 +85,8 @@ apiExamples:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   accessCodes.get:
-    args: {}
+    args:
+      access_code_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   accessCodes.list:
     args: {}
   accessCodes.pullBackup:
@@ -92,7 +94,7 @@ apiExamples:
       access_code_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   sandbox.createCodeOutsideSeam:
     args:
-      code: example
+      code: '4871'
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
       name: Example
   unmanagedAccessCodes.takeOver:
@@ -102,7 +104,8 @@ apiExamples:
     args:
       access_code_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   unmanagedAccessCodes.get:
-    args: {}
+    args:
+      access_code_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   unmanagedAccessCodes.list:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -116,7 +119,7 @@ apiExamples:
       ends_at: '2027-06-05T11:00:00Z'
   accessCodes.updateMultiple:
     args:
-      common_code_key: example
+      common_code_key: cleaning
       ends_at: '2027-06-05T11:00:00Z'
   accessGrants.create:
     args:
@@ -133,16 +136,19 @@ apiExamples:
     args:
       access_grant_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   accessGrants.get:
-    args: {}
+    args:
+      access_grant_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   accessGrants.getRelated:
-    args: {}
+    args:
+      access_grant_ids:
+      - 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   accessGrants.list:
     args: {}
   accessGrants.addMethods:
     args:
       access_grant_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
       requested_access_methods:
-      - code: example
+      - code: '4871'
         instant_key_max_use_count: 25
         mode: code
   unmanagedAccessGrants.get:
@@ -161,7 +167,7 @@ apiExamples:
   accessMethods.assignCard:
     args:
       access_method_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
-      card_number: example
+      card_number: '1234567890'
   accessMethods.delete:
     args:
       access_method_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -212,6 +218,7 @@ apiExamples:
   credentials.create:
     args:
       access_method: code
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   credentials.delete:
     args:
       acs_credential_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -277,16 +284,18 @@ apiExamples:
   systemUsers.create:
     args:
       acs_system_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
-      full_name: example
+      full_name: Jane Doe
   systemUsers.delete:
     args:
       acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   systemUsers.get:
-    args: {}
+    args:
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   systemUsers.list:
     args: {}
   systemUsers.listEntrances:
-    args: {}
+    args:
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   systemUsers.removeFromGroup:
     args:
       acs_access_group_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -322,7 +331,8 @@ apiExamples:
     args:
       client_session_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   clientSessions.get:
-    args: {}
+    args:
+      client_session_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   clientSessions.getOrCreate:
     args:
       user_identity_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
@@ -352,7 +362,8 @@ apiExamples:
     args:
       connected_account_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   connectedAccounts.get:
-    args: {}
+    args:
+      connected_account_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   connectedAccounts.list:
     args: {}
   sandbox.disconnectAccount:
@@ -366,7 +377,8 @@ apiExamples:
       connected_account_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
       display_name: Lake houses
   devices.get:
-    args: {}
+    args:
+      device_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   devices.list:
     args: {}
   devices.listProviders:
@@ -381,7 +393,8 @@ apiExamples:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   unmanagedDevices.get:
-    args: {}
+    args:
+      device_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   unmanagedDevices.list:
     args: {}
   unmanagedDevices.update:
@@ -396,7 +409,8 @@ apiExamples:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
       is_managed: false
   events.get:
-    args: {}
+    args:
+      event_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   events.list:
     args:
       since: '2027-06-01T00:00:00Z'
@@ -404,7 +418,8 @@ apiExamples:
     args:
       instant_key_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   instantKeys.get:
-    args: {}
+    args:
+      instant_key_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   instantKeys.list:
     args: {}
   locks.setAutoLock:
@@ -419,7 +434,7 @@ apiExamples:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   sandbox.enterCode:
     args:
-      code: example
+      code: '4871'
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   sandbox.lockByKeypad:
     args:
@@ -432,8 +447,8 @@ apiExamples:
   noiseThresholds.create:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
-      ends_daily_at: example
-      starts_daily_at: example
+      ends_daily_at: 07:00:00[America/Los_Angeles]
+      starts_daily_at: 22:00:00[America/Los_Angeles]
   noiseThresholds.delete:
     args:
       noise_threshold_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -471,11 +486,10 @@ apiExamples:
   poolSchedules.create:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
-      ends_at: '2026-12-01T10:00:00Z'
-      starts_at: '2026-12-01T10:00:00Z'
+      ends_at: '2027-06-04T11:00:00Z'
+      starts_at: '2027-06-01T10:00:00Z'
       temperature_setting:
-        heating_set_point_celsius: 25
-        heating_set_point_fahrenheit: 25
+        heating_set_point_celsius: 28
   poolSchedules.delete:
     args:
       pool_schedule_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -488,6 +502,8 @@ apiExamples:
     args:
       pool_schedule_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
       ends_at: '2027-06-05T11:00:00Z'
+      temperature_setting:
+        heating_set_point_celsius: 28
   pools.turnOff:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -512,9 +528,12 @@ apiExamples:
     args:
       space_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   spaces.get:
-    args: {}
+    args:
+      space_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   spaces.getRelated:
-    args: {}
+    args:
+      space_ids:
+      - 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   spaces.list:
     args: {}
   spaces.removeEntrances:
@@ -537,7 +556,7 @@ apiExamples:
       name: Room 101
   thermostats.activatePreset:
     args:
-      climate_preset_key: example
+      climate_preset_key: Away
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   thermostats.activateWeeklyProgram:
     args:
@@ -548,15 +567,15 @@ apiExamples:
       cooling_set_point_celsius: 25
   thermostats.createPreset:
     args:
-      climate_preset_key: example
+      climate_preset_key: Away
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   dailyPrograms.create:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
       name: Example
       periods:
-      - climate_preset_key: example
-        starts_at_time: example
+      - climate_preset_key: Away
+        starts_at_time: 07:00:00
   dailyPrograms.delete:
     args:
       thermostat_daily_program_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -564,13 +583,13 @@ apiExamples:
     args:
       name: Example
       periods:
-      - climate_preset_key: example
-        starts_at_time: example
+      - climate_preset_key: Away
+        starts_at_time: 07:00:00
       thermostat_daily_program_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   thermostats.deletePreset:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
-      climate_preset_key: example
+      climate_preset_key: Away
   thermostats.heat:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -587,7 +606,7 @@ apiExamples:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   thermostatSchedules.create:
     args:
-      climate_preset_key: example
+      climate_preset_key: Away
       device_id: abc123
       ends_at: '2026-12-01T10:00:00Z'
       starts_at: '2026-12-01T10:00:00Z'
@@ -606,7 +625,7 @@ apiExamples:
       ends_at: '2027-06-05T11:00:00Z'
   thermostats.setFallbackPreset:
     args:
-      climate_preset_key: example
+      climate_preset_key: Away
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   thermostats.setFanMode:
     args:
@@ -619,6 +638,8 @@ apiExamples:
   thermostats.setAlertRange:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      lower_limit_celsius: 16
+      upper_limit_celsius: 28
   sandbox.adjustThermostat:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
@@ -629,7 +650,7 @@ apiExamples:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   thermostats.updatePreset:
     args:
-      climate_preset_key: example
+      climate_preset_key: Away
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   thermostats.setWeeklyProgram:
     args:
@@ -647,7 +668,8 @@ apiExamples:
     args:
       user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
   userIdentities.get:
-    args: {}
+    args:
+      user_identity_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
   userIdentities.grantDevice:
     args:
       device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12

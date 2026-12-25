@@ -18,7 +18,7 @@ Switch a thermostat to one of its climate presets. This acts on a real device. T
 **Risk:** `destructive`
 
 ```ts
-await corsair.seam.api.thermostats.activatePreset({ climate_preset_key: 'example', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+await corsair.seam.api.thermostats.activatePreset({ climate_preset_key: 'Away', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
 ```
 
 **Input**
@@ -171,7 +171,7 @@ Add a climate preset to a thermostat. It is not used until you activate or sched
 **Risk:** `write`
 
 ```ts
-await corsair.seam.api.thermostats.createPreset({ climate_preset_key: 'example', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+await corsair.seam.api.thermostats.createPreset({ climate_preset_key: 'Away', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
 ```
 
 **Input**
@@ -224,7 +224,7 @@ Delete a climate preset.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.seam.api.thermostats.deletePreset({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', climate_preset_key: 'example' });
+await corsair.seam.api.thermostats.deletePreset({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', climate_preset_key: 'Away' });
 ```
 
 **Input**
@@ -1056,7 +1056,7 @@ Set the temperatures outside which Seam sends an event about a thermostat. null 
 **Risk:** `write`
 
 ```ts
-await corsair.seam.api.thermostats.setAlertRange({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+await corsair.seam.api.thermostats.setAlertRange({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', lower_limit_celsius: 16, upper_limit_celsius: 28 });
 ```
 
 **Input**
@@ -1067,7 +1067,7 @@ await corsair.seam.api.thermostats.setAlertRange({ device_id: '3f1b6c0e-7a52-4c8
 | `lower_limit_celsius` | `number \| null` | No | Lower temperature limit in in °C. Seam alerts you if the reported temperature is lower than this value. You can specify either lower_limit but not both. |
 | `lower_limit_fahrenheit` | `number \| null` | No | Lower temperature limit in in °F. Seam alerts you if the reported temperature is lower than this value. You can specify either lower_limit but not both. |
 | `upper_limit_celsius` | `number \| null` | No | Upper temperature limit in in °C. Seam alerts you if the reported temperature is higher than this value. You can specify either upper_limit but not both. |
-| `upper_limit_fahrenheit` | `number \| null` | No | Upper temperature limit in in °C. Seam alerts you if the reported temperature is higher than this value. You can specify either upper_limit but not both. |
+| `upper_limit_fahrenheit` | `number \| null` | No | Upper temperature limit in °F. Seam alerts you when it is warmer. Give it in °C or °F, not both. |
 
 
 
@@ -1090,7 +1090,7 @@ Choose the climate preset a thermostat goes back to when no schedule runs.
 **Risk:** `destructive`
 
 ```ts
-await corsair.seam.api.thermostats.setFallbackPreset({ climate_preset_key: 'example', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+await corsair.seam.api.thermostats.setFallbackPreset({ climate_preset_key: 'Away', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
 ```
 
 **Input**
@@ -1181,10 +1181,10 @@ await corsair.seam.api.thermostats.setMode({ device_id: '3f1b6c0e-7a52-4c8d-9b1e
 |------|------|----------|-------------|
 | `device_id` | `string \| number` | Yes | ID of the thermostat device for which you want to set the HVAC mode. |
 | `hvac_mode_setting` | `off \| cool \| heat \| heat_cool \| eco` | Yes | — |
-| `cooling_set_point_celsius` | `number` | No | Cooling set point in °C that you want to set for the thermostat. You must set one of the cooling_set_point parameters. |
-| `cooling_set_point_fahrenheit` | `number` | No | Cooling set point in °F that you want to set for the thermostat. You must set one of the cooling_set_point parameters. |
-| `heating_set_point_celsius` | `number` | No | Heating set point in °C that you want to set for the thermostat. You must set one of the heating_set_point parameters. |
-| `heating_set_point_fahrenheit` | `number` | No | Heating set point in °F that you want to set for the thermostat. You must set one of the heating_set_point parameters. |
+| `cooling_set_point_celsius` | `number` | No | Cooling set point in °C. The modes cool and heat_cool need one, in °C or °F. Leave it out for the others. |
+| `cooling_set_point_fahrenheit` | `number` | No | Cooling set point in °F. The modes cool and heat_cool need one, in °C or °F. Leave it out for the others. |
+| `heating_set_point_celsius` | `number` | No | Heating set point in °C. The modes heat and heat_cool need one, in °C or °F. Leave it out for the others. |
+| `heating_set_point_fahrenheit` | `number` | No | Heating set point in °F. The modes heat and heat_cool need one, in °C or °F. Leave it out for the others. |
 
 
 
@@ -1334,7 +1334,7 @@ Change a climate preset. Schedules that use it follow the new values.
 **Risk:** `destructive`
 
 ```ts
-await corsair.seam.api.thermostats.updatePreset({ climate_preset_key: 'example', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+await corsair.seam.api.thermostats.updatePreset({ climate_preset_key: 'Away', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
 ```
 
 **Input**
