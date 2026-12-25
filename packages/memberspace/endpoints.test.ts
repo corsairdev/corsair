@@ -260,6 +260,10 @@ it('stops at the last page', async () => {
 	);
 	expect(await call('members.list', {})).toEqual({ items: [] });
 });
+it('says that the member can read and change metadata', () => {
+	for (const id of ['memberMetadata.get', 'memberMetadata.update'])
+		expect(byId[id]!.description).toContain('keep private notes out');
+});
 it('takes an empty object for a member without metadata, and only there', async () => {
 	mock().mockImplementation(async () => Response.json({}));
 	expect(await call('memberMetadata.get', { memberId: 1 })).toEqual({});

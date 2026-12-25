@@ -78,7 +78,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read your own data that is stored on a member. The result is an empty object when there is none.',
+			"Read the metadata that is stored on a member. The member's browser can read and change it too, so keep private notes out. The result is an empty object when there is none.",
 		record: true,
 	},
 	'memberMetadata.update': {
@@ -87,7 +87,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change your own data on a member. Keys you leave out stay, null removes a key, and a list replaces the old list. The whole object can be 25,000 bytes. It returns everything that is stored after the change.',
+			"Change the metadata of a member. The member's browser can read and change it too, so keep private notes out. Keys you leave out stay, null removes a key, and a list replaces the old list. The whole object can be 25,000 bytes. It returns everything that is stored after the change.",
 		record: true,
 	},
 	'memberships.list': {
