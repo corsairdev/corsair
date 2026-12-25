@@ -1,0 +1,267 @@
+---
+title: "Digistore24 API: Upgrades"
+sidebarTitle: "Upgrades"
+description: "Digistore24 API reference for Upgrades: 6 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`upgrades.create`
+
+Create an upgrade path buyers can take from one product to another.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.upgrades.create({ name: 'Autumn sale', to_product_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the new upgrade |
+| `to_product_id` | `string \| number` | Yes | The product ID being sold as the upgrade |
+| `upgrade_from` | `string` | No | Comma-separated list of product IDs that can be upgraded from. Changes take effect immediately. |
+| `downgrade_from` | `string` | No | Comma-separated list of product IDs that can be downgraded from. Changes take effect next billing period. |
+| `special_offer_for` | `string` | No | Comma-separated list of product IDs eligible for special member offers |
+| `fallback_product_id` | `string \| number \| null` | No | Product ID to offer if upgrade is not possible |
+| `is_active` | `Y \| N` | No | Whether the upgrade is active and purchasable |
+| `buyer_readonly_keys` | `none \| email \| email_and_name \| all` | No | Determines which buyer data fields are protected: * none - All fields editable * email - Only email protected * email_and_name - Email and name protected * all - All fields protected |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  upgrade_id?: string | number | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`upgrades.delete`
+
+Delete an upgrade path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.upgrades.delete({ upgrade_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upgrade_id` | `string \| number` | Yes | ID of the upgrade to delete |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`upgrades.get`
+
+Get one upgrade path. With order_ids it also says which orders can use it.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.upgrades.get({ upgrade_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upgrade_id` | `string \| number` | Yes | Numeric ID of the upgrade to retrieve |
+| `order_ids` | `string \| number` | No | Comma-separated list of order IDs to check upgrade possibility |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| any[] \| null` | No | — |
+| `check` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  upgrade_url?: string | number | boolean | null,
+  to_product_name?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  to_product_id?: string | number | null,
+  is_active?: string | number | boolean | null,
+  authkey?: string | number | boolean | null,
+  fallback_product_id?: string | number | null,
+  buyer_readonly_keys?: string | number | boolean | null,
+  upgrade_types?: Record<string, string | number | boolean> | any[] | null
+} | any[] | null
+```
+</Accordion>
+
+<Accordion title="check full type">
+
+```text
+{
+  is_upgrade_possible?: string | number | boolean | null,
+  is_one_click_payment_possible?: string | number | boolean | null,
+  possible_upgrade_type?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSmart
+
+`upgrades.getSmart`
+
+Get one smart upgrade widget, and with purchase_id what it offers that buyer.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.upgrades.getSmart({ smartupgrade_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `smartupgrade_id` | `string \| number` | Yes | ID of the smart upgrade to retrieve |
+| `purchase_id` | `string \| number` | No | Single purchase ID or comma-separated list of purchase IDs |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+## list
+
+`upgrades.list`
+
+List the upgrade paths between your products.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.upgrades.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upgrades` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upgrades full type">
+
+```text
+{
+  upgrade_url?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  to_product_id?: string | number | null,
+  is_active?: string | number | boolean | null,
+  authkey?: string | number | boolean | null,
+  fallback_product_id?: string | number | null,
+  buyer_readonly_keys?: string | number | boolean | null,
+  upgrade_types?: Record<string, string | number | boolean> | any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSmart
+
+`upgrades.listSmart`
+
+List your smart upgrade widgets.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.upgrades.listSmart({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `smartupgrades` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="smartupgrades full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  authkey?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  is_custom_css_used?: string | number | boolean | null,
+  custom_css?: string | number | boolean | null,
+  upgrade_to_product_id?: string | number | null,
+  product_ids?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

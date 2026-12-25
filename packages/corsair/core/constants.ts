@@ -437,6 +437,7 @@ export const BaseProviders = [
 	'diffbot',
 	'dify',
 	'digicert',
+	'digistore24',
 	'digitalocean',
 	'digits',
 	'discord',
@@ -2231,6 +2232,7 @@ export const ProviderDisplayNames = {
 	diffbot: 'Diffbot',
 	dify: 'Dify',
 	digicert: 'DigiCert',
+	digistore24: 'Digistore24',
 	digitalocean: 'DigitalOcean',
 	digits: 'Digits',
 	discord: 'Discord',
@@ -4032,6 +4034,7 @@ export type AllProviders =
 	| 'diffbot'
 	| 'dify'
 	| 'digicert'
+	| 'digistore24'
 	| 'digitalocean'
 	| 'digits'
 	| 'discord'
