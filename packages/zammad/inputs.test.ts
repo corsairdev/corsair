@@ -18,6 +18,11 @@ test.each([
 		{ ...ticket, article: { body: 'b', sender: 'Customer', type: 'web' } },
 	],
 	['organizations.setSharing', { id: '5', domain: 'example.org' }],
+	// Zammad gives only the first ones without these.
+	['tags.search', { term: 'bill', limit: 6000 }],
+	['tags.listAll', { limit: 6000 }],
+	['knowledgeBase.search', { query: 'refund', page: 2, limit: 100 }],
+	['search.all', { query: 'sam', limit: 100, offset: 100 }],
 ] as const)('%s takes %j', (id, value) => {
 	expect(good(id, value)).toBe(true);
 });
