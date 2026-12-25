@@ -1,0 +1,216 @@
+---
+title: "Workiz API: Messages"
+sidebarTitle: "Messages"
+description: "Workiz API reference for Messages: 3 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`messages.get`
+
+Retrieves a single Message of a conversation by its ID, including its delivery status.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.messages.get({ contactId: 'CL-8kQ2zW', messageId: 'MSG-3xV9pL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The ID of the person the conversation is with: a client (prefix CL-) or a user (prefix USR-). |
+| `messageId` | `string \| number` | Yes | The message ID (prefix MSG-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `sentByName` | `string \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Retrieves the messages of one conversation, newest first, including SMS and email. Reading never marks the conversation as read.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.messages.list({ contactId: 'CL-8kQ2zW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The ID of the person the conversation is with: a client (prefix CL-) or a user (prefix USR-). |
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  direction?: string | null,
+  channel?: string | null,
+  body?: string | null,
+  status?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  sentByName?: string | null,
+  contact?: {
+    id?: number | string | null,
+    type?: string | null,
+    phone?: string | null,
+    email?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Sends a text or an email to a client or team member. A text uses the SMS balance of the account. It can't be unsent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.messages.send({
+	contactId: 'CL-8kQ2zW',
+	body: { message: 'Hi Jane, your tech is on the way.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The ID of the person the conversation is with: a client (prefix CL-) or a user (prefix USR-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel?: sms | email,
+  to?: primaryPhone | secondaryPhone | cellPhone,
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `sentByName` | `string \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
