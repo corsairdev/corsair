@@ -66,7 +66,11 @@ export function secretName(name: string): boolean {
 
 /** A number under a name such as tokens is a count. */
 const isCount = (name: string, value: unknown) =>
-	/tokens$/i.test(name) && /^\d{1,9}$/.test(String(value));
+	/tokens$/i.test(name) &&
+	/^\d{1,9}$/.test(String(value)) &&
+	!/(?:^|_)(?:api|app|access|auth|bearer|bot|csrf|id|login|refresh|secret|session|user)_tokens$/.test(
+		wordsOf(name),
+	);
 
 const EMPTY = /^(?:true|false|null|none|nil|undefined|~)$/i;
 
@@ -509,7 +513,7 @@ function parsed(value: string): object | undefined {
 	}
 }
 const repeat = (text: string, value: object) => {
-	const safe = JSON.stringify(hide(value));
+	const safe = JSON.stringify(hide(value, '', true));
 	return safe === JSON.stringify(value) ? text : safe;
 };
 /** A text that can hold JSON, whole or line by line, as logs do. */
@@ -549,6 +553,9 @@ const VALUE =
 	/^(?:values?|defaults?|content|text|data|examples?|enum|secret)$/i;
 const FORM =
 	/^(?:string|number|integer|boolean|object|array|static|javascript)$/;
+/** What a form says about a value besides its name. Anything else can be the value. */
+const FORMAL =
+	/^(?:original_?type|item_?types?|items_?type|sub_?type|external_?type|min|max|minimum|maximum|min_?length|max_?length|length|multiple_?of|numericality|pattern|validator|order|width|display_?name|depends_?on|content_?encoding)$/i;
 /** Lists of names, not of values. */
 const LISTED =
 	/^(?:required|order|enum|keys|names|columns|fields|tags|scopes)$/i;
@@ -569,25 +576,25 @@ const nothing = (value: unknown) =>
 
 /** Everything in a record that is called a secret, except what only describes it. */
 // Replies have passed no schema yet, so anything can come in.
-function hideAll(value: unknown): unknown {
+function hideAll(value: unknown, data = false): unknown {
 	if (nothing(value) || value === HIDDEN) return value;
 	if (typeof value === 'string' && REFERENCE.test(value)) return value;
-	if (Array.isArray(value)) return value.map(hideAll);
+	if (Array.isArray(value)) return value.map((item) => hideAll(item, data));
 	if (typeof value !== 'object') return HIDDEN;
 	// A form or a step describes a value, and holds it in one of a few places.
 	const about = FORM.test(String(Object(value).type));
 	return Object.fromEntries(
 		Object.entries(Object(value)).map(([name, item]) => [
 			name,
-			DESCRIBES.test(name) || (about && !VALUE.test(name) && !CODE.test(name))
-				? hide(item, name)
-				: hideAll(item),
+			DESCRIBES.test(name) || (about && FORMAL.test(name))
+				? hide(item, name, data)
+				: hideAll(item, data),
 		]),
 	);
 }
 
 /** A list can be a command: ['--password', 'x'], ['redis-cli', '-a', 'x'], or a pair: ['password', 'x']. */
-function hideList(list: readonly unknown[], name: string) {
+function hideList(list: readonly unknown[], name: string, data: boolean) {
 	const program = list
 		.map((item) =>
 			typeof item === 'string' ? PROGRAM.exec(item)?.[1] : undefined,
@@ -607,7 +614,7 @@ function hideList(list: readonly unknown[], name: string) {
 				? item
 				: whole[1] + HIDDEN;
 		if (typeof item === 'object' || typeof before !== 'string' || nothing(item))
-			return hide(item, name);
+			return hide(item, name, data);
 		if (program && PASSES[program]?.test(before)) return HIDDEN;
 		if (program && /^m/.test(program) && /^-p./.test(String(item)))
 			return `-p${HIDDEN}`;
@@ -617,7 +624,7 @@ function hideList(list: readonly unknown[], name: string) {
 			!LISTED.test(name) &&
 			(before.startsWith('-') || list.length === 2) &&
 			secretName(before.replace(/^-+/, ''));
-		return named ? hideAll(item) : hide(item, name);
+		return named ? hideAll(item, data) : hide(item, name, data);
 	});
 }
 
@@ -630,16 +637,16 @@ function hideCode(text: string, name: string, language: unknown) {
 		: hideText(text, undefined, true);
 }
 
-/** Leaves the secrets out of a reply. */
+/** Leaves the secrets out of a reply. In data no field holds code, whatever its name. */
 // Replies have passed no schema yet, so anything can come in.
-export function hide(value: unknown, name = ''): unknown {
+export function hide(value: unknown, name = '', data = false): unknown {
 	if (nothing(value)) return value;
 	if (secretName(name) && !isCount(name, value))
 		return typeof value === 'string' && /hook_?ur[il]$/.test(wordsOf(name))
 			? hideAddress(value, true)
-			: hideAll(value);
+			: hideAll(value, data);
 	if (typeof value === 'string') return hideString(value);
-	if (Array.isArray(value)) return hideList(value, name);
+	if (Array.isArray(value)) return hideList(value, name, data);
 	if (typeof value !== 'object') return value;
 	const row = Object(value) as Record<string, unknown>;
 	const keys = Object.keys(row);
@@ -664,13 +671,17 @@ export function hide(value: unknown, name = ''): unknown {
 				VALUE.test(key) &&
 				!called.some((one) => isCount(one, item))
 			)
-				return [key, hideAll(item)];
-			if (typeof item === 'string' && (CODE.test(key) || PINS.test(key)))
+				return [key, hideAll(item, data)];
+			if (
+				!data &&
+				typeof item === 'string' &&
+				(CODE.test(key) || PINS.test(key))
+			)
 				return [key, hideCode(item, key, row.language)];
 			// In { key: 'team', value: 'shop' } the key is a name.
 			if (paired && key.toLowerCase() === 'key' && typeof item === 'string')
 				return [key, item];
-			return [key, hide(item, key)];
+			return [key, hide(item, key, data)];
 		}),
 	);
 }

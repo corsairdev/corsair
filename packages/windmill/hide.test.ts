@@ -278,6 +278,29 @@ it('hides what is written out in code, and leaves its names and calls', () => {
 it('leaves the form of a secret readable, without its values', () => {
 	expect(
 		hide({
+			credentials: {
+				type: 'string',
+				word: 'made-up',
+				deep: { word: 'made-up' },
+				properties: { word: { type: 'string', default: 'made-up' } },
+			},
+		}),
+	).toEqual({
+		credentials: {
+			type: 'string',
+			word: HIDDEN,
+			deep: { word: HIDDEN },
+			properties: { word: { type: 'string', default: HIDDEN } },
+		},
+	});
+	expect(
+		hide({ api_tokens: 314159, tokens: 4096, max_tokens: '4096' }),
+	).toEqual({ api_tokens: HIDDEN, tokens: 4096, max_tokens: '4096' });
+	expect(hide({ config: '{"function":"token=madeUp1"}' })).toEqual({
+		config: `{"function":"token=${HIDDEN}"}`,
+	});
+	expect(
+		hide({
 			password: {
 				type: 'string',
 				minLength: 8,
