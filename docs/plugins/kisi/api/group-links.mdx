@@ -1,0 +1,210 @@
+---
+title: "Kisi API: Group Links"
+sidebarTitle: "Group Links"
+description: "Kisi API reference for Group Links: 3 `kisi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groupLinks.create`
+
+Create an access link for a person without an account. Kisi sends it to the email or phone number you give. The secret in the link is returned only here. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.groupLinks.create({ group_id: 25, name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The email to the person who should have access. |
+| `group_id` | `string \| number` | Yes | The group ID of the group link |
+| `name` | `string` | Yes | The name of the group link |
+| `phone` | `string \| null` | No | The phone number of the person who should have access. Only US, Canadian and Puerto Rican numbers in the format +11234567890 (E.164) are accepted. |
+| `quick_response_code_type` | `online \| offline \| null` | No | Will generate a QR code (optionally offline capable) that can be scanned with compatible Kisi readers. Will be sent as part of the access link email, if an email address is provided. Will never be sent as part of SMS. |
+| `link_enabled` | `boolean` | No | Will generate a link that can be used for access. |
+| `valid_from` | `string \| null` | No | — |
+| `valid_until` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `last_used_at` | `string \| number \| null` | No | — |
+| `link_enabled` | `boolean \| number \| string \| null` | No | — |
+| `quick_response_code_type` | `string \| number \| null` | No | — |
+| `valid_from` | `string \| number \| null` | No | — |
+| `valid_until` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `created_by_type` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `issued_by_id` | `string \| number \| null` | No | — |
+| `issued_by` | `object \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+| `quick_response_code_token` | `string \| number \| null` | No | — |
+| `quick_response_code_image` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issued_by full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groupLinks.delete`
+
+Delete an access link. It stops opening doors at once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kisi.api.groupLinks.delete({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`groupLinks.list`
+
+List access links, without the secret in them.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.groupLinks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | Filter by object IDs |
+| `group_id` | `string \| number` | No | Filter by group ID |
+| `query` | `string` | No | Filter by the name, email or phone of the record. Also filters on the group's name. |
+| `sort` | `name \| -name \| unlock \| -unlock \| valid_until \| -valid_until \| group_name \| -group_name` | No | Sort the results. Prepend - to sort in reverse order. name - sort by group link name, alphabetically unlock - sort by last unlock; no unlocks first, then oldest to most recent valid_until - Sort by group link valid_until; earliest to final, then no expiration |
+| `limit` | `number` | No | The number of objects to return |
+| `offset` | `number` | No | The number of objects to offset |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  last_used_at?: string | number | null,
+  link_enabled?: boolean | number | string | null,
+  quick_response_code_type?: string | number | null,
+  valid_from?: string | number | null,
+  valid_until?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  group_id?: string | number | null,
+  group?: {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_by_type?: string | number | null,
+  created_by_id?: string | number | null,
+  created_by?: {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    email?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: string | number | null,
+    resource_type?: string | number | null
+  } | null,
+  issued_by_id?: string | number | null,
+  issued_by?: {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    email?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

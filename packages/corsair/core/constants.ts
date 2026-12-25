@@ -757,6 +757,7 @@ export const BaseProviders = [
 	'immich',
 	'invoiceninja',
 	'jobtread',
+	'kisi',
 	'krisp',
 	'learndash',
 	'lessannoyingcrm',
@@ -2594,6 +2595,7 @@ export const ProviderDisplayNames = {
 	immich: 'Immich',
 	invoiceninja: 'Invoice Ninja',
 	jobtread: 'JobTread',
+	kisi: 'Kisi',
 	krisp: 'Krisp',
 	learndash: 'LearnDash',
 	lessannoyingcrm: 'Less Annoying CRM',
@@ -4438,6 +4440,7 @@ export type AllProviders =
 	| 'immich'
 	| 'invoiceninja'
 	| 'jobtread'
+	| 'kisi'
 	| 'krisp'
 	| 'learndash'
 	| 'lessannoyingcrm'

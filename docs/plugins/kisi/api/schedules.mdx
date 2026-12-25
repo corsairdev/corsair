@@ -1,0 +1,604 @@
+---
+title: "Kisi API: Schedules"
+sidebarTitle: "Schedules"
+description: "Kisi API reference for Schedules: 8 `kisi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Create a schedule for a door, access group or elevator stop. consequence unlock keeps a door open to anyone in that time, allow limits when people get in, first_to_arrive waits for the first person. The type decides which date fields it needs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.schedules.create({
+	enabled: true,
+	consequence: 'allow',
+	scheduleable_type: 'Group',
+	scheduleable_id: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the schedule |
+| `enabled` | `boolean` | Yes | Whether the schedule is enabled |
+| `override` | `boolean` | No | Whether to override other events of the same consequence |
+| `consequence` | `allow \| first_to_arrive \| permit \| unlock` | Yes | Defines what happens to the scheduleable when the schedule is occuring. The unlock value only applies to schedules with scheduleable_type set to Lock. The permit value only applies to schedules with scheduleable_type set to ElevatorStop. |
+| `scheduleable_type` | `Group \| Lock \| ElevatorStop` | Yes | The type of the schedulable |
+| `scheduleable_id` | `string \| number` | Yes | The ID of the schedulable |
+| `type` | `holiday_calendar \| recurring_event \| single_all_day_event \| single_event` | No | The type of the schedule |
+| `region` | `ar \| at \| au \| au_act \| au_nsw \| au_nt \| au_qld \| au_sa \| au_tas \| au_vic \| au_wa \| bg \| br \| by \| ca \| ca_ab \| ca_bc \| ca_mb \| ca_nb \| ca_nl \| ca_ns \| ca_nt \| ca_nu \| ca_on \| ca_pe \| ca_qc \| ca_sk \| ca_yt \| ch \| ch_ag \| ch_ai \| ch_ar \| ch_be \| ch_bl \| ch_bs \| ch_fr \| ch_ge \| ch_gl \| ch_gr \| ch_ju \| ch_lu \| ch_ne \| ch_nw \| ch_ow \| ch_sg \| ch_sh \| ch_so \| ch_sz \| ch_tg \| ch_ti \| ch_ur \| ch_vd \| ch_vs \| ch_zg \| ch_zh \| cl \| cn \| co \| cr \| cy \| cz \| de \| de_bb \| de_be \| de_bw \| de_by \| de_hb \| de_he \| de_hh \| de_mv \| de_ni \| de_nw \| de_rp \| de_sh \| de_sl \| de_sn \| de_st \| de_th \| dk \| ee \| es \| es_an \| es_ar \| es_ce \| es_cl \| es_cm \| es_cn \| es_ct \| es_ex \| es_ga \| es_ib \| es_lo \| es_m \| es_mu \| es_na \| es_o \| es_pv \| es_v \| es_vc \| fi \| fr \| gb \| gb_con \| gb_eng \| gb_nir \| gb_sct \| gb_wls \| ge \| gr \| hk \| hr \| hu \| id \| ie \| il \| in \| in_ap \| in_ar \| in_as \| in_br \| in_cg \| in_ga \| in_gj \| in_hp \| in_hr \| in_jh \| in_jk \| in_ka \| in_kl \| in_mh \| in_mp \| in_mz \| in_nl \| in_od \| in_pb \| in_py \| in_sk \| in_tr \| in_ts \| in_wb \| is \| it \| it_bl \| it_fi \| it_ge \| it_pd \| it_rm \| it_ro \| it_to \| it_tv \| it_ve \| it_vi \| it_vr \| jp \| ke \| kr \| kz \| li \| lt \| lu \| lv \| ma \| mc \| mx \| mx_pue \| my \| ng \| nl \| no \| nz \| pe \| ph \| pl \| pt \| ro \| ru \| se \| sg \| si \| sk \| th \| tn \| tr \| ua \| us \| us_ak \| us_al \| us_ar \| us_az \| us_ca \| us_co \| us_ct \| us_dc \| us_de \| us_fl \| us_ga \| us_gu \| us_hi \| us_ia \| us_id \| us_il \| us_in \| us_ks \| us_ky \| us_la \| us_ma \| us_md \| us_me \| us_mi \| us_mn \| us_mo \| us_ms \| us_mt \| us_nc \| us_nd \| us_ne \| us_nh \| us_nj \| us_nm \| us_nv \| us_ny \| us_oh \| us_ok \| us_or \| us_pa \| us_pr \| us_ri \| us_sc \| us_sd \| us_tn \| us_tx \| us_ut \| us_va \| us_vi \| us_vt \| us_wa \| us_wi \| us_wv \| us_wy \| ve \| vn \| za` | No | Which region's holiday rules to follow for event generation. For details on regions, see the holiday calendar endpoint for regions. |
+| `observed` | `boolean` | No | Whether the events should consider observances |
+| `ignored_holidays` | `string[]` | No | The names of ignored holidays |
+| `monday` | `boolean` | No | Whether the schedule occurs on this day |
+| `tuesday` | `boolean` | No | Whether the schedule occurs on this day |
+| `wednesday` | `boolean` | No | Whether the schedule occurs on this day |
+| `thursday` | `boolean` | No | Whether the schedule occurs on this day |
+| `friday` | `boolean` | No | Whether the schedule occurs on this day |
+| `saturday` | `boolean` | No | Whether the schedule occurs on this day |
+| `sunday` | `boolean` | No | Whether the schedule occurs on this day |
+| `starts_at_date` | `string` | No | When the schedule starts at |
+| `ends_at_date` | `string` | No | When the schedule ends at |
+| `starts_at` | `string` | No | When the schedule starts at. Seconds are ignored. |
+| `ends_at` | `string` | No | When the schedule ends at. Seconds are ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `override` | `boolean \| number \| string \| null` | No | — |
+| `consequence` | `string \| number \| null` | No | — |
+| `scheduleable_type` | `string \| number \| null` | No | — |
+| `scheduleable_id` | `string \| number \| null` | No | — |
+| `scheduleable` | `object \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `integration_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `region` | `string \| number \| null` | No | — |
+| `observed` | `boolean \| number \| string \| null` | No | — |
+| `ignored_holidays` | `(string \| number)[] \| null` | No | — |
+| `holidays` | `object[] \| null` | No | — |
+| `monday` | `boolean \| number \| string \| null` | No | — |
+| `tuesday` | `boolean \| number \| string \| null` | No | — |
+| `wednesday` | `boolean \| number \| string \| null` | No | — |
+| `thursday` | `boolean \| number \| string \| null` | No | — |
+| `friday` | `boolean \| number \| string \| null` | No | — |
+| `saturday` | `boolean \| number \| string \| null` | No | — |
+| `sunday` | `boolean \| number \| string \| null` | No | — |
+| `starts_at_time` | `string \| number \| null` | No | — |
+| `ends_at_time` | `string \| number \| null` | No | — |
+| `next_occurence` | `object \| null` | No | — |
+| `starts_at_date` | `string \| number \| null` | No | — |
+| `ends_at_date` | `string \| number \| null` | No | — |
+| `starts_at` | `string \| number \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduleable full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="place full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holidays full type">
+
+```text
+{
+  date?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_occurence full type">
+
+```text
+{
+  starts_at?: string | number | null,
+  ends_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`schedules.delete`
+
+Delete a schedule. Doors and access follow the remaining rules at once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kisi.api.schedules.delete({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`schedules.get`
+
+Get one schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.schedules.get({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `override` | `boolean \| number \| string \| null` | No | — |
+| `consequence` | `string \| number \| null` | No | — |
+| `scheduleable_type` | `string \| number \| null` | No | — |
+| `scheduleable_id` | `string \| number \| null` | No | — |
+| `scheduleable` | `object \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `integration_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `region` | `string \| number \| null` | No | — |
+| `observed` | `boolean \| number \| string \| null` | No | — |
+| `ignored_holidays` | `(string \| number)[] \| null` | No | — |
+| `holidays` | `object[] \| null` | No | — |
+| `monday` | `boolean \| number \| string \| null` | No | — |
+| `tuesday` | `boolean \| number \| string \| null` | No | — |
+| `wednesday` | `boolean \| number \| string \| null` | No | — |
+| `thursday` | `boolean \| number \| string \| null` | No | — |
+| `friday` | `boolean \| number \| string \| null` | No | — |
+| `saturday` | `boolean \| number \| string \| null` | No | — |
+| `sunday` | `boolean \| number \| string \| null` | No | — |
+| `starts_at_time` | `string \| number \| null` | No | — |
+| `ends_at_time` | `string \| number \| null` | No | — |
+| `next_occurence` | `object \| null` | No | — |
+| `starts_at_date` | `string \| number \| null` | No | — |
+| `ends_at_date` | `string \| number \| null` | No | — |
+| `starts_at` | `string \| number \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduleable full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="place full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holidays full type">
+
+```text
+{
+  date?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_occurence full type">
+
+```text
+{
+  starts_at?: string | number | null,
+  ends_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`schedules.getSummary`
+
+Get when a door, access group or elevator stop is under a schedule around a moment.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.schedules.getSummary({ around: 'example', consequence: 'allow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `around` | `string` | Yes | The time range to scope the summary. The timestamp is expected to be in ISO8601 format. Supported patterns: - Start/End, eg. 2019-03-09T13:00:00Z/2019-03-10T15:30:00Z - Start/Duration, eg. 2019-03-09T13:00:00Z/P1Y2M10D - Duration/End, eg. PT2H30M/2019-03-09T15:30:00Z Duration on its own (eg. P1Y2MT1H) is not supported. |
+| `consequence` | `allow \| first_to_arrive \| permit \| unlock` | Yes | Filter by consequence |
+| `elevator_stop_id` | `string \| number` | No | Filter by the id of the scheduled elevator stop |
+| `group_id` | `string \| number` | No | Filter by the id of the scheduled group |
+| `lock_id` | `string \| number` | No | Filter by the id of the scheduled lock |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+| `exceptions` | `object[] \| null` | No | — |
+| `schedules_by_day` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  starts_at?: string | number | null,
+  ends_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exceptions full type">
+
+```text
+{
+  starts_at?: string | number | null,
+  ends_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedules_by_day full type">
+
+```text
+{
+  date?: string | number | null,
+  schedule_ids?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`schedules.list`
+
+List schedules of doors, access groups and elevator stops.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | Filter by object IDs |
+| `limit` | `number` | No | The number of objects to return |
+| `offset` | `number` | No | The number of objects to offset |
+| `consequence` | `allow \| first_to_arrive \| permit \| unlock` | No | Filter by consequence |
+| `scheduleable_type` | `Group \| Lock \| ElevatorStop` | No | Filter by the scheduleable type of the schedule. Either both or none of scheduleable_id and scheduleable_type are required. |
+| `scheduleable_id` | `string \| number` | No | Filter by the scheduleable id of the schedule. Either both or none of scheduleable_id and scheduleable_type are required. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    enabled?: boolean | number | string | null,
+    override?: boolean | number | string | null,
+    consequence?: string | number | null,
+    scheduleable_type?: string | number | null,
+    scheduleable_id?: string | number | null,
+    scheduleable?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    place_id?: string | number | null,
+    place?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    integration_id?: string | number | null,
+    type?: string | number | null,
+    region?: string | number | null,
+    observed?: boolean | number | string | null,
+    ignored_holidays?: (string | number)[] | null,
+    holidays?: {
+      date?: string | number | null,
+      name?: string | number | null
+    }[] | null
+  } | {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    enabled?: boolean | number | string | null,
+    override?: boolean | number | string | null,
+    consequence?: string | number | null,
+    scheduleable_type?: string | number | null,
+    scheduleable_id?: string | number | null,
+    scheduleable?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    place_id?: string | number | null,
+    place?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    integration_id?: string | number | null,
+    type?: string | number | null,
+    monday?: boolean | number | string | null,
+    tuesday?: boolean | number | string | null,
+    wednesday?: boolean | number | string | null,
+    thursday?: boolean | number | string | null,
+    friday?: boolean | number | string | null,
+    saturday?: boolean | number | string | null,
+    sunday?: boolean | number | string | null,
+    starts_at_time?: string | number | null,
+    ends_at_time?: string | number | null,
+    next_occurence?: {
+      starts_at?: string | number | null,
+      ends_at?: string | number | null
+    } | null
+  } | {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    enabled?: boolean | number | string | null,
+    override?: boolean | number | string | null,
+    consequence?: string | number | null,
+    scheduleable_type?: string | number | null,
+    scheduleable_id?: string | number | null,
+    scheduleable?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    place_id?: string | number | null,
+    place?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    integration_id?: string | number | null,
+    type?: string | number | null,
+    starts_at_date?: string | number | null,
+    ends_at_date?: string | number | null
+  } | {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    enabled?: boolean | number | string | null,
+    override?: boolean | number | string | null,
+    consequence?: string | number | null,
+    scheduleable_type?: string | number | null,
+    scheduleable_id?: string | number | null,
+    scheduleable?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    place_id?: string | number | null,
+    place?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    integration_id?: string | number | null,
+    type?: string | number | null,
+    starts_at?: string | number | null,
+    ends_at?: string | number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHolidayRegions
+
+`schedules.listHolidayRegions`
+
+List the regions of holiday calendars.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.schedules.listHolidayRegions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listHolidays
+
+`schedules.listHolidays`
+
+List the holidays of a region in a year.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.schedules.listHolidays({ region: 'example', year: 'example', observed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string \| number` | Yes | Specifies the region |
+| `year` | `string` | Yes | Specifies the year |
+| `observed` | `boolean` | Yes | Specifies the observance |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`schedules.update`
+
+Change a schedule. It can open or close doors at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.schedules.update({ id: 5678, name: 'Main entrance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `name` | `string \| null` | No | The name of the schedule |
+| `enabled` | `boolean` | No | Whether the schedule is enabled |
+| `override` | `boolean` | No | Whether to override other events of the same consequence |
+| `type` | `holiday_calendar \| recurring_event \| single_all_day_event \| single_event` | No | The type of the schedule |
+| `region` | `ar \| at \| au \| au_act \| au_nsw \| au_nt \| au_qld \| au_sa \| au_tas \| au_vic \| au_wa \| bg \| br \| by \| ca \| ca_ab \| ca_bc \| ca_mb \| ca_nb \| ca_nl \| ca_ns \| ca_nt \| ca_nu \| ca_on \| ca_pe \| ca_qc \| ca_sk \| ca_yt \| ch \| ch_ag \| ch_ai \| ch_ar \| ch_be \| ch_bl \| ch_bs \| ch_fr \| ch_ge \| ch_gl \| ch_gr \| ch_ju \| ch_lu \| ch_ne \| ch_nw \| ch_ow \| ch_sg \| ch_sh \| ch_so \| ch_sz \| ch_tg \| ch_ti \| ch_ur \| ch_vd \| ch_vs \| ch_zg \| ch_zh \| cl \| cn \| co \| cr \| cy \| cz \| de \| de_bb \| de_be \| de_bw \| de_by \| de_hb \| de_he \| de_hh \| de_mv \| de_ni \| de_nw \| de_rp \| de_sh \| de_sl \| de_sn \| de_st \| de_th \| dk \| ee \| es \| es_an \| es_ar \| es_ce \| es_cl \| es_cm \| es_cn \| es_ct \| es_ex \| es_ga \| es_ib \| es_lo \| es_m \| es_mu \| es_na \| es_o \| es_pv \| es_v \| es_vc \| fi \| fr \| gb \| gb_con \| gb_eng \| gb_nir \| gb_sct \| gb_wls \| ge \| gr \| hk \| hr \| hu \| id \| ie \| il \| in \| in_ap \| in_ar \| in_as \| in_br \| in_cg \| in_ga \| in_gj \| in_hp \| in_hr \| in_jh \| in_jk \| in_ka \| in_kl \| in_mh \| in_mp \| in_mz \| in_nl \| in_od \| in_pb \| in_py \| in_sk \| in_tr \| in_ts \| in_wb \| is \| it \| it_bl \| it_fi \| it_ge \| it_pd \| it_rm \| it_ro \| it_to \| it_tv \| it_ve \| it_vi \| it_vr \| jp \| ke \| kr \| kz \| li \| lt \| lu \| lv \| ma \| mc \| mx \| mx_pue \| my \| ng \| nl \| no \| nz \| pe \| ph \| pl \| pt \| ro \| ru \| se \| sg \| si \| sk \| th \| tn \| tr \| ua \| us \| us_ak \| us_al \| us_ar \| us_az \| us_ca \| us_co \| us_ct \| us_dc \| us_de \| us_fl \| us_ga \| us_gu \| us_hi \| us_ia \| us_id \| us_il \| us_in \| us_ks \| us_ky \| us_la \| us_ma \| us_md \| us_me \| us_mi \| us_mn \| us_mo \| us_ms \| us_mt \| us_nc \| us_nd \| us_ne \| us_nh \| us_nj \| us_nm \| us_nv \| us_ny \| us_oh \| us_ok \| us_or \| us_pa \| us_pr \| us_ri \| us_sc \| us_sd \| us_tn \| us_tx \| us_ut \| us_va \| us_vi \| us_vt \| us_wa \| us_wi \| us_wv \| us_wy \| ve \| vn \| za` | No | Which region's holiday rules to follow for event generation. For details on regions, see the holiday calendar endpoint for regions. |
+| `observed` | `boolean` | No | Whether the events should consider observances |
+| `ignored_holidays` | `string[]` | No | The names of ignored holidays |
+| `monday` | `boolean` | No | Whether the schedule occurs on this day |
+| `tuesday` | `boolean` | No | Whether the schedule occurs on this day |
+| `wednesday` | `boolean` | No | Whether the schedule occurs on this day |
+| `thursday` | `boolean` | No | Whether the schedule occurs on this day |
+| `friday` | `boolean` | No | Whether the schedule occurs on this day |
+| `saturday` | `boolean` | No | Whether the schedule occurs on this day |
+| `sunday` | `boolean` | No | Whether the schedule occurs on this day |
+| `starts_at_date` | `string` | No | When the schedule starts at |
+| `ends_at_date` | `string` | No | When the schedule ends at |
+| `starts_at` | `string` | No | When the schedule starts at. Seconds are ignored. |
+| `ends_at` | `string` | No | When the schedule ends at. Seconds are ignored. |
+
+
+
+**Output:** `null`
+
+
+---
+

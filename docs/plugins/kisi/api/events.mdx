@@ -1,0 +1,213 @@
+---
+title: "Kisi API: Events"
+sidebarTitle: "Events"
+description: "Kisi API reference for Events: 3 `kisi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPage
+
+`events.getPage`
+
+Read a page of an event set. New sets can still be filling: read again when its state says so.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.events.getPage({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `interval` | `string \| number \| null` | No | — |
+| `event_actor_id` | `string \| number \| null` | No | — |
+| `event_actor_type` | `string \| number \| null` | No | — |
+| `event_authenticated_by_id` | `string \| number \| null` | No | — |
+| `event_authenticated_by_type` | `string \| number \| null` | No | — |
+| `event_object_id` | `string \| number \| null` | No | — |
+| `event_object_type` | `string \| number \| null` | No | — |
+| `event_place_id` | `string \| number \| null` | No | — |
+| `event_success` | `boolean \| number \| string \| null` | No | — |
+| `event_sequence` | `string \| number \| null` | No | — |
+| `event_type` | `string \| number \| null` | No | — |
+| `event_uuid` | `string \| number \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  uuid?: string | number | null,
+  type?: string | number | null,
+  actor_type?: string | number | null,
+  actor_id?: string | number | null,
+  actor_name?: string | number | null,
+  actor_email?: string | number | null,
+  authenticated_by_type?: string | number | null,
+  authenticated_by_id?: string | number | null,
+  authorized_by_type?: string | number | null,
+  authorized_by_id?: string | number | null,
+  authorized_by_role_id?: string | number | null,
+  object_type?: string | number | null,
+  object_id?: string | number | null,
+  object_name?: string | number | null,
+  object?: Record<string, JsonValue> | null,
+  action?: string | number | null,
+  created_at?: string | number | null,
+  message?: string | number | null,
+  success?: boolean | number | string | null,
+  code?: string | number | null,
+  sequence?: string | number | null,
+  organization_id?: string | number | null,
+  place_id?: string | number | null,
+  error_code?: string | number | null,
+  error_message?: string | number | null,
+  details?: Record<string, JsonValue> | null,
+  via?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`events.listTypes`
+
+List the types of events.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.events.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## search
+
+`events.search`
+
+Look up events such as unlocks, by time, door, person, type or result. It makes a set that lasts about 24 hours: read it with events.getPage and its id. Kisi allows one of these a second.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.events.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interval` | `string` | No | Filter by the creation date of the event. The timestamp is expected to be in ISO8601 format. The interval defaults to the past 90 days. The interval cannot be wider than 90 days. Supported patterns: - Start/End, eg. 2019-03-09T13:00:00Z/2019-03-10T15:30:00Z - Start/Duration, eg. 2019-03-09T13:00:00Z/P1Y2M10D - Duration/End, eg. PT2H30M/2019-03-09T15:30:00Z Duration on its own (eg. P1Y2MT1H) is not supported. |
+| `event_actor_id` | `string \| number \| null` | No | — |
+| `event_actor_type` | `string \| null` | No | — |
+| `event_authenticated_by_id` | `string \| number \| null` | No | — |
+| `event_authenticated_by_type` | `string \| null` | No | — |
+| `event_object_id` | `string \| number \| null` | No | — |
+| `event_object_type` | `string \| null` | No | — |
+| `event_place_id` | `string \| number \| null` | No | The place ID to filter events by. Only one of event_place_id and place_id can be set. |
+| `event_success` | `boolean \| null` | No | — |
+| `event_sequence` | `string \| null` | No | Multiple sequences are separated with , |
+| `event_type` | `string \| null` | No | Multiple types are separated with , |
+| `event_uuid` | `string \| null` | No | Multiple UUIDs are separated with , |
+| `place_id` | `string \| number \| null` | No | The place ID of a place-scoped event set. Only one of place_id and event_place_id can be set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `interval` | `string \| number \| null` | No | — |
+| `event_actor_id` | `string \| number \| null` | No | — |
+| `event_actor_type` | `string \| number \| null` | No | — |
+| `event_authenticated_by_id` | `string \| number \| null` | No | — |
+| `event_authenticated_by_type` | `string \| number \| null` | No | — |
+| `event_object_id` | `string \| number \| null` | No | — |
+| `event_object_type` | `string \| number \| null` | No | — |
+| `event_place_id` | `string \| number \| null` | No | — |
+| `event_success` | `boolean \| number \| string \| null` | No | — |
+| `event_sequence` | `string \| number \| null` | No | — |
+| `event_type` | `string \| number \| null` | No | — |
+| `event_uuid` | `string \| number \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  uuid?: string | number | null,
+  type?: string | number | null,
+  actor_type?: string | number | null,
+  actor_id?: string | number | null,
+  actor_name?: string | number | null,
+  actor_email?: string | number | null,
+  authenticated_by_type?: string | number | null,
+  authenticated_by_id?: string | number | null,
+  authorized_by_type?: string | number | null,
+  authorized_by_id?: string | number | null,
+  authorized_by_role_id?: string | number | null,
+  object_type?: string | number | null,
+  object_id?: string | number | null,
+  object_name?: string | number | null,
+  object?: Record<string, JsonValue> | null,
+  action?: string | number | null,
+  created_at?: string | number | null,
+  message?: string | number | null,
+  success?: boolean | number | string | null,
+  code?: string | number | null,
+  sequence?: string | number | null,
+  organization_id?: string | number | null,
+  place_id?: string | number | null,
+  error_code?: string | number | null,
+  error_message?: string | number | null,
+  details?: Record<string, JsonValue> | null,
+  via?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

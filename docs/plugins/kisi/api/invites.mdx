@@ -1,0 +1,148 @@
+---
+title: "Kisi API: Invites"
+sidebarTitle: "Invites"
+description: "Kisi API reference for Invites: 1 `kisi.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invites.create`
+
+Invite a person or guest to a place, group, team or the organization, with a role. Kisi emails or texts them unless notify is false. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.invites.create({
+	invites_to_type: 'Place',
+	invites_to_id: 25,
+	invitee: {
+		resource_type: 'User',
+		email: 'sam@example.org',
+		name: 'Example',
+		phone_number: '+14155550100',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `boolean` | No | Whether to notify the invitee |
+| `invites_to_type` | `Place \| Group \| Team` | Yes | — |
+| `invites_to_id` | `string \| number` | Yes | The ID of the place |
+| `invitee` | `object` | Yes | The resource invited |
+| `access_key` | `object` | No | Access key for the invitee. Only to be used when invitee is a guest. |
+| `role_assignment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="invitee full type">
+
+```text
+{
+  resource_type: User | Guest,
+  email: string,
+  name: string,
+  phone_number?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="access_key full type">
+
+```text
+{
+  link_enabled?: boolean,
+  qr_code_enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="role_assignment full type">
+
+```text
+{
+  role_id?: string | number,
+  valid_from?: string | null,
+  valid_until?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `notify` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `invites_to_type` | `string \| number \| null` | No | — |
+| `invites_to_id` | `string \| number \| null` | No | — |
+| `invitee_type` | `string \| number \| null` | No | — |
+| `invitee_id` | `string \| number \| null` | No | — |
+| `invitee` | `object \| null` | No | — |
+| `access_key` | `object \| null` | No | — |
+| `role_assignment_id` | `string \| number \| null` | No | — |
+| `role_assignment` | `object \| null` | No | — |
+| `team_membership_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invitee full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access_key full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  link_enabled?: boolean | number | string | null,
+  qr_code_enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="role_assignment full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  role_id?: string | number | null,
+  valid_from?: string | number | null,
+  valid_until?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

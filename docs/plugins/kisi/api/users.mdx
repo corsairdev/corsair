@@ -1,0 +1,252 @@
+---
+title: "Kisi API: Users"
+sidebarTitle: "Users"
+description: "Kisi API reference for Users: 6 `kisi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Add a person to the organization. Kisi can email them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.users.create({ email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the user |
+| `image` | `string \| null` | No | The url to the image of the user. |
+| `send_emails` | `boolean` | No | Whether the user should receive emails. |
+| `confirm` | `boolean` | No | Whether the user's corresponding user should be auto-confirmed on creation. |
+| `access_enabled` | `boolean` | No | Whether the user is allowed to access locks and elevators. If the user is managed by SCIM, user access will be disabled unless both the access_enabled field and scim_access_enabled fields are set to true. |
+| `password_flow_enabled` | `boolean` | No | Whether the user can login with password flow. Only relevant for organizations. |
+| `metadata` | `Record<string, JsonValue>` | No | The metadata for the user. - Only basic types are allowed: string, null, integer, float, boolean. - Keys have a limit of 50 characters. - Values have a limit of 500 characters. - Keys number is limited to 50. |
+| `notes` | `string \| null` | No | The notes for the user. |
+| `email` | `string` | Yes | The email of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `otp_required_for_login` | `boolean \| number \| string \| null` | No | — |
+| `password_flow_enabled` | `boolean \| number \| string \| null` | No | — |
+| `access_enabled` | `boolean \| number \| string \| null` | No | — |
+| `last_accessed_at` | `string \| number \| null` | No | — |
+| `scim_access_enabled` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `organization_id` | `string \| number \| null` | No | — |
+| `confirmed` | `boolean \| number \| string \| null` | No | — |
+| `groups_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a person. They lose all access.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kisi.api.users.delete({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`users.get`
+
+Get one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.users.get({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `otp_required_for_login` | `boolean \| number \| string \| null` | No | — |
+| `password_flow_enabled` | `boolean \| number \| string \| null` | No | — |
+| `access_enabled` | `boolean \| number \| string \| null` | No | — |
+| `last_accessed_at` | `string \| number \| null` | No | — |
+| `scim_access_enabled` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `organization_id` | `string \| number \| null` | No | — |
+| `confirmed` | `boolean \| number \| string \| null` | No | — |
+| `groups_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List people.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | Filter by object IDs |
+| `place_id` | `string \| number` | No | Filters users that have access to given place. |
+| `email` | `string` | No | Filter by email. |
+| `group_id` | `string \| number` | No | Filter by group ID |
+| `query` | `string` | No | Filter by a freetext string. Properties searched: email, name, notes |
+| `user_id` | `string \| number` | No | Filter by user ID or by current user if value is me. |
+| `sort` | `name \| -name \| unlock \| -unlock \| access_enabled \| -access_enabled` | No | Sort the results. Prepend - to sort in reverse order. name - sort by user name, alphabetically unlock - sort by last unlock; no unlocks first, then oldest to most recent |
+| `limit` | `number` | No | The number of objects to return |
+| `offset` | `number` | No | The number of objects to offset |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  image?: string | number | null,
+  otp_required_for_login?: boolean | number | string | null,
+  password_flow_enabled?: boolean | number | string | null,
+  access_enabled?: boolean | number | string | null,
+  last_accessed_at?: string | number | null,
+  scim_access_enabled?: boolean | number | string | null,
+  notes?: string | number | null,
+  organization_id?: string | number | null,
+  confirmed?: boolean | number | string | null,
+  groups_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAccess
+
+`users.setAccess`
+
+Block or allow the access of a person, or their sign-in with a password. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.users.setAccess({ id: 5678, access_enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `access_enabled` | `boolean` | No | Whether the user is allowed to access locks and elevators. If the user is managed by SCIM, user access will be disabled unless both the access_enabled field and scim_access_enabled fields are set to true. |
+| `password_flow_enabled` | `boolean` | No | Whether the user can login with password flow. Only relevant for organizations. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`users.update`
+
+Change the name, picture, notes or metadata of a person. Only what you send changes. For their access use users.setAccess.
+
+**Risk:** `write`
+
+```ts
+await corsair.kisi.api.users.update({ id: 5678, name: 'Main entrance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `name` | `string` | No | The name of the user |
+| `image` | `string \| null` | No | The url to the image of the user. |
+| `metadata` | `Record<string, JsonValue>` | No | The metadata for the user. - Only basic types are allowed: string, null, integer, float, boolean. - Keys have a limit of 50 characters. - Values have a limit of 500 characters. - Keys number is limited to 50. |
+| `notes` | `string \| null` | No | The notes for the user. |
+
+
+
+**Output:** `null`
+
+
+---
+
