@@ -1,0 +1,154 @@
+---
+title: "UniProt API: Locations"
+sidebarTitle: "Locations"
+description: "UniProt API reference for Locations: 2 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`locations.get`
+
+Read one place in the cell, with the ones it belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.locations.get({ location_id: 'SL-0039' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Location ID, such as SL-0039. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `definition` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `geneOntologies` | `object[] \| null` | No | — |
+| `references` | `string[] \| null` | No | — |
+| `synonyms` | `string[] \| null` | No | — |
+| `isA` | `any[] \| null` | No | — |
+| `partOf` | `any[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `keyword` | `object \| null` | No | — |
+| `links` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  reviewedProteinCount?: number | null,
+  unreviewedProteinCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="geneOntologies full type">
+
+```text
+{
+  goId?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keyword full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`locations.search`
+
+Search places in the cell where proteins are found.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.locations.search({ query: 'membrane', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as name:membrane. * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as id, name or definition. fields.listReturn lists them. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  definition?: string | null,
+  content?: string | null,
+  statistics?: {
+    reviewedProteinCount?: number | null,
+    unreviewedProteinCount?: number | null
+  } | null,
+  category?: string | null,
+  geneOntologies?: {
+    goId?: string | null,
+    name?: string | null
+  }[] | null,
+  references?: string[] | null,
+  synonyms?: string[] | null,
+  isA?: any[] | null,
+  partOf?: any[] | null,
+  note?: string | null,
+  keyword?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  links?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

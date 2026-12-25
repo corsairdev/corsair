@@ -1,0 +1,108 @@
+displayName: "UniProt"
+domain: uniprot.org
+category: publicdata
+description: "Search proteins, their functions, sequences and versions, find related proteins and genomes, and translate IDs between biology databases."
+credentialFree: true
+readmeAuthLine: "Public access. No credentials are required."
+overviewNote: |
+  [UniProt](https://www.uniprot.org/) holds hundreds of millions of protein sequences and what is known about them. The plugin covers its [REST API](https://www.uniprot.org/help/programmatic_access): proteins (UniProtKB) with their history, clusters of similar proteins (UniRef), all sequences (UniParc), proteomes, genes, and the lists of organisms, keywords, cell locations, diseases, publications and databases. No account or key is needed.
+
+  Searches take plain words or `field:value`, such as `gene:APP AND organism_id:9606 AND reviewed:true`. Add `reviewed:true` for the entries that experts have checked. A full protein entry is long, so name the parts you need in `fields`. `fields.listSearch` and `fields.listReturn` list the names.
+
+  A reply holds up to 500 results, the `total` and a `next_cursor`. Pass that as `cursor` with the same inputs to get the next page. `proteins.export` returns the same page as a table or as FASTA.
+
+  To translate IDs, call `idMapping.run`, then `idMapping.status` until it says `FINISHED`, then `idMapping.results`.
+
+  UniProt data is licensed under [CC BY 4.0](https://www.uniprot.org/help/license). Name UniProt as the source when you use it. The information is for research and education, not medical advice.
+examples:
+  read:
+    path: proteins.search
+    title: "Find the reviewed human APP protein"
+    args: {"query": "gene:APP AND organism_id:9606 AND reviewed:true", "fields": ["accession", "protein_name", "length"], "size": 2}
+apiExamples:
+  proteins.search:
+    args: {"query": "gene:APP AND organism_id:9606 AND reviewed:true", "fields": ["accession", "protein_name", "length"], "size": 2}
+  proteins.get:
+    args: {"accession": "P05067", "fields": ["accession", "protein_name", "cc_function", "cc_disease"]}
+  proteins.getMany:
+    args: {"accessions": ["P05067", "P01308"], "fields": ["accession", "id", "length"]}
+  proteins.export:
+    args: {"query": "gene:APP AND reviewed:true", "fields": ["accession", "gene_names", "length"], "size": 3}
+  proteins.getFile:
+    args: {"accession": "P05067"}
+  proteins.listPublications:
+    args: {"accession": "P05067", "size": 2}
+  proteins.listVersions:
+    args: {"accession": "P0A7B8"}
+  proteins.getVersion:
+    args: {"accession": "P05067", "version": 1, "format": "fasta"}
+  proteins.compareVersions:
+    args: {"accession": "P0A7B8", "from_version": 1, "to_version": 2}
+  proteins.getStatus:
+    args: {"accession": "P09000"}
+  clusters.search:
+    args: {"query": "name:insulin AND identity:0.9", "size": 2}
+  clusters.get:
+    args: {"cluster_id": "UniRef90_P05067"}
+  clusters.listMembers:
+    args: {"cluster_id": "UniRef90_P05067", "size": 2}
+  sequences.search:
+    args: {"query": "gene:APP AND organism_id:9606", "size": 1}
+  sequences.get:
+    args: {"upi": "UPI000002DB1C"}
+  sequences.listDatabases:
+    args: {"upi": "UPI000002DB1C", "active": true, "size": 2}
+  proteomes.search:
+    args: {"query": "organism_name:cerevisiae AND proteome_type:REFERENCE", "size": 1}
+  proteomes.get:
+    args: {"proteome_id": "UP000000625"}
+  genes.search:
+    args: {"query": "gene:APP", "size": 1}
+  genes.get:
+    args: {"accession": "P99999"}
+  genes.listInProteome:
+    args: {"proteome_id": "UP000000625", "size": 2}
+  taxonomy.search:
+    args: {"query": "zebrafish", "size": 2}
+  taxonomy.get:
+    args: {"taxon_id": 9606}
+  keywords.search:
+    args: {"query": "kinase", "size": 2}
+  keywords.get:
+    args: {"keyword_id": "KW-0002"}
+  locations.search:
+    args: {"query": "membrane", "size": 2}
+  locations.get:
+    args: {"location_id": "SL-0039"}
+  diseases.search:
+    args: {"query": "alzheimer", "size": 2}
+  diseases.get:
+    args: {"disease_id": "DI-03673"}
+  citations.search:
+    args: {"query": "title:insulin AND author:sanger", "size": 2}
+  citations.get:
+    args: {"citation_id": "2881207"}
+  databases.search:
+    args: {"query": "structure", "size": 2}
+  databases.get:
+    args: {"database_id": "DB-0070"}
+  rules.search:
+    args: {"query": "membrane", "size": 2}
+  rules.get:
+    args: {"rule_id": "UR000000032"}
+  automaticRules.search:
+    args: {"query": "membrane", "size": 2}
+  automaticRules.get:
+    args: {"rule_id": "ARBA00000001"}
+  idMapping.run:
+    args: {"from": "UniProtKB_AC-ID", "to": "PDB", "ids": ["P05067", "NOPE"]}
+  idMapping.status:
+    args: {"job_id": "hkicEUUZCY"}
+  idMapping.results:
+    args: {"job_id": "hkicEUUZCY", "size": 2}
+  idMapping.listDatabases:
+    args: {}
+  fields.listSearch:
+    args: {"collection": "taxonomy"}
+  fields.listReturn:
+    args: {"collection": "taxonomy"}

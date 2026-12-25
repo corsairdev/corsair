@@ -1,0 +1,196 @@
+---
+title: "UniProt API: Id Mapping"
+sidebarTitle: "Id Mapping"
+description: "UniProt API reference for Id Mapping: 4 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listDatabases
+
+`idMapping.listDatabases`
+
+List the databases that IDs can be translated from and to. A pair works when the ruleId of the first names the second.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.idMapping.listDatabases({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `rules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  groupName: string,
+  items: {
+    displayName: string,
+    name: string,
+    from: boolean,
+    to: boolean,
+    ruleId?: number | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  ruleId: number,
+  tos: string[],
+  defaultTo?: string | null,
+  taxonId?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## results
+
+`idMapping.results`
+
+Read the results of a finished ID mapping. failedIds holds the IDs without a match.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.idMapping.results({ job_id: 'hkicEUUZCY', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | jobId from idMapping.run. |
+| `details` | `ids \| uniprotkb \| uniref \| uniparc` | No | ids returns pairs of IDs. The others return the full record as well, when the job translated to that database. The default is ids. |
+| `fields` | `string[]` | No | With details, return only these parts of each record. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `failedIds` | `string[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  from: string,
+  to: string | Record<string, any>
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`idMapping.run`
+
+Start translating IDs from one database to another, such as gene names to UniProt or UniProt to PDB. Returns a jobId. Then read idMapping.status until it is FINISHED, and idMapping.results.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.idMapping.run({
+	from: 'UniProtKB_AC-ID',
+	to: 'PDB',
+	ids: ['P05067', 'NOPE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Database of your IDs, such as UniProtKB_AC-ID, Gene_Name or Ensembl. idMapping.listDatabases lists them. |
+| `to` | `string` | Yes | Database to translate to, such as UniProtKB, UniProtKB-Swiss-Prot, PDB or GeneID. |
+| `ids` | `string[]` | Yes | The IDs, up to 100,000. |
+| `taxon_id` | `number` | No | Only for gene names: the organism, such as 9606 for human. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+---
+
+## status
+
+`idMapping.status`
+
+Check whether an ID mapping is finished.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.idMapping.status({ job_id: 'hkicEUUZCY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | jobId from idMapping.run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobStatus` | `string` | Yes | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

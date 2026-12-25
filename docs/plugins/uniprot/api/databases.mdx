@@ -1,0 +1,120 @@
+---
+title: "UniProt API: Databases"
+sidebarTitle: "Databases"
+description: "UniProt API reference for Databases: 2 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`databases.get`
+
+Read one database that UniProt links to.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.databases.get({ database_id: 'DB-0070' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | Yes | Database ID, such as DB-0070. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `abbrev` | `string \| null` | No | — |
+| `linkType` | `string \| null` | No | — |
+| `servers` | `string[] \| null` | No | — |
+| `dbUrl` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `pubMedId` | `string \| null` | No | — |
+| `doiId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  reviewedProteinCount?: number | null,
+  unreviewedProteinCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`databases.search`
+
+Search the databases that UniProt links to.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.databases.search({ query: 'structure', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as category:"3D structure databases". * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as id, abbrev or name. fields.listReturn lists them. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  abbrev?: string | null,
+  linkType?: string | null,
+  servers?: string[] | null,
+  dbUrl?: string | null,
+  category?: string | null,
+  statistics?: {
+    reviewedProteinCount?: number | null,
+    unreviewedProteinCount?: number | null
+  } | null,
+  pubMedId?: string | null,
+  doiId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

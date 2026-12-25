@@ -1,0 +1,234 @@
+---
+title: "UniProt API: Sequences"
+sidebarTitle: "Sequences"
+description: "UniProt API reference for Sequences: 3 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sequences.get`
+
+Read one sequence with its length, checksum, domains and how many databases hold it.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.sequences.get({ upi: 'UPI000002DB1C' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upi` | `string` | Yes | UniParc ID, such as UPI000002DB1C. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniParcId` | `string \| null` | No | — |
+| `crossReferenceCount` | `number \| null` | No | — |
+| `commonTaxons` | `object[] \| null` | No | — |
+| `uniProtKBAccessions` | `string[] \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `sequenceFeatures` | `object[] \| null` | No | — |
+| `oldestCrossRefCreated` | `string \| null` | No | — |
+| `mostRecentCrossRefUpdated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commonTaxons full type">
+
+```text
+{
+  topLevel?: string | null,
+  commonTaxon?: string | null,
+  commonTaxonId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  value?: string | null,
+  length?: number | null,
+  molWeight?: number | null,
+  crc64?: string | null,
+  md5?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sequenceFeatures full type">
+
+```text
+{
+  interproGroup?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  database?: string | null,
+  databaseId?: string | null,
+  locations?: {
+    start?: number | null,
+    end?: number | null,
+    alignment?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDatabases
+
+`sequences.listDatabases`
+
+List the database entries that hold a sequence.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.sequences.listDatabases({ upi: 'UPI000002DB1C', active: true, size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upi` | `string` | Yes | UniParc ID, such as UPI000002DB1C. |
+| `active` | `boolean` | No | Only entries that still exist, or only those that are gone. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  database?: string | null,
+  id?: string | null,
+  versionI?: number | null,
+  version?: number | null,
+  active?: boolean | null,
+  created?: string | null,
+  lastUpdated?: string | null,
+  geneName?: string | null,
+  proteinName?: string | null,
+  organism?: {
+    scientificName?: string | null,
+    commonName?: string | null,
+    taxonId?: number | null
+  } | null,
+  ncbiGi?: string | null,
+  proteomes?: {
+    id?: string | null,
+    component?: string | null
+  }[] | null,
+  chain?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`sequences.search`
+
+Search every known protein sequence (UniParc), also those that are deleted or in other databases.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.sequences.search({ query: 'gene:APP AND organism_id:9606', size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP AND organism_id:9606. * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as upi, organism, length or gene. fields.listReturn lists them. |
+| `sort` | `string` | No | Order, such as length desc. The best match comes first without it. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uniParcId?: string | null,
+  crossReferenceCount?: number | null,
+  commonTaxons?: {
+    topLevel?: string | null,
+    commonTaxon?: string | null,
+    commonTaxonId?: number | null
+  }[] | null,
+  uniProtKBAccessions?: string[] | null,
+  sequence?: {
+    value?: string | null,
+    length?: number | null,
+    molWeight?: number | null,
+    crc64?: string | null,
+    md5?: string | null
+  } | null,
+  sequenceFeatures?: {
+    interproGroup?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    database?: string | null,
+    databaseId?: string | null,
+    locations?: {
+      start?: number | null,
+      end?: number | null,
+      alignment?: string | null
+    }[] | null
+  }[] | null,
+  oldestCrossRefCreated?: string | null,
+  mostRecentCrossRefUpdated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

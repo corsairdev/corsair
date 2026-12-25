@@ -1,0 +1,2514 @@
+---
+title: "UniProt API: Proteins"
+sidebarTitle: "Proteins"
+description: "UniProt API reference for Proteins: 10 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compareVersions
+
+`proteins.compareVersions`
+
+Compare two versions of a protein entry. Returns a diff and both texts.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.compareVersions({ accession: 'P0A7B8', from_version: 1, to_version: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | UniProt accession, such as P05067. |
+| `from_version` | `number` | Yes | The earlier version. |
+| `to_version` | `number` | Yes | The later version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | — |
+| `diffInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="diffInfo full type">
+
+```text
+{
+  diff?: string | null,
+  entry1?: {
+    entryVersion?: number | null,
+    content?: string | null
+  } | null,
+  entry2?: {
+    entryVersion?: number | null,
+    content?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`proteins.export`
+
+Search proteins and get the page as text: a table with the columns you name, sequences in FASTA, or a list of accessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.export({
+	query: 'gene:APP AND reviewed:true',
+	fields: ['accession', 'gene_names', 'length'],
+	size: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP AND reviewed:true. * finds everything. fields.listSearch lists the fields. |
+| `format` | `tsv \| fasta \| list \| gff` | No | tsv is a table, fasta the sequences, list only accessions, gff the sequence features. The default is tsv. |
+| `fields` | `string[]` | No | Return only these parts, such as accession, gene_names or length, for tsv only. fields.listReturn lists them. |
+| `sort` | `string` | No | Order, such as length desc. The best match comes first without it. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+
+
+---
+
+## get
+
+`proteins.get`
+
+Read one protein: names, gene, organism, function, features, diseases, references, links to other databases and sequence.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.get({
+	accession: 'P05067',
+	fields: ['accession', 'protein_name', 'cc_function', 'cc_disease'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | UniProt accession such as P05067, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became. |
+| `fields` | `string[]` | No | Return only these parts, such as protein_name, cc_function, ft_binding or sequence. fields.listReturn lists them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryType` | `string \| null` | No | — |
+| `primaryAccession` | `string \| null` | No | — |
+| `uniProtkbId` | `string \| null` | No | — |
+| `entryAudit` | `object \| null` | No | — |
+| `annotationScore` | `number \| null` | No | — |
+| `organism` | `object \| null` | No | — |
+| `proteinExistence` | `string \| null` | No | — |
+| `proteinDescription` | `object \| null` | No | — |
+| `genes` | `object[] \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `features` | `object[] \| null` | No | — |
+| `geneLocations` | `object[] \| null` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `uniProtKBCrossReferences` | `object[] \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `extraAttributes` | `object \| null` | No | — |
+| `secondaryAccessions` | `string[] \| null` | No | — |
+| `organismHosts` | `object[] \| null` | No | — |
+| `inactiveReason` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entryAudit full type">
+
+```text
+{
+  firstPublicDate?: string | null,
+  lastAnnotationUpdateDate?: string | null,
+  lastSequenceUpdateDate?: string | null,
+  entryVersion?: number | null,
+  sequenceVersion?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organism full type">
+
+```text
+{
+  scientificName?: string | null,
+  commonName?: string | null,
+  taxonId?: number | null,
+  evidences?: {
+    evidenceCode?: string | null,
+    source?: string | null,
+    id?: string | null
+  }[] | null,
+  lineage?: string[] | null,
+  synonyms?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="proteinDescription full type">
+
+```text
+{
+  recommendedName?: {
+    fullName?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    } | null,
+    ecNumbers?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null,
+    shortNames?: {
+      value?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  alternativeNames?: {
+    fullName?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    } | null,
+    shortNames?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null,
+    ecNumbers?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  flag?: string | null,
+  contains?: {
+    recommendedName?: {
+      fullName?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      } | null,
+      shortNames?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null,
+      ecNumbers?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    alternativeNames?: {
+      fullName?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      } | null,
+      shortNames?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null,
+      ecNumbers?: {
+        value?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  includes?: {
+    recommendedName?: {
+      fullName?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      } | null,
+      ecNumbers?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null,
+      shortNames?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    alternativeNames?: {
+      fullName?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      } | null,
+      shortNames?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  submissionNames?: {
+    fullName?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  cdAntigenNames?: {
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    value?: string | null
+  }[] | null,
+  allergenName?: {
+    value?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="genes full type">
+
+```text
+{
+  geneName?: {
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    value?: string | null
+  } | null,
+  synonyms?: {
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    value?: string | null
+  }[] | null,
+  orfNames?: {
+    value?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  }[] | null,
+  orderedLocusNames?: {
+    value?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  texts?: {
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    value?: string | null
+  }[] | null,
+  commentType?: string | null,
+  interactions?: {
+    interactantOne?: {
+      uniProtKBAccession?: string | null,
+      intActId?: string | null
+    } | null,
+    interactantTwo?: {
+      uniProtKBAccession?: string | null,
+      geneName?: string | null,
+      intActId?: string | null,
+      chainId?: string | null
+    } | null,
+    numberOfExperiments?: number | null,
+    organismDiffer?: boolean | null
+  }[] | null,
+  note?: {
+    texts?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null
+  } | string | null,
+  subcellularLocations?: {
+    location?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null,
+      id?: string | null
+    } | null,
+    topology?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null,
+      id?: string | null
+    } | null,
+    orientation?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  cofactors?: {
+    name?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    cofactorCrossReference?: {
+      database?: string | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  events?: string[] | null,
+  isoforms?: {
+    name?: {
+      value?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    isoformIds?: string[] | null,
+    isoformSequenceStatus?: string | null,
+    sequenceIds?: string[] | null,
+    synonyms?: {
+      value?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  disease?: {
+    diseaseId?: string | null,
+    diseaseAccession?: string | null,
+    acronym?: string | null,
+    description?: string | null,
+    diseaseCrossReference?: {
+      database?: string | null,
+      id?: string | null
+    } | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  } | null,
+  sequenceCautionType?: string | null,
+  sequence?: string | null,
+  evidences?: {
+    evidenceCode?: string | null,
+    source?: string | null,
+    id?: string | null
+  }[] | null,
+  reaction?: {
+    name?: string | null,
+    reactionCrossReferences?: {
+      database?: string | null,
+      id?: string | null
+    }[] | null,
+    ecNumber?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  } | null,
+  physiologicalReactions?: {
+    directionType?: string | null,
+    reactionCrossReference?: {
+      database?: string | null,
+      id?: string | null
+    } | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  }[] | null,
+  kineticParameters?: {
+    maximumVelocities?: {
+      velocity?: number | null,
+      unit?: string | null,
+      enzyme?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null,
+    michaelisConstants?: {
+      constant?: number | null,
+      unit?: string | null,
+      substrate?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null,
+    note?: {
+      texts?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    } | null
+  } | null,
+  molecule?: string | null,
+  resourceName?: string | null,
+  resourceUrl?: string | null,
+  ftp?: boolean | null,
+  phDependence?: {
+    texts?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  temperatureDependence?: {
+    texts?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  method?: string | null,
+  molWeight?: number | null,
+  molWeightError?: number | null,
+  locationType?: string | null,
+  positions?: {
+    position?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  type?: string | null,
+  location?: {
+    start?: {
+      value?: number | null,
+      modifier?: string | null
+    } | null,
+    end?: {
+      value?: number | null,
+      modifier?: string | null
+    } | null,
+    sequence?: string | null
+  } | null,
+  description?: string | null,
+  evidences?: {
+    evidenceCode?: string | null,
+    source?: string | null,
+    id?: string | null
+  }[] | null,
+  featureId?: string | null,
+  alternativeSequence?: {
+    originalSequence?: string | null,
+    alternativeSequences?: string[] | null
+  } | null,
+  featureCrossReferences?: {
+    database?: string | null,
+    id?: string | null
+  }[] | null,
+  ligand?: {
+    name?: string | null,
+    id?: string | null,
+    note?: string | null,
+    label?: string | null
+  } | null,
+  ligandPart?: {
+    name?: string | null,
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="geneLocations full type">
+
+```text
+{
+  geneEncodingType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keywords full type">
+
+```text
+{
+  id?: string | null,
+  category?: string | null,
+  name?: string | null,
+  evidences?: {
+    evidenceCode?: string | null,
+    source?: string | null,
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  referenceNumber?: number | null,
+  citation?: {
+    id?: string | null,
+    citationType?: string | null,
+    authors?: string[] | null,
+    citationCrossReferences?: {
+      database?: string | null,
+      id?: string | null
+    }[] | null,
+    title?: string | null,
+    publicationDate?: string | null,
+    journal?: string | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    volume?: string | null,
+    authoringGroup?: string[] | null,
+    submissionDatabase?: string | null,
+    bookName?: string | null,
+    editors?: string[] | null,
+    publisher?: string | null,
+    address?: string | null,
+    institute?: string | null
+  } | null,
+  referencePositions?: string[] | null,
+  evidences?: {
+    evidenceCode?: string | null,
+    source?: string | null,
+    id?: string | null
+  }[] | null,
+  referenceComments?: {
+    value?: string | null,
+    type?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="uniProtKBCrossReferences full type">
+
+```text
+{
+  database?: string | null,
+  id?: string | null,
+  properties?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  evidences?: {
+    evidenceCode?: string | null,
+    source?: string | null,
+    id?: string | null
+  }[] | null,
+  isoformId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  value?: string | null,
+  length?: number | null,
+  molWeight?: number | null,
+  crc64?: string | null,
+  md5?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extraAttributes full type">
+
+```text
+{
+  countByCommentType?: {
+    FUNCTION?: number | null,
+    SUBUNIT?: number | null,
+    INTERACTION?: number | null,
+    SUBCELLULAR LOCATION?: number | null,
+    TISSUE SPECIFICITY?: number | null,
+    DEVELOPMENTAL STAGE?: number | null,
+    INDUCTION?: number | null,
+    MISCELLANEOUS?: number | null,
+    CAUTION?: number | null,
+    COFACTOR?: number | null,
+    ALTERNATIVE PRODUCTS?: number | null,
+    DISEASE?: number | null,
+    SIMILARITY?: number | null,
+    SEQUENCE CAUTION?: number | null,
+    DOMAIN?: number | null,
+    PTM?: number | null,
+    CATALYTIC ACTIVITY?: number | null,
+    BIOPHYSICOCHEMICAL PROPERTIES?: number | null,
+    PATHWAY?: number | null,
+    ACTIVITY REGULATION?: number | null,
+    WEB RESOURCE?: number | null,
+    POLYMORPHISM?: number | null,
+    DISRUPTION PHENOTYPE?: number | null,
+    BIOTECHNOLOGY?: number | null,
+    MASS SPECTROMETRY?: number | null,
+    RNA EDITING?: number | null,
+    ALLERGEN?: number | null,
+    TOXIC DOSE?: number | null
+  } | null,
+  countByFeatureType?: {
+    Chain?: number | null,
+    Natural variant?: number | null,
+    Mutagenesis?: number | null,
+    Signal?: number | null,
+    Topological domain?: number | null,
+    Transmembrane?: number | null,
+    Region?: number | null,
+    Compositional bias?: number | null,
+    Active site?: number | null,
+    Binding site?: number | null,
+    Glycosylation?: number | null,
+    Alternative sequence?: number | null,
+    Sequence conflict?: number | null,
+    Domain?: number | null,
+    Coiled coil?: number | null,
+    Modified residue?: number | null,
+    Repeat?: number | null,
+    Site?: number | null,
+    Beta strand?: number | null,
+    Helix?: number | null,
+    Zinc finger?: number | null,
+    Motif?: number | null,
+    Initiator methionine?: number | null,
+    Disulfide bond?: number | null,
+    Turn?: number | null,
+    DNA binding?: number | null,
+    Lipidation?: number | null,
+    Intramembrane?: number | null,
+    Transit peptide?: number | null,
+    Propeptide?: number | null,
+    Non-standard residue?: number | null,
+    Peptide?: number | null,
+    Cross-link?: number | null,
+    Non-terminal residue?: number | null
+  } | null,
+  uniParcId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organismHosts full type">
+
+```text
+{
+  scientificName?: string | null,
+  taxonId?: number | null,
+  commonName?: string | null,
+  synonyms?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inactiveReason full type">
+
+```text
+{
+  inactiveReasonType?: string | null,
+  deletedReason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`proteins.getFile`
+
+Download one protein as a FASTA, GFF or UniProt text file.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.getFile({ accession: 'P05067' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | UniProt accession such as P05067, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became. |
+| `format` | `fasta \| gff \| txt` | No | fasta is the sequence, gff the features on it, txt the whole entry. The default is fasta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getMany
+
+`proteins.getMany`
+
+Read up to 1,000 proteins by accession. Numbers that are merged or deleted are missing from the reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.getMany({
+	accessions: ['P05067', 'P01308'],
+	fields: ['accession', 'id', 'length'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessions` | `string[]` | Yes | UniProt accessions. |
+| `fields` | `string[]` | No | Return only these parts, such as accession, gene_names or length. fields.listReturn lists them. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  entryType?: string | null,
+  primaryAccession?: string | null,
+  uniProtkbId?: string | null,
+  entryAudit?: {
+    firstPublicDate?: string | null,
+    lastAnnotationUpdateDate?: string | null,
+    lastSequenceUpdateDate?: string | null,
+    entryVersion?: number | null,
+    sequenceVersion?: number | null
+  } | null,
+  annotationScore?: number | null,
+  organism?: {
+    scientificName?: string | null,
+    commonName?: string | null,
+    taxonId?: number | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    lineage?: string[] | null,
+    synonyms?: string[] | null
+  } | null,
+  proteinExistence?: string | null,
+  proteinDescription?: {
+    recommendedName?: {
+      fullName?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      } | null,
+      ecNumbers?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null,
+      shortNames?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    alternativeNames?: {
+      fullName?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      } | null,
+      shortNames?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null,
+      ecNumbers?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    flag?: string | null,
+    contains?: {
+      recommendedName?: {
+        fullName?: {
+          value?: string | null,
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null
+        } | null,
+        shortNames?: {
+          value?: string | null,
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null
+        }[] | null,
+        ecNumbers?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      alternativeNames?: {
+        fullName?: {
+          value?: string | null,
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null
+        } | null,
+        shortNames?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null,
+        ecNumbers?: {
+          value?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    includes?: {
+      recommendedName?: {
+        fullName?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        } | null,
+        ecNumbers?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null,
+        shortNames?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      alternativeNames?: {
+        fullName?: {
+          value?: string | null,
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null
+        } | null,
+        shortNames?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    submissionNames?: {
+      fullName?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      } | null
+    }[] | null,
+    cdAntigenNames?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null,
+    allergenName?: {
+      value?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  genes?: {
+    geneName?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    } | null,
+    synonyms?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null,
+    orfNames?: {
+      value?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null,
+    orderedLocusNames?: {
+      value?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  comments?: {
+    texts?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null,
+    commentType?: string | null,
+    interactions?: {
+      interactantOne?: {
+        uniProtKBAccession?: string | null,
+        intActId?: string | null
+      } | null,
+      interactantTwo?: {
+        uniProtKBAccession?: string | null,
+        geneName?: string | null,
+        intActId?: string | null,
+        chainId?: string | null
+      } | null,
+      numberOfExperiments?: number | null,
+      organismDiffer?: boolean | null
+    }[] | null,
+    note?: {
+      texts?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    } | string | null,
+    subcellularLocations?: {
+      location?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null,
+        id?: string | null
+      } | null,
+      topology?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null,
+        id?: string | null
+      } | null,
+      orientation?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null,
+        id?: string | null
+      } | null
+    }[] | null,
+    cofactors?: {
+      name?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      cofactorCrossReference?: {
+        database?: string | null,
+        id?: string | null
+      } | null
+    }[] | null,
+    events?: string[] | null,
+    isoforms?: {
+      name?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      } | null,
+      isoformIds?: string[] | null,
+      isoformSequenceStatus?: string | null,
+      sequenceIds?: string[] | null,
+      synonyms?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    disease?: {
+      diseaseId?: string | null,
+      diseaseAccession?: string | null,
+      acronym?: string | null,
+      description?: string | null,
+      diseaseCrossReference?: {
+        database?: string | null,
+        id?: string | null
+      } | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    sequenceCautionType?: string | null,
+    sequence?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    reaction?: {
+      name?: string | null,
+      reactionCrossReferences?: {
+        database?: string | null,
+        id?: string | null
+      }[] | null,
+      ecNumber?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    physiologicalReactions?: {
+      directionType?: string | null,
+      reactionCrossReference?: {
+        database?: string | null,
+        id?: string | null
+      } | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null,
+    kineticParameters?: {
+      maximumVelocities?: {
+        velocity?: number | null,
+        unit?: string | null,
+        enzyme?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null,
+      michaelisConstants?: {
+        constant?: number | null,
+        unit?: string | null,
+        substrate?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null,
+      note?: {
+        texts?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null
+      } | null
+    } | null,
+    molecule?: string | null,
+    resourceName?: string | null,
+    resourceUrl?: string | null,
+    ftp?: boolean | null,
+    phDependence?: {
+      texts?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    temperatureDependence?: {
+      texts?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    method?: string | null,
+    molWeight?: number | null,
+    molWeightError?: number | null,
+    locationType?: string | null,
+    positions?: {
+      position?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  features?: {
+    type?: string | null,
+    location?: {
+      start?: {
+        value?: number | null,
+        modifier?: string | null
+      } | null,
+      end?: {
+        value?: number | null,
+        modifier?: string | null
+      } | null,
+      sequence?: string | null
+    } | null,
+    description?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    featureId?: string | null,
+    alternativeSequence?: {
+      originalSequence?: string | null,
+      alternativeSequences?: string[] | null
+    } | null,
+    featureCrossReferences?: {
+      database?: string | null,
+      id?: string | null
+    }[] | null,
+    ligand?: {
+      name?: string | null,
+      id?: string | null,
+      note?: string | null,
+      label?: string | null
+    } | null,
+    ligandPart?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  geneLocations?: {
+    geneEncodingType?: string | null
+  }[] | null,
+  keywords?: {
+    id?: string | null,
+    category?: string | null,
+    name?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  }[] | null,
+  references?: {
+    referenceNumber?: number | null,
+    citation?: {
+      id?: string | null,
+      citationType?: string | null,
+      authors?: string[] | null,
+      citationCrossReferences?: {
+        database?: string | null,
+        id?: string | null
+      }[] | null,
+      title?: string | null,
+      publicationDate?: string | null,
+      journal?: string | null,
+      firstPage?: string | null,
+      lastPage?: string | null,
+      volume?: string | null,
+      authoringGroup?: string[] | null,
+      submissionDatabase?: string | null,
+      bookName?: string | null,
+      editors?: string[] | null,
+      publisher?: string | null,
+      address?: string | null,
+      institute?: string | null
+    } | null,
+    referencePositions?: string[] | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    referenceComments?: {
+      value?: string | null,
+      type?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  uniProtKBCrossReferences?: {
+    database?: string | null,
+    id?: string | null,
+    properties?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    isoformId?: string | null
+  }[] | null,
+  sequence?: {
+    value?: string | null,
+    length?: number | null,
+    molWeight?: number | null,
+    crc64?: string | null,
+    md5?: string | null
+  } | null,
+  extraAttributes?: {
+    countByCommentType?: {
+      FUNCTION?: number | null,
+      SUBUNIT?: number | null,
+      INTERACTION?: number | null,
+      SUBCELLULAR LOCATION?: number | null,
+      TISSUE SPECIFICITY?: number | null,
+      DEVELOPMENTAL STAGE?: number | null,
+      INDUCTION?: number | null,
+      MISCELLANEOUS?: number | null,
+      CAUTION?: number | null,
+      COFACTOR?: number | null,
+      ALTERNATIVE PRODUCTS?: number | null,
+      DISEASE?: number | null,
+      SIMILARITY?: number | null,
+      SEQUENCE CAUTION?: number | null,
+      DOMAIN?: number | null,
+      PTM?: number | null,
+      CATALYTIC ACTIVITY?: number | null,
+      BIOPHYSICOCHEMICAL PROPERTIES?: number | null,
+      PATHWAY?: number | null,
+      ACTIVITY REGULATION?: number | null,
+      WEB RESOURCE?: number | null,
+      POLYMORPHISM?: number | null,
+      DISRUPTION PHENOTYPE?: number | null,
+      BIOTECHNOLOGY?: number | null,
+      MASS SPECTROMETRY?: number | null,
+      RNA EDITING?: number | null,
+      ALLERGEN?: number | null,
+      TOXIC DOSE?: number | null
+    } | null,
+    countByFeatureType?: {
+      Chain?: number | null,
+      Natural variant?: number | null,
+      Mutagenesis?: number | null,
+      Signal?: number | null,
+      Topological domain?: number | null,
+      Transmembrane?: number | null,
+      Region?: number | null,
+      Compositional bias?: number | null,
+      Active site?: number | null,
+      Binding site?: number | null,
+      Glycosylation?: number | null,
+      Alternative sequence?: number | null,
+      Sequence conflict?: number | null,
+      Domain?: number | null,
+      Coiled coil?: number | null,
+      Modified residue?: number | null,
+      Repeat?: number | null,
+      Site?: number | null,
+      Beta strand?: number | null,
+      Helix?: number | null,
+      Zinc finger?: number | null,
+      Motif?: number | null,
+      Initiator methionine?: number | null,
+      Disulfide bond?: number | null,
+      Turn?: number | null,
+      DNA binding?: number | null,
+      Lipidation?: number | null,
+      Intramembrane?: number | null,
+      Transit peptide?: number | null,
+      Propeptide?: number | null,
+      Non-standard residue?: number | null,
+      Peptide?: number | null,
+      Cross-link?: number | null,
+      Non-terminal residue?: number | null
+    } | null,
+    uniParcId?: string | null
+  } | null,
+  secondaryAccessions?: string[] | null,
+  organismHosts?: {
+    scientificName?: string | null,
+    taxonId?: number | null,
+    commonName?: string | null,
+    synonyms?: string[] | null
+  }[] | null,
+  inactiveReason?: {
+    inactiveReasonType?: string | null,
+    deletedReason?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`proteins.getStatus`
+
+Read what happened to an accession: which ones it replaced, or what it was merged into.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.getStatus({ accession: 'P09000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | UniProt accession, such as P05067. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | — |
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  targetAccession?: string | null,
+  eventType?: string | null,
+  release?: string | null,
+  deletedReason?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`proteins.getVersion`
+
+Download an earlier version of a protein entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.getVersion({ accession: 'P05067', version: 1, format: 'fasta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | UniProt accession, such as P05067. |
+| `version` | `number` | Yes | Number from proteins.listVersions. |
+| `format` | `fasta \| txt` | No | txt is the whole entry, fasta the sequence. The default is txt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## listPublications
+
+`proteins.listPublications`
+
+List the publications about a protein, with what each one was used for.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.listPublications({ accession: 'P05067', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | UniProt accession, such as P05067. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  citation?: {
+    id?: string | null,
+    citationType?: string | null,
+    authors?: string[] | null,
+    citationCrossReferences?: {
+      database?: string | null,
+      id?: string | null
+    }[] | null,
+    title?: string | null,
+    publicationDate?: string | null,
+    journal?: string | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    volume?: string | null,
+    completeAuthorList?: boolean | null,
+    literatureAbstract?: string | null,
+    authoringGroup?: string[] | null,
+    submissionDatabase?: string | null
+  } | null,
+  references?: {
+    source?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    citationId?: string | null,
+    sourceCategories?: string[] | null,
+    referenceComments?: {
+      value?: string | null,
+      type?: string | null
+    }[] | null,
+    referencePositions?: string[] | null,
+    referenceNumber?: number | null,
+    annotation?: string | null
+  }[] | null,
+  statistics?: {
+    reviewedProteinCount?: number | null,
+    unreviewedProteinCount?: number | null,
+    computationallyMappedProteinCount?: number | null,
+    communityMappedProteinCount?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`proteins.listVersions`
+
+List the versions of a protein entry, newest first, with the release and date of each.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.listVersions({ accession: 'P0A7B8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | UniProt accession, such as P05067. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  accession?: string | null,
+  database?: string | null,
+  entryVersion?: number | null,
+  firstRelease?: string | null,
+  firstReleaseDate?: string | null,
+  lastRelease?: string | null,
+  lastReleaseDate?: string | null,
+  name?: string | null,
+  sequenceVersion?: number | null,
+  replacingAcc?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`proteins.search`
+
+Search proteins by name, gene, organism, function, disease, sequence length and many more fields. A full entry is about 35 KB, so name the fields you need.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteins.search({
+	query: 'gene:APP AND organism_id:9606 AND reviewed:true',
+	fields: ['accession', 'protein_name', 'length'],
+	size: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP AND organism_id:9606 AND reviewed:true. * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as accession, protein_name, gene_names, organism_name, length or cc_function. fields.listReturn lists them. |
+| `sort` | `string` | No | Order, such as length desc. The best match comes first without it. |
+| `include_isoforms` | `boolean` | No | Also search the isoforms of each protein. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  entryType?: string | null,
+  primaryAccession?: string | null,
+  uniProtkbId?: string | null,
+  entryAudit?: {
+    firstPublicDate?: string | null,
+    lastAnnotationUpdateDate?: string | null,
+    lastSequenceUpdateDate?: string | null,
+    entryVersion?: number | null,
+    sequenceVersion?: number | null
+  } | null,
+  annotationScore?: number | null,
+  organism?: {
+    scientificName?: string | null,
+    commonName?: string | null,
+    taxonId?: number | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    lineage?: string[] | null,
+    synonyms?: string[] | null
+  } | null,
+  proteinExistence?: string | null,
+  proteinDescription?: {
+    recommendedName?: {
+      fullName?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      } | null,
+      ecNumbers?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null,
+      shortNames?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    alternativeNames?: {
+      fullName?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      } | null,
+      shortNames?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null,
+      ecNumbers?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    flag?: string | null,
+    contains?: {
+      recommendedName?: {
+        fullName?: {
+          value?: string | null,
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null
+        } | null,
+        shortNames?: {
+          value?: string | null,
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null
+        }[] | null,
+        ecNumbers?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      alternativeNames?: {
+        fullName?: {
+          value?: string | null,
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null
+        } | null,
+        shortNames?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null,
+        ecNumbers?: {
+          value?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    includes?: {
+      recommendedName?: {
+        fullName?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        } | null,
+        ecNumbers?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null,
+        shortNames?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      alternativeNames?: {
+        fullName?: {
+          value?: string | null,
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null
+        } | null,
+        shortNames?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    submissionNames?: {
+      fullName?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      } | null
+    }[] | null,
+    cdAntigenNames?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null,
+    allergenName?: {
+      value?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  genes?: {
+    geneName?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    } | null,
+    synonyms?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null,
+    orfNames?: {
+      value?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null,
+    orderedLocusNames?: {
+      value?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  comments?: {
+    texts?: {
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null,
+    commentType?: string | null,
+    interactions?: {
+      interactantOne?: {
+        uniProtKBAccession?: string | null,
+        intActId?: string | null
+      } | null,
+      interactantTwo?: {
+        uniProtKBAccession?: string | null,
+        geneName?: string | null,
+        intActId?: string | null,
+        chainId?: string | null
+      } | null,
+      numberOfExperiments?: number | null,
+      organismDiffer?: boolean | null
+    }[] | null,
+    note?: {
+      texts?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    } | string | null,
+    subcellularLocations?: {
+      location?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null,
+        id?: string | null
+      } | null,
+      topology?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null,
+        id?: string | null
+      } | null,
+      orientation?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null,
+        id?: string | null
+      } | null
+    }[] | null,
+    cofactors?: {
+      name?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null,
+      cofactorCrossReference?: {
+        database?: string | null,
+        id?: string | null
+      } | null
+    }[] | null,
+    events?: string[] | null,
+    isoforms?: {
+      name?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      } | null,
+      isoformIds?: string[] | null,
+      isoformSequenceStatus?: string | null,
+      sequenceIds?: string[] | null,
+      synonyms?: {
+        value?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    disease?: {
+      diseaseId?: string | null,
+      diseaseAccession?: string | null,
+      acronym?: string | null,
+      description?: string | null,
+      diseaseCrossReference?: {
+        database?: string | null,
+        id?: string | null
+      } | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    sequenceCautionType?: string | null,
+    sequence?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    reaction?: {
+      name?: string | null,
+      reactionCrossReferences?: {
+        database?: string | null,
+        id?: string | null
+      }[] | null,
+      ecNumber?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    physiologicalReactions?: {
+      directionType?: string | null,
+      reactionCrossReference?: {
+        database?: string | null,
+        id?: string | null
+      } | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null,
+    kineticParameters?: {
+      maximumVelocities?: {
+        velocity?: number | null,
+        unit?: string | null,
+        enzyme?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null,
+      michaelisConstants?: {
+        constant?: number | null,
+        unit?: string | null,
+        substrate?: string | null,
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null,
+      note?: {
+        texts?: {
+          evidences?: {
+            evidenceCode?: string | null,
+            source?: string | null,
+            id?: string | null
+          }[] | null,
+          value?: string | null
+        }[] | null
+      } | null
+    } | null,
+    molecule?: string | null,
+    resourceName?: string | null,
+    resourceUrl?: string | null,
+    ftp?: boolean | null,
+    phDependence?: {
+      texts?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    temperatureDependence?: {
+      texts?: {
+        evidences?: {
+          evidenceCode?: string | null,
+          source?: string | null,
+          id?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    method?: string | null,
+    molWeight?: number | null,
+    molWeightError?: number | null,
+    locationType?: string | null,
+    positions?: {
+      position?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  features?: {
+    type?: string | null,
+    location?: {
+      start?: {
+        value?: number | null,
+        modifier?: string | null
+      } | null,
+      end?: {
+        value?: number | null,
+        modifier?: string | null
+      } | null,
+      sequence?: string | null
+    } | null,
+    description?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    featureId?: string | null,
+    alternativeSequence?: {
+      originalSequence?: string | null,
+      alternativeSequences?: string[] | null
+    } | null,
+    featureCrossReferences?: {
+      database?: string | null,
+      id?: string | null
+    }[] | null,
+    ligand?: {
+      name?: string | null,
+      id?: string | null,
+      note?: string | null,
+      label?: string | null
+    } | null,
+    ligandPart?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  geneLocations?: {
+    geneEncodingType?: string | null
+  }[] | null,
+  keywords?: {
+    id?: string | null,
+    category?: string | null,
+    name?: string | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null
+  }[] | null,
+  references?: {
+    referenceNumber?: number | null,
+    citation?: {
+      id?: string | null,
+      citationType?: string | null,
+      authors?: string[] | null,
+      citationCrossReferences?: {
+        database?: string | null,
+        id?: string | null
+      }[] | null,
+      title?: string | null,
+      publicationDate?: string | null,
+      journal?: string | null,
+      firstPage?: string | null,
+      lastPage?: string | null,
+      volume?: string | null,
+      authoringGroup?: string[] | null,
+      submissionDatabase?: string | null,
+      bookName?: string | null,
+      editors?: string[] | null,
+      publisher?: string | null,
+      address?: string | null,
+      institute?: string | null
+    } | null,
+    referencePositions?: string[] | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    referenceComments?: {
+      value?: string | null,
+      type?: string | null,
+      evidences?: {
+        evidenceCode?: string | null,
+        source?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  uniProtKBCrossReferences?: {
+    database?: string | null,
+    id?: string | null,
+    properties?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    evidences?: {
+      evidenceCode?: string | null,
+      source?: string | null,
+      id?: string | null
+    }[] | null,
+    isoformId?: string | null
+  }[] | null,
+  sequence?: {
+    value?: string | null,
+    length?: number | null,
+    molWeight?: number | null,
+    crc64?: string | null,
+    md5?: string | null
+  } | null,
+  extraAttributes?: {
+    countByCommentType?: {
+      FUNCTION?: number | null,
+      SUBUNIT?: number | null,
+      INTERACTION?: number | null,
+      SUBCELLULAR LOCATION?: number | null,
+      TISSUE SPECIFICITY?: number | null,
+      DEVELOPMENTAL STAGE?: number | null,
+      INDUCTION?: number | null,
+      MISCELLANEOUS?: number | null,
+      CAUTION?: number | null,
+      COFACTOR?: number | null,
+      ALTERNATIVE PRODUCTS?: number | null,
+      DISEASE?: number | null,
+      SIMILARITY?: number | null,
+      SEQUENCE CAUTION?: number | null,
+      DOMAIN?: number | null,
+      PTM?: number | null,
+      CATALYTIC ACTIVITY?: number | null,
+      BIOPHYSICOCHEMICAL PROPERTIES?: number | null,
+      PATHWAY?: number | null,
+      ACTIVITY REGULATION?: number | null,
+      WEB RESOURCE?: number | null,
+      POLYMORPHISM?: number | null,
+      DISRUPTION PHENOTYPE?: number | null,
+      BIOTECHNOLOGY?: number | null,
+      MASS SPECTROMETRY?: number | null,
+      RNA EDITING?: number | null,
+      ALLERGEN?: number | null,
+      TOXIC DOSE?: number | null
+    } | null,
+    countByFeatureType?: {
+      Chain?: number | null,
+      Natural variant?: number | null,
+      Mutagenesis?: number | null,
+      Signal?: number | null,
+      Topological domain?: number | null,
+      Transmembrane?: number | null,
+      Region?: number | null,
+      Compositional bias?: number | null,
+      Active site?: number | null,
+      Binding site?: number | null,
+      Glycosylation?: number | null,
+      Alternative sequence?: number | null,
+      Sequence conflict?: number | null,
+      Domain?: number | null,
+      Coiled coil?: number | null,
+      Modified residue?: number | null,
+      Repeat?: number | null,
+      Site?: number | null,
+      Beta strand?: number | null,
+      Helix?: number | null,
+      Zinc finger?: number | null,
+      Motif?: number | null,
+      Initiator methionine?: number | null,
+      Disulfide bond?: number | null,
+      Turn?: number | null,
+      DNA binding?: number | null,
+      Lipidation?: number | null,
+      Intramembrane?: number | null,
+      Transit peptide?: number | null,
+      Propeptide?: number | null,
+      Non-standard residue?: number | null,
+      Peptide?: number | null,
+      Cross-link?: number | null,
+      Non-terminal residue?: number | null
+    } | null,
+    uniParcId?: string | null
+  } | null,
+  secondaryAccessions?: string[] | null,
+  organismHosts?: {
+    scientificName?: string | null,
+    taxonId?: number | null,
+    commonName?: string | null,
+    synonyms?: string[] | null
+  }[] | null,
+  inactiveReason?: {
+    inactiveReasonType?: string | null,
+    deletedReason?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

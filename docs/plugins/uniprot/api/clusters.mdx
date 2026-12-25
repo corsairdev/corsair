@@ -1,0 +1,264 @@
+---
+title: "UniProt API: Clusters"
+sidebarTitle: "Clusters"
+description: "UniProt API reference for Clusters: 3 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`clusters.get`
+
+Read one cluster of similar proteins, with its representative and the first members.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.clusters.get({ cluster_id: 'UniRef90_P05067' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string` | Yes | Cluster ID, such as UniRef90_P05067. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `entryType` | `string \| null` | No | — |
+| `commonTaxon` | `object \| null` | No | — |
+| `memberCount` | `number \| null` | No | — |
+| `organismCount` | `number \| null` | No | — |
+| `representativeMember` | `object \| null` | No | — |
+| `seedId` | `string \| null` | No | — |
+| `memberIdTypes` | `string[] \| null` | No | — |
+| `members` | `string[] \| null` | No | — |
+| `organisms` | `object[] \| null` | No | — |
+| `goTerms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commonTaxon full type">
+
+```text
+{
+  scientificName?: string | null,
+  taxonId?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="representativeMember full type">
+
+```text
+{
+  memberIdType?: string | null,
+  memberId?: string | null,
+  organismName?: string | null,
+  organismTaxId?: number | null,
+  sequenceLength?: number | null,
+  proteinName?: string | null,
+  accessions?: string[] | null,
+  uniref50Id?: string | null,
+  uniref90Id?: string | null,
+  uniparcId?: string | null,
+  seed?: boolean | null,
+  sequence?: {
+    value?: string | null,
+    length?: number | null,
+    molWeight?: number | null,
+    crc64?: string | null,
+    md5?: string | null
+  } | null,
+  uniref100Id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organisms full type">
+
+```text
+{
+  scientificName?: string | null,
+  taxonId?: number | null,
+  commonName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="goTerms full type">
+
+```text
+{
+  goId?: string | null,
+  aspect?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`clusters.listMembers`
+
+List every protein in a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.clusters.listMembers({ cluster_id: 'UniRef90_P05067', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string` | Yes | Cluster ID, such as UniRef90_P05067. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  memberIdType?: string | null,
+  memberId?: string | null,
+  organismName?: string | null,
+  organismTaxId?: number | null,
+  sequenceLength?: number | null,
+  proteinName?: string | null,
+  accessions?: string[] | null,
+  uniref50Id?: string | null,
+  uniref100Id?: string | null,
+  uniparcId?: string | null,
+  sequence?: {
+    value?: string | null,
+    length?: number | null,
+    molWeight?: number | null,
+    crc64?: string | null,
+    md5?: string | null
+  } | null,
+  uniref90Id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`clusters.search`
+
+Search clusters of similar proteins (UniRef) at 100, 90 or 50 percent identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.clusters.search({ query: 'name:insulin AND identity:0.9', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as name:insulin AND identity:0.9. * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as id, name, count or length. fields.listReturn lists them. |
+| `sort` | `string` | No | Order, such as count desc. The best match comes first without it. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  updated?: string | null,
+  entryType?: string | null,
+  commonTaxon?: {
+    scientificName?: string | null,
+    taxonId?: number | null
+  } | null,
+  memberCount?: number | null,
+  organismCount?: number | null,
+  representativeMember?: {
+    memberIdType?: string | null,
+    memberId?: string | null,
+    organismName?: string | null,
+    organismTaxId?: number | null,
+    sequenceLength?: number | null,
+    proteinName?: string | null,
+    accessions?: string[] | null,
+    uniref50Id?: string | null,
+    uniref90Id?: string | null,
+    uniparcId?: string | null,
+    seed?: boolean | null,
+    sequence?: {
+      value?: string | null,
+      length?: number | null,
+      molWeight?: number | null,
+      crc64?: string | null,
+      md5?: string | null
+    } | null,
+    uniref100Id?: string | null
+  } | null,
+  seedId?: string | null,
+  memberIdTypes?: string[] | null,
+  members?: string[] | null,
+  organisms?: {
+    scientificName?: string | null,
+    taxonId?: number | null,
+    commonName?: string | null
+  }[] | null,
+  goTerms?: {
+    goId?: string | null,
+    aspect?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

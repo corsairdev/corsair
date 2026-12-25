@@ -1,0 +1,144 @@
+---
+title: "UniProt API: Diseases"
+sidebarTitle: "Diseases"
+description: "UniProt API reference for Diseases: 2 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`diseases.get`
+
+Read one disease, with links to OMIM and other databases.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.diseases.get({ disease_id: 'DI-03673' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disease_id` | `string` | Yes | Disease ID, such as DI-03673. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `acronym` | `string \| null` | No | — |
+| `definition` | `string \| null` | No | — |
+| `alternativeNames` | `string[] \| null` | No | — |
+| `crossReferences` | `object[] \| null` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="crossReferences full type">
+
+```text
+{
+  databaseType?: string | null,
+  id?: string | null,
+  properties?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keywords full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  reviewedProteinCount?: number | null,
+  unreviewedProteinCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`diseases.search`
+
+Search human diseases that involve proteins.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.diseases.search({ query: 'alzheimer', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as name:alzheimer. * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as id, name or definition. fields.listReturn lists them. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  acronym?: string | null,
+  definition?: string | null,
+  alternativeNames?: string[] | null,
+  crossReferences?: {
+    databaseType?: string | null,
+    id?: string | null,
+    properties?: string[] | null
+  }[] | null,
+  keywords?: {
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  statistics?: {
+    reviewedProteinCount?: number | null,
+    unreviewedProteinCount?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

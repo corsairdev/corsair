@@ -1,0 +1,354 @@
+---
+title: "UniProt API: Proteomes"
+sidebarTitle: "Proteomes"
+description: "UniProt API reference for Proteomes: 2 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`proteomes.get`
+
+Read one proteome: organism, genome assembly, chromosomes, number of proteins and completeness.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteomes.get({ proteome_id: 'UP000000625' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proteome_id` | `string` | Yes | Proteome ID, such as UP000005640 for human. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `taxonomy` | `object \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `proteomeType` | `string \| null` | No | — |
+| `strain` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+| `annotationScore` | `number \| null` | No | — |
+| `superkingdom` | `string \| null` | No | — |
+| `proteomeCompletenessReport` | `object \| null` | No | — |
+| `genomeAssembly` | `object \| null` | No | — |
+| `geneCount` | `number \| null` | No | — |
+| `proteinCount` | `number \| null` | No | — |
+| `genomeAnnotation` | `object \| null` | No | — |
+| `taxonLineage` | `object[] \| null` | No | — |
+| `proteomeStatistics` | `object \| null` | No | — |
+| `panproteomeTaxon` | `object \| null` | No | — |
+| `relatedProteomes` | `object[] \| null` | No | — |
+| `exclusionReasons` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxonomy full type">
+
+```text
+{
+  scientificName?: string | null,
+  taxonId?: number | null,
+  mnemonic?: string | null,
+  commonName?: string | null,
+  synonyms?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  proteinCount?: number | null,
+  genomeAnnotation?: {
+    source?: string | null
+  } | null,
+  proteomeCrossReferences?: {
+    database?: string | null,
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="citations full type">
+
+```text
+{
+  id?: string | null,
+  citationType?: string | null,
+  authors?: string[] | null,
+  citationCrossReferences?: {
+    database?: string | null,
+    id?: string | null
+  }[] | null,
+  title?: string | null,
+  publicationDate?: string | null,
+  journal?: string | null,
+  firstPage?: string | null,
+  lastPage?: string | null,
+  volume?: string | null,
+  authoringGroup?: string[] | null,
+  submissionDatabase?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="proteomeCompletenessReport full type">
+
+```text
+{
+  buscoReport?: {
+    complete?: number | null,
+    completeSingle?: number | null,
+    completeDuplicated?: number | null,
+    fragmented?: number | null,
+    missing?: number | null,
+    total?: number | null,
+    lineageDb?: string | null,
+    score?: number | null
+  } | null,
+  cpdReport?: {
+    proteomeCount?: number | null,
+    stdCdss?: number | null,
+    averageCdss?: number | null,
+    confidence?: number | null,
+    status?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="genomeAssembly full type">
+
+```text
+{
+  assemblyId?: string | null,
+  genomeAssemblyUrl?: string | null,
+  level?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="genomeAnnotation full type">
+
+```text
+{
+  source?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxonLineage full type">
+
+```text
+{
+  scientificName?: string | null,
+  taxonId?: number | null,
+  rank?: string | null,
+  hidden?: boolean | null,
+  commonName?: string | null,
+  synonyms?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="proteomeStatistics full type">
+
+```text
+{
+  reviewedProteinCount?: number | null,
+  unreviewedProteinCount?: number | null,
+  isoformProteinCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="panproteomeTaxon full type">
+
+```text
+{
+  taxonId?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relatedProteomes full type">
+
+```text
+{
+  proteomeId?: string | null,
+  similarity?: number | null,
+  taxonomy?: {
+    taxonId?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`proteomes.search`
+
+Search the sets of proteins that whole genomes make.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.proteomes.search({ query: 'organism_name:cerevisiae AND proteome_type:REFERENCE', size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as organism_name:cerevisiae AND proteome_type:REFERENCE. * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as upid, organism or protein_count. fields.listReturn lists them. |
+| `sort` | `string` | No | Order, such as protein_count desc. The best match comes first without it. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  taxonomy?: {
+    scientificName?: string | null,
+    taxonId?: number | null,
+    mnemonic?: string | null,
+    commonName?: string | null,
+    synonyms?: string[] | null
+  } | null,
+  modified?: string | null,
+  proteomeType?: string | null,
+  strain?: string | null,
+  components?: {
+    name?: string | null,
+    description?: string | null,
+    proteinCount?: number | null,
+    genomeAnnotation?: {
+      source?: string | null
+    } | null,
+    proteomeCrossReferences?: {
+      database?: string | null,
+      id?: string | null
+    }[] | null
+  }[] | null,
+  citations?: {
+    id?: string | null,
+    citationType?: string | null,
+    authors?: string[] | null,
+    citationCrossReferences?: {
+      database?: string | null,
+      id?: string | null
+    }[] | null,
+    title?: string | null,
+    publicationDate?: string | null,
+    journal?: string | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    volume?: string | null,
+    authoringGroup?: string[] | null,
+    submissionDatabase?: string | null
+  }[] | null,
+  annotationScore?: number | null,
+  superkingdom?: string | null,
+  proteomeCompletenessReport?: {
+    buscoReport?: {
+      complete?: number | null,
+      completeSingle?: number | null,
+      completeDuplicated?: number | null,
+      fragmented?: number | null,
+      missing?: number | null,
+      total?: number | null,
+      lineageDb?: string | null,
+      score?: number | null
+    } | null,
+    cpdReport?: {
+      proteomeCount?: number | null,
+      stdCdss?: number | null,
+      averageCdss?: number | null,
+      confidence?: number | null,
+      status?: string | null
+    } | null
+  } | null,
+  genomeAssembly?: {
+    assemblyId?: string | null,
+    genomeAssemblyUrl?: string | null,
+    level?: string | null,
+    source?: string | null
+  } | null,
+  geneCount?: number | null,
+  proteinCount?: number | null,
+  genomeAnnotation?: {
+    source?: string | null,
+    url?: string | null
+  } | null,
+  taxonLineage?: {
+    scientificName?: string | null,
+    taxonId?: number | null,
+    rank?: string | null,
+    hidden?: boolean | null,
+    commonName?: string | null,
+    synonyms?: string[] | null
+  }[] | null,
+  proteomeStatistics?: {
+    reviewedProteinCount?: number | null,
+    unreviewedProteinCount?: number | null,
+    isoformProteinCount?: number | null
+  } | null,
+  panproteomeTaxon?: {
+    taxonId?: number | null
+  } | null,
+  relatedProteomes?: {
+    proteomeId?: string | null,
+    similarity?: number | null,
+    taxonomy?: {
+      taxonId?: number | null
+    } | null
+  }[] | null,
+  exclusionReasons?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

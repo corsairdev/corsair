@@ -1,0 +1,151 @@
+---
+title: "UniProt API: Rules"
+sidebarTitle: "Rules"
+description: "UniProt API reference for Rules: 2 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`rules.get`
+
+Read one expert rule, with its conditions and what it adds.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.rules.get({ rule_id: 'UR000000032' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | Rule ID, such as UR000000032. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniRuleId` | `string \| null` | No | — |
+| `information` | `object \| null` | No | — |
+| `mainRule` | `any \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `otherRules` | `any[] \| null` | No | — |
+| `samFeatureSets` | `any[] \| null` | No | — |
+| `positionFeatureSets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="information full type">
+
+```text
+{
+  version?: string | null,
+  oldRuleNum?: string | null,
+  dataClass?: string | null,
+  uniProtIds?: string[] | null,
+  names?: string[] | null,
+  fusion?: {
+    nters?: string[] | null
+  } | null,
+  related?: string[] | null,
+  uniProtAccessions?: string[] | null,
+  duplicates?: string[] | null,
+  plasmaIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  reviewedProteinCount?: number | null,
+  unreviewedProteinCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`rules.search`
+
+Search the rules written by experts that annotate unreviewed proteins.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.rules.search({ query: 'membrane', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as taxonomy:bacteria. * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as rule_id, taxonomic_scope or annotation_covered. fields.listReturn lists them. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uniRuleId?: string | null,
+  information?: {
+    version?: string | null,
+    oldRuleNum?: string | null,
+    dataClass?: string | null,
+    uniProtIds?: string[] | null,
+    names?: string[] | null,
+    fusion?: {
+      nters?: string[] | null
+    } | null,
+    related?: string[] | null,
+    uniProtAccessions?: string[] | null,
+    duplicates?: string[] | null,
+    plasmaIds?: string[] | null
+  } | null,
+  mainRule?: any | null,
+  statistics?: {
+    reviewedProteinCount?: number | null,
+    unreviewedProteinCount?: number | null
+  } | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  otherRules?: any[] | null,
+  samFeatureSets?: any[] | null,
+  positionFeatureSets?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

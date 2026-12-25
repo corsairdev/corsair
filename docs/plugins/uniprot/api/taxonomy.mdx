@@ -1,0 +1,202 @@
+---
+title: "UniProt API: Taxonomy"
+sidebarTitle: "Taxonomy"
+description: "UniProt API reference for Taxonomy: 2 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`taxonomy.get`
+
+Read one organism or group: names, rank, parents and number of proteins.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.taxonomy.get({ taxon_id: 9606 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxon_id` | `number` | Yes | NCBI taxonomy ID, such as 9606 for human. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scientificName` | `string \| null` | No | — |
+| `commonName` | `string \| null` | No | — |
+| `taxonId` | `number \| null` | No | — |
+| `mnemonic` | `string \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `rank` | `string \| null` | No | — |
+| `hidden` | `boolean \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `otherNames` | `string[] \| null` | No | — |
+| `lineage` | `object[] \| null` | No | — |
+| `links` | `string[] \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `hosts` | `object[] \| null` | No | — |
+| `strains` | `object[] \| null` | No | — |
+| `synonyms` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  scientificName?: string | null,
+  taxonId?: number | null,
+  commonName?: string | null,
+  synonyms?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lineage full type">
+
+```text
+{
+  scientificName?: string | null,
+  taxonId?: number | null,
+  rank?: string | null,
+  hidden?: boolean | null,
+  commonName?: string | null,
+  synonyms?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  reviewedProteinCount?: number | null,
+  unreviewedProteinCount?: number | null,
+  referenceProteomeCount?: number | null,
+  proteomeCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hosts full type">
+
+```text
+{
+  scientificName?: string | null,
+  commonName?: string | null,
+  taxonId?: number | null,
+  mnemonic?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="strains full type">
+
+```text
+{
+  name?: string | null,
+  synonyms?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`taxonomy.search`
+
+Search organisms and groups of organisms.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.taxonomy.search({ query: 'zebrafish', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as scientific:"Danio rerio". * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as scientific_name, common_name or rank. fields.listReturn lists them. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  scientificName?: string | null,
+  commonName?: string | null,
+  taxonId?: number | null,
+  mnemonic?: string | null,
+  parent?: {
+    scientificName?: string | null,
+    taxonId?: number | null,
+    commonName?: string | null,
+    synonyms?: string[] | null
+  } | null,
+  rank?: string | null,
+  hidden?: boolean | null,
+  active?: boolean | null,
+  otherNames?: string[] | null,
+  lineage?: {
+    scientificName?: string | null,
+    taxonId?: number | null,
+    rank?: string | null,
+    hidden?: boolean | null,
+    commonName?: string | null,
+    synonyms?: string[] | null
+  }[] | null,
+  links?: string[] | null,
+  statistics?: {
+    reviewedProteinCount?: number | null,
+    unreviewedProteinCount?: number | null,
+    referenceProteomeCount?: number | null,
+    proteomeCount?: number | null
+  } | null,
+  hosts?: {
+    scientificName?: string | null,
+    commonName?: string | null,
+    taxonId?: number | null,
+    mnemonic?: string | null
+  }[] | null,
+  strains?: {
+    name?: string | null,
+    synonyms?: string[] | null
+  }[] | null,
+  synonyms?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

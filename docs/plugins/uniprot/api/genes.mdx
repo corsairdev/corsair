@@ -1,0 +1,274 @@
+---
+title: "UniProt API: Genes"
+sidebarTitle: "Genes"
+description: "UniProt API reference for Genes: 3 `uniprot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniProt API reference](/plugins/uniprot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`genes.get`
+
+Read the gene group of a protein: the main protein and the related ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.genes.get({ accession: 'P99999' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | Yes | UniProt accession, such as P05067. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proteomeId` | `string \| null` | No | — |
+| `canonicalProtein` | `object \| null` | No | — |
+| `relatedProteins` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="canonicalProtein full type">
+
+```text
+{
+  id?: string | null,
+  sequence?: {
+    value?: string | null,
+    length?: number | null,
+    molWeight?: number | null,
+    crc64?: string | null,
+    md5?: string | null
+  } | null,
+  entryType?: string | null,
+  uniProtkbId?: string | null,
+  proteinName?: string | null,
+  organism?: {
+    scientificName?: string | null,
+    taxonId?: number | null
+  } | null,
+  geneName?: string | null,
+  proteinExistence?: string | null,
+  flagType?: string | null,
+  sequenceVersion?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relatedProteins full type">
+
+```text
+{
+  id?: string | null,
+  sequence?: {
+    value?: string | null,
+    length?: number | null,
+    molWeight?: number | null,
+    crc64?: string | null,
+    md5?: string | null
+  } | null,
+  entryType?: string | null,
+  uniProtkbId?: string | null,
+  proteinName?: string | null,
+  organism?: {
+    scientificName?: string | null,
+    taxonId?: number | null
+  } | null,
+  geneName?: string | null,
+  proteinExistence?: string | null,
+  flagType?: string | null,
+  sequenceVersion?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInProteome
+
+`genes.listInProteome`
+
+List the genes of a proteome, each with its proteins.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.genes.listInProteome({ proteome_id: 'UP000000625', size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proteome_id` | `string` | Yes | Proteome ID, such as UP000005640 for human. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  proteomeId?: string | null,
+  canonicalProtein?: {
+    id?: string | null,
+    sequence?: {
+      value?: string | null,
+      length?: number | null,
+      molWeight?: number | null,
+      crc64?: string | null,
+      md5?: string | null
+    } | null,
+    entryType?: string | null,
+    uniProtkbId?: string | null,
+    proteinName?: string | null,
+    organism?: {
+      scientificName?: string | null,
+      taxonId?: number | null
+    } | null,
+    geneName?: string | null,
+    proteinExistence?: string | null,
+    flagType?: string | null,
+    sequenceVersion?: number | null
+  } | null,
+  relatedProteins?: {
+    id?: string | null,
+    sequence?: {
+      value?: string | null,
+      length?: number | null,
+      molWeight?: number | null,
+      crc64?: string | null,
+      md5?: string | null
+    } | null,
+    entryType?: string | null,
+    uniProtkbId?: string | null,
+    proteinName?: string | null,
+    organism?: {
+      scientificName?: string | null,
+      taxonId?: number | null
+    } | null,
+    geneName?: string | null,
+    proteinExistence?: string | null,
+    flagType?: string | null,
+    sequenceVersion?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`genes.search`
+
+Search the genes of reference proteomes, each with its main protein and the related ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.uniprot.api.genes.search({ query: 'gene:APP', size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP. * finds everything. fields.listSearch lists the fields. |
+| `fields` | `string[]` | No | Return only these parts, such as accession, upid or gene. fields.listReturn lists them. |
+| `size` | `number` | No | How many results to return, up to 500. The default is 25. |
+| `cursor` | `string` | No | next_cursor of the last reply, for the next page. Keep every other input the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  proteomeId?: string | null,
+  canonicalProtein?: {
+    id?: string | null,
+    sequence?: {
+      value?: string | null,
+      length?: number | null,
+      molWeight?: number | null,
+      crc64?: string | null,
+      md5?: string | null
+    } | null,
+    entryType?: string | null,
+    uniProtkbId?: string | null,
+    proteinName?: string | null,
+    organism?: {
+      scientificName?: string | null,
+      taxonId?: number | null
+    } | null,
+    geneName?: string | null,
+    proteinExistence?: string | null,
+    flagType?: string | null,
+    sequenceVersion?: number | null
+  } | null,
+  relatedProteins?: {
+    id?: string | null,
+    sequence?: {
+      value?: string | null,
+      length?: number | null,
+      molWeight?: number | null,
+      crc64?: string | null,
+      md5?: string | null
+    } | null,
+    entryType?: string | null,
+    uniProtkbId?: string | null,
+    proteinName?: string | null,
+    organism?: {
+      scientificName?: string | null,
+      taxonId?: number | null
+    } | null,
+    geneName?: string | null,
+    proteinExistence?: string | null,
+    flagType?: string | null,
+    sequenceVersion?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
