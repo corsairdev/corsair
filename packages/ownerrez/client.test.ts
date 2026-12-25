@@ -60,7 +60,7 @@ test('takes an answer without items for an empty list', async () => {
 		limit: 20,
 	});
 	expect(String(mock.mock.calls[0]![0])).toBe(
-		'https://api.ownerrez.com/v2/bookings?property_ids=1&property_ids=2',
+		'https://api.ownerrez.com/v2/bookings?property_ids=1%2C2',
 	);
 });
 
@@ -201,4 +201,61 @@ test('clears a caption with null', async () => {
 	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
 		caption: null,
 	});
+});
+
+test('never completes a saved sign-in from the options', async () => {
+	const plugin = ownerrez({ key: 'option', email: 'option' });
+	const build = (first: string | null, second: string | null) =>
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				authType: 'api_key',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => first, get_email: async () => second },
+			} as never,
+			'endpoint',
+		);
+	await expect(build('saved', null)).rejects.toThrow('email');
+	await expect(build(null, 'saved')).rejects.toThrow('api_key');
+	const read = async (...saved: Parameters<typeof build>) =>
+		JSON.parse(String(await build(...saved)));
+	expect(await read('saved', 'saved')).toEqual({
+		key: 'saved',
+		email: 'saved',
+	});
+	expect(await read(null, null)).toEqual({ key: 'option', email: 'option' });
+});
+
+test('leaves a scope that is stored already to OwnerRez, and refuses what contradicts itself', async () => {
+	reply({ id: 1 });
+	reply({ id: 1 });
+	await api.discounts.update({ id: 1, property_ids: [2] });
+	await api.surcharges.update({ id: 1, season_scope: 'include' });
+	expect(
+		mock.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+	).toEqual([{ property_ids: [2] }, { season_scope: 'include' }]);
+	for (const mixed of [
+		{ property_ids: [2], property_scope: 'all' },
+		{ property_ids: [] },
+	] as const)
+		await expect(
+			api.surcharges.update({ id: 1, ...mixed } as never),
+		).rejects.toThrow('the scope include or exclude');
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+test('sends several values the way each filter documents', async () => {
+	for (let i = 0; i < 3; i++) reply({ items: [] });
+	await api.tasks.list({ status: ['open', 'completed'], property_ids: [1, 2] });
+	await api.surcharges.list({ type: ['cleaning_fee', 'pet_fee'] });
+	await api.bookings.list({ property_ids: [1, 2] });
+	expect(
+		mock.mock.calls.map(([url]) =>
+			decodeURIComponent(new URL(String(url)).search),
+		),
+	).toEqual([
+		'?status=open,completed&property_ids=1&property_ids=2',
+		'?type=cleaning_fee,pet_fee',
+		'?property_ids=1,2',
+	]);
 });

@@ -1,3 +1,5 @@
+import type { FileInput } from 'corsair/http';
+import { resolveFileInput } from 'corsair/http';
 import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem } from './transport';
@@ -55,6 +57,24 @@ function origin(raw: unknown) {
 		: address;
 }
 
+const uploads = new WeakMap<Loose, Promise<FileInput>>();
+/** Reads the file of an upload once: when it is sent again after a renewed sign-in, a link could hold another file by then. */
+function upload(args: Loose) {
+	const known = uploads.get(args);
+	if (known) return known;
+	// The input schema for a file is FileInputSchema.
+	const file = resolveFileInput(args.file as FileInput, {
+		maxBytes: 28 * 1024 * 1024,
+		httpsOnly: true,
+	}).then(({ bytes, filename, contentType }) => ({
+		base64: Buffer.from(bytes).toString('base64'),
+		filename,
+		contentType,
+	}));
+	uploads.set(args, file);
+	return file;
+}
+
 /** Sends one operation. */
 export async function send(resolved: string, id: Id, args: Loose) {
 	const account: Account = JSON.parse(resolved);
@@ -63,12 +83,14 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const input =
 		id === 'spotRates.update'
 			? { body: args.rates }
-			: id === 'quotes.preview'
-				? { ...args, test: true }
-				: id === 'quotes.setHold' || id === 'quotes.update'
-					? // By default, OwnerRez calculates the charges of a changed quote anew.
-						{ ...args, generate_charges: args.generate_charges ?? false }
-					: args;
+			: id === 'files.upload'
+				? { ...args, file: await upload(args) }
+				: id === 'quotes.preview'
+					? { ...args, test: true }
+					: id === 'quotes.setHold' || id === 'quotes.update'
+						? // By default, OwnerRez calculates the charges of a changed quote anew.
+							{ ...args, generate_charges: args.generate_charges ?? false }
+						: args;
 	const basic = (email: string, key: string) =>
 		`Basic ${Buffer.from(`${email}:${key}`).toString('base64')}`;
 	const reply = await run(

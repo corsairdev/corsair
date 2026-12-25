@@ -2755,12 +2755,14 @@ export const ownerrezEndpointInputSchemas = {
 						['listing_site_ids', 'listing_site_scope'],
 						['season_ids', 'season_scope'],
 					] as const
-				).every(([ids, scope]) =>
-					value[scope] === 'include' || value[scope] === 'exclude'
-						? Boolean(value[ids]?.length)
-						: value[ids] === undefined,
+				).every(
+					([ids, scope]) =>
+						!value[ids] ||
+						(value[ids].length > 0 &&
+							value[scope] !== null &&
+							value[scope] !== 'all'),
 				),
-			'Give property_ids together with property_scope include or exclude, and the same for listing sites and seasons',
+			'Ids need at least one entry, and the scope include or exclude. For all, send only the scope all',
 		),
 	'discounts.delete': z.strictObject({
 		id: segment.describe('The Id of the discount to remove.'),
@@ -4317,12 +4319,14 @@ export const ownerrezEndpointInputSchemas = {
 						['listing_site_ids', 'listing_site_scope'],
 						['season_ids', 'season_scope'],
 					] as const
-				).every(([ids, scope]) =>
-					value[scope] === 'include' || value[scope] === 'exclude'
-						? Boolean(value[ids]?.length)
-						: value[ids] === undefined,
+				).every(
+					([ids, scope]) =>
+						!value[ids] ||
+						(value[ids].length > 0 &&
+							value[scope] !== null &&
+							value[scope] !== 'all'),
 				),
-			'Give property_ids together with property_scope include or exclude, and the same for listing sites and seasons',
+			'Ids need at least one entry, and the scope include or exclude. For all, send only the scope all',
 		),
 	'surcharges.delete': z.strictObject({
 		id: segment.describe('The Id of the surcharge to remove.'),

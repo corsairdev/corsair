@@ -1,4 +1,6 @@
+import { randomBytes } from 'node:crypto';
 import { createCorsair, processWebhook } from 'corsair';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { ownerrez } from './index';
 
 const secret = 'a long: random password';
@@ -142,4 +144,103 @@ test('refuses a delivery without the right password', async () => {
 	])
 		expect(await contract.verify(bad, secret)).toBe(false);
 	expect(await contract.verify(delivery(documented, ''), ' ')).toBe(false);
+});
+
+describe('one app with several accounts', () => {
+	async function connected(
+		run: (client: ReturnType<typeof make>, seen: jest.Mock) => Promise<void>,
+	) {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'ownerrez', 'west');
+			const first = await db
+				.selectFrom('corsair_accounts')
+				.selectAll()
+				.executeTakeFirstOrThrow();
+			for (const tenant_id of ['east', 'default'])
+				await db
+					.insertInto('corsair_accounts')
+					.values({ ...first, id: `${tenant_id}-account`, tenant_id })
+					.execute();
+			const seen = jest.fn();
+			const client = make(db, seen);
+			await client.keys.ownerrez.issue_new_dek();
+			await client.keys.ownerrez.set_webhook_secret(secret);
+			for (const [tenant, user] of [
+				['west', '1'],
+				['east', '2'],
+				['default', undefined],
+			] as const) {
+				const { keys } = client.withTenant(tenant).ownerrez;
+				await keys.issue_new_dek();
+				if (user) await keys.set_ownerrez_user_id(user);
+			}
+			await run(client, seen);
+		} finally {
+			cleanup();
+		}
+	}
+	const make = (
+		database: ReturnType<typeof createTestDatabase>['db'],
+		seen: jest.Mock,
+	) =>
+		createCorsair({
+			database,
+			kek: randomBytes(32).toString('base64'),
+			multiTenancy: true,
+			plugins: [
+				ownerrez({
+					authType: 'oauth_2',
+					webhookHooks: {
+						property: {
+							updated: {
+								before: (ctx, args) => {
+									seen(ctx.tenantId, args.payload.userId);
+									return { ctx, args };
+								},
+							},
+						},
+					},
+				}),
+			],
+		});
+	const send = (
+		client: ReturnType<typeof make>,
+		user_id: number,
+		query?: { tenantId: string },
+	) => {
+		const { headers, rawBody } = delivery({ ...documented, user_id });
+		return processWebhook(client, headers, rawBody, query);
+	};
+
+	it('gives each event to the account that signed in', async () => {
+		await connected(async (client, seen) => {
+			for (const user of [1, 2])
+				expect((await send(client, user)).response?.success).toBe(true);
+			expect(seen.mock.calls).toEqual([
+				['west', 1],
+				['east', 2],
+			]);
+		});
+	});
+
+	it('gives an event of an unknown or another account to nobody', async () => {
+		await connected(async (client, seen) => {
+			jest.spyOn(console, 'error').mockImplementation(() => undefined);
+			expect((await send(client, 3)).response?.success).toBe(false);
+			expect(
+				(await send(client, 2, { tenantId: 'west' })).response,
+			).toMatchObject({ success: false, statusCode: 403 });
+			expect(seen).not.toHaveBeenCalled();
+		});
+	});
+
+	it('links an account by the user in the token reply', async () => {
+		const link = plugin.oauthWebhookTenantLinkResolver!;
+		expect(await link({ access_token: 'a', user_id: 56789 })).toEqual({
+			linkType: 'ownerrez_user_id',
+			externalId: '56789',
+		});
+		expect(await link({ access_token: 'a' })).toBeNull();
+	});
 });

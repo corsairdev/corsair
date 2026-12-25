@@ -44,7 +44,7 @@ pnpm add @corsair-dev/ownerrez
 | `discounts.delete` | `ownerrez.api.discounts.delete` | `destructive` | Delete a discount. |
 | `discounts.get` | `ownerrez.api.discounts.get` | `read` | Get one discount. |
 | `discounts.list` | `ownerrez.api.discounts.list` | `read` | List discounts. |
-| `discounts.update` | `ownerrez.api.discounts.update` | `destructive` | Change a discount, which changes prices of new quotes and bookings. amounts replaces all stored steps. |
+| `discounts.update` | `ownerrez.api.discounts.update` | `destructive` | Change a discount, which changes prices of new quotes and bookings. amounts replaces all stored steps. property_ids, listing_site_ids and season_ids count only when their scope is include or exclude, so send the scope too unless discounts.get shows it. |
 | `expenseCategories.create` | `ownerrez.api.expenseCategories.create` | `write` | Create an expense category. |
 | `expenseCategories.delete` | `ownerrez.api.expenseCategories.delete` | `destructive` | Delete an expense category of your own. It is refused while something uses it. |
 | `expenseCategories.get` | `ownerrez.api.expenseCategories.get` | `read` | Get one expense category. |
@@ -110,7 +110,7 @@ pnpm add @corsair-dev/ownerrez
 | `surcharges.delete` | `ownerrez.api.surcharges.delete` | `destructive` | Delete a surcharge. |
 | `surcharges.get` | `ownerrez.api.surcharges.get` | `read` | Get one surcharge. |
 | `surcharges.list` | `ownerrez.api.surcharges.list` | `read` | List surcharges, such as cleaning and pet fees. |
-| `surcharges.update` | `ownerrez.api.surcharges.update` | `destructive` | Change a surcharge, which changes prices of new quotes and bookings. amounts replaces all stored steps. |
+| `surcharges.update` | `ownerrez.api.surcharges.update` | `destructive` | Change a surcharge, which changes prices of new quotes and bookings. amounts replaces all stored steps. property_ids, listing_site_ids and season_ids count only when their scope is include or exclude, so send the scope too unless surcharges.get shows it. |
 | `tagDefinitions.create` | `ownerrez.api.tagDefinitions.create` | `write` | Create a tag. |
 | `tagDefinitions.delete` | `ownerrez.api.tagDefinitions.delete` | `destructive` | Delete a tag from the account. |
 | `tagDefinitions.get` | `ownerrez.api.tagDefinitions.get` | `read` | Get one tag of the account. |

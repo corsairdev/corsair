@@ -37,16 +37,13 @@ const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 );
 const options = { key: 'pt_fixture', email: 'sam@example.org' };
 const plugin = ownerrez({ ...options, permissions: { mode: 'open' } });
-// The cases name operations as text, so the typed tree is read by name.
-const api = createCorsair({ plugins: [plugin] }).ownerrez
-	.api as unknown as Record<
-	string,
-	Record<string, (args: unknown) => Promise<unknown>>
->;
-// The cases name operations as text, so the typed tree is read by name.
-const call = (id: string, args: unknown) => {
+const { api } = createCorsair({ plugins: [plugin] }).ownerrez;
+// The cases name operations as text and their arguments differ, so each is looked up by name.
+const call = async (id: string, args: unknown) => {
 	const [group, verb] = id.split('.');
-	return api[group!]![verb!]!(args);
+	const operation = Reflect.get(Reflect.get(api, group!), verb!);
+	if (typeof operation !== 'function') throw new Error(`No operation ${id}`);
+	return operation(args);
 };
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
@@ -197,15 +194,18 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 	expect(mock).not.toHaveBeenCalled();
 });
 
-it('takes a change without an answer as done, and says when it cannot read one', async () => {
+it('takes only a blank answer for a finished change where nothing is documented', async () => {
 	const quiet = wire.filter(
-		(c) => c.risk !== 'read' && (routes[c.id] as Route).empty,
+		(c) =>
+			c.risk !== 'read' &&
+			(routes[c.id] as Route).empty &&
+			ownerrezEndpointSchemas[c.id].output.safeParse(null).success,
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of ['', ' \n', '{}', '{"id":1}', '[]', 'true']) {
+		for (const body of ['', ' \n']) {
 			mock.mockResolvedValueOnce(new Response(body));
-			await expect(call(c.id, c.args)).resolves.toBeDefined();
+			await expect(call(c.id, c.args)).resolves.toBeNull();
 		}
 		for (const [body, words] of [
 			['<html></html>', 'its reply could not be read'],
@@ -214,6 +214,9 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['false', 'a shape this operation does not know'],
 			['0', 'a shape this operation does not know'],
 			['"Failed"', 'a shape this operation does not know'],
+			['[]', 'a shape this operation does not know'],
+			// Not documented, so it is no plain success. The change may well be made.
+			['{"unknown":1}', 'a shape this operation does not know'],
 		] as const) {
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(

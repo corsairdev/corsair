@@ -67,6 +67,7 @@ export const routes = {
 			'limit',
 			'cursor',
 		],
+		comma: ['property_ids'],
 		riskLevel: 'read',
 		description:
 			'List bookings, blocks and holds, newest first. type tells them apart. Charges, tags, custom fields, guest names, agreements and door codes come only with their include option. from and to go by the days of the stay, since_utc by the last change.',
@@ -219,6 +220,7 @@ export const routes = {
 			'limit',
 			'cursor',
 		],
+		comma: ['type'],
 		riskLevel: 'read',
 		description:
 			'List contacts, newest first: guests, owners and vendors. q finds every contact whose details hold each of its words, so compare the email yourself.',
@@ -257,6 +259,7 @@ export const routes = {
 			'limit',
 			'cursor',
 		],
+		comma: ['type'],
 		riskLevel: 'read',
 		description: 'List discounts.',
 	},
@@ -280,7 +283,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a discount, which changes prices of new quotes and bookings. amounts replaces all stored steps.',
+			'Change a discount, which changes prices of new quotes and bookings. amounts replaces all stored steps. property_ids, listing_site_ids and season_ids count only when their scope is include or exclude, so send the scope too unless discounts.get shows it.',
 	},
 	'discounts.delete': {
 		method: 'DELETE',
@@ -514,6 +517,7 @@ export const routes = {
 			'limit',
 			'cursor',
 		],
+		comma: ['property_ids'],
 		riskLevel: 'read',
 		description: 'List inquiries, newest first.',
 	},
@@ -723,6 +727,7 @@ export const routes = {
 			'limit',
 			'cursor',
 		],
+		comma: ['property_ids'],
 		riskLevel: 'read',
 		description: 'List quotes, newest first.',
 	},
@@ -798,6 +803,7 @@ export const routes = {
 			'limit',
 			'cursor',
 		],
+		comma: ['property_ids'],
 		riskLevel: 'read',
 		description:
 			'List guest reviews and host reviews. With a personal access token it needs the WordPress Plugin + Integrated Websites premium.',
@@ -837,7 +843,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a surcharge, which changes prices of new quotes and bookings. amounts replaces all stored steps.',
+			'Change a surcharge, which changes prices of new quotes and bookings. amounts replaces all stored steps. property_ids, listing_site_ids and season_ids count only when their scope is include or exclude, so send the scope too unless surcharges.get shows it.',
 	},
 	'surcharges.delete': {
 		method: 'DELETE',
@@ -860,6 +866,7 @@ export const routes = {
 			'limit',
 			'cursor',
 		],
+		comma: ['type'],
 		riskLevel: 'read',
 		description: 'List surcharges, such as cleaning and pet fees.',
 	},
@@ -962,6 +969,7 @@ export const routes = {
 			'limit',
 			'cursor',
 		],
+		comma: ['status', 'category'],
 		riskLevel: 'read',
 		description: 'List tasks, newest first.',
 	},

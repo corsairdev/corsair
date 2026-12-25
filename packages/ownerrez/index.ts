@@ -17,6 +17,7 @@ import { OwnerRezSchema } from './schema';
 import type { SafeHooks } from './webhooks';
 import {
 	match,
+	matchTenant,
 	protectHooks,
 	webhookContract,
 	webhookSchemas,
@@ -25,8 +26,12 @@ import {
 
 export const ownerrezAuthConfig = {
 	api_key: { account: ['email'] as const },
-	oauth_2: { account: [] as const },
-	managed: { account: [] as const },
+	// The user behind a sign-in, by which the events of the app find their account.
+	oauth_2: {
+		account: ['ownerrez_user_id'] as const,
+		integration: ['webhook_secret'] as const,
+	},
+	managed: { account: ['ownerrez_user_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type OwnerRezPluginOptions = {
@@ -111,6 +116,11 @@ export function ownerrez<const T extends OwnerRezPluginOptions>(
 		webhooks,
 		webhookSchemas,
 		pluginWebhookMatcher: match,
+		pluginTenantWebhookMatcher: matchTenant,
+		oauthWebhookTenantLinkResolver: async ({ user_id }) =>
+			typeof user_id === 'number' || typeof user_id === 'string'
+				? { linkType: 'ownerrez_user_id', externalId: String(user_id) }
+				: null,
 		webhookContract,
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof endpoints
@@ -133,8 +143,18 @@ export function ownerrez<const T extends OwnerRezPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source === 'webhook') {
+				const { keys } = ctx;
+				const shared = async () =>
+					keys &&
+					'get_ownerrez_user_id' in keys &&
+					'get_integration_credentials' in keys &&
+					// Every account of the app has this password, so it counts only where the user is known.
+					(await keys.get_ownerrez_user_id())
+						? (await keys.get_integration_credentials()).webhook_secret
+						: undefined;
 				const secret =
-					(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ??
+					(await storedValue(() => keys?.get_webhook_signature?.())) ??
+					(await storedValue(shared)) ??
 					(fallback ? options.webhookSecret?.trim() : undefined);
 				if (!secret)
 					throw new AuthMissingError('ownerrez', 'webhook_signature');
@@ -171,12 +191,13 @@ export function ownerrez<const T extends OwnerRezPluginOptions>(
 				if (renew) target._refreshAuth = async () => pack(await renew());
 				return pack(token);
 			}
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
-			const email =
-				(await storedValue(() => ctx.keys?.get_email?.())) ??
-				(fallback ? options.email : undefined);
+			const saved = {
+				key: await storedValue(() => ctx.keys?.get_api_key?.()),
+				email: await storedValue(() => ctx.keys?.get_email?.()),
+			};
+			// The two belong together, so the options count only when nothing is saved.
+			const { key, email } =
+				fallback && !saved.key && !saved.email ? options : saved;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('ownerrez', 'api_key');
 			if (!email || /[^!-~]|:/.test(email))

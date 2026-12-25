@@ -172,6 +172,28 @@ function verify({ headers }: Pick<Delivery, 'headers'>, secret: string) {
 	);
 }
 
+/** The account an event is about. An OAuth app has one address for every account that signed in. */
+export function matchTenant({ body }: RawWebhookRequest) {
+	const data = parse(body);
+	return data
+		? { linkType: 'ownerrez_user_id', externalId: String(data.userId) }
+		: null;
+}
+
+/** All accounts share the password of the app, so an event also has to name the user behind this account. */
+async function foreign({ keys }: OwnerRezContext, data: Payload) {
+	if (!keys || !('get_ownerrez_user_id' in keys)) return false;
+	try {
+		const user = await keys.get_ownerrez_user_id();
+		return Boolean(user) && user !== String(data.userId);
+	} catch (error) {
+		// Nothing was ever stored for this account.
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return false;
+		throw error;
+	}
+}
+
 export const match = (request: RawWebhookRequest) =>
 	marked(request.headers) && parse(request.body) !== undefined;
 
@@ -197,6 +219,12 @@ function receive(
 					success: false,
 					statusCode: 400,
 					error: 'Invalid OwnerRez event',
+				};
+			if (await foreign(ctx, data))
+				return {
+					success: false,
+					statusCode: 403,
+					error: 'The OwnerRez event is about another account',
 				};
 			return { success: true, data };
 		},
@@ -320,7 +348,11 @@ export function protectHooks(hooks: SafeHooks | undefined) {
 					request.hubVerified === true || (await verify(request, ctx.key))
 						? parse(request.rawBody ?? request.payload)
 						: undefined;
-				if (!payload || events[payload.event] !== path)
+				if (
+					!payload ||
+					events[payload.event] !== path ||
+					(await foreign(ctx, payload))
+				)
 					return { ctx, args: request, continue: true };
 				const next = await before(ctx, {
 					headers: { ...request.headers },

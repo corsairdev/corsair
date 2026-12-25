@@ -49,8 +49,11 @@ overviewNote: 'Sign in with OAuth. In OwnerRez, open Settings > Developer/API, c
 
 
   Events come from the webhook of your OAuth app. In its settings, enter the address, a user name and a long random
-  password, and save the same password as webhook_signature. OwnerRez sends that password with each delivery. It
-  does not sign the content.
+  password. OwnerRez sends that password with each delivery. It does not sign the content. One app has one address
+  and one password for every account that signs in, so save the password as webhook_secret of the integration, or
+  pass webhookSecret for the default tenant. Each event goes to the tenant whose account it names: the sign-in stores
+  the user_id of the account as ownerrez_user_id. A password saved as webhook_signature of one account counts for
+  that account only.
 
 
   [OwnerRez API reference](https://api.ownerrez.com/help/v2)'
@@ -91,7 +94,7 @@ apiExamples:
   attachments.update:
     args:
       id: 1201
-      caption: example
+      caption: Receipt of the plumber
   attachments.delete:
     args:
       id: 1201
@@ -165,7 +168,10 @@ apiExamples:
       id: 1201
       address_id: 7
   contacts.list:
-    args: {}
+    args:
+      type:
+      - guest
+      - vendor
   contacts.create:
     args:
       first_name: Ann
@@ -215,9 +221,9 @@ apiExamples:
     args: {}
   expenses.create:
     args:
-      amount: 25
+      amount: 95.5
       date: '2027-03-01'
-      description: example
+      description: Repair of the tap
   expenses.get:
     args:
       id: 1201
@@ -453,7 +459,13 @@ apiExamples:
     args:
       id: 1201
   tasks.list:
-    args: {}
+    args:
+      status:
+      - open
+      - completed
+      category:
+      - cleaning
+      - maintenance
   tasks.create:
     args:
       category: maintenance
