@@ -1,0 +1,347 @@
+---
+title: "Matomo API: Segments"
+sidebarTitle: "Segments"
+description: "Matomo API reference for Segments: 11 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## canCreate
+
+`segments.canCreate`
+
+Find out whether you may save a segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.segments.canCreate({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. Left out, it asks about segments for all websites. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## create
+
+`segments.create`
+
+Save a segment for your own user and return its id. Share it with every user through segments.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.segments.create({ name: 'Visitors from Germany', definition: 'countryCode==de', idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the segment. |
+| `definition` | `string` | Yes | What has to match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `idSite` | `number \| string` | No | Only for this website. Left out, it is for all of them, which needs more rights. |
+| `autoArchive` | `boolean` | No | Prepare its reports ahead of time, which adds work for the server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete a saved segment for good. Matomo refuses while a scheduled report uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.segments.delete({ idSegment: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSegment` | `number \| string` | Yes | Id of the saved segment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Get a saved segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.segments.get({ idSegment: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSegment` | `number \| string` | Yes | Id of the saved segment. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTotals
+
+`segments.getTotals`
+
+Get the visits and actions of a segment in a period, and the change since the one before. Only for a segment that is prepared ahead of time.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.segments.getTotals({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	segment: 'countryCode==de',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | Yes | The definition of a segment that is prepared ahead of time. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`segments.list`
+
+List the saved segments you can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.segments.list({ idSite: 1, filter_limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | No | Only segments that work on this website. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listFields
+
+`segments.listFields`
+
+List the fields a segment can use, with the operators and example values.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.segments.listFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSites` | `(number \| string)[]` | No | Only fields that work on these websites. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## star
+
+`segments.star`
+
+Star a saved segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.segments.star({ idSegment: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSegment` | `number \| string` | Yes | Id of the saved segment. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## suggestValues
+
+`segments.suggestValues`
+
+List common values of a segment field on a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.segments.suggestValues({ segmentName: 'countryCode', idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentName` | `string` | Yes | The field, such as countryCode. segments.listFields has them. |
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## unstar
+
+`segments.unstar`
+
+Remove the star from a saved segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.segments.unstar({ idSegment: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSegment` | `number \| string` | Yes | Id of the saved segment. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`segments.update`
+
+Replace the settings of a saved segment. Scheduled reports that use it change with it. Read it with segments.get first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.segments.update({
+	idSegment: 3,
+	name: 'Visitors from Germany',
+	definition: 'countryCode==de',
+	idSite: 1,
+	autoArchive: false,
+	enabledAllUsers: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSegment` | `number \| string` | Yes | Id of the saved segment. |
+| `name` | `string` | Yes | Name of the segment. |
+| `definition` | `string` | Yes | What has to match, such as countryCode==de;visitDuration&gt;60. |
+| `idSite` | `number \| string \| 0 \| null` | Yes | Id of the website it belongs to. null or 0 is for all websites, and 0 is what segments.get shows for that. |
+| `autoArchive` | `boolean` | Yes | Prepare its reports ahead of time. |
+| `enabledAllUsers` | `boolean` | Yes | Show it to every user. Only a super user can change this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

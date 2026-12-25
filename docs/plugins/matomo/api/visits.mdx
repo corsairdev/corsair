@@ -1,0 +1,214 @@
+---
+title: "Matomo API: Visits"
+sidebarTitle: "Visits"
+description: "Matomo API reference for Visits: 6 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## areProfilesEnabled
+
+`visits.areProfilesEnabled`
+
+Find out whether visitor profiles are switched on for a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.visits.areProfilesEnabled({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getLiveCounters
+
+`visits.getLiveCounters`
+
+Get how many visits, visitors and actions there were in the last minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.visits.getLiveCounters({ idSite: 1, lastMinutes: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `lastMinutes` | `number` | Yes | How many minutes to look back. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `showColumns` | `string` | No | Only these counters: visits, actions, visitors, visitsConverted. |
+| `hideColumns` | `string` | No | Leave these counters out, with commas between them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## getNewestTime
+
+`visits.getNewestTime`
+
+Get when something was last tracked, in UTC.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.visits.getNewestTime({ idSite: 1, period: 'day', date: 'yesterday' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | No | The length of one period. With range, give two dates. |
+| `date` | `string` | No | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getNewestVisitorId
+
+`visits.getNewestVisitorId`
+
+Get the id of the visitor who came last.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.visits.getNewestVisitorId({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getVisitorProfile
+
+`visits.getVisitorProfile`
+
+Get everything known about one visitor over their recent visits.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.visits.getVisitorProfile({ idSite: 1, visitorId: 'c1e6cdcf3a7d0e15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `visitorId` | `string` | No | Id of a visitor, from visits.list. Left out, it is the newest visitor. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `limitVisits` | `number` | No | How many visits to include at most. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`visits.list`
+
+List the newest visits with everything known about each: pages, device, place and source.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.visits.list({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | No | The length of one period. With range, give two dates. |
+| `date` | `string` | No | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `minTimestamp` | `number` | No | Only visits with an action after this moment, in seconds since 1970. |
+| `flat` | `boolean` | No | Give one list with the full labels, not a tree. |
+| `doNotFetchActions` | `boolean` | No | Leave out the actions of each visit, which is faster. |
+| `enhanced` | `boolean` | No | Include more details of each visit. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+

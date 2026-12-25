@@ -1,0 +1,142 @@
+---
+title: "Matomo plugin"
+sidebarTitle: "Overview"
+description: "Read website analytics in Matomo: visits, pages, sources, goals, events and live visitors, and manage websites, goals, segments, scheduled reports, alerts, users and the Tag Manager."
+---
+
+Use **Matomo** through Corsair: one client, typed API calls.
+
+In Matomo, open Administration (the gear), then Personal &gt; Security, and choose Create new token under Auth tokens. Copy it, because Matomo shows it only once. The server address is the one you open Matomo at, such as https://example.matomo.cloud.
+
+Made for Matomo 5 and 6, in the cloud or on your own server. The token acts as the user who made it: reading reports needs view access to a website, changes need write or admin access, and some need a super user. sites.listVisible has the ids of the websites. Reports take a period and a date: day with yesterday, month with 2026-12-01, range with 2026-12-01,2026-12-14, or day with last30 for one result per day. They return 100 rows unless filter_limit says otherwise, and a row with idsubdatatable has more rows below it. A report is a list under items, or an object with one entry for each date or website. Matomo saves texts with characters such as & written as &amp;, and returns them like that. Bandwidth and custom alerts need the plugin of that name. In the Tag Manager, changes go into the draft of a container, and visitors get them only after containerVersions.create and containerVersions.publish.
+
+[Matomo API reference](https://developer.matomo.org/api-reference/reporting-api)
+
+**What you get:**
+
+- 362 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/matomo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/matomo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/matomo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/matomo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { matomo } from '@corsair-dev/matomo';
+
+export const corsair = createCorsair({
+	plugins: [
+		matomo({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Matomo credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+matomo({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'matomo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the top pages of yesterday**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.matomo.api.actions.listPageUrls({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	filter_limit: 10,
+});
+```
+
+
+**Save a segment**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.matomo.api.segments.create({ idSite: 1, name: 'Visitors from Germany', definition: 'countryCode==de' });
+```
+
+
+See the full list on the [API](/plugins/matomo/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/matomo/api">
+    Every `matomo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

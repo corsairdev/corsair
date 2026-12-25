@@ -1,0 +1,98 @@
+---
+title: "Matomo API: Ai Providers"
+sidebarTitle: "Ai Providers"
+description: "Matomo API reference for Ai Providers: 3 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disconnect
+
+`aiProviders.disconnect`
+
+Delete the saved login of an AI provider. The features that use it stop until someone enters it again in Matomo.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.aiProviders.disconnect({ providerId: 'openai' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `string` | Yes | Id of the provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## getDataSettings
+
+`aiProviders.getDataSettings`
+
+Get which kinds of data Matomo may send to an AI provider, and which features use each kind.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.aiProviders.getDataSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## setDataSettings
+
+`aiProviders.setDataSettings`
+
+Replace which kinds of data Matomo may send to an AI provider. A kind you leave out is switched off. Needs a super user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.aiProviders.setDataSettings({
+	enabledCategories: ['analytics'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabledCategories` | `string[]` | Yes | Every kind of data that may be sent, by the ids of aiProviders.getDataSettings. An empty list allows none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

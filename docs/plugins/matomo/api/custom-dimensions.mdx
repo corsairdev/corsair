@@ -1,0 +1,253 @@
+---
+title: "Matomo API: Custom Dimensions"
+sidebarTitle: "Custom Dimensions"
+description: "Matomo API reference for Custom Dimensions: 6 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customDimensions.create`
+
+Set up a custom dimension and return its id. It can be switched off later but never deleted, and it uses up one of a limited number of slots.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.customDimensions.create({
+	idSite: 1,
+	name: 'Plan',
+	scope: 'visit',
+	active: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `name` | `string` | Yes | Name of the dimension. |
+| `scope` | `visit \| action` | Yes | Whether it belongs to a visit or to an action. This can never be changed. |
+| `active` | `boolean` | Yes | Track it from now on. |
+| `extractions` | `object[]` | No | Read the value from the page itself. Only for the scope action. |
+| `caseSensitive` | `boolean` | No | Tell capital letters apart when it reads the value. |
+| `description` | `string` | No | What it is for. |
+
+<AccordionGroup>
+<Accordion title="extractions full type">
+
+```text
+{
+  dimension: url | urlparam | action_name,
+  pattern: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## getReport
+
+`customDimensions.getReport`
+
+Get the values of a custom dimension with their visits.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.customDimensions.getReport({
+	idDimension: 1,
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	idSubtable: 1,
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idDimension` | `number \| string` | Yes | Id of a custom dimension. |
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `expanded` | `boolean` | No | Include the rows below each row, in subtable. |
+| `flat` | `boolean` | No | Give one list with the full labels, not a tree. |
+| `idSubtable` | `number \| string` | No | The idsubdatatable of a row, to read the rows below it. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## list
+
+`customDimensions.list`
+
+List the custom dimensions of a website with their settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.customDimensions.list({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listExtractionFields
+
+`customDimensions.listExtractionFields`
+
+List what a custom dimension can read its value from.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.customDimensions.listExtractionFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listScopes
+
+`customDimensions.listScopes`
+
+List how many custom dimensions a website can still have for visits and for actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.customDimensions.listScopes({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`customDimensions.update`
+
+Replace the settings of a custom dimension, which changes what is tracked from now on. Read it with customDimensions.list first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.customDimensions.update({
+	idDimension: 1,
+	idSite: 1,
+	name: 'Plan',
+	active: true,
+	extractions: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idDimension` | `number \| string` | Yes | Id of a custom dimension. |
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `name` | `string` | Yes | Name of the dimension. |
+| `active` | `boolean` | Yes | Track it from now on. |
+| `extractions` | `object[]` | Yes | Read the value from the page itself. An empty list removes the rules. The scope visit takes none. |
+| `caseSensitive` | `boolean` | No | Tell capital letters apart. Left out, it stays as it is. |
+| `description` | `string` | No | What it is for. Left out, it stays as it is. |
+
+<AccordionGroup>
+<Accordion title="extractions full type">
+
+```text
+{
+  dimension: url | urlparam | action_name,
+  pattern: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

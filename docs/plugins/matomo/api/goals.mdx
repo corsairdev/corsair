@@ -1,0 +1,473 @@
+---
+title: "Matomo API: Goals"
+sidebarTitle: "Goals"
+description: "Matomo API reference for Goals: 11 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`goals.create`
+
+Create a goal and return its id. It counts conversions from now on. A second goal with the same name is accepted too.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.goals.create({
+	idSite: 1,
+	name: 'Newsletter',
+	matchAttribute: 'url',
+	pattern: '/newsletter/thanks',
+	patternType: 'contains',
+	caseSensitive: false,
+	revenue: 5,
+	allowMultipleConversionsPerVisit: false,
+	description: 'Signed up for the newsletter',
+	useEventValueAsRevenue: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `name` | `string` | Yes | Name of the goal. |
+| `matchAttribute` | `url \| title \| file \| external_website \| manually \| visit_duration \| event_action \| event_category \| event_name` | Yes | What has to match. manually is for goals that the website reports itself. |
+| `pattern` | `string` | Yes | What to look for: a part of an address, a title, a file, or minutes for visit_duration. Leave it empty for manually. |
+| `patternType` | `contains \| exact \| regex \| greater_than \| ""` | Yes | How to compare: greater_than for visit_duration, empty for manually, one of the others for a text. |
+| `caseSensitive` | `boolean` | No | Tell capital letters apart. |
+| `revenue` | `number` | No | What a conversion is worth. 0 is for no value. |
+| `allowMultipleConversionsPerVisit` | `boolean` | No | Count more than one conversion in a visit. |
+| `description` | `string` | No | A note about the goal. It can be empty. |
+| `useEventValueAsRevenue` | `boolean` | No | Use the value of an event as revenue. Only for goals on events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`goals.delete`
+
+Delete a goal together with its recorded conversions, for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.goals.delete({ idSite: 1, idGoal: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idGoal` | `number \| string` | Yes | Id of the goal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`goals.get`
+
+Get the settings of one goal.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.goals.get({ idSite: 1, idGoal: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idGoal` | `number \| string` | Yes | Id of the goal. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getReport
+
+`goals.getReport`
+
+Get conversions, conversion rate and revenue, for one goal or all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.goals.getReport({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `idGoal` | `number \| string \| ecommerceOrder \| ecommerceAbandonedCart` | No | Id of a goal, or ecommerceOrder or ecommerceAbandonedCart. |
+| `columns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+| `showAllGoalSpecificMetrics` | `boolean` | No | Include columns for each goal. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## list
+
+`goals.list`
+
+List the goals of one or more websites.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.goals.list({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `orderByName` | `boolean` | No | Sort by name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listDaysToConversion
+
+`goals.listDaysToConversion`
+
+List conversions by the days since the first visit.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.goals.listDaysToConversion({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `idGoal` | `number \| string \| ecommerceOrder \| ecommerceAbandonedCart` | No | Id of a goal, or ecommerceOrder or ecommerceAbandonedCart. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## listProductCategories
+
+`goals.listProductCategories`
+
+List sold products by category.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.goals.listProductCategories({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `abandonedCarts` | `boolean` | No | Count products in abandoned carts, not the ones that were bought. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## listProductNames
+
+`goals.listProductNames`
+
+List sold products by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.goals.listProductNames({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `abandonedCarts` | `boolean` | No | Count products in abandoned carts, not the ones that were bought. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## listProductSkus
+
+`goals.listProductSkus`
+
+List sold products by SKU.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.goals.listProductSkus({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `abandonedCarts` | `boolean` | No | Count products in abandoned carts, not the ones that were bought. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## listVisitsToConversion
+
+`goals.listVisitsToConversion`
+
+List conversions by the number of visits it took.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.goals.listVisitsToConversion({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `idGoal` | `number \| string \| ecommerceOrder \| ecommerceAbandonedCart` | No | Id of a goal, or ecommerceOrder or ecommerceAbandonedCart. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## update
+
+`goals.update`
+
+Replace the settings of a goal. Conversions that are already recorded stay as they are. Read it with goals.get first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.goals.update({
+	idSite: 1,
+	idGoal: 4,
+	name: 'Newsletter',
+	matchAttribute: 'url',
+	pattern: '/newsletter/thanks',
+	patternType: 'contains',
+	caseSensitive: false,
+	revenue: 5,
+	allowMultipleConversionsPerVisit: false,
+	description: 'Signed up for the newsletter',
+	useEventValueAsRevenue: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idGoal` | `number \| string` | Yes | Id of the goal. |
+| `name` | `string` | Yes | Name of the goal. |
+| `matchAttribute` | `url \| title \| file \| external_website \| manually \| visit_duration \| event_action \| event_category \| event_name` | Yes | What has to match. manually is for goals that the website reports itself. |
+| `pattern` | `string` | Yes | What to look for: a part of an address, a title, a file, or minutes for visit_duration. Leave it empty for manually. |
+| `patternType` | `contains \| exact \| regex \| greater_than \| ""` | Yes | How to compare: greater_than for visit_duration, empty for manually, one of the others for a text. |
+| `caseSensitive` | `boolean` | Yes | Tell capital letters apart. |
+| `revenue` | `number` | Yes | What a conversion is worth. 0 is for no value. |
+| `allowMultipleConversionsPerVisit` | `boolean` | Yes | Count more than one conversion in a visit. |
+| `description` | `string` | Yes | A note about the goal. It can be empty. |
+| `useEventValueAsRevenue` | `boolean` | Yes | Use the value of an event as revenue. Only for goals on events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

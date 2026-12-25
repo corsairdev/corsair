@@ -1,0 +1,537 @@
+---
+title: "Matomo API: Users"
+sidebarTitle: "Users"
+description: "Matomo API reference for Users: 18 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## amISuperUser
+
+`users.amISuperUser`
+
+Find out whether your own user is a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.amISuperUser({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user for good, with their access, access tokens and scheduled reports. Matomo emails you a notice. Needs a super user, or the person who sent an invitation that is still open.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.users.delete({ userLogin: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## emailExists
+
+`users.emailExists`
+
+Find out whether an email address belongs to a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.emailExists({ userEmail: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userEmail` | `string` | Yes | The email address of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## exists
+
+`users.exists`
+
+Find out whether a login name is taken.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.exists({ userLogin: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get one user by login name.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.get({ userLogin: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getByEmail
+
+`users.getByEmail`
+
+Get one user by email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.getByEmail({ userEmail: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userEmail` | `string` | Yes | The email address of the user. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getLoginByEmail
+
+`users.getLoginByEmail`
+
+Get the login name that belongs to an email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.getLoginByEmail({ userEmail: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userEmail` | `string` | Yes | The email address of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getPreference
+
+`users.getPreference`
+
+Get one preference of a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.getPreference({ preferenceName: 'defaultReport' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferenceName` | `string` | Yes | The preference: defaultReport, defaultReportDate or themeMode. |
+| `userLogin` | `string` | No | The login name of a user. Left out, it is your own. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## invite
+
+`users.invite`
+
+Invite a person by email to a new user account that can view one website.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.users.invite({
+	userLogin: 'sam',
+	email: 'sam@example.org',
+	initialIdSite: 1,
+	expiryInDays: 7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name for the new user. |
+| `email` | `string` | Yes | Where the invitation goes. |
+| `initialIdSite` | `number \| string` | Yes | Id of the website the person may view. Change it later with access.set. |
+| `expiryInDays` | `number` | No | How many days the invitation works. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users with their email address and access.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.list({ filter_limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogins` | `string` | No | Only these login names, with commas between them. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listLogins
+
+`users.listLogins`
+
+List the login names of users.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.listLogins({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listPreferences
+
+`users.listPreferences`
+
+List preferences of every user, by login name. Needs a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.listPreferences({
+	preferenceNames: ['defaultReport'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferenceNames` | `string[]` | Yes | The preferences, such as defaultReport. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listSuperUsers
+
+`users.listSuperUsers`
+
+List the super users.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.listSuperUsers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listWithRole
+
+`users.listWithRole`
+
+List users with their role on one website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.users.listWithRole({ idSite: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `limit` | `number` | No | How many to return at most. |
+| `offset` | `number` | No | How many to skip. |
+| `filter_search` | `string` | No | A part of the login name or email address. |
+| `filter_access` | `noaccess \| some \| view \| write \| admin \| superuser` | No | Only this level of access. |
+| `filter_status` | `active \| pending \| expired` | No | Only users with this state of their invitation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## resendInvite
+
+`users.resendInvite`
+
+Send an invitation again by email. The old link stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.users.resendInvite({ userLogin: 'sam', expiryInDays: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+| `expiryInDays` | `number` | No | How many days the invitation works. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## setPreference
+
+`users.setPreference`
+
+Set a preference of a user, such as the report that opens first. Only a super user can set it for someone else.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.users.setPreference({ userLogin: 'sam', preferenceName: 'defaultReport', preferenceValue: 'MultiSites' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+| `preferenceName` | `string` | Yes | The preference: defaultReport, defaultReportDate or themeMode. |
+| `preferenceValue` | `string \| number` | Yes | The value: a website id or MultiSites for defaultReport, a period such as yesterday or last7 for defaultReportDate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## signOut
+
+`users.signOut`
+
+End every open session of a user. Needs a super user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.users.signOut({ userLogin: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## unblockIps
+
+`users.unblockIps`
+
+Let every IP address that is blocked after too many failed sign-ins try again. Needs a super user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.users.unblockIps({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

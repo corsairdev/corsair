@@ -1,0 +1,979 @@
+---
+title: "Matomo API: Sites"
+sidebarTitle: "Sites"
+description: "Matomo API reference for Sites: 30 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUrls
+
+`sites.addUrls`
+
+Add addresses to a website, and return how many were new.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.sites.addUrls({
+	idSite: 1,
+	urls: ['https://shop.example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `urls` | `string[]` | Yes | The addresses to add. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`sites.create`
+
+Add a website and return its id. A second site with the same name or address is accepted too. With the Tag Manager, Matomo also makes and publishes a first container for it. Needs a super user.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.sites.create({
+	siteName: 'Example',
+	urls: ['https://example.org'],
+	searchKeywordParameters: 'q,query',
+	excludedIps: '192.0.2.10',
+	timezone: 'Europe/Berlin',
+	currency: 'EUR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteName` | `string` | Yes | Name of the website. |
+| `urls` | `string[]` | Yes | The addresses of the website, the main one first. |
+| `ecommerce` | `boolean` | No | Track orders and carts. |
+| `siteSearch` | `boolean` | No | Track what people search for on the website. |
+| `searchKeywordParameters` | `string` | No | Address parameters that hold a search word, with commas between them. An empty text uses the defaults. |
+| `searchCategoryParameters` | `string` | No | Address parameters that hold a search category, with commas between them. |
+| `excludedIps` | `string` | No | IP addresses that are not tracked, with commas between them. stands for any number. |
+| `excludedQueryParameters` | `string` | No | Address parameters to cut before saving, with commas between them. |
+| `excludedUserAgents` | `string` | No | Visits are not tracked when the user agent contains one of these, with commas between them. |
+| `excludedReferrers` | `string` | No | Addresses that never count as a referrer, with commas between them. |
+| `timezone` | `string` | No | A time zone such as Europe/Berlin. |
+| `currency` | `string` | No | A currency such as EUR. |
+| `group` | `string` | No | Name of a group. Needs a super user: Matomo ignores it for anyone else. |
+| `startDate` | `string` | No | First day with reports. |
+| `keepURLFragments` | `0 \| 1 \| 2` | No | 1 keeps the part after # in page addresses, 2 cuts it, 0 follows the server. |
+| `excludeUnknownUrls` | `boolean` | No | Track only pages on the addresses of this website. |
+| `type` | `string` | No | website, mobileapp, or another type of this server. |
+| `description` | `string` | No | What the website is for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`sites.delete`
+
+Delete a website from Matomo, so its reports can no longer be opened. Needs a super user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.sites.delete({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## findIdsByUrl
+
+`sites.findIdsByUrl`
+
+Find the ids of the websites that have an address.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.findIdsByUrl({ url: 'https://example.org/pricing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The full address of the page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## get
+
+`sites.get`
+
+Get the settings of a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.get({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getImageTrackingCode
+
+`sites.getImageTrackingCode`
+
+Get the HTML of a tracking picture, for pages without JavaScript or for email.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.getImageTrackingCode({ idSite: 1, actionName: 'Newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `piwikUrl` | `string` | No | Address of this Matomo. Left out, it is the server you connected. |
+| `actionName` | `string` | No | The name to record for the page. |
+| `idGoal` | `number \| string \| ecommerceOrder \| ecommerceAbandonedCart` | No | Id of a goal, or ecommerceOrder or ecommerceAbandonedCart. |
+| `revenue` | `number` | No | What a conversion is worth. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getMetrics
+
+`sites.getMetrics`
+
+Get the visits, actions and revenue of one website, and the change.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.getMetrics({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `enhanced` | `boolean` | No | Include goal and ecommerce metrics. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## getTrackingCode
+
+`sites.getTrackingCode`
+
+Get the JavaScript that tracks a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.getTrackingCode({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `piwikUrl` | `string` | No | Address of this Matomo. Left out, it is the server you connected. |
+| `mergeSubdomains` | `boolean` | No | Count visitors on every subdomain as one. |
+| `groupPageTitlesByDomain` | `boolean` | No | Put the domain in front of page titles. |
+| `mergeAliasUrls` | `boolean` | No | Do not count links to the other addresses of the website as outlinks. |
+| `doNotTrack` | `boolean` | No | Leave out visitors whose browser asks not to be tracked. |
+| `disableCookies` | `boolean` | No | Track without cookies. |
+| `trackNoScript` | `boolean` | No | Include a picture for browsers without JavaScript. |
+| `crossDomain` | `boolean` | No | Follow a visitor from one of the addresses to another. |
+| `disableCampaignParameters` | `boolean` | No | Do not send the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## list
+
+`sites.list`
+
+List every website in this Matomo. Needs a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.list({ filter_limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listExcludedQueryParameters
+
+`sites.listExcludedQueryParameters`
+
+List the address parameters that are cut before saving, for a website and for all.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listExcludedQueryParameters({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listExcludedReferrers
+
+`sites.listExcludedReferrers`
+
+List the addresses that never count as a referrer, for a website and for all.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listExcludedReferrers({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listGroups
+
+`sites.listGroups`
+
+List the names of the website groups. Needs a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listGroups({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listIds
+
+`sites.listIds`
+
+List the ids of every website in this Matomo. Needs a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listIds({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listIdsInTimezones
+
+`sites.listIdsInTimezones`
+
+List the ids of the websites in the given time zones. Needs a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listIdsInTimezones({
+	timezones: ['Europe/Berlin'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timezones` | `string[]` | Yes | Time zones such as Europe/Berlin. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listIdsWithAdminAccess
+
+`sites.listIdsWithAdminAccess`
+
+List the ids of the websites you can administer.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listIdsWithAdminAccess({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listIdsWithViewAccess
+
+`sites.listIdsWithViewAccess`
+
+List the ids of the websites on which you can only read reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listIdsWithViewAccess({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listIdsWithWriteAccess
+
+`sites.listIdsWithWriteAccess`
+
+List the ids of the websites on which you have write access.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listIdsWithWriteAccess({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listInGroup
+
+`sites.listInGroup`
+
+List the websites in a group. Needs a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listInGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | No | Name of the group. Left out, it gives the websites without a group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listMetrics
+
+`sites.listMetrics`
+
+List every website you can see with its visits, actions and revenue, and the change.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listMetrics({
+	period: 'day',
+	date: 'yesterday',
+	pattern: 'Example',
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `enhanced` | `boolean` | No | Include goal and ecommerce metrics. |
+| `pattern` | `string` | No | A part of the name, address or id of the website. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
+| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
+| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## listSettings
+
+`sites.listSettings`
+
+List the settings that plugins add to a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listSettings({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listTimezonesInUse
+
+`sites.listTimezonesInUse`
+
+List the time zones your websites use.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listTimezonesInUse({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listUrls
+
+`sites.listUrls`
+
+List every address of a website, the main one first.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listUrls({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listVisible
+
+`sites.listVisible`
+
+List every website you can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listVisible({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to return at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listVisibleIds
+
+`sites.listVisibleIds`
+
+List the ids of every website you can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listVisibleIds({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listWithAdminAccess
+
+`sites.listWithAdminAccess`
+
+List the websites you can administer.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listWithAdminAccess({ pattern: 'Example', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetchAliasUrls` | `boolean` | No | Include the other addresses of each website. |
+| `pattern` | `string` | No | A part of the name, address or id of the website. |
+| `limit` | `number` | No | How many to return at most. |
+| `sitesToExclude` | `(number \| string)[]` | No | Leave out these websites. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listWithMinimumAccess
+
+`sites.listWithMinimumAccess`
+
+List the websites on which you have at least the given access.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listWithMinimumAccess({ permission: 'view', pattern: 'Example', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission` | `view \| write \| admin` | Yes | The least access that counts. |
+| `pattern` | `string` | No | A part of the name, address or id of the website. |
+| `limit` | `number` | No | How many to return at most. |
+| `sitesToExclude` | `(number \| string)[]` | No | Leave out these websites. |
+| `siteTypesToExclude` | `string[]` | No | Leave out these types, such as mobileapp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listWithViewAccess
+
+`sites.listWithViewAccess`
+
+List the websites on which you can only read reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.listWithViewAccess({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## replaceUrls
+
+`sites.replaceUrls`
+
+Replace every address of a website except the main one. An empty list removes them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.sites.replaceUrls({
+	idSite: 1,
+	urls: ['https://shop.example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `urls` | `string[]` | Yes | Every address except the main one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## search
+
+`sites.search`
+
+Find websites by name, address or id.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sites.search({ pattern: 'Example', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pattern` | `string` | Yes | A part of the name, address or id of the website. |
+| `limit` | `number` | No | How many to return at most. |
+| `sitesToExclude` | `(number \| string)[]` | No | Leave out these websites. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`sites.update`
+
+Change the settings of a website. What you leave out stays as it is, but a change that someone else makes to its excluded and search lists at the same moment can be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.sites.update({
+	idSite: 1,
+	siteName: 'Example',
+	urls: ['https://example.org'],
+	searchKeywordParameters: 'q,query',
+	excludedIps: '192.0.2.10',
+	timezone: 'Europe/Berlin',
+	currency: 'EUR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `siteName` | `string` | No | Name of the website. |
+| `urls` | `string[]` | No | The addresses of the website, the main one first. This replaces all of them. |
+| `ecommerce` | `boolean` | No | Track orders and carts. |
+| `siteSearch` | `boolean` | No | Track what people search for on the website. |
+| `searchKeywordParameters` | `string` | No | Address parameters that hold a search word, with commas between them. An empty text uses the defaults. |
+| `searchCategoryParameters` | `string` | No | Address parameters that hold a search category, with commas between them. |
+| `excludedIps` | `string` | No | IP addresses that are not tracked, with commas between them. stands for any number. |
+| `excludedQueryParameters` | `string` | No | Address parameters to cut before saving, with commas between them. |
+| `excludedUserAgents` | `string` | No | Visits are not tracked when the user agent contains one of these, with commas between them. |
+| `excludedReferrers` | `string` | No | Addresses that never count as a referrer, with commas between them. |
+| `timezone` | `string` | No | A time zone such as Europe/Berlin. Reports of past days are not made again. |
+| `currency` | `string` | No | A currency such as EUR. |
+| `group` | `string` | No | Name of a group. Needs a super user: Matomo ignores it for anyone else. |
+| `startDate` | `string` | No | First day with reports. |
+| `keepURLFragments` | `0 \| 1 \| 2` | No | 1 keeps the part after # in page addresses, 2 cuts it, 0 follows the server. |
+| `excludeUnknownUrls` | `boolean` | No | Track only pages on the addresses of this website. |
+| `type` | `string` | No | website, mobileapp, or another type of this server. |
+| `description` | `string` | No | What the website is for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

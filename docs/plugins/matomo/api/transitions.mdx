@@ -1,0 +1,151 @@
+---
+title: "Matomo API: Transitions"
+sidebarTitle: "Transitions"
+description: "Matomo API reference for Transitions: 4 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getForAction
+
+`transitions.getForAction`
+
+See where people came from to a page and where they went next, by its address or title.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.transitions.getForAction({
+	actionName: 'https://example.org/pricing',
+	actionType: 'url',
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionName` | `string` | Yes | The address or the title of the page. |
+| `actionType` | `url \| title` | Yes | What actionName is. |
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `limitBeforeGrouping` | `number` | No | How many rows before the rest is summed up as others. |
+| `parts` | `string` | No | Only these parts, with commas between them: internalReferrers, followingActions, externalReferrers. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getForPageTitle
+
+`transitions.getForPageTitle`
+
+See where people came from to a page and where they went next, by the title of the page.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.transitions.getForPageTitle({
+	pageTitle: 'Pricing',
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageTitle` | `string` | Yes | The title of the page. |
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `limitBeforeGrouping` | `number` | No | How many rows before the rest is summed up as others. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getForPageUrl
+
+`transitions.getForPageUrl`
+
+See where people came from to a page and where they went next, by the address of the page.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.transitions.getForPageUrl({
+	pageUrl: 'https://example.org/pricing',
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageUrl` | `string` | Yes | The full address of the page. |
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `limitBeforeGrouping` | `number` | No | How many rows before the rest is summed up as others. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## isPeriodAllowed
+
+`transitions.isPeriodAllowed`
+
+Find out whether transitions work for a period. A long one can be switched off.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.transitions.isPeriodAllowed({ idSite: 1, period: 'day', date: 'yesterday' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+

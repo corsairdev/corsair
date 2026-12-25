@@ -1,0 +1,314 @@
+---
+title: "Matomo API: Access"
+sidebarTitle: "Access"
+description: "Matomo API reference for Access: 10 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCapabilities
+
+`access.addCapabilities`
+
+Allow a user more on the given websites, on top of their role there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.access.addCapabilities({
+	userLogin: 'sam',
+	capabilities: ['tagmanager_write'],
+	idSites: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+| `capabilities` | `string[]` | Yes | Ids from access.listCapabilities. |
+| `idSites` | `(number \| string)[]` | Yes | Ids of websites. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## listCapabilities
+
+`access.listCapabilities`
+
+List the extra capabilities a user can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.access.listCapabilities({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listForSite
+
+`access.listForSite`
+
+List the role of each user on a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.access.listForSite({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listForUser
+
+`access.listForUser`
+
+List the websites a user has access to, with the role on each. Needs a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.access.listForUser({ userLogin: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listRoles
+
+`access.listRoles`
+
+List the roles a user can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.access.listRoles({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listSitesByUser
+
+`access.listSitesByUser`
+
+List, for each user, the websites on which they have one role or capability. Needs a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.access.listSitesByUser({ access: 'view' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access` | `string` | Yes | A role or capability, such as view or tagmanager_write. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listUsersWithAccess
+
+`access.listUsersWithAccess`
+
+List the users who have one role or capability on a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.access.listUsersWithAccess({ idSite: 1, access: 'view' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `access` | `string` | Yes | A role or capability, such as view or tagmanager_write. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## removeCapabilities
+
+`access.removeCapabilities`
+
+Take extra capabilities away from a user on the given websites. The role stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.access.removeCapabilities({
+	userLogin: 'sam',
+	capabilities: ['tagmanager_write'],
+	idSites: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+| `capabilities` | `string[]` | Yes | Ids from access.listCapabilities. |
+| `idSites` | `(number \| string)[]` | Yes | Ids of websites. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## searchForUser
+
+`access.searchForUser`
+
+Find the websites a user has access to, with the role and capabilities on each. Not for a super user.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.access.searchForUser({ userLogin: 'sam', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+| `limit` | `number` | No | How many to return at most. |
+| `offset` | `number` | No | How many to skip. |
+| `filter_search` | `string` | No | A part of the name or address of the website. |
+| `filter_access` | `noaccess \| some \| view \| write \| admin \| superuser` | No | Only this level of access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## set
+
+`access.set`
+
+Replace what a user may do on the given websites, extra capabilities included. noaccess removes all access. Giving view to the user anonymous makes the reports public, and Matomo emails every super user about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.access.set({
+	userLogin: 'sam',
+	access: 'view',
+	idSites: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLogin` | `string` | Yes | The login name of a user. |
+| `access` | `string \| string[]` | Yes | noaccess, a role from access.listRoles such as view, write or admin, or a list with one role and capabilities. |
+| `idSites` | `(number \| string)[]` | Yes | Ids of websites. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

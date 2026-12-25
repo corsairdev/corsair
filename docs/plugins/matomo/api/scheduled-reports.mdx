@@ -1,0 +1,380 @@
+---
+title: "Matomo API: Scheduled Reports"
+sidebarTitle: "Scheduled Reports"
+description: "Matomo API reference for Scheduled Reports: 9 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduledReports.create`
+
+Create a report that Matomo sends by email or text message on a schedule, and return its id. Its recipients get real messages, starting with the next time it is due.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.scheduledReports.create({
+	idSite: 1,
+	description: 'Weekly numbers',
+	period: 'week',
+	hour: 8,
+	reportType: 'email',
+	reportFormat: 'pdf',
+	reports: ['VisitsSummary_get', 'Actions_get'],
+	parameters: {
+		displayFormat: 1,
+		emailMe: false,
+		additionalEmails: ['sam@example.org'],
+	},
+	idSegment: 3,
+	evolutionPeriodFor: 'prev',
+	evolutionPeriodN: 30,
+	periodParam: 'week',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `description` | `string` | Yes | The title. |
+| `period` | `day \| week \| month \| never` | Yes | How often it is sent. never sends it only through scheduledReports.send. |
+| `hour` | `number` | Yes | The hour of the day at which it is sent, in UTC. |
+| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way. |
+| `reportFormat` | `string` | Yes | The format, such as pdf, html, csv or tsv, or sms for mobile. scheduledReports.listFormats has them. |
+| `reports` | `string[]` | Yes | The uniqueId of each report to include, from scheduledReports.listContents. A text message holds one. |
+| `parameters` | `object` | Yes | Who gets it, and how it looks. |
+| `idSegment` | `number \| string` | No | Only visits of this saved segment. |
+| `evolutionPeriodFor` | `prev \| each` | No | What a graph over time shows: prev for the periods before it, each for the days inside it. |
+| `evolutionPeriodN` | `number` | No | How many periods such a graph shows, with prev. |
+| `periodParam` | `day \| week \| month \| year` | No | The length of the period it reports on. Left out, it is the same as how often it is sent. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  displayFormat?: 1 | 2 | 3 | 4 | 1 | 2 | 3 | 4,
+  emailMe?: boolean,
+  additionalEmails?: string[],
+  evolutionGraph?: boolean,
+  enforceOrder?: boolean,
+  reportDescription?: string,
+  phoneNumbers?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`scheduledReports.delete`
+
+Delete a scheduled report, so it is no longer sent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.scheduledReports.delete({ idReport: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idReport` | `number \| string` | Yes | Id of the scheduled report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## download
+
+`scheduledReports.download`
+
+Make a scheduled report for a period and return it as a file, without sending it.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.scheduledReports.download({ idReport: 4, date: '2026-12-01', reportFormat: 'pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idReport` | `number \| string` | Yes | Id of the scheduled report. |
+| `date` | `string` | Yes | A day in the period, or two days with a comma between them. |
+| `language` | `string` | No | A language code such as de. |
+| `period` | `day \| week \| month \| year \| range` | No | The length of the period. Left out, it is the one saved with the report. |
+| `reportFormat` | `string` | No | The format, such as pdf, html, csv or tsv. Left out, it is the one saved with the report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`scheduledReports.list`
+
+List scheduled reports with their schedule, format and recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.scheduledReports.list({ idSite: 1, filter_limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | No | Only reports about this website. |
+| `period` | `day \| week \| month \| never` | No | Only reports that are sent this often. |
+| `idReport` | `number \| string` | No | Only this report. |
+| `ifSuperUserReturnOnlySuperUserReports` | `boolean` | No | Give a super user only their own reports. |
+| `idSegment` | `number \| string` | No | Only reports with this saved segment. |
+| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
+| `filter_offset` | `number` | No | How many rows to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listContents
+
+`scheduledReports.listContents`
+
+List the reports a scheduled report can include, with the uniqueId of each.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.scheduledReports.listContents({ idSite: 1, reportType: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listFormats
+
+`scheduledReports.listFormats`
+
+List the formats that one way of sending allows.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.scheduledReports.listFormats({ reportType: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listTypes
+
+`scheduledReports.listTypes`
+
+List the ways a scheduled report can be sent, such as email or mobile.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.scheduledReports.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## send
+
+`scheduledReports.send`
+
+Send a scheduled report to its recipients now. Matomo answers the same when it sent nothing, because the report already went out in this period and force is not set, or because its owner can no longer view the website.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.scheduledReports.send({ idReport: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idReport` | `number \| string` | Yes | Id of the scheduled report. |
+| `period` | `day \| week \| month \| year \| range` | No | The length of the period. Left out, it is the one saved with the report. |
+| `date` | `string` | No | The day, or two days for a range. Left out, it is the period before the current one. |
+| `force` | `boolean` | No | Send it even when it was already sent for this period. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`scheduledReports.update`
+
+Replace the settings of a scheduled report, its recipients included. What you leave out of parameters is switched off or emptied. Read it with scheduledReports.list first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.scheduledReports.update({
+	idReport: 4,
+	idSite: 1,
+	description: 'Weekly numbers',
+	period: 'week',
+	hour: 8,
+	reportType: 'email',
+	reportFormat: 'pdf',
+	reports: ['VisitsSummary_get', 'Actions_get'],
+	parameters: {
+		displayFormat: 1,
+		emailMe: false,
+		additionalEmails: ['sam@example.org'],
+	},
+	idSegment: 3,
+	evolutionPeriodFor: 'prev',
+	evolutionPeriodN: 30,
+	periodParam: 'week',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idReport` | `number \| string` | Yes | Id of the scheduled report. |
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `description` | `string` | Yes | The title. |
+| `period` | `day \| week \| month \| never` | Yes | How often it is sent. never sends it only through scheduledReports.send. |
+| `hour` | `number` | Yes | The hour of the day at which it is sent, in UTC. |
+| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way. |
+| `reportFormat` | `string` | Yes | The format, such as pdf, html, csv or tsv, or sms for mobile. scheduledReports.listFormats has them. |
+| `reports` | `string[]` | Yes | The uniqueId of each report to include, from scheduledReports.listContents. A text message holds one. |
+| `parameters` | `object` | Yes | Who gets it, and how it looks. |
+| `idSegment` | `number \| string \| null` | Yes | Only visits of this saved segment. |
+| `evolutionPeriodFor` | `prev \| each` | Yes | What a graph over time shows: prev for the periods before it, each for the days inside it. |
+| `evolutionPeriodN` | `number \| null` | Yes | How many periods such a graph shows, with prev. |
+| `periodParam` | `day \| week \| month \| year \| null` | Yes | The length of the period it reports on. null is the same as how often it is sent. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  displayFormat?: 1 | 2 | 3 | 4 | 1 | 2 | 3 | 4,
+  emailMe?: boolean,
+  additionalEmails?: string[],
+  evolutionGraph?: boolean,
+  enforceOrder?: boolean,
+  reportDescription?: string,
+  phoneNumbers?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
