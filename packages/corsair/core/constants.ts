@@ -769,6 +769,7 @@ export const BaseProviders = [
 	'plugandpay',
 	'rocketchat',
 	'samcart',
+	'sendblue',
 	'sierrainteractive',
 	'signoz',
 	'strapi',
@@ -2592,6 +2593,7 @@ export const ProviderDisplayNames = {
 	plugandpay: 'Plug&Pay',
 	rocketchat: 'Rocket.Chat',
 	samcart: 'SamCart',
+	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
@@ -4422,6 +4424,7 @@ export type AllProviders =
 	| 'plugandpay'
 	| 'rocketchat'
 	| 'samcart'
+	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'strapi'
