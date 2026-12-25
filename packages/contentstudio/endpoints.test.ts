@@ -286,24 +286,44 @@ describe('a post for review', () => {
 		}
 	});
 	it('is an error when a warning comes back with it', async () => {
-		const warned = { id: 'p77', warning: 'private' };
-		for (const review of [
-			attached,
-			{ approval: { approvers: ['u1'], approve_option: 'anyone' } },
-		]) {
-			const spy = mock().mockReset();
-			if ('approval_workflow' in review) spy.mockResolvedValueOnce(workflow());
-			spy
-				.mockResolvedValueOnce(none())
-				.mockResolvedValueOnce(Response.json({ status: true, data: warned }));
-			const { message } = await call('posts.create', post(review)).then(
-				String,
-				(error) => error,
+		for (const [id, shown] of [
+			['p77', ' as post p77'],
+			['p-77', ' as post p-77'],
+			[77, ' as post 77'],
+			['private one', ''],
+			[undefined, ''],
+		])
+			for (const review of [
+				attached,
+				{ approval: { approvers: ['u1'], approve_option: 'anyone' } },
+			]) {
+				const spy = mock().mockReset();
+				if ('approval_workflow' in review)
+					spy.mockResolvedValueOnce(workflow());
+				spy
+					.mockResolvedValueOnce(none())
+					.mockResolvedValueOnce(
+						Response.json({ status: true, data: { id, warning: 'private' } }),
+					);
+				const { message } = await call('posts.create', post(review)).then(
+					String,
+					(error) => error,
+				);
+				expect(message).toContain('accepted posts.create' + shown + ', but');
+				expect(message).toContain('the review was perhaps not attached');
+				expect(message).not.toContain('private');
+			}
+	});
+	it('takes the ID of its workflow as a number', async () => {
+		const spy = mock()
+			.mockResolvedValueOnce(workflow({ id: 7 }))
+			.mockResolvedValueOnce(none())
+			.mockResolvedValueOnce(
+				Response.json({ status: true, data: { id: 'p1' } }),
 			);
-			expect(message).toContain('accepted posts.create as post p77');
-			expect(message).toContain('the review was perhaps not attached');
-			expect(message).not.toContain('private');
-		}
+		await call('posts.create', post({ approval_workflow: { workflow_id: 7 } }));
+		expect(String(spy.mock.calls[0]![0])).toMatch(/approval-workflows\/7$/);
+		expect(posts(spy)).toBe(1);
 	});
 	it('goes out with its workflow, and a warning alone is no error', async () => {
 		const spy = mock()
@@ -321,6 +341,61 @@ describe('a post for review', () => {
 			);
 		await expect(call('posts.create', post({}))).resolves.toBeTruthy();
 	});
+});
+it('sends several kinds of posts in one value, as the reference shows', async () => {
+	const kinds = {
+		'analytics.listTopTweets': 'tweet_type',
+		'analytics.listTopPins': 'media_type',
+	};
+	for (const [id, field] of Object.entries(kinds)) {
+		const { args, response } = cases.find((c) => c.id === id)!;
+		const spy = mock().mockReset().mockResolvedValueOnce(reply(response));
+		await call(id, args);
+		const sent = new URL(String(spy.mock.calls[0]![0])).searchParams.getAll(
+			field,
+		);
+		expect(sent).toEqual([(args[field] as string[]).join(',')]);
+		expect(sent[0]).toContain(',');
+	}
+});
+it('saves a draft of a workflow that has a level without members', async () => {
+	const body = {
+		is_draft: true,
+		levels: [{ level_number: 1, rule: 'anyone', members: [] }],
+	};
+	for (const [id, rest, extra] of [
+		['approvalWorkflows.create', {}, { name: 'Later' }],
+		['approvalWorkflows.update', { workflow_id: 'f1' }, { confirmed: false }],
+	] as const) {
+		const { response } = cases.find((c) => c.id === id)!;
+		const spy = mock().mockReset().mockResolvedValueOnce(reply(response));
+		await call(id, {
+			workspace_id: 'w1',
+			...rest,
+			body: { ...body, ...extra },
+		});
+		expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual({
+			...body,
+			...extra,
+		});
+	}
+});
+it('says that a message can have arrived when ContentStudio does not know', async () => {
+	for (const id of [
+		'inbox.sendMessage',
+		'inbox.addComment',
+		'inbox.sendPrivateReply',
+	]) {
+		mock()
+			.mockReset()
+			.mockResolvedValueOnce(Response.json({ status: false }, { status: 409 }));
+		const { message } = await call(
+			id,
+			cases.find((c) => c.id === id)!.args,
+		).then(String, (error) => error);
+		expect(message).toContain('This may have been delivered already');
+		expect(message).toContain('Check the outcome before retrying.');
+	}
 });
 it('returns the result for each account when only some could be deleted', async () => {
 	const mixed = {
@@ -733,7 +808,40 @@ it.each<[string, Json, string]>([
 				levels: [{ level_number: 1, rule: 'anyone', members: [] }],
 			},
 		},
-		'body.levels.0.members',
+		'body.levels',
+	],
+	[
+		'approvalWorkflows.update',
+		{
+			workspace_id: 'w1',
+			body: {
+				confirmed: false,
+				is_draft: false,
+				levels: [{ level_number: 1, rule: 'anyone', members: [] }],
+			},
+			workflow_id: 'f1',
+		},
+		'body.levels',
+	],
+	[
+		'evergreenAutomations.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'a',
+				account_selection: { facebook: ['1'] },
+				schedule_options: {
+					time_type: 'Recurring',
+					recurring: { type: 'Week', value: 1 },
+					schedule_type: 'continuously',
+					start_time: '2027-01-10 09:00:00',
+					end_time: '2027-03-31 18:00:00',
+				},
+				posts: [{ title: 'a', url: 'https://example.com' }],
+				cycleGapStatus: false,
+			},
+		},
+		'body.schedule_options.end_time',
 	],
 	[
 		'approvalWorkflows.create',

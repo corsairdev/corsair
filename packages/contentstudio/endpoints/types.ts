@@ -4972,85 +4972,105 @@ const approvalWorkflowsGetInput = z.strictObject({
 });
 const approvalWorkflowsCreateInput = z.strictObject({
 	workspace_id: segment,
-	body: z.strictObject({
-		name: z.string().min(1).max(120),
-		is_draft: z
-			.boolean()
-			.optional()
-			.describe(
-				'Force draft status. A workflow with an unstaffed level is a draft regardless.',
-			),
-		levels: z
-			.array(
-				z.strictObject({
-					level_number: z
-						.number()
-						.int()
-						.min(1)
-						.max(5)
-						.describe('Unique across the payload.'),
-					title: z.string().max(255).nullable().optional(),
-					rule: z.enum(['anyone', 'everyone']),
-					members: z
-						.array(
-							z.strictObject({
-								user_id: z
-									.string()
-									.min(1)
-									.describe('The user_id from team.list.'),
-							}),
-						)
-						.min(1)
-						.describe(
-							'A workflow with a level without members is a draft and reviews nothing.',
-						),
-				}),
-			)
-			.min(1)
-			.max(5),
-	}),
+	body: z
+		.strictObject({
+			name: z.string().min(1).max(120),
+			is_draft: z
+				.boolean()
+				.optional()
+				.describe(
+					'Force draft status. A workflow with an unstaffed level is a draft regardless.',
+				),
+			levels: z
+				.array(
+					z.strictObject({
+						level_number: z
+							.number()
+							.int()
+							.min(1)
+							.max(5)
+							.describe('Unique across the payload.'),
+						title: z.string().max(255).nullable().optional(),
+						rule: z.enum(['anyone', 'everyone']),
+						members: z
+							.array(
+								z.strictObject({
+									user_id: z
+										.string()
+										.min(1)
+										.describe('The user_id from team.list.'),
+								}),
+							)
+							.describe(
+								'An empty list is only for a workflow with is_draft true, which reviews nothing yet.',
+							),
+					}),
+				)
+				.min(1)
+				.max(5),
+		})
+		.refine(
+			(v) =>
+				v.is_draft === true ||
+				!v.levels?.some((level) => !level.members.length),
+			{
+				path: ['levels'],
+				message:
+					'A level without members makes the workflow a draft. Add someone, or send is_draft true',
+			},
+		),
 });
 const approvalWorkflowsUpdateInput = z.strictObject({
 	workspace_id: segment,
 	workflow_id: segment.describe('Approval workflow id'),
-	body: z.strictObject({
-		name: z.string().max(120).optional(),
-		is_draft: z.boolean().optional(),
-		confirmed: z
-			.boolean()
-			.describe(
-				'Re-apply the new levels to posts already in review. Without it those posts keep their existing snapshot.',
-			),
-		levels: z
-			.array(
-				z.strictObject({
-					level_number: z
-						.number()
-						.int()
-						.min(1)
-						.max(5)
-						.describe('Unique across the payload.'),
-					title: z.string().max(255).nullable().optional(),
-					rule: z.enum(['anyone', 'everyone']),
-					members: z
-						.array(
-							z.strictObject({
-								user_id: z
-									.string()
-									.min(1)
-									.describe('The user_id from team.list.'),
-							}),
-						)
-						.min(1)
-						.describe(
-							'A workflow with a level without members is a draft and reviews nothing.',
-						),
-				}),
-			)
-			.min(1)
-			.max(5)
-			.optional(),
-	}),
+	body: z
+		.strictObject({
+			name: z.string().max(120).optional(),
+			is_draft: z.boolean().optional(),
+			confirmed: z
+				.boolean()
+				.describe(
+					'Re-apply the new levels to posts already in review. Without it those posts keep their existing snapshot.',
+				),
+			levels: z
+				.array(
+					z.strictObject({
+						level_number: z
+							.number()
+							.int()
+							.min(1)
+							.max(5)
+							.describe('Unique across the payload.'),
+						title: z.string().max(255).nullable().optional(),
+						rule: z.enum(['anyone', 'everyone']),
+						members: z
+							.array(
+								z.strictObject({
+									user_id: z
+										.string()
+										.min(1)
+										.describe('The user_id from team.list.'),
+								}),
+							)
+							.describe(
+								'An empty list is only for a workflow with is_draft true, which reviews nothing yet.',
+							),
+					}),
+				)
+				.min(1)
+				.max(5)
+				.optional(),
+		})
+		.refine(
+			(v) =>
+				v.is_draft === true ||
+				!v.levels?.some((level) => !level.members.length),
+			{
+				path: ['levels'],
+				message:
+					'A level without members makes the workflow a draft. Add someone, or send is_draft true',
+			},
+		),
 });
 const approvalWorkflowsSetDefaultInput = z.strictObject({
 	workspace_id: segment,
@@ -5560,7 +5580,7 @@ const evergreenAutomationsCreateInput = z.strictObject({
 					schedule_type: z
 						.enum(['continuously', 'fix'])
 						.describe(
-							'continuously never ends by itself. fix runs from start_time to end_time, and without an end_time until someone stops it.',
+							'continuously never ends by itself. fix runs from start_time to end_time, and without an end_time until someone stops it. Only fix takes an end_time.',
 						),
 					start_time: z
 						.union([
@@ -5585,6 +5605,10 @@ const evergreenAutomationsCreateInput = z.strictObject({
 							'Such as 2027-03-31 18:00:00. An empty one means no end.',
 						),
 					posting_status: z.string().optional(),
+				})
+				.refine((v) => v.schedule_type !== 'continuously' || !v.end_time, {
+					path: ['end_time'],
+					message: 'Only the schedule_type fix ends by itself',
 				})
 				.refine(
 					(v) => v.time_type !== 'Recurring' || v.recurring !== undefined,
@@ -5784,7 +5808,7 @@ const inboxSendMessageInput = z.strictObject({
 		message: z.string().refine((v) => v.trim() !== '', 'Send a text'),
 	}),
 	idempotency_key: retryKey.describe(
-		'Your own text for this message. When you try again after an answer or an error, it is not sent twice. Two calls at the same moment can both be delivered.',
+		'Your own text for this message. Use the same one if you try again, so that ContentStudio can recognize it. After a 409, read the conversation first. Two calls at the same moment can both be delivered.',
 	),
 });
 const inboxListNotesInput = z.strictObject({

@@ -265,16 +265,23 @@ describe('setting itself up', () => {
 		rows: ReturnType<typeof row>[],
 		workspaces = [{ id: 'w1' }],
 		types = ['post.published', 'post.new'],
+		stuck: string[] = [],
 	) => {
 		const seen: string[] = [];
 		let next = 900;
 		jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
-			const path = new URL(String(url)).pathname.replace(
-				'/api/v1/workspaces',
-				'',
-			);
+			const { pathname, searchParams } = new URL(String(url));
+			const path = pathname.replace('/api/v1/workspaces', '');
 			if (init?.method !== 'GET') seen.push(init?.method + ' ' + path);
-			if (path === '') return Response.json({ status: true, data: workspaces });
+			if (path === '') {
+				const size = Number(searchParams.get('per_page') ?? 10);
+				const page = Number(searchParams.get('page') ?? 1);
+				return Response.json({
+					status: true,
+					data: workspaces.slice((page - 1) * size, page * size),
+					last_page: Math.max(1, Math.ceil(workspaces.length / size)),
+				});
+			}
 			if (path.startsWith('/locked'))
 				return Response.json(
 					{ status: false, error_code: 'WORKSPACE_LOCKED' },
@@ -288,6 +295,8 @@ describe('setting itself up', () => {
 			if (init?.method === 'DELETE') {
 				const at = rows.findIndex((r) => path === '/w1/webhooks/' + r.id);
 				if (at < 0) return Response.json({ status: false }, { status: 404 });
+				if (stuck.includes(rows[at]!.id))
+					return Response.json({ status: false }, { status: 500 });
 				rows.splice(at, 1);
 				return Response.json({ status: true, data: null });
 			}
@@ -378,6 +387,32 @@ describe('setting itself up', () => {
 		await expect(webhookContract.subscribe(ctx, ask)).rejects.toMatchObject({
 			status: 403,
 		});
+	});
+	it('goes on through every page of workspaces until one works', async () => {
+		const locked = (count: number) =>
+			Array.from({ length: count }, (_, i) => ({ id: 'locked' + i }));
+		for (const count of [10, 100, 250]) {
+			const rows: ReturnType<typeof row>[] = [];
+			const seen = vendor(rows, [...locked(count), { id: 'w1' }]);
+			const { vendorId } = await webhookContract.subscribe(ctx, ask);
+			await webhookContract.unsubscribe(ctx, { vendorId, resource: '' });
+			expect(seen).toEqual(['POST /w1/webhooks', 'DELETE /w1/webhooks/901']);
+		}
+		vendor([], locked(101));
+		await expect(webhookContract.subscribe(ctx, ask)).rejects.toMatchObject({
+			status: 403,
+		});
+	});
+	it('removes later what it could not remove at once', async () => {
+		const rows = [row('1'), row('2'), row('3')];
+		const stuck = ['2'];
+		vendor(rows, undefined, undefined, stuck);
+		const { vendorId } = await webhookContract.subscribe(ctx, ask);
+		expect(rows.map((r) => r.id)).toEqual(['1', '2']);
+		stuck.pop();
+		rows.push(row('newer'));
+		await webhookContract.unsubscribe(ctx, { vendorId, resource: '' });
+		expect(rows.map((r) => r.id)).toEqual(['newer']);
 	});
 	it('says so when ContentStudio offers none of its events', async () => {
 		const seen = vendor([], [{ id: 'w1' }], ['post.new']);

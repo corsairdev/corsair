@@ -221,20 +221,27 @@ async function hooksIn(ctx: Account, workspace_id: string) {
 		);
 	return data;
 }
+const workspacePage = z.looseObject({
+	data: z.array(z.looseObject({ id: z.string() })),
+	last_page: z.coerce.number().int().nullish(),
+});
 // Webhooks belong to the owner of the key, but every request names a workspace. One
 // that is locked, or that this key can't use, is passed over.
 async function ownHooks(ctx: Account) {
-	const { data } = z
-		.looseObject({ data: z.array(z.looseObject({ id: z.string() })) })
-		.parse(await sendAuthorized(ctx, 'workspaces.list', {}));
 	let refused: ApiError | undefined;
-	for (const { id } of data.slice(0, 10))
-		try {
-			return { workspace_id: id, all: await hooksIn(ctx, id) };
-		} catch (error) {
-			if (!(error instanceof ApiError && error.status === 403)) throw error;
-			refused = error;
-		}
+	for (let page = 1, last = 1; page <= last; page++) {
+		const { data, last_page } = workspacePage.parse(
+			await sendAuthorized(ctx, 'workspaces.list', { page, per_page: 100 }),
+		);
+		last = last_page ?? 1;
+		for (const { id } of data)
+			try {
+				return { workspace_id: id, all: await hooksIn(ctx, id) };
+			} catch (error) {
+				if (!(error instanceof ApiError && error.status === 403)) throw error;
+				refused = error;
+			}
+	}
 	if (refused) throw refused;
 	throw new WebhookSubscribeError(
 		'not_supported',
@@ -315,11 +322,15 @@ export const webhookContract = {
 						ROTATE,
 					),
 				);
-			// This one works by now. A second one that stays does not undo that.
-			await Promise.allSettled(
-				others.map(({ id }) => remove(ctx, workspace_id, id)),
-			);
-			return { vendorId: own.id + '@' + markOf(target), secret: data.secret };
+			// This one works by now. A second one that stays does not undo that, but
+			// unsubscribe has to know it.
+			const kept = [own.id];
+			for (const { id } of others)
+				await remove(ctx, workspace_id, id).catch(() => kept.push(id));
+			return {
+				vendorId: kept.join(',') + '@' + markOf(target),
+				secret: data.secret,
+			};
 		}
 		if (all.length >= 5)
 			throw new WebhookSubscribeError(
@@ -343,12 +354,13 @@ export const webhookContract = {
 		return { vendorId: data.id + '@' + markOf(target) };
 	},
 	async unsubscribe(ctx: Account, { vendorId }) {
-		const [wanted, mark] = vendorId.split('@');
+		const [ids = '', mark] = vendorId.split('@');
+		const ours = ids.split(',');
 		const { workspace_id, all } = await ownHooks(ctx);
-		// Only this webhook, and only while it is on our address: a newer one can be there
-		// by now, or the key can belong to another account.
+		// Only these webhooks, and only while they are on our address: a newer one can be
+		// there by now, or the key can belong to another account.
 		for (const { id, url } of all)
-			if (id === wanted && markOf(url) === mark)
+			if (ours.includes(id) && markOf(url) === mark)
 				await remove(ctx, workspace_id, id);
 	},
 } satisfies PluginWebhookContract;

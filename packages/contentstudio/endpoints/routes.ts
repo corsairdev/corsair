@@ -246,7 +246,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace a post that is not published yet: its text, accounts, schedule and options. Send the whole post, because what you leave out is removed. posts.get names some of it differently (common.content for content, campaign for campaign_id) and does not show the TikTok and Instagram overrides, collaborators on Facebook, trial reels, or the TikTok cover, organic and commercial settings: ask the person before you replace a post that may have them. now publishes it at once. A repeat that is enabled adds more posts, also if the post repeats already. approval_workflow can also restart or remove a review. ContentStudio attaches a workflow after it saves the post, and only warns when that fails. So this reads the workflow first and refuses one that is missing, a draft or without members, and it reports the post with an error when a warning comes back. It does not say that an approved post is reviewed again after a change: send approval or approval_workflow if it has to be. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.',
+			'Replace a post that is not published yet: its text, accounts, schedule and options. Send the whole post, because what you leave out is removed. posts.get names some of it differently (common.content for content, campaign for campaign_id) and does not show the TikTok and Instagram overrides, collaborators on Facebook, trial reels, or the TikTok cover, organic and commercial settings: ask the person before you replace a post that may have them. now publishes it at once. A repeat that is enabled adds more posts, also if the post repeats already. approval_workflow can also restart or remove a review. ContentStudio attaches a workflow after it saves the post, and only warns when that fails. So this reads the workflow first and refuses one that is missing, a draft or without members, and it reports the post with an error when a warning comes back. ContentStudio does not say that an approved post is reviewed again after a change: send approval or approval_workflow if it has to be. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.',
 	},
 	'posts.delete': {
 		method: 'DELETE',
@@ -511,7 +511,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create an approval workflow with up to 5 levels. It is used when a post names it or when it becomes the default.',
+			'Create an approval workflow with up to 5 levels. It is used when a post names it or when it becomes the default. A draft with levels nobody is in yet can be saved with is_draft true.',
 	},
 	'approvalWorkflows.update': {
 		method: 'PUT',
@@ -519,7 +519,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an approval workflow, so other people may decide what is published. levels replaces all levels. With confirmed, posts that are in review move to the new levels too.',
+			'Change an approval workflow, so other people may decide what is published. levels replaces all levels. With confirmed, posts that are in review move to the new levels too. As a draft it reviews nothing.',
 	},
 	'approvalWorkflows.setDefault': {
 		method: 'PUT',
@@ -756,7 +756,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create an automation that publishes a set of posts again and again on a schedule, by itself. Unless its schedule has an end_time, it goes on until evergreenAutomations.setActive or delete stops it. ContentStudio does not say who sees a video that an automation publishes on YouTube or TikTok.',
+			'Create an automation that publishes a set of posts again and again on a schedule, by itself. With the schedule_type fix it stops at end_time. Otherwise it goes on until evergreenAutomations.setActive or delete stops it. ContentStudio does not say who sees a video that an automation publishes on YouTube or TikTok.',
 	},
 	'evergreenAutomations.addPosts': {
 		method: 'POST',
@@ -828,7 +828,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send a direct message to a person on Facebook or Instagram. Use the same idempotency_key if you try again.',
+			'Send a direct message to a person on Facebook or Instagram. A 409 can mean that nobody knows whether it arrived: read the conversation with inbox.listMessages before you try again.',
 		headers: { 'Idempotency-Key': 'idempotency_key' },
 		form: true,
 	},
@@ -861,7 +861,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Comment on a published post as the account, or answer a comment with comment_id. Everyone who sees the post can see it.',
+			'Comment on a published post as the account, or answer a comment with comment_id. A 409 can mean that nobody knows whether it arrived: read the comments before you try again. Everyone who sees the post can see it.',
 		headers: { 'Idempotency-Key': 'idempotency_key' },
 		form: true,
 	},
@@ -871,7 +871,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Answer a Facebook comment with a private message to the person who wrote it.',
+			'Answer a Facebook comment with a private message to the person who wrote it. A 409 can mean that nobody knows whether it arrived: look before you try again.',
 		headers: { 'Idempotency-Key': 'idempotency_key' },
 		form: true,
 	},
@@ -1183,6 +1183,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'List the best posts of an X account in a period.',
+		csv: ['tweet_type'],
 	},
 	'analytics.getTweet': {
 		method: 'GET',
@@ -1214,6 +1215,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'List the best pins of an account in a period.',
+		csv: ['media_type'],
 	},
 	'analytics.getYouTubeVideo': {
 		method: 'GET',

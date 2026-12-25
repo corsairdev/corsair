@@ -304,6 +304,8 @@ export async function send(
 	const refused = response.ok && !mixed && saysNo(value, route.empty);
 	if (!response.ok || refused) {
 		const status = refused ? innerStatus(value) : response.status;
+		// On a route that sends, 409 also stands for a delivery nobody is sure of.
+		const unsure = status === 409 && Boolean(route.headers);
 		throw new ApiError(
 			{ method: route.method, url: id },
 			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
@@ -313,12 +315,13 @@ export async function send(
 				status +
 				'. ' +
 				(hint(value) ??
+					(unsure ? 'This may have been delivered already' : undefined) ??
 					reasons[status] ??
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 				shortCode(errorCode(value), key) +
 				refusedFields(value) +
 				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+				(status >= 500 || status === 408 || unsure ? warning : ''),
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -348,6 +351,7 @@ export async function send(
 }
 
 type Caller = { key: string };
+// IDs come back as text or as numbers.
 const accountId = z.union([z.string(), z.number()]).transform(String);
 const accountPage = z.looseObject({
 	data: z.array(z.looseObject({ id: accountId, platform: z.string() })),
@@ -414,7 +418,7 @@ async function checkVideos(ctx: Caller, id: Id, args: Fields) {
 const reviewed = z.looseObject({
 	approval: z.json().optional(),
 	approval_workflow: z
-		.looseObject({ workflow_id: z.string().optional() })
+		.looseObject({ workflow_id: accountId.optional() })
 		.optional(),
 });
 const workflowReply = z.looseObject({
@@ -449,7 +453,7 @@ async function checkReview(ctx: Caller, id: Id, args: Fields) {
 }
 const savedPost = z.looseObject({
 	data: z.looseObject({
-		id: z.string().nullish(),
+		id: accountId.nullish(),
 		warning: z.string().nullish(),
 	}),
 });
@@ -469,7 +473,7 @@ export async function sendAuthorized(
 		throw new Error(
 			'ContentStudio accepted ' +
 				id +
-				(/^\w{1,64}$/.test(post.id ?? '') ? ' as post ' + post.id : '') +
+				(/^[\w-]{1,64}$/.test(post.id ?? '') ? ' as post ' + post.id : '') +
 				', but with a warning: the review was perhaps not attached, and the post can go out without it. Read the post with posts.get and send the review with posts.update. Check the outcome before retrying.',
 		);
 	return reply;

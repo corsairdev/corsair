@@ -6,17 +6,19 @@ description: "Plan, schedule, approve and measure social media posts in ContentS
 
 Use **ContentStudio** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Generate the key in ContentStudio under Settings, then API Keys. It works with the rights of the person who made it, in every workspace they belong to. The plan sets how many API requests you have each month: `workspaces.getLimits` shows what is left. **Every event that ContentStudio sends counts as one of them.** The connection asks for all events of this page, so a busy inbox can use up the month. If that happens, `webhookEndpoints.update` can take events off.
+Generate the key in ContentStudio under Settings, then API Keys. It works with the rights of the person who made it, in every workspace they belong to. The plan sets how many API requests you have each month: `workspaces.getLimits` shows what is left. **Every event that ContentStudio sends counts as one of them.** The connection asks for all events of this page, so a busy inbox can use up the month. If that happens, `webhookEndpoints.update` can take events off. Connecting again turns all of them back on.
 
 Start with `workspaces.list`, then `accounts.list` for the IDs of the social accounts. Every post, queue and report takes those account IDs.
 
-What this plugin publishes is public. `posts.create` publishes, schedules or queues a post, and `posts.createDraft` saves one that nobody outside ContentStudio sees. To change a scheduled post, send the whole post to `posts.update`: what you leave out is removed. `posts.get` shows most of a post, and the text of `posts.update` names what it leaves out. A post for review can't go out with `now`. ContentStudio saves a post even when it can't attach the review, and only warns. The plugin therefore reads the approval workflow first, and gives an error with the ID of the post when a warning comes back. ContentStudio doesn't say that an approved post is reviewed again after a change, so send the review again if it has to be.
+Operations that publish, answer in public, invite people or open a link to others are marked as destructive. That label holds a call for approval only when your app sets a permission mode such as `cautious`: without one, every call goes through.
+
+What this plugin publishes is public. `posts.create` publishes, schedules or queues a post, and `posts.createDraft` saves one that nobody outside ContentStudio sees. To change a scheduled post, send the whole post to `posts.update`: what you leave out is removed. `posts.get` shows most of a post, and the text of `posts.update` names what it leaves out. A post for review can't go out with `now`. ContentStudio saves a post even when it can't attach the review, and only warns. The plugin therefore reads the approval workflow first, and gives an error when a warning comes back, with the ID of the post if ContentStudio sent a usable one. The post is saved by then and can go out on time, so look at it right away. ContentStudio doesn't say that an approved post is reviewed again after a change, so send the review again if it has to be.
 
 With `workspaces.setPublishing`, Instagram posts can be set to `mobile`: a person then has to publish each one by hand after a push notification.
 
-Every reply in the inbox, except notes, goes to a person or to the public.
+Every reply in the inbox, except notes, goes to a person or to the public. When ContentStudio answers one with 409, it can have arrived all the same. Read the conversation before you send it again.
 
-RSS and evergreen automations publish by themselves once they are on, and an evergreen one goes on until its `end_time` or until someone stops it. ContentStudio doesn't say who sees a video that an automation puts on YouTube or TikTok. `workspaces.pausePosting` stops everything in a workspace, and automations stay locked after you resume.
+RSS and evergreen automations publish by themselves once they are on, and an evergreen one goes on until someone stops it. Only one with the `schedule_type` `fix` can end by itself, at its `end_time`. ContentStudio doesn't say who sees a video that an automation puts on YouTube or TikTok. `workspaces.pausePosting` stops everything in a workspace, and automations stay locked after you resume.
 
 Addresses of public links are left out of the lists, because anyone who has one can open it. Files are added to the library from a public link. Uploading a file from your computer, bulk upload of a CSV file and connecting Bluesky with an app password stay in the ContentStudio app.
 

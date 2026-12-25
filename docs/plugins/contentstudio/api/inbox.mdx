@@ -13,7 +13,7 @@ Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lis
 
 `inbox.addComment`
 
-Comment on a published post as the account, or answer a comment with comment_id. Everyone who sees the post can see it.
+Comment on a published post as the account, or answer a comment with comment_id. A 409 can mean that nobody knows whether it arrived: read the comments before you try again. Everyone who sees the post can see it.
 
 **Risk:** `destructive`
 
@@ -708,7 +708,7 @@ await corsair.contentstudio.api.inbox.search({
 
 `inbox.sendMessage`
 
-Send a direct message to a person on Facebook or Instagram. Use the same idempotency_key if you try again.
+Send a direct message to a person on Facebook or Instagram. A 409 can mean that nobody knows whether it arrived: read the conversation with inbox.listMessages before you try again.
 
 **Risk:** `destructive`
 
@@ -728,7 +728,7 @@ await corsair.contentstudio.api.inbox.sendMessage({
 | `workspace_id` | `number \| string` | Yes | — |
 | `conversation_id` | `number \| string` | Yes | The element_id of the conversation, from inbox.search. |
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | No | Your own text for this message. When you try again after an answer or an error, it is not sent twice. Two calls at the same moment can both be delivered. |
+| `idempotency_key` | `string` | No | Your own text for this message. Use the same one if you try again, so that ContentStudio can recognize it. After a 409, read the conversation first. Two calls at the same moment can both be delivered. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -773,7 +773,7 @@ await corsair.contentstudio.api.inbox.sendMessage({
 
 `inbox.sendPrivateReply`
 
-Answer a Facebook comment with a private message to the person who wrote it.
+Answer a Facebook comment with a private message to the person who wrote it. A 409 can mean that nobody knows whether it arrived: look before you try again.
 
 **Risk:** `destructive`
 
