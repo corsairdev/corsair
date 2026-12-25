@@ -64,7 +64,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			"Add a member to the Network. Mighty emails them a sign-in link unless send_welcome_email is false. An account that already has this email is reused and gets the name you send. The community's automations may message the member.",
+			"Add a member to the Network. Mighty emails them a sign-in link unless send_welcome_email is false. An account that already has this email is reused and gets the name you send. A host can manage everything in the Network. The community's automations may message the member.",
 	},
 	'members.updateName': {
 		method: 'PATCH',

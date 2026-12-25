@@ -846,8 +846,19 @@ export const mightynetworksEndpointInputSchemas = {
 	'me.get': z.strictObject({}),
 	'network.get': z.strictObject({}),
 	'members.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'members.get': z.strictObject({ id: segment.describe('ID of the member') }),
 	'members.findByEmail': z.strictObject({
@@ -901,18 +912,51 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'members.listSpaces': z.strictObject({
 		member_id: segment.describe('ID of the member'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'members.listPlans': z.strictObject({
 		member_id: segment.describe('The ID of the member'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'memberTags.list': z.strictObject({
 		member_id: segment.describe('ID of the member'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'memberTags.get': z.strictObject({
 		member_id: segment.describe('ID of the member'),
@@ -928,8 +972,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'memberBadges.list': z.strictObject({
 		member_id: segment.describe('ID of the member'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'memberBadges.get': z.strictObject({
 		member_id: segment.describe('ID of the member'),
@@ -944,8 +999,19 @@ export const mightynetworksEndpointInputSchemas = {
 		badge_id: segment.describe('ID of the badge'),
 	}),
 	'spaces.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'spaces.get': z.strictObject({
 		id: segment.describe('The ID of the space to fetch'),
@@ -975,8 +1041,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'spaceMembers.list': z.strictObject({
 		space_id: segment.describe('ID of the space'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'spaceMembers.get': z.strictObject({
 		space_id: segment.describe('ID of the space'),
@@ -1005,8 +1082,19 @@ export const mightynetworksEndpointInputSchemas = {
 		body: inBanRequest,
 	}),
 	'collections.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'collections.get': z.strictObject({
 		id: segment.describe('ID of the collection'),
@@ -1045,8 +1133,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'collections.reorderSpaces': z.strictObject({
 		id: segment.describe('ID of the collection'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 		body: inCollectionOrderRequest,
 	}),
 	'collections.delete': z.strictObject({
@@ -1054,8 +1153,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'posts.list': z.strictObject({
 		space_id: identifier.optional().describe('Filter posts by space ID'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'posts.get': z.strictObject({
 		id: segment.describe('The ID of the post to fetch'),
@@ -1110,8 +1220,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'comments.list': z.strictObject({
 		post_id: segment.describe('The ID of the post'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'comments.get': z.strictObject({
 		post_id: segment.describe('The ID of the post'),
@@ -1127,8 +1248,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'postReactions.list': z.strictObject({
 		post_id: segment.describe('The ID of the post'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'postReactions.add': z.strictObject({
 		post_id: segment.describe('The ID of the post'),
@@ -1139,8 +1271,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'commentReactions.list': z.strictObject({
 		comment_id: segment.describe('The ID of the comment'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'commentReactions.add': z.strictObject({
 		comment_id: segment.describe('The ID of the comment'),
@@ -1151,8 +1294,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'polls.list': z.strictObject({
 		space_id: identifier.optional().describe('Filter polls by space ID'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'polls.get': z.strictObject({
 		id: segment.describe('ID of the poll or question'),
@@ -1209,8 +1363,19 @@ export const mightynetworksEndpointInputSchemas = {
 		id: segment.describe('ID of the poll or question'),
 	}),
 	'events.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'events.get': z.strictObject({ id: segment.describe('ID of the event') }),
 	'events.create': z.strictObject({ body: inEventCreateRequest }),
@@ -1314,8 +1479,19 @@ export const mightynetworksEndpointInputSchemas = {
 		instance_at: moment
 			.optional()
 			.describe('Filter RSVPs for a specific recurring event instance'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'rsvps.get': z.strictObject({
 		event_id: segment.describe('ID of the event'),
@@ -1365,8 +1541,19 @@ export const mightynetworksEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Filter by visibility status (posted, hidden, pending)'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'courseworks.get': z.strictObject({
 		space_id: segment.describe('The ID of the course (space)'),
@@ -1468,8 +1655,19 @@ export const mightynetworksEndpointInputSchemas = {
 		id: segment.describe('The ID of the coursework item to delete'),
 	}),
 	'plans.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'plans.get': z.strictObject({
 		id: segment.describe('The ID of the plan to retrieve'),
@@ -1479,8 +1677,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'planMembers.list': z.strictObject({
 		plan_id: segment.describe('The ID of the plan'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'planMembers.get': z.strictObject({
 		plan_id: segment.describe('The ID of the plan'),
@@ -1496,8 +1705,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'planInvites.list': z.strictObject({
 		plan_id: segment.describe('The ID of the plan'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'planInvites.get': z.strictObject({
 		plan_id: segment.describe('The ID of the plan'),
@@ -1533,8 +1753,19 @@ export const mightynetworksEndpointInputSchemas = {
 			.optional()
 			.describe("Filter by status: 'canceled' for archived subscriptions"),
 		member_id: identifier.optional().describe('Filter by member (user) ID'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'subscriptions.get': z.strictObject({
 		id: segment.describe('Subscription ID'),
@@ -1551,8 +1782,19 @@ export const mightynetworksEndpointInputSchemas = {
 	'purchases.list': z.strictObject({
 		plan_id: identifier.optional().describe('Filter by plan ID'),
 		member_id: identifier.optional().describe('Filter by member ID (user ID)'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'purchases.get': z.strictObject({
 		id: segment.describe('ID of the purchase'),
@@ -1569,8 +1811,19 @@ export const mightynetworksEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Filter invites by recipient email address'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'invites.send': z.strictObject({ body: inInviteRequest }),
 	'invites.update': z.strictObject({
@@ -1604,8 +1857,19 @@ export const mightynetworksEndpointInputSchemas = {
 		id: segment.describe('The ID of the invite to update'),
 	}),
 	'tags.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'tags.get': z.strictObject({ id: segment.describe('ID of the tag') }),
 	'tags.create': z.strictObject({ body: inTagRequest }),
@@ -1627,8 +1891,19 @@ export const mightynetworksEndpointInputSchemas = {
 	}),
 	'tags.delete': z.strictObject({ id: segment.describe('ID of the tag') }),
 	'badges.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'badges.get': z.strictObject({ id: segment.describe('ID of the badge') }),
 	'badges.create': z.strictObject({ body: inBadgeRequest }),
@@ -1662,8 +1937,19 @@ export const mightynetworksEndpointInputSchemas = {
 			.describe(
 				'Filter by response type. Valid values: tag, badge, dropdown_single_select, dropdown_multi_select, text_short, text_long, number, boolean, date, location, multi_location, date_range, recurring_date, url, phone_number. Invalid values are ignored.',
 			),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'profileFields.get': z.strictObject({
 		id: segment.describe('ID of the profile field'),
@@ -1723,8 +2009,19 @@ export const mightynetworksEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Search term to filter options by title'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'profileFieldOptions.get': z.strictObject({
 		custom_field_id: segment.describe('ID of the profile field'),
@@ -1757,8 +2054,19 @@ export const mightynetworksEndpointInputSchemas = {
 	'profileAnswers.list': z.strictObject({
 		custom_field_id: segment.describe('ID of the profile field'),
 		member_id: segment.describe('ID of the member'),
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 	'profileAnswers.get': z.strictObject({
 		custom_field_id: segment.describe('ID of the profile field'),
@@ -1849,8 +2157,19 @@ export const mightynetworksEndpointInputSchemas = {
 		member_id: segment.describe('ID of the member'),
 	}),
 	'abuseReports.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number for pagination'),
-		per_page: z.number().int().optional().describe('Items per page (max 100)'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number for pagination'),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Items per page (max 100)'),
 	}),
 };
 export const mightynetworksEndpointOutputSchemas = {
