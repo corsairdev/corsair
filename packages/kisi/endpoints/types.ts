@@ -5227,14 +5227,10 @@ export const kisiEndpointInputSchemas = {
 				.describe('When the schedule ends at. Seconds are ignored.'),
 			starts_at_time: clock
 				.optional()
-				.describe(
-					'When a recurring schedule starts on its days, as hh:mm. Leave both out for the whole day.',
-				),
+				.describe('When a recurring schedule starts on its days, as hh:mm.'),
 			ends_at_time: clock
 				.optional()
-				.describe(
-					'When a recurring schedule ends on its days, as hh:mm. Leave both out for the whole day.',
-				),
+				.describe('When a recurring schedule ends on its days, as hh:mm.'),
 		})
 		.refine(
 			(value) => Object.keys(value).length > 1,
