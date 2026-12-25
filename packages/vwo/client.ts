@@ -12,6 +12,7 @@ function problem(_status: number, body: unknown): Problem {
 	return { code: Object(Array.isArray(list) ? list[0] : undefined).code };
 }
 
+const MARK = '[set]';
 /** The name VWO wraps the values of a change in. */
 const WRAP: Partial<Record<Id, string>> = {
 	'campaigns.update': 'campaigns',
@@ -25,6 +26,10 @@ const WRAP: Partial<Record<Id, string>> = {
 };
 
 function prepare(id: Id, args: Loose): Loose {
+	if (routes[id].method !== 'GET' && JSON.stringify(args).includes(`"${MARK}"`))
+		throw new Error(
+			`VWO ${id}: ${MARK} stands for a value this plugin does not show, so saving it would replace the real one. Nothing was changed.`,
+		);
 	const name = WRAP[id];
 	if (name) {
 		const inPath = new Set(
@@ -71,7 +76,7 @@ function closed(value: unknown): unknown {
 			/^(token|sdk_?key|api_?key|password|secret)$/i.test(name) &&
 			typeof inner === 'string' &&
 			inner
-				? '[set]'
+				? MARK
 				: closed(inner),
 		]),
 	);

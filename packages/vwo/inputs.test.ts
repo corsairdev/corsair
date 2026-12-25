@@ -78,6 +78,15 @@ test.each([
 	['flags.create', holds('int', '10')],
 	['flags.create', holds('json', 'a')],
 	['flags.update', { feature: 'a' }],
+	[
+		'flags.create',
+		{
+			...flag,
+			variables: [
+				{ id: 1, variableName: 'a', dataType: 'string', defaultValue: 'b' },
+			],
+		},
+	],
 	['workspaces.setEnabled', { enabled: false }],
 	['workspaces.listActivity', { startTime: 5, endTime: 4 }],
 	['attributeLists.replace', { list_id: 1, values: [] }],

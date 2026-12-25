@@ -78,9 +78,19 @@ const FITS: Record<string, (value: unknown) => boolean> = {
 	boolean: (value) => typeof value === 'boolean',
 	json: (value) => typeof value === 'object' && value !== null,
 };
-const variable = () =>
+/** One line with text in it. */
+const attributeValue = () =>
+	z
+		.string()
+		.refine(
+			(value) => Boolean(value.trim()) && !/[\r\n]/.test(value),
+			'Give one line of text per value',
+		);
+/** Variables that exist already have an id, which variations refer to. */
+const variable = (saved = false) =>
 	z
 		.strictObject({
+			...(saved ? { id: z.number().int().positive().optional() } : {}),
 			variableName: z.string().min(1),
 			dataType: z.enum(['string', 'int', 'float', 'boolean', 'json']),
 			defaultValue: z.json(),
@@ -1094,10 +1104,12 @@ export const vwoEndpointInputSchemas = {
 				.optional()
 				.describe('Metrics to measure, at least one'),
 			variables: z
-				.array(variable())
+				.array(variable(true))
 				.min(1)
 				.optional()
-				.describe('Variables. The default must match the type'),
+				.describe(
+					'All variables, each with the id that flags.get gave. A new one has none. The default must match the type',
+				),
 			variations: z
 				.array(
 					z.strictObject({
@@ -1599,7 +1611,7 @@ export const vwoEndpointInputSchemas = {
 			.optional()
 			.describe('What it holds, up to 50 characters'),
 		values: z
-			.array(z.string().regex(/^[^\r\n]*\S[^\r\n]*$/))
+			.array(attributeValue())
 			.min(1)
 			.describe(
 				'Values, one per user or item. No email addresses, phone numbers or names: VWO asks for hashed or anonymous IDs',
@@ -1629,7 +1641,7 @@ export const vwoEndpointInputSchemas = {
 			.optional()
 			.describe('What it holds, up to 50 characters'),
 		values: z
-			.array(z.string().regex(/^[^\r\n]*\S[^\r\n]*$/))
+			.array(attributeValue())
 			.min(1)
 			.describe(
 				'Values, one per user or item. No email addresses, phone numbers or names: VWO asks for hashed or anonymous IDs',

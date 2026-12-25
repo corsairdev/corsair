@@ -67,7 +67,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Save an unfinished campaign. VWO shows the whole draft in the request and does not say what happens to parts left out, so read the draft with drafts.get, change it, and give all of it back.',
+			'Save an unfinished campaign. VWO shows the whole draft in the request and does not say what happens to parts left out, so read the draft with drafts.get, change it, and give all of it back. Values that show as [set] are hidden here and are refused: such a draft has to be changed in VWO.',
 	},
 	'drafts.delete': {
 		method: 'DELETE',
@@ -123,7 +123,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Start, pause, stop, trash or restore campaigns. RUNNING shows the test to real visitors at once.',
+			'Start, pause, stop, trash or restore campaigns. RUNNING shows the test to real visitors at once. The reply names the status they have now: check that it is the one you asked for.',
 	},
 	'goals.list': {
 		method: 'GET',

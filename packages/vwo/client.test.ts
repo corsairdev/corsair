@@ -30,6 +30,46 @@ it('hides the SDK keys of environments', async () => {
 	});
 });
 
+it('refuses to save a draft or flag with a hidden value in it', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			_data: { draftId: 1, type: 'ab', variations: [], push: { token: 'x1' } },
+		}),
+	);
+	const { _data: draft } = await app.drafts.get({ ...at, draft_id: 1 });
+	expect(draft).toMatchObject({ push: { token: '[set]' } });
+	await expect(
+		// What the read gave, sent back as it is.
+		app.drafts.update({ ...at, draft_id: 1, body: draft as never }),
+	).rejects.toThrow('Nothing was changed');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('sends variables back as a read gave them, with their id', async () => {
+	const variables = [
+		{
+			id: 1,
+			variableName: 'a',
+			dataType: 'string' as const,
+			defaultValue: 'b',
+		},
+	];
+	mock.mockResolvedValueOnce(Response.json({ _data: { id: 1 } }));
+	await app.flags.update({ ...at, feature: 'a', variables });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		variables,
+	});
+});
+
+it('checks a long value quickly', async () => {
+	const values = [`${'a'.repeat(200_000)}\nB`];
+	const start = performance.now();
+	await expect(
+		app.attributeLists.create({ ...at, name: 'a', values }),
+	).rejects.toThrow('one line');
+	expect(performance.now() - start).toBeLessThan(1000);
+});
+
 it('leaves out the address that changes the payment method', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({
