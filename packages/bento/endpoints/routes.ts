@@ -612,9 +612,9 @@ export const routes = {
 		body: 'json',
 		site: true,
 		wrap: 'broadcast',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the name, subject or text of a draft broadcast. What you leave out stays. It looks at the broadcast first and refuses one that is not a draft: use broadcasts.update for a scheduled one.',
+			'Change the name, subject or text of a draft broadcast. What you leave out stays. It looks at the broadcast first and refuses one that is not a draft: use broadcasts.update for a scheduled one. If someone approves the draft at the same moment, the new text can still go out.',
 	},
 	'broadcasts.update': {
 		method: 'PATCH',

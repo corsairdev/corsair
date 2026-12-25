@@ -103,10 +103,13 @@ function parse(text: string) {
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
-	const { error, errors, success, ok } = Object(data);
+	const { error, errors, success, ok, status } = Object(data);
 	return (
 		success === false ||
 		ok === false ||
+		// In a read, a status can be that of the record.
+		(route.riskLevel !== 'read' &&
+			/^(error|fail(ed|ure)?)$/i.test(String(status))) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
@@ -183,7 +186,7 @@ async function encode(
 	if (route.body === 'raw') {
 		// The input schema for a raw body is FileInputSchema.
 		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 100 * MB,
+			maxBytes: 1 * MB,
 			httpsOnly: true,
 		});
 		headers['Content-Type'] = file.contentType;
@@ -208,7 +211,7 @@ async function encode(
 				// The input schema for a file field is FileInputSchema.
 				(
 					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
+						maxBytes: 1 * MB,
 						httpsOnly: true,
 					})
 				).file,

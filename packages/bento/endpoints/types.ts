@@ -30,13 +30,11 @@ const segmentId = z.union([
 	z.number(),
 	z.string().regex(/\S/, 'must not be empty'),
 ]);
-const names = (value: string | string[]) => [
-	...new Set(
-		(Array.isArray(value) ? value : value.split(','))
-			.map((name) => name.trim())
-			.filter(Boolean),
-	),
-];
+/** A name given twice counts twice: it goes out twice, and Bento does not say how it counts. */
+const names = (value: string | string[]) =>
+	(Array.isArray(value) ? value : value.split(','))
+		.map((name) => name.trim())
+		.filter(Boolean);
 const tags = z.union([z.array(z.string()), z.string()]).refine((value) => {
 	const all = names(value);
 	return all.length <= 20 && all.every((name) => name.length <= 100);
@@ -2101,6 +2099,7 @@ export const bentoEndpointOutputSchemas = {
 					email_templates: z.array(map).nullish(),
 					triggers: z.array(workflowNodeReply).nullish(),
 					nodes: z.array(workflowNodeReply).nullish(),
+					diagram_revision: z.string().nullish(),
 				})
 				.nullish(),
 		}),

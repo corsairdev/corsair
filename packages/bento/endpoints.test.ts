@@ -153,7 +153,9 @@ it('covers every operation', () => {
 
 it('accepts every example in the API reference', () => {
 	// The vendor's own requests are in the list, not only the ones from our docs.
-	expect(examples.filter((e) => e.vendor).length).toBeGreaterThan(0);
+	expect(
+		examples.filter((e) => e.vendor && 'input' in e).length,
+	).toBeGreaterThanOrEqual(17);
 	const refused: string[] = [];
 	for (const example of examples) {
 		const io = 'input' in example ? 'input' : 'output';
@@ -215,7 +217,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of ['', ' \n', '{}', '{"id":1}', '[]', 'true']) {
+		for (const body of ['', ' \n', '{}', '[]', 'true', '{"success":true}']) {
 			mock.mockResolvedValueOnce(new Response(body));
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
@@ -223,7 +225,16 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
+			['{"status":"error"}', 'the answer reports an error'],
+			['{"message":"private"}', 'a shape this operation does not know'],
 		] as const) {
+			// Where a reply is documented as an open object, a message is one.
+			const schema: z.ZodType = bentoEndpointSchemas[c.id].output;
+			if (
+				body.includes('message') &&
+				schema.safeParse(JSON.parse(body)).success
+			)
+				continue;
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
 				() => new Error('no failure'),

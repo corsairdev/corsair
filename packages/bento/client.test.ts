@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { endpointMeta } from './endpoints';
 import { bento } from './index';
 
 const mock = jest.spyOn(globalThis, 'fetch');
@@ -25,7 +26,9 @@ const reply = (body: unknown, status = 200) =>
 // Any call that should fail, whatever it returns.
 const failed = (call: Promise<unknown>) =>
 	call.then(
-		() => new Error('no failure'),
+		() => {
+			throw new Error('The call did not fail.');
+		},
 		(error: Error) => error,
 	);
 const url = () => new URL(String(mock.mock.calls.at(-1)![0]));
@@ -162,6 +165,8 @@ test('an audience is what the caller gave, or everyone on purpose', async () => 
 		{ segment_id: ' ' },
 		{ segment_id: 1, exclusive_tags: [] },
 		{ segment_id: 1, exclusive_tags: many(21) },
+		// The same name again takes one of the 20 places.
+		{ segment_id: 1, exclusive_tags: [...Array(20).fill('a'), 'vip'] },
 		{ segment_id: 1, exclusive_tags: many(21).join(',') },
 		{ segment_id: 1, exclusive_tags: ['x'.repeat(101)] },
 	];
@@ -254,6 +259,48 @@ test('changes the text of a draft only', async () => {
 	expect(url().pathname).toBe('/api/v1/fetch/broadcasts/7');
 	expect(url().search).toBe('?site_uuid=site');
 	expect(body()).toEqual({ broadcast: { subject: 'New' } });
+});
+
+test('changing the text of a broadcast needs approval', () => {
+	// Someone can approve the draft between the check and the change.
+	expect(endpointMeta['broadcasts.updateContent'].riskLevel).toBe(
+		'destructive',
+	);
+});
+
+test('the revision of a workflow goes into a proposal as it comes', async () => {
+	const diagram_revision = '3f9a1c0b7e2d4a65';
+	reply({
+		data: { id: '42', type: 'workflow', attributes: { diagram_revision } },
+	});
+	const { data } = await api.workflows.get({ id: 42 });
+	reply({ data: { id: 'prop_1', type: 'proposal', attributes: {} } });
+	await api.workflows.propose({
+		id: 42,
+		summary: 'Wait two days',
+		patch: { remove_nodes: ['old'] },
+		base_revision: data.attributes?.diagram_revision ?? undefined,
+	});
+	expect(JSON.stringify(body())).toContain(
+		`"base_revision":"${diagram_revision}"`,
+	);
+});
+
+test('refuses an image above 1 MB before anything goes out', async () => {
+	const file = (bytes: number) => ({
+		base64: Buffer.alloc(bytes, 1).toString('base64'),
+		filename: 'a.png',
+		contentType: 'image/png',
+	});
+	await expect(
+		api.images.upload({ file: file(1024 * 1024 + 1) }),
+	).rejects.toThrow('larger than the 1 MB limit');
+	expect(mock).not.toHaveBeenCalled();
+	reply({
+		data: { id: '1', attributes: { url: 'https://example.com/a.png' } },
+	});
+	await api.images.upload({ file: file(1024 * 1024) });
+	expect(mock).toHaveBeenCalledTimes(1);
 });
 
 test('returns what worked when only some records were refused', async () => {
