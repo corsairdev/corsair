@@ -153,7 +153,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			"Put a customer on a paid plan. Uscreen can charge them. The store's automations may email them unless skip_automations is true.",
+			"Put a customer on a paid plan. Uscreen can charge them. Someone who never had a trial gets the free trial of the plan, unless you send with_manual_billing true or perform_action_at. The store's automations may email them unless skip_automations is true.",
 	},
 	'subscriptions.cancel': {
 		method: 'DELETE',
@@ -161,7 +161,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Cancel the active subscription of a customer. Subscriptions bought through Apple, Google, Roku or Amazon cannot be canceled here. The result is null when they have none.',
+			'Cancel the active subscription of a customer. It ends at once, not at the end of the billing period. Subscriptions bought through Apple, Google, Roku or Amazon cannot be canceled here. The result is null when they have none.',
 	},
 	'groups.list': {
 		method: 'GET',

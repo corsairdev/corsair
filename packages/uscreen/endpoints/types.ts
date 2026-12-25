@@ -267,6 +267,7 @@ const inGroupPost = z.strictObject({
 	number_of_seats: z
 		.number()
 		.int()
+		.min(1)
 		.optional()
 		.describe(
 			'Number of seats in the group. If not provided or nil, no seat limits will be applied.',
@@ -574,7 +575,11 @@ export const uscreenEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe("Value for store's custom user field 3"),
-				add_tags: tagNames.optional(),
+				add_tags: tagNames
+					.optional()
+					.describe(
+						'A name that does not exist yet becomes a new tag, also when it is a typo. The automations for a tag, or for any tag, then run.',
+					),
 				remove_tags: tagNames.optional(),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
@@ -583,7 +588,7 @@ export const uscreenEndpointInputSchemas = {
 		id: segment.describe('The ID or the email address.'),
 		body: z
 			.strictObject({
-				email: z.string().optional().describe("New customer's email"),
+				email: email.optional().describe("New customer's email"),
 				password: z
 					.string()
 					.optional()

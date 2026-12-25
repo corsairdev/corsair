@@ -231,6 +231,23 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'customers.updateAccount',
+		{ id: 1, body: { email: 'a***@example.org' } },
+		'body.email',
+	],
+	[
+		'groups.create',
+		{
+			body: {
+				name: 'a',
+				billing_email: 'a@example.org',
+				plan_id: 1,
+				number_of_seats: 0,
+			},
+		},
+		'body.number_of_seats',
+	],
 	['customers.update', { id: 1, body: { tags: ['a'] } }, 'body'],
 	['customers.update', { id: 1, body: {} }, 'body'],
 	[
