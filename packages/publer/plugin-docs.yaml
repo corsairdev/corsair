@@ -1,0 +1,323 @@
+displayName: Publer
+domain: publer.com
+description: Schedule and publish social media posts with Publer, manage drafts, media and labels, and read analytics.
+category: social
+readmeAuthLine: In Publer, open Settings → Access & Login → API Keys and create a key with the workspaces, accounts, posts
+  and media scopes. The API needs the Business plan.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+    workspace_id:
+      label: Workspace ID
+      needed_for: calls that do not name a workspace
+      example: 665f1a2b3c4d5e6f7a8b9c0d
+  check:
+    op: users.me
+overviewNote: 'In Publer, open Settings → Access & Login → API Keys and create a key with the workspaces, accounts, posts
+  and media scopes. The API needs the Business plan.
+
+
+  Almost every call works in one workspace. Save its ID as `workspace_id`, or pass `workspace_id` with a call to use another
+  one. `workspaces.list` shows the IDs.
+
+
+  Creating or publishing posts, importing media from a link and exporting analytics run in the background and return a `job_id`.
+  Check `jobs.get` until the status is `complete`. Publer returns the result of a job once, so read `payload.failures` the
+  first time.
+
+
+  To post with a picture or video, upload it with `media.upload` or `media.importFromUrl` first and use its ID in the post.
+  `posts.saveDrafts` and `posts.saveIdeas` publish nothing. `posts.schedule` without a time puts the post in the next free
+  slot of the account''s posting schedule.
+
+
+  Pages count from 0. Publer allows 100 requests in two minutes for each user.
+
+
+  [API reference](https://publer.com/docs/api-reference/introduction)'
+examples:
+  read:
+    path: users.me
+    title: Check the connection
+    args: {}
+apiExamples:
+  users.me:
+    args: {}
+  workspaces.list:
+    args: {}
+  workspaces.get:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+  workspaces.listSignatures:
+    args:
+      workspace_id: ws1
+      accounts:
+      - 66db83154e299efa19a2d8eb
+  workspaces.listMediaOptions:
+    args:
+      workspace_id: ws1
+      accounts:
+      - 66db83154e299efa19a2d8eb
+  accounts.list:
+    args: {}
+  accounts.get:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+  posts.list:
+    args:
+      state:
+      - scheduled
+      - draft
+      from: '2025-05-15'
+      to: '2025-05-31'
+      page: 1
+      account_ids:
+      - 66db83154e299efa19a2d8eb
+  posts.get:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+  posts.schedule:
+    args:
+      posts:
+      - id: spring-launch-1
+        networks:
+          facebook:
+            type: photo
+            text: Meet the new product
+            media:
+            - id: 6813892b5ec8b1e65235ae9e
+              type: photo
+              caption: Product on white background
+          twitter:
+            type: status
+            text: It is here
+        accounts:
+        - id: 66db83154e299efa19a2d8eb
+          scheduled_at: '2027-05-15T14:30:00Z'
+        - id: 66e973ac4e299e531f5dc034
+  posts.scheduleRecurring:
+    args:
+      posts:
+      - networks:
+          default:
+            type: status
+            text: 'Weekly reminder: check our latest updates'
+        accounts:
+        - id: 66f509f7db2797026a37ba76
+        recurring:
+          start_date: 2025-06-05T13:29+02:00
+          end_date: 2025-07-21T13:29+02:00
+          repeat: weekly
+          repeat_rate: 1
+          days_of_week:
+          - 1
+          - 4
+  posts.publish:
+    args:
+      posts:
+      - networks:
+          facebook:
+            type: status
+            text: Just published this update
+        accounts:
+        - id: 66db83154e299efa19a2d8eb
+  posts.saveDrafts:
+    args:
+      posts:
+      - networks:
+          facebook:
+            type: status
+            text: First Draft
+        accounts:
+        - id: 647a0edddb2797b89044e2c1
+          scheduled_at: '2025-06-23T10:43:00+02:00'
+  posts.saveIdeas:
+    args:
+      visibility: public
+      ideas:
+      - type: status
+        text: A public idea
+  posts.update:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+      body:
+        post:
+          text: New text
+          labels:
+          - name: Q4 Launch
+            color: '#E8613C'
+          details:
+            ai_generated: true
+  posts.reschedule:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+      body:
+        scheduled_at: '2026-10-14T09:30:00Z'
+  posts.changeState:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+      body:
+        post:
+          state: scheduled
+  posts.publishNow:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+  posts.remove:
+    args:
+      post_ids:
+      - 6810dec617eae6d55d7a5e5b
+  posts.removePublished:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+  jobs.get:
+    args:
+      job_id: 6810dec617eae6d55d7a5e5b
+  links.preview:
+    args:
+      url: https://example.com
+  labels.list:
+    args: {}
+  labels.listByType:
+    args:
+      type: post
+  labels.update:
+    args:
+      id: 665f1a2b3c4d5e6f7a8b9c0d
+      body:
+        name: Q4 Launch 2026
+        color: '#2C6A4C'
+  labels.remove:
+    args:
+      id: 665f1a2b3c4d5e6f7a8b9c0d
+      type: post
+  media.list:
+    args:
+      page: 0
+      types:
+      - photo
+      used:
+      - true
+      - false
+  media.get:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+  media.upload:
+    args:
+      file:
+        base64: iVBORw0KGgo=
+        filename: product.png
+        contentType: image/png
+      in_library: true
+      folder_id: 665f1a2b3c4d5e6f7a8b9c0d
+  media.importFromUrl:
+    args:
+      body:
+        media:
+        - url: https://example.com/photo.jpg
+          name: photo.jpg
+        type: single
+        in_library: true
+  media.update:
+    args:
+      id: 6810dec617eae6d55d7a5e5b
+      body:
+        media:
+          name: Spring hero
+          favorite: true
+  media.listFolders:
+    args:
+      parent_folder_id: 665f1a2b3c4d5e6f7a8b9c0d
+  media.createFolder:
+    args:
+      body:
+        name: Campaigns
+  media.updateFolder:
+    args:
+      id: 665f1a2b3c4d5e6f7a8b9c0d
+      body:
+        name: Campaigns 2027
+  media.removeFolder:
+    args:
+      id: 665f1a2b3c4d5e6f7a8b9c0d
+  media.moveToFolder:
+    args:
+      id: 665f1a2b3c4d5e6f7a8b9c0d
+      media_ids:
+      - 6810dec617eae6d55d7a5e5b
+  sounds.list:
+    args:
+      account_id: 66db83154e299efa19a2d8eb
+      type: music
+      q: summer
+  sounds.get:
+    args:
+      audio_id: '1234567890'
+      account_id: 66db83154e299efa19a2d8eb
+  locations.searchFacebook:
+    args:
+      q: Tirana
+  locations.searchInstagram:
+    args:
+      q: Tirana
+  locations.searchThreads:
+    args:
+      q: Tirana
+  analytics.listCharts:
+    args:
+      account_type: fb_page
+  analytics.getChartData:
+    args:
+      chart_ids:
+      - fans
+      account_id: 66db83154e299efa19a2d8eb
+      from: '2025-05-01'
+      to: '2025-05-31'
+  analytics.listPostInsights:
+    args:
+      account_id: 66db83154e299efa19a2d8eb
+      from: '2025-05-01'
+      to: '2025-05-31'
+      sort_by: engagement
+      sort_type: DESC
+      page: 0
+  analytics.listHashtags:
+    args:
+      from: '2025-05-01'
+      to: '2025-05-31'
+      sort_by: reach
+      account_id: 66db83154e299efa19a2d8eb
+  analytics.listHashtagPosts:
+    args:
+      hashtag: '#launch'
+      from: '2025-05-01'
+      to: '2025-05-31'
+      account_id: 66db83154e299efa19a2d8eb
+  analytics.getBestTimes:
+    args:
+      account_id: 66db83154e299efa19a2d8eb
+      from: '2025-05-01'
+      to: '2025-05-31'
+  analytics.listMembers:
+    args:
+      from: '2025-05-01'
+      to: '2025-05-31'
+  analytics.export:
+    args:
+      body:
+        format: csv
+        from: '2025-05-01'
+        to: '2025-05-31'
+        tab: overview
+  competitors.list:
+    args:
+      account_id: 66db83154e299efa19a2d8eb
+  competitors.getAnalytics:
+    args:
+      account_id: 66db83154e299efa19a2d8eb
+      from: '2025-05-01'
+      to: '2025-05-31'
+      sort_by: followers
+      sort_type: desc
