@@ -2346,11 +2346,17 @@ export const arizephoenixEndpointOutputSchemas = {
 				id: text.nullish(),
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
-				source: open.nullish(),
+				source: text.nullish(),
 				user_id: text.nullish(),
 				name: text.nullish(),
 				annotator_kind: text.nullish(),
-				result: z.looseObject({ score: count.nullish() }).nullish(),
+				result: z
+					.looseObject({
+						score: count.nullish(),
+						label: text.nullish(),
+						explanation: text.nullish(),
+					})
+					.nullish(),
 				metadata: map.nullish(),
 				identifier: text.nullish(),
 				span_id: text.nullish(),
@@ -2365,11 +2371,17 @@ export const arizephoenixEndpointOutputSchemas = {
 				id: text.nullish(),
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
-				source: open.nullish(),
+				source: text.nullish(),
 				user_id: text.nullish(),
 				name: text.nullish(),
 				annotator_kind: text.nullish(),
-				result: z.looseObject({ explanation: text.nullish() }).nullish(),
+				result: z
+					.looseObject({
+						explanation: text.nullish(),
+						label: text.nullish(),
+						score: count.nullish(),
+					})
+					.nullish(),
 				metadata: map.nullish(),
 				identifier: text.nullish(),
 				trace_id: text.nullish(),
@@ -2384,7 +2396,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				id: text.nullish(),
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
-				source: open.nullish(),
+				source: text.nullish(),
 				user_id: text.nullish(),
 				name: text.nullish(),
 				annotator_kind: text.nullish(),
@@ -2482,6 +2494,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				version_id: text.nullish(),
 				metadata: map.nullish(),
 				created_at: text.nullish(),
+				description: text.nullish(),
 			}),
 		),
 		next_cursor: text.nullish(),
@@ -2518,7 +2531,12 @@ export const arizephoenixEndpointOutputSchemas = {
 						output: map.nullish(),
 						metadata: map.nullish(),
 						updated_at: text.nullish(),
-						source: open.nullish(),
+						source: z
+							.looseObject({
+								span_id: text.nullish(),
+								span_node_id: text.nullish(),
+							})
+							.nullish(),
 					}),
 				)
 				.nullish(),
@@ -2549,6 +2567,7 @@ export const arizephoenixEndpointOutputSchemas = {
 			example_count: count.nullish(),
 			created_at: text.nullish(),
 			updated_at: text.nullish(),
+			description: text.nullish(),
 		}),
 	}),
 	'datasetSplits.update': z.looseObject({
@@ -2837,6 +2856,7 @@ export const arizephoenixEndpointOutputSchemas = {
 					})
 					.nullish(),
 				description: text.nullish(),
+				output_configs: z.array(open).nullish(),
 			}),
 		),
 		next_cursor: text.nullish(),
@@ -2855,6 +2875,8 @@ export const arizephoenixEndpointOutputSchemas = {
 					path_mapping: map.nullish(),
 				})
 				.nullish(),
+			description: text.nullish(),
+			output_configs: z.array(open).nullish(),
 		}),
 	}),
 	'datasetEvaluators.get': z.looseObject({
@@ -2872,6 +2894,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				})
 				.nullish(),
 			description: text.nullish(),
+			output_configs: z.array(open).nullish(),
 		}),
 	}),
 	'datasetEvaluators.update': z.looseObject({
@@ -2889,6 +2912,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				})
 				.nullish(),
 			description: text.nullish(),
+			output_configs: z.array(open).nullish(),
 		}),
 	}),
 	'datasetEvaluators.delete': z.null(),
@@ -2928,6 +2952,7 @@ export const arizephoenixEndpointOutputSchemas = {
 			successful_run_count: count.nullish(),
 			failed_run_count: count.nullish(),
 			missing_run_count: count.nullish(),
+			description: text.nullish(),
 		}),
 	}),
 	'experiments.get': z.looseObject({
@@ -2978,6 +3003,7 @@ export const arizephoenixEndpointOutputSchemas = {
 						output: map.nullish(),
 						metadata: map.nullish(),
 						updated_at: text.nullish(),
+						source: open.nullish(),
 					})
 					.nullish(),
 				repetition_numbers: z.array(count).nullish(),
@@ -3014,10 +3040,20 @@ export const arizephoenixEndpointOutputSchemas = {
 	),
 	'experiments.exportCsv': FileOutputSchema,
 	'experiments.listTags': z.looseObject({
-		data: z.array(z.looseObject({ id: text.nullish(), name: text.nullish() })),
+		data: z.array(
+			z.looseObject({
+				id: text.nullish(),
+				name: text.nullish(),
+				description: text.nullish(),
+			}),
+		),
 	}),
 	'experiments.setTag': z.looseObject({
-		data: z.looseObject({ id: text.nullish(), name: text.nullish() }),
+		data: z.looseObject({
+			id: text.nullish(),
+			name: text.nullish(),
+			description: text.nullish(),
+		}),
 	}),
 	'experiments.removeTag': z.null(),
 	'experimentRuns.list': z.looseObject({
@@ -3027,9 +3063,11 @@ export const arizephoenixEndpointOutputSchemas = {
 				repetition_number: count.nullish(),
 				start_time: text.nullish(),
 				end_time: text.nullish(),
-				error: open.nullish(),
+				error: text.nullish(),
 				id: text.nullish(),
 				experiment_id: text.nullish(),
+				output: open.nullish(),
+				trace_id: text.nullish(),
 			}),
 		),
 		next_cursor: text.nullish(),
@@ -3049,6 +3087,8 @@ export const arizephoenixEndpointOutputSchemas = {
 						end_time: text.nullish(),
 						id: text.nullish(),
 						experiment_id: text.nullish(),
+						trace_id: text.nullish(),
+						error: open.nullish(),
 					})
 					.nullish(),
 				dataset_example: z
@@ -3059,6 +3099,7 @@ export const arizephoenixEndpointOutputSchemas = {
 						output: map.nullish(),
 						metadata: map.nullish(),
 						updated_at: text.nullish(),
+						source: open.nullish(),
 					})
 					.nullish(),
 				evaluation_names: z.array(text).nullish(),
@@ -3152,6 +3193,7 @@ export const arizephoenixEndpointOutputSchemas = {
 			status_message: text.nullish(),
 			attributes: map.nullish(),
 			events: z.array(open).nullish(),
+			parent_id: text.nullish(),
 		}),
 	}),
 	'spans.delete': z.null(),
@@ -3182,6 +3224,10 @@ export const arizephoenixEndpointOutputSchemas = {
 			version_number: count.nullish(),
 			tag_names: z.array(open).nullish(),
 			created_at: text.nullish(),
+			metadata: map.nullish(),
+			tools: open.nullish(),
+			response_format: open.nullish(),
+			custom_provider_id: text.nullish(),
 		}),
 	}),
 	'prompts.listVersions': z.looseObject({
@@ -3200,8 +3246,29 @@ export const arizephoenixEndpointOutputSchemas = {
 				version_number: count.nullish(),
 				tag_names: z.array(open).nullish(),
 				created_at: text.nullish(),
-				tools: open.nullish(),
-				response_format: open.nullish(),
+				tools: z
+					.looseObject({
+						type: text.nullish(),
+						tools: open.nullish(),
+						tool_choice: open.nullish(),
+						disable_parallel_tool_calls: flag.nullish(),
+					})
+					.nullish(),
+				response_format: z
+					.looseObject({
+						type: text.nullish(),
+						json_schema: z
+							.looseObject({
+								name: text.nullish(),
+								description: text.nullish(),
+								schema: map.nullish(),
+								strict: flag.nullish(),
+							})
+							.nullish(),
+					})
+					.nullish(),
+				metadata: map.nullish(),
+				custom_provider_id: text.nullish(),
 			}),
 		),
 		next_cursor: text.nullish(),
@@ -3215,14 +3282,35 @@ export const arizephoenixEndpointOutputSchemas = {
 			template_type: text.nullish(),
 			template_format: text.nullish(),
 			invocation_parameters: open.nullish(),
-			tools: open.nullish(),
-			response_format: open.nullish(),
+			tools: z
+				.looseObject({
+					type: text.nullish(),
+					tools: open.nullish(),
+					tool_choice: open.nullish(),
+					disable_parallel_tool_calls: flag.nullish(),
+				})
+				.nullish(),
+			response_format: z
+				.looseObject({
+					type: text.nullish(),
+					json_schema: z
+						.looseObject({
+							name: text.nullish(),
+							description: text.nullish(),
+							schema: map.nullish(),
+							strict: flag.nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
 			id: text.nullish(),
 			prompt_id: text.nullish(),
 			prompt_name: text.nullish(),
 			version_number: count.nullish(),
 			tag_names: z.array(open).nullish(),
 			created_at: text.nullish(),
+			metadata: map.nullish(),
+			custom_provider_id: text.nullish(),
 		}),
 	}),
 	'prompts.getVersion': z.looseObject({
@@ -3240,6 +3328,10 @@ export const arizephoenixEndpointOutputSchemas = {
 			version_number: count.nullish(),
 			tag_names: z.array(open).nullish(),
 			created_at: text.nullish(),
+			metadata: map.nullish(),
+			tools: open.nullish(),
+			response_format: open.nullish(),
+			custom_provider_id: text.nullish(),
 		}),
 	}),
 	'prompts.getByTag': z.looseObject({
@@ -3251,14 +3343,35 @@ export const arizephoenixEndpointOutputSchemas = {
 			template_type: text.nullish(),
 			template_format: text.nullish(),
 			invocation_parameters: open.nullish(),
-			tools: open.nullish(),
-			response_format: open.nullish(),
+			tools: z
+				.looseObject({
+					type: text.nullish(),
+					tools: open.nullish(),
+					tool_choice: open.nullish(),
+					disable_parallel_tool_calls: flag.nullish(),
+				})
+				.nullish(),
+			response_format: z
+				.looseObject({
+					type: text.nullish(),
+					json_schema: z
+						.looseObject({
+							name: text.nullish(),
+							description: text.nullish(),
+							schema: map.nullish(),
+							strict: flag.nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
 			id: text.nullish(),
 			prompt_id: text.nullish(),
 			prompt_name: text.nullish(),
 			version_number: count.nullish(),
 			tag_names: z.array(text).nullish(),
 			created_at: text.nullish(),
+			metadata: map.nullish(),
+			custom_provider_id: text.nullish(),
 		}),
 	}),
 	'prompts.getLatest': z.looseObject({
@@ -3276,6 +3389,10 @@ export const arizephoenixEndpointOutputSchemas = {
 			version_number: count.nullish(),
 			tag_names: z.array(open).nullish(),
 			created_at: text.nullish(),
+			metadata: map.nullish(),
+			tools: open.nullish(),
+			response_format: open.nullish(),
+			custom_provider_id: text.nullish(),
 		}),
 	}),
 	'prompts.listTags': z.looseObject({
@@ -3284,6 +3401,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				name: text.nullish(),
 				id: text.nullish(),
 				prompt_version_id: text.nullish(),
+				description: text.nullish(),
 			}),
 		),
 		next_cursor: text.nullish(),
@@ -3293,6 +3411,7 @@ export const arizephoenixEndpointOutputSchemas = {
 			name: text.nullish(),
 			id: text.nullish(),
 			prompt_version_id: text.nullish(),
+			description: text.nullish(),
 		}),
 	}),
 	'prompts.removeTag': z.null(),
@@ -3311,6 +3430,7 @@ export const arizephoenixEndpointOutputSchemas = {
 			description: text.nullish(),
 			metadata: map.nullish(),
 			id: text.nullish(),
+			source_prompt_id: text.nullish(),
 		}),
 	}),
 	'prompts.delete': z.null(),
@@ -3325,7 +3445,11 @@ export const arizephoenixEndpointOutputSchemas = {
 		next_cursor: text.nullish(),
 	}),
 	'projects.create': z.looseObject({
-		data: z.looseObject({ name: text.nullish(), id: text.nullish() }),
+		data: z.looseObject({
+			name: text.nullish(),
+			id: text.nullish(),
+			description: text.nullish(),
+		}),
 	}),
 	'projects.get': z.looseObject({
 		data: z.looseObject({

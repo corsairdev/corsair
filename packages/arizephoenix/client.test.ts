@@ -863,3 +863,26 @@ test('takes the examples of the vendor', () => {
 			undefined,
 		]);
 });
+
+test('knows the whole verdict in every list, and the output of a run', () => {
+	for (const id of [
+		'annotations.listOfSpans',
+		'annotations.listOfTraces',
+		'annotations.listOfSessions',
+	] as const)
+		for (const result of [
+			{ label: true },
+			{ score: true },
+			{ explanation: true },
+		])
+			expect(
+				arizephoenixEndpointSchemas[id].output.safeParse({ data: [{ result }] })
+					.success,
+			).toBe(false);
+	expect(
+		Object.keys(
+			arizephoenixEndpointSchemas['experimentRuns.list'].output.shape.data
+				.element.shape,
+		),
+	).toContain('output');
+});

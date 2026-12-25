@@ -40,16 +40,13 @@ const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 );
 const options = { baseUrl: 'https://phoenix.example.org', key: 'fixture' };
 const plugin = arizephoenix({ ...options, permissions: { mode: 'open' } });
-// The cases name operations as text, so the typed tree is read by name.
-const api = createCorsair({ plugins: [plugin] }).arizephoenix
-	.api as unknown as Record<
-	string,
-	Record<string, (args: unknown) => Promise<unknown>>
->;
-// The cases name operations as text, so the typed tree is read by name.
-const call = (id: string, args: unknown) => {
-	const [group, verb] = id.split('.');
-	return api[group!]![verb!]!(args);
+const { api } = createCorsair({ plugins: [plugin] }).arizephoenix;
+// The cases come from a file: arguments and replies differ per operation, and its name is looked up as text.
+const call = async (id: string, args: unknown): Promise<unknown> => {
+	const [group = '', verb = ''] = id.split('.');
+	const operation: unknown = Object(Object(api)[group])[verb];
+	if (typeof operation !== 'function') throw new Error(`No operation ${id}`);
+	return operation(args);
 };
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {

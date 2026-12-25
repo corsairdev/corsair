@@ -183,8 +183,10 @@ function unanswered(version: unknown, outputs: unknown) {
 		.filter(({ name }) => !able.includes(name))
 		.map(({ place }) => place);
 }
+// The arguments of all operations are one loose object here. The schema of each has checked these two.
 const mapping = (value: unknown) =>
 	value && { path_mapping: {}, literal_mapping: {}, ...(value as Loose) };
+// The same goes for these.
 const verdicts = (outputs: unknown) =>
 	Array.isArray(outputs)
 		? outputs.map((output) => ({ ...output, type: 'CATEGORICAL' }))
