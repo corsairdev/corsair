@@ -615,9 +615,7 @@ export const hyrosEndpointInputSchemas = {
 			tags: z
 				.array(z.string())
 				.optional()
-				.describe(
-					'Tags to apply to the lead. Send a JSON array; a single tag may also be sent as a plain string, for clients whose form builder cannot send an array. An empty or blank string, like null, applies no tags. Any other shape, such as an object, is rejected with 400 Bad Request.',
-				),
+				.describe('Tags to apply to the lead.'),
 			tagsDate: second
 				.optional()
 				.describe(
@@ -643,7 +641,7 @@ export const hyrosEndpointInputSchemas = {
 				.enum(['GRANTED', 'DENIED', 'UNSPECIFIED'])
 				.optional()
 				.describe(
-					'Optional. Sent blank it reads as UNSPECIFIED. Omitted, a new lead starts as UNSPECIFIED and an existing lead keeps the value it already had.',
+					'Optional. Omitted, a new lead starts as UNSPECIFIED and an existing lead keeps the value it already had.',
 				),
 		})
 		.refine(
@@ -671,9 +669,7 @@ export const hyrosEndpointInputSchemas = {
 				.array(plainTag)
 				.min(1)
 				.optional()
-				.describe(
-					'Tags to add to the lead. Send a JSON array; a single tag may also be sent as a plain string, for clients whose form builder cannot send an array. An empty or blank string, like null, applies no tags. Any other shape, such as an object, is rejected with 400 Bad Request.',
-				),
+				.describe('Tags to add to the lead.'),
 			tagsDate: second
 				.optional()
 				.describe(
@@ -682,9 +678,7 @@ export const hyrosEndpointInputSchemas = {
 			removeTags: z
 				.array(z.string())
 				.optional()
-				.describe(
-					'Tags to remove from the lead. Send a JSON array; a single tag may also be sent as a plain string, for clients whose form builder cannot send an array. An empty or blank string, like null, removes no tags. Any other shape, such as an object, is rejected with 400 Bad Request.',
-				),
+				.describe('Tags to remove from the lead.'),
 			leadIps: z.array(z.string()).optional(),
 			phoneNumbers: z
 				.array(z.string())
@@ -787,20 +781,20 @@ export const hyrosEndpointInputSchemas = {
 				.max(50)
 				.optional()
 				.describe(
-					'Ids of the leads to tag, as GET /leads returns them. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 ids.',
+					'Ids of the leads to tag, as GET /leads returns them. Maximum of 50 ids.',
 				),
 			emails: z
 				.array(z.string())
 				.max(50)
 				.optional()
 				.describe(
-					'Emails of the leads to tag, matched exactly. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 emails.',
+					'Emails of the leads to tag, matched exactly. Maximum of 50 emails.',
 				),
 			tags: z
 				.array(plainTag)
 				.min(1)
 				.describe(
-					'Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Send a JSON array; a single tag may also be sent as a plain string. An empty or blank string is read as no tags and answered with Missing required field: tags. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 tags.',
+					'Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Maximum of 50 tags.',
 				),
 			tagsDate: second
 				.optional()
@@ -819,20 +813,20 @@ export const hyrosEndpointInputSchemas = {
 				.max(50)
 				.optional()
 				.describe(
-					'Ids of the leads to tag, as GET /leads returns them. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 ids.',
+					'Ids of the leads to tag, as GET /leads returns them. Maximum of 50 ids.',
 				),
 			emails: z
 				.array(z.string())
 				.max(50)
 				.optional()
 				.describe(
-					'Emails of the leads to tag, matched exactly. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 emails.',
+					'Emails of the leads to tag, matched exactly. Maximum of 50 emails.',
 				),
 			tags: z
 				.array(z.string().regex(/^\$\S/, 'A sale tag starts with $'))
 				.min(1)
 				.describe(
-					'Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Send a JSON array; a single tag may also be sent as a plain string. An empty or blank string is read as no tags and answered with Missing required field: tags. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 tags.',
+					'Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Maximum of 50 tags.',
 				),
 			tagsDate: second
 				.optional()
@@ -1290,7 +1284,7 @@ export const hyrosEndpointInputSchemas = {
 				.enum(['DECIMAL', 'INTEGER'])
 				.optional()
 				.describe(
-					'Format of the item prices. Defaults to DECIMAL when omitted, null or sent as an empty string.',
+					'Format of the item prices. Defaults to DECIMAL when omitted.',
 				),
 			currency: z
 				.string()
@@ -1341,9 +1335,7 @@ export const hyrosEndpointInputSchemas = {
 		priceFormat: z
 			.enum(['DECIMAL', 'INTEGER'])
 			.optional()
-			.describe(
-				'Format of the item prices. Defaults to DECIMAL when omitted, null or sent as an empty string.',
-			),
+			.describe('Format of the item prices. Defaults to DECIMAL when omitted.'),
 		currency: z
 			.string()
 			.optional()
@@ -1647,159 +1639,168 @@ export const hyrosEndpointInputSchemas = {
 				'ID of the next page, taken from the nextPageId of a previous response. Omit it to fetch the first page. An invalid or expired pagination cursor is rejected with 400 Bad Request.',
 			),
 	}),
-	'attribution.getAdReport': z.strictObject({
-		attributionModel: z
-			.enum(['last_click', 'scientific', 'first_click'])
-			.describe('Attribution model.'),
-		startDate: second.describe(
-			'An ISO 8601 formatted date. If the date does not include a timezone, the configured account timezone will be assumed. Both bounds must either carry an offset or both omit it.',
+	'attribution.getAdReport': z
+		.strictObject({
+			attributionModel: z
+				.enum(['last_click', 'scientific', 'first_click'])
+				.describe('Attribution model.'),
+			startDate: second.describe(
+				'An ISO 8601 formatted date. If the date does not include a timezone, the configured account timezone will be assumed. Both bounds must either carry an offset or both omit it.',
+			),
+			endDate: second.describe(
+				'An ISO 8601 formatted date. If the date does not include a timezone, the configured account timezone will be assumed. Both bounds must either carry an offset or both omit it.',
+			),
+			level: z
+				.enum([
+					'google_campaign',
+					'google_v2_campaign',
+					'google_adgroup',
+					'google_v2_adgroup',
+					'google_ad',
+					'google_v2_ad',
+					'google_keyword',
+					'google_v2_keyword',
+					'facebook_adset',
+					'facebook_campaign',
+					'tiktok_adgroup',
+					'snapchat_adsquad',
+					'pinterest_adgroup',
+					'twitter_adgroup',
+					'bing_adgroup',
+					'linkedin_campaign',
+					'facebook_ad',
+					'tiktok_ad',
+					'snapchat_ad',
+					'pinterest_ad',
+					'twitter_ad',
+					'bing_ad',
+					'linkedin_ad',
+				])
+				.describe(
+					'Attribution level for the report. google_adgroup, google_v2_adgroup, google_keyword and google_v2_keyword are only available on accounts with the Google v2 integration.',
+				),
+			fields: z
+				.array(z.string().min(1))
+				.min(1)
+				.describe(
+					'Fields to include in the report. Available values: sales, revenue, calls, total_revenue, recurring_revenue, refund, unique_sales, leads, new_leads, cost, profit, roi, roas, refund_count, refund_sales_percentage, refund_revenue_percentage, cost_per_call, cost_per_lead, cost_per_sale, cost_per_new_lead, cost_per_unique_sale, unique_customers, unique_customers_revenue, cost_per_unique_customer, net_profit, hard_costs, qualified_calls, unqualified_calls, cost_per_qualified_call, time_of_sale_attribution…',
+				),
+			ids: z
+				.array(id)
+				.min(1)
+				.optional()
+				.describe(
+					'Ids based on the level. They must exist at the given level; the ones that do not are skipped. Can be an ad account id when isAdAccountId is true (only one allowed). Maximum of 50 ids. Not required at the keyword level, where the ids reported on are derived from keywordsIds.',
+				),
+			keywordsIds: id
+				.optional()
+				.describe(
+					'Map of ad group ids and keywords. Required for the google_keyword and google_v2_keyword levels, and only used by them. At those levels the ids reported on are derived from it.',
+				),
+			currency: z.enum(['usd', 'user_currency']).optional(),
+			dayOfAttribution: z
+				.boolean()
+				.optional()
+				.describe('If true, filters by click date instead of sale date.'),
+			scientificDaysRange: z
+				.number()
+				.int()
+				.min(1)
+				.max(30)
+				.optional()
+				.describe(
+					'Day range (1-30) for first ad attribution. Used with scientific model.',
+				),
+			sourceConfiguration: z
+				.enum([
+					'all_sources',
+					'only_organic',
+					'only_paid',
+					'prioritize_organic',
+					'prioritize_paid',
+				])
+				.optional()
+				.describe(
+					'How organic and paid sources are handled. prioritize_paid, the default, discards organic clicks before attributing, so a sale closed by an organic click is credited to its previous paid click. all_sources credits the source that closed the sale, organic or paid.',
+				),
+			excludeHardCosts: z
+				.boolean()
+				.optional()
+				.describe(
+					'When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs.',
+				),
+			reportSourceVisibility: z
+				.boolean()
+				.optional()
+				.describe(
+					'When true, deleted source links are left out: campaign rows exclude their deleted ad sets, and ad rows exclude ads whose ad set was deleted. Ad set rows exclude deleted ad sets either way. When false, campaign and ad rows count them.',
+				),
+			ignoreRecurringSales: z.boolean().optional(),
+			isAdAccountId: z
+				.boolean()
+				.optional()
+				.describe(
+					'If true, the id in ids is an ad account ID. All sources of that account will be paginated and reported on at the selected level. Not supported at the google_keyword and google_v2_keyword levels.',
+				),
+			forecastingOption: z.enum(['first_sale', 'total_sales']).optional(),
+			windowAttributionDaysRange: z
+				.number()
+				.int()
+				.min(0)
+				.max(365)
+				.optional()
+				.describe('Days range for discard attribution (0-365).'),
+			newCustomerConfiguration: z
+				.enum([
+					'all_customers',
+					'only_returning_customers',
+					'only_unique_customers',
+				])
+				.optional()
+				.describe(
+					"Filters the report's sales by whether the sale is the customer's first purchase. only_unique_customers keeps only those first purchases, only_returning_customers keeps everything else, and the default all_customers counts both. Sales, revenue and ROAS are narrowed by it, ad spend and leads are not, so under only_unique_customers ROAS divides filtered revenue by full spend. It keys on the first-purchase flag alone, so unlike the unique_customers metric it does not exclude leads marked as existing customers.",
+				),
+			status: z
+				.enum(['active', 'paused'])
+				.optional()
+				.describe(
+					'Filter ad spend by status. Only supported when timeGroupingOption is source_link.',
+				),
+			timeGroupingOption: z
+				.enum(['source_link', 'day', 'week', 'month', 'year'])
+				.optional()
+				.describe(
+					"Defines how the response will be grouped. With source_link every row is one of the requested sources. With day, week, month or year the report is segmented by date instead: each row is a date bucket covering every requested source, identified by id (the bucket's date, YYYY-MM-DD), start_date and end_date, and labelled by name.",
+				),
+			lead_stage: z
+				.array(z.string().min(1))
+				.min(1)
+				.optional()
+				.describe(
+					"Filters the report to the leads and sales whose lead's current stage is any of the given account lead stages, by stage name (case-insensitive) (e.g. mql,sql,customer), so a lead that has since moved on no longer counts. Leads, sales, revenue and ROAS are all narrowed by it, ad spend is not, so cost per lead and cost per acquisition rise against the filtered counts. An unknown stage name returns a 400 listing the account's stage names, which GET /stages also lists.",
+				),
+			newestFirst: z
+				.boolean()
+				.optional()
+				.describe(
+					"Reads the ad account's sources newest first, ordering them by creation, so the first page holds the most recently created sources instead of the oldest ones. Only applies when isAdAccountId is true.",
+				),
+			pageSize: z
+				.number()
+				.int()
+				.min(1)
+				.max(250)
+				.optional()
+				.describe('Maximum number of sources per page. Range 1-250.'),
+			pageId: id.optional(),
+		})
+		.refine(
+			(value) =>
+				['google_keyword', 'google_v2_keyword'].includes(value.level)
+					? value.keywordsIds !== undefined
+					: value.ids !== undefined,
+			'Give ids, or keywordsIds for the keyword levels',
 		),
-		endDate: second.describe(
-			'An ISO 8601 formatted date. If the date does not include a timezone, the configured account timezone will be assumed. Both bounds must either carry an offset or both omit it.',
-		),
-		level: z
-			.enum([
-				'google_campaign',
-				'google_v2_campaign',
-				'google_adgroup',
-				'google_v2_adgroup',
-				'google_ad',
-				'google_v2_ad',
-				'google_keyword',
-				'google_v2_keyword',
-				'facebook_adset',
-				'facebook_campaign',
-				'tiktok_adgroup',
-				'snapchat_adsquad',
-				'pinterest_adgroup',
-				'twitter_adgroup',
-				'bing_adgroup',
-				'linkedin_campaign',
-				'facebook_ad',
-				'tiktok_ad',
-				'snapchat_ad',
-				'pinterest_ad',
-				'twitter_ad',
-				'bing_ad',
-				'linkedin_ad',
-			])
-			.describe(
-				'Attribution level for the report. google_adgroup, google_v2_adgroup, google_keyword and google_v2_keyword are only available on accounts with the Google v2 integration.',
-			),
-		fields: z
-			.array(z.string().min(1))
-			.min(1)
-			.describe(
-				'Fields to include in the report. Available values: sales, revenue, calls, total_revenue, recurring_revenue, refund, unique_sales, leads, new_leads, cost, profit, roi, roas, refund_count, refund_sales_percentage, refund_revenue_percentage, cost_per_call, cost_per_lead, cost_per_sale, cost_per_new_lead, cost_per_unique_sale, unique_customers, unique_customers_revenue, cost_per_unique_customer, net_profit, hard_costs, qualified_calls, unqualified_calls, cost_per_qualified_call, time_of_sale_attribution…',
-			),
-		ids: z
-			.array(id)
-			.min(1)
-			.describe(
-				'Ids based on the level. They must exist at the given level; the ones that do not are skipped. Can be an ad account id when isAdAccountId is true (only one allowed). Maximum of 50 ids. Not required at the keyword level, where the ids reported on are derived from keywordsIds.',
-			),
-		keywordsIds: id
-			.optional()
-			.describe(
-				'Map of ad group ids and keywords. Required for the google_keyword and google_v2_keyword levels, and only used by them. At those levels the ids reported on are derived from it.',
-			),
-		currency: z.enum(['usd', 'user_currency']).optional(),
-		dayOfAttribution: z
-			.boolean()
-			.optional()
-			.describe('If true, filters by click date instead of sale date.'),
-		scientificDaysRange: z
-			.number()
-			.int()
-			.min(1)
-			.max(30)
-			.optional()
-			.describe(
-				'Day range (1-30) for first ad attribution. Used with scientific model.',
-			),
-		sourceConfiguration: z
-			.enum([
-				'all_sources',
-				'only_organic',
-				'only_paid',
-				'prioritize_organic',
-				'prioritize_paid',
-			])
-			.optional()
-			.describe(
-				'How organic and paid sources are handled. prioritize_paid, the default, discards organic clicks before attributing, so a sale closed by an organic click is credited to its previous paid click. all_sources credits the source that closed the sale, organic or paid.',
-			),
-		excludeHardCosts: z
-			.boolean()
-			.optional()
-			.describe(
-				'When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs.',
-			),
-		reportSourceVisibility: z
-			.boolean()
-			.optional()
-			.describe(
-				'When true, deleted source links are left out: campaign rows exclude their deleted ad sets, and ad rows exclude ads whose ad set was deleted. Ad set rows exclude deleted ad sets either way. When false, campaign and ad rows count them.',
-			),
-		ignoreRecurringSales: z.boolean().optional(),
-		isAdAccountId: z
-			.boolean()
-			.optional()
-			.describe(
-				'If true, the id in ids is an ad account ID. All sources of that account will be paginated and reported on at the selected level. Not supported at the google_keyword and google_v2_keyword levels.',
-			),
-		forecastingOption: z.enum(['first_sale', 'total_sales']).optional(),
-		windowAttributionDaysRange: z
-			.number()
-			.int()
-			.min(0)
-			.max(365)
-			.optional()
-			.describe('Days range for discard attribution (0-365).'),
-		newCustomerConfiguration: z
-			.enum([
-				'all_customers',
-				'only_returning_customers',
-				'only_unique_customers',
-			])
-			.optional()
-			.describe(
-				"Filters the report's sales by whether the sale is the customer's first purchase. only_unique_customers keeps only those first purchases, only_returning_customers keeps everything else, and the default all_customers counts both. Sales, revenue and ROAS are narrowed by it, ad spend and leads are not, so under only_unique_customers ROAS divides filtered revenue by full spend. It keys on the first-purchase flag alone, so unlike the unique_customers metric it does not exclude leads marked as existing customers.",
-			),
-		status: z
-			.enum(['active', 'paused'])
-			.optional()
-			.describe(
-				'Filter ad spend by status. Only supported when timeGroupingOption is source_link.',
-			),
-		timeGroupingOption: z
-			.enum(['source_link', 'day', 'week', 'month', 'year'])
-			.optional()
-			.describe(
-				"Defines how the response will be grouped. With source_link every row is one of the requested sources. With day, week, month or year the report is segmented by date instead: each row is a date bucket covering every requested source, identified by id (the bucket's date, YYYY-MM-DD), start_date and end_date, and labelled by name.",
-			),
-		lead_stage: z
-			.array(z.string().min(1))
-			.min(1)
-			.optional()
-			.describe(
-				"Filters the report to the leads and sales whose lead's current stage is any of the given account lead stages, by stage name (case-insensitive) (e.g. mql,sql,customer), so a lead that has since moved on no longer counts. Leads, sales, revenue and ROAS are all narrowed by it, ad spend is not, so cost per lead and cost per acquisition rise against the filtered counts. An unknown stage name returns a 400 listing the account's stage names, which GET /stages also lists.",
-			),
-		newestFirst: z
-			.boolean()
-			.optional()
-			.describe(
-				"Reads the ad account's sources newest first, ordering them by creation, so the first page holds the most recently created sources instead of the oldest ones. Only applies when isAdAccountId is true.",
-			),
-		pageSize: z
-			.number()
-			.int()
-			.min(1)
-			.max(250)
-			.optional()
-			.describe('Maximum number of sources per page. Range 1-250.'),
-		pageId: id.optional(),
-	}),
 	'attribution.getRoas': z.strictObject({
 		id: id.describe(
 			'Id of the entity to report on, as the ad platform issues it. It must belong to the given level.',
@@ -2726,9 +2727,7 @@ export const hyrosEndpointInputSchemas = {
 		priceFormat: z
 			.enum(['DECIMAL', 'INTEGER'])
 			.optional()
-			.describe(
-				'Format of the item prices. Defaults to DECIMAL when omitted, null or sent as an empty string.',
-			),
+			.describe('Format of the item prices. Defaults to DECIMAL when omitted.'),
 		currency: z.string().optional(),
 		items: z.array(cartItemInput).min(1),
 	}),
@@ -2743,9 +2742,7 @@ export const hyrosEndpointInputSchemas = {
 		priceFormat: z
 			.enum(['DECIMAL', 'INTEGER'])
 			.optional()
-			.describe(
-				'Format of the item prices. Defaults to DECIMAL when omitted, null or sent as an empty string.',
-			),
+			.describe('Format of the item prices. Defaults to DECIMAL when omitted.'),
 		currency: z.string().optional(),
 	}),
 	'account.get': z.strictObject({}),
@@ -3024,7 +3021,7 @@ export const hyrosEndpointInputSchemas = {
 		targetUrl: z
 			.url({ protocol: /^https$/ })
 			.describe(
-				'URL where the event payloads are sent. Must be a public http/https URL and cannot contain template placeholders like {{placeholder}}. Non-HTTP schemes and internal/private hosts (loopback, link-local, private RFC-1918 ranges, wildcard, multicast, and cloud-metadata addresses) are rejected.',
+				'URL where the event payloads are sent. Must be a public https address and cannot contain template placeholders like {{placeholder}}. Non-HTTP schemes and internal/private hosts (loopback, link-local, private RFC-1918 ranges, wildcard, multicast, and cloud-metadata addresses) are rejected.',
 			),
 		eventTypes: z
 			.array(

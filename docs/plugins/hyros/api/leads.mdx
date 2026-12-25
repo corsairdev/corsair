@@ -28,9 +28,9 @@ await corsair.hyros.api.leads.addSaleTags({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `(string \| number)[]` | No | Ids of the leads to tag, as GET /leads returns them. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 ids. |
-| `emails` | `string[]` | No | Emails of the leads to tag, matched exactly. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 emails. |
-| `tags` | `string[]` | Yes | Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Send a JSON array; a single tag may also be sent as a plain string. An empty or blank string is read as no tags and answered with Missing required field: tags. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 tags. |
+| `ids` | `(string \| number)[]` | No | Ids of the leads to tag, as GET /leads returns them. Maximum of 50 ids. |
+| `emails` | `string[]` | No | Emails of the leads to tag, matched exactly. Maximum of 50 emails. |
+| `tags` | `string[]` | Yes | Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Maximum of 50 tags. |
 | `tagsDate` | `string \| string` | No | Optional ISO-8601 date applied as the assignment date of every tag in this request, to backdate historical tags (defaults to now, cannot be in the future). Unlike PUT /leads, action tags (!) a lead already carries are re-dated to this date, so an existing assignment date is corrected; sale ($) and source (@) tags it already carries are left untouched. For tags with different dates, send one request per date. Without a time zone offset the date is stored as UTC. |
 
 
@@ -65,9 +65,9 @@ await corsair.hyros.api.leads.addTags({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `(string \| number)[]` | No | Ids of the leads to tag, as GET /leads returns them. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 ids. |
-| `emails` | `string[]` | No | Emails of the leads to tag, matched exactly. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 emails. |
-| `tags` | `string[]` | Yes | Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Send a JSON array; a single tag may also be sent as a plain string. An empty or blank string is read as no tags and answered with Missing required field: tags. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 tags. |
+| `ids` | `(string \| number)[]` | No | Ids of the leads to tag, as GET /leads returns them. Maximum of 50 ids. |
+| `emails` | `string[]` | No | Emails of the leads to tag, matched exactly. Maximum of 50 emails. |
+| `tags` | `string[]` | Yes | Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Maximum of 50 tags. |
 | `tagsDate` | `string \| string` | No | Optional ISO-8601 date applied as the assignment date of every tag in this request, to backdate historical tags (defaults to now, cannot be in the future). Unlike PUT /leads, action tags (!) a lead already carries are re-dated to this date, so an existing assignment date is corrected; sale ($) and source (@) tags it already carries are left untouched. For tags with different dates, send one request per date. Without a time zone offset the date is stored as UTC. |
 
 
@@ -188,12 +188,12 @@ await corsair.hyros.api.leads.create({
 | `parentEmail` | `string` | No | Email of an existing lead to set as the origin lead of this lead. Ignored when no lead has that email, when this lead already has an origin lead or children of its own, or when the email of that lead is blocked. Sending the lead's own email creates the lead without an origin lead. The origin lead is always the older of the two leads: if this lead is older, the lead parentEmail names becomes its child instead, unless that lead already has children, in which case nothing changes. |
 | `firstName` | `string` | No | — |
 | `lastName` | `string` | No | — |
-| `tags` | `string[]` | No | Tags to apply to the lead. Send a JSON array; a single tag may also be sent as a plain string, for clients whose form builder cannot send an array. An empty or blank string, like null, applies no tags. Any other shape, such as an object, is rejected with 400 Bad Request. |
+| `tags` | `string[]` | No | Tags to apply to the lead. |
 | `tagsDate` | `string \| string` | No | Optional ISO-8601 date (2023-05-01T10:00:00-03:00) applied as the assignment date of every tag in tags, to backdate historical tags during imports, migrations or CRM syncs. Defaults to the current time when omitted. Cannot be in the future. To assign tags with different dates, send one request per date. If a tag generates a sale or a source attribution, those are backdated too. Without a time zone offset the date is stored as UTC. |
 | `leadIps` | `string[]` | No | IPs of the lead for ad attribution. |
 | `phoneNumbers` | `string[]` | No | Phone numbers of the lead. Required if no email is provided. On an existing lead this replaces the stored numbers. |
 | `stage` | `string` | No | Stage to apply to the lead. On create the stage is a plain string; on update (PUT /leads) it is set via the leadStage object (&#123;name, date&#125;) instead. |
-| `adOptimizationConsent` | `GRANTED \| DENIED \| UNSPECIFIED` | No | Optional. Sent blank it reads as UNSPECIFIED. Omitted, a new lead starts as UNSPECIFIED and an existing lead keeps the value it already had. |
+| `adOptimizationConsent` | `GRANTED \| DENIED \| UNSPECIFIED` | No | Optional. Omitted, a new lead starts as UNSPECIFIED and an existing lead keeps the value it already had. |
 
 
 
@@ -1576,9 +1576,9 @@ await corsair.hyros.api.leads.update({
 | `phone` | `string` | No | Phone used to search for the lead to update. |
 | `firstName` | `string` | No | — |
 | `lastName` | `string` | No | — |
-| `tags` | `string[]` | No | Tags to add to the lead. Send a JSON array; a single tag may also be sent as a plain string, for clients whose form builder cannot send an array. An empty or blank string, like null, applies no tags. Any other shape, such as an object, is rejected with 400 Bad Request. |
+| `tags` | `string[]` | No | Tags to add to the lead. |
 | `tagsDate` | `string \| string` | No | Optional ISO-8601 date applied as the assignment date of every tag in tags (defaults to now, cannot be in the future). Tags the lead already has are ignored, not re-dated. For tags with different dates, send one request per date. Without a time zone offset the date is stored as UTC. |
-| `removeTags` | `string[]` | No | Tags to remove from the lead. Send a JSON array; a single tag may also be sent as a plain string, for clients whose form builder cannot send an array. An empty or blank string, like null, removes no tags. Any other shape, such as an object, is rejected with 400 Bad Request. |
+| `removeTags` | `string[]` | No | Tags to remove from the lead. |
 | `leadIps` | `string[]` | No | — |
 | `phoneNumbers` | `string[]` | No | Phone numbers to add to the lead. Existing numbers are kept. |
 | `leadStage` | `object` | No | Stage to apply to the lead on update. Create (POST /leads) uses a plain stage string instead. |

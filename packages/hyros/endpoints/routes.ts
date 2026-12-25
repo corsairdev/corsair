@@ -584,7 +584,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a rule that tags visits, or pause it with isEnabled false. What you leave out stays. A list you send takes the place of the one there, and an empty one clears it.',
+			'Change a rule that tags visits, or pause it with isEnabled false. What you leave out stays. A list you send takes the place of the one there. An empty list clears it, except wordsToMatch and sourceRuleTypes, which cannot be empty.',
 	},
 	'urlRules.delete': {
 		method: 'DELETE',

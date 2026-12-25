@@ -66,9 +66,14 @@ const more: Record<string, object> = {
 };
 
 test('accepts what HYROS signs and nothing else', async () => {
+	// The clock stands still, so the edges of the 5 minutes stay where they are.
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(1_784_730_000_000);
 	const event = examples['sale.attributed']!;
 	const good = signed(event);
 	expect(await contract.verify(good, secret)).toBe(true);
+	expect(
+		await contract.verify(signed(event, secret, now() - 300), secret),
+	).toBe(true);
 	for (const bad of [
 		signed(event, 'other'),
 		signed(event, secret, now() - 301),
@@ -95,6 +100,7 @@ test('accepts what HYROS signs and nothing else', async () => {
 	expect(
 		contract.eventName(signed({ ...event, type: 'sale.unknown' })),
 	).toBeNull();
+	clock.mockRestore();
 });
 
 test.each(Object.keys(names))(

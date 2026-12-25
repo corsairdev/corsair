@@ -195,3 +195,19 @@ test('shows the signing key once and never the path of an address', async () => 
 		result: [{ ...listed, targetUrl: shown }],
 	});
 });
+
+test('a keyword report takes keywords in place of ids', () => {
+	const report = (more: object) =>
+		inputs['attribution.getAdReport'].safeParse({
+			attributionModel: 'last_click',
+			startDate: '2026-08-01',
+			endDate: '2026-08-27',
+			fields: ['revenue'],
+			...more,
+		}).success;
+	const keywordsIds = '66457534290:[391764277422,10000010]';
+	expect(report({ level: 'google_keyword', keywordsIds })).toBe(true);
+	expect(report({ level: 'google_keyword' })).toBe(false);
+	expect(report({ level: 'google_campaign', ids: ['1'] })).toBe(true);
+	expect(report({ level: 'google_campaign' })).toBe(false);
+});

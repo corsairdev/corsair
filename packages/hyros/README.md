@@ -77,7 +77,7 @@ pnpm add @corsair-dev/hyros
 | `urlRules.delete` | `hyros.api.urlRules.delete` | `destructive` | Delete a rule, so that it tags no more visits. |
 | `urlRules.get` | `hyros.api.urlRules.get` | `read` | Get one rule that tags visits. |
 | `urlRules.list` | `hyros.api.urlRules.list` | `read` | List the rules that tag visits by words in the address. |
-| `urlRules.update` | `hyros.api.urlRules.update` | `destructive` | Change a rule that tags visits, or pause it with isEnabled false. What you leave out stays. A list you send takes the place of the one there, and an empty one clears it. |
+| `urlRules.update` | `hyros.api.urlRules.update` | `destructive` | Change a rule that tags visits, or pause it with isEnabled false. What you leave out stays. A list you send takes the place of the one there. An empty list clears it, except wordsToMatch and sourceRuleTypes, which cannot be empty. |
 | `webhooks.create` | `hyros.api.webhooks.create` | `destructive` | Send events, with details of leads and sales, to an address. The signing key is returned only here. |
 | `webhooks.delete` | `hyros.api.webhooks.delete` | `destructive` | Delete a webhook. Its address gets no more events. |
 | `webhooks.list` | `hyros.api.webhooks.list` | `read` | List webhooks. Of each address only the server is shown. |
