@@ -18,6 +18,8 @@ type Sample = {
 	risk: string;
 	// Fixtures hold whatever the vendor's example holds, so their type is open.
 	full?: Record<string, unknown>[];
+	dropped?: string[];
+	renamed?: Record<string, string>;
 };
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -880,20 +882,11 @@ it.each(wire.filter((t) => t.full))(
 				String(mock.mock.calls.at(-1)![1]?.body),
 				// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 			) as Record<string, unknown>;
-			const { fromRead = {} } = routes[t.id] as {
-				fromRead?: Record<string, unknown>;
-			};
-			for (const name of Object.keys(body)) {
-				const rule = fromRead[name];
-				// Left out, saved under the name the change uses, or sent.
-				if (rule === 1) expect(sent).not.toHaveProperty([name]);
-				else
-					expect(sent).toHaveProperty([
-						typeof rule === 'string' && rule.startsWith('=')
-							? rule.slice(1)
-							: name,
-					]);
-			}
+			// The fixture says what is left out or saved under another name. The routes are not asked, so a rule that goes missing fails here.
+			const names = Object.keys(body)
+				.filter((name) => !t.dropped!.includes(name))
+				.map((name) => t.renamed![name] ?? name);
+			expect(Object.keys(sent).sort()).toEqual([...new Set(names)].sort());
 			mock.mockRestore();
 		}
 	},

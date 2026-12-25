@@ -1,0 +1,627 @@
+---
+title: "Inngest API: Sandboxes"
+sidebarTitle: "Sandboxes"
+description: "Inngest API reference for Sandboxes: 9 `inngest.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Inngest API reference](/plugins/inngest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sandboxes.create`
+
+Start a sandbox from the default image, your own image or a snapshot. It uses the account's compute until you remove or pause it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.sandboxes.create({
+	body: { name: 'report', vcpu: 1, memoryMb: 512 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  environment?: Record<string, string>,
+  image?: string,
+  memoryMb?: number,
+  name?: string,
+  secrets?: string[],
+  snapshotId?: string | number,
+  vcpu?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  endedAt?: string | null,
+  error?: string | null,
+  id?: string | number | null,
+  imageDigest?: string | null,
+  imageRef?: string | null,
+  name?: string | null,
+  resources?: {
+    memoryMb?: number | string | null,
+    vcpu?: number | string | null
+  } | null,
+  startedAt?: string | null,
+  status?: string | null,
+  vpcId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exec
+
+`sandboxes.exec`
+
+Run a command in a sandbox and wait up to 5 minutes for its output and exit code. For longer ones use processes.start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.sandboxes.exec({
+	sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		command: ['python', 'report.py'],
+		cwd: '/work',
+		timeout: '20s',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  command: string[],
+  cwd?: string,
+  environment?: Record<string, string>,
+  timeout?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  encoding?: string | null,
+  exitCode?: number | string | null,
+  stderr?: string | null,
+  stdout?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sandboxes.get`
+
+Get one sandbox with its status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.sandboxes.get({ sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  endedAt?: string | null,
+  error?: string | null,
+  id?: string | number | null,
+  imageDigest?: string | null,
+  imageRef?: string | null,
+  name?: string | null,
+  resources?: {
+    memoryMb?: number | string | null,
+    vcpu?: number | string | null
+  } | null,
+  startedAt?: string | null,
+  status?: string | null,
+  vpcId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sandboxes.list`
+
+List sandboxes. Sandboxes are in beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.sandboxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  endedAt?: string | null,
+  error?: string | null,
+  id?: string | number | null,
+  imageDigest?: string | null,
+  imageRef?: string | null,
+  name?: string | null,
+  resources?: {
+    memoryMb?: number | string | null,
+    vcpu?: number | string | null
+  } | null,
+  startedAt?: string | null,
+  status?: string | null,
+  vpcId?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`sandboxes.pause`
+
+Pause a sandbox. Its processes stop until sandboxes.resume.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.sandboxes.pause({ sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  endedAt?: string | null,
+  error?: string | null,
+  id?: string | number | null,
+  imageDigest?: string | null,
+  imageRef?: string | null,
+  name?: string | null,
+  resources?: {
+    memoryMb?: number | string | null,
+    vcpu?: number | string | null
+  } | null,
+  startedAt?: string | null,
+  status?: string | null,
+  vpcId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readFile
+
+`sandboxes.readFile`
+
+Read a file from a sandbox, at most 25 MB.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.sandboxes.readFile({ sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', path: '/work/report.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `path` | `string` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## remove
+
+`sandboxes.remove`
+
+Destroy a sandbox with everything in it that has no snapshot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.sandboxes.remove({ sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  endedAt?: string | null,
+  error?: string | null,
+  id?: string | number | null,
+  imageDigest?: string | null,
+  imageRef?: string | null,
+  name?: string | null,
+  resources?: {
+    memoryMb?: number | string | null,
+    vcpu?: number | string | null
+  } | null,
+  startedAt?: string | null,
+  status?: string | null,
+  vpcId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`sandboxes.resume`
+
+Resume a paused sandbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.sandboxes.resume({ sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  endedAt?: string | null,
+  error?: string | null,
+  id?: string | number | null,
+  imageDigest?: string | null,
+  imageRef?: string | null,
+  name?: string | null,
+  resources?: {
+    memoryMb?: number | string | null,
+    vcpu?: number | string | null
+  } | null,
+  startedAt?: string | null,
+  status?: string | null,
+  vpcId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## writeFile
+
+`sandboxes.writeFile`
+
+Write a file to a path in a sandbox, at most 25 MB. A file that is already there is replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.sandboxes.writeFile({
+	sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	path: '/work/report.csv',
+	file: { base64: 'YSxiCjEsMgo=', filename: 'report.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `path` | `string` | Yes | — |
+| `mode` | `string` | No | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bytesWritten?: number | string | null,
+  path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

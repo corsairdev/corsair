@@ -1,0 +1,111 @@
+---
+title: "Zammad API: Mentions"
+sidebarTitle: "Mentions"
+description: "Zammad API reference for Mentions: 3 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## follow
+
+`mentions.follow`
+
+Follow a ticket as the user of this token, to be told about its changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.mentions.follow({ mentionable_type: 'Ticket', mentionable_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mentionable_type` | `Ticket` | Yes | — |
+| `mentionable_id` | `string \| number` | Yes | Id of the ticket |
+
+
+
+**Output:** `true \| null`
+
+
+---
+
+## list
+
+`mentions.list`
+
+List the agents who follow a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.mentions.list({ mentionable_type: 'Ticket', mentionable_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mentionable_type` | `Ticket` | Yes | Always Ticket |
+| `mentionable_id` | `string \| number` | Yes | Id of the ticket |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mentions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mentions full type">
+
+```text
+{
+  id?: string | number | null,
+  mentionable_type?: string | number | null,
+  mentionable_id?: string | number | null,
+  user_id?: string | number | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unfollow
+
+`mentions.unfollow`
+
+Stop following a ticket as the user of this token. The id comes from mentions.list, and the same reply comes back when it is not yours.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.mentions.unfollow({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `true \| null`
+
+
+---
+

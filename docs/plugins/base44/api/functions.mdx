@@ -1,0 +1,266 @@
+---
+title: "Base44 API: Functions"
+sidebarTitle: "Functions"
+description: "Base44 API reference for Functions: 4 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deploy
+
+`functions.deploy`
+
+Save and run new code for a backend function. Workflows and automations use the new code right away. The published app gets it with the next deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.functions.deploy({
+	function_name: 'sendWelcomeEmail',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { code: 'Deno.serve(async (req) => {\n  return Response.json({ ok: true });\n});\n' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_name` | `string` | Yes | Name of the backend function, as a path under `functions/`. Send the bare name, the name with its file extension, or the name followed by `/entry.ts`. Nested functions have slashes in their name. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `organization_id` | `string \| number \| null \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+| `public_settings` | `string \| null` | No | — |
+| `auth_config` | `object \| null` | No | — |
+| `hide_entity_created_by` | `boolean \| null` | No | — |
+| `imported_project_kind` | `string \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `is_remixable` | `boolean \| null` | No | — |
+| `main_branch_protected` | `boolean \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null \| null` | No | — |
+| `last_deployed_restore` | `object \| null` | No | — |
+| `screenshot_url` | `string \| null \| null` | No | — |
+| `preview_screenshot_url` | `string \| null \| null` | No | — |
+| `cover_url` | `string \| null \| null` | No | — |
+| `owner_id` | `string \| number \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `dev_environment_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth_config full type">
+
+```text
+{
+  mfa_policy?: string | null,
+  enable_username_password?: boolean | null,
+  enable_email_code_login?: boolean | null,
+  enable_google_login?: boolean | null,
+  enable_microsoft_login?: boolean | null,
+  enable_facebook_login?: boolean | null,
+  enable_apple_login?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_deployed_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`functions.getLogs`
+
+Read recent log lines of a backend function, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.functions.getLogs({ function_name: 'sendWelcomeEmail', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_name` | `string` | Yes | Name of the backend function, without a file extension. Nested functions have slashes in their name. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `env` | `string` | No | Whose traffic to show. `prod` returns lines from the deployment serving the published app, and `preview` returns lines from the builder's preview. Leave it out for every line from the function's latest deployment. Any other value is ignored. |
+| `since` | `string` | No | Start of the window, as an ISO 8601 timestamp. A timestamp without an offset is read as UTC. Defaults to 7 days before `until`. |
+| `until` | `string` | No | End of the window, as an ISO 8601 timestamp. A timestamp without an offset is read as UTC. Defaults to now. |
+| `level` | `string` | No | Keep only lines at this severity. Send `debug`, `info`, `warn`, or `error`, and `warning` is read as `warn`. |
+| `limit` | `number` | No | Maximum number of lines to return, from 1 to 500. Defaults to 500, and a larger value is treated as 500. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  time?: string | null,
+  level?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`functions.list`
+
+List the backend functions of an app with their code.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.functions.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+{
+  name?: string | null,
+  entry?: string | null,
+  files?: {
+    path?: string | null,
+    content?: string | null
+  }[] | null,
+  automations?: {
+    name?: string | null,
+    type?: string | null,
+    description?: string | null | null,
+    function_args?: Record<string, JsonValue> | null | null,
+    is_active?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`functions.remove`
+
+Delete a backend function. The published app keeps it until the next deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.functions.remove({ function_name: 'sendWelcomeEmail', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_name` | `string` | Yes | Name of the backend function, as `name` in List backend functions. Nested functions have slashes in their name. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output:** `null`
+
+
+---
+

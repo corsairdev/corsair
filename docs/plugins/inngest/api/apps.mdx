@@ -1,0 +1,478 @@
+---
+title: "Inngest API: Apps"
+sidebarTitle: "Apps"
+description: "Inngest API reference for Apps: 6 `inngest.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Inngest API reference](/plugins/inngest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`apps.get`
+
+Get one app with its latest sync.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.apps.get({ appId: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | The user-defined app ID |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appVersion?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  functionCount?: number | string | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  latestSync?: {
+    appVersion?: string | null,
+    error?: string | null,
+    framework?: string | null,
+    sdkLanguage?: string | null,
+    sdkVersion?: string | null,
+    status?: string | null,
+    syncedAt?: string | null,
+    url?: string | null
+  } | null,
+  method?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSync
+
+`apps.getSync`
+
+Get one sync with its status and error.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.apps.getSync({ appId: 'shop', syncId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | The user-defined app ID |
+| `syncId` | `string \| number` | Yes | Sync UUID |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appId?: string | number | null,
+  appVersion?: string | null,
+  createdAt?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  framework?: string | null,
+  id?: string | number | null,
+  sdkLanguage?: string | null,
+  sdkVersion?: string | null,
+  status?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+List apps with their latest sync.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor from previous response |
+| `limit` | `number` | No | Number of apps to return per page (min: 1, max: 100). Default 20. |
+| `archived` | `boolean` | No | Whether to return archived apps instead of active apps |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appVersion?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  functionCount?: number | string | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  latestSync?: {
+    appVersion?: string | null,
+    error?: string | null,
+    framework?: string | null,
+    sdkLanguage?: string | null,
+    sdkVersion?: string | null,
+    status?: string | null,
+    syncedAt?: string | null,
+    url?: string | null
+  } | null,
+  method?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSyncs
+
+`apps.listSyncs`
+
+List an app's syncs, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.apps.listSyncs({ appId: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | The user-defined app ID |
+| `cursor` | `string` | No | Pagination cursor from previous response: the UUID of the last returned sync |
+| `limit` | `number` | No | Number of syncs to return per page: 1-100; 0 or omitted uses 20. Default 20. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appId?: string | number | null,
+  appVersion?: string | null,
+  createdAt?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  framework?: string | null,
+  id?: string | number | null,
+  sdkLanguage?: string | null,
+  sdkVersion?: string | null,
+  status?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`apps.remove`
+
+Delete an app that Inngest's compute runs. Its runs are cancelled and its workers stop. Run history stays. An app you host yourself is refused: archive it in the dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.apps.remove({ appId: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | The user-defined app ID |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appVersion?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  functionCount?: number | string | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  latestSync?: {
+    appVersion?: string | null,
+    error?: string | null,
+    framework?: string | null,
+    sdkLanguage?: string | null,
+    sdkVersion?: string | null,
+    status?: string | null,
+    syncedAt?: string | null,
+    url?: string | null
+  } | null,
+  method?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`apps.sync`
+
+Sync an app from its URL. Inngest calls the URL and replaces the app's live functions with the ones it finds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.apps.sync({
+	appId: 'shop',
+	body: { url: 'https://shop.example.org/api/inngest' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | App ID |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appId?: string | number | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  id?: string | number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

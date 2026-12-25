@@ -1,0 +1,156 @@
+---
+title: "Appcues API: Flows"
+sidebarTitle: "Flows"
+description: "Appcues API reference for Flows: 4 `appcues.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Appcues API reference](/plugins/appcues/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`flows.get`
+
+Get one classic Flow with its status and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.appcues.api.flows.get({ flow_id: 'flow1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | Classic Flow ID, from flows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `published` | `boolean \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `tag_ids` | `(string \| null)[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`flows.list`
+
+List classic Flows, drafts and published ones. Flows made in the new builder are in flowsV2.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.appcues.api.flows.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  published?: boolean | null,
+  frequency?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  published_at?: string | null,
+  created_by?: string | number | null,
+  updated_by?: string | number | null,
+  url?: string | null,
+  tag_ids?: (string | null)[] | null,
+  tags?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`flows.publish`
+
+Publish a classic Flow, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.flows.publish({ flow_id: 'flow1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | Classic Flow ID, from flows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## unpublish
+
+`flows.unpublish`
+
+Unpublish a classic Flow, so users stop seeing it. Unpublishing one that is not live is harmless.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.flows.unpublish({ flow_id: 'flow1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | Classic Flow ID, from flows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+

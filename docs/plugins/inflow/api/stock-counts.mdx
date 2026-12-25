@@ -1,0 +1,342 @@
+---
+title: "inFlow Inventory API: Stock Counts"
+sidebarTitle: "Stock Counts"
+description: "inFlow Inventory API reference for Stock Counts: 4 `inflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stockCounts.create`
+
+Plan a stock count. Stock stays as it is until the count is completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.inflow.api.stockCounts.create({
+	body: { locationId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', remarks: 'Year end' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assignedToTeamMemberId?: string | null,
+  customFields?: Record<string, JsonValue>,
+  locationId?: string | null,
+  remarks?: string,
+  stockCountNumber?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedToTeamMemberId` | `string \| null` | No | — |
+| `completedDate` | `string \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+| `isCancelled` | `boolean \| null` | No | — |
+| `isCompleted` | `boolean \| null` | No | — |
+| `isPrepared` | `boolean \| null` | No | — |
+| `isReviewed` | `boolean \| null` | No | — |
+| `isStarted` | `boolean \| null` | No | — |
+| `lastModifiedById` | `string \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `startedDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `stockCountId` | `string \| null` | No | — |
+| `stockCountNumber` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `assignedToTeamMember` | `Record<string, JsonValue> \| null` | No | — |
+| `attachments` | `Record<string, JsonValue>[] \| null` | No | — |
+| `lastModifiedBy` | `Record<string, JsonValue> \| null` | No | — |
+| `location` | `Record<string, JsonValue> \| null` | No | — |
+| `sheets` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`stockCounts.get`
+
+Read one stock count.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.stockCounts.get({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	include: ['assignedToTeamMember', 'attachments'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string[]` | No | Related records: assignedToTeamMember, attachments, lastModifiedBy, location, sheets. A dot goes deeper. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedToTeamMemberId` | `string \| null` | No | — |
+| `completedDate` | `string \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+| `isCancelled` | `boolean \| null` | No | — |
+| `isCompleted` | `boolean \| null` | No | — |
+| `isPrepared` | `boolean \| null` | No | — |
+| `isReviewed` | `boolean \| null` | No | — |
+| `isStarted` | `boolean \| null` | No | — |
+| `lastModifiedById` | `string \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `startedDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `stockCountId` | `string \| null` | No | — |
+| `stockCountNumber` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `assignedToTeamMember` | `Record<string, JsonValue> \| null` | No | — |
+| `attachments` | `Record<string, JsonValue>[] \| null` | No | — |
+| `lastModifiedBy` | `Record<string, JsonValue> \| null` | No | — |
+| `location` | `Record<string, JsonValue> \| null` | No | — |
+| `sheets` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`stockCounts.list`
+
+List stock counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.stockCounts.list({
+	count: 50,
+	filter: {
+		lastModifiedDateTime: { fromDate: '2026-01-01', toDate: '2026-12-31' },
+	},
+	include: ['assignedToTeamMember'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | 100 if you leave it out, the most inFlow returns at once. Defaults to 100. |
+| `after` | `string` | No | The ID of the last record you have, for the next page. |
+| `before` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `sort` | `string` | No | The field to sort by. |
+| `sortDesc` | `boolean` | No | — |
+| `filter` | `object` | No | — |
+| `customFields` | `Record<string, string>` | No | Filter by custom fields, such as &#123;"custom1":"Blue"&#125;. customFields.listDefinitions says which is which. |
+| `include` | `string[]` | No | Related records: assignedToTeamMember, attachments, lastModifiedBy, location, sheets. A dot goes deeper. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  stockCountNumber?: string,
+  status?: string[],
+  startedDate?: {
+    fromDate?: string,
+    toDate?: string
+  },
+  completedDate?: {
+    fromDate?: string,
+    toDate?: string
+  },
+  lastModifiedDateTime?: {
+    fromDate?: string,
+    toDate?: string
+  },
+  locationId?: string,
+  isActive?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assignedToTeamMemberId?: string | null,
+  completedDate?: string | null,
+  customFields?: Record<string, JsonValue> | null,
+  isCancelled?: boolean | null,
+  isCompleted?: boolean | null,
+  isPrepared?: boolean | null,
+  isReviewed?: boolean | null,
+  isStarted?: boolean | null,
+  lastModifiedById?: string | null,
+  lastModifiedDateTime?: string | null,
+  locationId?: string | null,
+  remarks?: string | null,
+  startedDate?: string | null,
+  status?: string | null,
+  stockCountId?: string | null,
+  stockCountNumber?: string | null,
+  timestamp?: string | null,
+  assignedToTeamMember?: Record<string, JsonValue> | null,
+  attachments?: Record<string, JsonValue>[] | null,
+  lastModifiedBy?: Record<string, JsonValue> | null,
+  location?: Record<string, JsonValue> | null,
+  sheets?: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`stockCounts.update`
+
+Change a stock count. Completing it sets stock levels to what was counted. inFlow does not say whether a line without countedQuantity counts as 0, so fill in every line first. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inflow.api.stockCounts.update({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	body: { isCompleted: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assignedToTeamMemberId?: string | null,
+  completedDate?: string | string | null,
+  customFields?: Record<string, JsonValue>,
+  isCancelled?: boolean,
+  isCompleted?: boolean,
+  isPrepared?: boolean,
+  isReviewed?: boolean,
+  isStarted?: boolean,
+  locationId?: string | null,
+  remarks?: string,
+  startedDate?: string | string | null,
+  stockCountNumber?: string,
+  timestamp?: string,
+  sheets?: {
+    assignedToTeamMemberId?: string | null,
+    completedDate?: string | string | null,
+    countSheetId?: string | null,
+    isCancelled?: boolean,
+    isCompleted?: boolean,
+    remarks?: string,
+    sheetNumber?: number,
+    startedDate?: string | string | null,
+    status?: Open | InProgress | Completed,
+    stockCountId?: string | null,
+    timestamp?: string,
+    lines?: {
+      countedQuantity?: {
+        standardQuantity?: string | number | null,
+        uomQuantity?: string | number | null,
+        uom?: string,
+        serialNumbers?: string[]
+      },
+      countSheetLineId?: string | null,
+      description?: string,
+      lotId?: string | null,
+      productId?: string | null,
+      snapshotQuantity?: {
+        standardQuantity?: string | number | null,
+        uomQuantity?: string | number | null,
+        uom?: string,
+        serialNumbers?: string[]
+      },
+      sublocation?: string,
+      timestamp?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedToTeamMemberId` | `string \| null` | No | — |
+| `completedDate` | `string \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+| `isCancelled` | `boolean \| null` | No | — |
+| `isCompleted` | `boolean \| null` | No | — |
+| `isPrepared` | `boolean \| null` | No | — |
+| `isReviewed` | `boolean \| null` | No | — |
+| `isStarted` | `boolean \| null` | No | — |
+| `lastModifiedById` | `string \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `startedDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `stockCountId` | `string \| null` | No | — |
+| `stockCountNumber` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `assignedToTeamMember` | `Record<string, JsonValue> \| null` | No | — |
+| `attachments` | `Record<string, JsonValue>[] \| null` | No | — |
+| `lastModifiedBy` | `Record<string, JsonValue> \| null` | No | — |
+| `location` | `Record<string, JsonValue> \| null` | No | — |
+| `sheets` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+

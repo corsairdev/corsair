@@ -1,0 +1,439 @@
+displayName: PhoneBurner
+domain: phoneburner.com
+description: Manage PhoneBurner contacts, dial sessions, call results, Do Not Call numbers and team members.
+category: crm
+docsUrl: https://www.phoneburner.com/developers
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In PhoneBurner, open Settings, Integrations, Developer Tools, Custom Applications and register an application with your Corsair redirect URL. Copy its client ID
+    and client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for phoneburner. Until both are enabled, use your own OAuth app.
+overviewNote: 'Your PhoneBurner account needs API access, which PhoneBurner support turns on. Then open **Settings**, **Integrations**, **Developer Tools**, **Custom Applications**
+  and register an application with the redirect URL from Corsair. PhoneBurner asks not to paste personal access tokens into other products, so this plugin signs in with OAuth
+  only.
+
+
+  The connection acts as the member who signs in. Start with contacts.list or contacts.find. Most replies hold the records twice under the same name, such as `contacts.contacts`.
+
+
+  `dialSessions.launch` returns a link that signs the member in and starts their dialer. It works once, for 15 minutes.
+
+
+  For events, open **Settings**, **Integrations**, **Webhooks** in PhoneBurner, generate a signing secret and add the webhook address there. Save the secret in Corsair. PhoneBurner
+  never signs Call Begin and Manual Webhook, so those don''t arrive here.
+
+
+  Lists return 25 records unless you set `page_size`, and `total_pages` says if there are more. Call durations are in seconds.'
+examples:
+  read:
+    path: members.getCurrent
+    title: Read the member this connection acts as
+    args: {}
+  write:
+    path: contacts.create
+    title: Add a contact
+    args:
+      body:
+        first_name: Jordan
+        last_name: Sample
+        phone: '5125550143'
+        phone_type: 3
+        email: jordan@example.org
+        email_double_opt_status: 1
+        lead_id: crm-lead-1001
+        tags:
+        - Webinar
+apiExamples:
+  contacts.list:
+    args:
+      page: 1
+      page_size: 50
+  contacts.get:
+    args:
+      contact_id: '1318004417'
+  contacts.find:
+    args:
+      phone: '5125550143'
+      scope: team
+      page: 1
+  contacts.findByLeadId:
+    args:
+      lead_id: LD90817
+  contacts.create:
+    args:
+      body:
+        first_name: Jordan
+        last_name: Sample
+        phone: '5125550143'
+        phone_type: 3
+        email: jordan@example.org
+        email_double_opt_status: 1
+        lead_id: crm-lead-1001
+        tags:
+        - Webinar
+  contacts.upsert:
+    args:
+      body:
+        first_name: Jordan
+        last_name: Sample
+        phone: '5125550143'
+        phone_type: 3
+        email: jordan@example.org
+        email_double_opt_status: 1
+        lead_id: crm-lead-1001
+        tags:
+        - Webinar
+  contacts.update:
+    args:
+      contact_id: '1318004417'
+      body:
+        first_name: Jordan
+        ad_code: ''
+        city: Austin
+        rating: 4
+  contacts.transfer:
+    args:
+      contact_id: '1318004417'
+      body:
+        first_name: Jordan
+        ad_code: ''
+        transfer_to_user_id: 1302441875
+  contacts.restore:
+    args:
+      contact_id: '1318004417'
+      body:
+        first_name: Jordan
+        ad_code: ''
+  contacts.trash:
+    args:
+      contact_id: '1318004417'
+  contacts.trashMany:
+    args:
+      body:
+        contact_user_ids:
+        - 1318004417
+        - 1318004418
+  contacts.deletePermanently:
+    args:
+      contact_id: '1318004417'
+      permanent: 1
+  contacts.listActivities:
+    args:
+      contact_id: '1318004417'
+      days: 7
+  activities.list:
+    args:
+      date_from: '2026-12-01'
+      date_to: '2026-12-07'
+      page: 1
+  contacts.listChanges:
+    args:
+      contact_id: '1318004417'
+      page: 1
+  changes.list:
+    args:
+      page: 1
+  contactEmails.list:
+    args:
+      contact_id: '1318004417'
+  contactEmails.get:
+    args:
+      contact_id: '1318004417'
+      email_id: '2207711'
+  contactEmails.add:
+    args:
+      contact_id: '1318004417'
+      body:
+        email_address: jordan@example.org
+        is_primary: false
+  contactEmails.update:
+    args:
+      contact_id: '1318004417'
+      email_id: '2207711'
+      body:
+        email_address: jordan.sample@example.org
+        is_primary: true
+  contactEmails.replaceAll:
+    args:
+      contact_id: '1318004417'
+      body:
+        emails:
+        - email_address: jordan@example.org
+          is_primary: true
+  contactEmails.delete:
+    args:
+      contact_id: '1318004417'
+      email_id: '2207711'
+  contactPhones.list:
+    args:
+      contact_id: '1318004417'
+  contactPhones.get:
+    args:
+      contact_id: '1318004417'
+      phone_id: '3300912'
+  contactPhones.add:
+    args:
+      contact_id: '1318004417'
+      body:
+        phone_number: '5125550199'
+        type: 2
+        phone_label: Front desk
+        is_primary: false
+  contactPhones.update:
+    args:
+      contact_id: '1318004417'
+      phone_id: '3300912'
+      body:
+        phone_number: '5125550199'
+        type: 3
+        is_primary: false
+  contactPhones.replaceAll:
+    args:
+      contact_id: '1318004417'
+      body:
+        phones:
+        - phone_number: '5125550143'
+          type: 3
+          is_primary: true
+  contactPhones.delete:
+    args:
+      contact_id: '1318004417'
+      phone_id: '3300912'
+  contactTags.list:
+    args:
+      contact_id: '1318004417'
+  contactTags.add:
+    args:
+      contact_id: '1318004417'
+      body:
+        title: Webinar
+  contactTags.remove:
+    args:
+      contact_id: '1318004417'
+      tag_id: '41207'
+  tags.create:
+    args:
+      body:
+        title: Webinar
+  tags.rename:
+    args:
+      tag_id: '41207'
+      body:
+        title: Webinar 2027
+  tags.delete:
+    args:
+      tag_id: '41207'
+  contactFields.list:
+    args:
+      contact_id: '1318004417'
+  contactFields.set:
+    args:
+      contact_id: '1318004417'
+      custom_field_id: '88120'
+      body:
+        value: Gold
+  contactFields.clear:
+    args:
+      contact_id: '1318004417'
+      custom_field_id: '88120'
+  customFields.get:
+    args:
+      custom_field_id: '88120'
+  customFields.create:
+    args:
+      body:
+        display_name: Plan
+        type: 1
+  customFields.update:
+    args:
+      custom_field_id: '88120'
+      body:
+        display_name: Plan level
+  customFields.changeType:
+    args:
+      custom_field_id: '88120'
+      body:
+        type: 3
+  customFields.delete:
+    args:
+      custom_field_id: '88120'
+  folders.get:
+    args:
+      folder_id: '90211'
+  folders.create:
+    args:
+      body:
+        name: Webinar leads
+  folders.update:
+    args:
+      folder_id: '90211'
+      body:
+        name: Webinar leads 2027
+  folders.delete:
+    args:
+      folder_id: '90211'
+      move_folder_id: 90212
+  notes.list:
+    args:
+      contact_id: '1318004417'
+  notes.listForCall:
+    args:
+      call_id: 3133482716
+  notes.get:
+    args:
+      note_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  notes.update:
+    args:
+      note_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        is_pinned: true
+  notes.delete:
+    args:
+      note_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  dialSessions.list:
+    args:
+      page: 1
+      date_start: '2026-12-01'
+      date_end: '2026-12-07'
+  dialSessions.get:
+    args:
+      dialsession_id: '48213907'
+      include_recording: 1
+  calls.get:
+    args:
+      call_id: '3133482716'
+      include_transcript: 1
+  calls.getTranscript:
+    args:
+      transcript_id: 5f0c1e9a-7d3b-4f6e-9a21-3c8d2b7e4f10
+  dialSessions.getUsage:
+    args:
+      date_start: '2026-12-01'
+      date_end: '2026-12-07'
+  dialSessions.launch:
+    args:
+      body:
+        contact_user_ids:
+        - 1318004417
+        preview_mode: 1
+        custom_data:
+          crm_list_id: list-77
+  dispositions.getSet:
+    args:
+      button_set_id: '5512'
+  dispositions.getButton:
+    args:
+      button_id: '61820'
+  doNotCall.list:
+    args:
+      page: 1
+  doNotCall.check:
+    args:
+      phone: '5125550143'
+  doNotCall.checkMany:
+    args:
+      body:
+        numbers:
+        - '5125550143'
+  doNotCall.add:
+    args:
+      body:
+        phone: '5125550143'
+  doNotCall.addMany:
+    args:
+      body:
+        numbers:
+        - '5125550143'
+        - '5125550199'
+  doNotCall.remove:
+    args:
+      phone: '5125550143'
+  dialer.updateSettings:
+    args:
+      body:
+        ring_duration_seconds: 35
+  members.list:
+    args:
+      page: 1
+  members.get:
+    args:
+      user_id: '1302441871'
+  members.create:
+    args:
+      body:
+        username: drew.patel
+        first_name: Drew
+        last_name: Patel
+        email: drew@example.org
+        billing_item_id: 492
+  members.update:
+    args:
+      user_id: '1302441871'
+      body:
+        last_name: Patel-Lee
+  members.delete:
+    args:
+      user_id: '1302441871'
+  members.getTimezone:
+    args:
+      user_id: '1302441871'
+  members.setTimezone:
+    args:
+      user_id: '1302441871'
+      body:
+        time_zone: America/New_York
+  team.get:
+    args:
+      member_uuid: a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d
+  groups.get:
+    args:
+      group_identity: 0c9a7a4e-52a1-4b0a-9f5a-6b1c2d3e4f50
+  groups.create:
+    args:
+      body:
+        name: West
+        member:
+        - /api/rest/member/a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d
+  groups.rename:
+    args:
+      group_identity: 0c9a7a4e-52a1-4b0a-9f5a-6b1c2d3e4f50
+      body:
+        name: West coast
+  groups.setMembers:
+    args:
+      group_identity: 0c9a7a4e-52a1-4b0a-9f5a-6b1c2d3e4f50
+      body:
+        member:
+        - /api/rest/member/a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d
+  groups.delete:
+    args:
+      group_identity: 0c9a7a4e-52a1-4b0a-9f5a-6b1c2d3e4f50
+  content.list:
+    args:
+      type: script
+  numbers.search:
+    args:
+      areacode: '512'
+      count: 5
+  numbers.getPrice:
+    args:
+      number_id: '+13855550147'
+  webhookUrls.get:
+    args:
+      webhook_id: '6612'
+  webhookUrls.create:
+    args:
+      body:
+        type: sms_message
+        uri: https://example.org/phoneburner
+  webhookUrls.update:
+    args:
+      webhook_id: '6612'
+      body:
+        type: contact_activity
+        uri: https://example.org/phoneburner
+        activities:
+        - dial
+  webhookUrls.delete:
+    args:
+      webhook_id: '6612'

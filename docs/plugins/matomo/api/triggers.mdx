@@ -1,0 +1,270 @@
+---
+title: "Matomo API: Triggers"
+sidebarTitle: "Triggers"
+description: "Matomo API reference for Triggers: 6 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`triggers.create`
+
+Add a trigger to a version of a container and return its id. A version that is live is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.triggers.create({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	type: 'PageView',
+	name: 'Pricing page',
+	parameters: {},
+	conditions: [{ actual: 'PageUrl', comparison: 'contains', expected: '/pricing' }],
+	description: '',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `type` | `string` | Yes | The type, such as PageView or AllElementsClick, from tagManager.listTriggerTypes. |
+| `name` | `string` | Yes | Name of the trigger. |
+| `parameters` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| Record<string, string \| number \| boolean>)[]>` | No | The values of the trigger type, by the names that tagManager.listTriggerTypes shows. Give &#123;&#125; when it has none. |
+| `conditions` | `object[]` | No | All of these have to match. tagManager.listComparisons has the comparisons. |
+| `description` | `string` | No | A note about the trigger. It can be empty. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  actual: string,
+  comparison: string,
+  expected: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`triggers.delete`
+
+Delete a trigger from a version of a container. Matomo refuses while a tag uses it. A version that is live is refused too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.triggers.delete({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idTrigger: 8,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idTrigger` | `number \| string` | Yes | Id of the trigger. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`triggers.get`
+
+Get the settings of one trigger.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.triggers.get({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idTrigger: 8,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idTrigger` | `number \| string` | Yes | Id of the trigger. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`triggers.list`
+
+List the triggers in a version of a container.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.triggers.list({ idSite: 1, idContainer: '6OMh6taM', idContainerVersion: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listReferences
+
+`triggers.listReferences`
+
+List the tags that use a trigger.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.triggers.listReferences({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idTrigger: 8,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idTrigger` | `number \| string` | Yes | Id of the trigger. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`triggers.update`
+
+Replace the settings of a trigger. Read it with triggers.get first. A version that is live is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.triggers.update({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idTrigger: 8,
+	name: 'Pricing page',
+	parameters: {},
+	conditions: [{ actual: 'PageUrl', comparison: 'contains', expected: '/pricing' }],
+	description: '',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idTrigger` | `number \| string` | Yes | Id of the trigger. |
+| `name` | `string` | Yes | Name of the trigger. |
+| `parameters` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| Record<string, string \| number \| boolean>)[]>` | Yes | The values of the trigger type, by the names that tagManager.listTriggerTypes shows. Give &#123;&#125; when it has none. |
+| `conditions` | `object[]` | Yes | All of these have to match. tagManager.listComparisons has the comparisons. |
+| `description` | `string` | Yes | A note about the trigger. It can be empty. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  actual: string,
+  comparison: string,
+  expected: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

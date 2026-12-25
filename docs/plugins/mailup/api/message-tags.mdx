@@ -1,0 +1,172 @@
+---
+title: "MailUp API: Message Tags"
+sidebarTitle: "Message Tags"
+description: "MailUp API reference for Message Tags: 4 `mailup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailUp API reference](/plugins/mailup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messageTags.create`
+
+Create a tag for messages of a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailup.api.messageTags.create({ list_id: 12, body: 'news' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `body` | `string` | Yes | The name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Enabled` | `boolean \| null` | No | — |
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`messageTags.delete`
+
+Delete a tag from a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailup.api.messageTags.delete({ list_id: 12, tag_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `tag_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`messageTags.list`
+
+List the tags for messages of a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.messageTags.list({ list_id: 12, pageNumber: 0, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `pageNumber` | `number` | No | The first page is 0. |
+| `pageSize` | `number` | No | The default is 20. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
+| `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `PageNumber` | `number \| null` | No | — |
+| `PageSize` | `number \| null` | No | — |
+| `TotalElementsCount` | `number \| null` | No | — |
+| `IsPaginated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Enabled?: boolean | null,
+  Id?: number | string | null,
+  Name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`messageTags.rename`
+
+Rename a tag, or turn it off.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailup.api.messageTags.rename({
+	list_id: 12,
+	tag_id: 6,
+	body: { Id: 6, Name: 'news-2027', Enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `tag_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Id: number,
+  Name: string,
+  Enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Enabled` | `boolean \| null` | No | — |
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+
+
+
+---
+

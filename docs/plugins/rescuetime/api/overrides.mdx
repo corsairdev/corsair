@@ -1,0 +1,205 @@
+---
+title: "RescueTime API: Overrides"
+sidebarTitle: "Overrides"
+description: "RescueTime API reference for Overrides: 5 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`overrides.get`
+
+Get one of your changed apps or sites.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.overrides.get({ id: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Override ID, from overrides.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`overrides.list`
+
+List the apps and sites whose category or score you changed.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.overrides.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`overrides.remove`
+
+Drop an override, so the app or site gets its usual category and score again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.overrides.remove({ id: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Override ID, from overrides.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## set
+
+`overrides.set`
+
+Give an app or site your own category or productivity score. An override it already has is changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.overrides.set({
+	body: {
+		profile_entity: { entity_id: 4521, sub_entity_id: -1, score: 2 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  profile_entity: {
+    entity_id: number,
+    sub_entity_id?: number,
+    category_id?: number | null,
+    score?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`overrides.update`
+
+Change the category or score of an override.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.overrides.update({
+	id: 9,
+	body: {
+		profile_entity: { score: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Override ID, from overrides.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  profile_entity: {
+    category_id?: number | null,
+    score?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
