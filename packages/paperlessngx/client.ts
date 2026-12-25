@@ -1,3 +1,4 @@
+import { ApiError } from 'corsair/http';
 import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Route } from './transport';
@@ -119,8 +120,15 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const ready = prepare(id, args);
 	await check(id, ready, async (name, given) =>
 		ask(name, given).catch((error: Error) => {
-			throw new Error(
-				`${id} was not sent: it first has to read the workflows of the server, and that did not work. ${error.message}`,
+			const words = `${id} was not sent: it first has to read from the server, and that did not work. ${error.message}`;
+			if (!(error instanceof ApiError)) throw new Error(words);
+			// The status and the wait stay, so a 429 can be tried again.
+			const { request, url, status, statusText, retryAfter } = error;
+			throw new ApiError(
+				request,
+				{ url, ok: false, status, statusText, body: undefined },
+				words,
+				{ retryAfter },
 			);
 		}),
 	);
@@ -248,7 +256,8 @@ async function check(id: Id, args: Loose, look: Look) {
 	}
 	if (id !== 'workflows.create' && id !== 'workflows.update') return;
 	let { triggers, actions } = args;
-	if (!triggers && !actions) return;
+	// Switched on, a workflow runs with the parts it has.
+	if (!triggers && !actions && args.enabled !== true) return;
 	const now =
 		triggers && actions
 			? {}

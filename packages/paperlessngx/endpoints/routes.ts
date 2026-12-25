@@ -47,7 +47,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a correspondent. Fields left out stay. With a match, new documents get it by themselves. match without matching_algorithm means any one of its words, in upper or lower case.',
+			'Changes a correspondent. Fields left out stay. With a match, new documents get it by themselves. matching_algorithm and is_insensitive stay when left out too, and with matching_algorithm 0 a match does nothing.',
 	},
 	'correspondents.delete': {
 		method: 'DELETE',
@@ -133,7 +133,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a document type. Fields left out stay. With a match, new documents get it by themselves. match without matching_algorithm means any one of its words, in upper or lower case.',
+			'Changes a document type. Fields left out stay. With a match, new documents get it by themselves. matching_algorithm and is_insensitive stay when left out too, and with matching_algorithm 0 a match does nothing.',
 	},
 	'documentTypes.delete': {
 		method: 'DELETE',
@@ -556,7 +556,7 @@ export const routes = {
 		query: ['limit'],
 		riskLevel: 'read',
 		description:
-			'Gives the lines of one log file. Gives 25 at a time unless limit says otherwise.',
+			'Gives the lines of one log file. With limit it gives the last ones, without it all of them.',
 	},
 	'mailAccounts.list': {
 		method: 'GET',
@@ -640,7 +640,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a mail rule. Fields left out stay. A rule that is on takes in matching mail by itself, and its action marks, moves or deletes that mail in the mailbox. action 1 deletes it. A rule without a filter takes every mail. Left out, folder is INBOX and maximum_age 30 days.',
+			'Changes a mail rule. Fields left out stay. A rule that is on takes in matching mail by itself, and its action marks, moves or deletes that mail in the mailbox. action 1 deletes it. A rule without a filter takes every mail.',
 	},
 	'mailRules.delete': {
 		method: 'DELETE',
@@ -787,7 +787,7 @@ export const routes = {
 		query: ['limit', 'term'],
 		riskLevel: 'read',
 		description:
-			'Gives words from the documents that start with these letters. Gives 25 at a time unless limit says otherwise.',
+			'Gives words from the documents that start with these letters, 10 of them unless limit says otherwise.',
 	},
 	'shareLinks.listBundles': {
 		method: 'GET',
@@ -983,7 +983,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a tag. Fields left out stay. A tag with a match is put on new documents by itself. match without matching_algorithm means any one of its words, in upper or lower case. A tag under another one brings its parent along.',
+			'Changes a tag. Fields left out stay. A tag with a match is put on new documents by itself. matching_algorithm and is_insensitive stay when left out too, and with matching_algorithm 0 a match does nothing. A tag under another one brings its parent along.',
 	},
 	'tags.setParent': {
 		method: 'PATCH',

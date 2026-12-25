@@ -538,6 +538,16 @@ test('looks at the part of a workflow that stays', async () => {
 	expect(calls.map(({ url }) => url)).toEqual(['workflows/9/', 'workflows/9/']);
 	await send(options, 'workflows.update', { id: 9, enabled: false });
 	expect(calls).toHaveLength(3);
+	const enable = () =>
+		send(options, 'workflows.update', { id: 9, enabled: true });
+	replies = [json({ id: 9, triggers: [{ type: 4 }], actions: [{ type: 6 }] })];
+	expect((await failure(enable())).message).toContain(
+		'Give each trigger a filter',
+	);
+	expect(calls).toHaveLength(4);
+	replies = [json({ id: 9, triggers: [{ type: 4 }], actions: [{ type: 1 }] })];
+	await enable();
+	expect(calls.at(-1)).toMatchObject({ body: { enabled: true } });
 });
 
 test('asks for what the server would fill in by itself', () => {
@@ -587,3 +597,17 @@ test('asks for the password again when a mailbox moves', () => {
 	}
 	expect(update.safeParse({ id: 1, name: 'Bills' }).success).toBe(true);
 });
+
+test.each([401, 403, 429, 500])(
+	'keeps the status %i of a read before a change',
+	async (status) => {
+		const retry = { 'Retry-After': '7' };
+		replies = [new Response('{}', { status, headers: retry })];
+		const error = await failure(
+			send(options, 'workflows.update', { id: 9, enabled: true }),
+		);
+		expect(error).toMatchObject({ name: 'ApiError', status, retryAfter: 7000 });
+		expect(error.message).toContain('workflows.update was not sent');
+		expect(calls).toHaveLength(1);
+	},
+);
