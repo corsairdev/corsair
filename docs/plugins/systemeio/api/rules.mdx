@@ -1,0 +1,836 @@
+---
+title: "systeme.io API: Rules"
+sidebarTitle: "Rules"
+description: "systeme.io API reference for Rules: 5 `systemeio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [systeme.io API reference](/plugins/systemeio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rules.create`
+
+Create a rule that runs actions when its triggers match.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.rules.create({
+	body: {
+		triggers: [{
+			type: 'tag_added',
+			details: { tagId: 1 },
+		}],
+		actions: [{
+			type: 'add_tag',
+			details: { tagId: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  triggers: (
+    {
+      type: tag_added,
+      details: {
+        tagId: number | string | null
+      }
+    } | {
+      type: tag_removed,
+      details: {
+        tagId: number | string | null
+      }
+    } | {
+      type: form_subscribed,
+      details: {
+        funnelStepId: number | string | null
+      }
+    } | {
+      type: booking_created,
+      details: {
+        bookingEventId: number | string | null
+      }
+    } | {
+      type: campaign_completed,
+      details: {
+        campaignId: number | string | null
+      }
+    } | {
+      type: enrolled_in_course,
+      details: {
+        courseId: number | string | null
+      }
+    } | {
+      type: course_completed,
+      details: {
+        courseId: number | string | null
+      }
+    } | {
+      type: module_completed,
+      details: {
+        courseId: number | string | null,
+        moduleId?: number | string | null
+      }
+    } | {
+      type: lecture_completed,
+      details: {
+        courseId: number | string | null,
+        moduleId?: number | string | null,
+        lectureId?: number | string | null
+      }
+    } | {
+      type: new_sale,
+      details: {
+        funnelStepId: number | string | null
+      }
+    } | {
+      type: sale_canceled,
+      details: {
+        funnelStepId: number | string | null
+      }
+    } | {
+      type: subscription_payment_failed,
+      details: {
+        funnelStepId: number | string | null
+      }
+    } | {
+      type: page_visited,
+      details: {
+        funnelStepId: number | string | null
+      }
+    }
+  )[],
+  actions: (
+    {
+      type: add_tag,
+      details: {
+        tagId: number | string | null
+      }
+    } | {
+      type: remove_tag,
+      details: {
+        tagId: number | string | null
+      }
+    } | {
+      type: send_email,
+      details: {
+        automationEmailId: number | string | null
+      }
+    } | {
+      type: send_email_to_specific_address,
+      details: {
+        automationEmailToSpecificAddressId: number | string | null
+      }
+    } | {
+      type: subscribe_to_campaign,
+      details: {
+        campaignId: number | string | null
+      }
+    } | {
+      type: unsubscribe_from_campaign,
+      details: {
+        campaignId: number | string | null
+      }
+    } | {
+      type: send_sms,
+      details: {
+        smsTemplateId: number | string | null
+      }
+    } | {
+      type: send_webhook,
+      details: {
+        webhookUrl: string
+      }
+    } | {
+      type: enroll_in_course,
+      details: {
+        courseId: number | string | null,
+        courseAccessType: partial_access | partial_dripping_access,
+        courseModuleIds: JsonValue[],
+        startingLectureId?: number | string | null
+      } | {
+        courseId: number | string | null,
+        courseAccessType: full_access | dripping_content,
+        courseModuleIds?: JsonValue[] | null,
+        startingLectureId?: number | string | null
+      }
+    } | {
+      type: revoke_access_to_course,
+      details: {
+        courseId: number | string | null
+      }
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+(
+  {
+    type?: string | null,
+    details?: {
+      tagId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      funnelStepId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      bookingEventId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      campaignId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null,
+      moduleId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null,
+      moduleId?: number | string | null,
+      lectureId?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    type?: string | null,
+    details?: {
+      tagId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      automationEmailId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      automationEmailToSpecificAddressId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      campaignId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      smsTemplateId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      webhookUrl?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null,
+      courseAccessType?: JsonValue | null,
+      courseModuleIds?: JsonValue[] | null,
+      startingLectureId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  isActive?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rules.delete`
+
+Remove the automation rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.rules.delete({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`rules.get`
+
+Retrieve the automation rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.systemeio.api.rules.get({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+(
+  {
+    type?: string | null,
+    details?: {
+      tagId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      funnelStepId?: number | string | null,
+      formIds?: string[] | null,
+      buttonId?: number | string | null,
+      checkboxId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      bookingEventId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      campaignId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null,
+      moduleId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null,
+      moduleId?: number | string | null,
+      lectureId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      funnelStepId?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    type?: string | null,
+    details?: {
+      tagId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      automationEmailId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      automationEmailToSpecificAddressId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      campaignId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      smsTemplateId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      webhookUrl?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null,
+      courseAccessType?: JsonValue | null,
+      courseModuleIds?: JsonValue[] | null,
+      startingLectureId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  isActive?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rules.list`
+
+List automation rule records.
+
+**Risk:** `read`
+
+```ts
+await corsair.systemeio.api.rules.list({ limit: 10, startingAfter: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerType` | `tag_added \| tag_removed \| form_subscribed \| booking_created \| campaign_completed \| enrolled_in_course \| course_completed \| module_completed \| lecture_completed \| new_sale \| sale_canceled \| subscription_payment_failed \| page_visited` | No | — |
+| `triggerTagId` | `number \| string` | No | — |
+| `triggerFunnelStepId` | `number \| string` | No | — |
+| `actionType` | `add_tag \| remove_tag \| unsubscribe_from_campaign \| send_sms \| send_webhook \| enroll_in_course \| revoke_access_to_course` | No | — |
+| `actionTagId` | `number \| string` | No | — |
+| `active` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `startingAfter` | `number \| string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  triggers?: {
+    type?: string | null
+  }[] | null,
+  actions?: {
+    type?: string | null
+  }[] | null,
+  state?: {
+    isActive?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rules.update`
+
+Change a running automation rule. Supply all triggers or actions you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.rules.update({
+	id: '12',
+	body: {
+		triggers: [{
+			type: 'tag_added',
+			details: { tagId: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  triggers?: (
+    {
+      type: tag_added,
+      details: {
+        tagId: number | string | null
+      }
+    } | {
+      type: tag_removed,
+      details: {
+        tagId: number | string | null
+      }
+    } | {
+      type: form_subscribed,
+      details: {
+        funnelStepId: number | string | null
+      }
+    } | {
+      type: booking_created,
+      details: {
+        bookingEventId: number | string | null
+      }
+    } | {
+      type: campaign_completed,
+      details: {
+        campaignId: number | string | null
+      }
+    } | {
+      type: enrolled_in_course,
+      details: {
+        courseId: number | string | null
+      }
+    } | {
+      type: course_completed,
+      details: {
+        courseId: number | string | null
+      }
+    } | {
+      type: module_completed,
+      details: {
+        courseId: number | string | null,
+        moduleId?: number | string | null
+      }
+    } | {
+      type: lecture_completed,
+      details: {
+        courseId: number | string | null,
+        moduleId?: number | string | null,
+        lectureId?: number | string | null
+      }
+    } | {
+      type: new_sale,
+      details: {
+        funnelStepId: number | string | null
+      }
+    } | {
+      type: sale_canceled,
+      details: {
+        funnelStepId: number | string | null
+      }
+    } | {
+      type: subscription_payment_failed,
+      details: {
+        funnelStepId: number | string | null
+      }
+    } | {
+      type: page_visited,
+      details: {
+        funnelStepId: number | string | null
+      }
+    }
+  )[],
+  actions?: (
+    {
+      type: add_tag,
+      details: {
+        tagId: number | string | null
+      }
+    } | {
+      type: remove_tag,
+      details: {
+        tagId: number | string | null
+      }
+    } | {
+      type: send_email,
+      details: {
+        automationEmailId: number | string | null
+      }
+    } | {
+      type: send_email_to_specific_address,
+      details: {
+        automationEmailToSpecificAddressId: number | string | null
+      }
+    } | {
+      type: subscribe_to_campaign,
+      details: {
+        campaignId: number | string | null
+      }
+    } | {
+      type: unsubscribe_from_campaign,
+      details: {
+        campaignId: number | string | null
+      }
+    } | {
+      type: send_sms,
+      details: {
+        smsTemplateId: number | string | null
+      }
+    } | {
+      type: send_webhook,
+      details: {
+        webhookUrl: string
+      }
+    } | {
+      type: enroll_in_course,
+      details: {
+        courseId: number | string | null,
+        courseAccessType: partial_access | partial_dripping_access,
+        courseModuleIds: JsonValue[],
+        startingLectureId?: number | string | null
+      } | {
+        courseId: number | string | null,
+        courseAccessType: full_access | dripping_content,
+        courseModuleIds?: JsonValue[] | null,
+        startingLectureId?: number | string | null
+      }
+    } | {
+      type: revoke_access_to_course,
+      details: {
+        courseId: number | string | null
+      }
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+(
+  {
+    type?: string | null,
+    details?: {
+      tagId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      funnelStepId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      bookingEventId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      campaignId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null,
+      moduleId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null,
+      moduleId?: number | string | null,
+      lectureId?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    type?: string | null,
+    details?: {
+      tagId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      automationEmailId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      automationEmailToSpecificAddressId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      campaignId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      smsTemplateId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      webhookUrl?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null,
+      courseAccessType?: JsonValue | null,
+      courseModuleIds?: JsonValue[] | null,
+      startingLectureId?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    details?: {
+      courseId?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  isActive?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
