@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -15,6 +15,12 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The API reference leaves these open.
 const open = z.json();
+// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+const done = z.union([
+	z.record(z.string(), z.json()),
+	z.array(z.json()),
+	z.literal(true),
+]);
 // Named values the API reference does not list.
 const map = z.record(z.string(), z.json());
 
@@ -51,30 +57,40 @@ const listed = z
 		(value) => !value.includes('"'),
 		'A value cannot hold a double quote',
 	);
+/** HYROS and Meta take no budget of 0. */
+const above = z.number().positive('Give an amount above 0');
+const amount = z.number().min(0);
 
 const itemInput = z.strictObject({
 	name: z.string().describe('Name of the product.'),
-	price: z.number().describe('Product price per unit (costOfGoods included).'),
+	price: z
+		.number()
+		.min(0)
+		.describe('Product price per unit (costOfGoods included).'),
 	externalId: id
 		.optional()
 		.describe('Unique identifier from the external integration.'),
 	quantity: z
 		.number()
+		.min(0)
 		.optional()
 		.describe('Number of copies purchased. Defaults to 1.'),
 	sku: z.string().optional().describe('Unique product reference code.'),
 	costOfGoods: z
 		.number()
+		.min(0)
 		.optional()
 		.describe(
 			'Cost per unit of manufacture. Must be included in the price. Defaults to 0.',
 		),
 	taxes: z
 		.number()
+		.min(0)
 		.optional()
 		.describe('Taxes applied to the item per unit. Defaults to 0.'),
 	itemDiscount: z
 		.number()
+		.min(0)
 		.optional()
 		.describe('Discount applied to this specific line item.'),
 	packages: z
@@ -87,7 +103,7 @@ const itemInput = z.strictObject({
 		.boolean()
 		.optional()
 		.describe(
-			"If true, the sale is marked as recurring even if it's the first one. Each installment of a subscription can reuse the same orderId and externalId: a rebill whose date is more than one day away from every sale of that item already on the order is recorded as a new installment, while one within a day of an existing sale is read as a re-send of it and ignored.",
+			"true marks the sale as recurring, even the first one. Send the payment's own date with every installment: a rebill without date, or with a date in the future, for an item that is already on the order is NOT recorded. With a date more than a day from every sale of that item it is a new installment, within a day it is read as a repeat and ignored.",
 		),
 	tag: z.string().optional().describe('Tag to create for the sale item.'),
 	categoryName: z
@@ -111,9 +127,9 @@ const urlRuleScoreInput = z.strictObject({
 });
 const cartItemInput = z.strictObject({
 	name: z.string(),
-	price: z.number(),
+	price: z.number().min(0),
 	externalId: id.optional(),
-	quantity: z.number().optional(),
+	quantity: z.number().min(0).optional().describe('Left out, HYROS uses 1.'),
 	sku: z.string().optional().describe('Unique product reference code.'),
 	isRebill: z
 		.boolean()
@@ -676,9 +692,12 @@ export const hyrosEndpointInputSchemas = {
 					'Optional ISO-8601 date applied as the assignment date of every tag in tags (defaults to now, cannot be in the future). Tags the lead already has are ignored, not re-dated. For tags with different dates, send one request per date. Without a time zone offset the date is stored as UTC.',
 				),
 			removeTags: z
-				.array(z.string())
+				.array(plainTag)
+				.min(1)
 				.optional()
-				.describe('Tags to remove from the lead.'),
+				.describe(
+					'Tags to remove from the lead. A tag that starts with $ is refused: HYROS does not say what happens to its sale, and adding it again records a second one.',
+				),
 			leadIps: z.array(z.string()).optional(),
 			phoneNumbers: z
 				.array(z.string())
@@ -890,7 +909,7 @@ export const hyrosEndpointInputSchemas = {
 			.max(1000)
 			.optional()
 			.describe(
-				'The maximum number of groups to return, the ones with the most leads first. A group is one value of the attribute. Must be between 1 and 1000.',
+				'The maximum number of groups to return, the ones with the most leads first. A group is one value of the attribute. Must be between 1 and 1000. Left out, HYROS uses 250.',
 			),
 		ids: z
 			.array(listed)
@@ -1040,11 +1059,11 @@ export const hyrosEndpointInputSchemas = {
 		isRecurringSale: z
 			.enum(['RECURRING', 'NON_RECURRING', 'ALL'])
 			.optional()
-			.describe('Filter by recurring status.'),
+			.describe('Filter by recurring status. Left out, HYROS uses ALL.'),
 		saleRefundedState: z
 			.enum(['REFUNDED', 'NON_REFUNDED', 'ALL'])
 			.optional()
-			.describe('Filter by refund status.'),
+			.describe('Filter by refund status. Left out, HYROS uses ALL.'),
 		fromDate: moment
 			.optional()
 			.describe(
@@ -1103,7 +1122,9 @@ export const hyrosEndpointInputSchemas = {
 				.regex(/^\d+(\.\d+)?$/, 'Give an amount such as 49.90')
 				.refine((value) => Number(value) > 0, 'Give an amount above 0')
 				.optional()
-				.describe('Amount to be refunded.'),
+				.describe(
+					'Amount to be refunded, for one sale at a time. HYROS does not name its currency.',
+				),
 		})
 		.refine(
 			(value) =>
@@ -1116,6 +1137,10 @@ export const hyrosEndpointInputSchemas = {
 				(value.refundedDate === undefined &&
 					value.refundedAmount === undefined),
 			'refundedDate and refundedAmount need isRefunded true',
+		)
+		.refine(
+			(value) => value.refundedAmount === undefined || value.ids.length === 1,
+			'Give refundedAmount for one sale at a time: HYROS does not say whether it counts for each or for all',
 		),
 	'sales.countBySource': z.strictObject({
 		attribute: z
@@ -1130,7 +1155,7 @@ export const hyrosEndpointInputSchemas = {
 			.max(1000)
 			.optional()
 			.describe(
-				'The maximum number of groups to return, the ones with the most sales first. A group is one value of the attribute. Must be between 1 and 1000.',
+				'The maximum number of groups to return, the ones with the most sales first. A group is one value of the attribute. Must be between 1 and 1000. Left out, HYROS uses 250.',
 			),
 		ids: z
 			.array(listed)
@@ -1182,13 +1207,13 @@ export const hyrosEndpointInputSchemas = {
 			.enum(['RECURRING', 'NON_RECURRING', 'ALL'])
 			.optional()
 			.describe(
-				'Count only recurring sales, only non-recurring ones, or both.',
+				'Count only recurring sales, only non-recurring ones, or both. Left out, HYROS uses ALL.',
 			),
 		saleRefundedState: z
 			.enum(['REFUNDED', 'NON_REFUNDED', 'ALL'])
 			.optional()
 			.describe(
-				'Count only refunded sales, only non-refunded ones, or both. It reads the state the sale is in today, not when it was refunded.',
+				'Count only refunded sales, only non-refunded ones, or both. It reads the state the sale is in today, not when it was refunded. Left out, HYROS uses ALL.',
 			),
 		fromDate: moment
 			.optional()
@@ -1253,7 +1278,7 @@ export const hyrosEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					"Integration the order's sales are recorded under (e.g. STRIPE, SHOPIFY, KONNEKTIVE, API), the same values integrationType takes in Update Order. Case-sensitive. A value that is not an integration name is not rejected; the sales are recorded under API, as when the field is omitted.",
+					"Integration the order's sales are recorded under (e.g. STRIPE, SHOPIFY, KONNEKTIVE, API), the same values integrationType takes in Update Order. Case-sensitive. A value that is not an integration name is not rejected; the sales are recorded under API, as when the field is omitted. Left out, HYROS uses API.",
 				),
 			date: moment
 				.optional()
@@ -1262,29 +1287,33 @@ export const hyrosEndpointInputSchemas = {
 				),
 			shippingCost: z
 				.number()
+				.min(0)
 				.optional()
 				.describe('Shipping cost distributed across items. Default is 0.'),
 			taxes: z
 				.number()
+				.min(0)
 				.optional()
 				.describe('Order taxes distributed across items. Default is 0.'),
 			orderDiscount: z
 				.number()
+				.min(0)
 				.optional()
 				.describe(
 					'Discount applied to the complete order, distributed evenly across all line items.',
 				),
 			hardCost: z
 				.number()
+				.min(0)
 				.optional()
 				.describe(
 					'A cost the merchant pays out of the order total, typically payment-processor fees (e.g. Stripe). Distributed evenly across the line items and reported as part of the sale hard cost, lowering net profit. Unlike taxes and shippingCost it is not added to the order revenue, because the buyer did not pay it. Must not be negative. Default is 0.',
 				),
 			priceFormat: z
-				.enum(['DECIMAL', 'INTEGER'])
+				.enum(['DECIMAL'])
 				.optional()
 				.describe(
-					'Format of the item prices. Defaults to DECIMAL when omitted.',
+					'Prices are decimals, such as 49.90. HYROS has another format that it does not explain, so it is not offered. Left out, HYROS uses DECIMAL.',
 				),
 			currency: z
 				.string()
@@ -1314,28 +1343,34 @@ export const hyrosEndpointInputSchemas = {
 		cartId: id.optional(),
 		shippingCost: z
 			.number()
+			.min(0)
 			.optional()
 			.describe('Shipping cost distributed across items. Default is 0.'),
 		taxes: z
 			.number()
+			.min(0)
 			.optional()
 			.describe('Order taxes distributed across items. Default is 0.'),
 		orderDiscount: z
 			.number()
+			.min(0)
 			.optional()
 			.describe(
 				'Discount applied to the complete order, distributed evenly across all line items.',
 			),
 		hardCost: z
 			.number()
+			.min(0)
 			.optional()
 			.describe(
 				"A cost the merchant pays out of the order total, typically payment-processor fees (e.g. Stripe). Distributed evenly across the line items and reported as part of the sale hard cost, lowering net profit; it is not added to the order revenue. If omitted, the value already stored on the order's sales is kept, so a later call can attach the fee without resending it. Send 0 to clear it. Must not be negative.",
 			),
 		priceFormat: z
-			.enum(['DECIMAL', 'INTEGER'])
+			.enum(['DECIMAL'])
 			.optional()
-			.describe('Format of the item prices. Defaults to DECIMAL when omitted.'),
+			.describe(
+				'Prices are decimals, such as 49.90. HYROS has another format that it does not explain, so it is not offered. Left out, HYROS uses DECIMAL.',
+			),
 		currency: z
 			.string()
 			.optional()
@@ -1515,7 +1550,7 @@ export const hyrosEndpointInputSchemas = {
 			.max(1000)
 			.optional()
 			.describe(
-				'The maximum number of groups to return, the ones with the most calls first. A group is one value of the attribute. Must be between 1 and 1000.',
+				'The maximum number of groups to return, the ones with the most calls first. A group is one value of the attribute. Must be between 1 and 1000. Left out, HYROS uses 250.',
 			),
 		ids: z
 			.array(listed)
@@ -1632,7 +1667,9 @@ export const hyrosEndpointInputSchemas = {
 			.min(1)
 			.max(250)
 			.optional()
-			.describe('Maximum number of conversions per page. Range 1-250.'),
+			.describe(
+				'Maximum number of conversions per page. Range 1-250. Left out, HYROS uses 50.',
+			),
 		pageId: id
 			.optional()
 			.describe(
@@ -1697,11 +1734,16 @@ export const hyrosEndpointInputSchemas = {
 				.describe(
 					'Map of ad group ids and keywords. Required for the google_keyword and google_v2_keyword levels, and only used by them. At those levels the ids reported on are derived from it.',
 				),
-			currency: z.enum(['usd', 'user_currency']).optional(),
+			currency: z
+				.enum(['usd', 'user_currency'])
+				.optional()
+				.describe('Left out, HYROS uses user_currency.'),
 			dayOfAttribution: z
 				.boolean()
 				.optional()
-				.describe('If true, filters by click date instead of sale date.'),
+				.describe(
+					'If true, filters by click date instead of sale date. Left out, HYROS uses false.',
+				),
 			scientificDaysRange: z
 				.number()
 				.int()
@@ -1709,7 +1751,7 @@ export const hyrosEndpointInputSchemas = {
 				.max(30)
 				.optional()
 				.describe(
-					'Day range (1-30) for first ad attribution. Used with scientific model.',
+					'Day range (1-30) for first ad attribution. Used with scientific model. Left out, HYROS uses 30.',
 				),
 			sourceConfiguration: z
 				.enum([
@@ -1727,29 +1769,37 @@ export const hyrosEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs.',
+					'When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs. Left out, HYROS uses false.',
 				),
 			reportSourceVisibility: z
 				.boolean()
 				.optional()
 				.describe(
-					'When true, deleted source links are left out: campaign rows exclude their deleted ad sets, and ad rows exclude ads whose ad set was deleted. Ad set rows exclude deleted ad sets either way. When false, campaign and ad rows count them.',
+					'When true, deleted source links are left out: campaign rows exclude their deleted ad sets, and ad rows exclude ads whose ad set was deleted. Ad set rows exclude deleted ad sets either way. When false, campaign and ad rows count them. Left out, HYROS uses false.',
 				),
-			ignoreRecurringSales: z.boolean().optional(),
+			ignoreRecurringSales: z
+				.boolean()
+				.optional()
+				.describe('Left out, HYROS uses false.'),
 			isAdAccountId: z
 				.boolean()
 				.optional()
 				.describe(
-					'If true, the id in ids is an ad account ID. All sources of that account will be paginated and reported on at the selected level. Not supported at the google_keyword and google_v2_keyword levels.',
+					'If true, the id in ids is an ad account ID. All sources of that account will be paginated and reported on at the selected level. Not supported at the google_keyword and google_v2_keyword levels. Left out, HYROS uses false.',
 				),
-			forecastingOption: z.enum(['first_sale', 'total_sales']).optional(),
+			forecastingOption: z
+				.enum(['first_sale', 'total_sales'])
+				.optional()
+				.describe('Left out, HYROS uses first_sale.'),
 			windowAttributionDaysRange: z
 				.number()
 				.int()
 				.min(0)
 				.max(365)
 				.optional()
-				.describe('Days range for discard attribution (0-365).'),
+				.describe(
+					'Days range for discard attribution (0-365). Left out, HYROS uses 0.',
+				),
 			newCustomerConfiguration: z
 				.enum([
 					'all_customers',
@@ -1770,7 +1820,7 @@ export const hyrosEndpointInputSchemas = {
 				.enum(['source_link', 'day', 'week', 'month', 'year'])
 				.optional()
 				.describe(
-					"Defines how the response will be grouped. With source_link every row is one of the requested sources. With day, week, month or year the report is segmented by date instead: each row is a date bucket covering every requested source, identified by id (the bucket's date, YYYY-MM-DD), start_date and end_date, and labelled by name.",
+					"Defines how the response will be grouped. With source_link every row is one of the requested sources. With day, week, month or year the report is segmented by date instead: each row is a date bucket covering every requested source, identified by id (the bucket's date, YYYY-MM-DD), start_date and end_date, and labelled by name. Left out, HYROS uses source_link.",
 				),
 			lead_stage: z
 				.array(z.string().min(1))
@@ -1783,7 +1833,7 @@ export const hyrosEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					"Reads the ad account's sources newest first, ordering them by creation, so the first page holds the most recently created sources instead of the oldest ones. Only applies when isAdAccountId is true.",
+					"Reads the ad account's sources newest first, ordering them by creation, so the first page holds the most recently created sources instead of the oldest ones. Only applies when isAdAccountId is true. Left out, HYROS uses false.",
 				),
 			pageSize: z
 				.number()
@@ -1820,7 +1870,7 @@ export const hyrosEndpointInputSchemas = {
 			.enum(['click_date', 'sale_date'])
 			.optional()
 			.describe(
-				'Which date the range filters on. - click_date: credits the clicks made inside the range, however long their sales took to land afterwards. Since the endpoint measures under last_click, the click it dates a sale by is the last one before the purchase. - sale_date: counts only the revenue collected inside the range.',
+				'Which date the range filters on. - click_date: credits the clicks made inside the range, however long their sales took to land afterwards. Since the endpoint measures under last_click, the click it dates a sale by is the last one before the purchase. - sale_date: counts only the revenue collected inside the range. Left out, HYROS uses click_date.',
 			),
 	}),
 	'attribution.getMarginalCac': z.strictObject({
@@ -1846,7 +1896,7 @@ export const hyrosEndpointInputSchemas = {
 			.enum(['30_days', '60_days', '90_days', '6_months', '1_year'])
 			.optional()
 			.describe(
-				'Realized LTV window used as the break-even ceiling when cacCeiling is absent. Rejected at the account level, which carries no LTV: provide cacCeiling there instead.',
+				'Realized LTV window used as the break-even ceiling when cacCeiling is absent. Rejected at the account level, which carries no LTV: provide cacCeiling there instead. Left out, HYROS uses 90_days.',
 			),
 		cacCeiling: z
 			.number()
@@ -1858,7 +1908,7 @@ export const hyrosEndpointInputSchemas = {
 			.enum(['first_click', 'last_click'])
 			.optional()
 			.describe(
-				'Which model credits a customer to the entity. - first_click: the customer belongs to the first ad that touched them, a cost-of-acquisition curve, and the way to read prospecting entities. - last_click: the customer belongs to the click that immediately preceded the purchase, a cost-of-closing curve, and the way to read retargeting and bottom-of-funnel entities.',
+				'Which model credits a customer to the entity. - first_click: the customer belongs to the first ad that touched them, a cost-of-acquisition curve, and the way to read prospecting entities. - last_click: the customer belongs to the click that immediately preceded the purchase, a cost-of-closing curve, and the way to read retargeting and bottom-of-funnel entities. Left out, HYROS uses first_click.',
 			),
 	}),
 	'attribution.getAdAccountReport': z.strictObject({
@@ -1876,9 +1926,21 @@ export const hyrosEndpointInputSchemas = {
 				"Fields to include in the report (same set as Ad Attribution endpoint). unique_customers counts the distinct leads whose purchase in the row is their first ever, the metric the account's report screens call New Customers. A repeat buyer, a subscription rebill and a lead imported as an existing customer all bring revenue without raising it, while revenue carries no first-purchase condition, so a row can report revenue with unique_customers at 0.",
 			),
 		ids: z.string().describe('The Ad Account id. Maximum of 1 id.'),
-		currency: z.enum(['usd', 'user_currency']).optional(),
-		dayOfAttribution: z.boolean().optional(),
-		scientificDaysRange: z.number().int().min(1).max(30).optional(),
+		currency: z
+			.enum(['usd', 'user_currency'])
+			.optional()
+			.describe('Left out, HYROS uses user_currency.'),
+		dayOfAttribution: z
+			.boolean()
+			.optional()
+			.describe('Left out, HYROS uses false.'),
+		scientificDaysRange: z
+			.number()
+			.int()
+			.min(1)
+			.max(30)
+			.optional()
+			.describe('Left out, HYROS uses 30.'),
 		sourceConfiguration: z
 			.enum([
 				'all_sources',
@@ -1901,17 +1963,29 @@ export const hyrosEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs.',
+				'When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs. Left out, HYROS uses false.',
 			),
 		reportSourceVisibility: z
 			.boolean()
 			.optional()
 			.describe(
-				"When true, the account's source links are resolved with the visibility rules the report screens in the app use: deleted source links are excluded and, under the scientific model, link activity is evaluated from scientificDaysRange days before startDate. When false, deleted links count and activity is evaluated over the raw date range.",
+				"When true, the account's source links are resolved with the visibility rules the report screens in the app use: deleted source links are excluded and, under the scientific model, link activity is evaluated from scientificDaysRange days before startDate. When false, deleted links count and activity is evaluated over the raw date range. Left out, HYROS uses false.",
 			),
-		ignoreRecurringSales: z.boolean().optional(),
-		forecastingOption: z.enum(['first_sale', 'total_sales']).optional(),
-		windowAttributionDaysRange: z.number().int().min(0).max(365).optional(),
+		ignoreRecurringSales: z
+			.boolean()
+			.optional()
+			.describe('Left out, HYROS uses false.'),
+		forecastingOption: z
+			.enum(['first_sale', 'total_sales'])
+			.optional()
+			.describe('Left out, HYROS uses first_sale.'),
+		windowAttributionDaysRange: z
+			.number()
+			.int()
+			.min(0)
+			.max(365)
+			.optional()
+			.describe('Left out, HYROS uses 0.'),
 		newCustomerConfiguration: z
 			.enum([
 				'all_customers',
@@ -1971,14 +2045,16 @@ export const hyrosEndpointInputSchemas = {
 		isRecurringSale: z
 			.enum(['RECURRING', 'NON_RECURRING', 'ALL'])
 			.optional()
-			.describe('Filter by recurring status.'),
+			.describe('Filter by recurring status. Left out, HYROS uses ALL.'),
 		pageSize: z
 			.number()
 			.int()
 			.min(1)
 			.max(250)
 			.optional()
-			.describe('Maximum number of products per page. Range 1-250.'),
+			.describe(
+				'Maximum number of products per page. Range 1-250. Left out, HYROS uses 50.',
+			),
 		pageId: id
 			.optional()
 			.describe(
@@ -1991,6 +2067,7 @@ export const hyrosEndpointInputSchemas = {
 			.describe('Name of the product. Must have at least 3 characters.'),
 		price: z
 			.number()
+			.min(0)
 			.describe(
 				'Plain number only: up to 8 digits before the decimal point and up to 2 after (max 99999999.99). Currency symbols and separators are not accepted.',
 			),
@@ -2011,6 +2088,7 @@ export const hyrosEndpointInputSchemas = {
 				.describe('Name of the product. Must have at least 3 characters.'),
 			price: z
 				.number()
+				.min(0)
 				.optional()
 				.describe(
 					'Plain number only: up to 8 digits before the decimal point and up to 2 after (max 99999999.99). Currency symbols and separators are not accepted.',
@@ -2145,13 +2223,13 @@ export const hyrosEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				"Marks the source as disregarded, so it is de-prioritized when a sale is attributed: a non-disregarded source seen shortly before takes the credit instead. The source still appears on the lead's journey.",
+				"Marks the source as disregarded, so it is de-prioritized when a sale is attributed: a non-disregarded source seen shortly before takes the credit instead. The source still appears on the lead's journey. Left out, HYROS uses false.",
 			),
 		isOrganic: z
 			.boolean()
 			.optional()
 			.describe(
-				'Marks the source as organic, the same flag the Sources screen sets with "Mark as organic". It is independent of ad spend: leaving it false does not make the source paid, it only leaves it unflagged.',
+				'Marks the source as organic, the same flag the Sources screen sets with "Mark as organic". It is independent of ad spend: leaving it false does not make the source paid, it only leaves it unflagged. Left out, HYROS uses false.',
 			),
 		integrationType: z
 			.enum(['GOOGLE', 'FACEBOOK', 'TIKTOK', 'SNAPCHAT', 'LINKEDIN'])
@@ -2261,9 +2339,19 @@ export const hyrosEndpointInputSchemas = {
 		ads: z
 			.array(
 				z.strictObject({
-					adSourceId: id,
-					status: z.enum(['ACTIVE', 'PAUSED']),
-					dailyBudget: z.number().optional(),
+					adSourceId: id.describe(
+						'The adSource.adSourceId of the ad, as returned by GET /api/v1.0/sources or GET /api/v1.0/ads. It must belong to a Meta source of the account.',
+					),
+					status: z
+						.enum(['ACTIVE', 'PAUSED'])
+						.describe(
+							"The status to set. Always required: to change only the budget, send the ad's current status.",
+						),
+					dailyBudget: above
+						.optional()
+						.describe(
+							"The daily budget to set, in the ad account's currency, greater than zero. It applies only to ad sets with a daily budget of their own: for an ad set whose campaign holds the budget, Meta declines the whole item, status included. When omitted, the budget is not changed.",
+						),
 				}),
 			)
 			.min(1)
@@ -2622,7 +2710,7 @@ export const hyrosEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Marks the source this click is attributed to as organic: the same flag as isOrganic when creating a source. Normally paired with sourceLinkTag for an organic link.',
+				'Marks the source this click is attributed to as organic: the same flag as isOrganic when creating a source. Normally paired with sourceLinkTag for an organic link. Left out, HYROS uses false.',
 			),
 		integrationType: z
 			.enum([
@@ -2725,9 +2813,11 @@ export const hyrosEndpointInputSchemas = {
 				'ISO 8601 date. Timezone recommended. Without a time zone offset the date is stored as UTC.',
 			),
 		priceFormat: z
-			.enum(['DECIMAL', 'INTEGER'])
+			.enum(['DECIMAL'])
 			.optional()
-			.describe('Format of the item prices. Defaults to DECIMAL when omitted.'),
+			.describe(
+				'Prices are decimals, such as 49.90. HYROS has another format that it does not explain, so it is not offered. Left out, HYROS uses DECIMAL.',
+			),
 		currency: z.string().optional(),
 		items: z.array(cartItemInput).min(1),
 	}),
@@ -2740,9 +2830,11 @@ export const hyrosEndpointInputSchemas = {
 				'ISO 8601 date. Without a time zone offset the date is stored as UTC.',
 			),
 		priceFormat: z
-			.enum(['DECIMAL', 'INTEGER'])
+			.enum(['DECIMAL'])
 			.optional()
-			.describe('Format of the item prices. Defaults to DECIMAL when omitted.'),
+			.describe(
+				'Prices are decimals, such as 49.90. HYROS has another format that it does not explain, so it is not offered. Left out, HYROS uses DECIMAL.',
+			),
 		currency: z.string().optional(),
 	}),
 	'account.get': z.strictObject({}),
@@ -2896,13 +2988,13 @@ export const hyrosEndpointInputSchemas = {
 					'ISO 8601 date. Without a time zone offset the date is stored as UTC.',
 				),
 			planId: id.optional(),
-			price: z.number(),
+			price: z.number().min(0),
 			periodicity: z.enum(['DAY', 'WEEK', 'MONTH', 'QUARTER', 'YEAR']),
 			provider: z
 				.string()
 				.optional()
 				.describe(
-					'Integration the subscription is recorded under (e.g. STRIPE, SHOPIFY, KONNEKTIVE, API). Case-sensitive. A value that is not an integration name is not rejected; the subscription is recorded under API, as when the field is omitted.',
+					'Integration the subscription is recorded under (e.g. STRIPE, SHOPIFY, KONNEKTIVE, API). Case-sensitive. A value that is not an integration name is not rejected; the subscription is recorded under API, as when the field is omitted. Left out, HYROS uses API.',
 				),
 		})
 		.refine(
@@ -2957,7 +3049,7 @@ export const hyrosEndpointInputSchemas = {
 				.describe(
 					'ISO 8601 date. Without a time zone offset the date is stored as UTC.',
 				),
-			price: z.number().optional(),
+			price: z.number().min(0).optional(),
 		})
 		.refine(
 			(value) => Object.keys(value).length > 1,
@@ -3096,8 +3188,17 @@ export const hyrosEndpointInputSchemas = {
 				.strictObject({
 					journeyKeyMetric: z
 						.enum(['TOTAL_REVENUE', 'SALES', 'CALLS', 'CUSTOMERS'])
-						.optional(),
-					ltvDays: z.number().int().optional(),
+						.optional()
+						.describe(
+							'What a lead journey report measures. Defaults to TOTAL_REVENUE.',
+						),
+					ltvDays: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'LTV window in days: only sales made within this many days of the lead joining are counted. Defaults to 30. Applies only to SALE_ITEM_LTV.',
+						),
 					creativeGroupType: z
 						.enum([
 							'CREATIVE',
@@ -3107,36 +3208,135 @@ export const hyrosEndpointInputSchemas = {
 							'CONTENT',
 							'AD_NAME',
 						])
-						.optional(),
-					creativeViewType: z.enum(['GALLERY', 'TABLE']).optional(),
-					excludeLeadsWithoutSales: z.boolean().optional(),
-					onlyIncludeSourcelinksOfProducts: z.boolean().optional(),
+						.optional()
+						.describe(
+							'Attribute creatives are grouped by. Defaults to CREATIVE. Applies only to CREATIVE.',
+						),
+					creativeViewType: z
+						.enum(['GALLERY', 'TABLE'])
+						.optional()
+						.describe(
+							'Layout creatives are returned in. Defaults to GALLERY. Applies only to CREATIVE.',
+						),
+					excludeLeadsWithoutSales: z
+						.boolean()
+						.optional()
+						.describe(
+							'Leaves out leads that produced no sale. Applies to SALE_ITEM_LTV and COHORT.',
+						),
+					onlyIncludeSourcelinksOfProducts: z
+						.boolean()
+						.optional()
+						.describe(
+							"Limits the report to sources with sales in the report's date range. When the product filter sets included tags or categories, or excluded tags, only sales of the products it selects count; its other fields, such as SKUs or included tag prefixes, are ignored. If no source has such sales, the report is not narrowed. Accounts exempt from the limit on sources per report ignore it.",
+						),
 					totalSalesCallOption: z
 						.enum(['ONLY_SALES', 'ONLY_CALLS', 'SALES_AND_CALLS'])
-						.optional(),
+						.optional()
+						.describe(
+							'Counts sales, calls, or both. Defaults to ONLY_SALES. Applies to SALE_ITEM_TOTAL and SALE_ITEM_LTV.',
+						),
 					segment: z
 						.strictObject({
-							origin: z.enum(['SOURCE', 'SALE']).optional(),
-							initialSources: z.array(z.string()).optional(),
-							salesRelatedToSourceTags: z.array(z.string()).optional(),
+							origin: z
+								.enum(['SOURCE', 'SALE'])
+								.optional()
+								.describe(
+									"How leads are selected. SOURCE: by the source they first opted in through. SALE: by the tags the lead had at their first purchase, which include that product's tag. Defaults to SOURCE.",
+								),
+							initialSources: z
+								.array(z.string())
+								.optional()
+								.describe(
+									"Tags that select the leads: source tags, such as @my-source, when 'origin' is SOURCE; product tags, such as $my-product, when 'origin' is SALE. Tags must be complete; source tags ignore letter case, product tags do not. If no tag matches, the report returns no rows.",
+								),
+							salesRelatedToSourceTags: z
+								.array(z.string())
+								.optional()
+								.describe(
+									'Source tags. Only sales linked to these sources are counted; if none of the tags matches a source, every sale is counted.',
+								),
 						})
-						.optional(),
+						.optional()
+						.describe(
+							'Limits an LTV report to a group of leads. Applies only to SALE_ITEM_LTV.',
+						),
 					comparison: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							compareBy: z.enum(['DATES', 'TAGS']).optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe(
+									'Turns the comparison on. Must be true; otherwise the comparison settings are ignored.',
+								),
+							compareBy: z
+								.enum(['DATES', 'TAGS'])
+								.optional()
+								.describe(
+									"What differs between the two groups. DATES: each group covers its own date range, set by its 'start' and 'end'. The report's startDate and endDate are used only as defaults. TAGS: both groups cover the report's date range, and each group applies its own tag filters. Defaults to DATES.",
+								),
 							groupA: z
 								.strictObject({
-									start: z.string().optional(),
-									end: z.string().optional(),
-									leadTags: z.array(z.string()).optional(),
-									notLeadTags: z.array(z.string()).optional(),
-									productTags: z.array(z.string()).optional(),
-									noSaleItemTags: z.array(z.string()).optional(),
-									categoryIds: z.array(id).optional(),
-									ignoreRecurringSales: z.boolean().optional(),
-									excludeHardCosts: z.boolean().optional(),
-									excludeRefunds: z.boolean().optional(),
+									start: z
+										.string()
+										.optional()
+										.describe(
+											"Start of the group's date range, yyyy-MM-dd. Used only when compareBy is DATES, and only together with 'end'. When either is missing, the group uses its default range: the report's date range for group A, and the period of the same length just before it for group B.",
+										),
+									end: z
+										.string()
+										.optional()
+										.describe(
+											"End of the group's date range, yyyy-MM-dd. Used only when compareBy is DATES, and only together with 'start'. For the default, see 'start'.",
+										),
+									leadTags: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Lead tags to include. Used only when compareBy is TAGS.',
+										),
+									notLeadTags: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Lead tags to exclude. Used only when compareBy is TAGS.',
+										),
+									productTags: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Product tags to include. Used only when compareBy is TAGS.',
+										),
+									noSaleItemTags: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Product tags to exclude. Used only when compareBy is TAGS.',
+										),
+									categoryIds: z
+										.array(id)
+										.optional()
+										.describe(
+											'Product category ids to include. Used only when compareBy is TAGS.',
+										),
+									ignoreRecurringSales: z
+										.boolean()
+										.optional()
+										.describe(
+											'Ignore recurring sales. Used only when compareBy is TAGS.',
+										),
+									excludeHardCosts: z
+										.boolean()
+										.optional()
+										.describe(
+											'Exclude hard costs. Used only when compareBy is TAGS.',
+										),
+									excludeRefunds: z
+										.boolean()
+										.optional()
+										.describe(
+											'Exclude refunds. Used only when compareBy is TAGS.',
+										),
 									leadTagSearchType: z
 										.enum([
 											'ANY_OF_THEM',
@@ -3144,7 +3344,10 @@ export const hyrosEndpointInputSchemas = {
 											'NO_ANY_OF_THEM',
 											'NO_ALL_OF_THEM',
 										])
-										.optional(),
+										.optional()
+										.describe(
+											"How 'leadTags' match. Used only when compareBy is TAGS.",
+										),
 									notLeadTagSearchType: z
 										.enum([
 											'ANY_OF_THEM',
@@ -3152,22 +3355,57 @@ export const hyrosEndpointInputSchemas = {
 											'NO_ANY_OF_THEM',
 											'NO_ALL_OF_THEM',
 										])
-										.optional(),
+										.optional()
+										.describe(
+											"How 'notLeadTags' match. Used only when compareBy is TAGS.",
+										),
 								})
-								.optional(),
-							groupB: map.optional(),
+								.optional()
+								.describe(
+									"First group. Its results fill the report rows and totals. Required when 'enabled' is true; a request without it is rejected.",
+								),
+							groupB: map
+								.optional()
+								.describe(
+									"Second group. Its results appear in the comparison field of each row and of the totals. Required when 'enabled' is true; a request without it is rejected. Takes the same fields as 'groupA'.",
+								),
 						})
-						.optional(),
-					referrerDomains: z.array(z.string()).optional(),
-					baseReferrerUrls: z.array(z.string()).optional(),
-					normalizedReferrerUrls: z.array(z.string()).optional(),
+						.optional()
+						.describe(
+							"Compares two groups of sales in one report. Rows include every product sold in either group. Applies only to SALE_ITEM_TOTAL, and only when 'enabled' is true.",
+						),
+					referrerDomains: z
+						.array(z.string())
+						.optional()
+						.describe(
+							'Referrer domains to include, such as google.com. Exact, case-sensitive match. Applies to REFERRER_DOMAIN and REFERRER_URL.',
+						),
+					baseReferrerUrls: z
+						.array(z.string())
+						.optional()
+						.describe(
+							'Referrer URLs to include, without the query string, such as https://google.com/search. Exact match. Applies only to REFERRER_URL; with REFERRER_DOMAIN, the report returns no rows.',
+						),
+					normalizedReferrerUrls: z
+						.array(z.string())
+						.optional()
+						.describe(
+							'Full referrer URLs to include, as shown in the name of REFERRER_URL rows. Exact match. Applies only to REFERRER_URL; with REFERRER_DOMAIN, the report returns no rows.',
+						),
 				})
 				.optional()
 				.describe(
 					'Settings for specific report families. Report families that do not use an option ignore it, unless its description says otherwise.',
 				),
 			pagination: z
-				.strictObject({ alreadyProcessedJourneyIds: z.array(id).optional() })
+				.strictObject({
+					alreadyProcessedJourneyIds: z
+						.array(id)
+						.optional()
+						.describe(
+							'Journey ids returned by previous pages, excluded from this one. A journey report answers 30 journeys at a time.',
+						),
+				})
 				.optional()
 				.describe(
 					'Lead journey report state carried over from previous pages.',
@@ -3183,46 +3421,113 @@ export const hyrosEndpointInputSchemas = {
 						.strictObject({
 							includeSourceFilters: z
 								.strictObject({
-									sourceLinkIds: z.array(id).optional(),
-									sourceLinkAdIds: z.array(id).optional(),
-									sourceCategoryIds: z.array(id).optional(),
-									trafficSourceCategoryIds: z.array(id).optional(),
-									goalCategoryIds: z.array(id).optional(),
-									customerIds: z.array(id).optional(),
-									externalIntegrationIds: z.array(id).optional(),
-									namePrefixes: z.array(z.string()).optional(),
-									nameSubstrings: z.array(z.string()).optional(),
-									adNamePrefixes: z.array(z.string()).optional(),
-									adNameSubstrings: z.array(z.string()).optional(),
+									sourceLinkIds: z
+										.array(id)
+										.optional()
+										.describe('Source link ids.'),
+									sourceLinkAdIds: z.array(id).optional().describe('Ad ids.'),
+									sourceCategoryIds: z
+										.array(id)
+										.optional()
+										.describe('Source category ids.'),
+									trafficSourceCategoryIds: z
+										.array(id)
+										.optional()
+										.describe('Traffic source ids.'),
+									goalCategoryIds: z.array(id).optional().describe('Goal ids.'),
+									customerIds: z
+										.array(id)
+										.optional()
+										.describe('Ad account ids.'),
+									externalIntegrationIds: z
+										.array(id)
+										.optional()
+										.describe('Integration ids.'),
+									namePrefixes: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Sources whose name starts with any of these. Include only.',
+										),
+									nameSubstrings: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Sources whose name contains any of these. Include only.',
+										),
+									adNamePrefixes: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Ads whose name starts with any of these. Include only.',
+										),
+									adNameSubstrings: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Ads whose name contains any of these. Include only.',
+										),
 								})
-								.optional(),
+								.optional()
+								.describe('Only count these sources.'),
 							excludeSourceFilters: z
 								.strictObject({
 									sourceLinkIds: z.array(id).optional(),
 									sourceLinkAdIds: z.array(id).optional(),
-									sourceLinkCategoryIds: z.array(id).optional(),
+									sourceLinkCategoryIds: z
+										.array(id)
+										.optional()
+										.describe('Source category ids.'),
 									trafficSourceCategoryIds: z.array(id).optional(),
 									goalCategoryIds: z.array(id).optional(),
 									customerIds: z.array(id).optional(),
 									externalIntegrationIds: z.array(id).optional(),
 								})
-								.optional(),
+								.optional()
+								.describe(
+									'Leave these sources out. Takes the id fields of includeSourceFilters but none of the name fields, and names the source category ids sourceLinkCategoryIds rather than sourceCategoryIds.',
+								),
 						})
-						.optional(),
+						.optional()
+						.describe('Which sources the report counts.'),
 					productFilters: z
 						.strictObject({
 							includeProductFilters: z
 								.strictObject({
-									categoryIds: z.array(id).optional(),
-									skus: z.array(z.string()).optional(),
-									tags: z.array(z.string()).optional(),
-									tagPrefixes: z.array(z.string()).optional(),
-									tagSubstrings: z.array(z.string()).optional(),
-									packageIds: z.array(id).optional(),
-									subscriptionTags: z.array(z.string()).optional(),
-									subscriptionTagPrefixes: z.array(z.string()).optional(),
+									categoryIds: z
+										.array(id)
+										.optional()
+										.describe('Product category ids.'),
+									skus: z
+										.array(z.string())
+										.optional()
+										.describe('Product SKUs.'),
+									tags: z
+										.array(z.string())
+										.optional()
+										.describe('Product tags.'),
+									tagPrefixes: z
+										.array(z.string())
+										.optional()
+										.describe('Product tags starting with any of these.'),
+									tagSubstrings: z
+										.array(z.string())
+										.optional()
+										.describe('Product tags containing any of these.'),
+									packageIds: z.array(id).optional().describe('Package ids.'),
+									subscriptionTags: z
+										.array(z.string())
+										.optional()
+										.describe('Subscription tags.'),
+									subscriptionTagPrefixes: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Subscription tags starting with any of these. Include only.',
+										),
 								})
-								.optional(),
+								.optional()
+								.describe('Only count sales of these products.'),
 							excludeProductFilters: z
 								.strictObject({
 									categoryIds: z.array(id).optional(),
@@ -3233,33 +3538,68 @@ export const hyrosEndpointInputSchemas = {
 									packageIds: z.array(id).optional(),
 									subscriptionTags: z.array(z.string()).optional(),
 								})
-								.optional(),
+								.optional()
+								.describe(
+									'Leave out sales of these products. Takes every field of includeProductFilters except subscriptionTagPrefixes.',
+								),
 						})
-						.optional(),
+						.optional()
+						.describe('Which sales the report counts, by what was sold.'),
 					leadFilters: z
 						.strictObject({
 							leadIncludeFilters: z
 								.strictObject({
-									tags: z.array(z.string()).optional(),
+									tags: z.array(z.string()).optional().describe('Lead tags.'),
 									tagSearchType: z
 										.enum(['ANY_OF_THEM', 'ALL_OF_THEM'])
-										.optional(),
-									tagPrefixes: z.array(z.string()).optional(),
-									tagSubstrings: z.array(z.string()).optional(),
-									stageIds: z.array(id).optional(),
+										.optional()
+										.describe(
+											'How tags is matched. ANY_OF_THEM (the default) keeps a lead holding at least one of the tags, ALL_OF_THEM a lead holding every one of them.',
+										),
+									tagPrefixes: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Leads holding a tag that starts with any of these. Include only.',
+										),
+									tagSubstrings: z
+										.array(z.string())
+										.optional()
+										.describe(
+											'Leads holding a tag that contains the given text. Include only.',
+										),
+									stageIds: z
+										.array(id)
+										.optional()
+										.describe(
+											'Leads whose current stage is any of these lead stage ids.',
+										),
 								})
-								.optional(),
+								.optional()
+								.describe('Only count these leads.'),
 							leadExcludeFilters: z
 								.strictObject({
-									tags: z.array(z.string()).optional(),
+									tags: z.array(z.string()).optional().describe('Lead tags.'),
 									tagSearchType: z
 										.enum(['NO_ANY_OF_THEM', 'NO_ALL_OF_THEM'])
-										.optional(),
-									stageIds: z.array(id).optional(),
+										.optional()
+										.describe(
+											'How tags is matched. NO_ANY_OF_THEM (the default) leaves out a lead holding any of the tags, NO_ALL_OF_THEM only a lead holding every one of them at once.',
+										),
+									stageIds: z
+										.array(id)
+										.optional()
+										.describe(
+											'Leads whose current stage is any of these lead stage ids.',
+										),
 								})
-								.optional(),
+								.optional()
+								.describe('Leave these leads out.'),
 						})
-						.optional(),
+						.optional()
+						.describe(
+							'Which leads the report counts. Leads, sales and revenue are narrowed to the matching leads; ad spend is not, so cost per lead, cost per acquisition and ROAS read against the filtered counts.',
+						),
 				})
 				.optional()
 				.describe(

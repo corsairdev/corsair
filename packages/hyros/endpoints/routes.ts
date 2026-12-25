@@ -31,7 +31,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a lead, or change the one with this email. For a lead that exists, phoneNumbers takes the place of the numbers there, and leaving it out deletes them all: use leads.update for those. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.',
+			'Create a lead, or change the one with this email. For a lead that exists, phoneNumbers takes the place of the numbers there, and leaving it out deletes them all: use leads.update for those. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.',
 	},
 	'leads.update': {
 		method: 'PUT',
@@ -83,7 +83,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Add sale tags, which start with $, to up to 50 leads by id and 50 by email. A tag that belongs to a product records a sale for each lead that did not have it yet. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.',
+			'Add sale tags, which start with $, to up to 50 leads by id and 50 by email. A tag that belongs to a product records a sale for each lead that did not have it yet. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.',
 	},
 	'leads.getJourneys': {
 		method: 'GET',
@@ -221,9 +221,9 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1.0/orders',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Record an order with its items, and the lead when there is none. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.',
+			'Record an order with its items, and the lead when there is none. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back. Give an orderId: without one, nothing ties a repeat to the first order and it counts twice.',
 	},
 	'orders.update': {
 		method: 'PUT',
@@ -231,7 +231,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the items of an order. The sales it had are deleted and made again from the items you send, so send all of them. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.',
+			'Replace the items of an order. The sales it had are deleted and made again from the items you send, so send all of them. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.',
 	},
 	'orders.refund': {
 		method: 'DELETE',
@@ -280,7 +280,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Record a sales call, and the lead when there is none. A call with the same externalId is changed instead. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.',
+			'Record a sales call, and the lead when there is none. A call with the same externalId is changed instead. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.',
 	},
 	'calls.update': {
 		method: 'PUT',
@@ -630,7 +630,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Record a click, and a lead when you give an email. It counts in attribution, and nothing here can delete it. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.',
+			'Record a click, and a lead when you give an email. It counts in attribution, and nothing here can delete it. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.',
 	},
 	'carts.list': {
 		method: 'GET',

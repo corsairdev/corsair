@@ -26,15 +26,15 @@ await corsair.hyros.api.sales.countBySource({ attribute: 'LAST_SOURCE_TAG' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `attribute` | `FIRST_SOURCE_TAG \| LAST_SOURCE_TAG` | Yes | The attribute to group the sales by. - FIRST_SOURCE_TAG, groups by the tag of the first source the sale was attributed to. Each group carries the source it belongs to under details.source. - LAST_SOURCE_TAG, groups by the tag of the last source the sale was attributed to. Each group carries the source it belongs to under details.source. |
-| `groupsLimit` | `number` | No | The maximum number of groups to return, the ones with the most sales first. A group is one value of the attribute. Must be between 1 and 1000. |
+| `groupsLimit` | `number` | No | The maximum number of groups to return, the ones with the most sales first. A group is one value of the attribute. Must be between 1 and 1000. Left out, HYROS uses 250. |
 | `ids` | `string[]` | No | List of sales ids to count. At most 50 can be provided. |
 | `emails` | `string[]` | No | List of emails or email prefixes to filter sales by. At most 50 can be provided. |
 | `leadIds` | `string[]` | No | List of lead ids to filter sales by. At most 50 can be provided. |
 | `productTags` | `string[]` | No | List of product tags to filter sales by. At most 20 can be provided. |
 | `firstSourceTags` | `string[]` | No | List of source tags to filter sales by. Only sales whose first source has any of these tags are counted. Tags must match exactly. When lastSourceTags is also provided, a sale must match both. Maximum of 50 source tags. |
 | `lastSourceTags` | `string[]` | No | List of source tags to filter sales by. Only sales whose last source has any of these tags are counted. Tags must match exactly. When firstSourceTags is also provided, a sale must match both. Maximum of 50 source tags. |
-| `isRecurringSale` | `RECURRING \| NON_RECURRING \| ALL` | No | Count only recurring sales, only non-recurring ones, or both. |
-| `saleRefundedState` | `REFUNDED \| NON_REFUNDED \| ALL` | No | Count only refunded sales, only non-refunded ones, or both. It reads the state the sale is in today, not when it was refunded. |
+| `isRecurringSale` | `RECURRING \| NON_RECURRING \| ALL` | No | Count only recurring sales, only non-recurring ones, or both. Left out, HYROS uses ALL. |
+| `saleRefundedState` | `REFUNDED \| NON_REFUNDED \| ALL` | No | Count only refunded sales, only non-refunded ones, or both. It reads the state the sale is in today, not when it was refunded. Left out, HYROS uses ALL. |
 | `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only sales made on or after this date are counted. Bounds the date the sale was made, never the date of its refund. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
 | `toDate` | `string \| string \| string` | No | ISO 8601 date. Only sales made on or before this date are counted. Bounds the date the sale was made, never the date of its refund. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
 | `updatedFromDate` | `string \| string \| string` | No | ISO 8601 date. Only sales modified on or after this date are counted. Cannot be later than updatedToDate. If the date does not include a timezone, the configured account timezone will be assumed. |
@@ -144,8 +144,8 @@ await corsair.hyros.api.sales.list({});
 | `productTags` | `string[]` | No | List of product tags. Maximum of 20 product tags. |
 | `firstSourceTags` | `string[]` | No | List of source tags to filter sales by. Only sales whose first source has any of these tags are returned. Tags must match exactly. When lastSourceTags is also provided, a sale must match both. Maximum of 50 source tags. |
 | `lastSourceTags` | `string[]` | No | List of source tags to filter sales by. Only sales whose last source has any of these tags are returned. Tags must match exactly. When firstSourceTags is also provided, a sale must match both. Maximum of 50 source tags. |
-| `isRecurringSale` | `RECURRING \| NON_RECURRING \| ALL` | No | Filter by recurring status. |
-| `saleRefundedState` | `REFUNDED \| NON_REFUNDED \| ALL` | No | Filter by refund status. |
+| `isRecurringSale` | `RECURRING \| NON_RECURRING \| ALL` | No | Filter by recurring status. Left out, HYROS uses ALL. |
+| `saleRefundedState` | `REFUNDED \| NON_REFUNDED \| ALL` | No | Filter by refund status. Left out, HYROS uses ALL. |
 | `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only sales after this date will be retrieved. Bounds the date the sale was made, never the date of its refund. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
 | `toDate` | `string \| string \| string` | No | ISO 8601 date. Only sales before this date will be retrieved. Bounds the date the sale was made, never the date of its refund. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
 | `updatedFromDate` | `string \| string \| string` | No | ISO 8601 date. Only sales modified on or after this date will be retrieved. Use it to fetch just the sales that changed since your last request. A sale is considered modified when one of its own fields changes: price, quantity, date, refund state, attribution or conversion state; changes to the lead it belongs to, such as its tags, do not count. Cannot be later than updatedToDate. If the date does not include a timezone, the configured account timezone will be assumed. |
@@ -396,7 +396,7 @@ await corsair.hyros.api.sales.update({
 | `isRecurringSale` | `boolean` | No | Indicates if the sales will be recurring or not. |
 | `isRefunded` | `boolean` | No | Indicates if the sales will be refunded or not. |
 | `refundedDate` | `string \| string \| string` | No | ISO 8601 date. Optional even when isRefunded is true; if omitted, the refunded date is set to the present date. Without a time zone offset the date is stored as UTC. |
-| `refundedAmount` | `string` | No | Amount to be refunded. |
+| `refundedAmount` | `string` | No | Amount to be refunded, for one sale at a time. HYROS does not name its currency. |
 
 
 

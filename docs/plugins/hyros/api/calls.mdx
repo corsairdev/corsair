@@ -26,7 +26,7 @@ await corsair.hyros.api.calls.countBySource({ attribute: 'LAST_SOURCE_TAG' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `attribute` | `FIRST_SOURCE_TAG \| LAST_SOURCE_TAG \| CALL_QUALIFICATION` | Yes | The attribute to group the calls by. - FIRST_SOURCE_TAG, groups by the tag of the first source the call was attributed to. Each group carries the source it belongs to under details.source. - LAST_SOURCE_TAG, groups by the tag of the last source the call was attributed to. Each group carries the source it belongs to under details.source. - CALL_QUALIFICATION, groups by the call's qualification stage. |
-| `groupsLimit` | `number` | No | The maximum number of groups to return, the ones with the most calls first. A group is one value of the attribute. Must be between 1 and 1000. |
+| `groupsLimit` | `number` | No | The maximum number of groups to return, the ones with the most calls first. A group is one value of the attribute. Must be between 1 and 1000. Left out, HYROS uses 250. |
 | `ids` | `string[]` | No | List of calls ids to count. At most 50 can be provided. |
 | `emails` | `string[]` | No | List of emails or email prefixes to filter calls by. At most 50 can be provided. |
 | `leadIds` | `string[]` | No | List of lead ids to filter calls by. At most 50 can be provided. |
@@ -95,7 +95,7 @@ await corsair.hyros.api.calls.countBySource({ attribute: 'LAST_SOURCE_TAG' });
 
 `calls.create`
 
-Record a sales call, and the lead when there is none. A call with the same externalId is changed instead. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+Record a sales call, and the lead when there is none. A call with the same externalId is changed instead. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.
 
 **Risk:** `write`
 

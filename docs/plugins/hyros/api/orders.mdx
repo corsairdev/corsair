@@ -13,9 +13,9 @@ Part of the [HYROS API reference](/plugins/hyros/api), which lists every operati
 
 `orders.create`
 
-Record an order with its items, and the lead when there is none. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+Record an order with its items, and the lead when there is none. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back. Give an orderId: without one, nothing ties a repeat to the first order and it counts twice.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.hyros.api.orders.create({
@@ -40,13 +40,13 @@ await corsair.hyros.api.orders.create({
 | `orderId` | `string \| number` | No | Identifier by which sales will be grouped. Only letters, numbers, underscores, hyphens, periods, and colons. No spaces. |
 | `externalSubscriptionId` | `string \| number` | No | — |
 | `cartId` | `string \| number` | No | — |
-| `provider` | `string` | No | Integration the order's sales are recorded under (e.g. STRIPE, SHOPIFY, KONNEKTIVE, API), the same values integrationType takes in Update Order. Case-sensitive. A value that is not an integration name is not rejected; the sales are recorded under API, as when the field is omitted. |
+| `provider` | `string` | No | Integration the order's sales are recorded under (e.g. STRIPE, SHOPIFY, KONNEKTIVE, API), the same values integrationType takes in Update Order. Case-sensitive. A value that is not an integration name is not rejected; the sales are recorded under API, as when the field is omitted. Left out, HYROS uses API. |
 | `date` | `string \| string \| string` | No | ISO 8601 date when the transaction was processed. Defaults to current date. Without a time zone offset the date is stored as UTC. |
 | `shippingCost` | `number` | No | Shipping cost distributed across items. Default is 0. |
 | `taxes` | `number` | No | Order taxes distributed across items. Default is 0. |
 | `orderDiscount` | `number` | No | Discount applied to the complete order, distributed evenly across all line items. |
 | `hardCost` | `number` | No | A cost the merchant pays out of the order total, typically payment-processor fees (e.g. Stripe). Distributed evenly across the line items and reported as part of the sale hard cost, lowering net profit. Unlike taxes and shippingCost it is not added to the order revenue, because the buyer did not pay it. Must not be negative. Default is 0. |
-| `priceFormat` | `DECIMAL \| INTEGER` | No | Format of the item prices. Defaults to DECIMAL when omitted. |
+| `priceFormat` | `DECIMAL` | No | Prices are decimals, such as 49.90. HYROS has another format that it does not explain, so it is not offered. Left out, HYROS uses DECIMAL. |
 | `currency` | `string` | No | Currency code (e.g. EUR). Defaults to Hyros account setup. |
 | `items` | `object[]` | Yes | — |
 
@@ -121,7 +121,7 @@ await corsair.hyros.api.orders.refund({ id: 'sle-6b86', refundedAmount: '49.90' 
 
 `orders.update`
 
-Replace the items of an order. The sales it had are deleted and made again from the items you send, so send all of them. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+Replace the items of an order. The sales it had are deleted and made again from the items you send, so send all of them. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.
 
 **Risk:** `destructive`
 
@@ -157,7 +157,7 @@ await corsair.hyros.api.orders.update({
 | `taxes` | `number` | No | Order taxes distributed across items. Default is 0. |
 | `orderDiscount` | `number` | No | Discount applied to the complete order, distributed evenly across all line items. |
 | `hardCost` | `number` | No | A cost the merchant pays out of the order total, typically payment-processor fees (e.g. Stripe). Distributed evenly across the line items and reported as part of the sale hard cost, lowering net profit; it is not added to the order revenue. If omitted, the value already stored on the order's sales is kept, so a later call can attach the fee without resending it. Send 0 to clear it. Must not be negative. |
-| `priceFormat` | `DECIMAL \| INTEGER` | No | Format of the item prices. Defaults to DECIMAL when omitted. |
+| `priceFormat` | `DECIMAL` | No | Prices are decimals, such as 49.90. HYROS has another format that it does not explain, so it is not offered. Left out, HYROS uses DECIMAL. |
 | `currency` | `string` | No | Currency code (e.g. EUR). Defaults to Hyros account setup. |
 | `items` | `object[]` | Yes | New items list. The existing items of the order will be replaced by this list. |
 

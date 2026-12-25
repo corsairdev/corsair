@@ -36,16 +36,16 @@ await corsair.hyros.api.attribution.getAdAccountReport({
 | `endDate` | `string \| string` | Yes | An ISO 8601 formatted date. If the date does not include a timezone, the configured account timezone will be assumed. Both bounds must either carry an offset or both omit it. |
 | `fields` | `string[]` | Yes | Fields to include in the report (same set as Ad Attribution endpoint). unique_customers counts the distinct leads whose purchase in the row is their first ever, the metric the account's report screens call New Customers. A repeat buyer, a subscription rebill and a lead imported as an existing customer all bring revenue without raising it, while revenue carries no first-purchase condition, so a row can report revenue with unique_customers at 0. |
 | `ids` | `string` | Yes | The Ad Account id. Maximum of 1 id. |
-| `currency` | `usd \| user_currency` | No | — |
-| `dayOfAttribution` | `boolean` | No | — |
-| `scientificDaysRange` | `number` | No | — |
+| `currency` | `usd \| user_currency` | No | Left out, HYROS uses user_currency. |
+| `dayOfAttribution` | `boolean` | No | Left out, HYROS uses false. |
+| `scientificDaysRange` | `number` | No | Left out, HYROS uses 30. |
 | `sourceConfiguration` | `all_sources \| only_organic \| only_paid \| prioritize_organic \| prioritize_paid` | No | How organic and paid sources are handled. prioritize_paid, the default, discards organic clicks before attributing, so a sale closed by an organic click is credited to its previous paid click. all_sources credits the source that closed the sale, organic or paid. |
 | `adLevelDateGroupingOption` | `ad_account \| day \| week \| month \| year` | No | Defines how the response will be grouped. With ad_account, the default, the response is a single row covering the whole date range. With day, week, month or year the report is segmented by date instead: each row is a date bucket identified by id (the bucket's date, YYYY-MM-DD), start_date and end_date, all in your account's timezone, and labelled by name. |
-| `excludeHardCosts` | `boolean` | No | When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs. |
-| `reportSourceVisibility` | `boolean` | No | When true, the account's source links are resolved with the visibility rules the report screens in the app use: deleted source links are excluded and, under the scientific model, link activity is evaluated from scientificDaysRange days before startDate. When false, deleted links count and activity is evaluated over the raw date range. |
-| `ignoreRecurringSales` | `boolean` | No | — |
-| `forecastingOption` | `first_sale \| total_sales` | No | — |
-| `windowAttributionDaysRange` | `number` | No | — |
+| `excludeHardCosts` | `boolean` | No | When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs. Left out, HYROS uses false. |
+| `reportSourceVisibility` | `boolean` | No | When true, the account's source links are resolved with the visibility rules the report screens in the app use: deleted source links are excluded and, under the scientific model, link activity is evaluated from scientificDaysRange days before startDate. When false, deleted links count and activity is evaluated over the raw date range. Left out, HYROS uses false. |
+| `ignoreRecurringSales` | `boolean` | No | Left out, HYROS uses false. |
+| `forecastingOption` | `first_sale \| total_sales` | No | Left out, HYROS uses first_sale. |
+| `windowAttributionDaysRange` | `number` | No | Left out, HYROS uses 0. |
 | `newCustomerConfiguration` | `all_customers \| only_returning_customers \| only_unique_customers` | No | Filters the report's sales by whether the sale is the customer's first purchase. only_unique_customers keeps only those first purchases, only_returning_customers keeps everything else, and the default all_customers counts both. Sales, revenue and ROAS are narrowed by it, ad spend and leads are not, so under only_unique_customers ROAS divides filtered revenue by full spend. It keys on the first-purchase flag alone, so unlike the unique_customers metric it does not exclude leads marked as existing customers. |
 
 
@@ -91,21 +91,21 @@ await corsair.hyros.api.attribution.getAdReport({
 | `fields` | `string[]` | Yes | Fields to include in the report. Available values: sales, revenue, calls, total_revenue, recurring_revenue, refund, unique_sales, leads, new_leads, cost, profit, roi, roas, refund_count, refund_sales_percentage, refund_revenue_percentage, cost_per_call, cost_per_lead, cost_per_sale, cost_per_new_lead, cost_per_unique_sale, unique_customers, unique_customers_revenue, cost_per_unique_customer, net_profit, hard_costs, qualified_calls, unqualified_calls, cost_per_qualified_call, time_of_sale_attribution… |
 | `ids` | `(string \| number)[]` | No | Ids based on the level. They must exist at the given level; the ones that do not are skipped. Can be an ad account id when isAdAccountId is true (only one allowed). Maximum of 50 ids. Not required at the keyword level, where the ids reported on are derived from keywordsIds. |
 | `keywordsIds` | `string \| number` | No | Map of ad group ids and keywords. Required for the google_keyword and google_v2_keyword levels, and only used by them. At those levels the ids reported on are derived from it. |
-| `currency` | `usd \| user_currency` | No | — |
-| `dayOfAttribution` | `boolean` | No | If true, filters by click date instead of sale date. |
-| `scientificDaysRange` | `number` | No | Day range (1-30) for first ad attribution. Used with scientific model. |
+| `currency` | `usd \| user_currency` | No | Left out, HYROS uses user_currency. |
+| `dayOfAttribution` | `boolean` | No | If true, filters by click date instead of sale date. Left out, HYROS uses false. |
+| `scientificDaysRange` | `number` | No | Day range (1-30) for first ad attribution. Used with scientific model. Left out, HYROS uses 30. |
 | `sourceConfiguration` | `all_sources \| only_organic \| only_paid \| prioritize_organic \| prioritize_paid` | No | How organic and paid sources are handled. prioritize_paid, the default, discards organic clicks before attributing, so a sale closed by an organic click is credited to its previous paid click. all_sources credits the source that closed the sale, organic or paid. |
-| `excludeHardCosts` | `boolean` | No | When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs. |
-| `reportSourceVisibility` | `boolean` | No | When true, deleted source links are left out: campaign rows exclude their deleted ad sets, and ad rows exclude ads whose ad set was deleted. Ad set rows exclude deleted ad sets either way. When false, campaign and ad rows count them. |
-| `ignoreRecurringSales` | `boolean` | No | — |
-| `isAdAccountId` | `boolean` | No | If true, the id in ids is an ad account ID. All sources of that account will be paginated and reported on at the selected level. Not supported at the google_keyword and google_v2_keyword levels. |
-| `forecastingOption` | `first_sale \| total_sales` | No | — |
-| `windowAttributionDaysRange` | `number` | No | Days range for discard attribution (0-365). |
+| `excludeHardCosts` | `boolean` | No | When true, hard costs (taxes, shipping and cost of goods) are subtracted from the reported revenue, the way the report screens in the app do when they exclude hard costs. When false, revenue is reported before hard costs. Left out, HYROS uses false. |
+| `reportSourceVisibility` | `boolean` | No | When true, deleted source links are left out: campaign rows exclude their deleted ad sets, and ad rows exclude ads whose ad set was deleted. Ad set rows exclude deleted ad sets either way. When false, campaign and ad rows count them. Left out, HYROS uses false. |
+| `ignoreRecurringSales` | `boolean` | No | Left out, HYROS uses false. |
+| `isAdAccountId` | `boolean` | No | If true, the id in ids is an ad account ID. All sources of that account will be paginated and reported on at the selected level. Not supported at the google_keyword and google_v2_keyword levels. Left out, HYROS uses false. |
+| `forecastingOption` | `first_sale \| total_sales` | No | Left out, HYROS uses first_sale. |
+| `windowAttributionDaysRange` | `number` | No | Days range for discard attribution (0-365). Left out, HYROS uses 0. |
 | `newCustomerConfiguration` | `all_customers \| only_returning_customers \| only_unique_customers` | No | Filters the report's sales by whether the sale is the customer's first purchase. only_unique_customers keeps only those first purchases, only_returning_customers keeps everything else, and the default all_customers counts both. Sales, revenue and ROAS are narrowed by it, ad spend and leads are not, so under only_unique_customers ROAS divides filtered revenue by full spend. It keys on the first-purchase flag alone, so unlike the unique_customers metric it does not exclude leads marked as existing customers. |
 | `status` | `active \| paused` | No | Filter ad spend by status. Only supported when timeGroupingOption is source_link. |
-| `timeGroupingOption` | `source_link \| day \| week \| month \| year` | No | Defines how the response will be grouped. With source_link every row is one of the requested sources. With day, week, month or year the report is segmented by date instead: each row is a date bucket covering every requested source, identified by id (the bucket's date, YYYY-MM-DD), start_date and end_date, and labelled by name. |
+| `timeGroupingOption` | `source_link \| day \| week \| month \| year` | No | Defines how the response will be grouped. With source_link every row is one of the requested sources. With day, week, month or year the report is segmented by date instead: each row is a date bucket covering every requested source, identified by id (the bucket's date, YYYY-MM-DD), start_date and end_date, and labelled by name. Left out, HYROS uses source_link. |
 | `lead_stage` | `string[]` | No | Filters the report to the leads and sales whose lead's current stage is any of the given account lead stages, by stage name (case-insensitive) (e.g. mql,sql,customer), so a lead that has since moved on no longer counts. Leads, sales, revenue and ROAS are all narrowed by it, ad spend is not, so cost per lead and cost per acquisition rise against the filtered counts. An unknown stage name returns a 400 listing the account's stage names, which GET /stages also lists. |
-| `newestFirst` | `boolean` | No | Reads the ad account's sources newest first, ordering them by creation, so the first page holds the most recently created sources instead of the oldest ones. Only applies when isAdAccountId is true. |
+| `newestFirst` | `boolean` | No | Reads the ad account's sources newest first, ordering them by creation, so the first page holds the most recently created sources instead of the oldest ones. Only applies when isAdAccountId is true. Left out, HYROS uses false. |
 | `pageSize` | `number` | No | Maximum number of sources per page. Range 1-250. |
 | `pageId` | `string \| number` | No | — |
 
@@ -142,7 +142,7 @@ await corsair.hyros.api.attribution.getConversionPaths({ conversionType: 'SALE' 
 | `fromDate` | `string \| string \| string` | No | ISO 8601 date, either yyyy-MM-dd or a full timestamp. Only conversions more recent than this will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
 | `toDate` | `string \| string \| string` | No | ISO 8601 date, either yyyy-MM-dd or a full timestamp. Only conversions older than this will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
 | `windowAttributionDaysRange` | `number` | No | Attribution window in days (0-365, default 0 = no window). A touch that happened more than this many days before the conversion is left out of path. The stored path already reflects the account's attribution timeframe at tracking time, so the window can only narrow it. |
-| `pageSize` | `number` | No | Maximum number of conversions per page. Range 1-250. |
+| `pageSize` | `number` | No | Maximum number of conversions per page. Range 1-250. Left out, HYROS uses 50. |
 | `pageId` | `string \| number` | No | ID of the next page, taken from the nextPageId of a previous response. Omit it to fetch the first page. An invalid or expired pagination cursor is rejected with 400 Bad Request. |
 
 
@@ -241,9 +241,9 @@ await corsair.hyros.api.attribution.getMarginalCac({ id: '23851234567890123', le
 | `level` | `ad \| source_link \| campaign \| account` | Yes | Granularity the id refers to. - ad: a single ad. - source_link: an ad set on Meta, an ad group elsewhere. The level most tracked data sits at. - campaign: a campaign, whose contained ads are resolved and aggregated. - account: a whole ad account. Day-grouped ranges are capped at 90 days on this level. |
 | `startDate` | `string \| string` | No | ISO 8601 starting date of the history. Defaults to 90 days before endDate. If the date does not include a timezone, the configured account timezone will be assumed. Both bounds must either carry an offset or both omit it. A defaulted bound never carries an offset, so send both bounds when you send one. |
 | `endDate` | `string \| string` | No | ISO 8601 ending date of the history. Defaults to today. If the date does not include a timezone, the configured account timezone will be assumed. Both bounds must either carry an offset or both omit it. A defaulted bound never carries an offset, so send both bounds when you send one. |
-| `ltvWindow` | `30_days \| 60_days \| 90_days \| 6_months \| 1_year` | No | Realized LTV window used as the break-even ceiling when cacCeiling is absent. Rejected at the account level, which carries no LTV: provide cacCeiling there instead. |
+| `ltvWindow` | `30_days \| 60_days \| 90_days \| 6_months \| 1_year` | No | Realized LTV window used as the break-even ceiling when cacCeiling is absent. Rejected at the account level, which carries no LTV: provide cacCeiling there instead. Left out, HYROS uses 90_days. |
 | `cacCeiling` | `number` | No | Maximum acceptable cost to acquire one customer, chosen by the caller (e.g. a fraction of LTV that preserves margin). Overrides the LTV break-even ceiling. Must be zero or positive. |
-| `attributionModel` | `first_click \| last_click` | No | Which model credits a customer to the entity. - first_click: the customer belongs to the first ad that touched them, a cost-of-acquisition curve, and the way to read prospecting entities. - last_click: the customer belongs to the click that immediately preceded the purchase, a cost-of-closing curve, and the way to read retargeting and bottom-of-funnel entities. |
+| `attributionModel` | `first_click \| last_click` | No | Which model credits a customer to the entity. - first_click: the customer belongs to the first ad that touched them, a cost-of-acquisition curve, and the way to read prospecting entities. - last_click: the customer belongs to the click that immediately preceded the purchase, a cost-of-closing curve, and the way to read retargeting and bottom-of-funnel entities. Left out, HYROS uses first_click. |
 
 
 
@@ -283,7 +283,7 @@ await corsair.hyros.api.attribution.getRoas({
 | `level` | `ad \| source_link \| campaign \| account` | Yes | Granularity the id refers to. - ad: a single ad. - source_link: an ad set on Meta, an ad group elsewhere. The level most tracked data sits at. - campaign: a campaign, whose contained ads are resolved and aggregated. - account: a whole ad account. |
 | `startDate` | `string \| string` | Yes | An ISO 8601 formatted date. If the date does not include a timezone, the configured account timezone will be assumed. Both bounds must either carry an offset or both omit it. |
 | `endDate` | `string \| string` | Yes | An ISO 8601 formatted date. If the date does not include a timezone, the configured account timezone will be assumed. Both bounds must either carry an offset or both omit it. |
-| `basis` | `click_date \| sale_date` | No | Which date the range filters on. - click_date: credits the clicks made inside the range, however long their sales took to land afterwards. Since the endpoint measures under last_click, the click it dates a sale by is the last one before the purchase. - sale_date: counts only the revenue collected inside the range. |
+| `basis` | `click_date \| sale_date` | No | Which date the range filters on. - click_date: credits the clicks made inside the range, however long their sales took to land afterwards. Since the endpoint measures under last_click, the click it dates a sale by is the last one before the purchase. - sale_date: counts only the revenue collected inside the range. Left out, HYROS uses click_date. |
 
 
 

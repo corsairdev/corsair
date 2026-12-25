@@ -211,3 +211,39 @@ test('a keyword report takes keywords in place of ids', () => {
 	expect(report({ level: 'google_campaign', ids: ['1'] })).toBe(true);
 	expect(report({ level: 'google_campaign' })).toBe(false);
 });
+
+test('a budget is above 0, and prices are decimals of 0 or more', () => {
+	const budget = (dailyBudget: number) =>
+		inputs['ads.updateOnPlatform'].safeParse({
+			ads: [{ adSourceId: '1', status: 'ACTIVE', dailyBudget }],
+		}).success;
+	expect([budget(50), budget(0), budget(-5)]).toEqual([true, false, false]);
+	const order = (item: object, more: object = {}) =>
+		inputs['orders.create'].safeParse({
+			email: 'ana@example.com',
+			items: [{ name: 'Course', price: 99.5, ...item }],
+			...more,
+		}).success;
+	expect(order({})).toBe(true);
+	expect(order({ price: 0 }, { priceFormat: 'DECIMAL' })).toBe(true);
+	expect(order({ price: -1 })).toBe(false);
+	expect(order({ quantity: -1 })).toBe(false);
+	expect(order({}, { priceFormat: 'INTEGER' })).toBe(false);
+});
+
+test('a refund amount is for one sale, and a sale tag stays', () => {
+	const refund = (ids: string[], more: object) =>
+		inputs['sales.update'].safeParse({ ids, isRefunded: true, ...more })
+			.success;
+	expect(refund(['a'], { refundedAmount: '49.90' })).toBe(true);
+	expect(refund(['a', 'b'], { refundedAmount: '49.90' })).toBe(false);
+	expect(refund(['a', 'b'], {})).toBe(true);
+	const remove = (tag: string) =>
+		inputs['leads.update'].safeParse({ id: '40b5af54', removeTags: [tag] })
+			.success;
+	expect([remove('!webinar'), remove('$course'), remove(' $course')]).toEqual([
+		true,
+		false,
+		false,
+	]);
+});

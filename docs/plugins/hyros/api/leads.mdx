@@ -13,7 +13,7 @@ Part of the [HYROS API reference](/plugins/hyros/api), which lists every operati
 
 `leads.addSaleTags`
 
-Add sale tags, which start with $, to up to 50 leads by id and 50 by email. A tag that belongs to a product records a sale for each lead that did not have it yet. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+Add sale tags, which start with $, to up to 50 leads by id and 50 by email. A tag that belongs to a product records a sale for each lead that did not have it yet. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.
 
 **Risk:** `destructive`
 
@@ -100,7 +100,7 @@ await corsair.hyros.api.leads.countBy({ attribute: 'STAGE' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `attribute` | `TAG \| STAGE \| FIRST_SOURCE_TAG \| LAST_SOURCE_TAG` | Yes | The attribute to group the leads by. - TAG, groups by tag name; a lead is counted once per tag it holds. - STAGE, groups by the lead's current stage. The group key is the stage name; a stage deleted after the lead was indexed is reported by its id instead. - FIRST_SOURCE_TAG, groups by the tag of the first source link the lead was seen through. Each group carries the source it belongs to under details.source. - LAST_SOURCE_TAG, groups by the tag of the last source link the lead was seen through. |
-| `groupsLimit` | `number` | No | The maximum number of groups to return, the ones with the most leads first. A group is one value of the attribute. Must be between 1 and 1000. |
+| `groupsLimit` | `number` | No | The maximum number of groups to return, the ones with the most leads first. A group is one value of the attribute. Must be between 1 and 1000. Left out, HYROS uses 250. |
 | `ids` | `string[]` | No | List of lead ids to filter by. At most 50 can be provided. |
 | `emails` | `string[]` | No | List of emails or email prefixes to filter leads by. At most 50 can be provided. |
 | `phones` | `string[]` | No | List of phone numbers to filter leads by. Matching is done on the last digits, so formatting, spaces and country/area codes are tolerated. At most 50 can be provided. |
@@ -168,7 +168,7 @@ await corsair.hyros.api.leads.countBy({ attribute: 'STAGE' });
 
 `leads.create`
 
-Create a lead, or change the one with this email. For a lead that exists, phoneNumbers takes the place of the numbers there, and leaving it out deletes them all: use leads.update for those. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+Create a lead, or change the one with this email. For a lead that exists, phoneNumbers takes the place of the numbers there, and leaving it out deletes them all: use leads.update for those. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.
 
 **Risk:** `destructive`
 
@@ -1578,7 +1578,7 @@ await corsair.hyros.api.leads.update({
 | `lastName` | `string` | No | — |
 | `tags` | `string[]` | No | Tags to add to the lead. |
 | `tagsDate` | `string \| string` | No | Optional ISO-8601 date applied as the assignment date of every tag in tags (defaults to now, cannot be in the future). Tags the lead already has are ignored, not re-dated. For tags with different dates, send one request per date. Without a time zone offset the date is stored as UTC. |
-| `removeTags` | `string[]` | No | Tags to remove from the lead. |
+| `removeTags` | `string[]` | No | Tags to remove from the lead. A tag that starts with $ is refused: HYROS does not say what happens to its sale, and adding it again records a second one. |
 | `leadIps` | `string[]` | No | — |
 | `phoneNumbers` | `string[]` | No | Phone numbers to add to the lead. Existing numbers are kept. |
 | `leadStage` | `object` | No | Stage to apply to the lead on update. Create (POST /leads) uses a plain stage string instead. |
