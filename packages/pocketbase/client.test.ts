@@ -17,6 +17,7 @@ const clients = {
 		field('id', 'text'),
 		field('name', 'text'),
 		field('email', 'email'),
+		field('seats', 'number'),
 		field('tags', 'select'),
 		field('logo', 'file'),
 		field('docs', 'file'),
@@ -117,6 +118,48 @@ test('reads the collection first, then creates the record', async () => {
 	);
 });
 
+test.each([
+	['name', 'name,id'],
+	['name,expand.client.id', 'name,expand.client.id,id'],
+	['name, id', 'name, id'],
+	['*,expand.client.name', '*,expand.client.name'],
+])('returns the id beside the fields %s', async (fields, asked) => {
+	replies = [json(row), json(clients), json(row), json(clients)];
+	await send(options, 'records.get', {
+		collection: 'clients',
+		id: row.id,
+		fields,
+	});
+	await send(options, 'records.update', {
+		collection: 'clients',
+		id: row.id,
+		data: { name: 'A' },
+		fields,
+	});
+	await send(options, 'collections.get', { collection: 'clients', fields });
+	expect(
+		[0, 2, 3].map((at) =>
+			new URL(calls[at]?.url ?? '').searchParams.get('fields'),
+		),
+	).toEqual([asked, asked, asked]);
+});
+
+test('takes the additions and removals a type knows', async () => {
+	replies = [json(clients), json(row)];
+	const data = {
+		'seats+': 1,
+		'+tags': ['a'],
+		'tags-': ['b'],
+		'name:autogenerate': 'x',
+	};
+	await send(options, 'records.update', {
+		collection: 'clients',
+		id: row.id,
+		data,
+	});
+	expect(body(1)).toEqual(data);
+});
+
 test('changes only what is given', async () => {
 	replies = [json(clients), json(row)];
 	await send(options, 'records.update', {
@@ -133,6 +176,24 @@ test('changes only what is given', async () => {
 
 test.each([
 	['records.create', clients, { data: { nmae: 'x' } }, 'has no field "nmae"'],
+	[
+		'records.update',
+		clients,
+		{ data: { 'name+': 'x' } },
+		'name+ does not fit the type of name',
+	],
+	[
+		'records.update',
+		clients,
+		{ data: { '+seats': 1 } },
+		'+seats does not fit the type of seats',
+	],
+	[
+		'records.update',
+		clients,
+		{ data: { 'email:autogenerate': '' } },
+		'does not fit the type of email',
+	],
 	[
 		'records.create',
 		clients,

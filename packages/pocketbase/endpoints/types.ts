@@ -106,7 +106,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 		skipTotal: z
 			.boolean()
@@ -129,7 +129,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 		data: map.describe(
 			'Values by field name. collections.get shows the fields.',
@@ -147,7 +147,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 		email: z.string().optional().describe('Email address to sign in with.'),
 		password: z
@@ -184,7 +184,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 	}),
 	'records.update': z.strictObject({
@@ -202,7 +202,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 		data: map.describe(
 			'Values by field name. collections.get shows the fields.',
@@ -224,7 +224,7 @@ export const pocketbaseEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+					'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 				),
 			add: z
 				.record(
@@ -257,7 +257,7 @@ export const pocketbaseEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+					'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 				),
 			email: z.string().optional().describe('Email address to sign in with.'),
 			password: z
@@ -387,7 +387,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 		skipTotal: z
 			.boolean()
@@ -431,7 +431,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 	}),
 	'collections.update': z
@@ -521,7 +521,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 	}),
 	'settings.update': z
@@ -583,7 +583,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 	}),
 	'backups.create': z.strictObject({
@@ -611,7 +611,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 	}),
 	'crons.run': z.strictObject({
@@ -640,7 +640,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 		skipTotal: z
 			.boolean()
@@ -656,7 +656,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 	}),
 	'logs.count': z.strictObject({
@@ -668,7 +668,7 @@ export const pocketbaseEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it.',
+				'Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id.',
 			),
 	}),
 	'sql.run': z.strictObject({
@@ -897,7 +897,7 @@ export const pocketbaseEndpointOutputSchemas = {
 				nullable: flag.nullish(),
 			}),
 		),
-		rows: z.array(z.array(text)),
+		rows: z.array(z.array(text.nullable())),
 	}),
 	'server.getHealth': z.looseObject({
 		code: count,

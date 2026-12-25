@@ -33,6 +33,20 @@ export function server(raw: string) {
 // Arguments and replies differ per operation; both are checked by its schemas.
 type Loose = Record<string, unknown>;
 
+/** One record always comes back with its id, also when `fields` leaves it out. */
+function withId(id: string, args: Loose): Loose {
+	const { fields } = args;
+	if (
+		typeof fields !== 'string' ||
+		!/^((records|collections|logs)\.get|records\.(create|update|updateFiles)|accounts\.(create|update))$/.test(
+			id,
+		) ||
+		fields.split(',').some((one) => ['id', '*'].includes(one.trim()))
+	)
+		return args;
+	return { ...args, fields: `${fields},id` };
+}
+
 /** Field errors are nested: { requests: { 0: { response: { data: { name: { code } } } } } }. */
 // The body of a failed reply can be anything.
 function fieldErrors(data: unknown, path: string[] = []): string[] {
@@ -87,8 +101,9 @@ function problem(status: number, body: unknown, id: string): Problem {
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
-	args: Loose,
+	given: Loose,
 ) {
+	const args = withId(id, given);
 	const { baseUrl, key } = JSON.parse(resolved);
 	const target: Target = {
 		base: `${server(baseUrl)}/api`,
@@ -167,6 +182,15 @@ const ACCESS = [
 	'oldPassword',
 	'tokenKey',
 ];
+// What each type takes besides its name, here x. The server skips any other key.
+// https://github.com/pocketbase/pocketbase/tree/v0.40.6/core, FindSetter in field_*.go
+const MODIFIERS: Record<string, string[]> = {
+	number: ['x+', 'x-'],
+	select: ['+x', 'x+', 'x-'],
+	relation: ['+x', 'x+', 'x-'],
+	file: ['+x', 'x+', 'x-'],
+	text: ['x:autogenerate'],
+};
 /** The field behind a key such as tags+, +tags, tags- or slug:autogenerate. */
 const plain = (name: string) => name.replace(/^\+|[+-]$|:autogenerate$/g, '');
 
@@ -202,6 +226,11 @@ async function save(id: keyof typeof routes, target: Target, args: Loose) {
 				`${name} has no field ${JSON.stringify(key)}. Its fields are ${[...known.keys()].join(', ')}.`,
 			);
 	for (const key of Object.keys(values)) {
+		const ends = MODIFIERS[known.get(plain(key)) ?? ''] ?? [];
+		if (key !== plain(key) && !ends.includes(key.replace(plain(key), 'x')))
+			refuse(
+				`${key} does not fit the type of ${plain(key)}, and the server would skip it.`,
+			);
 		if (type === 'auth' && ACCESS.includes(plain(key)))
 			refuse(
 				`${key} decides who can sign in. Use ${accounts ? 'the field of that name beside data' : 'accounts.update'}.`,

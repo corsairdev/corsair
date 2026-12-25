@@ -13,6 +13,10 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// Any reply: an empty one, null, {} or [].
+const blank = (raw: unknown) =>
+	raw === null || (typeof raw === 'object' && !Object.keys(raw).length);
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<PocketbaseContext, Input<K>, Output<K>> {
@@ -28,9 +32,8 @@ function operation<K extends Id>(
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change, and the transport has already
-		// refused an error, so any other answer means that it is done.
-		if (!output.success && empty && riskLevel !== 'read')
+		// Nothing has to come back from this change, so a blank answer means that it is done.
+		if (!output.success && empty && riskLevel !== 'read' && blank(raw))
 			return null as Output<K>;
 		if (!output.success) {
 			const place = output.error.issues[0]?.path.join('.') || 'the top level';

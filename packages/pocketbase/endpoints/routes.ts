@@ -59,7 +59,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'write',
 		description:
-			'Change fields of a record. The rest stays. name+ and name- add to and take from a number or a list. Files go through records.updateFiles and sign-in fields through accounts.update. Hooks on the server may run, and could message someone.',
+			'Change fields of a record. The rest stays. name+ and name- add to and take from a number or a list, and +name puts items in front. Files go through records.updateFiles and sign-in fields through accounts.update. Hooks on the server may run, and could message someone.',
 	},
 	'records.updateFiles': {
 		method: 'PATCH',
