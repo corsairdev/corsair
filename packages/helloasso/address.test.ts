@@ -34,3 +34,9 @@ test('refuses the mark as a value, also encoded', () => {
 		refuseHidden(undefined, 'https://example.org/set?a=[b]&c=100%&d=%zz'),
 	).not.toThrow();
 });
+
+test('reads a long address in a moment', () => {
+	const started = Date.now();
+	refuseHidden(`https://example.org/${'%3'.repeat(50_000)}2`);
+	expect(Date.now() - started).toBeLessThan(1000);
+});

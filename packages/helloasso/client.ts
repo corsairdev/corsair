@@ -44,14 +44,32 @@ function masked(id: Id, reply: unknown) {
 	const links = id !== 'orders.getLinks';
 	// The signing key is shown once, by the call that sets the address.
 	const key = id.startsWith('partner.set');
-	return JSON.parse(JSON.stringify(reply), function (name, value) {
-		if (name === 'secret' || (name === 'signatureKey' && !key))
-			return undefined;
-		if (links && LINKS.includes(name) && value) return '[set]';
-		if (name === 'urlNotificationList' && Array.isArray(value))
-			return value.map((row) => ({ ...row, url: hidden(row?.url) }));
-		return value;
-	});
+	// Replies have passed no schema yet, so anything can come in.
+	const clean = (value: unknown): unknown => {
+		if (Array.isArray(value)) return value.map(clean);
+		if (typeof value !== 'object' || value === null) return value;
+		return Object.fromEntries(
+			Object.entries(value)
+				.filter(
+					([name]) => name !== 'secret' && (key || name !== 'signatureKey'),
+				)
+				.map(([name, item]) => {
+					// What the caller put in a checkout comes back as it was.
+					if (name === 'metadata') return [name, item];
+					if (links && LINKS.includes(name) && item) return [name, '[set]'];
+					if (name === 'urlNotificationList' && Array.isArray(item))
+						return [
+							name,
+							item.map((row) => ({
+								...Object(clean(row)),
+								url: hidden(Object(row).url),
+							})),
+						];
+					return [name, clean(item)];
+				}),
+		);
+	};
+	return clean(reply);
 }
 
 /** Sends one operation with the key of an association or partner, or with the token of an OAuth sign-in. */

@@ -178,7 +178,9 @@ describe('setup', () => {
 		});
 	});
 	test('removes only the address of the association it was set for', async () => {
-		await contract.unsubscribe!(ctx, { vendorId: 'other' } as never);
+		await expect(
+			contract.unsubscribe!(ctx, { vendorId: 'other' } as never),
+		).rejects.toThrow('was left in place');
 		expect(sent).toEqual(['GET /users/me/organizations']);
 		await contract.unsubscribe!(ctx, { vendorId: 'bordeauxchess' } as never);
 		expect(sent.at(-1)).toBe(`DELETE ${path}`);

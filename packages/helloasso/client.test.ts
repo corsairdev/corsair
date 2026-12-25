@@ -38,7 +38,7 @@ const sent = (at: number) => {
 };
 const failure = (call: Promise<object | null>) =>
 	call.then(
-		() => new Error('no failure'),
+		(): Error & { status?: number } => new Error('no failure'),
 		(error: Error & { status?: number }) => error,
 	);
 
@@ -70,6 +70,37 @@ it('signs in once for calls that arrive together, and later uses the refresh tok
 		Object.fromEntries(new URLSearchParams(String(signIns()[1]![1]?.body))),
 	).toMatchObject({ grant_type: 'refresh_token', refresh_token: 'later' });
 });
+
+it.each([
+	[429, ['refresh_token'], 429],
+	[503, ['refresh_token'], 503],
+	[400, ['refresh_token', 'client_credentials'], undefined],
+])(
+	'after a %i to the refresh token asks with %j',
+	async (status, kinds, failed) => {
+		const api = connect();
+		token('old', { refresh_token: 'later' });
+		answer([]);
+		await api.organizations.listMine({});
+		mock.mockReset();
+		const start = Date.now();
+		const clock = jest.spyOn(Date, 'now').mockReturnValue(start + 1_800_000);
+		mock.mockResolvedValueOnce(
+			new Response('{}', { status, headers: { 'Retry-After': '90' } }),
+		);
+		token('new');
+		answer([]);
+		const result = await failure(api.organizations.listMine({}));
+		clock.mockRestore();
+		const asked = mock.mock.calls
+			.filter(([address]) => String(address).endsWith('/oauth2/token'))
+			.map(([, init]) =>
+				new URLSearchParams(String(init?.body)).get('grant_type'),
+			);
+		expect(asked).toEqual(kinds);
+		expect(result.status).toBe(failed);
+	},
+);
 
 it('sends a call once more after a refused token, and no more than once', async () => {
 	const api = connect();
@@ -160,6 +191,24 @@ it('hides links and codes that work without a sign-in, except in orders.getLinks
 	).not.toMatch(/MjI3|ticket\?/);
 	answer(order);
 	expect(await api.orders.getLinks({ orderId: 20499 })).toEqual(order);
+});
+
+it('gives back the metadata of a checkout as it was', async () => {
+	const api = connect();
+	token();
+	const metadata = { qrCode: 'inventory-7', secret: 'kept', ticketUrl: 'a' };
+	const reply = {
+		id: 1,
+		metadata,
+		order: { id: 2, items: [{ id: 3, qrCode: 'a' }] },
+	};
+	answer(reply);
+	expect(
+		await api.checkouts.get({ organizationSlug: 'a', checkoutIntentId: 1 }),
+	).toEqual({
+		...reply,
+		order: { id: 2, items: [{ id: 3, qrCode: '[set]' }] },
+	});
 });
 
 it('shows a signing key only when an address is set', async () => {
@@ -269,7 +318,7 @@ it.each([
 	expect(mock).not.toHaveBeenCalled();
 });
 
-it('takes a checkout whose terms add up', async () => {
+it('takes a checkout whose terms add up, and a birthday without a time', async () => {
 	const api = connect();
 	token();
 	answer({ id: 1, redirectUrl: 'https://www.helloasso.com/pay/1' });
@@ -277,6 +326,7 @@ it('takes a checkout whose terms add up', async () => {
 		...page,
 		initialAmount: 400,
 		terms: [{ amount: 600, date: '2027-07-01T00:00:00Z' }],
+		payer: { firstName: 'Jean', dateOfBirth: '1984-05-15' },
 	});
 	expect(mock).toHaveBeenCalledTimes(2);
 });

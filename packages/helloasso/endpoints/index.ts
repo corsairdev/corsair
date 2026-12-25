@@ -26,6 +26,17 @@ const reason = (issue: z.core.$ZodIssue | undefined) =>
 		? `there is no field ${issue.keys.map(field).join(', ')}`
 		: (issue?.message ?? 'not accepted');
 
+/** `true`, an empty object or list, or an object that says no more than that it worked. */
+// The reply has passed no schema yet.
+const yes = (raw: unknown) =>
+	raw === true ||
+	(typeof raw === 'object' &&
+		Object.entries(raw ?? {}).every(
+			([name, value]) =>
+				(['success', 'ok'].includes(name) && value === true) ||
+				(name === 'status' && /^(ok|success)$/i.test(String(value))),
+		));
+
 /** Core renews a refused token for reads. A 401 means that nothing ran, so a change is sent once more here. */
 async function authorized(
 	ctx: HelloassoContext & { _refreshAuth?: () => Promise<string> },
@@ -65,8 +76,8 @@ function operation<K extends Id>(
 		);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change, so any readable answer that reports no error means that it is done.
-		if (!output.success && empty && riskLevel !== 'read')
+		// Nothing has to come back from this change. Beside no answer, only a plain yes means that it is done.
+		if (!output.success && empty && riskLevel !== 'read' && yes(raw))
 			return null as Output<K>;
 		if (!output.success) {
 			const where = place(output.error.issues[0], 'the top level');

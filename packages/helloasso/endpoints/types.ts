@@ -1,11 +1,11 @@
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -21,6 +21,8 @@ const map = z.record(z.string(), z.json());
 
 /** An exact moment, such as 2027-06-01T12:00:00+02:00. */
 const instant = z.iso.datetime({ offset: true });
+/** Such as 1984-05-15. */
+const birthday = z.union([z.iso.date(), instant]);
 
 const checkoutTermInput = z.strictObject({
 	amount: z
@@ -33,10 +35,7 @@ const checkoutPayerInput = z.strictObject({
 	firstName: z.string().max(255).nullable().optional().describe('FirstName'),
 	lastName: z.string().max(255).nullable().optional().describe('LastName'),
 	email: z.string().max(255).nullable().optional().describe('Email'),
-	dateOfBirth: instant
-		.nullable()
-		.optional()
-		.describe('Date of birth (Date only, no time part)'),
+	dateOfBirth: birthday.nullable().optional().describe('Such as 1984-05-15.'),
 	address: z.string().nullable().optional().describe('Address'),
 	city: z.string().nullable().optional().describe('City'),
 	zipCode: z.string().nullable().optional().describe('ZipCode'),
@@ -777,19 +776,23 @@ export const helloassoEndpointInputSchemas = {
 		withDetails: z
 			.boolean()
 			.optional()
-			.describe('Whether to return the custom fields and options.'),
+			.describe(
+				'Whether to return the custom fields and options. Left out, HelloAsso uses false.',
+			),
 	}),
 	'orders.get': z.strictObject({
 		orderId: segment.describe('The order ID'),
 		withFormData: z
 			.boolean()
 			.optional()
-			.describe('Set to true to include form data in the response'),
+			.describe(
+				'Set to true to include form data in the response. Left out, HelloAsso uses false.',
+			),
 		checkPaymentsRefundEligibility: z
 			.boolean()
 			.optional()
 			.describe(
-				'Set to true to check if payments are eligible to refund or not',
+				'Set to true to check if payments are eligible to refund or not. Left out, HelloAsso uses false.',
 			),
 	}),
 	'orders.getLinks': z.strictObject({
@@ -797,12 +800,14 @@ export const helloassoEndpointInputSchemas = {
 		withFormData: z
 			.boolean()
 			.optional()
-			.describe('Set to true to include form data in the response'),
+			.describe(
+				'Set to true to include form data in the response. Left out, HelloAsso uses false.',
+			),
 		checkPaymentsRefundEligibility: z
 			.boolean()
 			.optional()
 			.describe(
-				'Set to true to check if payments are eligible to refund or not',
+				'Set to true to check if payments are eligible to refund or not. Left out, HelloAsso uses false.',
 			),
 	}),
 	'payouts.get': z.strictObject({
@@ -819,7 +824,9 @@ export const helloassoEndpointInputSchemas = {
 		withFailedRefundOperation: z
 			.boolean()
 			.optional()
-			.describe('Whether to return refunds that failed too.'),
+			.describe(
+				'Whether to return refunds that failed too. Left out, HelloAsso uses false.',
+			),
 	}),
 	'items.listByForm': z.strictObject({
 		organizationSlug: segment.describe(
@@ -852,7 +859,7 @@ export const helloassoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Page number, from 1.'),
+			.describe('Page number, from 1. Left out, HelloAsso uses 1.'),
 		pageSize: z
 			.number()
 			.int()
@@ -904,7 +911,9 @@ export const helloassoEndpointInputSchemas = {
 		withDetails: z
 			.boolean()
 			.optional()
-			.describe('Whether to return the custom fields and options.'),
+			.describe(
+				'Whether to return the custom fields and options. Left out, HelloAsso uses false.',
+			),
 		sortOrder: z
 			.enum(['Asc', 'Desc'])
 			.optional()
@@ -945,7 +954,7 @@ export const helloassoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Page number, from 1.'),
+			.describe('Page number, from 1. Left out, HelloAsso uses 1.'),
 		pageSize: z
 			.number()
 			.int()
@@ -959,7 +968,9 @@ export const helloassoEndpointInputSchemas = {
 		withDetails: z
 			.boolean()
 			.optional()
-			.describe('Whether to return the custom fields and options.'),
+			.describe(
+				'Whether to return the custom fields and options. Left out, HelloAsso uses false.',
+			),
 		sortOrder: z
 			.enum(['Asc', 'Desc'])
 			.optional()
@@ -996,7 +1007,7 @@ export const helloassoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Page number, from 1.'),
+			.describe('Page number, from 1. Left out, HelloAsso uses 1.'),
 		pageSize: z
 			.number()
 			.int()
@@ -1116,7 +1127,7 @@ export const helloassoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Page number, from 1.'),
+			.describe('Page number, from 1. Left out, HelloAsso uses 1.'),
 		pageSize: z
 			.number()
 			.int()
@@ -1157,7 +1168,7 @@ export const helloassoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Page number, from 1.'),
+			.describe('Page number, from 1. Left out, HelloAsso uses 1.'),
 		pageSize: z
 			.number()
 			.int()
@@ -1211,7 +1222,9 @@ export const helloassoEndpointInputSchemas = {
 		withDetails: z
 			.boolean()
 			.optional()
-			.describe('Whether to return the custom fields and options.'),
+			.describe(
+				'Whether to return the custom fields and options. Left out, HelloAsso uses false.',
+			),
 		sortOrder: z
 			.enum(['Asc', 'Desc'])
 			.optional()
@@ -1238,7 +1251,7 @@ export const helloassoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Page number, from 1.'),
+			.describe('Page number, from 1. Left out, HelloAsso uses 1.'),
 		pageSize: z
 			.number()
 			.int()
@@ -1269,7 +1282,9 @@ export const helloassoEndpointInputSchemas = {
 		withDetails: z
 			.boolean()
 			.optional()
-			.describe('Whether to return the custom fields and options.'),
+			.describe(
+				'Whether to return the custom fields and options. Left out, HelloAsso uses false.',
+			),
 		sortOrder: z
 			.enum(['Asc', 'Desc'])
 			.optional()
@@ -1292,7 +1307,7 @@ export const helloassoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Page number, from 1.'),
+			.describe('Page number, from 1. Left out, HelloAsso uses 1.'),
 		pageSize: z
 			.number()
 			.int()
@@ -1366,18 +1381,24 @@ export const helloassoEndpointInputSchemas = {
 		withFailedRefundOperation: z
 			.boolean()
 			.optional()
-			.describe('Whether to return refunds that failed too.'),
+			.describe(
+				'Whether to return refunds that failed too. Left out, HelloAsso uses false.',
+			),
 	}),
 	'tags.get': z.strictObject({
 		tagName: segment.describe('The name of the tag.'),
 		withCount: z
 			.boolean()
 			.optional()
-			.describe('If true : Count of times Tag is used'),
+			.describe(
+				'If true : Count of times Tag is used. Left out, HelloAsso uses false.',
+			),
 		withAmount: z
 			.boolean()
 			.optional()
-			.describe('If true : Amount collected by all forms linked to this Tag'),
+			.describe(
+				'If true : Amount collected by all forms linked to this Tag. Left out, HelloAsso uses false.',
+			),
 	}),
 	'organizations.listMine': z.strictObject({}),
 	'organizations.listLegalStatuses': z.strictObject({}),

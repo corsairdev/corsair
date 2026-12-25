@@ -65,8 +65,13 @@ export async function unsubscribe(
 	{ vendorId }: { vendorId: string },
 ) {
 	partner(ctx);
-	// After a new sign-in the association can be another one, whose address is not ours to remove.
-	if ((await organization(ctx)) !== vendorId) return;
+	// After a new sign-in or a new name the association can be another one, whose address is not ours to remove.
+	if ((await organization(ctx)) !== vendorId)
+		throw new WebhookSubscribeError(
+			'not_supported',
+			undefined,
+			'This sign-in is for another association now, so the old notification address was left in place. Remove it in HelloAsso.',
+		);
 	try {
 		await request(ctx.key, 'partner.deleteOrganizationNotifications', {
 			organizationSlug: vendorId,

@@ -108,9 +108,15 @@ async function signIn(
 			client_secret: clientSecret,
 			refresh_token: refresh,
 		}));
+	// Only a refresh token that was refused leads to a new sign-in. A wait or a fault is passed on.
+	const refused =
+		renewed &&
+		renewed.status >= 400 &&
+		renewed.status < 500 &&
+		renewed.status !== 429;
 	const response =
-		renewed && renewed.ok
-			? renewed
+		refresh && !refused
+			? renewed || undefined
 			: await ask({
 					grant_type: 'client_credentials',
 					client_id: clientId,
