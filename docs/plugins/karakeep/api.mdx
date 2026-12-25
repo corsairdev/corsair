@@ -153,7 +153,7 @@ await corsair.karakeep.api.backups.list({});
 
 `bookmarks.addTags`
 
-Puts tags on a bookmark. attached gives the ids of the tags that are on it now; an id that does not exist is missing there.
+Puts tags on a bookmark. attached gives the ids of the tags that are on it now; an id that does not exist is missing there. The bookmark can show up on a public smart list. Your rules in Karakeep may act on it.
 
 **Risk:** `write`
 
@@ -188,7 +188,7 @@ await corsair.karakeep.api.bookmarks.addTags({
 
 `bookmarks.attachFile`
 
-Adds a file from files.upload to a bookmark.
+Adds a file from files.upload to a bookmark. A file of another bookmark is taken away there, and an image or PDF bookmark can lose its only file that way.
 
 **Risk:** `write`
 
@@ -474,7 +474,7 @@ await corsair.karakeep.api.bookmarks.getContent({ bookmarkId: 'zrtmpq32c2fn3wniq
 
 `bookmarks.list`
 
-Lists your bookmarks, the newest first unless sortOrder says otherwise.
+Lists your bookmarks, the newest first unless sortOrder says otherwise. Gives 20 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -720,7 +720,7 @@ await corsair.karakeep.api.bookmarks.removeTags({
 
 `bookmarks.replaceFile`
 
-Puts a file from files.upload in place of a file of a bookmark. The old file is deleted.
+Puts a file from files.upload in place of a file of a bookmark. The old file is deleted. Refused when the old file does not belong to the bookmark.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -747,7 +747,7 @@ await corsair.karakeep.api.bookmarks.replaceFile({ bookmarkId: 'zrtmpq32c2fn3wni
 
 `bookmarks.saveFile`
 
-Saves an image or PDF from files.upload as a bookmark.
+Saves an image or PDF from files.upload as a bookmark. The AI of the server tags it, and the AI provider can charge for that. It can show up on a public smart list. Your rules in Karakeep may act on it.
 
 **Risk:** `write`
 
@@ -872,7 +872,7 @@ await corsair.karakeep.api.bookmarks.saveFile({ assetId: '5f0f6a3e-6f0b-4a57-9d0
 
 `bookmarks.saveLink`
 
-Saves a link. When it is saved already, that bookmark goes to the top and out of the archive, and the title, note and summary you give replace its own.
+Saves a link. When it is saved already, that bookmark goes to the top and out of the archive, and the title, note and summary you give replace its own. The AI of the server tags it, and the AI provider can charge for that. It can show up on a public smart list. Your rules in Karakeep may act on it.
 
 **Risk:** `write`
 
@@ -891,7 +891,7 @@ await corsair.karakeep.api.bookmarks.saveLink({ url: 'https://example.org/pasta'
 | `archived` | `boolean` | No | true puts it into the archive |
 | `favourited` | `boolean` | No | true makes it a favorite |
 | `createdAt` | `string` | No | When it was saved. Bookmarks are sorted by it. Left out, now |
-| `precrawledArchiveId` | `string \| number` | No | Id of an HTML file from files.upload, to use instead of loading the page |
+| `precrawledArchiveId` | `string \| number` | No | Id of an HTML file from files.upload, to use instead of loading the page. It is not used when the link is saved already |
 
 
 
@@ -995,7 +995,7 @@ await corsair.karakeep.api.bookmarks.saveLink({ url: 'https://example.org/pasta'
 
 `bookmarks.saveText`
 
-Saves a text as a bookmark.
+Saves a text as a bookmark. The AI of the server tags it, and the AI provider can charge for that. It can show up on a public smart list. Your rules in Karakeep may act on it.
 
 **Risk:** `write`
 
@@ -1118,7 +1118,7 @@ await corsair.karakeep.api.bookmarks.saveText({ text: 'Boil the water first.' })
 
 `bookmarks.search`
 
-Finds bookmarks by words, tags, lists, dates and more.
+Finds bookmarks by words, tags, lists, dates and more. Gives 20 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -1258,7 +1258,7 @@ await corsair.karakeep.api.bookmarks.summarize({ bookmarkId: 'zrtmpq32c2fn3wniqo
 
 `bookmarks.update`
 
-Changes a bookmark. Fields left out stay.
+Changes a bookmark. Fields left out stay. It can show up on a public smart list. Your rules in Karakeep may act on it.
 
 **Risk:** `write`
 
@@ -1317,12 +1317,12 @@ await corsair.karakeep.api.bookmarks.update({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh
 
 `feeds.create`
 
-Adds a feed. While it is enabled, its new items become bookmarks.
+Adds a feed. While it is enabled, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.
 
 **Risk:** `write`
 
 ```ts
-await corsair.karakeep.api.feeds.create({ name: 'Pasta news', url: 'https://example.org/feed.xml', enabled: true });
+await corsair.karakeep.api.feeds.create({ name: 'Pasta news', url: 'https://example.org/feed.xml', enabled: false });
 ```
 
 **Input**
@@ -1330,7 +1330,7 @@ await corsair.karakeep.api.feeds.create({ name: 'Pasta news', url: 'https://exam
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Name |
-| `url` | `string` | Yes | Address of the RSS or Atom feed |
+| `url` | `string` | Yes | Address of the RSS or Atom feed. A login and what follows ? are not shown again |
 | `enabled` | `boolean` | Yes | true loads the feed every hour and saves its new items as bookmarks. false does neither |
 | `importTags` | `boolean` | No | true also takes over the categories of the items as tags |
 
@@ -1357,7 +1357,7 @@ await corsair.karakeep.api.feeds.create({ name: 'Pasta news', url: 'https://exam
 
 `feeds.delete`
 
-Deletes a feed. The bookmarks it made stay.
+Deletes a feed. The bookmarks it made stay. Refused when the search of a public list names it, because other bookmarks could become public.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1382,7 +1382,7 @@ await corsair.karakeep.api.feeds.delete({ feedId: 'mz46dosnqj59ul6biqlc96a6' });
 
 `feeds.fetch`
 
-Loads a feed now and saves its new items as bookmarks. This goes on in the background.
+Loads a feed now and saves its new items as bookmarks, also when it is not enabled. This goes on in the background. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.
 
 **Risk:** `write`
 
@@ -1444,7 +1444,7 @@ await corsair.karakeep.api.feeds.get({ feedId: 'mz46dosnqj59ul6biqlc96a6' });
 
 `feeds.list`
 
-Lists the RSS feeds that are read into your bookmarks.
+Lists the RSS feeds that are read into your bookmarks. A login and what follows ? in an address are not shown.
 
 **Risk:** `read`
 
@@ -1487,12 +1487,12 @@ await corsair.karakeep.api.feeds.list({});
 
 `feeds.update`
 
-Changes a feed. Fields left out stay.
+Changes a feed. Fields left out stay. While it is enabled, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list. A new name is refused when the search of a public list names the old or the new one.
 
 **Risk:** `write`
 
 ```ts
-await corsair.karakeep.api.feeds.update({ feedId: 'mz46dosnqj59ul6biqlc96a6', name: 'Pasta news' });
+await corsair.karakeep.api.feeds.update({ feedId: 'mz46dosnqj59ul6biqlc96a6', name: 'News' });
 ```
 
 **Input**
@@ -1501,7 +1501,7 @@ await corsair.karakeep.api.feeds.update({ feedId: 'mz46dosnqj59ul6biqlc96a6', na
 |------|------|----------|-------------|
 | `feedId` | `string \| number` | Yes | Id of the feed, from feeds.list |
 | `name` | `string` | No | Name |
-| `url` | `string` | No | Address of the RSS or Atom feed |
+| `url` | `string` | No | Address of the RSS or Atom feed. A login and what follows ? are not shown again |
 | `enabled` | `boolean` | No | true loads the feed every hour and saves its new items as bookmarks. false does neither |
 | `importTags` | `boolean` | No | true also takes over the categories of the items as tags |
 
@@ -1607,7 +1607,7 @@ string | {
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `assetId` | `string \| number \| null` | No | — |
+| `assetId` | `string \| number` | Yes | — |
 | `contentType` | `string \| number \| null` | No | — |
 | `size` | `number \| string \| null` | No | — |
 | `fileName` | `string \| number \| null` | No | — |
@@ -1754,7 +1754,7 @@ await corsair.karakeep.api.highlights.get({ highlightId: 'h1kqzq0c9p3n1m0c2j5v7x
 
 `highlights.list`
 
-Lists all your highlights with their bookmarks, the newest first.
+Lists all your highlights with their bookmarks, the newest first. Gives 20 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -1855,7 +1855,7 @@ await corsair.karakeep.api.highlights.update({ highlightId: 'h1kqzq0c9p3n1m0c2j5
 
 `lists.addBookmark`
 
-Puts a bookmark on a list. People the list is shared with see it there. A public list is refused, and so is a list of someone else, because Karakeep does not say whether that one is public.
+Puts a bookmark on a list. People the list is shared with see it there, and so does anyone who has an RSS address of the list. Your rules in Karakeep may act on it. A public list is refused, and so is one that the search of a public list names, and so is a list of someone else, because Karakeep does not say whether that one is public.
 
 **Risk:** `write`
 
@@ -1950,7 +1950,7 @@ await corsair.karakeep.api.lists.create({ name: 'To read', icon: '📚' });
 
 `lists.delete`
 
-Deletes a list. The bookmarks stay, and lists below it move to the top level.
+Deletes a list. The bookmarks stay, and lists below it move to the top level. People it is shared with lose it, and rules in Karakeep that name it are deleted or changed.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -2059,7 +2059,7 @@ await corsair.karakeep.api.lists.list({});
 
 `lists.listBookmarks`
 
-Lists the bookmarks on a list, the newest first unless sortOrder says otherwise.
+Lists the bookmarks on a list, the newest first unless sortOrder says otherwise. Gives 20 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -2194,7 +2194,7 @@ await corsair.karakeep.api.lists.removeBookmark({ listId: 'adewykdv0t4ul5pa5fcch
 
 `lists.setPublic`
 
-Makes a list public or private. Anyone can open a public list, with the bookmarks on it, without an account.
+Makes a list public or private. Anyone can open a public list, with the bookmarks on it, without an account. An RSS address made for the list in Karakeep is open to anyone who has it, public or not, until it is switched off there.
 
 **Risk:** `destructive`
 
@@ -2207,7 +2207,7 @@ await corsair.karakeep.api.lists.setPublic({ listId: 'adewykdv0t4ul5pa5fcchd99',
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `listId` | `string \| number` | Yes | Id of the list, from lists.list |
-| `public` | `boolean` | Yes | true lets anyone with the link of the list see it, false ends that |
+| `public` | `boolean` | Yes | true lets anyone with the link of the list see it. false ends that, but not an RSS address of the list |
 
 
 
@@ -2274,12 +2274,12 @@ await corsair.karakeep.api.lists.setSearch({ listId: 'adewykdv0t4ul5pa5fcchd99',
 
 `lists.update`
 
-Changes the name, description, icon or place of a list. Fields left out stay.
+Changes the name, description, icon or place of a list. Fields left out stay. A new name is refused when the search of a public list names the old or the new one.
 
 **Risk:** `write`
 
 ```ts
-await corsair.karakeep.api.lists.update({ listId: 'adewykdv0t4ul5pa5fcchd99', name: 'To read' });
+await corsair.karakeep.api.lists.update({ listId: 'adewykdv0t4ul5pa5fcchd99', name: 'Read soon' });
 ```
 
 **Input**
@@ -2350,7 +2350,7 @@ await corsair.karakeep.api.tags.create({ name: 'recipes' });
 
 `tags.delete`
 
-Deletes a tag. Every bookmark loses it.
+Deletes a tag. Every bookmark loses it. Refused when the search of a public list names it, because other bookmarks could become public.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -2472,7 +2472,7 @@ await corsair.karakeep.api.tags.list({ nameContains: 'rec' });
 
 `tags.listBookmarks`
 
-Lists the bookmarks with a tag, the newest first unless sortOrder says otherwise.
+Lists the bookmarks with a tag, the newest first unless sortOrder says otherwise. Gives 20 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -2581,7 +2581,7 @@ await corsair.karakeep.api.tags.listBookmarks({ tagId: 'tf891uieds0xvdjkcp7nfzzb
 
 `tags.rename`
 
-Changes the name of a tag, on every bookmark that has it.
+Changes the name of a tag, on every bookmark that has it. Refused when the search of a public list names the old or the new one, because other bookmarks could become public.
 
 **Risk:** `write`
 

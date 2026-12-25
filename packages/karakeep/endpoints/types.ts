@@ -5,9 +5,14 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+/** The server counts its records from 1. A number is taken as text too, so an id from a reply works as it is. */
+const whole = z.union([
+	z.number().int().min(1),
+	z.string().regex(/^[1-9]\d{0,14}$/),
+]);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -159,12 +164,6 @@ const highlightWithBookmarkReply = z.looseObject({
 		.looseObject({ title: text.nullish(), url: text.nullish() })
 		.nullish(),
 });
-const uploadedAssetReply = z.looseObject({
-	assetId: id.nullish(),
-	contentType: text.nullish(),
-	size: count.nullish(),
-	fileName: text.nullish(),
-});
 const feedReply = z.looseObject({
 	id: id.nullish(),
 	name: text.nullish(),
@@ -229,7 +228,7 @@ export const karakeepEndpointInputSchemas = {
 		precrawledArchiveId: id
 			.optional()
 			.describe(
-				'Id of an HTML file from files.upload, to use instead of loading the page',
+				'Id of an HTML file from files.upload, to use instead of loading the page. It is not used when the link is saved already',
 			),
 	}),
 	'bookmarks.saveText': z.strictObject({
@@ -571,7 +570,7 @@ export const karakeepEndpointInputSchemas = {
 		public: z
 			.boolean()
 			.describe(
-				'true lets anyone with the link of the list see it, false ends that',
+				'true lets anyone with the link of the list see it. false ends that, but not an RSS address of the list',
 			),
 	}),
 	'lists.delete': z.strictObject({
@@ -781,7 +780,9 @@ export const karakeepEndpointInputSchemas = {
 		url: z
 			.url({ protocol: /^https?$/ })
 			.max(2000)
-			.describe('Address of the RSS or Atom feed'),
+			.describe(
+				'Address of the RSS or Atom feed. A login and what follows ? are not shown again',
+			),
 		enabled: z
 			.boolean()
 			.describe(
@@ -803,7 +804,9 @@ export const karakeepEndpointInputSchemas = {
 				.url({ protocol: /^https?$/ })
 				.max(2000)
 				.optional()
-				.describe('Address of the RSS or Atom feed'),
+				.describe(
+					'Address of the RSS or Atom feed. A login and what follows ? are not shown again',
+				),
 			enabled: z
 				.boolean()
 				.optional()
@@ -1387,7 +1390,12 @@ export const karakeepEndpointOutputSchemas = {
 			z.looseObject({ source: text.nullish(), count: count.nullish() }),
 		),
 	}),
-	'files.upload': uploadedAssetReply,
+	'files.upload': z.looseObject({
+		assetId: id,
+		contentType: text.nullish(),
+		size: count.nullish(),
+		fileName: text.nullish(),
+	}),
 	'files.download': FileOutputSchema.nullable(),
 	'backups.list': z.looseObject({
 		backups: z.array(

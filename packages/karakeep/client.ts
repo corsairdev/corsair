@@ -106,30 +106,154 @@ function problem(_status: number, body: unknown): Problem {
 	};
 }
 
-export async function send(
-	resolved: string,
-	id: keyof typeof routes,
-	args: Loose,
-) {
+type Id = keyof typeof routes;
+type Ask = (name: Id, args: Loose) => Promise<unknown>;
+
+export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
 	const target = {
 		base: `${server(baseUrl)}/api/v1`,
 		headers: { Authorization: `Bearer ${key}` },
 		secrets: [key],
 	};
-	const call = (name: keyof typeof routes, sent: Loose) => {
+	const ask: Ask = (name, given) => {
 		const route: Route = routes[name];
-		return run(id, route, target, sent, problem);
+		return run(name, route, target, given, problem);
 	};
-	if (id === 'lists.addBookmark') {
-		const list = Object(await call('lists.get', { listId: args.listId }));
-		// For a list of someone else the server always says that it is not public.
-		if (list.public !== false || list.userRole !== 'owner')
-			throw new Error(
-				'This list is public or belongs to someone else, so nothing was added. Use lists.addBookmarkToPublicList if anyone may see the bookmark.',
+	if (id === 'feeds.create' || id === 'feeds.update') refuseHidden(args.url);
+	const ready = prepare(id, args);
+	await check(id, ready, ask);
+	const reply = await ask(id, ready);
+	return id.startsWith('feeds.') ? feeds(reply) : reply;
+}
+
+/** Reads what decides whether a change could show a bookmark to anyone, or delete a file of another one. */
+async function check(id: Id, args: Loose, ask: Ask) {
+	switch (id) {
+		case 'lists.addBookmark': {
+			const list = Object(await ask('lists.get', { listId: args.listId }));
+			// For a list of someone else the server always says that it is not public.
+			if (list.public !== false || list.userRole !== 'owner')
+				throw new Error(
+					'This list is public or belongs to someone else, so nothing was added. Use lists.addBookmarkToPublicList if anyone may see the bookmark.',
+				);
+			return unnamed(ask, 'list', [list.name], 'is:inlist');
+		}
+		case 'lists.update': {
+			if (args.name === undefined) return;
+			const list = Object(await ask('lists.get', { listId: args.listId }));
+			return unnamed(ask, 'list', [list.name, args.name]);
+		}
+		case 'tags.rename':
+		case 'tags.delete': {
+			const tag = Object(await ask('tags.get', { tagId: args.tagId }));
+			return id === 'tags.rename'
+				? unnamed(ask, 'tag', [tag.name, args.name])
+				: unnamed(ask, 'tag', [tag.name], 'is:tagged');
+		}
+		case 'feeds.update':
+		case 'feeds.delete': {
+			if (id === 'feeds.update' && args.name === undefined) return;
+			const feed = Object(await ask('feeds.get', { feedId: args.feedId }));
+			return unnamed(
+				ask,
+				'feed',
+				id === 'feeds.update' ? [feed.name, args.name] : [feed.name],
 			);
+		}
+		case 'bookmarks.replaceFile': {
+			// The server deletes the old file without looking whose it is.
+			const { bookmarkId, oldAssetId } = args;
+			const { assets } = Object(await ask('bookmarks.get', { bookmarkId }));
+			if (
+				!(
+					Array.isArray(assets) &&
+					assets.some((file) => file?.id === oldAssetId)
+				)
+			)
+				throw new Error(
+					'This file does not belong to the bookmark, so nothing was replaced. bookmarks.get lists its files under assets.',
+				);
+		}
 	}
-	return call(id, prepare(id, args));
+}
+
+const PARTS = {
+	tag: /(?:#|tag:)(?:"([^"]+)"|([^ )(]+))/g,
+	list: /list:(?:"([^"]+)"|([^ )(]+))/g,
+	feed: /feed:(?:"([^"]+)"|([^ )(]+))/g,
+};
+// The server compares tags without regard to capitals. The others are treated alike, to be safe.
+const low = (name: unknown) => String(name).trim().toLowerCase();
+const named = (search: string, kind: keyof typeof PARTS) =>
+	[...search.matchAll(PARTS[kind])].map(([, quoted, word]) =>
+		low(quoted ?? word),
+	);
+
+/** A smart list finds tags, lists and feeds by name. Stops when that decides what a public list shows. */
+async function unnamed(
+	ask: Ask,
+	kind: keyof typeof PARTS,
+	names: unknown[],
+	also?: string,
+) {
+	const { lists } = Object(await ask('lists.list', {}));
+	if (
+		!Array.isArray(lists) ||
+		!lists.every((list) => typeof list?.public === 'boolean') ||
+		!names.every((name) => typeof name === 'string' && name)
+	)
+		throw new Error(
+			'Karakeep did not say which lists are public, so nothing was changed.',
+		);
+	const wanted = names.map(low);
+	for (const { id, query } of lists.filter((list) => list.public)) {
+		// The search of a list can name other smart lists, and those have searches too.
+		const seen = new Set<string>();
+		const open = [String(query ?? '')];
+		for (let search = open.pop(); search !== undefined; search = open.pop()) {
+			if (
+				named(search, kind).some((name) => wanted.includes(name)) ||
+				(also && search.includes(also))
+			)
+				throw new Error(
+					`The search of the public list ${id} depends on this, so other bookmarks could become public. Nothing was changed. Change that search with lists.setSearch, or make the list private with lists.setPublic.`,
+				);
+			for (const name of named(search, 'list')) {
+				if (seen.has(name)) continue;
+				seen.add(name);
+				open.push(
+					...lists
+						.filter((list) => low(list.name) === name && list.query)
+						.map((list) => String(list.query)),
+				);
+			}
+		}
+	}
+}
+
+const MARK = '[set]';
+/** The key of a private feed sits in its login or its query. */
+// Replies have passed no schema yet, so anything can come in.
+function feedAddress(raw: unknown) {
+	if (typeof raw !== 'string') return raw;
+	const [, scheme, login, rest, query] =
+		/^([a-z][a-z0-9+.-]*:\/\/)([^/\\?#]*@)?([^?#]*)(.*)$/is.exec(raw) ?? [];
+	if (!scheme) return MARK;
+	return scheme + (login ? `${MARK}@` : '') + rest + (query ? `?${MARK}` : '');
+}
+function refuseHidden(url: unknown) {
+	if (/\[set\]|%5bset%5d/i.test(String(url)))
+		throw new Error(
+			`${MARK} stands for a value this plugin does not show. Give the whole address, or leave it out.`,
+		);
+}
+// A reply is checked by the schema of its operation, after this.
+function feeds(reply: unknown): unknown {
+	if (!reply || typeof reply !== 'object') return reply;
+	const { feeds: list, url } = reply as Loose;
+	if (Array.isArray(list)) return { ...reply, feeds: list.map(feeds) };
+	return url === undefined ? reply : { ...reply, url: feedAddress(url) };
 }
 
 // Lists that the input schema has checked, or nothing.
@@ -137,13 +261,11 @@ const each = (list: unknown, name: string) =>
 	Array.isArray(list) ? list.map((value) => ({ [name]: value })) : [];
 /** The server drops a # in front when it adds a tag, but not when it looks one up. */
 const plain = (names: unknown) =>
-	Array.isArray(names)
-		? names.map((name) =>
-				String(name)
-					.trim()
-					.replace(/^#+\s*/, ''),
-			)
-		: names;
+	(Array.isArray(names) ? names : []).map((name) =>
+		String(name)
+			.trim()
+			.replace(/^[#\s]+/, ''),
+	);
 
 function prepare(id: string, args: Loose): Loose {
 	switch (id) {
@@ -161,6 +283,8 @@ function prepare(id: string, args: Loose): Loose {
 				tags: [...each(plain(tagNames), 'tagName'), ...each(tagIds, 'tagId')],
 			};
 		}
+		case 'tags.rename':
+			return { ...args, name: plain([args.name])[0] };
 		case 'bookmarks.attachFile': {
 			const { assetId, ...rest } = args;
 			return { ...rest, id: assetId };

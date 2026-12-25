@@ -15,7 +15,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Lists your bookmarks, the newest first unless sortOrder says otherwise.',
+			'Lists your bookmarks, the newest first unless sortOrder says otherwise. Gives 20 at a time unless limit says otherwise.',
 	},
 	'bookmarks.saveLink': {
 		method: 'POST',
@@ -23,21 +23,23 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Saves a link. When it is saved already, that bookmark goes to the top and out of the archive, and the title, note and summary you give replace its own.',
+			'Saves a link. When it is saved already, that bookmark goes to the top and out of the archive, and the title, note and summary you give replace its own. The AI of the server tags it, and the AI provider can charge for that. It can show up on a public smart list. Your rules in Karakeep may act on it.',
 	},
 	'bookmarks.saveText': {
 		method: 'POST',
 		path: '/bookmarks',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Saves a text as a bookmark.',
+		description:
+			'Saves a text as a bookmark. The AI of the server tags it, and the AI provider can charge for that. It can show up on a public smart list. Your rules in Karakeep may act on it.',
 	},
 	'bookmarks.saveFile': {
 		method: 'POST',
 		path: '/bookmarks',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Saves an image or PDF from files.upload as a bookmark.',
+		description:
+			'Saves an image or PDF from files.upload as a bookmark. The AI of the server tags it, and the AI provider can charge for that. It can show up on a public smart list. Your rules in Karakeep may act on it.',
 	},
 	'bookmarks.search': {
 		method: 'GET',
@@ -51,7 +53,8 @@ export const routes = {
 			'includeContent',
 		],
 		riskLevel: 'read',
-		description: 'Finds bookmarks by words, tags, lists, dates and more.',
+		description:
+			'Finds bookmarks by words, tags, lists, dates and more. Gives 20 at a time unless limit says otherwise.',
 	},
 	'bookmarks.findByUrl': {
 		method: 'GET',
@@ -72,7 +75,8 @@ export const routes = {
 		path: '/bookmarks/{bookmarkId}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Changes a bookmark. Fields left out stay.',
+		description:
+			'Changes a bookmark. Fields left out stay. It can show up on a public smart list. Your rules in Karakeep may act on it.',
 	},
 	'bookmarks.delete': {
 		method: 'DELETE',
@@ -103,7 +107,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Puts tags on a bookmark. attached gives the ids of the tags that are on it now; an id that does not exist is missing there.',
+			'Puts tags on a bookmark. attached gives the ids of the tags that are on it now; an id that does not exist is missing there. The bookmark can show up on a public smart list. Your rules in Karakeep may act on it.',
 	},
 	'bookmarks.removeTags': {
 		method: 'DELETE',
@@ -131,7 +135,8 @@ export const routes = {
 		path: '/bookmarks/{bookmarkId}/assets',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Adds a file from files.upload to a bookmark.',
+		description:
+			'Adds a file from files.upload to a bookmark. A file of another bookmark is taken away there, and an image or PDF bookmark can lose its only file that way.',
 	},
 	'bookmarks.replaceFile': {
 		method: 'PUT',
@@ -141,7 +146,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Puts a file from files.upload in place of a file of a bookmark. The old file is deleted.',
+			'Puts a file from files.upload in place of a file of a bookmark. The old file is deleted. Refused when the old file does not belong to the bookmark.',
 	},
 	'bookmarks.deleteFile': {
 		method: 'DELETE',
@@ -179,7 +184,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes the name, description, icon or place of a list. Fields left out stay.',
+			'Changes the name, description, icon or place of a list. Fields left out stay. A new name is refused when the search of a public list names the old or the new one.',
 	},
 	'lists.setSearch': {
 		method: 'PATCH',
@@ -195,7 +200,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a list public or private. Anyone can open a public list, with the bookmarks on it, without an account.',
+			'Makes a list public or private. Anyone can open a public list, with the bookmarks on it, without an account. An RSS address made for the list in Karakeep is open to anyone who has it, public or not, until it is switched off there.',
 	},
 	'lists.delete': {
 		method: 'DELETE',
@@ -204,7 +209,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a list. The bookmarks stay, and lists below it move to the top level.',
+			'Deletes a list. The bookmarks stay, and lists below it move to the top level. People it is shared with lose it, and rules in Karakeep that name it are deleted or changed.',
 	},
 	'lists.listBookmarks': {
 		method: 'GET',
@@ -212,7 +217,7 @@ export const routes = {
 		query: ['sortOrder', 'limit', 'cursor', 'includeContent'],
 		riskLevel: 'read',
 		description:
-			'Lists the bookmarks on a list, the newest first unless sortOrder says otherwise.',
+			'Lists the bookmarks on a list, the newest first unless sortOrder says otherwise. Gives 20 at a time unless limit says otherwise.',
 	},
 	'lists.addBookmark': {
 		method: 'PUT',
@@ -220,7 +225,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Puts a bookmark on a list. People the list is shared with see it there. A public list is refused, and so is a list of someone else, because Karakeep does not say whether that one is public.',
+			'Puts a bookmark on a list. People the list is shared with see it there, and so does anyone who has an RSS address of the list. Your rules in Karakeep may act on it. A public list is refused, and so is one that the search of a public list names, and so is a list of someone else, because Karakeep does not say whether that one is public.',
 	},
 	'lists.addBookmarkToPublicList': {
 		method: 'PUT',
@@ -262,7 +267,8 @@ export const routes = {
 		path: '/tags/{tagId}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Changes the name of a tag, on every bookmark that has it.',
+		description:
+			'Changes the name of a tag, on every bookmark that has it. Refused when the search of a public list names the old or the new one, because other bookmarks could become public.',
 	},
 	'tags.delete': {
 		method: 'DELETE',
@@ -270,7 +276,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a tag. Every bookmark loses it.',
+		description:
+			'Deletes a tag. Every bookmark loses it. Refused when the search of a public list names it, because other bookmarks could become public.',
 	},
 	'tags.listBookmarks': {
 		method: 'GET',
@@ -278,7 +285,7 @@ export const routes = {
 		query: ['sortOrder', 'limit', 'cursor', 'includeContent'],
 		riskLevel: 'read',
 		description:
-			'Lists the bookmarks with a tag, the newest first unless sortOrder says otherwise.',
+			'Lists the bookmarks with a tag, the newest first unless sortOrder says otherwise. Gives 20 at a time unless limit says otherwise.',
 	},
 	'highlights.list': {
 		method: 'GET',
@@ -286,7 +293,7 @@ export const routes = {
 		query: ['limit', 'cursor'],
 		riskLevel: 'read',
 		description:
-			'Lists all your highlights with their bookmarks, the newest first.',
+			'Lists all your highlights with their bookmarks, the newest first. Gives 20 at a time unless limit says otherwise.',
 	},
 	'highlights.create': {
 		method: 'POST',
@@ -379,7 +386,8 @@ export const routes = {
 		method: 'GET',
 		path: '/feeds',
 		riskLevel: 'read',
-		description: 'Lists the RSS feeds that are read into your bookmarks.',
+		description:
+			'Lists the RSS feeds that are read into your bookmarks. A login and what follows ? in an address are not shown.',
 	},
 	'feeds.create': {
 		method: 'POST',
@@ -387,7 +395,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Adds a feed. While it is enabled, its new items become bookmarks.',
+			'Adds a feed. While it is enabled, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.',
 	},
 	'feeds.get': {
 		method: 'GET',
@@ -400,7 +408,8 @@ export const routes = {
 		path: '/feeds/{feedId}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Changes a feed. Fields left out stay.',
+		description:
+			'Changes a feed. Fields left out stay. While it is enabled, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list. A new name is refused when the search of a public list names the old or the new one.',
 	},
 	'feeds.delete': {
 		method: 'DELETE',
@@ -408,7 +417,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a feed. The bookmarks it made stay.',
+		description:
+			'Deletes a feed. The bookmarks it made stay. Refused when the search of a public list names it, because other bookmarks could become public.',
 	},
 	'feeds.fetch': {
 		method: 'POST',
@@ -416,6 +426,6 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Loads a feed now and saves its new items as bookmarks. This goes on in the background.',
+			'Loads a feed now and saves its new items as bookmarks, also when it is not enabled. This goes on in the background. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.',
 	},
 } as const satisfies Record<string, Route>;

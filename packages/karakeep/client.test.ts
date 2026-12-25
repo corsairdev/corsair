@@ -105,7 +105,7 @@ test.each([
 ])('explains a %i', async (status, body, words) => {
 	replies = [new Response(body, { status })];
 	const error = await failure(
-		send(options, 'tags.rename', { tagId: 't1', name: 'x' }),
+		send(options, 'highlights.delete', { highlightId: 'h1' }),
 	);
 	expect(error).toMatchObject({ status });
 	expect(error.message).toContain(words);
@@ -115,12 +115,14 @@ test.each([
 const add = { listId: 'l1', bookmarkId: 'b1' };
 test('puts a bookmark on a list that is not public', async () => {
 	replies = [
-		json({ id: 'l1', public: false, userRole: 'owner' }),
+		json({ id: 'l1', name: 'To read', public: false, userRole: 'owner' }),
+		json({ lists: [] }),
 		new Response(null, { status: 204 }),
 	];
 	await send(options, 'lists.addBookmark', add);
 	expect(calls.map(({ method, url }) => [method, url])).toEqual([
 		['GET', 'lists/l1'],
+		['GET', 'lists'],
 		['PUT', 'lists/l1/bookmarks/b1'],
 	]);
 });
@@ -166,7 +168,7 @@ test('tags go by name and id, without the # in front', async () => {
 	expect(
 		await sent('bookmarks.removeTags', {
 			bookmarkId: 'b1',
-			tagNames: ['#recipes', 'c#'],
+			tagNames: ['# #recipes', 'c#'],
 			tagIds: ['t1'],
 		}),
 	).toEqual({
@@ -196,15 +198,23 @@ test('a list with a search is a smart one', async () => {
 });
 
 test('replaces the file that is named with the new one', async () => {
-	replies = [new Response(null, { status: 204 })];
-	expect(
-		await sent('bookmarks.replaceFile', {
-			bookmarkId: 'b1',
-			assetId: 'old',
-			newAssetId: 'new',
-		}),
-	).toEqual({ assetId: 'new' });
-	expect(calls[0]?.url).toBe('bookmarks/b1/assets/old');
+	const args = { bookmarkId: 'b1', assetId: 'old', newAssetId: 'new' };
+	replies = [
+		json({ id: 'b1', assets: [{ id: 'old' }] }),
+		new Response(null, { status: 204 }),
+	];
+	await sent('bookmarks.replaceFile', args);
+	expect(calls[1]).toEqual({
+		method: 'PUT',
+		url: 'bookmarks/b1/assets/old',
+		body: { assetId: 'new' },
+	});
+	// The server would delete a file of another bookmark too.
+	replies = [json({ id: 'b1', assets: [{ id: 'other' }] })];
+	calls = [];
+	const error = await failure(send(options, 'bookmarks.replaceFile', args));
+	expect(error.message).toContain('nothing was replaced');
+	expect(calls).toHaveLength(1);
 });
 
 test('a highlight without a note says so', async () => {
@@ -227,4 +237,113 @@ test('refuses what the server would skip or misread', () => {
 	expect(inputs['tags.list'].safeParse({ sort: 'relevance' }).success).toBe(
 		false,
 	);
+});
+
+const smart = (query: string, open = true, name = 'Smart') => ({
+	id: 's1',
+	name,
+	query,
+	public: open,
+});
+const tag = { id: 't1', name: 'Private' };
+const plainList = {
+	id: 'l1',
+	name: 'To read',
+	public: false,
+	userRole: 'owner',
+};
+const feed = { id: 'f1', name: 'News' };
+test.each([
+	[
+		'tags.rename',
+		{ tagId: 't1', name: 'personal' },
+		tag,
+		[smart('is:fav -#private')],
+	],
+	[
+		'tags.rename',
+		{ tagId: 't1', name: '#Recipes' },
+		tag,
+		[smart('(tag:"recipes" or is:fav)')],
+	],
+	['tags.delete', { tagId: 't1' }, tag, [smart('-tag:private')]],
+	['tags.delete', { tagId: 't1' }, tag, [smart('-is:tagged')]],
+	[
+		'feeds.update',
+		{ feedId: 'f1', name: 'Other' },
+		feed,
+		[smart('-feed:News')],
+	],
+	['feeds.delete', { feedId: 'f1' }, feed, [smart('-feed:"News"')]],
+	[
+		'lists.update',
+		{ listId: 'l1', name: 'Shown' },
+		plainList,
+		[smart('list:Shown')],
+	],
+	['lists.addBookmark', add, plainList, [smart('list:"To read"')]],
+	['lists.addBookmark', add, plainList, [smart('is:inlist')]],
+	// The public list names a private one, and the search of that one names the tag.
+	[
+		'tags.delete',
+		{ tagId: 't1' },
+		tag,
+		[smart('list:Inner'), smart('-#private', false, 'Inner')],
+	],
+] as const)(
+	'%s stops when it could make bookmarks public: %j',
+	async (id, args, record, lists) => {
+		replies = [json(record), json({ lists })];
+		const error = await failure(send(options, id, { ...args }));
+		expect(error.message).toContain('public list s1');
+		expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	},
+);
+
+test('a name no public list looks for can change', async () => {
+	for (const lists of [
+		[],
+		[smart('#private', false)],
+		[smart('#other list:Gone')],
+	]) {
+		calls = [];
+		replies = [json(tag), json({ lists })];
+		await send(options, 'tags.rename', { tagId: 't1', name: '#personal' });
+		expect(calls.at(-1)).toEqual({
+			method: 'PATCH',
+			url: 'tags/t1',
+			body: { name: 'personal' },
+		});
+	}
+	calls = [];
+	await send(options, 'lists.update', { listId: 'l1', icon: '📚' });
+	expect(calls).toHaveLength(1);
+	for (const odd of [
+		{},
+		{ lists: [{ id: 's1', query: '#private' }] },
+		{ lists: null },
+	]) {
+		calls = [];
+		replies = [json(tag), json(odd)];
+		const error = await failure(send(options, 'tags.delete', { tagId: 't1' }));
+		expect(error.message).toContain('nothing was changed');
+		expect(calls).toHaveLength(2);
+	}
+});
+
+test('shows no key of a feed and refuses the mark', async () => {
+	const url = 'https://bob:pw@example.org/feed.xml?token=abc';
+	const shown = 'https://[set]@example.org/feed.xml?[set]';
+	replies = [json({ feeds: [{ id: 'f1', url }] }), json({ id: 'f1', url })];
+	expect(await send(options, 'feeds.list', {})).toEqual({
+		feeds: [{ id: 'f1', url: shown }],
+	});
+	expect(await send(options, 'feeds.get', { feedId: 'f1' })).toEqual({
+		id: 'f1',
+		url: shown,
+	});
+	const error = await failure(
+		send(options, 'feeds.update', { feedId: 'f1', url: shown }),
+	);
+	expect(error.message).toContain('does not show');
 });
