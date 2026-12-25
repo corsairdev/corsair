@@ -39,6 +39,7 @@ import { buildChatsNamespace } from '../chats';
 import type { AuthTypes } from '../constants';
 import type { BindEndpoints, EndpointTree } from '../endpoints';
 import { bindEndpointsRecursively } from '../endpoints/bind';
+import { bindLockedEndpoints } from '../endpoints/locked';
 import type { CorsairErrorHandler } from '../errors';
 import type { CorsairInternalConfig } from '../index';
 import type { CorsairManageNamespace } from '../management';
@@ -804,6 +805,7 @@ export function buildCorsairClient<
 			encryptDataAtRest: internalConfig?.encryptDataAtRest === true,
 			connectLinks,
 		});
+		bindLockedEndpoints(boundTree, plugin.id, plugin.lockedEndpoints);
 
 		if (Object.keys(boundTree).length > 0) {
 			apiUnsafe[plugin.id]!.api = boundTree;

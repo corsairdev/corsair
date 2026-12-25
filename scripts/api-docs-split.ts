@@ -295,7 +295,9 @@ function tabPages(tab: DocsTab): string[] {
 
 /** The hidden tab that holds a plugin's `api/<slug>` and `webhooks/<slug>` pages. */
 export function isPluginReferenceTab(tab: DocsTab, pluginId?: string): boolean {
-	const prefix = new RegExp(`^plugins/${pluginId ?? '[^/]+'}/(api|webhooks)/`);
+	const prefix = new RegExp(
+		`^plugins/${pluginId ?? '[^/]+'}/(api|sign-in|webhooks)/`,
+	);
 	const pages = tabPages(tab);
 	return (
 		tab.hidden === true &&
@@ -305,7 +307,12 @@ export function isPluginReferenceTab(tab: DocsTab, pluginId?: string): boolean {
 }
 
 /** The pages of a split reference, as slugs in order. */
-export type ReferenceSubpages = { api: string[]; webhooks: string[] };
+export type ReferenceSubpages = {
+	api: string[];
+	webhooks: string[];
+	/** Pages under `sign-in/`: the operations a sign-in has instead. */
+	signIn?: string[];
+};
 
 /**
  * Puts the pages of a split API or webhooks reference in a hidden tab of
@@ -334,6 +341,12 @@ export function syncPluginReferenceTab(
 		groups.push({
 			group: 'API',
 			pages: subpages.api.map((s) => `plugins/${pluginId}/api/${s}`),
+		});
+	}
+	if (subpages.signIn?.length) {
+		groups.push({
+			group: 'With a sign-in',
+			pages: subpages.signIn.map((s) => `plugins/${pluginId}/sign-in/${s}`),
 		});
 	}
 	if (subpages.webhooks.length > 0) {

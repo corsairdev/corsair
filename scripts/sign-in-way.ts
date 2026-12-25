@@ -1,0 +1,23 @@
+import type { DocsApiEndpoint } from '../packages/corsair/core/inspect/index.ts';
+import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+
+/**
+ * The operations a plugin has only when it is connected with a sign-in, or
+ * undefined for a plugin whose operations don't depend on that. Docs and the
+ * catalog are made from the plugin as an API key leaves it.
+ */
+export async function signInOperations(
+	plugin: CorsairPlugin,
+	factory: (options: Record<string, unknown>) => CorsairPlugin,
+	options: Record<string, unknown> = {},
+): Promise<DocsApiEndpoint[] | undefined> {
+	if (plugin.lockedEndpoints?.needs !== 'sign_in') return undefined;
+	// Loaded here: core's sources need tsx, which tests of these scripts run without.
+	const { introspectPluginForDocs } = await import(
+		'../packages/corsair/core/inspect/index.ts'
+	);
+	const signedIn = factory({ ...options, authType: 'managed' });
+	const result = introspectPluginForDocs([signedIn], signedIn.id);
+	if (!result.ok) throw new Error(result.error);
+	return result.data.api;
+}

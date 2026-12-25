@@ -17,6 +17,7 @@ import type {
 	EndpointPathsOf,
 	EndpointTree,
 } from '../endpoints';
+import type { LockedEndpoints } from '../endpoints/locked';
 import type { CorsairErrorHandler } from '../errors';
 import type {
 	CorsairOAuthWebhookTenantLinkResolver,
@@ -677,6 +678,12 @@ export type CorsairPlugin<
 	endpointMeta?: Endpoints extends EndpointTree
 		? PluginEndpointMeta<Endpoints>
 		: never;
+	/**
+	 * Operations this plugin has only on another way of connecting (an API key
+	 * against a sign-in). They are not listed, and calling one throws an
+	 * `OperationLockedError` that names the way that has it.
+	 */
+	lockedEndpoints?: LockedEndpoints;
 	/**
 	 * Zod input and output schemas for each endpoint, keyed by dot-notation path.
 	 * Used by get_schema() to expose structured endpoint type information to the agent.
