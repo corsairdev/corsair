@@ -10,7 +10,7 @@ type Id = keyof typeof routes;
 type Fields = Record<string, Unchecked>;
 const MAX_REPLY = 32 * 1024 * 1024;
 
-function retryAfter(headers: Headers) {
+export function retryAfter(headers: Headers) {
 	const value = headers.get('retry-after');
 	if (!value) return;
 	const ms = /^\d+$/.test(value)
@@ -192,15 +192,23 @@ export async function send(
 	try {
 		bytes = await readBody(response);
 	} catch {
-		throw new Error('Mighty Networks ' + id + ' connection failed.' + warning);
+		if (response.ok)
+			throw new Error(
+				'Mighty Networks ' + id + ' connection failed.' + warning,
+			);
+		// An error keeps its status and its wait, even when its text can't be read.
+		bytes = Buffer.alloc(0);
 	}
-	if (!bytes)
-		throw new Error(
-			'Mighty Networks ' +
-				id +
-				' reply is over 32 MB, which is more than this can read.' +
-				warning,
-		);
+	if (!bytes) {
+		if (response.ok)
+			throw new Error(
+				'Mighty Networks ' +
+					id +
+					' reply is over 32 MB, which is more than this can read.' +
+					warning,
+			);
+		bytes = Buffer.alloc(0);
+	}
 	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
 	let value: Unchecked = null;
 	let malformed = false;

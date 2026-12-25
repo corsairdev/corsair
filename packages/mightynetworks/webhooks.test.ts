@@ -77,7 +77,13 @@ it.each(cases)('routes %s and returns IDs only', async (name, body) => {
 	expect(response).toMatchObject({ success: true });
 	const { data } = after.mock.calls[0][1];
 	expect(data).toMatchObject({ type: body.event_type });
-	const ids = Object.keys(data).filter((key) => /[a-z]Id$/.test(key));
+	// A field that Mighty no longer fills is undefined, and doesn't count.
+	const ids = Object.keys(data).filter(
+		(key) => /[a-z]Id$/.test(key) && data[key] !== undefined,
+	);
+	const sent = new Set(JSON.stringify(body).match(/\d+/g));
+	for (const key of ids)
+		if (key !== 'eventId') expect(sent).toContain(String(data[key]));
 	expect(ids.length).toBeGreaterThan(1);
 	expect(JSON.stringify(data)).not.toMatch(/@|https?:/);
 	// A before hook gets Mighty's delivery, as the published schema describes it.
@@ -112,4 +118,31 @@ it('keeps what a member wrote in a report out of the event', async () => {
 		'banned',
 		undefined,
 	]);
+});
+it('says which date of a repeating event was canceled', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			mightynetworks({
+				webhookSecret: secret,
+				webhookHooks: { events: { instanceCanceled: { after } } },
+			}),
+		],
+	});
+	const raw = JSON.stringify({
+		event_id: 'e1',
+		event_type: 'EventInstanceCanceledHook',
+		payload: {
+			post_id: 12,
+			instance_index: 3,
+			starts_at: '2027-01-15T17:00:00Z',
+			ends_at: '2027-01-15T19:00:00Z',
+		},
+	});
+	await processWebhook(app, headers, raw);
+	expect(after.mock.calls[0][1].data).toMatchObject({
+		resourceId: 12,
+		instanceIndex: '3',
+		instanceStartsAt: '2027-01-15T17:00:00Z',
+	});
 });

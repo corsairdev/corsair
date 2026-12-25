@@ -174,6 +174,8 @@ const payload = z.looseObject({
 		status: z.string().nullish(),
 		reason: z.string().nullish(),
 		progress_percent: z.number().nullish(),
+		instance_index: z.union([z.string(), z.number()]).nullish(),
+		starts_at: z.string().nullish(),
 		member: record,
 		creator: record,
 		space: record,
@@ -213,6 +215,11 @@ const response = z.object({
 		.enum(['left', 'deactivated', 'removed', 'banned', 'deleted'])
 		.optional(),
 	progressPercent: z.number().optional(),
+	instanceIndex: z
+		.string()
+		.optional()
+		.describe('Which date of a repeating event was canceled.'),
+	instanceStartsAt: z.string().optional(),
 });
 const typeOf = (_: Headers, body: Unchecked) =>
 	payload.safeParse(body).data?.event_type;
@@ -257,6 +264,8 @@ const dataOf = (_: Headers, body: Unchecked) => {
 		// A report's reason is what a member typed, so only the fixed words pass.
 		reason: reasons.includes(p.reason ?? '') ? p.reason : undefined,
 		progressPercent: p.progress_percent ?? undefined,
+		instanceIndex: calendar ? p.instance_index?.toString() : undefined,
+		instanceStartsAt: calendar ? (p.starts_at ?? undefined) : undefined,
 	};
 };
 // Mighty sends the key the host chose as a Bearer token, over https.
