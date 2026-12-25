@@ -1,0 +1,395 @@
+---
+title: "Wiki.js API: Files"
+sidebarTitle: "Files"
+description: "Wiki.js API reference for Files: 6 `wikijs.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wiki.js API reference](/plugins/wikijs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Deletes a file. Pages that show it lose it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wikijs.api.files.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', assetId: '7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`files.download`
+
+Gives a file itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.files.download({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', assetId: '7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## editImage
+
+`files.editImage`
+
+Crops, turns, resizes or covers parts of a PNG, JPEG, WebP or GIF. An animation becomes its first picture.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.files.editImage({
+	siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141',
+	assetId: '7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21',
+	operations: [{
+		op: 'crop',
+		left: 0,
+		top: 0,
+		width: 8,
+		height: 8,
+	}],
+	mode: 'saveAs',
+	fileName: 'boiling-small.png',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+| `operations` | `object[]` | Yes | What to do, in this order. Sizes and places are in pixels |
+| `mode` | `replace \| saveAs` | Yes | replace writes over the image, on every page that shows it. saveAs makes another file, but replaces a file with that name when the site is set to overwrite |
+| `fileName` | `string` | No | Name of the new file with its ending, for saveAs |
+| `quality` | `number` | No | Quality for JPEG and WebP. Left out, 85 |
+| `adjust` | `object` | No | Colors. 1 changes nothing |
+| `unchangedSince` | `string` | No | updatedAt of the image as you saw it. A newer one is not changed |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    op: rotate,
+    angle: number,
+    background?: string
+  } | {
+    op: flip
+  } | {
+    op: flop
+  } | {
+    op: crop,
+    left: number,
+    top: number,
+    width: number,
+    height: number
+  } | {
+    op: resize,
+    width: number,
+    height: number
+  } | {
+    op: extend,
+    top: number,
+    right: number,
+    bottom: number,
+    left: number,
+    background: string
+  } | {
+    op: redact,
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+    style: fill | pixelate | blur,
+    color?: string,
+    size?: number
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="adjust full type">
+
+```text
+{
+  brightness?: number,
+  contrast?: number,
+  saturation?: number,
+  grayscale?: boolean,
+  sharpen?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `asset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id?: string | number | null,
+  fileName?: string | number | null,
+  fileExt?: string | number | null,
+  kind?: string | number | null,
+  mimeType?: string | number | null,
+  fileSize?: number | string | null,
+  folderPath?: string | number | null,
+  locale?: string | number | null,
+  title?: string | number | null,
+  hasPreview?: boolean | number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`files.get`
+
+Gives the name, type, size and place of a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.files.get({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', assetId: '7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fileName` | `string \| number \| null` | No | — |
+| `fileExt` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `mimeType` | `string \| number \| null` | No | — |
+| `fileSize` | `number \| string \| null` | No | — |
+| `folderPath` | `string \| number \| null` | No | — |
+| `locale` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `hasPreview` | `boolean \| number \| string \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`files.update`
+
+Renames a file or moves it to another folder. Its address changes, so pages that show it lose it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.files.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', assetId: '7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21', fileName: 'boiling.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+| `fileName` | `string` | No | New name with its ending |
+| `folderPath` | `string` | No | Path of the folder to move it to. Empty text is the top level. A folder that is missing is made |
+| `locale` | `string` | No | Language to move it to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `asset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id?: string | number | null,
+  fileName?: string | number | null,
+  fileExt?: string | number | null,
+  kind?: string | number | null,
+  mimeType?: string | number | null,
+  fileSize?: number | string | null,
+  folderPath?: string | number | null,
+  locale?: string | number | null,
+  title?: string | number | null,
+  hasPreview?: boolean | number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Uploads a file. A file of the same name in that folder is replaced, unless the site is set to keep both or to refuse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.files.upload({
+	siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141',
+	fileName: 'example',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `fileName` | `string` | Yes | Name with its ending. Wiki.js can change it, so use the name and id of the reply |
+| `folderId` | `string \| number` | No | Folder to put it in, by its id. It wins over folderPath |
+| `folderPath` | `string` | No | Folder to put it in, by its path. One that is missing is made. Without it and folderId, the top level |
+| `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
+| `file` | `string \| object` | Yes | The file. The server sets the largest size, 10 MB at first |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `asset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id?: string | number | null,
+  fileName?: string | number | null,
+  fileExt?: string | number | null,
+  kind?: string | number | null,
+  mimeType?: string | number | null,
+  fileSize?: number | string | null,
+  folderPath?: string | number | null,
+  locale?: string | number | null,
+  title?: string | number | null,
+  hasPreview?: boolean | number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

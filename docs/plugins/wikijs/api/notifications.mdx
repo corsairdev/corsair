@@ -1,0 +1,196 @@
+---
+title: "Wiki.js API: Notifications"
+sidebarTitle: "Notifications"
+description: "Wiki.js API reference for Notifications: 5 `wikijs.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wiki.js API reference](/plugins/wikijs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countUnread
+
+`notifications.countUnread`
+
+Counts your unread notifications, up to 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.notifications.countUnread({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unread` | `number \| string \| null` | No | — |
+| `latestAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## dismiss
+
+`notifications.dismiss`
+
+Removes one notification from your list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wikijs.api.notifications.dismiss({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', notificationId: 'e4a7c0b2-5d3f-4c1a-9b8e-6f2d1c0b9a55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `notificationId` | `string \| number` | Yes | Id of the notification, from notifications.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+Lists your notifications, the newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.notifications.list({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `cursor` | `string` | No | next of the page before |
+| `unread` | `boolean` | No | true gives only unread ones |
+| `limit` | `number` | No | Records on one page, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  id?: string | number | null,
+  category?: string | number | null,
+  variant?: string | number | null,
+  count?: number | string | null,
+  pageId?: string | number | null,
+  commentId?: string | number | null,
+  actorId?: string | number | null,
+  data?: Record<string, JsonValue> | null,
+  isRead?: boolean | number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAllRead
+
+`notifications.markAllRead`
+
+Marks all your notifications of a site as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.notifications.markAllRead({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `updated` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## markRead
+
+`notifications.markRead`
+
+Marks the notifications that fit every filter you give as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.notifications.markRead({
+	siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141',
+	ids: ['e4a7c0b2-5d3f-4c1a-9b8e-6f2d1c0b9a55'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `ids` | `string[]` | No | Ids from notifications.list |
+| `pageId` | `string` | No | Those about this page |
+| `categories` | `(watchedPage \| watchedPageComment \| commentReply \| mention \| feedbackStatus \| reviewRequested \| pageLifecycle \| pageCreated \| pageDeleted \| dataRoomExpiry)[]` | No | Those of these kinds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `updated` | `number \| string \| null` | No | — |
+
+
+
+---
+

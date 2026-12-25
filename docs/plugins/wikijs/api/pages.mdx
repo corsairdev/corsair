@@ -1,0 +1,2846 @@
+---
+title: "Wiki.js API: Pages"
+sidebarTitle: "Pages"
+description: "Wiki.js API reference for Pages: 32 `wikijs.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wiki.js API reference](/plugins/wikijs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pages.create`
+
+Makes a page as a draft, which only people who may edit it see. pages.publish shows it to readers.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.create({
+	siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141',
+	path: 'recipes/pasta',
+	title: 'Pasta',
+	content: 'Boil the water first.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `path` | `string` | Yes | Where the page goes, such as recipes/pasta. Wiki.js writes it in small letters, with - for spaces. Folders that are missing are made |
+| `title` | `string` | Yes | Title |
+| `content` | `string` | Yes | The text, as the editor writes it |
+| `editor` | `markdown \| visual \| asciidoc` | No | How the text is written. Left out, markdown. visual is Markdown as well, opened in the visual editor |
+| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content |
+| `description` | `string` | No | Short text shown under the title |
+| `tags` | `string[]` | No | Tags, which need the right to set them |
+| `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
+| `alias` | `string` | No | Short name for a link |
+| `isBrowsable` | `boolean` | No | false leaves the page out of the menus that list pages |
+| `isSearchable` | `boolean` | No | false leaves the page out of the search |
+| `allowComments` | `boolean` | No | false turns off comments on this page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `rendering` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  hash?: string | number | null,
+  alias?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  locale?: string | number | null,
+  editor?: string | number | null,
+  convertibleTo?: (string | number)[] | null,
+  contentType?: string | number | null,
+  publishState?: string | number | null,
+  publishStartDate?: string | number | null,
+  publishEndDate?: string | number | null,
+  isBrowsable?: boolean | number | string | null,
+  isSearchable?: boolean | number | string | null,
+  password?: string | number | null,
+  isLocked?: boolean | number | string | null,
+  isEditLocked?: boolean | number | string | null,
+  isTemplate?: boolean | number | string | null,
+  relations?: Record<string, JsonValue>[] | null,
+  localeRelations?: {
+    locale?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null
+  }[] | null,
+  tags?: (string | number)[] | null,
+  toc?: Record<string, JsonValue>[] | null,
+  render?: string | number | null,
+  content?: string | number | null,
+  allowBacklinks?: boolean | number | string | null,
+  allowComments?: boolean | number | string | null,
+  allowContributions?: boolean | number | string | null,
+  allowGlossaryLinks?: boolean | number | string | null,
+  allowRatings?: boolean | number | string | null,
+  commentsCount?: number | string | null,
+  rating?: {
+    mode?: string | number | null,
+    count?: number | string | null,
+    average?: number | string | null,
+    up?: number | string | null,
+    down?: number | string | null
+  } | null,
+  showLastEditedBy?: boolean | number | string | null,
+  showSidebar?: boolean | number | string | null,
+  showTags?: boolean | number | string | null,
+  showToc?: boolean | number | string | null,
+  tocDepth?: {
+    min?: number | string | null,
+    max?: number | string | null
+  } | null,
+  scriptJsLoad?: string | number | null,
+  scriptJsUnload?: string | number | null,
+  scriptCss?: string | number | null,
+  navigationId?: string | number | null,
+  navigationMode?: string | number | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  authorHasAvatar?: boolean | number | string | null,
+  editedVia?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  blog?: {
+    path?: string | number | null,
+    title?: string | number | null
+  } | null,
+  feedback?: {
+    board?: {
+      path?: string | number | null,
+      title?: string | number | null,
+      voting?: boolean | number | string | null,
+      acceptsIdeas?: boolean | number | string | null,
+      submitterCategories?: boolean | number | string | null,
+      categories?: {
+        tag?: string | number | null,
+        label?: string | number | null
+      }[] | null
+    } | null,
+    status?: string | number | null,
+    statusUpdatedAt?: string | number | null,
+    statusUpdatedBy?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    statusCommentId?: string | number | null,
+    submittedBy?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    } | null,
+    canSetStatus?: boolean | number | string | null,
+    canEditOwn?: boolean | number | string | null
+  } | null,
+  lifecycleBanner?: {
+    message?: string | number | null,
+    icon?: string | number | null,
+    ruleId?: string | number | null,
+    setAt?: string | number | null
+  } | null,
+  lifecycleRules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    trigger?: string | number | null,
+    triggerDays?: number | string | null,
+    actions?: {
+      kind?: string | number | null,
+      message?: string | number | null,
+      icon?: string | number | null,
+      path?: string | number | null,
+      tags?: (string | number)[] | null,
+      after?: number | string | null
+    }[] | null,
+    authorId?: string | number | null,
+    authorName?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    lastFiredAt?: string | number | null,
+    fireCount?: number | string | null,
+    lastOutcome?: {
+      status?: string | number | null,
+      message?: string | number | null,
+      at?: string | number | null
+    } | null
+  }[] | null,
+  ownership?: {
+    mode?: string | number | null,
+    users?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      handle?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    }[] | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  viewer?: {
+    canMarkReviewed?: boolean | number | string | null,
+    permissions?: (string | number)[] | null,
+    canWriteOnSite?: boolean | number | string | null,
+    canSuggestEdits?: boolean | number | string | null,
+    hasOpenSuggestion?: boolean | number | string | null,
+    canReview?: boolean | number | string | null,
+    isWatching?: boolean | number | string | null,
+    rating?: number | string | null,
+    unreadNotifications?: (string | number)[] | null,
+    pendingSubmissions?: {
+      id?: string | number | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      isStale?: boolean | number | string | null,
+      page?: {
+        id?: string | number | null,
+        path?: string | number | null,
+        title?: string | number | null,
+        locale?: string | number | null
+      } | null,
+      author?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        email?: string | number | null,
+        isGuest?: boolean | number | string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pages.delete`
+
+Deletes a page. pages.restore brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.pages.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output:** `null`
+
+
+---
+
+## findByAlias
+
+`pages.findByAlias`
+
+Finds the page with a short name.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.findByAlias({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', alias: 'pasta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `alias` | `string \| number` | Yes | Short name of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `path` | `string \| number \| null` | No | — |
+| `locale` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`pages.get`
+
+Gives one page with its settings and its HTML, and with withContent its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.get({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `withContent` | `boolean` | No | true also gives the text as it was written |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `path` | `string \| number \| null` | No | — |
+| `hash` | `string \| number \| null` | No | — |
+| `alias` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `iconColor` | `string \| number \| null` | No | — |
+| `locale` | `string \| number \| null` | No | — |
+| `editor` | `string \| number \| null` | No | — |
+| `convertibleTo` | `(string \| number)[] \| null` | No | — |
+| `contentType` | `string \| number \| null` | No | — |
+| `publishState` | `string \| number \| null` | No | — |
+| `publishStartDate` | `string \| number \| null` | No | — |
+| `publishEndDate` | `string \| number \| null` | No | — |
+| `isBrowsable` | `boolean \| number \| string \| null` | No | — |
+| `isSearchable` | `boolean \| number \| string \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `isLocked` | `boolean \| number \| string \| null` | No | — |
+| `isEditLocked` | `boolean \| number \| string \| null` | No | — |
+| `isTemplate` | `boolean \| number \| string \| null` | No | — |
+| `relations` | `Record<string, JsonValue>[] \| null` | No | — |
+| `localeRelations` | `object[] \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `toc` | `Record<string, JsonValue>[] \| null` | No | — |
+| `render` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `allowBacklinks` | `boolean \| number \| string \| null` | No | — |
+| `allowComments` | `boolean \| number \| string \| null` | No | — |
+| `allowContributions` | `boolean \| number \| string \| null` | No | — |
+| `allowGlossaryLinks` | `boolean \| number \| string \| null` | No | — |
+| `allowRatings` | `boolean \| number \| string \| null` | No | — |
+| `commentsCount` | `number \| string \| null` | No | — |
+| `rating` | `object \| null` | No | — |
+| `showLastEditedBy` | `boolean \| number \| string \| null` | No | — |
+| `showSidebar` | `boolean \| number \| string \| null` | No | — |
+| `showTags` | `boolean \| number \| string \| null` | No | — |
+| `showToc` | `boolean \| number \| string \| null` | No | — |
+| `tocDepth` | `object \| null` | No | — |
+| `scriptJsLoad` | `string \| number \| null` | No | — |
+| `scriptJsUnload` | `string \| number \| null` | No | — |
+| `scriptCss` | `string \| number \| null` | No | — |
+| `navigationId` | `string \| number \| null` | No | — |
+| `navigationMode` | `string \| number \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `authorName` | `string \| number \| null` | No | — |
+| `authorHasAvatar` | `boolean \| number \| string \| null` | No | — |
+| `editedVia` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `blog` | `object \| null` | No | — |
+| `feedback` | `object \| null` | No | — |
+| `lifecycleBanner` | `object \| null` | No | — |
+| `lifecycleRules` | `object[] \| null` | No | — |
+| `ownership` | `object \| null` | No | — |
+| `viewer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="localeRelations full type">
+
+```text
+{
+  locale?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rating full type">
+
+```text
+{
+  mode?: string | number | null,
+  count?: number | string | null,
+  average?: number | string | null,
+  up?: number | string | null,
+  down?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tocDepth full type">
+
+```text
+{
+  min?: number | string | null,
+  max?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blog full type">
+
+```text
+{
+  path?: string | number | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="feedback full type">
+
+```text
+{
+  board?: {
+    path?: string | number | null,
+    title?: string | number | null,
+    voting?: boolean | number | string | null,
+    acceptsIdeas?: boolean | number | string | null,
+    submitterCategories?: boolean | number | string | null,
+    categories?: {
+      tag?: string | number | null,
+      label?: string | number | null
+    }[] | null
+  } | null,
+  status?: string | number | null,
+  statusUpdatedAt?: string | number | null,
+  statusUpdatedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  statusCommentId?: string | number | null,
+  submittedBy?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    hasAvatar?: boolean | number | string | null
+  } | null,
+  canSetStatus?: boolean | number | string | null,
+  canEditOwn?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lifecycleBanner full type">
+
+```text
+{
+  message?: string | number | null,
+  icon?: string | number | null,
+  ruleId?: string | number | null,
+  setAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lifecycleRules full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  trigger?: string | number | null,
+  triggerDays?: number | string | null,
+  actions?: {
+    kind?: string | number | null,
+    message?: string | number | null,
+    icon?: string | number | null,
+    path?: string | number | null,
+    tags?: (string | number)[] | null,
+    after?: number | string | null
+  }[] | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  lastFiredAt?: string | number | null,
+  fireCount?: number | string | null,
+  lastOutcome?: {
+    status?: string | number | null,
+    message?: string | number | null,
+    at?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ownership full type">
+
+```text
+{
+  mode?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    handle?: string | number | null,
+    hasAvatar?: boolean | number | string | null
+  }[] | null,
+  groups?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewer full type">
+
+```text
+{
+  canMarkReviewed?: boolean | number | string | null,
+  permissions?: (string | number)[] | null,
+  canWriteOnSite?: boolean | number | string | null,
+  canSuggestEdits?: boolean | number | string | null,
+  hasOpenSuggestion?: boolean | number | string | null,
+  canReview?: boolean | number | string | null,
+  isWatching?: boolean | number | string | null,
+  rating?: number | string | null,
+  unreadNotifications?: (string | number)[] | null,
+  pendingSubmissions?: {
+    id?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    isStale?: boolean | number | string | null,
+    page?: {
+      id?: string | number | null,
+      path?: string | number | null,
+      title?: string | number | null,
+      locale?: string | number | null
+    } | null,
+    author?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null,
+      isGuest?: boolean | number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMySuggestion
+
+`pages.getMySuggestion`
+
+Tells whether you may suggest edits to a page, and gives the suggestion you have there.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.getMySuggestion({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `withContent` | `boolean` | No | true also gives the text as it was written |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canSubmit` | `boolean \| number \| string \| null` | No | — |
+| `isGuest` | `boolean \| number \| string \| null` | No | — |
+| `submission` | `object \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submission full type">
+
+```text
+{
+  id?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPath
+
+`pages.getPath`
+
+Gives the path of a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.getPath({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `path` | `string \| number \| null` | No | — |
+| `locale` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getVersion
+
+`pages.getVersion`
+
+Gives one version of a page with its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.getVersion({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', versionId: 'c2b1f7de-9c1a-4d52-8f8e-0a4f1f2d3b44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `versionId` | `string \| number` | Yes | Id of the version, from pages.listVersions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `action` | `string \| number \| null` | No | — |
+| `changedFields` | `(string \| number)[] \| null` | No | — |
+| `reason` | `string \| number \| null` | No | — |
+| `via` | `string \| number \| null` | No | — |
+| `versionDate` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pages.list`
+
+Lists the pages in a folder that readers can open, up to 1000 of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.list({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `path` | `string` | No | Path of the folder, such as recipes. Left out, the top level |
+| `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
+| `tags` | `string[]` | No | Only entries with all of these tags |
+| `limit` | `number` | No | Records on one page, up to 1000. Left out, 10 |
+| `orderBy` | `createdAt \| fileName \| title \| updatedAt` | No | What to sort by |
+| `orderByDirection` | `asc \| desc` | No | asc or desc |
+| `depth` | `number` | No | How many folder levels below it to include. 0 is the folder itself |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  tags?: (string | number)[] | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBacklinks
+
+`pages.listBacklinks`
+
+Lists the pages that link to a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.listBacklinks({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  siteId?: string | number | null,
+  locale?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  url?: string | number | null,
+  href?: string | number | null,
+  kind?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBrokenLinks
+
+`pages.listBrokenLinks`
+
+Lists links to pages that do not exist, on the pages you may edit.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.listBrokenLinks({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  locale?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null,
+  icon?: string | number | null,
+  editor?: string | number | null,
+  url?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    kind?: string | number | null,
+    targetSiteId?: string | number | null,
+    targetLocale?: string | number | null,
+    targetPath?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeleted
+
+`pages.listDeleted`
+
+Lists the deleted pages of one language that can be restored.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.listDeleted({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', locale: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `locale` | `string` | Yes | Language, such as en |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  versionId?: string | number | null,
+  pageId?: string | number | null,
+  locale?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null,
+  icon?: string | number | null,
+  editor?: string | number | null,
+  isFeedbackIdea?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLinks
+
+`pages.listLinks`
+
+Lists the links on a page to other pages, and whether those exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.listLinks({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  href?: string | number | null,
+  kind?: string | number | null,
+  targetSiteId?: string | number | null,
+  targetLocale?: string | number | null,
+  targetPath?: string | number | null,
+  targetId?: string | number | null,
+  targetTitle?: string | number | null,
+  exists?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTemplates
+
+`pages.listTemplates`
+
+Lists the pages that are templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.listTemplates({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  locale?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  editor?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTranslations
+
+`pages.listTranslations`
+
+Lists the versions of a page in other languages.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.listTranslations({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', path: 'recipes/pasta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `path` | `string` | Yes | Path of the page, such as recipes/pasta |
+| `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `relations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  locale?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relations full type">
+
+```text
+{
+  locale?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`pages.listVersions`
+
+Lists the versions of a page, the newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.listVersions({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  action?: string | number | null,
+  changedFields?: (string | number)[] | null,
+  reason?: string | number | null,
+  via?: string | number | null,
+  versionDate?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null,
+  author?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWatched
+
+`pages.listWatched`
+
+Lists the pages you watch.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.listWatched({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pageId?: string | number | null,
+  path?: string | number | null,
+  locale?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  updatedAt?: string | number | null,
+  watchedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markReviewed
+
+`pages.markReviewed`
+
+Says that a page was checked and is right. This also takes down the notice that asked for it.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.markReviewed({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## move
+
+`pages.move`
+
+Moves a page to another path. Its old address stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.pages.move({
+	siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141',
+	pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c',
+	path: 'recipes/italian/pasta',
+	updateLinks: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `path` | `string` | Yes | New path, such as recipes/italian/pasta |
+| `updateLinks` | `boolean` | Yes | true also changes the pages that link to the old address, where you may edit them. false leaves those links broken |
+| `locale` | `string` | No | Language to move it to. Left out, it stays in its own |
+| `title` | `string` | No | New title. Left out, it stays |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `relinked` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  hash?: string | number | null,
+  alias?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  locale?: string | number | null,
+  editor?: string | number | null,
+  convertibleTo?: (string | number)[] | null,
+  contentType?: string | number | null,
+  publishState?: string | number | null,
+  publishStartDate?: string | number | null,
+  publishEndDate?: string | number | null,
+  isBrowsable?: boolean | number | string | null,
+  isSearchable?: boolean | number | string | null,
+  password?: string | number | null,
+  isLocked?: boolean | number | string | null,
+  isEditLocked?: boolean | number | string | null,
+  isTemplate?: boolean | number | string | null,
+  relations?: Record<string, JsonValue>[] | null,
+  localeRelations?: {
+    locale?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null
+  }[] | null,
+  tags?: (string | number)[] | null,
+  toc?: Record<string, JsonValue>[] | null,
+  render?: string | number | null,
+  content?: string | number | null,
+  allowBacklinks?: boolean | number | string | null,
+  allowComments?: boolean | number | string | null,
+  allowContributions?: boolean | number | string | null,
+  allowGlossaryLinks?: boolean | number | string | null,
+  allowRatings?: boolean | number | string | null,
+  commentsCount?: number | string | null,
+  rating?: {
+    mode?: string | number | null,
+    count?: number | string | null,
+    average?: number | string | null,
+    up?: number | string | null,
+    down?: number | string | null
+  } | null,
+  showLastEditedBy?: boolean | number | string | null,
+  showSidebar?: boolean | number | string | null,
+  showTags?: boolean | number | string | null,
+  showToc?: boolean | number | string | null,
+  tocDepth?: {
+    min?: number | string | null,
+    max?: number | string | null
+  } | null,
+  scriptJsLoad?: string | number | null,
+  scriptJsUnload?: string | number | null,
+  scriptCss?: string | number | null,
+  navigationId?: string | number | null,
+  navigationMode?: string | number | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  authorHasAvatar?: boolean | number | string | null,
+  editedVia?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  blog?: {
+    path?: string | number | null,
+    title?: string | number | null
+  } | null,
+  feedback?: {
+    board?: {
+      path?: string | number | null,
+      title?: string | number | null,
+      voting?: boolean | number | string | null,
+      acceptsIdeas?: boolean | number | string | null,
+      submitterCategories?: boolean | number | string | null,
+      categories?: {
+        tag?: string | number | null,
+        label?: string | number | null
+      }[] | null
+    } | null,
+    status?: string | number | null,
+    statusUpdatedAt?: string | number | null,
+    statusUpdatedBy?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    statusCommentId?: string | number | null,
+    submittedBy?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    } | null,
+    canSetStatus?: boolean | number | string | null,
+    canEditOwn?: boolean | number | string | null
+  } | null,
+  lifecycleBanner?: {
+    message?: string | number | null,
+    icon?: string | number | null,
+    ruleId?: string | number | null,
+    setAt?: string | number | null
+  } | null,
+  lifecycleRules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    trigger?: string | number | null,
+    triggerDays?: number | string | null,
+    actions?: {
+      kind?: string | number | null,
+      message?: string | number | null,
+      icon?: string | number | null,
+      path?: string | number | null,
+      tags?: (string | number)[] | null,
+      after?: number | string | null
+    }[] | null,
+    authorId?: string | number | null,
+    authorName?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    lastFiredAt?: string | number | null,
+    fireCount?: number | string | null,
+    lastOutcome?: {
+      status?: string | number | null,
+      message?: string | number | null,
+      at?: string | number | null
+    } | null
+  }[] | null,
+  ownership?: {
+    mode?: string | number | null,
+    users?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      handle?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    }[] | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  viewer?: {
+    canMarkReviewed?: boolean | number | string | null,
+    permissions?: (string | number)[] | null,
+    canWriteOnSite?: boolean | number | string | null,
+    canSuggestEdits?: boolean | number | string | null,
+    hasOpenSuggestion?: boolean | number | string | null,
+    canReview?: boolean | number | string | null,
+    isWatching?: boolean | number | string | null,
+    rating?: number | string | null,
+    unreadNotifications?: (string | number)[] | null,
+    pendingSubmissions?: {
+      id?: string | number | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      isStale?: boolean | number | string | null,
+      page?: {
+        id?: string | number | null,
+        path?: string | number | null,
+        title?: string | number | null,
+        locale?: string | number | null
+      } | null,
+      author?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        email?: string | number | null,
+        isGuest?: boolean | number | string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relinked full type">
+
+```text
+{
+  updated?: number | string | null,
+  skippedCount?: number | string | null,
+  skipped?: {
+    id?: string | number | null,
+    locale?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null,
+    reason?: string | number | null
+  }[] | null,
+  glossary?: {
+    updated?: number | string | null,
+    cleared?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`pages.publish`
+
+Shows a page to its readers, now or between the dates you give. People who watch it are told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.pages.publish({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `publishStartDate` | `string` | No | When readers can see it from. With this or publishEndDate the page is scheduled |
+| `publishEndDate` | `string` | No | When readers can no longer see it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  hash?: string | number | null,
+  alias?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  locale?: string | number | null,
+  editor?: string | number | null,
+  convertibleTo?: (string | number)[] | null,
+  contentType?: string | number | null,
+  publishState?: string | number | null,
+  publishStartDate?: string | number | null,
+  publishEndDate?: string | number | null,
+  isBrowsable?: boolean | number | string | null,
+  isSearchable?: boolean | number | string | null,
+  password?: string | number | null,
+  isLocked?: boolean | number | string | null,
+  isEditLocked?: boolean | number | string | null,
+  isTemplate?: boolean | number | string | null,
+  relations?: Record<string, JsonValue>[] | null,
+  localeRelations?: {
+    locale?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null
+  }[] | null,
+  tags?: (string | number)[] | null,
+  toc?: Record<string, JsonValue>[] | null,
+  render?: string | number | null,
+  content?: string | number | null,
+  allowBacklinks?: boolean | number | string | null,
+  allowComments?: boolean | number | string | null,
+  allowContributions?: boolean | number | string | null,
+  allowGlossaryLinks?: boolean | number | string | null,
+  allowRatings?: boolean | number | string | null,
+  commentsCount?: number | string | null,
+  rating?: {
+    mode?: string | number | null,
+    count?: number | string | null,
+    average?: number | string | null,
+    up?: number | string | null,
+    down?: number | string | null
+  } | null,
+  showLastEditedBy?: boolean | number | string | null,
+  showSidebar?: boolean | number | string | null,
+  showTags?: boolean | number | string | null,
+  showToc?: boolean | number | string | null,
+  tocDepth?: {
+    min?: number | string | null,
+    max?: number | string | null
+  } | null,
+  scriptJsLoad?: string | number | null,
+  scriptJsUnload?: string | number | null,
+  scriptCss?: string | number | null,
+  navigationId?: string | number | null,
+  navigationMode?: string | number | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  authorHasAvatar?: boolean | number | string | null,
+  editedVia?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  blog?: {
+    path?: string | number | null,
+    title?: string | number | null
+  } | null,
+  feedback?: {
+    board?: {
+      path?: string | number | null,
+      title?: string | number | null,
+      voting?: boolean | number | string | null,
+      acceptsIdeas?: boolean | number | string | null,
+      submitterCategories?: boolean | number | string | null,
+      categories?: {
+        tag?: string | number | null,
+        label?: string | number | null
+      }[] | null
+    } | null,
+    status?: string | number | null,
+    statusUpdatedAt?: string | number | null,
+    statusUpdatedBy?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    statusCommentId?: string | number | null,
+    submittedBy?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    } | null,
+    canSetStatus?: boolean | number | string | null,
+    canEditOwn?: boolean | number | string | null
+  } | null,
+  lifecycleBanner?: {
+    message?: string | number | null,
+    icon?: string | number | null,
+    ruleId?: string | number | null,
+    setAt?: string | number | null
+  } | null,
+  lifecycleRules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    trigger?: string | number | null,
+    triggerDays?: number | string | null,
+    actions?: {
+      kind?: string | number | null,
+      message?: string | number | null,
+      icon?: string | number | null,
+      path?: string | number | null,
+      tags?: (string | number)[] | null,
+      after?: number | string | null
+    }[] | null,
+    authorId?: string | number | null,
+    authorName?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    lastFiredAt?: string | number | null,
+    fireCount?: number | string | null,
+    lastOutcome?: {
+      status?: string | number | null,
+      message?: string | number | null,
+      at?: string | number | null
+    } | null
+  }[] | null,
+  ownership?: {
+    mode?: string | number | null,
+    users?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      handle?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    }[] | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  viewer?: {
+    canMarkReviewed?: boolean | number | string | null,
+    permissions?: (string | number)[] | null,
+    canWriteOnSite?: boolean | number | string | null,
+    canSuggestEdits?: boolean | number | string | null,
+    hasOpenSuggestion?: boolean | number | string | null,
+    canReview?: boolean | number | string | null,
+    isWatching?: boolean | number | string | null,
+    rating?: number | string | null,
+    unreadNotifications?: (string | number)[] | null,
+    pendingSubmissions?: {
+      id?: string | number | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      isStale?: boolean | number | string | null,
+      page?: {
+        id?: string | number | null,
+        path?: string | number | null,
+        title?: string | number | null,
+        locale?: string | number | null
+      } | null,
+      author?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        email?: string | number | null,
+        isGuest?: boolean | number | string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rate
+
+`pages.rate`
+
+Rates a page, or votes for an idea. It replaces your last rating.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.rate({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', value: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `value` | `number` | Yes | 1 or -1 where the site uses thumbs, 1 to 5 where it uses stars. features.ratingsMode in sites.getCurrent says which. An idea takes only 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `rating` | `object \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rating full type">
+
+```text
+{
+  mode?: string | number | null,
+  count?: number | string | null,
+  average?: number | string | null,
+  up?: number | string | null,
+  down?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readByPath
+
+`pages.readByPath`
+
+Gives the title and HTML of the page at a path. pages.search with this path gives its id.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.readByPath({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', path: 'recipes/pasta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `path` | `string` | Yes | Path of the page, such as recipes/pasta. home is the front page |
+| `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| number \| null` | No | — |
+| `locale` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `isLocked` | `boolean \| number \| string \| null` | No | — |
+| `render` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## removeRating
+
+`pages.removeRating`
+
+Takes back your rating of a page.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.removeRating({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `rating` | `object \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rating full type">
+
+```text
+{
+  mode?: string | number | null,
+  count?: number | string | null,
+  average?: number | string | null,
+  up?: number | string | null,
+  down?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## render
+
+`pages.render`
+
+Has Wiki.js make the HTML of a page again from its text.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.render({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## restore
+
+`pages.restore`
+
+Brings back a deleted page in the state it had, so one that was published is open to readers again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.pages.restore({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', versionId: 'c2b1f7de-9c1a-4d52-8f8e-0a4f1f2d3b44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `versionId` | `string` | Yes | versionId of the page in pages.listDeleted |
+| `path` | `string` | No | Where to put it. Left out, where it was |
+| `locale` | `string` | No | Language to restore it to. Left out, the one it had |
+| `title` | `string` | No | New title. Left out, the one it had |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `rendering` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  hash?: string | number | null,
+  alias?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  locale?: string | number | null,
+  editor?: string | number | null,
+  convertibleTo?: (string | number)[] | null,
+  contentType?: string | number | null,
+  publishState?: string | number | null,
+  publishStartDate?: string | number | null,
+  publishEndDate?: string | number | null,
+  isBrowsable?: boolean | number | string | null,
+  isSearchable?: boolean | number | string | null,
+  password?: string | number | null,
+  isLocked?: boolean | number | string | null,
+  isEditLocked?: boolean | number | string | null,
+  isTemplate?: boolean | number | string | null,
+  relations?: Record<string, JsonValue>[] | null,
+  localeRelations?: {
+    locale?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null
+  }[] | null,
+  tags?: (string | number)[] | null,
+  toc?: Record<string, JsonValue>[] | null,
+  render?: string | number | null,
+  content?: string | number | null,
+  allowBacklinks?: boolean | number | string | null,
+  allowComments?: boolean | number | string | null,
+  allowContributions?: boolean | number | string | null,
+  allowGlossaryLinks?: boolean | number | string | null,
+  allowRatings?: boolean | number | string | null,
+  commentsCount?: number | string | null,
+  rating?: {
+    mode?: string | number | null,
+    count?: number | string | null,
+    average?: number | string | null,
+    up?: number | string | null,
+    down?: number | string | null
+  } | null,
+  showLastEditedBy?: boolean | number | string | null,
+  showSidebar?: boolean | number | string | null,
+  showTags?: boolean | number | string | null,
+  showToc?: boolean | number | string | null,
+  tocDepth?: {
+    min?: number | string | null,
+    max?: number | string | null
+  } | null,
+  scriptJsLoad?: string | number | null,
+  scriptJsUnload?: string | number | null,
+  scriptCss?: string | number | null,
+  navigationId?: string | number | null,
+  navigationMode?: string | number | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  authorHasAvatar?: boolean | number | string | null,
+  editedVia?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  blog?: {
+    path?: string | number | null,
+    title?: string | number | null
+  } | null,
+  feedback?: {
+    board?: {
+      path?: string | number | null,
+      title?: string | number | null,
+      voting?: boolean | number | string | null,
+      acceptsIdeas?: boolean | number | string | null,
+      submitterCategories?: boolean | number | string | null,
+      categories?: {
+        tag?: string | number | null,
+        label?: string | number | null
+      }[] | null
+    } | null,
+    status?: string | number | null,
+    statusUpdatedAt?: string | number | null,
+    statusUpdatedBy?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    statusCommentId?: string | number | null,
+    submittedBy?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    } | null,
+    canSetStatus?: boolean | number | string | null,
+    canEditOwn?: boolean | number | string | null
+  } | null,
+  lifecycleBanner?: {
+    message?: string | number | null,
+    icon?: string | number | null,
+    ruleId?: string | number | null,
+    setAt?: string | number | null
+  } | null,
+  lifecycleRules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    trigger?: string | number | null,
+    triggerDays?: number | string | null,
+    actions?: {
+      kind?: string | number | null,
+      message?: string | number | null,
+      icon?: string | number | null,
+      path?: string | number | null,
+      tags?: (string | number)[] | null,
+      after?: number | string | null
+    }[] | null,
+    authorId?: string | number | null,
+    authorName?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    lastFiredAt?: string | number | null,
+    fireCount?: number | string | null,
+    lastOutcome?: {
+      status?: string | number | null,
+      message?: string | number | null,
+      at?: string | number | null
+    } | null
+  }[] | null,
+  ownership?: {
+    mode?: string | number | null,
+    users?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      handle?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    }[] | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  viewer?: {
+    canMarkReviewed?: boolean | number | string | null,
+    permissions?: (string | number)[] | null,
+    canWriteOnSite?: boolean | number | string | null,
+    canSuggestEdits?: boolean | number | string | null,
+    hasOpenSuggestion?: boolean | number | string | null,
+    canReview?: boolean | number | string | null,
+    isWatching?: boolean | number | string | null,
+    rating?: number | string | null,
+    unreadNotifications?: (string | number)[] | null,
+    pendingSubmissions?: {
+      id?: string | number | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      isStale?: boolean | number | string | null,
+      page?: {
+        id?: string | number | null,
+        path?: string | number | null,
+        title?: string | number | null,
+        locale?: string | number | null
+      } | null,
+      author?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        email?: string | number | null,
+        isGuest?: boolean | number | string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`pages.search`
+
+Finds pages by words, path, tags and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.pages.search({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `query` | `string` | No | Words to look for. Quotes keep words together, or allows either side, and a minus in front leaves a word out. Left out, only the filters count |
+| `path` | `string` | No | Only pages whose path starts with this |
+| `locales` | `string[]` | No | Languages, such as en. Left out, all |
+| `tags` | `string[]` | No | Only entries with these tags, all of them unless tagsMatch says any |
+| `tagsMatch` | `all \| any` | No | all wants every tag on the page, any wants one of them. Left out, all |
+| `editor` | `string` | No | Only pages of this editor, such as markdown |
+| `publishState` | `draft \| published \| scheduled` | No | Only pages in this state. Drafts are found by people who may edit them |
+| `creatorId` | `string` | No | Only pages this user made |
+| `authorId` | `string` | No | Only pages this user changed last |
+| `orderBy` | `relevancy \| id \| path \| title \| createdAt \| updatedAt` | No | What to sort by |
+| `orderByDirection` | `asc \| desc` | No | asc or desc |
+| `offset` | `number` | No | Records to skip, for the next page |
+| `limit` | `number` | No | Records on one page, up to 100. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `totalHits` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  locale?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  tags?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  relevancy?: number | string | null,
+  highlight?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEditLock
+
+`pages.setEditLock`
+
+Locks a page so nobody can change, move or delete it, or unlocks it.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.setEditLock({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', isEditLocked: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `isEditLocked` | `boolean` | Yes | true locks the page, false unlocks it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `isEditLocked` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## suggestEdit
+
+`pages.suggestEdit`
+
+Sends an edit of a page to its reviewers. It replaces the suggestion you have there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.pages.suggestEdit({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', content: 'Boil the water first, then add salt.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `content` | `string` | Yes | The whole text of the page as you suggest it, not only the change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `submission` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submission full type">
+
+```text
+{
+  id?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpublish
+
+`pages.unpublish`
+
+Turns a page into a draft again, so its readers cannot open it any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.pages.unpublish({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  hash?: string | number | null,
+  alias?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  locale?: string | number | null,
+  editor?: string | number | null,
+  convertibleTo?: (string | number)[] | null,
+  contentType?: string | number | null,
+  publishState?: string | number | null,
+  publishStartDate?: string | number | null,
+  publishEndDate?: string | number | null,
+  isBrowsable?: boolean | number | string | null,
+  isSearchable?: boolean | number | string | null,
+  password?: string | number | null,
+  isLocked?: boolean | number | string | null,
+  isEditLocked?: boolean | number | string | null,
+  isTemplate?: boolean | number | string | null,
+  relations?: Record<string, JsonValue>[] | null,
+  localeRelations?: {
+    locale?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null
+  }[] | null,
+  tags?: (string | number)[] | null,
+  toc?: Record<string, JsonValue>[] | null,
+  render?: string | number | null,
+  content?: string | number | null,
+  allowBacklinks?: boolean | number | string | null,
+  allowComments?: boolean | number | string | null,
+  allowContributions?: boolean | number | string | null,
+  allowGlossaryLinks?: boolean | number | string | null,
+  allowRatings?: boolean | number | string | null,
+  commentsCount?: number | string | null,
+  rating?: {
+    mode?: string | number | null,
+    count?: number | string | null,
+    average?: number | string | null,
+    up?: number | string | null,
+    down?: number | string | null
+  } | null,
+  showLastEditedBy?: boolean | number | string | null,
+  showSidebar?: boolean | number | string | null,
+  showTags?: boolean | number | string | null,
+  showToc?: boolean | number | string | null,
+  tocDepth?: {
+    min?: number | string | null,
+    max?: number | string | null
+  } | null,
+  scriptJsLoad?: string | number | null,
+  scriptJsUnload?: string | number | null,
+  scriptCss?: string | number | null,
+  navigationId?: string | number | null,
+  navigationMode?: string | number | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  authorHasAvatar?: boolean | number | string | null,
+  editedVia?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  blog?: {
+    path?: string | number | null,
+    title?: string | number | null
+  } | null,
+  feedback?: {
+    board?: {
+      path?: string | number | null,
+      title?: string | number | null,
+      voting?: boolean | number | string | null,
+      acceptsIdeas?: boolean | number | string | null,
+      submitterCategories?: boolean | number | string | null,
+      categories?: {
+        tag?: string | number | null,
+        label?: string | number | null
+      }[] | null
+    } | null,
+    status?: string | number | null,
+    statusUpdatedAt?: string | number | null,
+    statusUpdatedBy?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    statusCommentId?: string | number | null,
+    submittedBy?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    } | null,
+    canSetStatus?: boolean | number | string | null,
+    canEditOwn?: boolean | number | string | null
+  } | null,
+  lifecycleBanner?: {
+    message?: string | number | null,
+    icon?: string | number | null,
+    ruleId?: string | number | null,
+    setAt?: string | number | null
+  } | null,
+  lifecycleRules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    trigger?: string | number | null,
+    triggerDays?: number | string | null,
+    actions?: {
+      kind?: string | number | null,
+      message?: string | number | null,
+      icon?: string | number | null,
+      path?: string | number | null,
+      tags?: (string | number)[] | null,
+      after?: number | string | null
+    }[] | null,
+    authorId?: string | number | null,
+    authorName?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    lastFiredAt?: string | number | null,
+    fireCount?: number | string | null,
+    lastOutcome?: {
+      status?: string | number | null,
+      message?: string | number | null,
+      at?: string | number | null
+    } | null
+  }[] | null,
+  ownership?: {
+    mode?: string | number | null,
+    users?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      handle?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    }[] | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  viewer?: {
+    canMarkReviewed?: boolean | number | string | null,
+    permissions?: (string | number)[] | null,
+    canWriteOnSite?: boolean | number | string | null,
+    canSuggestEdits?: boolean | number | string | null,
+    hasOpenSuggestion?: boolean | number | string | null,
+    canReview?: boolean | number | string | null,
+    isWatching?: boolean | number | string | null,
+    rating?: number | string | null,
+    unreadNotifications?: (string | number)[] | null,
+    pendingSubmissions?: {
+      id?: string | number | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      isStale?: boolean | number | string | null,
+      page?: {
+        id?: string | number | null,
+        path?: string | number | null,
+        title?: string | number | null,
+        locale?: string | number | null
+      } | null,
+      author?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        email?: string | number | null,
+        isGuest?: boolean | number | string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unwatch
+
+`pages.unwatch`
+
+Stops telling you about changes to a page.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.unwatch({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `isWatching` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`pages.update`
+
+Changes a page. When it is published, readers see the change and people who watch it are told. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.pages.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', content: 'Boil the water first, then add salt.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `title` | `string` | No | Title |
+| `content` | `string` | No | The whole new text, as the editor of the page writes it. It replaces the old one |
+| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content |
+| `description` | `string` | No | Short text shown under the title. Empty text removes it |
+| `tags` | `string[]` | No | All tags the page should have. An empty list removes them all |
+| `alias` | `string` | No | Short name for a link. Empty text removes it |
+| `isBrowsable` | `boolean` | No | false leaves the page out of the menus that list pages |
+| `isSearchable` | `boolean` | No | false leaves the page out of the search |
+| `allowComments` | `boolean` | No | false turns off comments on this page |
+| `reasonForChange` | `string` | No | Why it changed, for the history of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `rendering` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  hash?: string | number | null,
+  alias?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  locale?: string | number | null,
+  editor?: string | number | null,
+  convertibleTo?: (string | number)[] | null,
+  contentType?: string | number | null,
+  publishState?: string | number | null,
+  publishStartDate?: string | number | null,
+  publishEndDate?: string | number | null,
+  isBrowsable?: boolean | number | string | null,
+  isSearchable?: boolean | number | string | null,
+  password?: string | number | null,
+  isLocked?: boolean | number | string | null,
+  isEditLocked?: boolean | number | string | null,
+  isTemplate?: boolean | number | string | null,
+  relations?: Record<string, JsonValue>[] | null,
+  localeRelations?: {
+    locale?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null
+  }[] | null,
+  tags?: (string | number)[] | null,
+  toc?: Record<string, JsonValue>[] | null,
+  render?: string | number | null,
+  content?: string | number | null,
+  allowBacklinks?: boolean | number | string | null,
+  allowComments?: boolean | number | string | null,
+  allowContributions?: boolean | number | string | null,
+  allowGlossaryLinks?: boolean | number | string | null,
+  allowRatings?: boolean | number | string | null,
+  commentsCount?: number | string | null,
+  rating?: {
+    mode?: string | number | null,
+    count?: number | string | null,
+    average?: number | string | null,
+    up?: number | string | null,
+    down?: number | string | null
+  } | null,
+  showLastEditedBy?: boolean | number | string | null,
+  showSidebar?: boolean | number | string | null,
+  showTags?: boolean | number | string | null,
+  showToc?: boolean | number | string | null,
+  tocDepth?: {
+    min?: number | string | null,
+    max?: number | string | null
+  } | null,
+  scriptJsLoad?: string | number | null,
+  scriptJsUnload?: string | number | null,
+  scriptCss?: string | number | null,
+  navigationId?: string | number | null,
+  navigationMode?: string | number | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  authorHasAvatar?: boolean | number | string | null,
+  editedVia?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  blog?: {
+    path?: string | number | null,
+    title?: string | number | null
+  } | null,
+  feedback?: {
+    board?: {
+      path?: string | number | null,
+      title?: string | number | null,
+      voting?: boolean | number | string | null,
+      acceptsIdeas?: boolean | number | string | null,
+      submitterCategories?: boolean | number | string | null,
+      categories?: {
+        tag?: string | number | null,
+        label?: string | number | null
+      }[] | null
+    } | null,
+    status?: string | number | null,
+    statusUpdatedAt?: string | number | null,
+    statusUpdatedBy?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    statusCommentId?: string | number | null,
+    submittedBy?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    } | null,
+    canSetStatus?: boolean | number | string | null,
+    canEditOwn?: boolean | number | string | null
+  } | null,
+  lifecycleBanner?: {
+    message?: string | number | null,
+    icon?: string | number | null,
+    ruleId?: string | number | null,
+    setAt?: string | number | null
+  } | null,
+  lifecycleRules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    trigger?: string | number | null,
+    triggerDays?: number | string | null,
+    actions?: {
+      kind?: string | number | null,
+      message?: string | number | null,
+      icon?: string | number | null,
+      path?: string | number | null,
+      tags?: (string | number)[] | null,
+      after?: number | string | null
+    }[] | null,
+    authorId?: string | number | null,
+    authorName?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    lastFiredAt?: string | number | null,
+    fireCount?: number | string | null,
+    lastOutcome?: {
+      status?: string | number | null,
+      message?: string | number | null,
+      at?: string | number | null
+    } | null
+  }[] | null,
+  ownership?: {
+    mode?: string | number | null,
+    users?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      handle?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    }[] | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  viewer?: {
+    canMarkReviewed?: boolean | number | string | null,
+    permissions?: (string | number)[] | null,
+    canWriteOnSite?: boolean | number | string | null,
+    canSuggestEdits?: boolean | number | string | null,
+    hasOpenSuggestion?: boolean | number | string | null,
+    canReview?: boolean | number | string | null,
+    isWatching?: boolean | number | string | null,
+    rating?: number | string | null,
+    unreadNotifications?: (string | number)[] | null,
+    pendingSubmissions?: {
+      id?: string | number | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      isStale?: boolean | number | string | null,
+      page?: {
+        id?: string | number | null,
+        path?: string | number | null,
+        title?: string | number | null,
+        locale?: string | number | null
+      } | null,
+      author?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        email?: string | number | null,
+        isGuest?: boolean | number | string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDraft
+
+`pages.updateDraft`
+
+Changes a page that is a draft. A page in another state is refused. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.updateDraft({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', content: 'Boil the water first, then add salt.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `title` | `string` | No | Title |
+| `content` | `string` | No | The whole new text, as the editor of the page writes it. It replaces the old one |
+| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content |
+| `description` | `string` | No | Short text shown under the title. Empty text removes it |
+| `tags` | `string[]` | No | All tags the page should have. An empty list removes them all |
+| `alias` | `string` | No | Short name for a link. Empty text removes it |
+| `isBrowsable` | `boolean` | No | false leaves the page out of the menus that list pages |
+| `isSearchable` | `boolean` | No | false leaves the page out of the search |
+| `allowComments` | `boolean` | No | false turns off comments on this page |
+| `reasonForChange` | `string` | No | Why it changed, for the history of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `rendering` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  hash?: string | number | null,
+  alias?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  iconColor?: string | number | null,
+  locale?: string | number | null,
+  editor?: string | number | null,
+  convertibleTo?: (string | number)[] | null,
+  contentType?: string | number | null,
+  publishState?: string | number | null,
+  publishStartDate?: string | number | null,
+  publishEndDate?: string | number | null,
+  isBrowsable?: boolean | number | string | null,
+  isSearchable?: boolean | number | string | null,
+  password?: string | number | null,
+  isLocked?: boolean | number | string | null,
+  isEditLocked?: boolean | number | string | null,
+  isTemplate?: boolean | number | string | null,
+  relations?: Record<string, JsonValue>[] | null,
+  localeRelations?: {
+    locale?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null
+  }[] | null,
+  tags?: (string | number)[] | null,
+  toc?: Record<string, JsonValue>[] | null,
+  render?: string | number | null,
+  content?: string | number | null,
+  allowBacklinks?: boolean | number | string | null,
+  allowComments?: boolean | number | string | null,
+  allowContributions?: boolean | number | string | null,
+  allowGlossaryLinks?: boolean | number | string | null,
+  allowRatings?: boolean | number | string | null,
+  commentsCount?: number | string | null,
+  rating?: {
+    mode?: string | number | null,
+    count?: number | string | null,
+    average?: number | string | null,
+    up?: number | string | null,
+    down?: number | string | null
+  } | null,
+  showLastEditedBy?: boolean | number | string | null,
+  showSidebar?: boolean | number | string | null,
+  showTags?: boolean | number | string | null,
+  showToc?: boolean | number | string | null,
+  tocDepth?: {
+    min?: number | string | null,
+    max?: number | string | null
+  } | null,
+  scriptJsLoad?: string | number | null,
+  scriptJsUnload?: string | number | null,
+  scriptCss?: string | number | null,
+  navigationId?: string | number | null,
+  navigationMode?: string | number | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  authorHasAvatar?: boolean | number | string | null,
+  editedVia?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  blog?: {
+    path?: string | number | null,
+    title?: string | number | null
+  } | null,
+  feedback?: {
+    board?: {
+      path?: string | number | null,
+      title?: string | number | null,
+      voting?: boolean | number | string | null,
+      acceptsIdeas?: boolean | number | string | null,
+      submitterCategories?: boolean | number | string | null,
+      categories?: {
+        tag?: string | number | null,
+        label?: string | number | null
+      }[] | null
+    } | null,
+    status?: string | number | null,
+    statusUpdatedAt?: string | number | null,
+    statusUpdatedBy?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    statusCommentId?: string | number | null,
+    submittedBy?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    } | null,
+    canSetStatus?: boolean | number | string | null,
+    canEditOwn?: boolean | number | string | null
+  } | null,
+  lifecycleBanner?: {
+    message?: string | number | null,
+    icon?: string | number | null,
+    ruleId?: string | number | null,
+    setAt?: string | number | null
+  } | null,
+  lifecycleRules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    trigger?: string | number | null,
+    triggerDays?: number | string | null,
+    actions?: {
+      kind?: string | number | null,
+      message?: string | number | null,
+      icon?: string | number | null,
+      path?: string | number | null,
+      tags?: (string | number)[] | null,
+      after?: number | string | null
+    }[] | null,
+    authorId?: string | number | null,
+    authorName?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    lastFiredAt?: string | number | null,
+    fireCount?: number | string | null,
+    lastOutcome?: {
+      status?: string | number | null,
+      message?: string | number | null,
+      at?: string | number | null
+    } | null
+  }[] | null,
+  ownership?: {
+    mode?: string | number | null,
+    users?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      handle?: string | number | null,
+      hasAvatar?: boolean | number | string | null
+    }[] | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  viewer?: {
+    canMarkReviewed?: boolean | number | string | null,
+    permissions?: (string | number)[] | null,
+    canWriteOnSite?: boolean | number | string | null,
+    canSuggestEdits?: boolean | number | string | null,
+    hasOpenSuggestion?: boolean | number | string | null,
+    canReview?: boolean | number | string | null,
+    isWatching?: boolean | number | string | null,
+    rating?: number | string | null,
+    unreadNotifications?: (string | number)[] | null,
+    pendingSubmissions?: {
+      id?: string | number | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      isStale?: boolean | number | string | null,
+      page?: {
+        id?: string | number | null,
+        path?: string | number | null,
+        title?: string | number | null,
+        locale?: string | number | null
+      } | null,
+      author?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        email?: string | number | null,
+        isGuest?: boolean | number | string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## watch
+
+`pages.watch`
+
+Tells you about changes to a page from now on.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.watch({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `isWatching` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

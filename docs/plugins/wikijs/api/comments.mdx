@@ -1,0 +1,332 @@
+---
+title: "Wiki.js API: Comments"
+sidebarTitle: "Comments"
+description: "Wiki.js API reference for Comments: 5 `wikijs.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wiki.js API reference](/plugins/wikijs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Posts a comment on a page, or an answer to one. The people it concerns are told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.comments.create({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', content: 'Salt is missing here.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `content` | `string` | Yes | The comment, as Markdown. @ and a handle from comments.findUsers mentions a person |
+| `parentId` | `string` | No | Comment to answer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `authorName` | `string \| number \| null` | No | — |
+| `authorHasAvatar` | `boolean \| number \| string \| null` | No | — |
+| `authorHandle` | `string \| number \| null` | No | — |
+| `isGuest` | `boolean \| number \| string \| null` | No | — |
+| `isDeleted` | `boolean \| number \| string \| null` | No | — |
+| `annotations` | `object[] \| null` | No | — |
+| `statusChange` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="annotations full type">
+
+```text
+{
+  id?: string | number | null,
+  commentId?: string | number | null,
+  position?: number | string | null,
+  note?: string | number | null,
+  anchor?: {
+    exact?: string | number | null,
+    prefix?: string | number | null,
+    suffix?: string | number | null,
+    heading?: string | number | null,
+    offset?: number | string | null
+  } | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  resolvedAt?: string | number | null,
+  resolvedById?: string | number | null,
+  resolvedByName?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusChange full type">
+
+```text
+{
+  from?: string | number | null,
+  to?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Deletes a comment. When it has replies, they stay under an empty placeholder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wikijs.api.comments.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', commentId: '9a3d9c58-1f0d-4a67-b0f7-7c5e2b1a6d33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `commentId` | `string \| number` | Yes | Id of the comment, from comments.list |
+| `withReplies` | `boolean` | No | true also deletes the replies under it, which needs the right to manage comments. Left out, a comment with replies stays as an empty placeholder |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `keptForReplies` | `boolean \| number \| string \| null` | No | — |
+| `repliesDeleted` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## findUsers
+
+`comments.findUsers`
+
+Finds people who can be mentioned in a comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.comments.findUsers({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `q` | `string` | No | Part of a name or handle. Left out, the first few |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  handle?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`comments.list`
+
+Gives the comments on a page, the oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.comments.list({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[]` | Yes | — |
+| `mentions` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | number | null,
+  parentId?: string | number | null,
+  content?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  authorHasAvatar?: boolean | number | string | null,
+  authorHandle?: string | number | null,
+  isGuest?: boolean | number | string | null,
+  isDeleted?: boolean | number | string | null,
+  annotations?: {
+    id?: string | number | null,
+    commentId?: string | number | null,
+    position?: number | string | null,
+    note?: string | number | null,
+    anchor?: {
+      exact?: string | number | null,
+      prefix?: string | number | null,
+      suffix?: string | number | null,
+      heading?: string | number | null,
+      offset?: number | string | null
+    } | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    resolvedAt?: string | number | null,
+    resolvedById?: string | number | null,
+    resolvedByName?: string | number | null
+  }[] | null,
+  statusChange?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  handle?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Changes the text of a comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.comments.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', commentId: '9a3d9c58-1f0d-4a67-b0f7-7c5e2b1a6d33', content: 'Salt is missing here.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `commentId` | `string \| number` | Yes | Id of the comment, from comments.list |
+| `content` | `string` | Yes | The comment, as Markdown. @ and a handle from comments.findUsers mentions a person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `authorName` | `string \| number \| null` | No | — |
+| `authorHasAvatar` | `boolean \| number \| string \| null` | No | — |
+| `authorHandle` | `string \| number \| null` | No | — |
+| `isGuest` | `boolean \| number \| string \| null` | No | — |
+| `isDeleted` | `boolean \| number \| string \| null` | No | — |
+| `annotations` | `object[] \| null` | No | — |
+| `statusChange` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="annotations full type">
+
+```text
+{
+  id?: string | number | null,
+  commentId?: string | number | null,
+  position?: number | string | null,
+  note?: string | number | null,
+  anchor?: {
+    exact?: string | number | null,
+    prefix?: string | number | null,
+    suffix?: string | number | null,
+    heading?: string | number | null,
+    offset?: number | string | null
+  } | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  resolvedAt?: string | number | null,
+  resolvedById?: string | number | null,
+  resolvedByName?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusChange full type">
+
+```text
+{
+  from?: string | number | null,
+  to?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

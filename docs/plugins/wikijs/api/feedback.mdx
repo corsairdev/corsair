@@ -1,0 +1,186 @@
+---
+title: "Wiki.js API: Feedback"
+sidebarTitle: "Feedback"
+description: "Wiki.js API reference for Feedback: 2 `wikijs.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wiki.js API reference](/plugins/wikijs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listIdeas
+
+`feedback.listIdeas`
+
+Lists the ideas on a feedback board, with their votes.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.feedback.listIdeas({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', path: 'ideas' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `path` | `string` | Yes | Path of the board |
+| `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
+| `q` | `string` | No | Words to look for in the ideas |
+| `sort` | `top \| newest \| recent \| trending` | No | Order. Left out, the one of the board |
+| `status` | `(open \| underReview \| planned \| inProgress \| completed \| closed)[]` | No | Only ideas in these states. Left out, closed ones are not shown, and completed ones not when sorted by top |
+| `category` | `string` | No | One category tag, or none for ideas without one |
+| `page` | `number` | No | Page number, from 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ideas` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pageCount` | `number \| string \| null` | No | — |
+| `sort` | `string \| number \| null` | No | — |
+| `statuses` | `(string \| number)[] \| null` | No | — |
+| `facets` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ideas full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  categories?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  upvotes?: number | string | null,
+  viewerVoted?: boolean | number | string | null,
+  commentsCount?: number | string | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  createdAt?: string | number | null,
+  lastActivityAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="facets full type">
+
+```text
+{
+  statuses?: {
+    status?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  categories?: {
+    tag?: string | number | null,
+    label?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  uncategorized?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`feedback.setStatus`
+
+Moves an idea to another state. Its author and the people who voted for it are told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.feedback.setStatus({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', status: 'planned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+| `status` | `open \| underReview \| planned \| inProgress \| completed \| closed` | Yes | New state |
+| `comment` | `string` | No | Comment to post with it, as Markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  status?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedById?: string | number | null,
+  updatedByName?: string | number | null,
+  commentId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | number | null,
+  parentId?: string | number | null,
+  content?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  authorId?: string | number | null,
+  authorName?: string | number | null,
+  authorHasAvatar?: boolean | number | string | null,
+  authorHandle?: string | number | null,
+  isGuest?: boolean | number | string | null,
+  isDeleted?: boolean | number | string | null,
+  annotations?: {
+    id?: string | number | null,
+    commentId?: string | number | null,
+    position?: number | string | null,
+    note?: string | number | null,
+    anchor?: {
+      exact?: string | number | null,
+      prefix?: string | number | null,
+      suffix?: string | number | null,
+      heading?: string | number | null,
+      offset?: number | string | null
+    } | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    resolvedAt?: string | number | null,
+    resolvedById?: string | number | null,
+    resolvedByName?: string | number | null
+  }[] | null,
+  statusChange?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

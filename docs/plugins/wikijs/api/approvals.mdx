@@ -1,0 +1,251 @@
+---
+title: "Wiki.js API: Approvals"
+sidebarTitle: "Approvals"
+description: "Wiki.js API reference for Approvals: 5 `wikijs.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wiki.js API reference](/plugins/wikijs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`approvals.approve`
+
+Writes an edit suggestion to the page. When isStale is true, this undoes what others changed since it was sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.approvals.approve({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', submissionId: 'b8d2e6f4-7a1c-4f3e-9d5b-0c2a4e6f8b77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `submissionId` | `string \| number` | Yes | Id of the suggestion, from approvals.list |
+| `content` | `string` | No | What to write to the page. Left out, the suggestion as it is |
+| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`approvals.get`
+
+Gives an edit suggestion with its text and the present text of the page.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.approvals.get({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', submissionId: 'b8d2e6f4-7a1c-4f3e-9d5b-0c2a4e6f8b77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `submissionId` | `string \| number` | Yes | Id of the suggestion, from approvals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `isStale` | `boolean \| number \| string \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `pageContent` | `string \| number \| null` | No | — |
+| `patch` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  title?: string | number | null,
+  locale?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  isGuest?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`approvals.list`
+
+Lists the edit suggestions that wait for your review, the oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.approvals.list({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  isStale?: boolean | number | string | null,
+  page?: {
+    id?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  author?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    isGuest?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForPage
+
+`approvals.listForPage`
+
+Lists the edit suggestions for one page.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.approvals.listForPage({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string \| number` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canReview` | `boolean \| number \| string \| null` | No | — |
+| `submissions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="submissions full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  isStale?: boolean | number | string | null,
+  page?: {
+    id?: string | number | null,
+    path?: string | number | null,
+    title?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  author?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    isGuest?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`approvals.reject`
+
+Declines an edit suggestion and deletes it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wikijs.api.approvals.reject({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', submissionId: 'b8d2e6f4-7a1c-4f3e-9d5b-0c2a4e6f8b77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `submissionId` | `string \| number` | Yes | Id of the suggestion, from approvals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

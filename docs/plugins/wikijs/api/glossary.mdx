@@ -1,0 +1,462 @@
+---
+title: "Wiki.js API: Glossary"
+sidebarTitle: "Glossary"
+description: "Wiki.js API reference for Glossary: 7 `wikijs.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wiki.js API reference](/plugins/wikijs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`glossary.create`
+
+Adds a term to the glossary. Readers see it at once, also linked in the text of pages unless autoLink is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.glossary.create({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', locale: 'en', term: 'Al dente' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `locale` | `string` | Yes | Language the term is in, such as en. It cannot be changed later |
+| `term` | `string` | Yes | Name of the term |
+| `expansion` | `string` | No | The full form, when the term is short for something |
+| `definition` | `string` | No | What it means, as Markdown |
+| `aliases` | `string[]` | No | Other forms of the name |
+| `relatedTerms` | `string[]` | No | Ids of related terms. Each of them shows this one as well |
+| `documentationPath` | `string` | No | Path of the page about it |
+| `documentationLabel` | `string` | No | Text of the link to that page |
+| `references` | `object[]` | No | Links to other sites |
+| `category` | `string` | No | Category |
+| `caseSensitive` | `boolean` | No | true matches the name in pages only with the same capital letters. Left out, false |
+| `autoLink` | `boolean` | No | false does not link the term in the text of pages. Left out, true |
+
+<AccordionGroup>
+<Accordion title="references full type">
+
+```text
+{
+  url: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `term` | `string \| number \| null` | No | — |
+| `expansion` | `string \| number \| null` | No | — |
+| `aliases` | `(string \| number)[] \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `caseSensitive` | `boolean \| number \| string \| null` | No | — |
+| `autoLink` | `boolean \| number \| string \| null` | No | — |
+| `siteId` | `string \| number \| null` | No | — |
+| `locale` | `string \| number \| null` | No | — |
+| `definition` | `string \| number \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `relatedTerms` | `object[] \| null` | No | — |
+| `documentation` | `object \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="references full type">
+
+```text
+{
+  url?: string | number | null,
+  label?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relatedTerms full type">
+
+```text
+{
+  id?: string | number | null,
+  term?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documentation full type">
+
+```text
+{
+  path?: string | number | null,
+  label?: string | number | null,
+  exists?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`glossary.delete`
+
+Deletes a term.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wikijs.api.glossary.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', termId: '3c9e1f7a-2b4d-4e6f-8a1c-5d7b9f0e2c66' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `termId` | `string \| number` | Yes | Id of the term, from glossary.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## findByName
+
+`glossary.findByName`
+
+Gives the id of the term with a name or alias.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.glossary.findByName({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', locale: 'en', name: 'al dente' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `locale` | `string` | Yes | Language, such as en |
+| `name` | `string` | Yes | Name of the term, or one of its aliases |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`glossary.get`
+
+Gives a term with its definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.glossary.get({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', termId: '3c9e1f7a-2b4d-4e6f-8a1c-5d7b9f0e2c66' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `termId` | `string \| number` | Yes | Id of the term, from glossary.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `term` | `string \| number \| null` | No | — |
+| `expansion` | `string \| number \| null` | No | — |
+| `aliases` | `(string \| number)[] \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `caseSensitive` | `boolean \| number \| string \| null` | No | — |
+| `autoLink` | `boolean \| number \| string \| null` | No | — |
+| `siteId` | `string \| number \| null` | No | — |
+| `locale` | `string \| number \| null` | No | — |
+| `definition` | `string \| number \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `relatedTerms` | `object[] \| null` | No | — |
+| `documentation` | `object \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="references full type">
+
+```text
+{
+  url?: string | number | null,
+  label?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relatedTerms full type">
+
+```text
+{
+  id?: string | number | null,
+  term?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documentation full type">
+
+```text
+{
+  path?: string | number | null,
+  label?: string | number | null,
+  exists?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`glossary.list`
+
+Lists the terms of the glossary in one language.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.glossary.list({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', locale: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `locale` | `string` | Yes | Language, such as en |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  term?: string | number | null,
+  expansion?: string | number | null,
+  aliases?: (string | number)[] | null,
+  category?: string | number | null,
+  caseSensitive?: boolean | number | string | null,
+  autoLink?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCategories
+
+`glossary.listCategories`
+
+Lists the categories of the glossary in one language.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikijs.api.glossary.listCategories({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', locale: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `locale` | `string` | Yes | Language, such as en |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## update
+
+`glossary.update`
+
+Replaces a term. Fields left out are emptied, so give every value to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.glossary.update({
+	siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141',
+	termId: '3c9e1f7a-2b4d-4e6f-8a1c-5d7b9f0e2c66',
+	term: 'Al dente',
+	expectedUpdatedAt: '2026-12-25T10:00:00.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `termId` | `string \| number` | Yes | Id of the term, from glossary.list |
+| `term` | `string` | Yes | Name of the term |
+| `expansion` | `string` | No | The full form, when the term is short for something |
+| `definition` | `string` | No | What it means, as Markdown |
+| `aliases` | `string[]` | No | Other forms of the name |
+| `relatedTerms` | `string[]` | No | Ids of related terms. Each of them shows this one as well |
+| `documentationPath` | `string` | No | Path of the page about it |
+| `documentationLabel` | `string` | No | Text of the link to that page |
+| `references` | `object[]` | No | Links to other sites |
+| `category` | `string` | No | Category |
+| `caseSensitive` | `boolean` | No | true matches the name in pages only with the same capital letters. Left out, false |
+| `autoLink` | `boolean` | No | false does not link the term in the text of pages. Left out, true |
+| `expectedUpdatedAt` | `string` | Yes | updatedAt from glossary.get. If somebody changed the term since, nothing is saved |
+
+<AccordionGroup>
+<Accordion title="references full type">
+
+```text
+{
+  url: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `term` | `string \| number \| null` | No | — |
+| `expansion` | `string \| number \| null` | No | — |
+| `aliases` | `(string \| number)[] \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `caseSensitive` | `boolean \| number \| string \| null` | No | — |
+| `autoLink` | `boolean \| number \| string \| null` | No | — |
+| `siteId` | `string \| number \| null` | No | — |
+| `locale` | `string \| number \| null` | No | — |
+| `definition` | `string \| number \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `relatedTerms` | `object[] \| null` | No | — |
+| `documentation` | `object \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="references full type">
+
+```text
+{
+  url?: string | number | null,
+  label?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relatedTerms full type">
+
+```text
+{
+  id?: string | number | null,
+  term?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documentation full type">
+
+```text
+{
+  path?: string | number | null,
+  label?: string | number | null,
+  exists?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

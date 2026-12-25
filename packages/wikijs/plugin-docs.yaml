@@ -1,0 +1,393 @@
+displayName: Wiki.js
+domain: js.wiki
+description: 'Work with your own Wiki.js 3 wiki: search and read pages, write drafts and publish them, move and
+  restore pages, and manage folders, files, comments, edit suggestions, glossary terms and notifications.'
+category: docs
+readmeAuthLine: In Wiki.js, open your profile, go to Access Tokens and make one with the scopes you want to use.
+  An administrator has to switch on the API under Administration > API Access first. The server address is the one
+  you open the wiki at, such as https://wiki.example.org. Corsair has to reach it over HTTPS from the internet.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://wiki.example.org
+    api_key:
+      required: true
+      label: Personal access token
+      placeholder: From your profile > Access Tokens
+  check:
+    op: profile.get
+overviewNote: 'In Wiki.js, open your profile, go to Access Tokens and make one with the scopes you want to use.
+  An administrator has to switch on the API under Administration > API Access first. The server address is the one
+  you open the wiki at, such as https://wiki.example.org. Corsair has to reach it over HTTPS from the internet.
+
+
+  Made for Wiki.js 3.10 and later. It uses a personal access token, which acts as you, with the scopes you chose;
+  the API keys of the administration cannot write pages. Wiki.js 2 has a different API and is not covered. Every
+  action needs siteId, which sites.getCurrent gives. Wiki.js shows readers HTML that it makes from the text of a
+  page. After a page is saved here, that HTML is queued, and rendering in the reply says so. Webhooks are not covered,
+  because Wiki.js does not sign them.
+
+
+  [Wiki.js API reference](https://js.wiki/docs/api)'
+examples:
+  read:
+    path: pages.search
+    title: Find pages about a topic
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      query: pasta
+      limit: 10
+  write:
+    path: pages.create
+    title: Write a draft
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      path: recipes/pasta
+      title: Pasta
+      content: Boil the water first.
+apiExamples:
+  approvals.list:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  approvals.get:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      submissionId: b8d2e6f4-7a1c-4f3e-9d5b-0c2a4e6f8b77
+  approvals.approve:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      submissionId: b8d2e6f4-7a1c-4f3e-9d5b-0c2a4e6f8b77
+  approvals.reject:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      submissionId: b8d2e6f4-7a1c-4f3e-9d5b-0c2a4e6f8b77
+  approvals.listForPage:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.getMySuggestion:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.suggestEdit:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      content: Boil the water first, then add salt.
+  files.get:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      assetId: 7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21
+  files.update:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      assetId: 7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21
+      fileName: boiling.png
+  files.delete:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      assetId: 7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21
+  files.download:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      assetId: 7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21
+  files.editImage:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      assetId: 7f0c2f0b-3a1e-4f0b-8d3c-5a1f0a9b6c21
+      operations:
+      - op: crop
+        left: 0
+        top: 0
+        width: 8
+        height: 8
+      mode: saveAs
+      fileName: boiling-small.png
+  files.upload:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      fileName: example
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  blogs.listPosts:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      path: news
+  comments.list:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  comments.create:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      content: Salt is missing here.
+  users.listComments:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      userId: 82ff266d-0a0f-450a-b296-b904ac3537ca
+  comments.update:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      commentId: 9a3d9c58-1f0d-4a67-b0f7-7c5e2b1a6d33
+      content: Salt is missing here.
+  comments.delete:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      commentId: 9a3d9c58-1f0d-4a67-b0f7-7c5e2b1a6d33
+  annotations.update:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      annotationId: 1f3b5d7e-9a2c-4e6b-8d0f-2a4c6e8b0d88
+      note: Is this still right?
+  annotations.delete:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      annotationId: 1f3b5d7e-9a2c-4e6b-8d0f-2a4c6e8b0d88
+  annotations.setResolved:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      annotationId: 1f3b5d7e-9a2c-4e6b-8d0f-2a4c6e8b0d88
+      resolved: true
+  comments.findUsers:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  feedback.listIdeas:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      path: ideas
+  feedback.setStatus:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      status: planned
+  glossary.list:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      locale: en
+  glossary.create:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      locale: en
+      term: Al dente
+  glossary.listCategories:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      locale: en
+  glossary.findByName:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      locale: en
+      name: al dente
+  glossary.get:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      termId: 3c9e1f7a-2b4d-4e6f-8a1c-5d7b9f0e2c66
+  glossary.update:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      termId: 3c9e1f7a-2b4d-4e6f-8a1c-5d7b9f0e2c66
+      term: Al dente
+      expectedUpdatedAt: '2026-12-25T10:00:00.000Z'
+  glossary.delete:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      termId: 3c9e1f7a-2b4d-4e6f-8a1c-5d7b9f0e2c66
+  navigation.getMenu:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      navId: e4a7c0b2-5d3f-4c1a-9b8e-6f2d1c0b9a55
+  notifications.list:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  notifications.countUnread:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  notifications.markRead:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      ids:
+      - e4a7c0b2-5d3f-4c1a-9b8e-6f2d1c0b9a55
+  notifications.markAllRead:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  notifications.dismiss:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      notificationId: e4a7c0b2-5d3f-4c1a-9b8e-6f2d1c0b9a55
+  pages.create:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      path: recipes/pasta
+      title: Pasta
+      content: Boil the water first.
+  pages.search:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  pages.listTemplates:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  pages.readByPath:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      path: recipes/pasta
+  pages.listTranslations:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      path: recipes/pasta
+  pages.get:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.update:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      content: Boil the water first, then add salt.
+  pages.updateDraft:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      content: Boil the water first, then add salt.
+  pages.publish:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.unpublish:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.delete:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.move:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      path: recipes/italian/pasta
+      updateLinks: true
+  pages.render:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.setEditLock:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      isEditLocked: true
+  pages.listDeleted:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      locale: en
+  pages.restore:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      versionId: c2b1f7de-9c1a-4d52-8f8e-0a4f1f2d3b44
+  pages.listVersions:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.getVersion:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      versionId: c2b1f7de-9c1a-4d52-8f8e-0a4f1f2d3b44
+  pages.findByAlias:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      alias: pasta
+  pages.getPath:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.listBacklinks:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.listLinks:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.listBrokenLinks:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  pages.markReviewed:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.rate:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+      value: 5
+  pages.removeRating:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  sites.getCurrent:
+    args: {}
+  tags.list:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  folders.listContents:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  pages.list:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+  folders.get:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      folderId: 0d6a5b1e-6c1f-4b7e-9a55-2f1f3c1c7a10
+  folders.rename:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      folderId: 0d6a5b1e-6c1f-4b7e-9a55-2f1f3c1c7a10
+      pathName: italian
+      title: Italian
+  folders.delete:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      folderId: 0d6a5b1e-6c1f-4b7e-9a55-2f1f3c1c7a10
+  folders.create:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pathName: italian
+      title: Italian
+  folders.move:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      folderId: 0d6a5b1e-6c1f-4b7e-9a55-2f1f3c1c7a10
+      folderPath: recipes
+  folders.duplicate:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      folderId: 0d6a5b1e-6c1f-4b7e-9a55-2f1f3c1c7a10
+      pathName: italian
+      title: Italian
+      folderPath: recipes/italian
+  profile.get:
+    args: {}
+  profile.listGroups:
+    args: {}
+  users.getProfile:
+    args:
+      userId: 82ff266d-0a0f-450a-b296-b904ac3537ca
+  pages.watch:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.unwatch:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
+      pageId: 5bbaebc4-148a-4005-88d8-28b921b3a93c
+  pages.listWatched:
+    args:
+      siteId: 41a34e9a-7c9a-4ac1-aa75-7540575b2141
