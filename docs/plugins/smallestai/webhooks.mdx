@@ -1,0 +1,210 @@
+---
+title: "Smallest AI webhooks"
+sidebarTitle: "Webhooks"
+description: "Smallest AI incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Smallest AI plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/smallestai/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `call`
+  - `analyzed` (`call.analyzed`)
+  - `ended` (`call.ended`)
+  - `started` (`call.started`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Call
+
+### Analyzed
+
+`call.analyzed`
+
+The questions about a call are answered. calls.get with the callId gives the answers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `analytics-completed` | Yes | — |
+| `id` | `string \| null` | Yes | — |
+| `callId` | `string` | Yes | — |
+| `agentId` | `string \| null` | Yes | — |
+| `conversationType` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: pre-conversation | post-conversation | analytics-completed,
+  id: string | null,
+  callId: string,
+  agentId: string | null,
+  conversationType: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+smallestai({
+    webhookHooks: {
+        call: {
+            analyzed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ended
+
+`call.ended`
+
+A call or chat ended. calls.get with the callId gives the transcript and result.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `post-conversation` | Yes | — |
+| `id` | `string \| null` | Yes | — |
+| `callId` | `string` | Yes | — |
+| `agentId` | `string \| null` | Yes | — |
+| `conversationType` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: pre-conversation | post-conversation | analytics-completed,
+  id: string | null,
+  callId: string,
+  agentId: string | null,
+  conversationType: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+smallestai({
+    webhookHooks: {
+        call: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`call.started`
+
+A call or chat with an agent began.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `pre-conversation` | Yes | — |
+| `id` | `string \| null` | Yes | — |
+| `callId` | `string` | Yes | — |
+| `agentId` | `string \| null` | Yes | — |
+| `conversationType` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: pre-conversation | post-conversation | analytics-completed,
+  id: string | null,
+  callId: string,
+  agentId: string | null,
+  conversationType: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+smallestai({
+    webhookHooks: {
+        call: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
