@@ -1,7 +1,7 @@
 ---
 title: "RepairDesk API: Tickets"
 sidebarTitle: "Tickets"
-description: "RepairDesk API reference for Tickets: 29 `repairdesk.api.*` operations with input and output types."
+description: "RepairDesk API reference for Tickets: 30 `repairdesk.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -70,7 +70,7 @@ await corsair.repairdesk.api.tickets.addNote({ id: 2327, type: 0, note: 'Custome
 
 `tickets.claimPartWarranty`
 
-Claim the warranty of a part used on a ticket line.
+Claim the warranty of a part used on a ticket line. Take part_id from the parts in tickets.getDetails; RepairDesk does not say whether it means their id or crossId.
 
 **Risk:** `destructive`
 
@@ -179,8 +179,8 @@ Create a ticket for a customer, with a line for each device. summary.customer_id
 
 ```ts
 await corsair.repairdesk.api.tickets.create({
-	summary: { customer_id: '376' },
 	devices: [{ device: '1', status: 'In Progress', price: 120 }],
+	summary: { customer_id: '376' },
 });
 ```
 
@@ -188,9 +188,9 @@ await corsair.repairdesk.api.tickets.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `devices` | `object[]` | No | — |
-| `customFields` | `object[]` | No | — |
-| `summary` | `object` | No | — |
+| `devices` | `object[]` | Yes | — |
+| `customFields` | `object[]` | No | Custom repair fields of the store, each by its own name, such as racknumber. |
+| `summary` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="devices full type">
@@ -202,10 +202,10 @@ await corsair.repairdesk.api.tickets.create({
   public_comment_flag?: number,
   PreConditions?: string[],
   status?: string,
-  PostPreCategory?: string,
+  PostPreCategory?: string | number,
   task_type?: number,
-  gst?: number,
-  device?: string,
+  gst?: number | string,
+  device?: string | number,
   staff_comments?: string,
   warranty?: string,
   lineItemId?: string | number,
@@ -213,15 +213,15 @@ await corsair.repairdesk.api.tickets.create({
     id?: string | number,
     name?: string
   }[],
-  line_discount?: number,
+  line_discount?: number | string,
   taxclass?: number,
   device_location?: string,
   warranty_timeframe?: string,
   Parts?: {
     product_id?: string | number,
     name?: string,
-    price?: string,
-    quantity?: number,
+    price?: number | string,
+    quantity?: number | string,
     supplier?: string,
     warranty_timeframe?: string,
     warrenty?: string,
@@ -232,8 +232,8 @@ await corsair.repairdesk.api.tickets.create({
   security_code?: string,
   network?: string,
   serial?: string,
-  price?: number,
-  due_on?: number,
+  price?: number | string,
+  due_on?: number | string,
   tax_inclusive?: string,
   assigned_to?: number,
   repairCategId?: string | number,
@@ -247,16 +247,10 @@ await corsair.repairdesk.api.tickets.create({
 <Accordion title="customFields full type">
 
 ```text
-{
-  racknumber?: {
-    label?: string,
-    value?: string
-  },
-  shipmentnum?: {
-    label?: string,
-    value?: string
-  }
-}[]
+Record<string, {
+  label?: string,
+  value?: string
+}>[]
 ```
 </Accordion>
 
@@ -266,7 +260,7 @@ await corsair.repairdesk.api.tickets.create({
 {
   signature?: string,
   how_did_u_find_us?: string,
-  customer_id?: string | number,
+  customer_id: string | number,
   estimate_id?: string | number,
   employee_id?: string | number,
   ticket_tag_id?: string | number | null
@@ -456,7 +450,7 @@ await corsair.repairdesk.api.tickets.deleteTimeLog({ ticket_id: 25, item_id: 25,
 
 `tickets.get`
 
-Get one ticket with its lines.
+Get one ticket with its lines. tickets.getDetails also shows the parts, conditions and notes.
 
 **Risk:** `read`
 
@@ -527,6 +521,248 @@ await corsair.repairdesk.api.tickets.get({ ticket_id: 25 });
     assigned_to?: number | string | null,
     timer_duration?: number | string | null
   }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`tickets.getDetails`
+
+Get one ticket with everything tickets.update takes: lines with their parts, supplied items, conditions, notes and services. crossId of a part is the id to give in Parts.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.getDetails({ ticket_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    subtotal?: string | number | null,
+    discount?: string | number | null,
+    discount_reason?: string | number | null,
+    discount_without_symbol?: string | number | null,
+    total_tax?: string | number | null,
+    total?: string | number | null,
+    total_without_symbol?: string | number | null,
+    subtotal_without_symbol?: string | number | null,
+    total_tax_without_symbol?: string | number | null,
+    created_date?: number | string | null,
+    modified_on?: number | string | null,
+    how_did_u_find_us?: string | number | null,
+    source?: number | string | null,
+    invoice?: {
+      isInvoice?: boolean | number | string | null,
+      id?: string | number | null,
+      amount_due?: string | number | null,
+      amount_paid?: string | number | null,
+      payments?: (string | number)[] | null
+    } | null,
+    customer?: {
+      fullName?: string | number | null,
+      cid?: number | string | null,
+      postcode?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      country?: string | number | null,
+      phone?: string | number | null,
+      mobile?: string | number | null,
+      orgonization?: string | number | null,
+      email?: string | number | null,
+      address1?: string | number | null,
+      address2?: string | number | null,
+      cus_group_id?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      custom_fields?: (string | number)[] | null,
+      refered_by?: string | number | null,
+      tax_class?: string | number | null,
+      customer_id_type?: string | number | null,
+      contact_person_relation?: string | number | null,
+      mobiles?: {
+        value?: string | number | null,
+        isPrimary?: number | string | null
+      }[] | null,
+      phones?: {
+        value?: string | number | null,
+        isPrimary?: number | string | null
+      }[] | null,
+      emails?: {
+        value?: string | number | null,
+        isPrimary?: number | string | null
+      }[] | null,
+      customer_group_name?: string | number | null,
+      third_party_enabled?: string | number | null,
+      customerGroupPricing?: {
+        repair?: string | number | null,
+        unlocking?: string | number | null,
+        accessories?: string | number | null,
+        trade_in?: string | number | null,
+        casual?: string | number | null
+      } | null,
+      priority_tax_class?: string | number | null
+    } | null,
+    created_by?: {
+      id?: string | number | null,
+      fullname?: string | number | null,
+      image?: string | number | null
+    } | null,
+    ticketLabels?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    overall_discount_applied?: number | string | null,
+    payments?: {
+      estimate_profit?: string | number | null
+    } | null,
+    ticketTag?: {
+      id?: string | number | null,
+      value?: string | number | null
+    } | null
+  } | null,
+  devices?: {
+    item_type?: number | string | null,
+    repairProdItems?: {
+      name?: string | number | null,
+      id?: string | number | null
+    }[] | null,
+    id?: string | number | null,
+    imei?: string | number | null,
+    device?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    warranty?: string | number | null,
+    warranty_timeframe?: number | string | null,
+    status?: {
+      name?: string | number | null
+    } | null,
+    due_on?: number | string | null,
+    collected_date?: boolean | number | string | null,
+    PostPreCategory?: number | string | null,
+    PostPreCategoryName?: string | number | null,
+    deviceCategory?: number | string | null,
+    deviceCategoryName?: string | number | null,
+    price?: string | number | null,
+    line_discount?: string | number | null,
+    line_discount_reason?: string | number | null,
+    gst?: string | number | null,
+    tax_inclusive?: number | string | null,
+    symbol_price?: string | number | null,
+    symbol_gst?: string | number | null,
+    symbol_line_discount?: string | number | null,
+    total?: string | number | null,
+    assigned_to?: {
+      id?: string | number | null,
+      fullname?: string | number | null,
+      image?: string | number | null
+    } | null,
+    created_on?: number | string | null,
+    taxclass?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    device_location?: {
+      name?: string | number | null
+    } | null,
+    serial?: string | number | null,
+    task_type?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    suplied?: (string | number)[] | null,
+    name?: string | number | null,
+    manufacturer_id?: string | number | null,
+    is_labor_category?: number | string | null,
+    additional_notes?: string | number | null,
+    quantity?: string | number | null,
+    name_with_device_and_manufacturer?: string | number | null,
+    manufacturer_name?: string | number | null,
+    device_name?: string | number | null,
+    PreConditions?: (string | number)[] | null,
+    PostConditions?: (string | number)[] | null,
+    custom_fields?: {
+      name?: string | number | null,
+      label?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    PreConditions_images?: (string | number)[] | null,
+    PostConditions_images?: (string | number)[] | null,
+    parts?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null,
+      crossId?: string | number | null,
+      quantity?: number | string | null,
+      status?: string | number | null,
+      retail_price?: string | number | null,
+      price?: string | number | null,
+      gst?: string | number | null,
+      in_stock?: string | number | null,
+      item_serials?: string | number | null,
+      tax_class?: {
+        tax_class?: JsonValue | null,
+        id?: JsonValue | null,
+        tax_percent?: JsonValue | null,
+        tax_inclusive?: JsonValue | null
+      } | null,
+      warranty?: string | number | null,
+      warranty_timeframe?: number | string | null,
+      supplier?: string | number | null,
+      is_special?: string | number | null,
+      special_status?: string | number | null,
+      manufacturer_id?: string | number | null,
+      manufacturer_name?: string | number | null
+    }[] | null
+  }[] | null,
+  hostory?: {
+    description?: string | number | null,
+    creationdate?: number | string | null
+  }[] | null,
+  notes?: {
+    tittle?: string | number | null,
+    is_flag?: string | number | null,
+    id?: string | number | null,
+    type?: number | string | null,
+    user?: string | number | null,
+    msg_text?: string | number | null,
+    image?: string | number | null,
+    created_on?: number | string | null,
+    devicename?: string | number | null,
+    deviceId?: string | number | null,
+    parent?: string | number | null
+  }[] | null,
+  unlocks?: (string | number)[] | null,
+  accessory?: (string | number)[] | null
 }
 ```
 </Accordion>
@@ -1529,50 +1765,25 @@ await corsair.repairdesk.api.tickets.stopTimer({ ticket_id: 25, item_id: 25 });
 
 `tickets.update`
 
-Change a ticket with its lines and totals. Send summary with the ticket id, and each line with its id; a line without a known id is added. RepairDesk does not say what happens to values left out, so read the ticket first and send them all.
+Save a ticket with its lines and totals. RepairDesk does not say what happens to values left out, so read tickets.getDetails first and send everything back. There it is device.id for device, suplied for supplied, additional_notes, PreConditions and PostConditions under the same names, and crossId for the id of a part. Give each line its id, or 0 to add a line, and each part its id, or null to add a part. An id that is not on the ticket is refused, because RepairDesk would add the line or part a second time, on the bill too. A changed status can send the customer a message. The store can have texts and emails set up that go to the customer by themselves.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.repairdesk.api.tickets.update({
-	summary: {
-		id: 2327,
-		customer_id: 376,
-		discount: 20,
-		subtotal: 250,
-		total_tax: 15,
-		total: 145,
-		ticket_tag_id: 12,
-	},
+	summary: { id: 2327, customer_id: 376 },
 	devices: [{
 		id: 3932,
 		name: 'Mobile Repair',
 		device: 1,
-		gst: 50,
 		price: 200.5,
-		status: 'test updated',
-		due_on: 1735689600,
-		imei: '123456789012313',
-		repair_prod_id: '55852717',
-		additional_notes: 'Handle with care - premium screen',
-		PreConditions: [{ name: 'Power Button', result: 1 }, { name: 'Volume Button', result: 0 }, { name: 'Touch Functionality', result: 1 }],
-		PostConditions: [{ name: 'Power Button', result: 1 }, { name: 'Volume Button', result: 1 }, { name: 'Touch Functionality', result: 1 }],
-		supplied: [{ name: 'Battery', result: '1' }, { name: 'Charger', result: '1' }, { name: 'Sim Card', result: '1' }, { name: 'Memory Card', result: '0' }],
-		repairProdItems: [{ id: '19445611', name: 'New device mob updated' }, { id: '7702241', name: 'Mic Replacement updated' }],
+		status: 'In Progress',
 		Parts: [{
 			id: 604,
-			product_id: 55844369,
-			sku: '1055997',
-			name: 'test inventory part updated',
+			name: 'Screen',
 			price: 225,
-			gst: 2.5,
-			quantity: 100,
-			is_special: 0,
-			warranty: 10,
-			status: 'Used (updated)',
+			quantity: 1,
 		}],
-		pre_image_urls: ['https://example.com/new-pre-image.jpg'],
-		post_image_urls: [],
 	}],
 });
 ```
@@ -1591,10 +1802,10 @@ await corsair.repairdesk.api.tickets.update({
 {
   id: string | number,
   customer_id?: string | number,
-  discount?: number,
-  subtotal?: number,
-  total_tax?: number,
-  total?: number,
+  discount?: number | string,
+  subtotal?: number | string,
+  total_tax?: number | string,
+  total?: number | string,
   ticket_tag_id?: string | number | null
 }
 ```
@@ -1606,11 +1817,11 @@ await corsair.repairdesk.api.tickets.update({
 {
   id: string | number,
   name: string,
-  device: number,
-  gst?: number,
-  price?: number,
+  device: string | number,
+  gst?: number | string,
+  price?: number | string,
   status?: string,
-  due_on?: number,
+  due_on?: number | string,
   imei?: string,
   repair_prod_id?: string | number,
   additional_notes?: string,
@@ -1631,15 +1842,15 @@ await corsair.repairdesk.api.tickets.update({
     name?: string
   }[],
   Parts?: {
-    id?: string | number,
+    id: string | number | null,
     product_id?: string | number,
     sku?: string,
     name?: string,
-    price?: number,
-    gst?: number,
-    quantity?: number,
-    is_special?: number,
-    warranty?: number,
+    price?: number | string,
+    gst?: number | string,
+    quantity?: number | string,
+    is_special?: number | string,
+    warranty?: number | string,
     status?: string
   }[],
   pre_image_urls?: string[],
@@ -1683,7 +1894,7 @@ await corsair.repairdesk.api.tickets.uploadAttachment({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ticket_id` | `string \| number` | Yes | The ticket ID. Also accepts 'id' as alias. |
+| `ticket_id` | `string \| number` | Yes | The id of the ticket. |
 | `file` | `string \| object` | Yes | The file, up to 15 MB. |
 | `notes` | `string` | No | Optional note stored on each attachment row. |
 | `ticket_inv_id` | `string \| number` | No | Optional ticket device / line item ID; must belong to the same ticket. |

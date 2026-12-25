@@ -133,7 +133,8 @@ export const routes = {
 		method: 'GET',
 		path: '/v2/tickets/{ticket_id}',
 		riskLevel: 'read',
-		description: 'Get one ticket with its lines.',
+		description:
+			'Get one ticket with its lines. tickets.getDetails also shows the parts, conditions and notes.',
 	},
 	'tickets.getLinkedRecords': {
 		method: 'GET',
@@ -212,7 +213,8 @@ export const routes = {
 		path: '/v2/tickets/{ticket_id}/items/{item_id}/parts/{part_id}/warranty-claim',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Claim the warranty of a part used on a ticket line.',
+		description:
+			'Claim the warranty of a part used on a ticket line. Take part_id from the parts in tickets.getDetails; RepairDesk does not say whether it means their id or crossId.',
 	},
 	'tickets.markMessagesRead': {
 		method: 'POST',
@@ -764,7 +766,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Save a whole repair service. Fields you leave out are cleared, bundled parts and group prices included. Models and suggested accessories you leave out stay.',
+			'Save a whole repair service. Fields you leave out are cleared, bundled parts and group prices included. services.get does not show customer_group_price or cost_price, so take them from the person: they cannot be read back. Models and suggested accessories you leave out stay.',
 	},
 	'services.addDevice': {
 		method: 'POST',
@@ -854,7 +856,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a customer, consent to marketing included. Send every value you want to keep, because RepairDesk does not say what happens to those left out. Record consent only when the customer gave it.',
+			'Change a customer, consent to marketing included. Send every value you want to keep, because RepairDesk does not say what happens to those left out. customers.get shows some under other names: group_id for cus_group_id, referred_by for refered_by, organization for orgonization, is_gdpr_compliant for gdpr_complianced, custom_fields for customer_custom_fields. Consent comes back as true or false and goes in as 1 or 0. It does not show marketing_call_consent, enable_loyalty, driving_licence, is_qbo or is_xero, so ask for those before you save. Record consent only when the customer gave it.',
 	},
 	'customers.delete': {
 		method: 'DELETE',
@@ -1418,9 +1420,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v2/purchase-orders/{po_id}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change a purchase order. Only what you send changes. For its lines use purchaseOrders.setItems.',
+			'Change a purchase order. Only what you send changes. status Cancelled cancels the order, and a new supplier_id sets the tax of the order again and can remove a second tax from its lines. For its lines use purchaseOrders.setItems.',
 	},
 	'purchaseOrders.setItems': {
 		method: 'PATCH',
@@ -1693,7 +1695,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a ticket with its lines and totals. Send summary with the ticket id, and each line with its id; a line without a known id is added. RepairDesk does not say what happens to values left out, so read the ticket first and send them all.',
+			'Save a ticket with its lines and totals. RepairDesk does not say what happens to values left out, so read tickets.getDetails first and send everything back. There it is device.id for device, suplied for supplied, additional_notes, PreConditions and PostConditions under the same names, and crossId for the id of a part. Give each line its id, or 0 to add a line, and each part its id, or null to add a part. An id that is not on the ticket is refused, because RepairDesk would add the line or part a second time, on the bill too. A changed status can send the customer a message. The store can have texts and emails set up that go to the customer by themselves.',
 	},
 	'tickets.create': {
 		method: 'POST',
@@ -1702,6 +1704,13 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a ticket for a customer, with a line for each device. summary.customer_id names the customer. The store can have texts and emails set up that go to the customer by themselves.',
+	},
+	'tickets.getDetails': {
+		method: 'GET',
+		path: '/v1/tickets/{ticket_id}',
+		riskLevel: 'read',
+		description:
+			'Get one ticket with everything tickets.update takes: lines with their parts, supplied items, conditions, notes and services. crossId of a part is the id to give in Parts.',
 	},
 	'tickets.listTags': {
 		method: 'GET',

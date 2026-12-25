@@ -42,7 +42,7 @@ pnpm add @corsair-dev/repairdesk
 | `customers.listGroups` | `repairdesk.api.customers.listGroups` | `read` | List customer groups. |
 | `customers.listReferralSources` | `repairdesk.api.customers.listReferralSources` | `read` | List where customers can come from. |
 | `customers.search` | `repairdesk.api.customers.search` | `read` | Search customers by name, email or phone. |
-| `customers.update` | `repairdesk.api.customers.update` | `destructive` | Change a customer, consent to marketing included. Send every value you want to keep, because RepairDesk does not say what happens to those left out. Record consent only when the customer gave it. |
+| `customers.update` | `repairdesk.api.customers.update` | `destructive` | Change a customer, consent to marketing included. Send every value you want to keep, because RepairDesk does not say what happens to those left out. customers.get shows some under other names: group_id for cus_group_id, referred_by for refered_by, organization for orgonization, is_gdpr_compliant for gdpr_complianced, custom_fields for customer_custom_fields. Consent comes back as true or false and goes in as 1 or 0. It does not show marketing_call_consent, enable_loyalty, driving_licence, is_qbo or is_xero, so ask for those before you save. Record consent only when the customer gave it. |
 | `devices.createBrand` | `repairdesk.api.devices.createBrand` | `write` | Add a brand. |
 | `devices.createModel` | `repairdesk.api.devices.createModel` | `write` | Add a device model to a brand. |
 | `devices.list` | `repairdesk.api.devices.list` | `read` | List device models by brand and type. |
@@ -102,7 +102,7 @@ pnpm add @corsair-dev/repairdesk
 | `purchaseOrders.listOpenForSupplier` | `repairdesk.api.purchaseOrders.listOpenForSupplier` | `read` | List the open purchase orders of a supplier. |
 | `purchaseOrders.listStatuses` | `repairdesk.api.purchaseOrders.listStatuses` | `read` | List purchase order statuses. |
 | `purchaseOrders.setItems` | `repairdesk.api.purchaseOrders.setItems` | `destructive` | Set all lines of a purchase order. Send the id of a line to keep it; lines you leave out are removed. |
-| `purchaseOrders.update` | `repairdesk.api.purchaseOrders.update` | `write` | Change a purchase order. Only what you send changes. For its lines use purchaseOrders.setItems. |
+| `purchaseOrders.update` | `repairdesk.api.purchaseOrders.update` | `destructive` | Change a purchase order. Only what you send changes. status Cancelled cancels the order, and a new supplier_id sets the tax of the order again and can remove a second tax from its lines. For its lines use purchaseOrders.setItems. |
 | `purchaseOrders.updateStatus` | `repairdesk.api.purchaseOrders.updateStatus` | `write` | Change the name or color of a purchase order status. |
 | `reports.getAdjustment` | `repairdesk.api.reports.getAdjustment` | `read` | Get one stock adjustment. |
 | `reports.getCashDrawer` | `repairdesk.api.reports.getCashDrawer` | `read` | Get the cash registers and the current shift. |
@@ -133,7 +133,7 @@ pnpm add @corsair-dev/repairdesk
 | `services.findForDevice` | `repairdesk.api.services.findForDevice` | `read` | Find the repair services for a device, with their prices. |
 | `services.get` | `repairdesk.api.services.get` | `read` | Get one repair service. |
 | `services.list` | `repairdesk.api.services.list` | `read` | List repair services. |
-| `services.replace` | `repairdesk.api.services.replace` | `destructive` | Save a whole repair service. Fields you leave out are cleared, bundled parts and group prices included. Models and suggested accessories you leave out stay. |
+| `services.replace` | `repairdesk.api.services.replace` | `destructive` | Save a whole repair service. Fields you leave out are cleared, bundled parts and group prices included. services.get does not show customer_group_price or cost_price, so take them from the person: they cannot be read back. Models and suggested accessories you leave out stay. |
 | `services.setParts` | `repairdesk.api.services.setParts` | `destructive` | Replace the parts bundled with a repair service. |
 | `sms.getConversation` | `repairdesk.api.sms.getConversation` | `read` | Get one text conversation. |
 | `sms.getUnread` | `repairdesk.api.sms.getUnread` | `read` | Count unread text conversations. |
@@ -148,13 +148,14 @@ pnpm add @corsair-dev/repairdesk
 | `specialOrders.markReceived` | `repairdesk.api.specialOrders.markReceived` | `write` | Record the day a special order arrived. |
 | `subscriptions.get` | `repairdesk.api.subscriptions.get` | `read` | Get one subscription of a customer. |
 | `tickets.addNote` | `repairdesk.api.tickets.addNote` | `write` | Add an internal or diagnostic note to a ticket. type 0 is internal, 1 is diagnostic. |
-| `tickets.claimPartWarranty` | `repairdesk.api.tickets.claimPartWarranty` | `destructive` | Claim the warranty of a part used on a ticket line. |
+| `tickets.claimPartWarranty` | `repairdesk.api.tickets.claimPartWarranty` | `destructive` | Claim the warranty of a part used on a ticket line. Take part_id from the parts in tickets.getDetails; RepairDesk does not say whether it means their id or crossId. |
 | `tickets.convertToInvoice` | `repairdesk.api.tickets.convertToInvoice` | `destructive` | Turn a ticket into an invoice. |
 | `tickets.create` | `repairdesk.api.tickets.create` | `destructive` | Create a ticket for a customer, with a line for each device. summary.customer_id names the customer. The store can have texts and emails set up that go to the customer by themselves. |
 | `tickets.deleteItem` | `repairdesk.api.tickets.deleteItem` | `destructive` | Remove a line from a ticket. |
 | `tickets.deleteNote` | `repairdesk.api.tickets.deleteNote` | `destructive` | Delete a note of a ticket. |
 | `tickets.deleteTimeLog` | `repairdesk.api.tickets.deleteTimeLog` | `destructive` | Delete a time log. |
-| `tickets.get` | `repairdesk.api.tickets.get` | `read` | Get one ticket with its lines. |
+| `tickets.get` | `repairdesk.api.tickets.get` | `read` | Get one ticket with its lines. tickets.getDetails also shows the parts, conditions and notes. |
+| `tickets.getDetails` | `repairdesk.api.tickets.getDetails` | `read` | Get one ticket with everything tickets.update takes: lines with their parts, supplied items, conditions, notes and services. crossId of a part is the id to give in Parts. |
 | `tickets.getHistory` | `repairdesk.api.tickets.getHistory` | `read` | List what happened to a ticket. |
 | `tickets.getLinkedRecords` | `repairdesk.api.tickets.getLinkedRecords` | `read` | Get the invoices, estimates and other records linked to a ticket. |
 | `tickets.list` | `repairdesk.api.tickets.list` | `read` | List or filter tickets. |
@@ -174,7 +175,7 @@ pnpm add @corsair-dev/repairdesk
 | `tickets.setStatus` | `repairdesk.api.tickets.setStatus` | `destructive` | Move lines of a ticket to a status, from tickets.listStatuses. The store can have texts and emails set up that go to the customer by themselves. |
 | `tickets.startTimer` | `repairdesk.api.tickets.startTimer` | `write` | Start the repair timer of a ticket line. |
 | `tickets.stopTimer` | `repairdesk.api.tickets.stopTimer` | `write` | Stop the repair timer of a ticket line and log the time. |
-| `tickets.update` | `repairdesk.api.tickets.update` | `destructive` | Change a ticket with its lines and totals. Send summary with the ticket id, and each line with its id; a line without a known id is added. RepairDesk does not say what happens to values left out, so read the ticket first and send them all. |
+| `tickets.update` | `repairdesk.api.tickets.update` | `destructive` | Save a ticket with its lines and totals. RepairDesk does not say what happens to values left out, so read tickets.getDetails first and send everything back. There it is device.id for device, suplied for supplied, additional_notes, PreConditions and PostConditions under the same names, and crossId for the id of a part. Give each line its id, or 0 to add a line, and each part its id, or null to add a part. An id that is not on the ticket is refused, because RepairDesk would add the line or part a second time, on the bill too. A changed status can send the customer a message. The store can have texts and emails set up that go to the customer by themselves. |
 | `tickets.uploadAttachment` | `repairdesk.api.tickets.uploadAttachment` | `write` | Add a file to a ticket. It stays internal and does not show on the customer portal. |
 | `tradeIns.checkSerial` | `repairdesk.api.tradeIns.checkSerial` | `read` | Check whether an IMEI or serial number is used once. |
 | `tradeIns.convertToProduct` | `repairdesk.api.tradeIns.convertToProduct` | `destructive` | Turn a trade-in into stock. type 1 makes a new product with serial numbers and 3 one without; 2 and 4 add it to an existing product of that kind, which product_id names. |

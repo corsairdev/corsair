@@ -110,6 +110,7 @@ export const endpoints = {
 		addNote: operation('tickets.addNote'),
 		update: operation('tickets.update'),
 		create: operation('tickets.create'),
+		getDetails: operation('tickets.getDetails'),
 		listTags: operation('tickets.listTags'),
 		convertToInvoice: operation('tickets.convertToInvoice'),
 		sendEmail: operation('tickets.sendEmail'),

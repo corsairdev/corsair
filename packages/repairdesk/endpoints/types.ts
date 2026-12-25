@@ -16,10 +16,28 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The API reference leaves these open: custom fields and settings that differ per store.
 const open = z.json();
+// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+const done = z.union([
+	z.record(z.string(), z.json()),
+	z.array(z.json()),
+	z.literal(true),
+]);
 // The API reference leaves these open: custom fields and settings that differ per store.
 const map = z.record(z.string(), z.json());
 
 const day = z.iso.date();
+/** An amount or count. Replies give many of them as text, such as 184.11, so both go in. */
+const amount = z.union([
+	z.number(),
+	z.string().regex(/^-?\d+(\.\d+)?$/, 'Give a number'),
+]);
+/** A moment in Unix seconds. Milliseconds would be a date thousands of years away. */
+const unix = z
+	.union([z.number().int(), z.string().regex(/^\d+$/)])
+	.refine(
+		(value) => Number(value) >= 946_684_800 && Number(value) <= 4_102_444_800,
+		'Give Unix seconds, not milliseconds',
+	);
 
 const purchaseOrderItemInputInput = z.strictObject({
 	product_id: id.describe(
@@ -4510,7 +4528,9 @@ export const repairdeskEndpointInputSchemas = {
 					imei: z.string().optional(),
 					serial: z.string().optional(),
 					device: z.string().optional(),
-					category_id: id.optional(),
+					category_id: id
+						.optional()
+						.describe('Repair category ID to bind to the lead device line.'),
 					price: z.string().optional(),
 					serviceType: z.string().optional(),
 					tax: z.string().optional(),
@@ -4618,8 +4638,8 @@ export const repairdeskEndpointInputSchemas = {
 		manufacturer: z.number().int().optional(),
 		device: z.string().optional(),
 		in_stock: z.number().int().optional(),
-		cost_price: z.number().int().optional(),
-		price: z.number().int().optional(),
+		cost_price: amount.optional(),
+		price: amount.optional(),
 		tax_class: z.number().int().optional(),
 		tax_inclusive: z.number().int().optional(),
 		sku: z.string().optional(),
@@ -4629,7 +4649,7 @@ export const repairdeskEndpointInputSchemas = {
 		is_serialize: z.number().int().optional(),
 		reorder_level: z.string().optional(),
 		stock_warning: z.string().optional(),
-		minimum_price: z.string().optional(),
+		minimum_price: amount.optional(),
 		description: z.string().optional().describe('Short description.'),
 		notes: z
 			.string()
@@ -4647,11 +4667,11 @@ export const repairdeskEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Optional. Physical location / bin. Must match a name from GET /inventory/additionalinfo. Alias device_location is also accepted.',
+				'The physical location or bin, by its name in inventory.getOptions.',
 			),
 	}),
 	'products.uploadImages': z.strictObject({
-		inventory_id: id.describe('Inventory item ID. id is also accepted.'),
+		inventory_id: id.describe('The id of the product.'),
 		images: z
 			.array(FileInputSchema)
 			.min(1)
@@ -4715,54 +4735,78 @@ export const repairdeskEndpointInputSchemas = {
 			(value) => Object.keys(value).length > 1,
 			'Give at least one value to change',
 		),
-	'tradeIns.convertToProduct': z.strictObject({
-		type: z
-			.literal([1, 2, 3, 4])
-			.describe(
-				'How to convert the trade-in: 1 = create a new serialized item, 2 = add to an existing serialized item, 3 = create a new non-serialized item, 4 = add to an existing non-serialized item',
-			),
-		tradein_id: id.describe('ID of the trade-in item to convert'),
-		product_id: id
-			.optional()
-			.describe(
-				'ID of the existing inventory item to add to. Required when type is 2 or 4.',
-			),
-	}),
+	'tradeIns.convertToProduct': z
+		.strictObject({
+			type: z
+				.literal([1, 2, 3, 4])
+				.describe(
+					'How to convert the trade-in: 1 = create a new serialized item, 2 = add to an existing serialized item, 3 = create a new non-serialized item, 4 = add to an existing non-serialized item',
+				),
+			tradein_id: id.describe('ID of the trade-in item to convert'),
+			product_id: id
+				.optional()
+				.describe(
+					'ID of the existing inventory item to add to. Required when type is 2 or 4.',
+				),
+		})
+		.refine(
+			({ type, product_id }) =>
+				![2, 4].includes(type) || product_id !== undefined,
+			'Give product_id, the product to add it to',
+		),
 	'invoices.create': z.strictObject({
-		summary: z
-			.strictObject({
-				customer_id: id.optional(),
-				due_on: z.string().optional(),
-				created_date: z.string().optional(),
-			})
-			.optional(),
+		summary: z.strictObject({
+			customer_id: id,
+			due_on: unix
+				.optional()
+				.describe('When the invoice is due, in Unix seconds.'),
+			created_date: unix
+				.optional()
+				.describe('The day of the invoice, in Unix seconds.'),
+		}),
 		items: z
 			.array(
 				z.strictObject({
 					product_id: id.optional(),
 					sku: z.string().optional(),
 					name: z.string().optional(),
-					quantity: z.string().optional(),
+					quantity: amount.optional(),
 					description: z.string().optional(),
 					notes: z.string().optional(),
-					line_discount: z.string().optional(),
-					price: z.string().optional(),
-					gst: z.string().optional(),
-					taxclass: z.string().optional(),
+					line_discount: amount.optional(),
+					price: amount.optional(),
+					gst: amount.optional(),
+					taxclass: id.optional(),
 					serials: z.array(open).optional(),
 				}),
 			)
-			.optional(),
+			.min(1),
 	}),
 	'invoices.getDueAmount': z.strictObject({ invoice_id: segment }),
 	'invoices.addPayment': z.strictObject({
 		invoice_id: segment,
-		amount: z.number(),
-		method: z.string(),
+		amount: z
+			.number()
+			.positive()
+			.describe(
+				'The amount that was received, more than 0. The example of RepairDesk is 45.0; it does not name the unit.',
+			),
+		method: z
+			.string()
+			.describe(
+				'The name of a payment method, from invoices.listPaymentMethods.',
+			),
 		notes: z.string().optional(),
-		payment_date: z.number().int().optional(),
+		payment_date: unix
+			.optional()
+			.describe(
+				'When it was paid, in Unix seconds. Now when you leave it out.',
+			),
 		transaction_id: id.optional(),
-		type: z.string().optional(),
+		type: z
+			.string()
+			.optional()
+			.describe('The brand of the card, such as Visa, for a card payment.'),
 	}),
 	'devices.listNetworks': z.strictObject({}),
 	'invoices.listPaymentMethods': z.strictObject({}),
@@ -4816,12 +4860,12 @@ export const repairdeskEndpointInputSchemas = {
 	}),
 	'tickets.update': z.strictObject({
 		summary: z.strictObject({
-			id: id,
+			id: id.describe('The id of the ticket.'),
 			customer_id: id.optional(),
-			discount: z.number().optional(),
-			subtotal: z.number().optional(),
-			total_tax: z.number().optional(),
-			total: z.number().optional(),
+			discount: amount.optional(),
+			subtotal: amount.optional(),
+			total_tax: amount.optional(),
+			total: amount.optional(),
 			ticket_tag_id: id
 				.nullable()
 				.optional()
@@ -4831,13 +4875,24 @@ export const repairdeskEndpointInputSchemas = {
 		}),
 		devices: z.array(
 			z.strictObject({
-				id: id,
+				id: id.describe(
+					'The id of the line, from tickets.getDetails. 0 adds a new line.',
+				),
 				name: z.string(),
-				device: z.number().int(),
-				gst: z.number().optional(),
-				price: z.number().optional(),
-				status: z.string().optional(),
-				due_on: z.number().int().optional(),
+				device: id.describe(
+					'The id of the device model: device.id in tickets.getDetails.',
+				),
+				gst: amount.optional(),
+				price: amount.optional(),
+				status: z
+					.string()
+					.optional()
+					.describe(
+						'The status of the line. A changed one can send the customer a message.',
+					),
+				due_on: unix
+					.optional()
+					.describe('When the line is due, in Unix seconds.'),
 				imei: z.string().optional(),
 				repair_prod_id: id.optional(),
 				additional_notes: z.string().optional(),
@@ -4864,7 +4919,10 @@ export const repairdeskEndpointInputSchemas = {
 							result: z.string().optional(),
 						}),
 					)
-					.optional(),
+					.optional()
+					.describe(
+						'What the customer handed in: suplied in tickets.getDetails.',
+					),
 				repairProdItems: z
 					.array(
 						z.strictObject({ id: id.optional(), name: z.string().optional() }),
@@ -4873,21 +4931,31 @@ export const repairdeskEndpointInputSchemas = {
 				Parts: z
 					.array(
 						z.strictObject({
-							id: id.optional(),
+							id: id.nullable(),
 							product_id: id.optional(),
 							sku: z.string().optional(),
 							name: z.string().optional(),
-							price: z.number().optional(),
-							gst: z.number().optional(),
-							quantity: z.number().int().optional(),
-							is_special: z.number().int().optional(),
-							warranty: z.number().int().optional(),
+							price: amount.optional(),
+							gst: amount.optional(),
+							quantity: amount.optional(),
+							is_special: amount.optional(),
+							warranty: amount.optional(),
 							status: z.string().optional(),
 						}),
 					)
 					.optional(),
-				pre_image_urls: z.array(z.string()).optional(),
-				post_image_urls: z.array(z.string()).optional(),
+				pre_image_urls: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'Public URLs of pre-condition images (http/https). Images will be fetched and uploaded automatically. Max 15 MB per image. Supported formats: JPEG, PNG, GIF.',
+					),
+				post_image_urls: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'Public URLs of post-condition images (http/https). Images will be fetched and uploaded automatically. Max 15 MB per image. Supported formats: JPEG, PNG, GIF.',
+					),
 			}),
 		),
 	}),
@@ -4899,11 +4967,24 @@ export const repairdeskEndpointInputSchemas = {
 					public_comments: z.string().optional(),
 					public_comment_flag: z.number().int().optional(),
 					PreConditions: z.array(z.string()).optional(),
-					status: z.string().optional(),
-					PostPreCategory: z.string().optional(),
-					task_type: z.number().int().optional(),
-					gst: z.number().optional(),
-					device: z.string().optional(),
+					status: z
+						.string()
+						.optional()
+						.describe('The status of the line, from tickets.listStatuses.'),
+					PostPreCategory: id
+						.optional()
+						.describe(
+							'The id of the repair category, from devices.listCategories.',
+						),
+					task_type: z
+						.number()
+						.int()
+						.optional()
+						.describe('What is done: 0 repair, 1 claim warranty.'),
+					gst: amount.optional(),
+					device: id
+						.optional()
+						.describe('The id of the device model, from devices.list.'),
 					staff_comments: z.string().optional(),
 					warranty: z.string().optional(),
 					lineItemId: id.optional(),
@@ -4914,8 +4995,9 @@ export const repairdeskEndpointInputSchemas = {
 								name: z.string().optional(),
 							}),
 						)
-						.optional(),
-					line_discount: z.number().optional(),
+						.optional()
+						.describe('The repair services on this line, from services.list.'),
+					line_discount: amount.optional(),
 					taxclass: z.number().int().optional(),
 					device_location: z.string().optional(),
 					warranty_timeframe: z.string().optional(),
@@ -4924,8 +5006,8 @@ export const repairdeskEndpointInputSchemas = {
 							z.strictObject({
 								product_id: id.optional(),
 								name: z.string().optional(),
-								price: z.string().optional(),
-								quantity: z.number().int().optional(),
+								price: amount.optional(),
+								quantity: amount.optional(),
 								supplier: z.string().optional(),
 								warranty_timeframe: z.string().optional(),
 								warrenty: z.string().optional(),
@@ -4933,54 +5015,66 @@ export const repairdeskEndpointInputSchemas = {
 								sku: z.string().optional(),
 							}),
 						)
-						.optional(),
+						.optional()
+						.describe('The parts used for this line.'),
 					supplied: z.array(z.string()).optional(),
 					security_code: z.string().optional(),
 					network: z.string().optional(),
 					serial: z.string().optional(),
-					price: z.number().optional(),
-					due_on: z.number().int().optional(),
+					price: amount.optional(),
+					due_on: unix
+						.optional()
+						.describe('When the line is due, in Unix seconds.'),
 					tax_inclusive: z.string().optional(),
-					assigned_to: z.number().int().optional(),
+					assigned_to: z
+						.number()
+						.int()
+						.optional()
+						.describe('The id of the employee who does it.'),
 					repairCategId: id.optional(),
 					images: z.array(z.string()).optional(),
-					pre_image_urls: z.array(z.string()).optional(),
-					post_image_urls: z.array(z.string()).optional(),
+					pre_image_urls: z
+						.array(z.string())
+						.optional()
+						.describe(
+							'Public URLs of pre-condition images (http/https). Images will be fetched and uploaded automatically. Max 15 MB per image. Supported formats: JPEG, PNG, GIF.',
+						),
+					post_image_urls: z
+						.array(z.string())
+						.optional()
+						.describe(
+							'Public URLs of post-condition images (http/https). Images will be fetched and uploaded automatically. Max 15 MB per image. Supported formats: JPEG, PNG, GIF.',
+						),
 				}),
 			)
-			.optional(),
+			.min(1),
 		customFields: z
 			.array(
-				z.strictObject({
-					racknumber: z
-						.strictObject({
-							label: z.string().optional(),
-							value: z.string().optional(),
-						})
-						.optional(),
-					shipmentnum: z
-						.strictObject({
-							label: z.string().optional(),
-							value: z.string().optional(),
-						})
-						.optional(),
-				}),
+				z.record(
+					z.string(),
+					z.strictObject({
+						label: z.string().optional(),
+						value: z.string().optional(),
+					}),
+				),
 			)
-			.optional(),
-		summary: z
-			.strictObject({
-				signature: z.string().optional(),
-				how_did_u_find_us: z.string().optional(),
-				customer_id: id.optional(),
-				estimate_id: id.optional(),
-				employee_id: id.optional(),
-				ticket_tag_id: id
-					.nullable()
-					.optional()
-					.describe('Selected Ticket Tag id from GET /ticket/tickettags.'),
-			})
-			.optional(),
+			.optional()
+			.describe(
+				'Custom repair fields of the store, each by its own name, such as racknumber.',
+			),
+		summary: z.strictObject({
+			signature: z.string().optional(),
+			how_did_u_find_us: z.string().optional(),
+			customer_id: id,
+			estimate_id: id.optional(),
+			employee_id: id.optional(),
+			ticket_tag_id: id
+				.nullable()
+				.optional()
+				.describe('Selected Ticket Tag id from GET /ticket/tickettags.'),
+		}),
 	}),
+	'tickets.getDetails': z.strictObject({ ticket_id: segment }),
 	'tickets.listTags': z.strictObject({}),
 	'tickets.convertToInvoice': z.strictObject({ ticket_id: segment }),
 	'reports.getCashDrawer': z.strictObject({
@@ -5015,7 +5109,7 @@ export const repairdeskEndpointInputSchemas = {
 		mobile: z.string().describe('Recipient phone number (e.g. +1234567890)'),
 	}),
 	'tickets.uploadAttachment': z.strictObject({
-		ticket_id: id.describe("The ticket ID. Also accepts 'id' as alias."),
+		ticket_id: id.describe('The id of the ticket.'),
 		file: FileInputSchema.describe('The file, up to 15 MB.'),
 		notes: z
 			.string()
@@ -6235,26 +6329,14 @@ export const repairdeskEndpointOutputSchemas = {
 		data: z.array(
 			z.looseObject({
 				name: text.nullish(),
-				is_accumulative: count.nullish(),
 				type: z
 					.looseObject({ id: text.nullish(), name: text.nullish() })
 					.nullish(),
-				merchant_id: text.nullish(),
-				default_location_id: text.nullish(),
 				payment_type: text.nullish(),
 				Currency: text.nullish(),
-				publish_key: text.nullish(),
 				environment: text.nullish(),
 				is_show_on_checkout: count.nullish(),
 				TerminalName: text.nullish(),
-				collectTicketSignature: count.nullish(),
-				collectInvoiceSignature: count.nullish(),
-				TicketTittle: text.nullish(),
-				TicketTerms: text.nullish(),
-				InvoiceTittle: text.nullish(),
-				InvoiceTerms: text.nullish(),
-				Tipping: count.nullish(),
-				multipleTerminal: count.nullish(),
 			}),
 		),
 	}),
@@ -6374,6 +6456,250 @@ export const repairdeskEndpointOutputSchemas = {
 				)
 				.nullish(),
 			notification_message: text.nullish(),
+		}),
+	}),
+	'tickets.getDetails': z.looseObject({
+		success: flag.nullish(),
+		statusCode: count.nullish(),
+		message: text.nullish(),
+		data: z.looseObject({
+			summary: z
+				.looseObject({
+					id: text.nullish(),
+					order_id: text.nullish(),
+					subtotal: text.nullish(),
+					discount: text.nullish(),
+					discount_reason: text.nullish(),
+					discount_without_symbol: text.nullish(),
+					total_tax: text.nullish(),
+					total: text.nullish(),
+					total_without_symbol: text.nullish(),
+					subtotal_without_symbol: text.nullish(),
+					total_tax_without_symbol: text.nullish(),
+					created_date: count.nullish(),
+					modified_on: count.nullish(),
+					how_did_u_find_us: text.nullish(),
+					source: count.nullish(),
+					invoice: z
+						.looseObject({
+							isInvoice: flag.nullish(),
+							id: text.nullish(),
+							amount_due: text.nullish(),
+							amount_paid: text.nullish(),
+							payments: z.array(text).nullish(),
+						})
+						.nullish(),
+					customer: z
+						.looseObject({
+							fullName: text.nullish(),
+							cid: count.nullish(),
+							postcode: text.nullish(),
+							city: text.nullish(),
+							state: text.nullish(),
+							country: text.nullish(),
+							phone: text.nullish(),
+							mobile: text.nullish(),
+							orgonization: text.nullish(),
+							email: text.nullish(),
+							address1: text.nullish(),
+							address2: text.nullish(),
+							cus_group_id: text.nullish(),
+							first_name: text.nullish(),
+							last_name: text.nullish(),
+							custom_fields: z.array(text).nullish(),
+							refered_by: text.nullish(),
+							tax_class: text.nullish(),
+							customer_id_type: text.nullish(),
+							contact_person_relation: text.nullish(),
+							mobiles: z
+								.array(
+									z.looseObject({
+										value: text.nullish(),
+										isPrimary: count.nullish(),
+									}),
+								)
+								.nullish(),
+							phones: z
+								.array(
+									z.looseObject({
+										value: text.nullish(),
+										isPrimary: count.nullish(),
+									}),
+								)
+								.nullish(),
+							emails: z
+								.array(
+									z.looseObject({
+										value: text.nullish(),
+										isPrimary: count.nullish(),
+									}),
+								)
+								.nullish(),
+							customer_group_name: text.nullish(),
+							third_party_enabled: text.nullish(),
+							customerGroupPricing: z
+								.looseObject({
+									repair: text.nullish(),
+									unlocking: text.nullish(),
+									accessories: text.nullish(),
+									trade_in: text.nullish(),
+									casual: text.nullish(),
+								})
+								.nullish(),
+							priority_tax_class: text.nullish(),
+						})
+						.nullish(),
+					created_by: z
+						.looseObject({
+							id: text.nullish(),
+							fullname: text.nullish(),
+							image: text.nullish(),
+						})
+						.nullish(),
+					ticketLabels: z
+						.array(z.looseObject({ id: text.nullish(), name: text.nullish() }))
+						.nullish(),
+					overall_discount_applied: count.nullish(),
+					payments: z
+						.looseObject({ estimate_profit: text.nullish() })
+						.nullish(),
+					ticketTag: z
+						.looseObject({ id: text.nullish(), value: text.nullish() })
+						.nullish(),
+				})
+				.nullish(),
+			devices: z
+				.array(
+					z.looseObject({
+						item_type: count.nullish(),
+						repairProdItems: z
+							.array(
+								z.looseObject({ name: text.nullish(), id: text.nullish() }),
+							)
+							.nullish(),
+						id: text.nullish(),
+						imei: text.nullish(),
+						device: z
+							.looseObject({ id: text.nullish(), name: text.nullish() })
+							.nullish(),
+						warranty: text.nullish(),
+						warranty_timeframe: count.nullish(),
+						status: z.looseObject({ name: text.nullish() }).nullish(),
+						due_on: count.nullish(),
+						collected_date: flag.nullish(),
+						PostPreCategory: count.nullish(),
+						PostPreCategoryName: text.nullish(),
+						deviceCategory: count.nullish(),
+						deviceCategoryName: text.nullish(),
+						price: text.nullish(),
+						line_discount: text.nullish(),
+						line_discount_reason: text.nullish(),
+						gst: text.nullish(),
+						tax_inclusive: count.nullish(),
+						symbol_price: text.nullish(),
+						symbol_gst: text.nullish(),
+						symbol_line_discount: text.nullish(),
+						total: text.nullish(),
+						assigned_to: z
+							.looseObject({
+								id: text.nullish(),
+								fullname: text.nullish(),
+								image: text.nullish(),
+							})
+							.nullish(),
+						created_on: count.nullish(),
+						taxclass: z
+							.looseObject({ id: text.nullish(), name: text.nullish() })
+							.nullish(),
+						device_location: z.looseObject({ name: text.nullish() }).nullish(),
+						serial: text.nullish(),
+						task_type: z
+							.looseObject({ id: text.nullish(), name: text.nullish() })
+							.nullish(),
+						suplied: z.array(text).nullish(),
+						name: text.nullish(),
+						manufacturer_id: text.nullish(),
+						is_labor_category: count.nullish(),
+						additional_notes: text.nullish(),
+						quantity: text.nullish(),
+						name_with_device_and_manufacturer: text.nullish(),
+						manufacturer_name: text.nullish(),
+						device_name: text.nullish(),
+						PreConditions: z.array(text).nullish(),
+						PostConditions: z.array(text).nullish(),
+						custom_fields: z
+							.array(
+								z.looseObject({
+									name: text.nullish(),
+									label: text.nullish(),
+									value: text.nullish(),
+								}),
+							)
+							.nullish(),
+						PreConditions_images: z.array(text).nullish(),
+						PostConditions_images: z.array(text).nullish(),
+						parts: z
+							.array(
+								z.looseObject({
+									id: text.nullish(),
+									name: text.nullish(),
+									sku: text.nullish(),
+									crossId: text.nullish(),
+									quantity: count.nullish(),
+									status: text.nullish(),
+									retail_price: text.nullish(),
+									price: text.nullish(),
+									gst: text.nullish(),
+									in_stock: text.nullish(),
+									item_serials: text.nullish(),
+									tax_class: z
+										.looseObject({
+											tax_class: open.nullish(),
+											id: open.nullish(),
+											tax_percent: open.nullish(),
+											tax_inclusive: open.nullish(),
+										})
+										.nullish(),
+									warranty: text.nullish(),
+									warranty_timeframe: count.nullish(),
+									supplier: text.nullish(),
+									is_special: text.nullish(),
+									special_status: text.nullish(),
+									manufacturer_id: text.nullish(),
+									manufacturer_name: text.nullish(),
+								}),
+							)
+							.nullish(),
+					}),
+				)
+				.nullish(),
+			hostory: z
+				.array(
+					z.looseObject({
+						description: text.nullish(),
+						creationdate: count.nullish(),
+					}),
+				)
+				.nullish(),
+			notes: z
+				.array(
+					z.looseObject({
+						tittle: text.nullish(),
+						is_flag: text.nullish(),
+						id: text.nullish(),
+						type: count.nullish(),
+						user: text.nullish(),
+						msg_text: text.nullish(),
+						image: text.nullish(),
+						created_on: count.nullish(),
+						devicename: text.nullish(),
+						deviceId: text.nullish(),
+						parent: text.nullish(),
+					}),
+				)
+				.nullish(),
+			unlocks: z.array(text).nullish(),
+			accessory: z.array(text).nullish(),
 		}),
 	}),
 	'tickets.listTags': z.looseObject({

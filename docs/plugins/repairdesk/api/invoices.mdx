@@ -26,12 +26,12 @@ await corsair.repairdesk.api.invoices.addPayment({ invoice_id: 'abc123', amount:
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `invoice_id` | `string \| number` | Yes | — |
-| `amount` | `number` | Yes | — |
-| `method` | `string` | Yes | — |
+| `amount` | `number` | Yes | The amount that was received, more than 0. The example of RepairDesk is 45.0; it does not name the unit. |
+| `method` | `string` | Yes | The name of a payment method, from invoices.listPaymentMethods. |
 | `notes` | `string` | No | — |
-| `payment_date` | `number` | No | — |
+| `payment_date` | `number \| string` | No | When it was paid, in Unix seconds. Now when you leave it out. |
 | `transaction_id` | `string \| number` | No | — |
-| `type` | `string` | No | — |
+| `type` | `string` | No | The brand of the card, such as Visa, for a card payment. |
 
 
 
@@ -112,17 +112,17 @@ await corsair.repairdesk.api.invoices.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `summary` | `object` | No | — |
-| `items` | `object[]` | No | — |
+| `summary` | `object` | Yes | — |
+| `items` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="summary full type">
 
 ```text
 {
-  customer_id?: string | number,
-  due_on?: string,
-  created_date?: string
+  customer_id: string | number,
+  due_on?: number | string,
+  created_date?: number | string
 }
 ```
 </Accordion>
@@ -134,13 +134,13 @@ await corsair.repairdesk.api.invoices.create({
   product_id?: string | number,
   sku?: string,
   name?: string,
-  quantity?: string,
+  quantity?: number | string,
   description?: string,
   notes?: string,
-  line_discount?: string,
-  price?: string,
-  gst?: string,
-  taxclass?: string,
+  line_discount?: number | string,
+  price?: number | string,
+  gst?: number | string,
+  taxclass?: string | number,
   serials?: JsonValue[]
 }[]
 ```
@@ -708,27 +708,15 @@ await corsair.repairdesk.api.invoices.listPaymentMethods({});
 ```text
 {
   name?: string | number | null,
-  is_accumulative?: number | string | null,
   type?: {
     id?: string | number | null,
     name?: string | number | null
   } | null,
-  merchant_id?: string | number | null,
-  default_location_id?: string | number | null,
   payment_type?: string | number | null,
   Currency?: string | number | null,
-  publish_key?: string | number | null,
   environment?: string | number | null,
   is_show_on_checkout?: number | string | null,
-  TerminalName?: string | number | null,
-  collectTicketSignature?: number | string | null,
-  collectInvoiceSignature?: number | string | null,
-  TicketTittle?: string | number | null,
-  TicketTerms?: string | number | null,
-  InvoiceTittle?: string | number | null,
-  InvoiceTerms?: string | number | null,
-  Tipping?: number | string | null,
-  multipleTerminal?: number | string | null
+  TerminalName?: string | number | null
 }[]
 ```
 </Accordion>

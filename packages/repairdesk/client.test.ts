@@ -90,6 +90,10 @@ test('leaves the keys of the payment provider out', async () => {
 				ApiKey: 'private',
 				BerearToken: 'private',
 				SignatureKey: 'private',
+				BearerToken: 'private',
+				api_key: 'private',
+				webhook_secret: 'private',
+				merchant: 'private',
 			},
 		],
 	});
@@ -135,7 +139,15 @@ test('leaves device codes, PINs and signatures out', async () => {
 		data: {
 			id: 1,
 			signature: 'private',
-			items: [{ security_code: 'private' }],
+			items: [
+				{
+					security_code: 'private',
+					unlock_code: 'private',
+					UnlockCode: 'private',
+					device_password: 'private',
+					access_token: 'private',
+				},
+			],
 		},
 	});
 	const ticket = await api.tickets.get({ ticket_id: '1' });
@@ -155,6 +167,7 @@ test('needs approval for money, messages and calls that replace', async () => {
 		'invoices.create',
 		'invoices.addPayment',
 		'purchaseOrders.create',
+		'purchaseOrders.update',
 		'purchaseOrders.setItems',
 		'products.adjustStock',
 		'services.create',
@@ -171,5 +184,114 @@ test('needs approval for money, messages and calls that replace', async () => {
 	await expect(
 		api.serials.deleteMany({ product_id: '1', ids: [] }),
 	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+
+describe('tickets.update', () => {
+	const line = { id: '3932', name: 'Repair', device: '1', price: '200.50' };
+	const part = { name: 'Screen', price: 225, quantity: 1 };
+	const ticket = () =>
+		reply({
+			success: true,
+			statusCode: 200,
+			data: {
+				summary: { id: 2327 },
+				devices: [{ id: '3932', parts: [{ id: '7516552', crossId: '604' }] }],
+			},
+		});
+	const update = (Parts: object[], id: string | number = line.id) =>
+		api.tickets.update({
+			summary: { id: 2327 },
+			devices: [{ ...line, id, Parts }],
+		} as never);
+
+	test('sends known parts with their id and new ones without', async () => {
+		ticket();
+		reply({ success: true, statusCode: 200, data: {} });
+		await update([
+			{ id: '604', ...part },
+			{ id: null, ...part },
+		]);
+		expect(
+			mock.mock.calls.map(([to, init]) => [init?.method, String(to)]),
+		).toEqual([
+			['GET', 'https://api.repairdesk.co/api/web/v1/tickets/2327'],
+			['PUT', 'https://api.repairdesk.co/api/web/v1/ticket/updateticket'],
+		]);
+		expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+			summary: { id: 2327 },
+			devices: [{ ...line, Parts: [{ id: '604', ...part }, part] }],
+		});
+	});
+	test('never sends a part or line RepairDesk would add again', async () => {
+		await expect(update([part])).rejects.toThrow('Parts.0.id');
+		expect(mock).not.toHaveBeenCalled();
+		// The id of the part in the reply is not the one an update takes.
+		ticket();
+		await expect(update([{ id: '7516552', ...part }])).rejects.toThrow(
+			'Use the crossId from tickets.getDetails',
+		);
+		ticket();
+		await expect(update([], 77)).rejects.toThrow('no line of this ticket');
+		reply({ success: true, statusCode: 200, data: {} });
+		await expect(update([])).rejects.toThrow('Nothing was changed');
+		reply({ success: false, statusCode: 404 });
+		await expect(update([])).rejects.toMatchObject({ status: 404 });
+		expect(mock.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+			true,
+		);
+	});
+	test('adds a new line with id 0', async () => {
+		ticket();
+		reply({ success: true, statusCode: 200, data: {} });
+		await update([{ id: null, ...part }], 0);
+		expect(mock).toHaveBeenCalledTimes(2);
+	});
+});
+
+test('takes a refusal inside data for a refusal', async () => {
+	reply({ statusCode: 200, message: '', data: { success: false } });
+	await expect(api.customers.delete({ customer_id: '1' })).rejects.toThrow(
+		'the answer reports an error',
+	);
+});
+
+test('takes the custom fields of any store, and the numbers of the vendor', async () => {
+	const summary = { customer_id: '376' };
+	reply({ success: true, statusCode: 200, data: {} });
+	const customFields = [{ color: { label: 'Color', value: 'red' } }];
+	const ticket = { summary, devices: [{ device: '1' }], customFields };
+	await api.tickets.create(ticket);
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual(ticket);
+	reply({ success: true, statusCode: 200, data: {} });
+	await api.invoices.create({
+		summary: { customer_id: 388, due_on: 1472122800 },
+		items: [{ product_id: 1742698, quantity: 2, price: 20 }],
+	});
+	reply({ success: true, statusCode: 200, data: {} });
+	await api.products.create({ name: 'Cable', price: 19.99, cost_price: 7.5 });
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+
+test('refuses money calls without what they need', async () => {
+	await expect(api.tickets.create({} as never)).rejects.toThrow();
+	await expect(
+		api.invoices.create({ summary: { customer_id: 1 }, items: [] }),
+	).rejects.toThrow('items');
+	const payment = { invoice_id: '1', method: 'Cash' };
+	for (const amount of [0, -45])
+		await expect(
+			api.invoices.addPayment({ ...payment, amount }),
+		).rejects.toThrow('amount');
+	await expect(
+		api.invoices.addPayment({
+			...payment,
+			amount: 45,
+			payment_date: 1472122800000,
+		}),
+	).rejects.toThrow('not milliseconds');
+	await expect(
+		api.tradeIns.convertToProduct({ type: 2, tradein_id: 1 }),
+	).rejects.toThrow('Give product_id');
 	expect(mock).not.toHaveBeenCalled();
 });

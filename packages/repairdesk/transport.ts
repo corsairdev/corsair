@@ -100,7 +100,9 @@ function parse(text: string) {
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
 	const { error, errors, success, ok } = Object(data);
+	const inner = Object(Object(data).data);
 	return (
+		inner.success === false ||
 		success === false ||
 		ok === false ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))

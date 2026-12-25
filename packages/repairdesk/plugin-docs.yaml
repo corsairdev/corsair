@@ -25,17 +25,18 @@ overviewNote: 'In RepairDesk, open Settings > Store > API Access > API Tokens an
 
 
   Lists take page and pagesize, at most 100 rows, or 50 for conversations of texts. Dates in filters are YYYY-MM-DD,
-  and a period is a list of two days: the first and the last. RepairDesk allows 180 calls a minute for a store.
+  except in reports.listTransactions, which takes Unix seconds, and a period is a list of two days: the first and
+  the last. RepairDesk allows 180 calls a minute for a store.
 
 
   A ticket has lines, one for each device or repair. tickets.create makes a ticket; tickets.setStatus, tickets.addNote
-  and the other small operations change one thing on it. Moving a line to another status can send the customer a
-  text or email when the store has set that up.
+  and the other small operations change one thing on it. tickets.update saves a whole ticket: read tickets.getDetails
+  first. Moving a line to another status can send the customer a text or email when the store has set that up.
 
 
-  Security codes that customers leave for their devices, access PINs of employees and signatures are left out of
-  replies. RepairDesk has no webhooks in its API, so this plugin has no events: poll the lists with updated_since,
-  or tickets.listChanges and inventory.listChanges.
+  Security codes that customers leave for their devices, access PINs of employees, licence and ID numbers, signatures
+  and the keys of the payment provider are left out of replies. RepairDesk has no webhooks in its API, so this plugin
+  has no events: tickets.listChanges and inventory.listChanges give what changed since a moment (updated_since).
 
 
   [RepairDesk API reference](https://api-docs.repairdesk.co/)'
@@ -728,72 +729,28 @@ apiExamples:
       summary:
         id: 2327
         customer_id: 376
-        discount: 20.0
-        subtotal: 250.0
-        total_tax: 15.0
-        total: 145.0
-        ticket_tag_id: 12
       devices:
       - id: 3932
         name: Mobile Repair
         device: 1
-        gst: 50.0
         price: 200.5
-        status: test updated
-        due_on: 1735689600
-        imei: '123456789012313'
-        repair_prod_id: '55852717'
-        additional_notes: Handle with care - premium screen
-        PreConditions:
-        - name: Power Button
-          result: 1
-        - name: Volume Button
-          result: 0
-        - name: Touch Functionality
-          result: 1
-        PostConditions:
-        - name: Power Button
-          result: 1
-        - name: Volume Button
-          result: 1
-        - name: Touch Functionality
-          result: 1
-        supplied:
-        - name: Battery
-          result: '1'
-        - name: Charger
-          result: '1'
-        - name: Sim Card
-          result: '1'
-        - name: Memory Card
-          result: '0'
-        repairProdItems:
-        - id: '19445611'
-          name: New device mob updated
-        - id: '7702241'
-          name: Mic Replacement updated
+        status: In Progress
         Parts:
         - id: 604
-          product_id: 55844369
-          sku: '1055997'
-          name: test inventory part updated
-          price: 225.0
-          gst: 2.5
-          quantity: 100
-          is_special: 0
-          warranty: 10
-          status: Used (updated)
-        pre_image_urls:
-        - https://example.com/new-pre-image.jpg
-        post_image_urls: []
+          name: Screen
+          price: 225
+          quantity: 1
   tickets.create:
     args:
-      summary:
-        customer_id: '376'
       devices:
       - device: '1'
         status: In Progress
         price: 120
+      summary:
+        customer_id: '376'
+  tickets.getDetails:
+    args:
+      ticket_id: abc123
   tickets.listTags:
     args: {}
   tickets.convertToInvoice:
