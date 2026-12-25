@@ -249,6 +249,7 @@ export const BaseProviders = [
 	'callingly',
 	'callpage',
 	'callrail',
+	'calltrackingmetrics',
 	'campaigncleaner',
 	'campaignmonitor',
 	'campayn',
@@ -2098,6 +2099,7 @@ export const ProviderDisplayNames = {
 	callingly: 'Callingly',
 	callpage: 'CallPage',
 	callrail: 'CallRail',
+	calltrackingmetrics: 'CallTrackingMetrics',
 	campaigncleaner: 'Campaign Cleaner',
 	campaignmonitor: 'Campaign Monitor',
 	campayn: 'Campayn',
@@ -3954,6 +3956,7 @@ export type AllProviders =
 	| 'callingly'
 	| 'callpage'
 	| 'callrail'
+	| 'calltrackingmetrics'
 	| 'campaigncleaner'
 	| 'campaignmonitor'
 	| 'campayn'
