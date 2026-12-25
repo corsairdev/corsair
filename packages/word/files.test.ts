@@ -340,6 +340,24 @@ describe('files.edit', () => {
 		);
 	});
 
+	it('limits what a list of edits adds together, not only each one', async () => {
+		const grow = (find: string, to: string) => ({
+			action: 'replaceText' as const,
+			find,
+			replace: to.repeat(100_000),
+		});
+		await expect(
+			api().edit({
+				file: given(createDocument('a '.repeat(15))),
+				edits: [
+					grow('a', 'b'),
+					{ ...grow('b b', 'c'), replace: 'b b' },
+					grow(' ', 'd'),
+				],
+			}),
+		).rejects.toThrow('These edits together add more than 2000000 characters');
+	});
+
 	it('stays quick with a long insert', async () => {
 		const markdown = Array.from({ length: 4000 }, (_, i) => `P${i}`).join(
 			'\n\n',
