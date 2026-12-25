@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair/core';
-import { clinicaltrials } from './index';
+import { clinicaltrials, clinicaltrialsEndpointInputSchemas } from './index';
 
 const { api } = createCorsair({
 	plugins: [clinicaltrials({ permissions: { mode: 'open' } })],
@@ -66,6 +66,34 @@ it.each([
 		.mockResolvedValue(new Response(line, { status: 400 }));
 	await expect(api.studies.search({ condition: 'x' })).rejects.toThrow(advice);
 });
+it('closes the first reply before it follows', async () => {
+	const cancel = jest.fn();
+	const first = new Response(new ReadableStream({ cancel }), {
+		status: 301,
+		headers: { location: '/api/v2/studies/NCT00585533' },
+	});
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(first)
+		.mockImplementationOnce(async () => {
+			expect(cancel).toHaveBeenCalledTimes(1);
+			return Response.json(study);
+		});
+	await expect(api.studies.get({ nct_id: 'NCT00204724' })).resolves.toEqual(
+		study,
+	);
+});
+it('searches near a point when an adapter has read the inputs before', async () => {
+	const sent = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ studies: [study] }));
+	const near = { latitude: 42.36, longitude: -71.06, miles: 10 };
+	const input = clinicaltrialsEndpointInputSchemas['studies.search'];
+	await api.studies.search(input.parse({ near }));
+	expect(
+		new URL(String(sent.mock.calls[0]?.[0])).searchParams.get('filter.geo'),
+	).toBe('distance(42.36,-71.06,10mi)');
+});
 it('writes very small numbers in full', async () => {
 	const sent = jest
 		.spyOn(globalThis, 'fetch')
@@ -99,4 +127,11 @@ it('says in an empty reply what to check, and only there', async () => {
 	expect(note).not.toContain('asthma');
 	expect((await read({ studies: [] })).note).toBe(note);
 	expect(await read({ studies: [study] })).not.toHaveProperty('note');
+	// The registry's own answer after a last page that was full, seen on 2026-12-25.
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ studies: [] }));
+	await expect(
+		api.studies.search({ condition: 'diabetes', page_token: 'last' }),
+	).resolves.toEqual({ studies: [] });
 });

@@ -11,7 +11,7 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	output: O,
 	route: (args: z.output<I>) => Request,
 	/** Says what to check when a reply is empty, because a mistake in the request can look the same. */
-	emptyNote?: (reply: z.output<O>) => string | undefined,
+	emptyNote?: (reply: z.output<O>, args: z.output<I>) => string | undefined,
 ) {
 	const endpoint: CorsairEndpoint<
 		ClinicalTrialsContext,
@@ -30,7 +30,7 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				`ClinicalTrials.gov sent an unexpected reply at ${result.error.issues[0]?.path.join('.') || 'response'}.`,
 			);
-		const note = emptyNote?.(result.data);
+		const note = emptyNote?.(result.data, parsed.data);
 		return note ? Object.assign({ note }, result.data) : result.data;
 	};
 	return { description, input, output, endpoint };

@@ -34,6 +34,7 @@ function call(id: Operation, args: object): Promise<unknown> {
 	const [group = '', action = ''] = id.split('.');
 	return Reflect.get(Reflect.get(api, group), action)(args);
 }
+// Replies differ by operation, and some are wrong on purpose, so no single type fits.
 function reply(value: unknown, init?: ResponseInit) {
 	const body = typeof value === 'string' ? value : JSON.stringify(value);
 	return jest
@@ -78,6 +79,11 @@ describe.each(operations)('%s', (id) => {
 		const { input } = clinicaltrialsEndpointSchemas[id];
 		expect(input.safeParse(docs.apiExamples[id]?.args).success).toBe(true);
 		expect(input.safeParse({ ...wire[id].args, nope: 1 }).success).toBe(false);
+	});
+	it('reads its inputs the same when an adapter has read them before', () => {
+		const { input } = clinicaltrialsEndpointSchemas[id];
+		const once = input.parse(wire[id].args);
+		expect(input.parse(once)).toEqual(once);
 	});
 	it('refuses a reply of the wrong shape', async () => {
 		if (wire[id].accept === '*/*') return; // Any bytes are a file.

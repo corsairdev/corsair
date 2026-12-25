@@ -26,6 +26,8 @@ const decimal = (value: number) =>
 		useGrouping: false,
 		maximumFractionDigits: 20,
 	});
+const distance = (n: { latitude: number; longitude: number; miles: number }) =>
+	`distance(${decimal(n.latitude)},${decimal(n.longitude)},${decimal(n.miles)}mi)`;
 const nctId = z
 	.string()
 	.trim()
@@ -51,12 +53,12 @@ const status = z.enum([
 	'WITHHELD',
 	'UNKNOWN',
 ]);
-/** The registry answers a slip in the words in the same way as a search without studies. */
-const nothingFound = (reply: {
-	studies: object[];
-	totalCount?: number | null;
-}) =>
-	reply.studies.length || reply.totalCount
+/** The registry answers a slip in the words in the same way as a search without studies. The page after a full last one is empty too. */
+const nothingFound = (
+	reply: { studies: object[]; totalCount?: number | null },
+	{ page_token }: { page_token?: string },
+) =>
+	reply.studies.length || reply.totalCount || page_token
 		? undefined
 		: 'No study matches every input. That can be a slip in the request: small and, or and not are read as words, so write them in capitals. A misspelled word, an NCT number that does not exist and an unknown value in agg_filters find nothing either. Try fewer inputs before you say that there are no studies.';
 
@@ -67,12 +69,12 @@ const operations = {
 			condition: words
 				.optional()
 				.describe(
-					'Condition or disease. Plain words work, and AND, OR, NOT in capitals, brackets and "exact phrases" too. Small ones are read as words: diabetes or asthma finds 9 studies, diabetes OR asthma 30,000.',
+					'Condition or disease. Plain words work, and AND, OR, NOT in capitals, brackets and "exact phrases" too. Small ones are read as words: in December 2026 diabetes or asthma found 9 studies, and diabetes OR asthma 30,045.',
 				),
 			intervention: words
 				.optional()
 				.describe(
-					'Drug, device, procedure or other treatment. Plain words work, and AND, OR, NOT in capitals, brackets and "exact phrases" too. Small ones are read as words: diabetes or asthma finds 9 studies, diabetes OR asthma 30,000.',
+					'Drug, device, procedure or other treatment. Plain words work, and AND, OR, NOT in capitals, brackets and "exact phrases" too. Small ones are read as words, such as diabetes or asthma.',
 				),
 			term: words
 				.optional()
@@ -109,10 +111,6 @@ const operations = {
 					longitude: z.number().min(-180).max(180),
 					miles: z.number().positive(),
 				})
-				.transform(
-					(n) =>
-						`distance(${decimal(n.latitude)},${decimal(n.longitude)},${decimal(n.miles)}mi)`,
-				)
 				.optional()
 				.describe(
 					'Only studies with a site within this many miles of a point. The status is the one of the study. A site near by can be closed or not open yet: ask for LocationCity, LocationStatus and LocationContactName in fields, and check the site.',
@@ -183,7 +181,7 @@ const operations = {
 				'query.id': a.study_id,
 				'query.patient': a.patient,
 				'filter.overallStatus': a.status?.join(','),
-				'filter.geo': a.near,
+				'filter.geo': a.near && distance(a.near),
 				'filter.ids': a.nct_ids?.join(','),
 				'filter.advanced': a.advanced,
 				aggFilters: a.agg_filters,
@@ -219,7 +217,7 @@ const operations = {
 		'Get a study as a citation in RIS format, for tools such as Zotero, EndNote or Mendeley.',
 		z.strictObject({
 			nct_id: nctId.describe(
-				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare.',
+				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so compare it with studies.get and the field NCTId.',
 			),
 		}),
 		exported,
@@ -233,7 +231,7 @@ const operations = {
 		'Get a study as a CSV table with a header row and one row.',
 		z.strictObject({
 			nct_id: nctId.describe(
-				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare.',
+				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so compare it with studies.get and the field NCTId.',
 			),
 		}),
 		exported,
@@ -247,7 +245,7 @@ const operations = {
 		'Get a study as a FHIR bundle, for health record systems.',
 		z.strictObject({
 			nct_id: nctId.describe(
-				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so ask for NCTId and compare.',
+				'NCT number, such as NCT04512547. An old number of a merged study works too: the study comes back under its new number, so compare it with studies.get and the field NCTId.',
 			),
 		}),
 		FhirBundle,

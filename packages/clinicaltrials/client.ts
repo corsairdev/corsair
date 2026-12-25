@@ -87,7 +87,10 @@ export async function request({
 			response.status === 301
 				? currentStudy(url, response.headers.get('location'))
 				: undefined;
-		if (next) response = await fetch(next, init);
+		if (next) {
+			await response.body?.cancel();
+			response = await fetch(next, init);
+		}
 		text = await read(response);
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
