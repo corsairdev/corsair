@@ -103,6 +103,7 @@ export const BaseProviders = [
 	'apisports',
 	'apitemplate',
 	'apollo',
+	'appcues',
 	'appointo',
 	'appveyor',
 	'appwrite',
@@ -118,6 +119,7 @@ export const BaseProviders = [
 	'assemblyai',
 	'asticaai',
 	'asyncinterview',
+	'atera',
 	'athenahealth',
 	'attentive',
 	'attio',
@@ -150,6 +152,7 @@ export const BaseProviders = [
 	'basin',
 	'beaconstac',
 	'beamer',
+	'beds24',
 	'beehiiv',
 	'beeminder',
 	'benchmarkemail',
@@ -257,6 +260,7 @@ export const BaseProviders = [
 	'canva',
 	'canvas',
 	'capsulecrm',
+	'captivate',
 	'capturekit',
 	'carbone',
 	'cardly',
@@ -779,10 +783,13 @@ export const BaseProviders = [
 	'onfleet',
 	'ontraport',
 	'ovhcloud',
+	'ownerrez',
 	'partnerstack',
 	'pipefy',
+	'planday',
 	'plugandpay',
 	'productive',
+	'publer',
 	'rezdy',
 	'rocketchat',
 	'sakari',
@@ -793,7 +800,9 @@ export const BaseProviders = [
 	'signoz',
 	'simplybook',
 	'slicktext',
+	'smoobu',
 	'strapi',
+	'surveysparrow',
 	'systemeio',
 	'tawkto',
 	'teamupcalendar',
@@ -1488,6 +1497,7 @@ export const BaseProviders = [
 	'seventeentrack',
 	'sharefile',
 	'sharepoint',
+	'sharetribe',
 	'shipbob',
 	'shipday',
 	'shipengine',
@@ -1530,6 +1540,7 @@ export const BaseProviders = [
 	'smartlead',
 	'smartrecruiters',
 	'smartsheet',
+	'smartsuite',
 	'smolmachines',
 	'smsalert',
 	'smtp2go',
@@ -1799,6 +1810,7 @@ export const BaseProviders = [
 	'workato',
 	'workday',
 	'workdayadaptiveplanning',
+	'workflowy',
 	'workiom',
 	'workiz',
 	'workos',
@@ -1958,6 +1970,7 @@ export const ProviderDisplayNames = {
 	apisports: 'API-Sports',
 	apitemplate: 'APITemplate',
 	apollo: 'Apollo',
+	appcues: 'Appcues',
 	appointo: 'Appointo',
 	appveyor: 'AppVeyor',
 	appwrite: 'Appwrite',
@@ -1973,6 +1986,7 @@ export const ProviderDisplayNames = {
 	assemblyai: 'AssemblyAI',
 	asticaai: 'Astica AI',
 	asyncinterview: 'Async Interview',
+	atera: 'Atera',
 	athenahealth: 'athenahealth',
 	attentive: 'Attentive',
 	attio: 'Attio',
@@ -2005,6 +2019,7 @@ export const ProviderDisplayNames = {
 	basin: 'Basin',
 	beaconstac: 'Beaconstac',
 	beamer: 'Beamer',
+	beds24: 'Beds24',
 	beehiiv: 'beehiiv',
 	beeminder: 'Beeminder',
 	benchmarkemail: 'BenchmarkEmail',
@@ -2112,6 +2127,7 @@ export const ProviderDisplayNames = {
 	canva: 'Canva',
 	canvas: 'Canvas LMS',
 	capsulecrm: 'Capsule CRM',
+	captivate: 'Captivate',
 	capturekit: 'CaptureKit',
 	carbone: 'Carbone',
 	cardly: 'Cardly',
@@ -2634,10 +2650,13 @@ export const ProviderDisplayNames = {
 	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	ownerrez: 'OwnerRez',
 	partnerstack: 'PartnerStack',
 	pipefy: 'Pipefy',
+	planday: 'Planday',
 	plugandpay: 'Plug&Pay',
 	productive: 'Productive',
+	publer: 'Publer',
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
 	sakari: 'Sakari',
@@ -2648,7 +2667,9 @@ export const ProviderDisplayNames = {
 	signoz: 'SigNoz',
 	simplybook: 'SimplyBook.me',
 	slicktext: 'SlickText',
+	smoobu: 'Smoobu',
 	strapi: 'Strapi',
+	surveysparrow: 'SurveySparrow',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
@@ -3343,6 +3364,7 @@ export const ProviderDisplayNames = {
 	seventeentrack: '17TRACK',
 	sharefile: 'ShareFile',
 	sharepoint: 'SharePoint',
+	sharetribe: 'Sharetribe',
 	shipbob: 'ShipBob',
 	shipday: 'Shipday',
 	shipengine: 'ShipStation API (formerly ShipEngine)',
@@ -3385,6 +3407,7 @@ export const ProviderDisplayNames = {
 	smartlead: 'Smartlead',
 	smartrecruiters: 'SmartRecruiters',
 	smartsheet: 'Smartsheet',
+	smartsuite: 'SmartSuite',
 	smolmachines: 'SmolMachines',
 	smsalert: 'SMS Alert',
 	smtp2go: 'SMTP2GO',
@@ -3654,6 +3677,7 @@ export const ProviderDisplayNames = {
 	workato: 'Workato',
 	workday: 'Workday',
 	workdayadaptiveplanning: 'Workday Adaptive Planning',
+	workflowy: 'Workflowy',
 	workiom: 'Workiom',
 	workiz: 'Workiz',
 	workos: 'WorkOS',
@@ -3820,6 +3844,7 @@ export type AllProviders =
 	| 'apisports'
 	| 'apitemplate'
 	| 'apollo'
+	| 'appcues'
 	| 'appointo'
 	| 'appveyor'
 	| 'appwrite'
@@ -3835,6 +3860,7 @@ export type AllProviders =
 	| 'assemblyai'
 	| 'asticaai'
 	| 'asyncinterview'
+	| 'atera'
 	| 'athenahealth'
 	| 'attentive'
 	| 'attio'
@@ -3867,6 +3893,7 @@ export type AllProviders =
 	| 'basin'
 	| 'beaconstac'
 	| 'beamer'
+	| 'beds24'
 	| 'beehiiv'
 	| 'beeminder'
 	| 'benchmarkemail'
@@ -3974,6 +4001,7 @@ export type AllProviders =
 	| 'canva'
 	| 'canvas'
 	| 'capsulecrm'
+	| 'captivate'
 	| 'capturekit'
 	| 'carbone'
 	| 'cardly'
@@ -4496,10 +4524,13 @@ export type AllProviders =
 	| 'onfleet'
 	| 'ontraport'
 	| 'ovhcloud'
+	| 'ownerrez'
 	| 'partnerstack'
 	| 'pipefy'
+	| 'planday'
 	| 'plugandpay'
 	| 'productive'
+	| 'publer'
 	| 'rezdy'
 	| 'rocketchat'
 	| 'sakari'
@@ -4510,7 +4541,9 @@ export type AllProviders =
 	| 'signoz'
 	| 'simplybook'
 	| 'slicktext'
+	| 'smoobu'
 	| 'strapi'
+	| 'surveysparrow'
 	| 'systemeio'
 	| 'tawkto'
 	| 'teamupcalendar'
@@ -5205,6 +5238,7 @@ export type AllProviders =
 	| 'seventeentrack'
 	| 'sharefile'
 	| 'sharepoint'
+	| 'sharetribe'
 	| 'shipbob'
 	| 'shipday'
 	| 'shipengine'
@@ -5247,6 +5281,7 @@ export type AllProviders =
 	| 'smartlead'
 	| 'smartrecruiters'
 	| 'smartsheet'
+	| 'smartsuite'
 	| 'smolmachines'
 	| 'smsalert'
 	| 'smtp2go'
@@ -5516,6 +5551,7 @@ export type AllProviders =
 	| 'workato'
 	| 'workday'
 	| 'workdayadaptiveplanning'
+	| 'workflowy'
 	| 'workiom'
 	| 'workiz'
 	| 'workos'

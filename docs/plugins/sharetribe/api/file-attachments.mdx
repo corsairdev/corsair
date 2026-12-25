@@ -1,0 +1,101 @@
+---
+title: "Sharetribe API: File Attachments"
+sidebarTitle: "File Attachments"
+description: "Sharetribe API reference for File Attachments: 1 `sharetribe.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sharetribe API reference](/plugins/sharetribe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`fileAttachments.list`
+
+List where files are attached: to messages, listings or transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.fileAttachments.list({
+	listingId: 'c6ff7190-bdf7-47a0-8a2b-e3136e74334f',
+	include: ['file'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | — |
+| `fileIds` | `string[]` | No | — |
+| `messageId` | `string` | No | — |
+| `listingId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | 100 by default. |
+| `include` | `string[]` | No | Related resources to return too, such as file, message or listing. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    scope?: string | null,
+    deleted?: boolean | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  perPage?: number | null,
+  paginationLimit?: number | null,
+  paginationUnsupported?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
