@@ -1,0 +1,353 @@
+---
+title: "inFlow Inventory API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "inFlow Inventory API reference for Custom Fields: 7 `inflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDefinition
+
+`customFields.createDefinition`
+
+Add a custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.inflow.api.customFields.createDefinition({
+	body: { label: 'Color' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  categoryId?: string | null,
+  customFieldType?: Text | Dropdown | Date | Checkbox | Numeric,
+  entityType?: SalesOrder | PurchaseOrder | Product | Vendor | Customer | CountSheet | StockTransfer | StockAdjustment | StockCount | ManufacturingOrder | Lot | SalesOrderLine | SalesOrderPickLine | SalesOrderPackLine | SalesOrderShipLine | SalesOrderRestockLine | SalesOrderPaymentLine,
+  isActive?: boolean,
+  label: string,
+  propertyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | — |
+| `customFieldDefinitionId` | `string \| null` | No | — |
+| `customFieldType` | `string \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `propertyName` | `string \| null` | No | — |
+| `category` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getPrintLabels
+
+`customFields.getPrintLabels`
+
+Read the names that custom fields have on printed documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.customFields.getPrintLabels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldsId` | `string \| null` | No | — |
+| `purchaseOrderCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+| `salesOrderCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+| `stockAdjustmentCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+| `stockTransferCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+| `workOrderCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listDefinitions
+
+`customFields.listDefinitions`
+
+List the custom fields with their name, type and the record they belong to.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.customFields.listDefinitions({ count: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `after` | `string` | No | The ID of the last record you have, for the next page. |
+| `before` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `sort` | `string` | No | The field to sort by. |
+| `sortDesc` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  categoryId?: string | null,
+  customFieldDefinitionId?: string | null,
+  customFieldType?: string | null,
+  entityType?: string | null,
+  isActive?: boolean | null,
+  label?: string | null,
+  propertyName?: string | null,
+  category?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDropdownOptions
+
+`customFields.listDropdownOptions`
+
+List the choices of the dropdown custom fields of a kind of record.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.customFields.listDropdownOptions({ entityType: 'SalesOrder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `SalesOrder \| PurchaseOrder \| Product \| Vendor \| Customer \| CountSheet \| StockTransfer \| StockAdjustment \| StockCount \| ManufacturingOrder \| Lot \| SalesOrderLine \| SalesOrderPickLine \| SalesOrderPackLine \| SalesOrderShipLine \| SalesOrderRestockLine \| SalesOrderPaymentLine` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## replaceDropdownOptions
+
+`customFields.replaceDropdownOptions`
+
+Set the choices of a dropdown custom field. The list you send replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inflow.api.customFields.replaceDropdownOptions({
+	body: {
+		dropdownOptions: ['Dropdown options'],
+		entityType: 'SalesOrder',
+		id: 'a1b2c3',
+		propertyName: 'Property name',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dropdownOptions?: string[],
+  entityType?: SalesOrder | PurchaseOrder | Product | Vendor | Customer | CountSheet | StockTransfer | StockAdjustment | StockCount | ManufacturingOrder | Lot | SalesOrderLine | SalesOrderPickLine | SalesOrderPackLine | SalesOrderShipLine | SalesOrderRestockLine | SalesOrderPaymentLine,
+  id?: string,
+  propertyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dropdownOptions` | `JsonValue[] \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `propertyName` | `string \| null` | No | — |
+
+
+
+---
+
+## updateDefinition
+
+`customFields.updateDefinition`
+
+Change a custom field. An ID that does not exist adds a new field, so take it from customFields.listDefinitions. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.inflow.api.customFields.updateDefinition({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	body: { label: 'Main color' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  categoryId?: string | null,
+  customFieldType?: Text | Dropdown | Date | Checkbox | Numeric,
+  entityType?: SalesOrder | PurchaseOrder | Product | Vendor | Customer | CountSheet | StockTransfer | StockAdjustment | StockCount | ManufacturingOrder | Lot | SalesOrderLine | SalesOrderPickLine | SalesOrderPackLine | SalesOrderShipLine | SalesOrderRestockLine | SalesOrderPaymentLine,
+  isActive?: boolean,
+  label?: string,
+  propertyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | — |
+| `customFieldDefinitionId` | `string \| null` | No | — |
+| `customFieldType` | `string \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `propertyName` | `string \| null` | No | — |
+| `category` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updatePrintLabels
+
+`customFields.updatePrintLabels`
+
+Change the names that custom fields have on printed documents. customFieldsId is your company ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.inflow.api.customFields.updatePrintLabels({
+	body: { customFieldsId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customFieldsId?: string | null,
+  purchaseOrderCustomFieldPrintLabels?: {
+    custom1Print?: boolean,
+    custom2Print?: boolean,
+    custom3Print?: boolean
+  },
+  salesOrderCustomFieldPrintLabels?: {
+    custom1Print?: boolean,
+    custom2Print?: boolean,
+    custom3Print?: boolean
+  },
+  stockAdjustmentCustomFieldPrintLabels?: {
+    custom1Print?: boolean,
+    custom2Print?: boolean,
+    custom3Print?: boolean
+  },
+  stockTransferCustomFieldPrintLabels?: {
+    custom1Print?: boolean,
+    custom2Print?: boolean,
+    custom3Print?: boolean
+  },
+  workOrderCustomFieldPrintLabels?: {
+    custom1Print?: boolean,
+    custom2Print?: boolean,
+    custom3Print?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldsId` | `string \| null` | No | — |
+| `purchaseOrderCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+| `salesOrderCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+| `stockAdjustmentCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+| `stockTransferCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+| `workOrderCustomFieldPrintLabels` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,144 @@
+---
+title: "inFlow Inventory API: Reports"
+sidebarTitle: "Reports"
+description: "inFlow Inventory API reference for Reports: 3 `inflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`reports.generate`
+
+Start a saved report as JSON, PDF or CSV. reports.getResult returns it once it is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.reports.generate({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', generateReportType: 'Json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `generateReportType` | `Json \| Pdf \| Csv` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchJobId` | `string \| null` | No | — |
+| `createDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `errorId` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `progress` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## getResult
+
+`reports.getResult`
+
+Read whether a report is ready, and its result.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.reports.getResult({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | batchJobId from reports.generate. |
+| `hoursToExpiry` | `number` | No | The length of time (hours) that the link should last before expiring |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchJobId` | `string \| null` | No | — |
+| `createDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `errorId` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `progress` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List the reports that were saved in inFlow.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.reports.list({
+	count: 50,
+	include: ['createdUser'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `after` | `string` | No | The ID of the last record you have, for the next page. |
+| `before` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `sort` | `string` | No | The field to sort by. |
+| `sortDesc` | `boolean` | No | — |
+| `include` | `string[]` | No | Related records: createdUser, lastModifiedBy. A dot goes deeper. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdUserId?: string | null,
+  customReportId?: string | null,
+  description?: string | null,
+  isShared?: boolean | null,
+  lastModifiedById?: string | null,
+  name?: string | null,
+  newSavedReportSettingsId?: string | null,
+  reportType?: string | null,
+  timestamp?: string | null,
+  createdUser?: Record<string, JsonValue> | null,
+  lastModifiedBy?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

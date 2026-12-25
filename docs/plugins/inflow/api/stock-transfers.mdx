@@ -1,0 +1,345 @@
+---
+title: "inFlow Inventory API: Stock Transfers"
+sidebarTitle: "Stock Transfers"
+description: "inFlow Inventory API reference for Stock Transfers: 4 `inflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stockTransfers.create`
+
+Move stock from one location to another.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inflow.api.stockTransfers.create({
+	body: { fromLocationId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', toLocationId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c33' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assignedToTeamMemberId?: string | null,
+  customFields?: Record<string, JsonValue>,
+  fromLocationId: string,
+  isCancelled?: boolean,
+  receivedDate?: string | string | null,
+  remarks?: string,
+  sentDate?: string | string | null,
+  status?: Open | InTransit | Completed,
+  toLocationId: string,
+  transferDate?: string | string,
+  transferNumber?: string,
+  lines?: {
+    description?: string,
+    fromSublocation?: string,
+    lotId?: string | null,
+    productId?: string | null,
+    quantity?: {
+      standardQuantity?: string | number | null,
+      uomQuantity?: string | number | null,
+      uom?: string,
+      serialNumbers?: string[]
+    },
+    stockTransferLineId?: string | null,
+    timestamp?: string,
+    toSublocation?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedToTeamMemberId` | `string \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+| `fromLocationId` | `string \| null` | No | — |
+| `isCancelled` | `boolean \| null` | No | — |
+| `lastModifiedById` | `string \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+| `receivedDate` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `sentDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `stockTransferId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `toLocationId` | `string \| null` | No | — |
+| `transferDate` | `string \| null` | No | — |
+| `transferNumber` | `string \| null` | No | — |
+| `assignedToTeamMember` | `Record<string, JsonValue> \| null` | No | — |
+| `attachments` | `Record<string, JsonValue>[] \| null` | No | — |
+| `fromLocation` | `Record<string, JsonValue> \| null` | No | — |
+| `lastModifiedBy` | `Record<string, JsonValue> \| null` | No | — |
+| `lines` | `Record<string, JsonValue>[] \| null` | No | — |
+| `toLocation` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`stockTransfers.get`
+
+Read one stock transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.stockTransfers.get({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	include: ['assignedToTeamMember', 'attachments'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string[]` | No | Related records: assignedToTeamMember, attachments, fromLocation, lastModifiedBy, lines, toLocation. A dot goes deeper. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedToTeamMemberId` | `string \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+| `fromLocationId` | `string \| null` | No | — |
+| `isCancelled` | `boolean \| null` | No | — |
+| `lastModifiedById` | `string \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+| `receivedDate` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `sentDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `stockTransferId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `toLocationId` | `string \| null` | No | — |
+| `transferDate` | `string \| null` | No | — |
+| `transferNumber` | `string \| null` | No | — |
+| `assignedToTeamMember` | `Record<string, JsonValue> \| null` | No | — |
+| `attachments` | `Record<string, JsonValue>[] \| null` | No | — |
+| `fromLocation` | `Record<string, JsonValue> \| null` | No | — |
+| `lastModifiedBy` | `Record<string, JsonValue> \| null` | No | — |
+| `lines` | `Record<string, JsonValue>[] \| null` | No | — |
+| `toLocation` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`stockTransfers.list`
+
+List stock transfers between locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.stockTransfers.list({
+	count: 50,
+	filter: {
+		lastModifiedDateTime: { fromDate: '2026-01-01', toDate: '2026-12-31' },
+	},
+	include: ['assignedToTeamMember'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `after` | `string` | No | The ID of the last record you have, for the next page. |
+| `before` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `sort` | `string` | No | The field to sort by. |
+| `sortDesc` | `boolean` | No | — |
+| `filter` | `object` | No | — |
+| `include` | `string[]` | No | Related records: assignedToTeamMember, attachments, fromLocation, lastModifiedBy, lines, toLocation. A dot goes deeper. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  transferNumber?: string,
+  stockTransferStatus?: string[],
+  transferDate?: {
+    fromDate?: string,
+    toDate?: string
+  },
+  sentDate?: {
+    fromDate?: string,
+    toDate?: string
+  },
+  receivedDate?: {
+    fromDate?: string,
+    toDate?: string
+  },
+  lastModifiedDateTime?: {
+    fromDate?: string,
+    toDate?: string
+  },
+  fromLocationId?: string,
+  toLocationId?: string,
+  assignedTo?: string[],
+  isActive?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assignedToTeamMemberId?: string | null,
+  customFields?: Record<string, JsonValue> | null,
+  fromLocationId?: string | null,
+  isCancelled?: boolean | null,
+  lastModifiedById?: string | null,
+  lastModifiedDateTime?: string | null,
+  receivedDate?: string | null,
+  remarks?: string | null,
+  sentDate?: string | null,
+  status?: string | null,
+  stockTransferId?: string | null,
+  timestamp?: string | null,
+  toLocationId?: string | null,
+  transferDate?: string | null,
+  transferNumber?: string | null,
+  assignedToTeamMember?: Record<string, JsonValue> | null,
+  attachments?: Record<string, JsonValue>[] | null,
+  fromLocation?: Record<string, JsonValue> | null,
+  lastModifiedBy?: Record<string, JsonValue> | null,
+  lines?: Record<string, JsonValue>[] | null,
+  toLocation?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`stockTransfers.update`
+
+Change a stock transfer, mark it as sent or received, or cancel it. Stock levels follow. Only the fields you send change. Send all lines when you change them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inflow.api.stockTransfers.update({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	body: { receivedDate: '2027-01-15T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assignedToTeamMemberId?: string | null,
+  customFields?: Record<string, JsonValue>,
+  fromLocationId?: string | null,
+  isCancelled?: boolean,
+  receivedDate?: string | string | null,
+  remarks?: string,
+  sentDate?: string | string | null,
+  status?: Open | InTransit | Completed,
+  timestamp?: string,
+  toLocationId?: string | null,
+  transferDate?: string | string,
+  transferNumber?: string,
+  lines?: {
+    description?: string,
+    fromSublocation?: string,
+    lotId?: string | null,
+    productId?: string | null,
+    quantity?: {
+      standardQuantity?: string | number | null,
+      uomQuantity?: string | number | null,
+      uom?: string,
+      serialNumbers?: string[]
+    },
+    stockTransferLineId?: string | null,
+    timestamp?: string,
+    toSublocation?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedToTeamMemberId` | `string \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+| `fromLocationId` | `string \| null` | No | — |
+| `isCancelled` | `boolean \| null` | No | — |
+| `lastModifiedById` | `string \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+| `receivedDate` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `sentDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `stockTransferId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `toLocationId` | `string \| null` | No | — |
+| `transferDate` | `string \| null` | No | — |
+| `transferNumber` | `string \| null` | No | — |
+| `assignedToTeamMember` | `Record<string, JsonValue> \| null` | No | — |
+| `attachments` | `Record<string, JsonValue>[] \| null` | No | — |
+| `fromLocation` | `Record<string, JsonValue> \| null` | No | — |
+| `lastModifiedBy` | `Record<string, JsonValue> \| null` | No | — |
+| `lines` | `Record<string, JsonValue>[] \| null` | No | — |
+| `toLocation` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

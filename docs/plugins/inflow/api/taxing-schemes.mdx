@@ -1,0 +1,273 @@
+---
+title: "inFlow Inventory API: Taxing Schemes"
+sidebarTitle: "Taxing Schemes"
+description: "inFlow Inventory API reference for Taxing Schemes: 4 `inflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxingSchemes.create`
+
+Add a taxing scheme.
+
+**Risk:** `write`
+
+```ts
+await corsair.inflow.api.taxingSchemes.create({
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calculateTax2OnTax1?: boolean,
+  defaultTaxCodeId?: string | null,
+  isActive?: boolean,
+  isDefault?: boolean,
+  name: string,
+  tax1Name?: string,
+  tax1OnShipping?: boolean,
+  tax2Name?: string,
+  tax2OnShipping?: boolean,
+  taxCodes?: {
+    isActive?: boolean,
+    name?: string,
+    tax1Rate?: string | number,
+    tax2Rate?: string | number,
+    taxCodeId?: string | null,
+    taxingSchemeId?: string | null,
+    timestamp?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calculateTax2OnTax1` | `boolean \| null` | No | — |
+| `defaultTaxCodeId` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tax1Name` | `string \| null` | No | — |
+| `tax1OnShipping` | `boolean \| null` | No | — |
+| `tax2Name` | `string \| null` | No | — |
+| `tax2OnShipping` | `boolean \| null` | No | — |
+| `taxingSchemeId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `defaultTaxCode` | `Record<string, JsonValue> \| null` | No | — |
+| `taxCodes` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`taxingSchemes.get`
+
+Read one taxing scheme.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.taxingSchemes.get({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	include: ['defaultTaxCode', 'taxCodes'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string[]` | No | Related records: defaultTaxCode, taxCodes. A dot goes deeper. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calculateTax2OnTax1` | `boolean \| null` | No | — |
+| `defaultTaxCodeId` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tax1Name` | `string \| null` | No | — |
+| `tax1OnShipping` | `boolean \| null` | No | — |
+| `tax2Name` | `string \| null` | No | — |
+| `tax2OnShipping` | `boolean \| null` | No | — |
+| `taxingSchemeId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `defaultTaxCode` | `Record<string, JsonValue> \| null` | No | — |
+| `taxCodes` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`taxingSchemes.list`
+
+List taxing schemes.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.taxingSchemes.list({
+	count: 50,
+	include: ['defaultTaxCode'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `after` | `string` | No | The ID of the last record you have, for the next page. |
+| `before` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `sort` | `string` | No | The field to sort by. |
+| `sortDesc` | `boolean` | No | — |
+| `filter` | `object` | No | — |
+| `include` | `string[]` | No | Related records: defaultTaxCode, taxCodes. A dot goes deeper. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  calculateTax2OnTax1?: boolean | null,
+  defaultTaxCodeId?: string | null,
+  isActive?: boolean | null,
+  isDefault?: boolean | null,
+  name?: string | null,
+  tax1Name?: string | null,
+  tax1OnShipping?: boolean | null,
+  tax2Name?: string | null,
+  tax2OnShipping?: boolean | null,
+  taxingSchemeId?: string | null,
+  timestamp?: string | null,
+  defaultTaxCode?: Record<string, JsonValue> | null,
+  taxCodes?: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`taxingSchemes.update`
+
+Change a taxing scheme. New orders use the new tax rates. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inflow.api.taxingSchemes.update({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	body: { name: 'New name' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calculateTax2OnTax1?: boolean,
+  defaultTaxCodeId?: string | null,
+  isActive?: boolean,
+  isDefault?: boolean,
+  name?: string,
+  tax1Name?: string,
+  tax1OnShipping?: boolean,
+  tax2Name?: string,
+  tax2OnShipping?: boolean,
+  timestamp?: string,
+  taxCodes?: {
+    isActive?: boolean,
+    name?: string,
+    tax1Rate?: string | number,
+    tax2Rate?: string | number,
+    taxCodeId?: string | null,
+    taxingSchemeId?: string | null,
+    timestamp?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calculateTax2OnTax1` | `boolean \| null` | No | — |
+| `defaultTaxCodeId` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tax1Name` | `string \| null` | No | — |
+| `tax1OnShipping` | `boolean \| null` | No | — |
+| `tax2Name` | `string \| null` | No | — |
+| `tax2OnShipping` | `boolean \| null` | No | — |
+| `taxingSchemeId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `defaultTaxCode` | `Record<string, JsonValue> \| null` | No | — |
+| `taxCodes` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+

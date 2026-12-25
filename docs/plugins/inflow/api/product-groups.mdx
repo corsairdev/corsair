@@ -1,0 +1,318 @@
+---
+title: "inFlow Inventory API: Product Groups"
+sidebarTitle: "Product Groups"
+description: "inFlow Inventory API reference for Product Groups: 5 `inflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`productGroups.create`
+
+Add a product group.
+
+**Risk:** `write`
+
+```ts
+await corsair.inflow.api.productGroups.create({
+	body: { name: 'Shirts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  categoryId?: string | null,
+  defaultImageId?: string | null,
+  defaultProductId?: string | null,
+  isActive?: boolean,
+  name: string,
+  images?: {
+    imageId?: string | null,
+    productGroupId?: string | null,
+    productGroupImageId?: string | null
+  }[],
+  options?: {
+    lineNum?: number,
+    name?: string,
+    productGroupOptionId?: string | null,
+    optionValues?: {
+      lineNum?: number,
+      productGroupOptionValueId?: string | null,
+      value?: string
+    }[]
+  }[],
+  productVariants?: {
+    defaultPrice?: string | number | null,
+    productGroupId?: string | null,
+    productId?: string | null,
+    productVariantId?: string,
+    variantOption?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | — |
+| `defaultImageId` | `string \| null` | No | — |
+| `defaultProductId` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productGroupId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `category` | `Record<string, JsonValue> \| null` | No | — |
+| `defaultImage` | `Record<string, JsonValue> \| null` | No | — |
+| `defaultProduct` | `Record<string, JsonValue> \| null` | No | — |
+| `images` | `Record<string, JsonValue>[] \| null` | No | — |
+| `options` | `Record<string, JsonValue>[] \| null` | No | — |
+| `productVariants` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`productGroups.get`
+
+Read one product group.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.productGroups.get({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	include: ['category', 'defaultImage'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string[]` | No | Related records: category, defaultImage, defaultProduct, images, options, productVariants. A dot goes deeper. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | — |
+| `defaultImageId` | `string \| null` | No | — |
+| `defaultProductId` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productGroupId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `category` | `Record<string, JsonValue> \| null` | No | — |
+| `defaultImage` | `Record<string, JsonValue> \| null` | No | — |
+| `defaultProduct` | `Record<string, JsonValue> \| null` | No | — |
+| `images` | `Record<string, JsonValue>[] \| null` | No | — |
+| `options` | `Record<string, JsonValue>[] \| null` | No | — |
+| `productVariants` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`productGroups.list`
+
+List product groups, which hold the variants of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.productGroups.list({
+	count: 50,
+	include: ['category'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `after` | `string` | No | The ID of the last record you have, for the next page. |
+| `before` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `sort` | `string` | No | The field to sort by. |
+| `sortDesc` | `boolean` | No | — |
+| `include` | `string[]` | No | Related records: category, defaultImage, defaultProduct, images, options, productVariants. A dot goes deeper. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  categoryId?: string | null,
+  defaultImageId?: string | null,
+  defaultProductId?: string | null,
+  isActive?: boolean | null,
+  name?: string | null,
+  productGroupId?: string | null,
+  timestamp?: string | null,
+  category?: Record<string, JsonValue> | null,
+  defaultImage?: Record<string, JsonValue> | null,
+  defaultProduct?: Record<string, JsonValue> | null,
+  images?: Record<string, JsonValue>[] | null,
+  options?: Record<string, JsonValue>[] | null,
+  productVariants?: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listQuantities
+
+`productGroups.listQuantities`
+
+Read the stock of each variant of a product group in a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.productGroups.listQuantities({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', locationId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `locationId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  productId?: string | null,
+  quantityAvailable?: number | string | null,
+  quantityOnHand?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`productGroups.update`
+
+Change a product group. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.inflow.api.productGroups.update({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	body: { name: 'T-shirts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  categoryId?: string | null,
+  defaultImageId?: string | null,
+  defaultProductId?: string | null,
+  isActive?: boolean,
+  name?: string,
+  timestamp?: string,
+  images?: {
+    imageId?: string | null,
+    productGroupId?: string | null,
+    productGroupImageId?: string | null
+  }[],
+  options?: {
+    lineNum?: number,
+    name?: string,
+    productGroupOptionId?: string | null,
+    optionValues?: {
+      lineNum?: number,
+      productGroupOptionValueId?: string | null,
+      value?: string
+    }[]
+  }[],
+  productVariants?: {
+    defaultPrice?: string | number | null,
+    productGroupId?: string | null,
+    productId?: string | null,
+    productVariantId?: string,
+    variantOption?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | — |
+| `defaultImageId` | `string \| null` | No | — |
+| `defaultProductId` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productGroupId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `category` | `Record<string, JsonValue> \| null` | No | — |
+| `defaultImage` | `Record<string, JsonValue> \| null` | No | — |
+| `defaultProduct` | `Record<string, JsonValue> \| null` | No | — |
+| `images` | `Record<string, JsonValue>[] \| null` | No | — |
+| `options` | `Record<string, JsonValue>[] \| null` | No | — |
+| `productVariants` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+

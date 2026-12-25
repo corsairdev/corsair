@@ -1,0 +1,742 @@
+displayName: inFlow Inventory
+domain: inflowinventory.com
+description: 'Run inventory in inFlow: products, stock, sales orders, purchase orders, manufacturing, customers and vendors.'
+category: commerce
+docsUrl: https://cloudapi.inflowinventory.com/docs/index.html
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+    company_id:
+      required: true
+      label: Company ID
+      example: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  check:
+    op: currencies.list
+overviewNote: 'In inFlow, open Settings, Integrations (app.inflowinventory.com/options/integrations), create an API key, and copy the key and the company ID beside it. You
+  need administrator rights, and the API add-on or a trial.
+
+
+  The key acts for the whole company. A list returns up to 100 records: pass the ID of the last one as `after` for more. Related records come only when you name them in `include`,
+  such as `prices` and `inventoryLines` for a product, or `lines.product` for an order.
+
+
+  New orders and stock changes count at once: they reserve, move or cost stock. Start with salesOrders.createQuote or purchaseOrders.createQuote if you want someone to look
+  first, and turn it into an order later.
+
+
+  An update changes only the fields you send. inFlow does not say what happens to lines you leave out of a list, so read the order and send all of its lines. inFlow allows
+  60 calls a minute, and an update takes two.'
+examples:
+  read:
+    path: currencies.list
+    title: List currencies
+    args:
+      count: 50
+      include:
+      - currencyConversions
+  write:
+    path: products.create
+    title: Add a product
+    args:
+      body:
+        name: Blue shirt
+        sku: SH-01
+        itemType: StockedProduct
+        description: Cotton
+apiExamples:
+  currencies.list:
+    args:
+      count: 50
+      include:
+      - currencyConversions
+  products.list:
+    args:
+      count: 50
+      filter:
+        lastModifiedDateTime:
+          fromDate: '2026-01-01'
+          toDate: '2026-12-31'
+        smart: shirt
+      include:
+      - purchasingUom
+  products.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - purchasingUom
+      - salesUom
+  products.create:
+    args:
+      body:
+        name: Blue shirt
+        sku: SH-01
+        itemType: StockedProduct
+        description: Cotton
+  products.updateDetails:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        description: Organic cotton
+  products.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        isActive: false
+  products.getSummary:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      locationId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  products.listSummaries:
+    args:
+      body:
+      - productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  productGroups.list:
+    args:
+      count: 50
+      include:
+      - category
+  productGroups.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - category
+      - defaultImage
+  productGroups.create:
+    args:
+      body:
+        name: Shirts
+  productGroups.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        name: T-shirts
+  productGroups.listQuantities:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      locationId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  productCostAdjustments.list:
+    args:
+      count: 50
+      include:
+      - lastModifiedBy
+  productCostAdjustments.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - lastModifiedBy
+      - product
+  productCostAdjustments.create:
+    args:
+      body:
+        dateTime: '2026-12-15T10:00:00Z'
+        serial: Serial
+        unitCost: '19.99'
+  productCostAdjustments.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        dateTime: '2026-12-15T10:00:00Z'
+        serial: Serial
+        unitCost: '19.99'
+  categories.list:
+    args:
+      count: 50
+      include:
+      - parentCategory
+  categories.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - parentCategory
+  categories.create:
+    args:
+      body:
+        name: Shirts
+  categories.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        name: T-shirts
+  categories.delete:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  customers.list:
+    args:
+      count: 50
+      filter:
+        smart: shirt
+        lastModifiedDateTime:
+          fromDate: '2026-01-01'
+          toDate: '2026-12-31'
+      include:
+      - addresses
+  customers.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - addresses
+      - attachments
+  customers.create:
+    args:
+      body:
+        name: Acme Repairs
+        email: sam@example.org
+  customers.updateDetails:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        phone: '+15550100'
+  customers.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        discount: '10'
+  vendors.list:
+    args:
+      count: 50
+      filter:
+        smart: shirt
+        lastModifiedDateTime:
+          fromDate: '2026-01-01'
+          toDate: '2026-12-31'
+      include:
+      - addresses
+  vendors.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - addresses
+      - attachments
+  vendors.create:
+    args:
+      body:
+        name: Acme Repairs
+        email: sam@example.org
+  vendors.updateDetails:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        phone: '+15550100'
+  vendors.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        discount: '10'
+  salesOrders.list:
+    args:
+      count: 50
+      filter:
+        inventoryStatus:
+        - Unfulfilled
+        - Started
+        lastModifiedDateTime:
+          fromDate: '2026-01-01'
+          toDate: '2026-12-31'
+        smart: shirt
+      include:
+      - billingAddress
+  salesOrders.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - billingAddress
+      - nonCustomerCost
+  salesOrders.createQuote:
+    args:
+      body:
+        customerId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        source: Corsair
+        lines:
+        - productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+          unitPrice: '19.99'
+          description: Blue shirt
+  salesOrders.create:
+    args:
+      body:
+        customerId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        source: Corsair
+        lines:
+        - productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+          unitPrice: '19.99'
+          description: Blue shirt
+  salesOrders.updateDetails:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        orderRemarks: Call before delivery
+  salesOrders.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        dueDate: '2027-01-15T00:00:00Z'
+  purchaseOrders.list:
+    args:
+      count: 50
+      filter:
+        inventoryStatus:
+        - Unfulfilled
+        - Started
+        lastModifiedDateTime:
+          fromDate: '2026-01-01'
+          toDate: '2026-12-31'
+        smart: shirt
+      include:
+      - nonVendorCosts
+  purchaseOrders.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - nonVendorCosts
+      - shipToAddress
+  purchaseOrders.createQuote:
+    args:
+      body:
+        vendorId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        lines:
+        - productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+          unitPrice: '19.99'
+          description: Blue shirt
+  purchaseOrders.create:
+    args:
+      body:
+        vendorId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        lines:
+        - productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+          unitPrice: '19.99'
+          description: Blue shirt
+  purchaseOrders.updateDetails:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        orderRemarks: Call before delivery
+  purchaseOrders.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        dueDate: '2027-01-15T00:00:00Z'
+  salesOrders.confirm:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.cancel:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.convertToOrder:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.convertToQuote:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.invoice:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.uninvoice:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.markPaid:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.markUnpaid:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.pick:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.pack:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.ship:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.fulfill:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.unfulfill:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.restock:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.startPicking:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  salesOrders.stopPicking:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  purchaseOrders.approve:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  purchaseOrders.cancel:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  purchaseOrders.convertToOrder:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  purchaseOrders.convertToQuote:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  purchaseOrders.fulfill:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  purchaseOrders.unfulfill:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  purchaseOrders.markPaid:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  manufacturingOrders.list:
+    args:
+      count: 50
+      filter:
+        lastModifiedDateTime:
+          fromDate: '2026-01-01'
+          toDate: '2026-12-31'
+      include:
+      - assignedToTeamMember
+  manufacturingOrders.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - assignedToTeamMember
+      - attachments
+  manufacturingOrders.create:
+    args:
+      body:
+        primaryFinishedProductId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        locationId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  manufacturingOrders.updateDetails:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        remarks: Rush
+  manufacturingOrders.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        dueDate: '2027-01-15T00:00:00Z'
+  stockAdjustments.list:
+    args:
+      count: 50
+      filter:
+        lastModifiedDateTime:
+          fromDate: '2026-01-01'
+          toDate: '2026-12-31'
+      include:
+      - adjustmentReason
+  stockAdjustments.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - adjustmentReason
+      - attachments
+  stockAdjustments.create:
+    args:
+      body:
+        locationId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        remarks: Damaged in storage
+  stockAdjustments.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        isCancelled: true
+  stockTransfers.list:
+    args:
+      count: 50
+      filter:
+        lastModifiedDateTime:
+          fromDate: '2026-01-01'
+          toDate: '2026-12-31'
+      include:
+      - assignedToTeamMember
+  stockTransfers.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - assignedToTeamMember
+      - attachments
+  stockTransfers.create:
+    args:
+      body:
+        fromLocationId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        toLocationId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c33
+  stockTransfers.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        receivedDate: '2027-01-15T00:00:00Z'
+  stockCounts.list:
+    args:
+      count: 50
+      filter:
+        lastModifiedDateTime:
+          fromDate: '2026-01-01'
+          toDate: '2026-12-31'
+      include:
+      - assignedToTeamMember
+  stockCounts.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - assignedToTeamMember
+      - attachments
+  stockCounts.create:
+    args:
+      body:
+        locationId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        remarks: Year end
+  stockCounts.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        isCompleted: true
+  countSheets.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - assignedToTeamMember
+      - lastModifiedBy
+  countSheets.create:
+    args:
+      stockCountId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        remarks: Aisle 4
+  countSheets.update:
+    args:
+      stockCountId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        remarks: Aisle 4
+  countSheets.delete:
+    args:
+      stockCountId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  lots.find:
+    args:
+      lotNumber: L-2027-01
+      productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  lots.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - product
+  lots.create:
+    args:
+      body:
+        productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        lotNumber: L-2027-01
+  lots.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+        lotNumber: L-2027-01
+  locations.list:
+    args:
+      count: 50
+      include:
+      - address
+  locations.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - address
+  locations.create:
+    args:
+      body:
+        name: Warehouse
+  locations.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        name: Main warehouse
+  locations.listSublocations:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  locations.listProductSublocations:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  adjustmentReasons.list:
+    args:
+      count: 50
+  adjustmentReasons.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  adjustmentReasons.create:
+    args:
+      body:
+        name: Example
+  adjustmentReasons.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        name: New name
+  operationTypes.list:
+    args:
+      count: 50
+  operationTypes.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  operationTypes.create:
+    args:
+      body:
+        name: Example
+  operationTypes.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        name: New name
+  paymentTerms.list:
+    args:
+      count: 50
+  paymentTerms.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  paymentTerms.create:
+    args:
+      body:
+        name: Example
+  paymentTerms.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        name: New name
+  pricingSchemes.list:
+    args:
+      count: 50
+      include:
+      - currency
+  pricingSchemes.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - currency
+      - productPrices
+  pricingSchemes.create:
+    args:
+      body:
+        name: Example
+  pricingSchemes.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        name: New name
+  taxingSchemes.list:
+    args:
+      count: 50
+      include:
+      - defaultTaxCode
+  taxingSchemes.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - defaultTaxCode
+      - taxCodes
+  taxingSchemes.create:
+    args:
+      body:
+        name: Example
+  taxingSchemes.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        name: New name
+  stockroomUsers.list:
+    args:
+      count: 50
+      include:
+      - lastModifiedBy
+  stockroomUsers.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - lastModifiedBy
+  stockroomUsers.create:
+    args:
+      body:
+        name: Example
+  stockroomUsers.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        name: New name
+  currencies.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - currencyConversions
+  taxCodes.list:
+    args:
+      count: 50
+      include:
+      - taxingScheme
+  taxCodes.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      include:
+      - taxingScheme
+  teamMembers.list:
+    args:
+      count: 50
+  customFields.listDefinitions:
+    args:
+      count: 50
+  customFields.createDefinition:
+    args:
+      body:
+        label: Color
+  customFields.updateDefinition:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        label: Main color
+  customFields.listDropdownOptions:
+    args:
+      entityType: SalesOrder
+  customFields.replaceDropdownOptions:
+    args:
+      body:
+        dropdownOptions:
+        - Dropdown options
+        entityType: SalesOrder
+        id: a1b2c3
+        propertyName: Property name
+  customFields.updatePrintLabels:
+    args:
+      body:
+        customFieldsId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  reports.list:
+    args:
+      count: 50
+      include:
+      - createdUser
+  reports.generate:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      generateReportType: Json
+  reports.getResult:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  webhooks.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+  webhooks.create:
+    args:
+      body:
+        url: https://example.org/hook
+        events:
+        - product.created
+        - salesOrder.updated
+  webhooks.update:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
+      body:
+        url: https://example.org/hook
+        events:
+        - product.created
+        - salesOrder.updated
+  webhooks.delete:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22
