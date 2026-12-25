@@ -1,0 +1,1588 @@
+---
+title: "Europe PMC API reference"
+sidebarTitle: "API"
+description: "API reference for the Europe PMC plugin in Corsair: every `europepmc.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Annotations
+
+### findByEntity
+
+`annotations.findByEntity`
+
+Find papers that mention a gene, disease, chemical or other thing, with the words around each mention. A common name can take half a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.annotations.findByEntity({ entity: 'p53', only_matching: true, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `string` | Yes | Its name, such as p53. |
+| `only_matching` | `boolean` | No | true returns only the matching mentions of each paper. The default is false, which returns every mention in it. |
+| `cursor` | `number` | No | nextCursorMark of the page before. A page is the last one when it comes back as -1. |
+| `page_size` | `number` | No | Papers a page, up to 8. The default is 4. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursorMark` | `number` | Yes | — |
+| `cursorMark` | `number \| null` | No | — |
+| `articles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="articles full type">
+
+```text
+{
+  source?: string | null,
+  extId?: string | null,
+  pmcid?: string | null,
+  annotations?: {
+    prefix?: string | null,
+    exact?: string | null,
+    postfix?: string | null,
+    tags?: {
+      name?: string | null,
+      uri?: string | null
+    }[] | null,
+    id?: string | null,
+    type?: string | null,
+    section?: string | null,
+    provider?: string | null,
+    subType?: string | null,
+    conceptId?: string | null
+  }[] | null,
+  fullTextIdList?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### findByRelationship
+
+`annotations.findByRelationship`
+
+Find papers that state a relationship between two things, such as a gene and a disease.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.annotations.findByRelationship({
+	first: 'p53',
+	second: 'cancer',
+	only_matching: true,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `string` | Yes | The first of the two, such as p53. |
+| `second` | `string` | Yes | The second, such as cancer. |
+| `only_matching` | `boolean` | No | true returns only the matching mentions of each paper. The default is false, which returns every mention in it. |
+| `cursor` | `number` | No | nextCursorMark of the page before. A page is the last one when it comes back as -1. |
+| `page_size` | `number` | No | Papers a page, up to 8. The default is 4. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursorMark` | `number` | Yes | — |
+| `cursorMark` | `number \| null` | No | — |
+| `articles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="articles full type">
+
+```text
+{
+  source?: string | null,
+  extId?: string | null,
+  pmcid?: string | null,
+  annotations?: {
+    prefix?: string | null,
+    exact?: string | null,
+    postfix?: string | null,
+    tags?: {
+      name?: string | null,
+      uri?: string | null
+    }[] | null,
+    id?: string | null,
+    type?: string | null,
+    section?: string | null,
+    provider?: string | null,
+    subType?: string | null,
+    conceptId?: string | null
+  }[] | null,
+  fullTextIdList?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`annotations.list`
+
+List the genes, diseases, chemicals, organisms and other things that text mining found in up to 8 papers, each with the words around it.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.annotations.list({
+	articles: [{ source: 'MED', id: '33301246' }],
+	type: 'Diseases',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articles` | `object[]` | Yes | The papers, by source and ID. |
+| `type` | `Accession Numbers \| Cell \| Cell Line \| Chemicals \| Clinical Drug \| Diseases \| Experimental Methods \| Gene Disease OpenTargets \| Gene Function \| Gene Mutations \| Gene Ontology \| Gene_Proteins \| Molecular Process \| Organ Tissue \| Organisms \| Protein Interaction \| Resources \| Sample-Material \| Transcription factor - Target gene` | No | Only this kind of thing. |
+| `section` | `string` | No | Only this part of the paper, such as Abstract, Results or Methods. |
+| `provider` | `string` | No | Only what this group found, such as Europe PMC. |
+
+<AccordionGroup>
+<Accordion title="articles full type">
+
+```text
+{
+  source: AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  source?: string | null,
+  extId?: string | null,
+  pmcid?: string | null,
+  annotations?: {
+    prefix?: string | null,
+    exact?: string | null,
+    postfix?: string | null,
+    tags?: {
+      name?: string | null,
+      uri?: string | null
+    }[] | null,
+    id?: string | null,
+    type?: string | null,
+    section?: string | null,
+    provider?: string | null,
+    subType?: string | null,
+    conceptId?: string | null
+  }[] | null,
+  fullTextIdList?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Articles
+
+### checkStatus
+
+`articles.checkStatus`
+
+Check up to 1000 records for changes after publication: retractions, newer versions, and preprints that were published in a journal.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.checkStatus({
+	articles: [{ source: 'MED', id: '33301246' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articles` | `object[]` | Yes | The records to check, by source and ID. |
+
+<AccordionGroup>
+<Accordion title="articles full type">
+
+```text
+{
+  source: AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object \| null` | No | — |
+| `articlesWithStatusUpdate` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  articlesQueried?: number | null,
+  articlesFoundInTheDatabase?: number | null,
+  articlesWithoutStatusUpdate?: number | null,
+  articlesWithStatusUpdate?: number | null,
+  articlesNotFound?: {
+    src?: string | null,
+    extId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="articlesWithStatusUpdate full type">
+
+```text
+{
+  title?: string | null,
+  firstPublishDate?: string | null,
+  statusUpdates?: string[] | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null
+  }[] | null,
+  src?: string | null,
+  ext_ID?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### count
+
+`articles.count`
+
+Count the records that match a search, by source, publication type and subset.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.count({ query: 'malaria AND SRC:PPR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Join them with AND, OR and NOT. reference.listFields names all fields. |
+| `by` | `source \| pub_type \| all` | No | What to count by. Defaults to "all". |
+| `synonyms` | `boolean` | No | Also look for MeSH synonyms, such as acetylsalicylic acid for aspirin. The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileList` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profileList full type">
+
+```text
+{
+  source?: {
+    name?: string | null,
+    count?: number | null
+  }[] | null,
+  pubType?: {
+    name?: string | null,
+    count?: number | null
+  }[] | null,
+  subset?: {
+    name?: string | null,
+    count?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`articles.get`
+
+Read one record in full: abstract, authors with affiliations, journal, grants, MeSH terms, licence, and links to the full text.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.get({ source: 'MED', id: '33301246' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `AGR \| CBA \| CTX \| ETH \| HIR \| MED \| PAT \| PMC \| PPR` | Yes | Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines. |
+| `id` | `string` | Yes | ID of the record in that source, as `id` in articles.search, such as 33301246. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  citationId?: number | null,
+  id?: string | null,
+  source?: string | null,
+  pmid?: string | null,
+  pmcid?: string | null,
+  fullTextIdList?: {
+    fullTextId?: string[] | null
+  } | null,
+  doi?: string | null,
+  title?: string | null,
+  titleTags?: string | null,
+  authorString?: string | null,
+  authorList?: {
+    author?: {
+      fullName?: string | null,
+      lastName?: string | null,
+      firstName?: string | null,
+      initials?: string | null,
+      collectiveName?: string | null,
+      authorId?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      authorAffiliationDetailsList?: {
+        authorAffiliation?: {
+          affiliation?: string | null,
+          affiliationOrgId?: string | null
+        }[] | null
+      } | null
+    }[] | null
+  } | null,
+  investigatorList?: {
+    investigator?: {
+      fullName?: string | null,
+      lastName?: string | null,
+      firstName?: string | null,
+      initials?: string | null,
+      collectiveName?: string | null,
+      authorId?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      authorAffiliationDetailsList?: {
+        authorAffiliation?: {
+          affiliation?: string | null,
+          affiliationOrgId?: string | null
+        }[] | null
+      } | null
+    }[] | null
+  } | null,
+  authorIdList?: {
+    authorId?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  dataLinksTagsList?: {
+    dataLinkstag?: string[] | null
+  } | null,
+  journalInfo?: {
+    issue?: string | null,
+    volume?: string | null,
+    journalIssueId?: number | null,
+    dateOfPublication?: string | null,
+    monthOfPublication?: number | string | null,
+    yearOfPublication?: number | null,
+    journal?: {
+      medlineAbbreviation?: string | null,
+      title?: string | null,
+      essn?: string | null,
+      issn?: string | null,
+      isoabbreviation?: string | null,
+      nlmid?: string | null
+    } | null,
+    printPublicationDate?: string | null
+  } | null,
+  journalTitle?: string | null,
+  issue?: string | null,
+  journalVolume?: string | null,
+  pubYear?: string | null,
+  journalIssn?: string | null,
+  pageInfo?: string | null,
+  abstractText?: string | null,
+  affiliation?: string | null,
+  publicationStatus?: string | null,
+  language?: string | null,
+  pubModel?: string | null,
+  pubType?: string | null,
+  pubTypeList?: {
+    pubType?: string[] | null
+  } | null,
+  brSummary?: string | null,
+  bookOrReportDetails?: {
+    edition?: string | null,
+    extraInformation?: string | null,
+    isbn10?: string | null,
+    isbn13?: string | null,
+    numberOfPages?: string | null,
+    publisher?: string | null,
+    seriesIssn?: string | null,
+    seriesName?: string | null,
+    comprisingTitle?: string | null,
+    comprisingTitleNonAscii?: string | null,
+    dayOfPublication?: string | null,
+    monthOfPublication?: number | string | null,
+    yearOfPublication?: number | null
+  } | null,
+  patentDetails?: {
+    typeCode?: string | null,
+    typeDescription?: string | null,
+    countryCode?: string | null,
+    country?: string | null,
+    classifierList?: {
+      classifier?: {
+        classification?: string | null,
+        classificationType?: string | null,
+        hyperlink?: string | null
+      }[] | null
+    } | null,
+    application?: {
+      applicationNumber?: string | null,
+      applicationDate?: string | null,
+      orderIn?: number | null
+    } | null,
+    priorityList?: {
+      priority?: {
+        priorityNumber?: string | null,
+        orderIn?: number | null,
+        priorityDate?: string | null
+      }[] | null
+    } | null,
+    familyList?: {
+      family?: {
+        familyNumber?: string | null,
+        orderIn?: number | null
+      }[] | null
+    } | null
+  } | null,
+  grantsList?: {
+    grant?: {
+      agency?: string | null,
+      acronym?: string | null,
+      grantId?: string | null,
+      orderIn?: number | null
+    }[] | null
+  } | null,
+  meshHeadingList?: {
+    meshHeading?: {
+      majorTopic_YN?: string | null,
+      descriptorName?: string | null,
+      meshQualifierList?: {
+        meshQualifier?: {
+          majorTopic_YN?: string | null,
+          abbreviation?: string | null,
+          qualifierName?: string | null
+        }[] | null
+      } | null
+    }[] | null
+  } | null,
+  keywordList?: {
+    keyword?: string[] | null
+  } | null,
+  chemicalList?: {
+    chemical?: {
+      name?: string | null,
+      registryNumber?: string | null
+    }[] | null
+  } | null,
+  subsetList?: {
+    subset?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  fullTextUrlList?: {
+    fullTextUrl?: {
+      availability?: string | null,
+      availabilityCode?: string | null,
+      documentStyle?: string | null,
+      site?: string | null,
+      url?: string | null
+    }[] | null
+  } | null,
+  commentCorrectionList?: {
+    commentCorrection?: {
+      source?: string | null,
+      id?: string | null,
+      reference?: string | null,
+      type?: string | null,
+      note?: string | null,
+      orderIn?: number | null
+    }[] | null
+  } | null,
+  extCommentList?: {
+    extComment?: {
+      extCommentSource?: string | null,
+      info1?: string | null,
+      info2?: string | null
+    }[] | null
+  } | null,
+  isOpenAccess?: string | null,
+  inEPMC?: string | null,
+  inPMC?: string | null,
+  citedByCount?: number | null,
+  hasReferences?: string | null,
+  hasTextMinedTerms?: string | null,
+  hasDbCrossReferences?: string | null,
+  dbCrossReferenceList?: {
+    dbName?: string[] | null
+  } | null,
+  hasSupplementary?: string | null,
+  hasFullTextXML?: string | null,
+  hasPDF?: string | null,
+  hasBook?: string | null,
+  bookid?: string | null,
+  hasSuppl?: string | null,
+  hasLabsLinks?: string | null,
+  hasData?: string | null,
+  license?: string | null,
+  authMan?: string | null,
+  epmcAuthMan?: string | null,
+  nihAuthMan?: string | null,
+  manuscriptId?: string | null,
+  hasTMAccessionNumbers?: string | null,
+  tmAccessionTypeList?: {
+    accessionType?: string[] | null
+  } | null,
+  dateOfCompletion?: string | null,
+  dateOfCreation?: string | null,
+  dateOfRevision?: string | null,
+  electronicPublicationDate?: string | null,
+  firstPublicationDate?: string | null,
+  firstIndexDate?: string | null,
+  fullTextReceivedDate?: string | null,
+  embargoDate?: string | null,
+  luceneScore?: string | null,
+  versionList?: {
+    version?: {
+      id?: string | null,
+      source?: string | null,
+      versionNumber?: number | null,
+      firstPublishDate?: string | null,
+      pubTypeList?: {
+        pubType?: string[] | null
+      } | null,
+      hasEvaluations?: string | null
+    }[] | null
+  } | null,
+  versionNumber?: number | null,
+  hasEvaluations?: string | null,
+  dateUpdated?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBook
+
+`articles.getBook`
+
+Download an open access book chapter or report as an XML file.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.getBook({ book_id: 'NBK32884' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `book_id` | `string` | Yes | `bookid` from articles.get, such as NBK32884, or its PubMed ID. HAS_BOOK:Y in articles.search finds them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### getFullText
+
+`articles.getFullText`
+
+Download the full text of an open access paper as a JATS XML file. Papers with isOpenAccess Y in articles.search have one.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.getFullText({ pmcid: 'PMC2231364' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pmcid` | `string` | Yes | `pmcid` of the paper, such as PMC2231364. An open access preprint takes its PPR ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### listCitations
+
+`articles.listCitations`
+
+List the papers that cite one.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.listCitations({ source: 'MED', id: '33301246', page_size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `AGR \| CBA \| CTX \| ETH \| HIR \| MED \| PAT \| PMC \| PPR` | Yes | Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines. |
+| `id` | `string` | Yes | ID of the record in that source, as `id` in articles.search, such as 33301246. |
+| `page` | `number` | No | Page number, from 1. |
+| `page_size` | `number` | No | Results a page, up to 1000. The default is 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | — |
+| `hitCount` | `number` | Yes | — |
+| `citationList` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="citationList full type">
+
+```text
+{
+  citation: {
+    source?: string | null,
+    id?: string | null,
+    citationType?: string | null,
+    title?: string | null,
+    authorString?: string | null,
+    journalAbbreviation?: string | null,
+    pubYear?: number | null,
+    volume?: string | null,
+    issue?: string | null,
+    pageInfo?: string | null,
+    citedByCount?: number | null,
+    text?: string | null,
+    issn?: string | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDataLinks
+
+`articles.listDataLinks`
+
+List data and records linked to a paper: clinical trials, protein structures, sequences, press releases and more. Without a category it returns every category that has links.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.listDataLinks({
+	source: 'MED',
+	id: '33301246',
+	category: 'Clinical Trials',
+	section_limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `AGR \| CBA \| CTX \| ETH \| HIR \| MED \| PAT \| PMC \| PPR` | Yes | Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines. |
+| `id` | `string` | Yes | ID of the record in that source, as `id` in articles.search, such as 33301246. |
+| `category` | `string` | No | Only this category, by the name in the reply, such as Clinical Trials. |
+| `obtained_by` | `tm_accession \| tm_term \| ext_links \| submission` | No | How the link was found: accession numbers or terms in the text, links from outside providers, or database submissions. |
+| `from_date` | `string` | No | Only links updated on or after this date, as YYYY-MM-DD. |
+| `tags` | `(related_data \| supporting_data \| plain_english \| fulltext \| other)[]` | No | Only these kinds of link. plain_english holds press releases and lay summaries. |
+| `section_limit` | `number` | No | How many links to return for each section. A section is one way a link was found within a category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | — |
+| `hitCount` | `number` | Yes | — |
+| `dataLinkList` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataLinkList full type">
+
+```text
+{
+  Category: {
+    Name?: string | null,
+    NameLong?: string | null,
+    Tags?: string[] | null,
+    CategoryLinkCount?: number | null,
+    Section?: {
+      ObtainedBy?: string | null,
+      SectionLinkCount?: number | null,
+      Tags?: string[] | null,
+      CollectionURL?: string | null,
+      Linklist?: {
+        Link?: {
+          PublicationDate?: string | null,
+          RelationshipType?: {
+            Name?: string | null
+          } | null,
+          ObtainedBy?: string | null,
+          Source?: {
+            Identifier?: {
+              ID?: string | null,
+              IDScheme?: string | null,
+              IDURL?: string | null
+            } | null,
+            Type?: {
+              Name?: string | null,
+              SubType?: string | null
+            } | null,
+            Title?: string | null,
+            Publisher?: {
+              Name?: string | null
+            } | null,
+            ImageURL?: string | null
+          } | null,
+          Target?: {
+            Identifier?: {
+              ID?: string | null,
+              IDScheme?: string | null,
+              IDURL?: string | null
+            } | null,
+            Type?: {
+              Name?: string | null,
+              SubType?: string | null
+            } | null,
+            Title?: string | null,
+            Publisher?: {
+              Name?: string | null
+            } | null,
+            ImageURL?: string | null
+          } | null,
+          LinkProvider?: {
+            Name?: string | null
+          } | null,
+          Frequency?: number | null
+        }[] | null
+      } | null
+    }[] | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listExternalLinks
+
+`articles.listExternalLinks`
+
+List links that outside providers added to a paper, such as Altmetric or a university repository. The reply counts them by provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.listExternalLinks({ source: 'MED', id: '33301246', page_size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `AGR \| CBA \| CTX \| ETH \| HIR \| MED \| PAT \| PMC \| PPR` | Yes | Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines. |
+| `id` | `string` | Yes | ID of the record in that source, as `id` in articles.search, such as 33301246. |
+| `provider_ids` | `number[]` | No | Only these providers, by `id` in the reply. |
+| `page` | `number` | No | Page number, from 1. |
+| `page_size` | `number` | No | Results a page, up to 1000. The default is 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | — |
+| `hitCount` | `number \| null` | No | — |
+| `linksCountList` | `object \| null` | No | — |
+| `providers` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linksCountList full type">
+
+```text
+{
+  provider: {
+    providerName?: string | null,
+    linksCount?: number | null
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="providers full type">
+
+```text
+{
+  provider: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    frontTab?: string | null,
+    link?: {
+      title?: string | null,
+      url?: string | null,
+      imgUrl?: string | null
+    }[] | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listReferences
+
+`articles.listReferences`
+
+List the works that a paper cites. `match` says whether each is in Europe PMC.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.listReferences({ source: 'MED', id: '33301246', page_size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `AGR \| CBA \| CTX \| ETH \| HIR \| MED \| PAT \| PMC \| PPR` | Yes | Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines. |
+| `id` | `string` | Yes | ID of the record in that source, as `id` in articles.search, such as 33301246. |
+| `page` | `number` | No | Page number, from 1. |
+| `page_size` | `number` | No | Results a page, up to 1000. The default is 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | — |
+| `hitCount` | `number` | Yes | — |
+| `referenceList` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="referenceList full type">
+
+```text
+{
+  reference: {
+    source?: string | null,
+    id?: string | null,
+    citationType?: string | null,
+    title?: string | null,
+    authorString?: string | null,
+    journalAbbreviation?: string | null,
+    issue?: string | null,
+    pubYear?: number | null,
+    volume?: string | null,
+    pageInfo?: string | null,
+    publicationTitle?: string | null,
+    publisherLoc?: string | null,
+    publisherName?: string | null,
+    seriesName?: string | null,
+    edition?: string | null,
+    editors?: string | null,
+    doi?: string | null,
+    unstructuredInformation?: string | null,
+    externalLink?: string | null,
+    comments?: string | null,
+    citedOrder?: number | null,
+    match?: string | null,
+    essn?: string | null,
+    isbn?: string | null,
+    issn?: string | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listReviews
+
+`articles.listReviews`
+
+List peer reviews and other evaluations of a preprint. Find reviewed preprints with HAS_VERSION_EVALUATIONS:Y in articles.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.listReviews({ source: 'PPR', id: 'PPR1307130' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `AGR \| CBA \| CTX \| ETH \| HIR \| MED \| PAT \| PMC \| PPR` | Yes | Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines. |
+| `id` | `string` | Yes | ID of the record in that source, as `id` in articles.search, such as 33301246. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluationList` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="evaluationList full type">
+
+```text
+{
+  evaluation: {
+    id?: number | null,
+    doi?: string | null,
+    dataOrigin?: string | null,
+    platform?: string | null,
+    url?: string | null,
+    title?: string | null,
+    type?: string | null,
+    evaluatorsList?: {
+      evaluator?: {
+        name?: string | null,
+        orcid?: string | null,
+        affiliation?: string | null
+      }[] | null
+    } | null,
+    evaluationDate?: string | null,
+    dateUpdated?: string | null,
+    logoUrl?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`articles.search`
+
+Search papers, preprints, patents and theses. Returns the first page and a cursor for the next.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.articles.search({ query: 'TITLE:malaria AND OPEN_ACCESS:Y', sort: 'CITED desc', page_size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Join them with AND, OR and NOT. reference.listFields names all fields. |
+| `detail` | `idlist \| lite \| core` | No | How much of each record to return: IDs only, main facts, or everything with abstract, authors, grants and MeSH terms. Defaults to "lite". |
+| `synonyms` | `boolean` | No | Also look for MeSH synonyms, such as acetylsalicylic acid for aspirin. The default is false. |
+| `sort` | `string` | No | Order, such as CITED desc, P_PDATE_D desc (date of publication), FIRST_IDATE_D desc (date added) or AUTH_FIRST asc. The default is relevance. |
+| `cursor` | `string` | No | nextCursorMark of the page before. Leave it out for the first page. |
+| `page_size` | `number` | No | Results a page, up to 1000. The default is 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hitCount` | `number` | Yes | — |
+| `nextCursorMark` | `string \| null` | No | — |
+| `nextPageUrl` | `string \| null` | No | — |
+| `resultList` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resultList full type">
+
+```text
+{
+  result: {
+    citationId?: number | null,
+    id?: string | null,
+    source?: string | null,
+    pmid?: string | null,
+    pmcid?: string | null,
+    fullTextIdList?: {
+      fullTextId?: string[] | null
+    } | null,
+    doi?: string | null,
+    title?: string | null,
+    titleTags?: string | null,
+    authorString?: string | null,
+    authorList?: {
+      author?: {
+        fullName?: string | null,
+        lastName?: string | null,
+        firstName?: string | null,
+        initials?: string | null,
+        collectiveName?: string | null,
+        authorId?: {
+          type?: string | null,
+          value?: string | null
+        } | null,
+        authorAffiliationDetailsList?: {
+          authorAffiliation?: {
+            affiliation?: string | null,
+            affiliationOrgId?: string | null
+          }[] | null
+        } | null
+      }[] | null
+    } | null,
+    investigatorList?: {
+      investigator?: {
+        fullName?: string | null,
+        lastName?: string | null,
+        firstName?: string | null,
+        initials?: string | null,
+        collectiveName?: string | null,
+        authorId?: {
+          type?: string | null,
+          value?: string | null
+        } | null,
+        authorAffiliationDetailsList?: {
+          authorAffiliation?: {
+            affiliation?: string | null,
+            affiliationOrgId?: string | null
+          }[] | null
+        } | null
+      }[] | null
+    } | null,
+    authorIdList?: {
+      authorId?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    dataLinksTagsList?: {
+      dataLinkstag?: string[] | null
+    } | null,
+    journalInfo?: {
+      issue?: string | null,
+      volume?: string | null,
+      journalIssueId?: number | null,
+      dateOfPublication?: string | null,
+      monthOfPublication?: number | string | null,
+      yearOfPublication?: number | null,
+      journal?: {
+        medlineAbbreviation?: string | null,
+        title?: string | null,
+        essn?: string | null,
+        issn?: string | null,
+        isoabbreviation?: string | null,
+        nlmid?: string | null
+      } | null,
+      printPublicationDate?: string | null
+    } | null,
+    journalTitle?: string | null,
+    issue?: string | null,
+    journalVolume?: string | null,
+    pubYear?: string | null,
+    journalIssn?: string | null,
+    pageInfo?: string | null,
+    abstractText?: string | null,
+    affiliation?: string | null,
+    publicationStatus?: string | null,
+    language?: string | null,
+    pubModel?: string | null,
+    pubType?: string | null,
+    pubTypeList?: {
+      pubType?: string[] | null
+    } | null,
+    brSummary?: string | null,
+    bookOrReportDetails?: {
+      edition?: string | null,
+      extraInformation?: string | null,
+      isbn10?: string | null,
+      isbn13?: string | null,
+      numberOfPages?: string | null,
+      publisher?: string | null,
+      seriesIssn?: string | null,
+      seriesName?: string | null,
+      comprisingTitle?: string | null,
+      comprisingTitleNonAscii?: string | null,
+      dayOfPublication?: string | null,
+      monthOfPublication?: number | string | null,
+      yearOfPublication?: number | null
+    } | null,
+    patentDetails?: {
+      typeCode?: string | null,
+      typeDescription?: string | null,
+      countryCode?: string | null,
+      country?: string | null,
+      classifierList?: {
+        classifier?: {
+          classification?: string | null,
+          classificationType?: string | null,
+          hyperlink?: string | null
+        }[] | null
+      } | null,
+      application?: {
+        applicationNumber?: string | null,
+        applicationDate?: string | null,
+        orderIn?: number | null
+      } | null,
+      priorityList?: {
+        priority?: {
+          priorityNumber?: string | null,
+          orderIn?: number | null,
+          priorityDate?: string | null
+        }[] | null
+      } | null,
+      familyList?: {
+        family?: {
+          familyNumber?: string | null,
+          orderIn?: number | null
+        }[] | null
+      } | null
+    } | null,
+    grantsList?: {
+      grant?: {
+        agency?: string | null,
+        acronym?: string | null,
+        grantId?: string | null,
+        orderIn?: number | null
+      }[] | null
+    } | null,
+    meshHeadingList?: {
+      meshHeading?: {
+        majorTopic_YN?: string | null,
+        descriptorName?: string | null,
+        meshQualifierList?: {
+          meshQualifier?: {
+            majorTopic_YN?: string | null,
+            abbreviation?: string | null,
+            qualifierName?: string | null
+          }[] | null
+        } | null
+      }[] | null
+    } | null,
+    keywordList?: {
+      keyword?: string[] | null
+    } | null,
+    chemicalList?: {
+      chemical?: {
+        name?: string | null,
+        registryNumber?: string | null
+      }[] | null
+    } | null,
+    subsetList?: {
+      subset?: {
+        code?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    fullTextUrlList?: {
+      fullTextUrl?: {
+        availability?: string | null,
+        availabilityCode?: string | null,
+        documentStyle?: string | null,
+        site?: string | null,
+        url?: string | null
+      }[] | null
+    } | null,
+    commentCorrectionList?: {
+      commentCorrection?: {
+        source?: string | null,
+        id?: string | null,
+        reference?: string | null,
+        type?: string | null,
+        note?: string | null,
+        orderIn?: number | null
+      }[] | null
+    } | null,
+    extCommentList?: {
+      extComment?: {
+        extCommentSource?: string | null,
+        info1?: string | null,
+        info2?: string | null
+      }[] | null
+    } | null,
+    isOpenAccess?: string | null,
+    inEPMC?: string | null,
+    inPMC?: string | null,
+    citedByCount?: number | null,
+    hasReferences?: string | null,
+    hasTextMinedTerms?: string | null,
+    hasDbCrossReferences?: string | null,
+    dbCrossReferenceList?: {
+      dbName?: string[] | null
+    } | null,
+    hasSupplementary?: string | null,
+    hasFullTextXML?: string | null,
+    hasPDF?: string | null,
+    hasBook?: string | null,
+    bookid?: string | null,
+    hasSuppl?: string | null,
+    hasLabsLinks?: string | null,
+    hasData?: string | null,
+    license?: string | null,
+    authMan?: string | null,
+    epmcAuthMan?: string | null,
+    nihAuthMan?: string | null,
+    manuscriptId?: string | null,
+    hasTMAccessionNumbers?: string | null,
+    tmAccessionTypeList?: {
+      accessionType?: string[] | null
+    } | null,
+    dateOfCompletion?: string | null,
+    dateOfCreation?: string | null,
+    dateOfRevision?: string | null,
+    electronicPublicationDate?: string | null,
+    firstPublicationDate?: string | null,
+    firstIndexDate?: string | null,
+    fullTextReceivedDate?: string | null,
+    embargoDate?: string | null,
+    luceneScore?: string | null,
+    versionList?: {
+      version?: {
+        id?: string | null,
+        source?: string | null,
+        versionNumber?: number | null,
+        firstPublishDate?: string | null,
+        pubTypeList?: {
+          pubType?: string[] | null
+        } | null,
+        hasEvaluations?: string | null
+      }[] | null
+    } | null,
+    versionNumber?: number | null,
+    hasEvaluations?: string | null,
+    dateUpdated?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Grants
+
+### search
+
+`grants.search`
+
+Search grants of the funders behind Europe PMC, such as Wellcome, the ERC and the UK research councils: title, abstract, investigator, institution, amount and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.grants.search({ query: 'pi:"Smith" ga:"Wellcome Trust"' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Words, or fields such as pi:"Smith" (investigator), ga:"Wellcome Trust" (funder), gid:203141 (grant ID), title:malaria, aff:Oxford, active_date:2024. Separate them with spaces. |
+| `page` | `number` | No | Page number, from 1. A page holds 25 grants. Defaults to 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HitCount` | `string` | Yes | — |
+| `Request` | `object \| null` | No | — |
+| `RecordList` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Request full type">
+
+```text
+{
+  Page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RecordList full type">
+
+```text
+{
+  Record?: {
+    Person?: {
+      FamilyName?: string | null,
+      GivenName?: string | null,
+      Initials?: string | null,
+      Title?: string | null,
+      Alias?: {
+        value?: string | null,
+        Source?: string | null
+      }[] | {
+        value?: string | null,
+        Source?: string | null
+      } | null
+    } | null,
+    Grant?: {
+      Funder?: {
+        Name?: string | null,
+        pubMedSearchTerm?: string | null,
+        FundRefID?: string | null
+      } | null,
+      Id?: string | null,
+      Doi?: string | null,
+      Alias?: string[] | string | null,
+      Title?: string | null,
+      Abstract?: {
+        value?: string | null,
+        Language?: string | null,
+        Type?: string | null
+      } | {
+        value?: string | null,
+        Language?: string | null,
+        Type?: string | null
+      }[] | null,
+      Type?: string | null,
+      Stream?: string | null,
+      StartDate?: string | null,
+      EndDate?: string | null,
+      Amount?: {
+        value?: number | null,
+        Currency?: string | null
+      } | null,
+      Category?: string | null
+    } | null,
+    Institution?: {
+      Name?: string | null,
+      RORID?: string | null,
+      RorOfficialName?: string | null,
+      Department?: string | null
+    } | null
+  }[] | {
+    Person?: {
+      FamilyName?: string | null,
+      GivenName?: string | null,
+      Initials?: string | null,
+      Title?: string | null,
+      Alias?: {
+        value?: string | null,
+        Source?: string | null
+      }[] | {
+        value?: string | null,
+        Source?: string | null
+      } | null
+    } | null,
+    Grant?: {
+      Funder?: {
+        Name?: string | null,
+        pubMedSearchTerm?: string | null,
+        FundRefID?: string | null
+      } | null,
+      Id?: string | null,
+      Doi?: string | null,
+      Alias?: string[] | string | null,
+      Title?: string | null,
+      Abstract?: {
+        value?: string | null,
+        Language?: string | null,
+        Type?: string | null
+      } | {
+        value?: string | null,
+        Language?: string | null,
+        Type?: string | null
+      }[] | null,
+      Type?: string | null,
+      Stream?: string | null,
+      StartDate?: string | null,
+      EndDate?: string | null,
+      Amount?: {
+        value?: number | null,
+        Currency?: string | null
+      } | null,
+      Category?: string | null
+    } | null,
+    Institution?: {
+      Name?: string | null,
+      RORID?: string | null,
+      RorOfficialName?: string | null,
+      Department?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reference
+
+### listFields
+
+`reference.listFields`
+
+List every field that a search query can use, such as AUTH, TITLE or FIRST_PDATE.
+
+**Risk:** `read`
+
+```ts
+await corsair.europepmc.api.reference.listFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTermList` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="searchTermList full type">
+
+```text
+{
+  searchTerms: {
+    term: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

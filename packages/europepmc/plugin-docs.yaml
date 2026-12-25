@@ -1,0 +1,52 @@
+displayName: "Europe PMC"
+domain: europepmc.org
+category: publicdata
+description: "Search biomedical papers, preprints and patents, and read their abstracts, full text, citations and linked data."
+credentialFree: true
+readmeAuthLine: "Public access. No credentials are required."
+overviewNote: |
+  [Europe PMC](https://europepmc.org/) holds more than 40 million records of life science research: papers from PubMed and PubMed Central, preprints, patents, theses and guidelines. The plugin covers its [articles, annotations and grants APIs](https://europepmc.org/developers). No account or key is needed.
+
+  Start with `articles.search`. It takes plain words or fields such as `AUTH:"Kariko K"`, `SRC:PPR` for preprints and `CITED desc` as the order. The other operations take the `source` and `id` of a result. The [reference guide](https://europepmc.org/RestfulWebService) explains the fields.
+
+  Only open access papers have their full text here, in `articles.getFullText`. Search with `OPEN_ACCESS:Y` to find them. Everyone can read the abstracts, but the copyright of each paper stays with its authors or publisher. `license` on a record names the terms.
+
+  Pass `nextCursorMark` as `cursor` for the next page. Europe PMC asks callers to stay under 10 requests a second and to [cite it](https://europepmc.org/About) when its data is used.
+examples:
+  read:
+    path: articles.search
+    title: "Find the most cited open access papers on malaria"
+    args: {"query": "TITLE:malaria AND OPEN_ACCESS:Y", "sort": "CITED desc", "page_size": 2}
+apiExamples:
+  articles.search:
+    args: {"query": "TITLE:malaria AND OPEN_ACCESS:Y", "sort": "CITED desc", "page_size": 2}
+  articles.get:
+    args: {"source": "MED", "id": "33301246"}
+  articles.listReferences:
+    args: {"source": "MED", "id": "33301246", "page_size": 2}
+  articles.listCitations:
+    args: {"source": "MED", "id": "33301246", "page_size": 2}
+  articles.listDataLinks:
+    args: {"source": "MED", "id": "33301246", "category": "Clinical Trials", "section_limit": 2}
+  articles.listExternalLinks:
+    args: {"source": "MED", "id": "33301246", "page_size": 2}
+  articles.listReviews:
+    args: {"source": "PPR", "id": "PPR1307130"}
+  articles.count:
+    args: {"query": "malaria AND SRC:PPR"}
+  articles.checkStatus:
+    args: {"articles": [{"source": "MED", "id": "33301246"}]}
+  articles.getFullText:
+    args: {"pmcid": "PMC2231364"}
+  articles.getBook:
+    args: {"book_id": "NBK32884"}
+  reference.listFields:
+    args: {}
+  annotations.list:
+    args: {"articles": [{"source": "MED", "id": "33301246"}], "type": "Diseases"}
+  annotations.findByEntity:
+    args: {"entity": "p53", "only_matching": true, "page_size": 1}
+  annotations.findByRelationship:
+    args: {"first": "p53", "second": "cancer", "only_matching": true, "page_size": 1}
+  grants.search:
+    args: {"query": "pi:\"Smith\" ga:\"Wellcome Trust\""}

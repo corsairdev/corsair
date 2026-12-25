@@ -1,0 +1,58 @@
+---
+title: "Europe PMC plugin"
+sidebarTitle: "Overview"
+description: "Search biomedical papers, preprints and patents, and read their abstracts, full text, citations and linked data."
+---
+
+Use **Europe PMC** through Corsair: one client, typed API calls.
+
+[Europe PMC](https://europepmc.org/) holds more than 40 million records of life science research: papers from PubMed and PubMed Central, preprints, patents, theses and guidelines. The plugin covers its [articles, annotations and grants APIs](https://europepmc.org/developers). No account or key is needed.
+
+Start with `articles.search`. It takes plain words or fields such as `AUTH:"Kariko K"`, `SRC:PPR` for preprints and `CITED desc` as the order. The other operations take the `source` and `id` of a result. The [reference guide](https://europepmc.org/RestfulWebService) explains the fields.
+
+Only open access papers have their full text here, in `articles.getFullText`. Search with `OPEN_ACCESS:Y` to find them. Everyone can read the abstracts, but the copyright of each paper stays with its authors or publisher. `license` on a record names the terms.
+
+Pass `nextCursorMark` as `cursor` for the next page. Europe PMC asks callers to stay under 10 requests a second and to [cite it](https://europepmc.org/About) when its data is used.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/europepmc
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { europepmc } from '@corsair-dev/europepmc';
+
+export const corsair = createCorsair({
+	plugins: [
+		europepmc(),
+	],
+});
+```
+
+## Example API calls
+
+**Find the most cited open access papers on malaria**
+
+```ts
+await corsair.europepmc.api.articles.search({ query: 'TITLE:malaria AND OPEN_ACCESS:Y', sort: 'CITED desc', page_size: 2 });
+```
+
+
+See the full list on the [API](/plugins/europepmc/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/europepmc/api">
+    Every `europepmc.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
