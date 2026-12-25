@@ -11,6 +11,8 @@ const segment = identifier.refine(
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
+// Below, z.json() and open records stand where the reference gives no fixed shape,
+// or where the keys are the customer's own.
 // A row holds the columns of the team's own table, by column ID.
 const row = z.record(z.string(), z.json());
 const stash = z.strictObject({

@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { FileInputSchema, resolveFileInput } from 'corsair/http';
+import { ApiError, FileInputSchema, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
 import { send } from '../client';
 import type { GlideContext } from '../index';
@@ -85,10 +85,16 @@ export const uploadFile: CorsairEndpoint<
 			name,
 			{ appID, uploadID },
 			route('/apps/{appID}/uploads/{uploadID}/complete'),
-		),
+		).catch((error) => {
+			// A refusal says enough. After anything else the file may be public.
+			if (error instanceof ApiError) throw error;
+			return undefined;
+		}),
 	);
 	if (done.success) return done.data;
 	throw new Error(
-		'Glide accepted files.upload, but its reply was unexpected. Check the outcome before retrying.',
+		'Glide may have published the file, but gave no address for it (upload ' +
+			uploadID +
+			'). Check the outcome before retrying. Glide deletes a file that no table uses within 30 days.',
 	);
 };
