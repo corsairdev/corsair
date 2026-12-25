@@ -1,0 +1,1500 @@
+---
+title: "Productive API: Time Entries"
+sidebarTitle: "Time Entries"
+description: "Productive API reference for Time Entries: 11 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`timeEntries.approve`
+
+Approve a time entry. Approved time counts for billing and pay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.timeEntries.approve({
+	id: '120',
+	body: { note: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note?: string,
+  rejected_reason?: string,
+  approver_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`timeEntries.create`
+
+Log time, in minutes, for a person on a service.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.timeEntries.create({
+	body: {
+		date: '2026-03-15',
+		note: 'Kickoff call',
+		time: 60,
+		person_id: '12',
+		service_id: '20',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billable_time?: number | null,
+  calendar_event_id?: string | number | null,
+  calendar_event_recurring_id?: string | number,
+  date: string,
+  draft?: boolean,
+  jira_issue_id?: string | number | null,
+  jira_issue_status?: string | null,
+  jira_issue_summary?: string | null,
+  jira_organization?: string | null,
+  jira_worklog_id?: string | number | null,
+  note?: string | null,
+  overtime?: boolean,
+  started_at?: string | null,
+  time?: number,
+  person_id: string | number,
+  service_id: string | number,
+  task_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`timeEntries.get`
+
+Get a time entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.timeEntries.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: organization, person, service, task, approver, updater, rejecter, creator, last_actor, person_subsidiary, deal_subsidiary, timesheet, invoice_attribution, line_item, credited_line_item, job_role, approval_statuses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeEntries.list`
+
+List logged time by person, project, service or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.timeEntries.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: designated_approver_id, parent_company_id, person_manager_id, approved_by_actual_approver_id, approved_for_assigned_approver_id, calendar_event_recurring_id, only_draft, only_latest_per_recurring_series, overtime, overtime_cost_multiplier, with_draft, work_cost, bill_rate, billing_method, job_role_id, after, approval_policy_id, approved_at, approver_id, assigned_approver_id, autotracked, awaiting_approval_from_approver_id, base_cost, before, billable, billable_time, billing_type_id, booking_id, budget_id, budget_type_id, company_id, cost, created_after, created_at, created_before, creator_id, date, deal_id, deal_subsidiary_id, ended_at, facility_overhead_cost, id, intercompany_hours, internal_overhead_cost, invoice_attribution_id, invoice_id, invoiced, invoicing_status, jira_issue_id, jira_issue_status, jira_issue_summary, jira_worklog_id, last_activity_at, last_actor_id, note and more. |
+| `sort` | `string` | No | Put - in front for newest or highest first. Fields: date, deal_name, person_name, service_name, updated_at. |
+| `include` | `string[]` | No | Linked records to return in full: organization, person, service, task, approver, updater, rejecter, creator, last_actor, person_subsidiary, deal_subsidiary, timesheet, invoice_attribution, line_item, credited_line_item, job_role, approval_statuses. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`timeEntries.reject`
+
+Refuse a time entry. The person sees your reason.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.timeEntries.reject({
+	id: '120',
+	body: { note: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note?: string,
+  rejected_reason?: string,
+  approver_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`timeEntries.remove`
+
+Delete a time entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.timeEntries.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## start
+
+`timeEntries.start`
+
+Start a timer on a time entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.timeEntries.start({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`timeEntries.stop`
+
+Stop the timer on a time entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.timeEntries.stop({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unapprove
+
+`timeEntries.unapprove`
+
+Take back the approval of a time entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.timeEntries.unapprove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unreject
+
+`timeEntries.unreject`
+
+Take back the refusal of a time entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.timeEntries.unreject({
+	id: '120',
+	body: { note: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note?: string,
+  rejected_reason?: string,
+  approver_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeEntries.update`
+
+Change a time entry. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.timeEntries.update({
+	id: '120',
+	body: { billable_time: 60 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billable_time?: number | null,
+  calendar_event_id?: string | number | null,
+  calendar_event_recurring_id?: string | number,
+  date?: string,
+  draft?: boolean,
+  jira_issue_id?: string | number | null,
+  jira_issue_status?: string | null,
+  jira_issue_summary?: string | null,
+  jira_organization?: string | null,
+  jira_worklog_id?: string | number | null,
+  note?: string | null,
+  overtime?: boolean,
+  rejected_reason?: string | null,
+  started_at?: string | null,
+  time?: number,
+  person_id?: string | number,
+  service_id?: string | number,
+  task_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    calendar_event_recurring_id?: string | number | null | null,
+    draft?: boolean | null,
+    overtime?: boolean | null,
+    overtime_cost_multiplier?: string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_time?: number | string | null,
+    calendar_event_id?: string | number | null | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    date?: string | null,
+    facility_overhead_cost?: number | string | null,
+    facility_overhead_cost_default?: number | string | null,
+    facility_overhead_cost_normalized?: number | string | null,
+    internal_overhead_cost?: number | string | null,
+    internal_overhead_cost_default?: number | string | null,
+    internal_overhead_cost_normalized?: number | string | null,
+    invoice_attribution_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    jira_issue_id?: string | number | null,
+    jira_issue_status?: string | null | null,
+    jira_issue_summary?: string | null | null,
+    jira_organization?: string | null | null,
+    jira_worklog_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    overhead?: boolean | null,
+    overhead_cost?: number | string | null,
+    overhead_cost_default?: number | string | null,
+    overhead_cost_normalized?: number | string | null,
+    recognized_time?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    started_at?: string | null | null,
+    submitted?: boolean | null,
+    time?: number | string | null | null,
+    timer_started_at?: string | null | null,
+    timer_stopped_at?: string | null | null,
+    track_method_id?: string | number | null | null,
+    updated_at?: string | null | null,
+    work_cost?: number | string | null,
+    work_cost_default?: number | string | null,
+    work_cost_normalized?: number | string | null,
+    export_error?: {
+      detail?: string | null,
+      title?: string | null,
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      help_url?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_id?: string | number | null | null,
+    export_status?: string | null,
+    export_url?: string | null | null,
+    exported_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
