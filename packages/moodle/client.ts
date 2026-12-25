@@ -111,6 +111,16 @@ const REASONS: Record<string, { status: number; says: string }> = {
 	invalidrecord: { status: 404, says: 'nothing has that ID' },
 	invalidrecordunknown: { status: 404, says: 'nothing has that ID' },
 };
+// Moodle answers these before it runs the function, so a write did not happen.
+const NOT_RUN = new Set([
+	'invalidtoken',
+	'accessexception',
+	'servicenotavailable',
+	'sitemaintenance',
+]);
+const CHECK_FIRST = ' Check the outcome before retrying.';
+// Any other 4xx would say that a write did not run, and hand its approval back for a second try.
+const MAY_HAVE_RUN = 408;
 // Hub shows people `body.message`, and only for a status of 400 or more.
 function refused(
 	id: string,
@@ -143,7 +153,9 @@ function redirectReason(response: Response, from: URL) {
 		/* Not an address */
 	}
 	return /^[a-z0-9.-]+$/.test(host) && host !== from.host
-		? 'this address sends visitors to ' + host + '. Save that address instead'
+		? 'this address sends visitors to ' +
+				host +
+				'. If that is your Moodle site, save that address'
 		: 'this is not the address of the Moodle site. ' + ADDRESS_HELP;
 }
 
@@ -197,12 +209,13 @@ export async function send(
 			'the site address must start with https. ' + ADDRESS_HELP,
 			'Invalid site URL. Use HTTPS or loopback HTTP.',
 		);
+	// A page name goes, an installation folder stays: /course/index.php can be the front page of a site in /course.
 	const root =
 		server.origin +
 		server.pathname
 			.replace(/\/+$/, '')
 			.replace(
-				/\/(?:webservice\/rest\/server\.php|index\.php|(?:login|my)(?:\/(?:index|courses)\.php)?|(?:user|course|calendar|message|grade|mod\/[a-z]+)\/(?:[a-z_-]+\/)*[a-z_-]+\.php|admin(?:\/.*)?)$/i,
+				/\/(?:webservice\/rest\/server\.php|index\.php|(?:login|my)(?:\/(?:index|courses)\.php)?|(?:user|course|calendar|message|grade)\/(?!index\.php)\w+\.php|mod\/\w+\/\w+\.php|admin(?:\/.*)?)$/i,
 				'',
 			);
 	const url = new URL(root + target);
@@ -246,19 +259,18 @@ export async function send(
 	const body = method === 'GET' ? undefined : form.toString();
 	const isDownload = new Set<string>(['files.download']).has(id);
 	if (isDownload) headers.set('Accept', '*/*');
-	const unsure =
-		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	const isRead = route.riskLevel === 'read';
+	const unsure = isRead ? '' : '.' + CHECK_FIRST;
 	const parse = (text: string): unknown => {
 		if (/^\s*</.test(text))
 			throw refused(
 				id,
 				method,
-				404,
+				isRead ? 404 : MAY_HAVE_RUN,
 				'this address opens a web page, not the Moodle web service. ' +
 					ADDRESS_HELP +
-					'.' +
 					unsure,
-				'Invalid or empty Moodle ' + id + ' response: a web page.' + unsure,
+				'Invalid or empty Moodle ' + id + ' response: a web page' + unsure,
 			);
 		return JSON.parse(text);
 	};
@@ -276,25 +288,28 @@ export async function send(
 		throw refused(
 			id,
 			method,
-			// Hub tells agents to repeat a call that failed with 5xx. A write may have gone through.
-			route.riskLevel === 'read' ? 503 : 408,
-			"the site didn't answer. Check its address." + unsure,
-			'Moodle connection failed.' + unsure,
+			isRead ? 503 : MAY_HAVE_RUN,
+			"the site didn't answer. Check its address" + unsure,
+			'Moodle connection failed' + unsure,
 		);
 	}
 	if (!response.ok) {
 		const code = await errorCode(response);
 		const redirect = response.status < 400;
+		const says = redirect
+			? redirectReason(response, url)
+			: (REASONS[code]?.says ??
+					(response.status === 403
+						? 'the site refused the call. Its admin may need to turn on web services and the REST protocol'
+						: 'the site refused the call')) + (code ? ' (' + code + ')' : '');
 		throw refused(
 			id,
 			method,
-			redirect ? 404 : response.status,
-			redirect
-				? redirectReason(response, url)
-				: (REASONS[code]?.says ??
-						(response.status === 403
-							? 'the site refused the call. Its admin may need to turn on web services and the REST protocol'
-							: 'the site refused the call')) + (code ? ' (' + code + ')' : ''),
+			redirect ? (isRead ? 404 : MAY_HAVE_RUN) : response.status,
+			says +
+				(!isRead && (redirect || response.status >= 500)
+					? '.' + CHECK_FIRST
+					: ''),
 			'Moodle ' +
 				id +
 				' failed (' +
@@ -399,11 +414,19 @@ function checkMoodle(payload: unknown, id: string, method: 'GET' | 'POST') {
 		return;
 	const code = details(payload) || 'request_failed';
 	const reason = REASONS[code];
+	// A write over several records can fail after the first ones went through.
+	const mayHaveRun =
+		routes[id as keyof typeof routes].riskLevel !== 'read' &&
+		!NOT_RUN.has(code);
 	throw refused(
 		id,
 		method,
-		reason?.status ?? 400,
-		(reason?.says ?? 'Moodle refused the call') + ' (' + code + ')',
+		mayHaveRun ? MAY_HAVE_RUN : (reason?.status ?? 400),
+		(reason?.says ?? 'Moodle refused the call') +
+			' (' +
+			code +
+			')' +
+			(mayHaveRun ? '.' + CHECK_FIRST : ''),
 		'Moodle ' + id + ' failed (200) ' + code,
 	);
 }

@@ -207,6 +207,57 @@ it.each([
 		expect(JSON.stringify(error)).not.toMatch(/private|<title>/);
 	},
 );
+it.each([
+	['a web page', () => new Response('<html></html>')],
+	[
+		'a redirect',
+		() => new Response(null, { status: 303, headers: { Location: '/' } }),
+	],
+	[
+		'an error from inside the function',
+		() => reply({ errorcode: 'nopermissions' }, 200),
+	],
+] as const)(
+	'treats a write answered with %s as one that may have run',
+	async (_, response) => {
+		const c = cases.find((x) => x.id === 'enrollments.enrol')!;
+		mock.mockResolvedValueOnce(response());
+		await expect(call(c.id, c.args)).rejects.toMatchObject({
+			status: 408,
+			body: { message: expect.stringContaining('Check the outcome') },
+		});
+	},
+);
+it('warns in the body when a write fails with a 5xx', async () => {
+	const c = cases.find((x) => x.id === 'enrollments.enrol')!;
+	mock.mockResolvedValueOnce(new Response('', { status: 502 }));
+	await expect(call(c.id, c.args)).rejects.toMatchObject({
+		status: 502,
+		body: { message: expect.stringContaining('Check the outcome') },
+	});
+});
+it('says that a write refused before the function did not run', async () => {
+	const c = cases.find((x) => x.id === 'enrollments.enrol')!;
+	mock.mockResolvedValueOnce(reply({ errorcode: 'accessexception' }, 200));
+	await expect(call(c.id, c.args)).rejects.toMatchObject({ status: 403 });
+});
+it.each([
+	['/course/index.php', '/course'],
+	['/user/webservice/rest/server.php', '/user'],
+	['/course/user/profile.php', '/course'],
+	['/grade/mod/quiz/view.php', '/grade'],
+	['/mod/h5pactivity/view.php', ''],
+])('keeps the installation folder of %s', async (path, folder) => {
+	const origin = 'https://learn.example.org';
+	mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
+	const account = createCorsair({
+		plugins: [moodle({ key, baseUrl: origin + path })],
+	}).moodle;
+	await account.api.site.info({});
+	expect(String(mock.mock.calls[0]?.[0])).toBe(
+		origin + folder + '/webservice/rest/server.php',
+	);
+});
 it('says a site that does not answer may have the wrong address', async () => {
 	mock.mockRejectedValueOnce(new Error('getaddrinfo ENOTFOUND'));
 	await expect(call('site.info', {})).rejects.toMatchObject({
