@@ -328,7 +328,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a discount code for good, with its alternate codes. Registrants who used it keep their price.',
+			'Delete a discount code for good, with its alternate codes. While a registrant has chosen it, or one of its alternate codes, Swoogo refuses and deletes nothing.',
 	},
 	'discounts.list': {
 		method: 'GET',
@@ -364,7 +364,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change a discount code. Only the fields you send change. People can use the new terms at once.',
+			'Change a discount code. Only the fields you send change. People can use the new terms at once. A capacity of 0 means no limit.',
 	},
 	'badges.list': {
 		method: 'GET',
@@ -491,7 +491,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Copy an event with its settings, but without registrants. Emails and automations are copied too, unless clone_options switches them off. The copy is ready a few moments after this call.',
+			'Copy an event with its settings, but without registrants. Everything clone_options does not switch off is copied, also emails and automations, which can then email people who register. The copy is ready a few moments after this call.',
 	},
 	'events.create': {
 		method: 'POST',
@@ -501,7 +501,7 @@ export const routes = {
 		spread: true,
 		riskLevel: 'destructive',
 		description:
-			'Create an event with its dates and time zone. Swoogo does not say whether its registration page is open at once: check status.',
+			'Create an event with its dates and time zone. It starts as a draft: its website can be reached but is left out of search engines, and registrations are tests, with emails only to users of the account, until it is published in Swoogo.',
 	},
 	'events.list': {
 		method: 'GET',
@@ -538,7 +538,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change the dates and times of an event. On a live event the registration page changes at once.',
+			'Change the dates and times of an event. On a live event the registration page changes at once. A capacity of 0 means no limit, so it does not stop registrations: an earlier close_date does.',
 	},
 	'images.getUrl': {
 		method: 'GET',
@@ -1143,6 +1143,7 @@ export const routes = {
 	'scans.delete': {
 		method: 'DELETE',
 		path: '/scans/registrant/{registrant_id}/session/{session_id}',
+		body: 'form',
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -1173,7 +1174,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Create a session in an event. On a live event it can be on the agenda at once.',
+			'Create a session in an event. Its status is live unless you give another, so on a live event it can be on the agenda at once.',
 	},
 	'sessions.delete': {
 		method: 'DELETE',
@@ -1275,7 +1276,8 @@ export const routes = {
 			'sort',
 			'ids',
 		],
-		standard: 'id,first_name,last_name,company',
+		standard:
+			'id,first_name,last_name,company,bio,created_at,email,event_id,job_title,profile_picture,updated_at',
 		riskLevel: 'read',
 		description: 'List the speakers of an event.',
 	},
@@ -1283,7 +1285,8 @@ export const routes = {
 		method: 'GET',
 		path: '/speakers/{speaker_id}',
 		query: ['fields', 'expand'],
-		standard: 'id,first_name,last_name,company',
+		standard:
+			'id,first_name,last_name,company,bio,created_at,email,event_id,job_title,profile_picture,updated_at',
 		riskLevel: 'read',
 		description: 'Get one speaker.',
 	},
@@ -1520,7 +1523,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Record a payment or refund that happened outside Swoogo, such as a bank transfer or check. No money moves, but what the registrant owes changes.',
+			'Record a payment or refund that happened outside Swoogo, such as a bank transfer or check. No money moves, but what the registrant owes changes. The reference shows amounts with and without a minus and does not say which one a refund takes: look at the balance of the registrant afterwards.',
 	},
 	'transactions.delete': {
 		method: 'DELETE',
@@ -1643,6 +1646,7 @@ export const routes = {
 		body: 'form',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Change a webhook. Only the fields you send change.',
+		description:
+			'Change a webhook. Header values that are saved already may go to a new address too, so give headers whenever you change the address.',
 	},
 } as const satisfies Record<string, Route>;

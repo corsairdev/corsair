@@ -18,7 +18,7 @@ Add a session to a registrant. It fails when the session is full or overlaps, un
 **Risk:** `destructive`
 
 ```ts
-await corsair.swoogo.api.registrants.addSession({ registrant_id: 25, session_id: 25, send_email: true });
+await corsair.swoogo.api.registrants.addSession({ registrant_id: 25, session_id: 25, send_email: false });
 ```
 
 **Input**
@@ -307,7 +307,7 @@ await corsair.swoogo.api.registrants.create({
 | `last_name` | `string` | No | — |
 | `payment_method` | `string` | No | — |
 | `po_number` | `string` | No | Purchase order number. |
-| `registration_status` | `string` | No | confirmed when you leave it out. |
+| `registration_status` | `string` | No | confirmed when you leave it out. Others are pending, incomplete, in_progress and cancelled (with two l). |
 | `send_email` | `boolean` | Yes | Whether Swoogo emails the registrant the confirmation. |
 | `prefix` | `string` | No | Title, such as Dr. |
 | `middle_name` | `string` | No | — |
@@ -436,7 +436,7 @@ await corsair.swoogo.api.registrants.get({ registrant_id: 25 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to get |
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Related records to include, with commas between them, such as homeAddress,workAddress,billingAddress. |
 
 
@@ -499,9 +499,9 @@ await corsair.swoogo.api.registrants.list({ event_id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve registrants for |
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Related records to include, with commas between them, such as homeAddress,workAddress,billingAddress. |
-| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `search` | `string` | No | Conditions with & between them, such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed\|attended for one of several. |
 | `page` | `number` | No | Page number, from 1. Default: 1. |
 | `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
 | `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
@@ -765,7 +765,7 @@ await corsair.swoogo.api.registrants.setRegistration({ registrant_id: 25, packag
 | `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to update |
 | `override_capacity_errors` | `boolean` | No | true goes on when something is full. Otherwise the call fails. |
 | `email` | `string` | No | — |
-| `registration_status` | `string` | No | Such as confirmed, pending or cancelled. |
+| `registration_status` | `string` | No | confirmed, attended, pending, cancelled (with two l), incomplete, in_progress, no_show or api_created. |
 | `package_id` | `string \| number` | No | From packages.list. |
 | `reg_type_id` | `string \| number` | No | From registrationTypes.list. |
 | `session_ids` | `(string \| number)[]` | No | The whole list of sessions, at least one. To take sessions away one by one, use registrants.removeSession. |

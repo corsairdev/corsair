@@ -58,6 +58,20 @@ const custom = z.record(
 );
 /** Swoogo documents no reply for these reads. Its other replies are records, and this takes any of them. */
 const reply = z.record(z.string(), z.json());
+/** A saved record names itself. The pages of some calls show only its times, its name or its price. A bare status or message is no record. */
+const saved = (record: object) =>
+	[
+		'id',
+		'created_at',
+		'updated_at',
+		'success',
+		'attribute',
+		'name',
+		'price',
+		'package_id',
+		'session_id',
+		'conditional_prices',
+	].some((name) => Object.hasOwn(record, name));
 
 const discountResponseReplySchema = z.looseObject({
 	id: text.nullish(),
@@ -441,13 +455,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -481,7 +495,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -525,13 +539,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -565,7 +579,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'submissionReviews.update': z
@@ -600,7 +614,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -612,7 +626,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -646,7 +660,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -673,7 +687,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -685,7 +699,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -719,7 +733,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -766,7 +780,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -778,7 +792,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -812,7 +826,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -867,13 +881,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -901,7 +915,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'dataListItems.update': z
@@ -928,13 +942,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -968,7 +982,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'dataLists.update': z
@@ -988,111 +1002,125 @@ export const swoogoEndpointInputSchemas = {
 		),
 		code: z.string().describe('The new code.'),
 	}),
-	'discounts.create': z.strictObject({
-		event_id: id.describe(
-			'ID of the event to which this discount is associated.',
+	'discounts.create': z
+		.strictObject({
+			event_id: id.describe(
+				'ID of the event to which this discount is associated.',
+			),
+			parent_id: id
+				.optional()
+				.describe(
+					'Creates this code as an alternate (child) of the given primary code. The parent must be an existing, non-deleted, top-level code in the same event; otherwise the request is rejected with 422.',
+				),
+			code: z
+				.string()
+				.describe(
+					'Unique code for the discount within the event. May not contain <, >, \\, or ".',
+				),
+			type: z
+				.enum(['percentage', 'absolute', 'specific'])
+				.describe(
+					'The type of discount being applied. - percentage, percentage_discount is required. - absolute, absolute_discount is required. - specific, line-item-specific fees are supplied via custom_fees_update.',
+				),
+			percentage_discount: z
+				.number()
+				.min(0)
+				.max(100)
+				.optional()
+				.describe(
+					'Percentage value of the discount. Required when type is percentage.',
+				),
+			absolute_discount: z
+				.number()
+				.optional()
+				.describe(
+					'Absolute monetary value of the discount. Required when type is absolute.',
+				),
+			apply_to_all: z
+				.boolean()
+				.optional()
+				.describe(
+					'true takes the discount off every item, false only off those in applicable_line_items. Swoogo uses true when it is left out, so this has to be given, except with parent_id.',
+				),
+			capacity: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe(
+					'Maximum number of times this discount can be used. Omit (or 0) for unlimited.',
+				),
+			min_group_size: z
+				.number()
+				.int()
+				.min(2)
+				.optional()
+				.describe('Minimum group size required to use this discount.'),
+			registrants_per_use: z
+				.number()
+				.int()
+				.min(2)
+				.optional()
+				.describe(
+					'Maximum number of times the code can be used per group of N registrants. e.g. set to 2 to allow 1 use in a group of 2, 2 uses in a group of 4, etc.',
+				),
+			all_registrants_in_group: z
+				.boolean()
+				.optional()
+				.describe(
+					'Whether all registrants in a group must use the same discount.',
+				),
+			applicable_line_items: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'Line items the discount applies to when apply_to_all is false. Standard values are reg_type, package, and session. Custom-question line items use the form c_ (e.g. c_438).',
+				),
+			custom_fees_update: z
+				.record(z.string(), z.record(z.string(), z.string()))
+				.optional()
+				.describe(
+					'For specific discounts: maps each line-item type to a map of line-item IDs and the replacement fee (as a string). On save, these entries are merged into the persisted custom_fees object. Returned only via the custom_fees field on read responses.',
+				),
+			autopopulate_attributes: z
+				.array(
+					z.looseObject({
+						attribute: z.string().optional(),
+						value: open
+							.optional()
+							.describe(
+								'A valid choice ID (integer or string), a list of valid choice IDs for a checkbox question, or null to clear the answer.',
+							),
+					}),
+				)
+				.optional()
+				.describe(
+					"Answers to populate when the discount is applied. Each attribute must be an eligible choice question placed on the event's form. Use c_ for custom questions.",
+				),
+			notes: z
+				.string()
+				.optional()
+				.describe('Free-form notes or comments about the discount.'),
+			sold_out_message: z
+				.string()
+				.optional()
+				.describe(
+					'Custom message shown when the discount is sold out. Defaults to a generic message when not set.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.parent_id !== undefined || value.apply_to_all !== undefined,
+			'Give apply_to_all: without it the discount goes for every item',
+		)
+		.refine(
+			(value) =>
+				value.parent_id !== undefined ||
+				((value.type !== 'percentage' ||
+					value.percentage_discount !== undefined) &&
+					(value.type !== 'absolute' || value.absolute_discount !== undefined)),
+			'percentage needs percentage_discount, and absolute needs absolute_discount',
 		),
-		parent_id: id
-			.optional()
-			.describe(
-				'Creates this code as an alternate (child) of the given primary code. The parent must be an existing, non-deleted, top-level code in the same event; otherwise the request is rejected with 422.',
-			),
-		code: z
-			.string()
-			.describe(
-				'Unique code for the discount within the event. May not contain <, >, \\, or ".',
-			),
-		type: z
-			.enum(['percentage', 'absolute', 'specific'])
-			.describe(
-				'The type of discount being applied. - percentage, percentage_discount is required. - absolute, absolute_discount is required. - specific, line-item-specific fees are supplied via custom_fees_update.',
-			),
-		percentage_discount: z
-			.number()
-			.min(0)
-			.max(100)
-			.optional()
-			.describe(
-				'Percentage value of the discount. Required when type is percentage.',
-			),
-		absolute_discount: z
-			.number()
-			.optional()
-			.describe(
-				'Absolute monetary value of the discount. Required when type is absolute.',
-			),
-		apply_to_all: z
-			.boolean()
-			.optional()
-			.describe(
-				'If true, the discount applies to every line item; if false, only to those listed in applicable_line_items.',
-			),
-		capacity: z
-			.number()
-			.int()
-			.min(0)
-			.optional()
-			.describe(
-				'Maximum number of times this discount can be used. Omit (or 0) for unlimited.',
-			),
-		min_group_size: z
-			.number()
-			.int()
-			.min(2)
-			.optional()
-			.describe('Minimum group size required to use this discount.'),
-		registrants_per_use: z
-			.number()
-			.int()
-			.min(2)
-			.optional()
-			.describe(
-				'Maximum number of times the code can be used per group of N registrants. e.g. set to 2 to allow 1 use in a group of 2, 2 uses in a group of 4, etc.',
-			),
-		all_registrants_in_group: z
-			.boolean()
-			.optional()
-			.describe(
-				'Whether all registrants in a group must use the same discount.',
-			),
-		applicable_line_items: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'Line items the discount applies to when apply_to_all is false. Standard values are reg_type, package, and session. Custom-question line items use the form c_ (e.g. c_438).',
-			),
-		custom_fees_update: z
-			.record(z.string(), z.record(z.string(), z.string()))
-			.optional()
-			.describe(
-				'For specific discounts: maps each line-item type to a map of line-item IDs and the replacement fee (as a string). On save, these entries are merged into the persisted custom_fees object. Returned only via the custom_fees field on read responses.',
-			),
-		autopopulate_attributes: z
-			.array(
-				z.looseObject({
-					attribute: z.string().optional(),
-					value: open
-						.optional()
-						.describe(
-							'A valid choice ID (integer or string), a list of valid choice IDs for a checkbox question, or null to clear the answer.',
-						),
-				}),
-			)
-			.optional()
-			.describe(
-				"Answers to populate when the discount is applied. Each attribute must be an eligible choice question placed on the event's form. Use c_ for custom questions.",
-			),
-		notes: z
-			.string()
-			.optional()
-			.describe('Free-form notes or comments about the discount.'),
-		sold_out_message: z
-			.string()
-			.optional()
-			.describe(
-				'Custom message shown when the discount is sold out. Defaults to a generic message when not set.',
-			),
-	}),
 	'discounts.delete': z.strictObject({
 		discount_id: segment.describe(
 			'The ID of the discount code you want to delete',
@@ -1106,7 +1134,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1118,7 +1146,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -1152,7 +1180,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1178,8 +1206,18 @@ export const swoogoEndpointInputSchemas = {
 				.describe('The type of discount being applied.'),
 			percentage_discount: z.number().min(0).max(100).optional(),
 			absolute_discount: z.number().optional(),
-			apply_to_all: z.boolean().optional(),
-			capacity: z.number().int().min(0).optional(),
+			apply_to_all: z
+				.boolean()
+				.optional()
+				.describe(
+					'true takes the discount off every item, false only off those in applicable_line_items.',
+				),
+			capacity: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe('How often the code can be used. 0 means no limit.'),
 			min_group_size: z.number().int().min(2).optional(),
 			registrants_per_use: z.number().int().min(2).optional(),
 			all_registrants_in_group: z.boolean().optional(),
@@ -1215,7 +1253,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		page: z
 			.number()
@@ -1234,7 +1272,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		sort: z
 			.string()
@@ -1255,7 +1293,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'eventFields.create': z.strictObject({
@@ -1278,7 +1316,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'eventFields.update': z
@@ -1310,7 +1348,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1322,7 +1360,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -1349,7 +1387,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		page: z
 			.number()
@@ -1368,7 +1406,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		sort: z
 			.string()
@@ -1389,7 +1427,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'questions.list': z.strictObject({
@@ -1400,7 +1438,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1412,7 +1450,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -1446,7 +1484,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1463,13 +1501,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -1503,7 +1541,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'events.clone': z.strictObject({
@@ -1522,24 +1560,14 @@ export const swoogoEndpointInputSchemas = {
 			.optional()
 			.describe('Such as US/Eastern. The one of the source when left out.'),
 		clone_options: z
-			.looseObject({
+			.strictObject({
 				questions: z.boolean().optional(),
 				reg_types: z.boolean().optional(),
 				payment_methods: z.boolean().optional(),
 				discounts: z.boolean().optional(),
 				sessions: z.boolean().optional(),
-				event_surveys: z
-					.boolean()
-					.optional()
-					.describe(
-						'Event surveys and the schedules of the account surveys used on the event. Responses are not copied and cloned surveys start as draft.',
-					),
-				session_surveys: z
-					.boolean()
-					.optional()
-					.describe(
-						'Session surveys and their per-session schedules. Defaults to the value of sessions when omitted, and requires sessions, which is turned on automatically when this is true.',
-					),
+				event_surveys: z.boolean().optional(),
+				session_surveys: z.boolean().optional(),
 				speakers: z.boolean().optional(),
 				sponsors: z.boolean().optional(),
 				hotels: z.boolean().optional(),
@@ -1555,9 +1583,14 @@ export const swoogoEndpointInputSchemas = {
 				translations: z.boolean().optional(),
 				automation: z.boolean().optional(),
 			})
+			.refine(
+				(value) =>
+					!(value.sessions === false && value.session_surveys === true),
+				'session_surveys brings the sessions along, so it cannot go with sessions false',
+			)
 			.optional()
 			.describe(
-				'What to leave out of the copy, each with false. Everything that is not named is copied.',
+				'What to leave out of the copy, each with false, such as automation or emails. Everything that is not named is copied. session_surveys needs sessions.',
 			),
 	}),
 	'events.create': z.strictObject({
@@ -1587,7 +1620,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1599,7 +1632,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -1633,7 +1666,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1671,7 +1704,7 @@ export const swoogoEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many people can register.'),
+				.describe('How many people can register. 0 means no limit.'),
 		})
 		.refine(
 			(value) =>
@@ -1737,13 +1770,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -1772,13 +1805,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -1812,7 +1845,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'invitationLists.update': z.strictObject({
@@ -1850,7 +1883,14 @@ export const swoogoEndpointInputSchemas = {
 	}),
 	'packages.create': z.strictObject({
 		admin_short_name: z.string().optional(),
-		capacity: z.number().int().min(0).optional(),
+		capacity: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe(
+				'How many people fit.. Swoogo does not say what 0 means here: for events and discounts it is no limit.',
+			),
 		event_id: id,
 		name: z.string(),
 		public_short_name: z.string().optional(),
@@ -1866,7 +1906,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1878,7 +1918,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		search_condition: z
 			.enum(['and', 'or'])
@@ -1918,7 +1958,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1929,7 +1969,14 @@ export const swoogoEndpointInputSchemas = {
 		.strictObject({
 			package_id: segment.describe('The ID of the package you want to update'),
 			admin_short_name: z.string().optional(),
-			capacity: z.number().int().min(0).optional(),
+			capacity: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe(
+					'How many people fit.. Swoogo does not say what 0 means here: for events and discounts it is no limit.',
+				),
 			name: z.string().optional(),
 			public_short_name: z.string().optional(),
 		})
@@ -1944,7 +1991,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -1956,7 +2003,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -1990,7 +2037,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -2016,13 +2063,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -2058,13 +2105,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -2122,7 +2169,14 @@ export const swoogoEndpointInputSchemas = {
 		session_id: segment.describe('The ID of the session you want to use'),
 	}),
 	'registrationTypes.create': z.strictObject({
-		capacity: z.number().int().min(0).optional(),
+		capacity: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe(
+				'How many people fit.. Swoogo does not say what 0 means here: for events and discounts it is no limit.',
+			),
 		event_id: id,
 		exclude_from_event_capacity: z
 			.boolean()
@@ -2145,13 +2199,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -2187,7 +2241,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -2200,7 +2254,14 @@ export const swoogoEndpointInputSchemas = {
 				'The ID of the registrant type you want to update',
 			),
 			admin_short_name: z.string().optional(),
-			capacity: z.number().int().min(0).optional(),
+			capacity: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe(
+					'How many people fit.. Swoogo does not say what 0 means here: for events and discounts it is no limit.',
+				),
 			exclude_from_event_capacity: z
 				.boolean()
 				.optional()
@@ -2235,52 +2296,59 @@ export const swoogoEndpointInputSchemas = {
 			})
 			.describe('Details to fill in.'),
 	}),
-	'registrants.create': z.strictObject({
-		override_capacity_errors: z
-			.boolean()
-			.optional()
-			.describe(
-				'true goes on when something is full. Otherwise the call fails.',
-			),
-		discount_code: z.string().optional(),
-		email: z.string(),
-		event_id: id,
-		first_name: z.string().optional(),
-		last_name: z.string().optional(),
-		payment_method: z.string().optional(),
-		po_number: z.string().optional().describe('Purchase order number.'),
-		registration_status: z
-			.string()
-			.optional()
-			.describe('confirmed when you leave it out.'),
-		send_email: z
-			.boolean()
-			.describe('Whether Swoogo emails the registrant the confirmation.'),
-		prefix: z.string().optional().describe('Title, such as Dr.'),
-		middle_name: z.string().optional(),
-		suffix: z.string().optional(),
-		company: z.string().optional(),
-		job_title: z.string().optional(),
-		work_phone: z
-			.string()
-			.optional()
-			.describe('With the country code, such as +14155550100.'),
-		mobile_phone: z
-			.string()
-			.optional()
-			.describe('With the country code, such as +14155550100.'),
-		bio: z.string().optional().describe('Biography.'),
-		package_id: id.optional().describe('From packages.list.'),
-		reg_type_id: id.optional().describe('From registrationTypes.list.'),
-		session_ids: z
-			.array(id)
-			.min(1)
-			.optional()
-			.describe('The whole list of sessions.'),
-		custom_fields: custom
-			.optional()
-			.describe('Custom fields by their key, such as c_12345.'),
-	}),
+	'registrants.create': z
+		.strictObject({
+			override_capacity_errors: z
+				.boolean()
+				.optional()
+				.describe(
+					'true goes on when something is full. Otherwise the call fails.',
+				),
+			discount_code: z.string().optional(),
+			email: z.string(),
+			event_id: id,
+			first_name: z.string().optional(),
+			last_name: z.string().optional(),
+			payment_method: z.string().optional(),
+			po_number: z.string().optional().describe('Purchase order number.'),
+			registration_status: z
+				.string()
+				.optional()
+				.describe(
+					'confirmed when you leave it out. Others are pending, incomplete, in_progress and cancelled (with two l).',
+				),
+			send_email: z
+				.boolean()
+				.describe('Whether Swoogo emails the registrant the confirmation.'),
+			prefix: z.string().optional().describe('Title, such as Dr.'),
+			middle_name: z.string().optional(),
+			suffix: z.string().optional(),
+			company: z.string().optional(),
+			job_title: z.string().optional(),
+			work_phone: z
+				.string()
+				.optional()
+				.describe('With the country code, such as +14155550100.'),
+			mobile_phone: z
+				.string()
+				.optional()
+				.describe('With the country code, such as +14155550100.'),
+			bio: z.string().optional().describe('Biography.'),
+			package_id: id.optional().describe('From packages.list.'),
+			reg_type_id: id.optional().describe('From registrationTypes.list.'),
+			session_ids: z
+				.array(id)
+				.min(1)
+				.optional()
+				.describe('The whole list of sessions.'),
+			custom_fields: custom
+				.optional()
+				.describe('Custom fields by their key, such as c_12345.'),
+		})
+		.refine(
+			(value) => value.registration_status !== 'canceled',
+			'Swoogo writes cancelled with two l',
+		),
 	'registrants.sendEmail': z.strictObject({
 		registrant_id: segment.describe(
 			'The ID of the registrant to send the email to.',
@@ -2304,7 +2372,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -2316,7 +2384,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -2350,7 +2418,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -2404,7 +2472,9 @@ export const swoogoEndpointInputSchemas = {
 			registration_status: z
 				.string()
 				.optional()
-				.describe('Such as confirmed, pending or cancelled.'),
+				.describe(
+					'confirmed, attended, pending, cancelled (with two l), incomplete, in_progress, no_show or api_created.',
+				),
 			package_id: id.optional().describe('From packages.list.'),
 			reg_type_id: id.optional().describe('From registrationTypes.list.'),
 			session_ids: z
@@ -2420,6 +2490,10 @@ export const swoogoEndpointInputSchemas = {
 			(value) =>
 				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) => value.registration_status !== 'canceled',
+			'Swoogo writes cancelled with two l',
 		),
 	'audits.listRegistrantSessions': z.strictObject({
 		id: segment.describe(
@@ -2438,7 +2512,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		page: z
 			.number()
@@ -2468,7 +2542,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		page: z
 			.number()
@@ -2498,7 +2572,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		status_mode: z
 			.enum(['current', 'combined'])
@@ -2536,7 +2610,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -2548,7 +2622,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -2584,7 +2658,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -2644,7 +2718,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'sessionFields.update': z
@@ -2674,13 +2748,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -2716,7 +2790,9 @@ export const swoogoEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.optional()
-			.describe('Maximum number of attendees the location can hold.'),
+			.describe(
+				'Maximum number of attendees the location can hold.. Swoogo does not say what 0 means here: for events and discounts it is no limit.',
+			),
 		color: color
 			.optional()
 			.describe(
@@ -2738,7 +2814,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -2750,7 +2826,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -2784,7 +2860,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -2798,7 +2874,14 @@ export const swoogoEndpointInputSchemas = {
 			location_id: segment.describe(
 				'The ID of the location you want to update',
 			),
-			capacity: z.number().int().min(0).optional(),
+			capacity: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe(
+					'How many people fit.. Swoogo does not say what 0 means here: for events and discounts it is no limit.',
+				),
 			color: color.optional(),
 			name: z.string().optional(),
 			use_event_address: z
@@ -2825,6 +2908,7 @@ export const swoogoEndpointInputSchemas = {
 	'scans.delete': z.strictObject({
 		registrant_id: segment.describe('The ID of the registrant you want to use'),
 		session_id: segment.describe('The ID of the session you want to use'),
+		event_id: id.describe('The event of the session.'),
 	}),
 	'scans.list': z.strictObject({
 		event_id: id.describe('The ID of the event you want to retrieve scans for'),
@@ -2838,7 +2922,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		page: z
 			.number()
@@ -2857,7 +2941,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		sort: z
 			.string()
@@ -2907,7 +2991,9 @@ export const swoogoEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.optional()
-			.describe('Maximum number of attendees allowed.'),
+			.describe(
+				'Maximum number of attendees allowed.. Swoogo does not say what 0 means here: for events and discounts it is no limit.',
+			),
 		location_id: id.optional().describe('Identifier for the location.'),
 		track_id: id.optional().describe("Identifier for the session's track."),
 		webinar_url: z
@@ -2921,7 +3007,7 @@ export const swoogoEndpointInputSchemas = {
 		session_status: z
 			.enum(['submitted', 'approved', 'rejected', 'converted', 'live'])
 			.optional()
-			.describe('Current status of the session.'),
+			.describe('live when you leave it out.'),
 		locked_when_saved: z
 			.boolean()
 			.optional()
@@ -2959,7 +3045,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -2971,7 +3057,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -3005,7 +3091,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3068,7 +3154,9 @@ export const swoogoEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('Maximum number of attendees allowed.'),
+				.describe(
+					'Maximum number of attendees allowed.. Swoogo does not say what 0 means here: for events and discounts it is no limit.',
+				),
 			location_id: id.optional().describe('Identifier for the location.'),
 			track_id: id.optional().describe("Identifier for the session's track."),
 			webinar_url: z
@@ -3129,7 +3217,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3139,7 +3227,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -3173,7 +3261,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3200,7 +3288,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -3236,7 +3324,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3265,7 +3353,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'sponsorFields.update': z
@@ -3295,7 +3383,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3307,7 +3395,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -3351,7 +3439,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3363,7 +3451,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -3397,7 +3485,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3431,7 +3519,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		page: z
 			.number()
@@ -3467,7 +3555,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3511,7 +3599,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3550,7 +3638,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3594,13 +3682,13 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		search: z
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -3634,7 +3722,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'tracks.update': z
@@ -3656,22 +3744,38 @@ export const swoogoEndpointInputSchemas = {
 			'ID of the registrant this transaction belongs to',
 		),
 		type: z
-			.string()
-			.describe(
-				'A payment or refund outside Swoogo, such as wire_transfer_payment, check_payment or cash_refund.',
-			),
+			.enum([
+				'offline_credit_card_payment',
+				'wire_transfer_payment',
+				'check_payment',
+				'cash_payment',
+				'past_event_credit_payment',
+				'offline_google_wallet_payment',
+				'offline_paypal_payment',
+				'other_payment',
+				'offline_credit_card_refund',
+				'wire_transfer_refund',
+				'check_refund',
+				'cash_refund',
+				'offline_google_wallet_refund',
+				'offline_paypal_refund',
+				'other_refund',
+			])
+			.describe('A payment or refund outside Swoogo.'),
 		datetime: stamp
 			.optional()
 			.describe('Transaction date and time (format Y-m-d H:i:s)'),
 		status: z
-			.string()
+			.enum(['confirmed', 'failed', 'pending', 'duplicate'])
 			.optional()
 			.describe(
 				'Status of the transaction. Available values: • confirmed: Processed, • failed: Failed, • pending: Pending, • duplicate: Duplicate',
 			),
 		amount: z
 			.number()
-			.describe('In the currency of the event, such as 166.00.'),
+			.describe(
+				'In the currency of the event, such as 166.00. The reference shows 166 and -166 and does not say which sign a refund takes.',
+			),
 		notes: z
 			.string()
 			.optional()
@@ -3690,7 +3794,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3702,7 +3806,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -3736,7 +3840,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3780,7 +3884,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3790,7 +3894,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -3826,7 +3930,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'webhookGroups.update': z
@@ -3983,7 +4087,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 		expand: z
 			.string()
@@ -3993,7 +4097,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Conditions such as id>123&status=live. Operators: = != > < >= <= and contains, beginswith, endswith, in.',
+				'Conditions with & between them, such as id>123&status=live. Operators: = != > < >= <=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed|attended for one of several.',
 			),
 		page: z
 			.number()
@@ -4027,7 +4131,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
+				'Fields to return, with commas between them. All standard fields when left out. id is asked for as well.',
 			),
 	}),
 	'webhooks.update': z
@@ -4161,6 +4265,7 @@ export const swoogoEndpointOutputSchemas = {
 			registration_status: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'registrants.deny': z
 		.looseObject({
@@ -4168,6 +4273,7 @@ export const swoogoEndpointOutputSchemas = {
 			registration_status: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'speakerApplicants.create': z
 		.looseObject({
@@ -4185,6 +4291,7 @@ export const swoogoEndpointOutputSchemas = {
 			submitter: flag.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'speakerApplicants.delete': z.null(),
 	'speakerApplicants.list': z.looseObject({
@@ -4246,9 +4353,11 @@ export const swoogoEndpointOutputSchemas = {
 			submitter: flag.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'submissionReviews.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'submissionReviews.delete': z.null(),
 	'submissionReviews.list': z.looseObject({
@@ -4275,6 +4384,7 @@ export const swoogoEndpointOutputSchemas = {
 	'submissionReviews.update': done.nullable(),
 	'submissions.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'submissions.delete': z.null(),
 	'submissions.list': z.looseObject({
@@ -4322,6 +4432,7 @@ export const swoogoEndpointOutputSchemas = {
 	'contactFields.get': reply,
 	'contacts.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'contacts.forget': done.nullable(),
 	'contacts.list': z.looseObject({
@@ -4375,6 +4486,7 @@ export const swoogoEndpointOutputSchemas = {
 	'contacts.update': done.nullable(),
 	'dataListItems.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'dataListItems.delete': z.null(),
 	'dataListItems.list': z.looseObject({
@@ -4410,9 +4522,11 @@ export const swoogoEndpointOutputSchemas = {
 			id: text,
 			name: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'dataLists.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'dataLists.delete': z.null(),
 	'dataLists.list': z.looseObject({
@@ -4443,6 +4557,7 @@ export const swoogoEndpointOutputSchemas = {
 			name: text.nullish(),
 			notes: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'discounts.clone': z
 		.looseObject({
@@ -4464,6 +4579,7 @@ export const swoogoEndpointOutputSchemas = {
 			created_at: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'discounts.create': z
 		.looseObject({
@@ -4485,6 +4601,7 @@ export const swoogoEndpointOutputSchemas = {
 			created_at: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'discounts.delete': z.null(),
 	'discounts.list': z.looseObject({
@@ -4544,6 +4661,7 @@ export const swoogoEndpointOutputSchemas = {
 			created_at: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'badges.list': z.looseObject({
 		items: z.array(
@@ -4568,6 +4686,7 @@ export const swoogoEndpointOutputSchemas = {
 	'badges.get': reply,
 	'eventFields.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'eventFields.get': reply,
 	'eventFields.update': done.nullable(),
@@ -4676,6 +4795,7 @@ export const swoogoEndpointOutputSchemas = {
 	'events.clone': done.nullable(),
 	'events.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'events.list': z.looseObject({
 		items: z.array(
@@ -4717,10 +4837,15 @@ export const swoogoEndpointOutputSchemas = {
 			field: text.nullish(),
 			url: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'images.delete': z.null(),
-	'invitationLists.addContact': contactAddedResponseReply.nullable(),
-	'invitationLists.removeContact': contactRemovedResponseReply.nullable(),
+	'invitationLists.addContact': contactAddedResponseReply
+		.refine(saved, 'Not a saved record')
+		.nullable(),
+	'invitationLists.removeContact': contactRemovedResponseReply
+		.refine(saved, 'Not a saved record')
+		.nullable(),
 	'invitationLists.create': z
 		.looseObject({
 			id: text,
@@ -4733,6 +4858,7 @@ export const swoogoEndpointOutputSchemas = {
 			created_at: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'invitationLists.list': z.looseObject({
 		items: z.array(invitationListItemReply),
@@ -4767,6 +4893,7 @@ export const swoogoEndpointOutputSchemas = {
 			created_at: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'packages.getFee': z.looseObject({
 		id: text.nullish(),
@@ -4783,6 +4910,7 @@ export const swoogoEndpointOutputSchemas = {
 			price: text.nullish(),
 			conditional_prices: z.record(z.string(), text).nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'packages.removeFee': z
 		.looseObject({
@@ -4792,9 +4920,11 @@ export const swoogoEndpointOutputSchemas = {
 			price: text.nullish(),
 			conditional_prices: map.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'packages.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'packages.delete': z.null(),
 	'packages.list': z.looseObject({
@@ -4883,6 +5013,7 @@ export const swoogoEndpointOutputSchemas = {
 			sold_out_message: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'pages.list': z.looseObject({
 		items: z.array(
@@ -4967,6 +5098,7 @@ export const swoogoEndpointOutputSchemas = {
 				.nullish(),
 			group_balance_due: count.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'registrants.removeFromGroup': z
 		.looseObject({
@@ -5022,6 +5154,7 @@ export const swoogoEndpointOutputSchemas = {
 				.nullish(),
 			group_balance_due: count.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'lineItems.listChanges': z.looseObject({
 		items: z.array(
@@ -5065,10 +5198,14 @@ export const swoogoEndpointOutputSchemas = {
 	}),
 	'registrants.addToWaitlist': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'registrants.removeFromWaitlist': z.null(),
 	'registrants.checkSession': z.looseObject({ success: flag }),
-	'registrants.addSession': z.looseObject({ success: flag }).nullable(),
+	'registrants.addSession': z
+		.looseObject({ success: flag })
+		.refine(saved, 'Not a saved record')
+		.nullable(),
 	'registrants.removeSession': z.null(),
 	'registrationTypes.create': z
 		.looseObject({
@@ -5085,6 +5222,7 @@ export const swoogoEndpointOutputSchemas = {
 			sold_out_message: open.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'registrationTypes.delete': z.null(),
 	'registrationTypes.list': z.looseObject({
@@ -5130,6 +5268,7 @@ export const swoogoEndpointOutputSchemas = {
 			sold_out_message: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'registrants.checkIn': z
 		.looseObject({
@@ -5137,6 +5276,7 @@ export const swoogoEndpointOutputSchemas = {
 			status: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'registrants.createPrefilledLink': z
 		.looseObject({
@@ -5145,9 +5285,11 @@ export const swoogoEndpointOutputSchemas = {
 			token: text.nullish(),
 			url: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'registrants.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'registrants.sendEmail': done.nullable(),
 	'registrants.list': z.looseObject({
@@ -5237,6 +5379,7 @@ export const swoogoEndpointOutputSchemas = {
 			updated_at: text.nullish(),
 			work_phone: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'registrants.setRegistration': z
 		.looseObject({
@@ -5281,6 +5424,7 @@ export const swoogoEndpointOutputSchemas = {
 			updated_at: text.nullish(),
 			work_phone: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'audits.listRegistrantSessions': z.looseObject({
 		items: z.array(
@@ -5377,6 +5521,7 @@ export const swoogoEndpointOutputSchemas = {
 			duration: text.nullish(),
 			on_demand_date: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'attendance.list': z.looseObject({
 		items: z.array(
@@ -5425,6 +5570,7 @@ export const swoogoEndpointOutputSchemas = {
 			duration: text.nullish(),
 			on_demand_date: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sessions.getFee': z.looseObject({
 		id: text.nullish(),
@@ -5441,6 +5587,7 @@ export const swoogoEndpointOutputSchemas = {
 			price: text.nullish(),
 			conditional_prices: z.record(z.string(), text).nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sessions.removeFee': z
 		.looseObject({
@@ -5450,9 +5597,11 @@ export const swoogoEndpointOutputSchemas = {
 			price: text.nullish(),
 			conditional_prices: map.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sessionFields.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sessionFields.get': z.looseObject({
 		allow_html: flag.nullish(),
@@ -5495,6 +5644,7 @@ export const swoogoEndpointOutputSchemas = {
 			type: text.nullish(),
 			visible: flag.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sessionFields.delete': z.null(),
 	'sessionFields.list': z.looseObject({
@@ -5529,6 +5679,7 @@ export const swoogoEndpointOutputSchemas = {
 			updated_by: count.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sessionLocations.delete': z.null(),
 	'sessionLocations.list': z.looseObject({
@@ -5563,6 +5714,7 @@ export const swoogoEndpointOutputSchemas = {
 			created_at: text.nullish(),
 			scan_id: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'scans.delete': z.null(),
 	'scans.list': z.looseObject({
@@ -5611,6 +5763,7 @@ export const swoogoEndpointOutputSchemas = {
 			prevent_session_conflicts: count.nullish(),
 			custom_fields: map.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sessions.delete': z.null(),
 	'sessions.list': z.looseObject({
@@ -5713,6 +5866,7 @@ export const swoogoEndpointOutputSchemas = {
 			prevent_session_conflicts: count.nullish(),
 			custom_fields: map.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sessions.setSchedule': z
 		.looseObject({
@@ -5740,6 +5894,7 @@ export const swoogoEndpointOutputSchemas = {
 			prevent_session_conflicts: count.nullish(),
 			custom_fields: map.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'speakers.addSessions': z
 		.looseObject({
@@ -5806,6 +5961,7 @@ export const swoogoEndpointOutputSchemas = {
 				)
 				.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'speakers.removeSession': z
 		.looseObject({
@@ -5892,9 +6048,11 @@ export const swoogoEndpointOutputSchemas = {
 			updated_at: text.nullish(),
 			work_phone: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'speakers.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'speakers.delete': z.null(),
 	'speakers.list': z.looseObject({
@@ -5961,6 +6119,7 @@ export const swoogoEndpointOutputSchemas = {
 	}),
 	'sponsorFields.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sponsorFields.get': z.looseObject({
 		allow_html: flag.nullish(),
@@ -6003,6 +6162,7 @@ export const swoogoEndpointOutputSchemas = {
 			type: text.nullish(),
 			visible: flag.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sponsorFields.delete': z.null(),
 	'sponsorFields.list': z.looseObject({
@@ -6027,6 +6187,7 @@ export const swoogoEndpointOutputSchemas = {
 	}),
 	'sponsors.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'sponsors.delete': z.null(),
 	'sponsors.list': z.looseObject({
@@ -6080,6 +6241,7 @@ export const swoogoEndpointOutputSchemas = {
 			webinar_url: open.nullish(),
 			website: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'surveys.listQuestions': z.looseObject({
 		items: z.array(surveyQuestionReply),
@@ -6168,6 +6330,7 @@ export const swoogoEndpointOutputSchemas = {
 	'surveys.compareSessions': surveySessionComparisonReply,
 	'tracks.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'tracks.delete': z.null(),
 	'tracks.list': z.looseObject({
@@ -6203,6 +6366,7 @@ export const swoogoEndpointOutputSchemas = {
 			created_at: text.nullish(),
 			updated_at: text.nullish(),
 		})
+		.refine(saved, 'Not a saved record')
 		.nullable(),
 	'transactions.delete': z.null(),
 	'transactions.list': z.looseObject({
@@ -6255,7 +6419,9 @@ export const swoogoEndpointOutputSchemas = {
 		updated_at: text.nullish(),
 		updated_by: count.nullish(),
 	}),
-	'webhookGroups.create': webhookGroupFieldsReply.nullable(),
+	'webhookGroups.create': webhookGroupFieldsReply
+		.refine(saved, 'Not a saved record')
+		.nullable(),
 	'webhookGroups.delete': z.null(),
 	'webhookGroups.list': z.looseObject({
 		items: z.array(
@@ -6286,8 +6452,12 @@ export const swoogoEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'webhookGroups.get': webhookGroupFieldsReply,
-	'webhookGroups.update': webhookGroupFieldsReply.nullable(),
-	'webhooks.create': webhookFieldsReply.nullable(),
+	'webhookGroups.update': webhookGroupFieldsReply
+		.refine(saved, 'Not a saved record')
+		.nullable(),
+	'webhooks.create': webhookFieldsReply
+		.refine(saved, 'Not a saved record')
+		.nullable(),
 	'webhooks.delete': z.null(),
 	'webhooks.list': z.looseObject({
 		items: z.array(
@@ -6342,5 +6512,7 @@ export const swoogoEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'webhooks.get': webhookFieldsReply,
-	'webhooks.update': webhookFieldsReply.nullable(),
+	'webhooks.update': webhookFieldsReply
+		.refine(saved, 'Not a saved record')
+		.nullable(),
 };

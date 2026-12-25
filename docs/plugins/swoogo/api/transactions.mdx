@@ -13,7 +13,7 @@ Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every opera
 
 `transactions.create`
 
-Record a payment or refund that happened outside Swoogo, such as a bank transfer or check. No money moves, but what the registrant owes changes.
+Record a payment or refund that happened outside Swoogo, such as a bank transfer or check. No money moves, but what the registrant owes changes. The reference shows amounts with and without a minus and does not say which one a refund takes: look at the balance of the registrant afterwards.
 
 **Risk:** `destructive`
 
@@ -23,6 +23,7 @@ await corsair.swoogo.api.transactions.create({
 	registrant_id: 1,
 	type: 'wire_transfer_payment',
 	amount: 166,
+	status: 'pending',
 });
 ```
 
@@ -32,10 +33,10 @@ await corsair.swoogo.api.transactions.create({
 |------|------|----------|-------------|
 | `event_id` | `string \| number` | Yes | ID of the event to which this transaction is associated. |
 | `registrant_id` | `string \| number` | Yes | ID of the registrant this transaction belongs to |
-| `type` | `string` | Yes | A payment or refund outside Swoogo, such as wire_transfer_payment, check_payment or cash_refund. |
+| `type` | `offline_credit_card_payment \| wire_transfer_payment \| check_payment \| cash_payment \| past_event_credit_payment \| offline_google_wallet_payment \| offline_paypal_payment \| other_payment \| offline_credit_card_refund \| wire_transfer_refund \| check_refund \| cash_refund \| offline_google_wallet_refund \| offline_paypal_refund \| other_refund` | Yes | A payment or refund outside Swoogo. |
 | `datetime` | `string` | No | Transaction date and time (format Y-m-d H:i:s) |
-| `status` | `string` | No | Status of the transaction. Available values: • confirmed: Processed, • failed: Failed, • pending: Pending, • duplicate: Duplicate |
-| `amount` | `number` | Yes | In the currency of the event, such as 166.00. |
+| `status` | `confirmed \| failed \| pending \| duplicate` | No | Status of the transaction. Available values: • confirmed: Processed, • failed: Failed, • pending: Pending, • duplicate: Duplicate |
+| `amount` | `number` | Yes | In the currency of the event, such as 166.00. The reference shows 166 and -166 and does not say which sign a refund takes. |
 | `notes` | `string` | No | Additional notes for the transaction |
 
 
@@ -99,7 +100,7 @@ await corsair.swoogo.api.transactions.get({ transaction_id: 25 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `transaction_id` | `string \| number` | Yes | The transaction to get. |
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Comma separated list of related objects to include inline. Supported values: paymentGateway, registrant, moneybird_invoices (Moneybird invoices and credit notes covering the transaction; empty array when none) |
 
 
@@ -183,9 +184,9 @@ await corsair.swoogo.api.transactions.list({ event_id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve transactions for |
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Comma separated list of related objects to include inline. Supported values: paymentGateway, registrant, moneybird_invoices (Moneybird invoices and credit notes covering the transaction; empty array when none) |
-| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `search` | `string` | No | Conditions with & between them, such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed\|attended for one of several. |
 | `page` | `number` | No | Page number, from 1. Default: 1. |
 | `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
 | `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |

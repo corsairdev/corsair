@@ -40,20 +40,20 @@ pnpm add @corsair-dev/swoogo
 | `dataLists.update` | `swoogo.api.dataLists.update` | `write` | Change a data list. Only the fields you send change. |
 | `discounts.clone` | `swoogo.api.discounts.clone` | `destructive` | Copy a discount code under a new code. People can use it at once. |
 | `discounts.create` | `swoogo.api.discounts.create` | `destructive` | Create a discount code for an event. People can use it at once. With parent_id it is another code for an existing discount. |
-| `discounts.delete` | `swoogo.api.discounts.delete` | `destructive` | Delete a discount code for good, with its alternate codes. Registrants who used it keep their price. |
+| `discounts.delete` | `swoogo.api.discounts.delete` | `destructive` | Delete a discount code for good, with its alternate codes. While a registrant has chosen it, or one of its alternate codes, Swoogo refuses and deletes nothing. |
 | `discounts.get` | `swoogo.api.discounts.get` | `read` | Get one discount code. |
 | `discounts.list` | `swoogo.api.discounts.list` | `read` | List the discount codes of an event. |
-| `discounts.update` | `swoogo.api.discounts.update` | `destructive` | Change a discount code. Only the fields you send change. People can use the new terms at once. |
+| `discounts.update` | `swoogo.api.discounts.update` | `destructive` | Change a discount code. Only the fields you send change. People can use the new terms at once. A capacity of 0 means no limit. |
 | `eventFields.create` | `swoogo.api.eventFields.create` | `write` | Create a custom field for events. |
 | `eventFields.delete` | `swoogo.api.eventFields.delete` | `destructive` | Delete a custom field for events, with what is stored in it. |
 | `eventFields.get` | `swoogo.api.eventFields.get` | `read` | Get one custom field for events. |
 | `eventFields.list` | `swoogo.api.eventFields.list` | `read` | List the custom fields events can have. |
 | `eventFields.update` | `swoogo.api.eventFields.update` | `destructive` | Change a custom field for events. A choice with delete true is deleted. |
-| `events.clone` | `swoogo.api.events.clone` | `destructive` | Copy an event with its settings, but without registrants. Emails and automations are copied too, unless clone_options switches them off. The copy is ready a few moments after this call. |
-| `events.create` | `swoogo.api.events.create` | `destructive` | Create an event with its dates and time zone. Swoogo does not say whether its registration page is open at once: check status. |
+| `events.clone` | `swoogo.api.events.clone` | `destructive` | Copy an event with its settings, but without registrants. Everything clone_options does not switch off is copied, also emails and automations, which can then email people who register. The copy is ready a few moments after this call. |
+| `events.create` | `swoogo.api.events.create` | `destructive` | Create an event with its dates and time zone. It starts as a draft: its website can be reached but is left out of search engines, and registrations are tests, with emails only to users of the account, until it is published in Swoogo. |
 | `events.get` | `swoogo.api.events.get` | `read` | Get one event. |
 | `events.list` | `swoogo.api.events.list` | `read` | List events. |
-| `events.setDates` | `swoogo.api.events.setDates` | `destructive` | Change the dates and times of an event. On a live event the registration page changes at once. |
+| `events.setDates` | `swoogo.api.events.setDates` | `destructive` | Change the dates and times of an event. On a live event the registration page changes at once. A capacity of 0 means no limit, so it does not stop registrations: an earlier close_date does. |
 | `events.update` | `swoogo.api.events.update` | `write` | Rename an event, move it to a folder, or change its custom fields. |
 | `folders.get` | `swoogo.api.folders.get` | `read` | Get one folder. |
 | `folders.list` | `swoogo.api.folders.list` | `read` | List the folders for events. |
@@ -116,7 +116,7 @@ pnpm add @corsair-dev/swoogo
 | `sessionLocations.get` | `swoogo.api.sessionLocations.get` | `read` | Get one session location. |
 | `sessionLocations.list` | `swoogo.api.sessionLocations.list` | `read` | List the rooms for the sessions of an event. |
 | `sessionLocations.update` | `swoogo.api.sessionLocations.update` | `write` | Change a session location. Only the fields you send change. |
-| `sessions.create` | `swoogo.api.sessions.create` | `destructive` | Create a session in an event. On a live event it can be on the agenda at once. |
+| `sessions.create` | `swoogo.api.sessions.create` | `destructive` | Create a session in an event. Its status is live unless you give another, so on a live event it can be on the agenda at once. |
 | `sessions.delete` | `swoogo.api.sessions.delete` | `destructive` | Delete a session for good. Everyone who has it loses it. |
 | `sessions.get` | `swoogo.api.sessions.get` | `read` | Get one session. |
 | `sessions.getFee` | `swoogo.api.sessions.getFee` | `read` | Get what a session costs, with prices for conditions. |
@@ -169,7 +169,7 @@ pnpm add @corsair-dev/swoogo
 | `tracks.get` | `swoogo.api.tracks.get` | `read` | Get one session track. |
 | `tracks.list` | `swoogo.api.tracks.list` | `read` | List the session tracks of an event. |
 | `tracks.update` | `swoogo.api.tracks.update` | `write` | Change a session track. Only the fields you send change. |
-| `transactions.create` | `swoogo.api.transactions.create` | `destructive` | Record a payment or refund that happened outside Swoogo, such as a bank transfer or check. No money moves, but what the registrant owes changes. |
+| `transactions.create` | `swoogo.api.transactions.create` | `destructive` | Record a payment or refund that happened outside Swoogo, such as a bank transfer or check. No money moves, but what the registrant owes changes. The reference shows amounts with and without a minus and does not say which one a refund takes: look at the balance of the registrant afterwards. |
 | `transactions.delete` | `swoogo.api.transactions.delete` | `destructive` | Delete a transaction for good. What the registrant owes changes. |
 | `transactions.get` | `swoogo.api.transactions.get` | `read` | Get one transaction. |
 | `transactions.list` | `swoogo.api.transactions.list` | `read` | List the payments and refunds of an event. |
@@ -182,13 +182,13 @@ pnpm add @corsair-dev/swoogo
 | `webhooks.delete` | `swoogo.api.webhooks.delete` | `destructive` | Delete a webhook for good. Its address gets no more calls. |
 | `webhooks.get` | `swoogo.api.webhooks.get` | `read` | Get one webhook. Of its address only the server is shown, and header values are hidden. |
 | `webhooks.list` | `swoogo.api.webhooks.list` | `read` | List webhooks. Of their addresses only the server is shown, and header values are hidden. |
-| `webhooks.update` | `swoogo.api.webhooks.update` | `destructive` | Change a webhook. Only the fields you send change. |
+| `webhooks.update` | `swoogo.api.webhooks.update` | `destructive` | Change a webhook. Header values that are saved already may go to a new address too, so give headers whenever you change the address. |
 | `websites.get` | `swoogo.api.websites.get` | `read` | Get one event website. |
 | `websites.list` | `swoogo.api.websites.list` | `read` | List the websites of an event. |
 
 ## Auth
 
-In Swoogo, open My Profile > API Credentials and copy the consumer key and the consumer secret. The API can do what your user can do.
+In Swoogo, open My Profile > API Credentials and copy the consumer key and the consumer secret. The API can do what your user can do, so a user made for this connection is best. The terms of a free trial do not allow sharing its credentials, so it takes a paid account.
 
 ## Webhooks
 

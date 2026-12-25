@@ -65,7 +65,15 @@ Create a discount code for an event. People can use it at once. With parent_id i
 **Risk:** `destructive`
 
 ```ts
-await corsair.swoogo.api.discounts.create({ event_id: 261977, code: 'SPRINGSALE2024', type: 'percentage' });
+await corsair.swoogo.api.discounts.create({
+	event_id: 261977,
+	code: 'SPRINGSALE2024',
+	type: 'percentage',
+	percentage_discount: 15,
+	apply_to_all: false,
+	applicable_line_items: ['session'],
+	capacity: 10,
+});
 ```
 
 **Input**
@@ -78,7 +86,7 @@ await corsair.swoogo.api.discounts.create({ event_id: 261977, code: 'SPRINGSALE2
 | `type` | `percentage \| absolute \| specific` | Yes | The type of discount being applied. - percentage, percentage_discount is required. - absolute, absolute_discount is required. - specific, line-item-specific fees are supplied via custom_fees_update. |
 | `percentage_discount` | `number` | No | Percentage value of the discount. Required when type is percentage. |
 | `absolute_discount` | `number` | No | Absolute monetary value of the discount. Required when type is absolute. |
-| `apply_to_all` | `boolean` | No | If true, the discount applies to every line item; if false, only to those listed in applicable_line_items. |
+| `apply_to_all` | `boolean` | No | true takes the discount off every item, false only off those in applicable_line_items. Swoogo uses true when it is left out, so this has to be given, except with parent_id. |
 | `capacity` | `number` | No | Maximum number of times this discount can be used. Omit (or 0) for unlimited. |
 | `min_group_size` | `number` | No | Minimum group size required to use this discount. |
 | `registrants_per_use` | `number` | No | Maximum number of times the code can be used per group of N registrants. e.g. set to 2 to allow 1 use in a group of 2, 2 uses in a group of 4, etc. |
@@ -133,7 +141,7 @@ await corsair.swoogo.api.discounts.create({ event_id: 261977, code: 'SPRINGSALE2
 
 `discounts.delete`
 
-Delete a discount code for good, with its alternate codes. Registrants who used it keep their price.
+Delete a discount code for good, with its alternate codes. While a registrant has chosen it, or one of its alternate codes, Swoogo refuses and deletes nothing.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -171,7 +179,7 @@ await corsair.swoogo.api.discounts.get({ discount_id: 25 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `discount_id` | `string \| number` | Yes | The ID of the discount you want to get |
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Comma separated list of expandable objects to include. Valid values: alternates, autopopulate, registrantCount, reservedCount. |
 
 
@@ -219,9 +227,9 @@ await corsair.swoogo.api.discounts.list({ event_id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve discount codes for |
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Comma separated list of expandable objects to include. Valid values: alternates, autopopulate, registrantCount, reservedCount. |
-| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `search` | `string` | No | Conditions with & between them, such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed\|attended for one of several. |
 | `page` | `number` | No | Page number, from 1. Default: 1. |
 | `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
 | `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
@@ -301,7 +309,7 @@ await corsair.swoogo.api.discounts.list({ event_id: 1 });
 
 `discounts.update`
 
-Change a discount code. Only the fields you send change. People can use the new terms at once.
+Change a discount code. Only the fields you send change. People can use the new terms at once. A capacity of 0 means no limit.
 
 **Risk:** `destructive`
 
@@ -318,8 +326,8 @@ await corsair.swoogo.api.discounts.update({ discount_id: 25, capacity: 25, notes
 | `type` | `percentage \| absolute \| specific` | No | The type of discount being applied. |
 | `percentage_discount` | `number` | No | — |
 | `absolute_discount` | `number` | No | — |
-| `apply_to_all` | `boolean` | No | — |
-| `capacity` | `number` | No | — |
+| `apply_to_all` | `boolean` | No | true takes the discount off every item, false only off those in applicable_line_items. |
+| `capacity` | `number` | No | How often the code can be used. 0 means no limit. |
 | `min_group_size` | `number` | No | — |
 | `registrants_per_use` | `number` | No | — |
 | `all_registrants_in_group` | `boolean` | No | — |

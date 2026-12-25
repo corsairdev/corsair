@@ -33,7 +33,7 @@ const last = () => {
 		headers: new Headers(init?.headers),
 	};
 };
-const failure = (call: Promise<object | null>) =>
+const failure = (call: Promise<object | true | null>) =>
 	call.then(
 		() => new Error('no failure'),
 		(error: Error & { status?: number }) => error,
@@ -198,14 +198,98 @@ it('checks a session without adding it', async () => {
 	token();
 	answer({ success: true });
 	await api.registrants.checkSession({ registrant_id: 1, session_id: 2 });
-	expect(last().url.search).toBe('?validate_only=true');
+	expect(last().url.search).toBe('?validate_only=1');
 	answer({ success: true });
 	await api.registrants.addSession({
 		registrant_id: 1,
 		session_id: 2,
 		send_email: false,
 	});
-	expect(last().url.search).toBe('?send_email=false');
+	expect(last().url.search).toBe('?send_email=0');
+});
+
+it('sends a yes or no in the address as 1 or 0', async () => {
+	const api = connect();
+	token();
+	answer({ success: true });
+	await api.registrants.addSession({
+		registrant_id: 1,
+		session_id: 2,
+		send_email: true,
+		override_capacity_errors: false,
+	});
+	expect(Object.fromEntries(last().url.searchParams)).toEqual({
+		send_email: '1',
+		override_capacity_errors: '0',
+	});
+});
+
+it('takes a payment that is saved as failed for saved', async () => {
+	const api = connect();
+	token();
+	const saved = { id: 9, registrant_id: 1, status: 'failed', amount: 166 };
+	answer(saved);
+	expect(
+		await api.transactions.create({
+			event_id: 1,
+			registrant_id: 1,
+			type: 'wire_transfer_payment',
+			status: 'failed',
+			amount: 166,
+		}),
+	).toEqual(saved);
+});
+
+it('reads a refusal in the form Swoogo gives it, whatever the status', async () => {
+	const api = connect();
+	token();
+	const refusal = { name: 'Error', message: 'private', code: 0, status: 422 };
+	for (const change of [
+		() =>
+			api.registrants.sendEmail({
+				registrant_id: 1,
+				email_type: 'registration_created',
+			}),
+		() =>
+			api.registrants.create({
+				event_id: 1,
+				email: 'a@example.org',
+				send_email: false,
+			}),
+		() => api.tracks.delete({ track_id: 1 }),
+	]) {
+		answer(refusal);
+		const error = await failure(change());
+		expect(error.message).toContain('the answer reports an error');
+		expect(error.message).not.toContain('private');
+	}
+});
+
+it('names the parts a copy leaves out, and the event of a scan', async () => {
+	const api = connect();
+	token();
+	answer({ id: 2 });
+	await api.events.clone({
+		event_id: 1,
+		clone_options: { automation: false, emails: false },
+	});
+	expect([...new URLSearchParams(last().body)].sort()).toEqual([
+		['clone_options[automation]', '0'],
+		['clone_options[emails]', '0'],
+	]);
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await api.scans.delete({ registrant_id: 1, session_id: 2, event_id: 3 });
+	expect(last().body).toBe('event_id=3');
+});
+
+it('asks for all fields of a speaker that the reference names', async () => {
+	const api = connect();
+	token();
+	answer({ items: [] });
+	await api.speakers.list({ event_id: 1 });
+	expect(last().url.searchParams.get('fields')!.split(',')).toEqual(
+		expect.arrayContaining(['id', 'first_name', 'company', 'email', 'bio']),
+	);
 });
 
 it('hides codes that open a registration, and what webhooks send along', async () => {
@@ -318,6 +402,41 @@ it.each([
 		},
 	],
 	['discounts.clone', { discount_id: 1 }],
+	[
+		'discounts.create',
+		{ event_id: 1, code: 'A', type: 'percentage', percentage_discount: 10 },
+	],
+	[
+		'discounts.create',
+		{ event_id: 1, code: 'A', type: 'percentage', apply_to_all: true },
+	],
+	[
+		'discounts.create',
+		{ event_id: 1, code: 'A', type: 'absolute', apply_to_all: true },
+	],
+	['events.clone', { event_id: 1, clone_options: { automations: false } }],
+	[
+		'events.clone',
+		{ event_id: 1, clone_options: { sessions: false, session_surveys: true } },
+	],
+	[
+		'registrants.setRegistration',
+		{ registrant_id: 1, registration_status: 'canceled' },
+	],
+	[
+		'registrants.create',
+		{
+			event_id: 1,
+			email: 'a@example.org',
+			send_email: false,
+			registration_status: 'canceled',
+		},
+	],
+	[
+		'transactions.create',
+		{ event_id: 1, registrant_id: 1, type: 'credit_card_payment', amount: 1 },
+	],
+	['scans.delete', { registrant_id: 1, session_id: 2 }],
 	['contacts.forget', { contact_id: 1 }],
 	['events.list', { per_page: 5000 }],
 ])('%s refuses %j', async (id, args) => {

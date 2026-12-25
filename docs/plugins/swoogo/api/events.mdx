@@ -13,12 +13,16 @@ Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every opera
 
 `events.clone`
 
-Copy an event with its settings, but without registrants. Emails and automations are copied too, unless clone_options switches them off. The copy is ready a few moments after this call.
+Copy an event with its settings, but without registrants. Everything clone_options does not switch off is copied, also emails and automations, which can then email people who register. The copy is ready a few moments after this call.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.swoogo.api.events.clone({ event_id: 1 });
+await corsair.swoogo.api.events.clone({
+	event_id: 1,
+	name: 'Our event 2028',
+	clone_options: { automation: false, emails: false },
+});
 ```
 
 **Input**
@@ -36,7 +40,7 @@ await corsair.swoogo.api.events.clone({ event_id: 1 });
 | `start_date` | `string` | No | — |
 | `start_time` | `string` | No | — |
 | `timezone` | `string` | No | Such as US/Eastern. The one of the source when left out. |
-| `clone_options` | `object` | No | What to leave out of the copy, each with false. Everything that is not named is copied. |
+| `clone_options` | `object` | No | What to leave out of the copy, each with false, such as automation or emails. Everything that is not named is copied. session_surveys needs sessions. |
 
 <AccordionGroup>
 <Accordion title="clone_options full type">
@@ -80,16 +84,16 @@ await corsair.swoogo.api.events.clone({ event_id: 1 });
 
 `events.create`
 
-Create an event with its dates and time zone. Swoogo does not say whether its registration page is open at once: check status.
+Create an event with its dates and time zone. It starts as a draft: its website can be reached but is left out of search engines, and registrations are tests, with emails only to users of the account, until it is published in Swoogo.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.swoogo.api.events.create({
-	end_date: '2020-04-02',
+	end_date: '2027-04-02',
 	end_time: '22:15:04',
 	name: 'New Event',
-	start_date: '2020-04-01',
+	start_date: '2027-04-01',
 	start_time: '23:12:10',
 	timezone: 'US/Eastern',
 });
@@ -141,7 +145,7 @@ await corsair.swoogo.api.events.get({ event_id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `event_id` | `string \| number` | Yes | The ID of the event you want to get |
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Comma separated list of related objects to include. Valid values: folder, location, sessions, sponsors, speakers, translations, capacityRemaining |
 
 
@@ -167,9 +171,9 @@ await corsair.swoogo.api.events.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Comma separated list of related objects to include. Valid values: folder, location, sessions, sponsors, speakers, translations, capacityRemaining |
-| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `search` | `string` | No | Conditions with & between them, such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed\|attended for one of several. |
 | `page` | `number` | No | Page number, from 1. Default: 1. |
 | `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
 | `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
@@ -234,7 +238,7 @@ await corsair.swoogo.api.events.list({});
 
 `events.setDates`
 
-Change the dates and times of an event. On a live event the registration page changes at once.
+Change the dates and times of an event. On a live event the registration page changes at once. A capacity of 0 means no limit, so it does not stop registrations: an earlier close_date does.
 
 **Risk:** `destructive`
 
@@ -253,7 +257,7 @@ await corsair.swoogo.api.events.setDates({ event_id: 1, start_date: '2027-08-28'
 | `start_time` | `string` | No | — |
 | `close_date` | `string` | No | Last day of registration. |
 | `close_time` | `string` | No | — |
-| `capacity` | `number` | No | How many people can register. |
+| `capacity` | `number` | No | How many people can register. 0 means no limit. |
 
 
 

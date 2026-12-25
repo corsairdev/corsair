@@ -4,7 +4,8 @@ description: 'Run events on Swoogo: events, registrants, registration types, pac
   discounts, check-ins, invitation lists, calls for speakers, surveys, contacts and transactions.'
 category: calendar
 readmeAuthLine: In Swoogo, open My Profile > API Credentials and copy the consumer key and the consumer secret.
-  The API can do what your user can do.
+  The API can do what your user can do, so a user made for this connection is best. The terms of a free trial do
+  not allow sharing its credentials, so it takes a paid account.
 recommendedAuth: api_key
 connect:
   fields:
@@ -23,7 +24,8 @@ connect:
     args:
       per_page: 1
 overviewNote: 'In Swoogo, open My Profile > API Credentials and copy the consumer key and the consumer secret. The
-  API can do what your user can do.
+  API can do what your user can do, so a user made for this connection is best. The terms of a free trial do not
+  allow sharing its credentials, so it takes a paid account.
 
 
   Start with events.list, because most lists need an event_id. Registrants, sessions and speakers belong to one
@@ -31,7 +33,7 @@ overviewNote: 'In Swoogo, open My Profile > API Credentials and copy the consume
 
 
   Lists return page 1 with 20 records: give page and per_page, and _meta.pageCount says how many pages there are.
-  Filter with search, such as registration_status=confirmed or created_at>=2027-01-01, with & between conditions.
+  Filter with search, such as registration_status=confirmed or last_name=*beginswith*Sm, with & between conditions.
   A list costs 10 of the 2,000 credits Swoogo gives for 10 minutes, and any other call 1.
 
 
@@ -123,7 +125,7 @@ apiExamples:
   submissions.update:
     args:
       submission_id: 25
-      date: '2022-06-09'
+      date: '2027-06-09'
       name: The Mighty Yangtze River (Update)
   contactFields.list:
     args: {}
@@ -132,7 +134,7 @@ apiExamples:
       field_id: c_12345
   contacts.create:
     args:
-      email: atomkiewicz@hotmail.com
+      email: sam@example.org
   contacts.forget:
     args:
       contact_id: 25
@@ -190,6 +192,11 @@ apiExamples:
       event_id: 261977
       code: SPRINGSALE2024
       type: percentage
+      percentage_discount: 15
+      apply_to_all: false
+      applicable_line_items:
+      - session
+      capacity: 10
   discounts.delete:
     args:
       discount_id: 25
@@ -212,7 +219,7 @@ apiExamples:
   eventFields.create:
     args:
       name: Example
-      type: example
+      type: dropDownList
   eventFields.get:
     args:
       field_id: c_12345
@@ -245,12 +252,16 @@ apiExamples:
   events.clone:
     args:
       event_id: 1
+      name: Our event 2028
+      clone_options:
+        automation: false
+        emails: false
   events.create:
     args:
-      end_date: '2020-04-02'
+      end_date: '2027-04-02'
       end_time: '22:15:04'
       name: New Event
-      start_date: '2020-04-01'
+      start_date: '2027-04-01'
       start_time: '23:12:10'
       timezone: US/Eastern
   events.list:
@@ -373,7 +384,7 @@ apiExamples:
     args:
       registrant_id: 25
       session_id: 25
-      send_email: true
+      send_email: false
   registrants.removeSession:
     args:
       registrant_id: 25
@@ -459,9 +470,9 @@ apiExamples:
   attendance.update:
     args:
       session_attendance_id: 25
-      waiting_room_date: '2022-06-26 14:30:00'
-      check_in_date: '2022-06-26 15:30:00'
-      check_out_date: '2022-06-26 16:30:00'
+      waiting_room_date: '2027-06-26 14:30:00'
+      check_in_date: '2027-06-26 15:30:00'
+      check_out_date: '2027-06-26 16:30:00'
   sessions.getFee:
     args:
       session_id: 73
@@ -485,8 +496,6 @@ apiExamples:
     args:
       field_id: c_12345
       choices:
-      - delete: true
-        id: 149
       - name: new choice
       - id: '152'
         name: updated choice
@@ -521,6 +530,7 @@ apiExamples:
     args:
       registrant_id: 25
       session_id: 25
+      event_id: 8048
   scans.list:
     args:
       event_id: 1
@@ -528,7 +538,7 @@ apiExamples:
     args:
       event_id: 1
       name: Sample Session
-      date: '2016-01-22'
+      date: '2027-01-22'
   sessions.delete:
     args:
       session_id: 25
@@ -580,7 +590,7 @@ apiExamples:
   sponsorFields.create:
     args:
       name: Example
-      type: example
+      type: dropDownList
   sponsorFields.get:
     args:
       field_id: c_12345
@@ -589,8 +599,6 @@ apiExamples:
       field_id: c_12345
       choices:
       - name: new choices of level
-      - delete: true
-        id: 136
       - id: 48
         name: update choice name
       name: new level of sponsorship 1
@@ -655,6 +663,7 @@ apiExamples:
       registrant_id: 1
       type: wire_transfer_payment
       amount: 166
+      status: pending
   transactions.delete:
     args:
       transaction_id: 25
@@ -685,13 +694,16 @@ apiExamples:
       - key: Content-Type
         value: application/json
       notification_emails:
-      - test@email.com
+      - ops@example.org
   webhooks.create:
     args:
       name: Example
-      url: https://example.org/hook
+      url: https://events.your-company.example/hook
       trigger_object: event
-      enabled: true
+      enabled: false
+      headers:
+      - key: X-Key
+        value: your-key
   webhooks.delete:
     args:
       webhook_id: 25
@@ -704,6 +716,10 @@ apiExamples:
     args:
       webhook_id: 25
       name: Sample Webhook
-      url: https://www.example.com/updated_webhook
+      url: https://events.your-company.example/hook
       trigger_object: registrant
       trigger_on_update: true
+      enabled: false
+      headers:
+      - key: X-Key
+        value: your-key

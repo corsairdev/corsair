@@ -101,16 +101,29 @@ function parse(text: string) {
 	}
 }
 
+/** Whether a reply is a saved record: one with an id. The id of the call itself is not one. */
+// The reply has passed no schema yet.
+const isRecord = (data: unknown) =>
+	Object.entries(Object(data)).some(
+		([name, value]) =>
+			/^id$|_id$|[a-z]I[dD]$/.test(name) &&
+			!/(request|trace|correlation)_?id$/i.test(name) &&
+			['string', 'number'].includes(typeof value) &&
+			Boolean(value),
+	);
+
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
 	const { error, errors, success, ok, status } = Object(data);
 	return (
+		(typeof status === 'number' && status >= 400) ||
 		success === false ||
 		ok === false ||
-		// In a read, a status can be that of the record.
+		// Beside an id, or in a read, the status is that of the record: a payment can be saved as "failed".
 		(route.riskLevel !== 'read' &&
-			/^(error|fail(ed|ure)?)$/i.test(String(status))) ||
+			/^(error|fail(ed|ure)?)$/i.test(String(status)) &&
+			!isRecord(data)) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
@@ -247,7 +260,10 @@ export async function run(
 			url.searchParams.append(name, value.join(','));
 		else
 			for (const item of Array.isArray(value) ? value : [value])
-				url.searchParams.append(name, String(item));
+				url.searchParams.append(
+					name,
+					typeof item === 'boolean' ? (item ? '1' : '0') : String(item),
+				);
 	}
 	for (const name of route.repeat ?? []) used.delete(name);
 	const headers: Record<string, string> = {

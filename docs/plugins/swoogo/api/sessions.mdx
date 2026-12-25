@@ -13,12 +13,12 @@ Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every opera
 
 `sessions.create`
 
-Create a session in an event. On a live event it can be on the agenda at once.
+Create a session in an event. Its status is live unless you give another, so on a live event it can be on the agenda at once.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.swoogo.api.sessions.create({ event_id: 1, name: 'Sample Session', date: '2016-01-22' });
+await corsair.swoogo.api.sessions.create({ event_id: 1, name: 'Sample Session', date: '2027-01-22' });
 ```
 
 **Input**
@@ -35,12 +35,12 @@ await corsair.swoogo.api.sessions.create({ event_id: 1, name: 'Sample Session', 
 | `end_time` | `string` | No | End time of the session. |
 | `use_event_timezone` | `boolean` | No | Whether the event's default timezone is applied to the session. |
 | `timezone` | `string` | No | Timezone for the session. For a list of TZ check TZ Identifier column in this page. |
-| `capacity` | `number` | No | Maximum number of attendees allowed. |
+| `capacity` | `number` | No | Maximum number of attendees allowed.. Swoogo does not say what 0 means here: for events and discounts it is no limit. |
 | `location_id` | `string \| number` | No | Identifier for the location. |
 | `track_id` | `string \| number` | No | Identifier for the session's track. |
 | `webinar_url` | `string` | No | URL for the webinar if the session is virtual. |
 | `sold_out_message` | `string` | No | Custom message displayed when the session is sold out. |
-| `session_status` | `submitted \| approved \| rejected \| converted \| live` | No | Current status of the session. |
+| `session_status` | `submitted \| approved \| rejected \| converted \| live` | No | live when you leave it out. |
 | `locked_when_saved` | `boolean` | No | Whether the session is locked after being saved. |
 | `selection_control` | `optional \| included` | No | Specifies whether the session is optional or included by default, setting the value 'session_included'. |
 | `selected_by_default` | `boolean` | No | Indicates if the session is selected by default for attendees. |
@@ -123,7 +123,7 @@ await corsair.swoogo.api.sessions.get({ session_id: 25 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `session_id` | `string \| number` | Yes | The ID of the session you want to get |
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Related records to include, with commas between them, such as track. |
 
 
@@ -211,9 +211,9 @@ await corsair.swoogo.api.sessions.list({ event_id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve sessions for |
-| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id always comes along. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
 | `expand` | `string` | No | Related records to include, with commas between them, such as track. |
-| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `search` | `string` | No | Conditions with & between them, such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;=, and words that keep their asterisks: last_name=beginswithSm, contains, endswith, and status=inconfirmed\|attended for one of several. |
 | `page` | `number` | No | Page number, from 1. Default: 1. |
 | `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
 | `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
@@ -401,7 +401,7 @@ await corsair.swoogo.api.sessions.setSchedule({
 | `end_time` | `string` | No | End time of the session. |
 | `use_event_timezone` | `boolean` | No | Whether the event's default timezone is applied to the session. |
 | `timezone` | `string` | No | Timezone for the session. For a list of TZ check TZ Identifier column in this page. |
-| `capacity` | `number` | No | Maximum number of attendees allowed. |
+| `capacity` | `number` | No | Maximum number of attendees allowed.. Swoogo does not say what 0 means here: for events and discounts it is no limit. |
 | `location_id` | `string \| number` | No | Identifier for the location. |
 | `track_id` | `string \| number` | No | Identifier for the session's track. |
 | `webinar_url` | `string` | No | URL for the webinar if the session is virtual. |

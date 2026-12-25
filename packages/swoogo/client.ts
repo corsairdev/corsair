@@ -66,7 +66,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	}
 	const query: Record<string, string> = {
 		// The same address adds the session, so this is what makes it a check.
-		...(id === 'registrants.checkSession' && { validate_only: 'true' }),
+		...(id === 'registrants.checkSession' && { validate_only: '1' }),
 	};
 	const once = async (token: string) => {
 		const target: Target = {
