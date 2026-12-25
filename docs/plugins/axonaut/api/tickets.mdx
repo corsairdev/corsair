@@ -1,0 +1,902 @@
+---
+title: "Axonaut API: Tickets"
+sidebarTitle: "Tickets"
+description: "Axonaut API reference for Tickets: 6 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`tickets.addComment`
+
+Add a comment to a ticket. Axonaut doesn't say who can see it, so expect the customer to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.tickets.addComment({
+	ticketId: 55,
+	body: { text: 'Client rappelé, intervention prévue jeudi' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `is_closed` | `boolean \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `workforce_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `review` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `other_recipients` | `(string \| null)[] \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  date?: string | null,
+  author?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  ticket_id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  timestamp?: number | string | null,
+  duration?: number | string | null,
+  content?: string | null,
+  nature?: string | null,
+  flow?: number | string | null,
+  is_done?: boolean | null,
+  opportunity_id?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  employees?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  attachments?: {
+    invoices?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    quotations?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="review full type">
+
+```text
+{
+  asked?: boolean | null,
+  note?: number | string | null,
+  reason?: string | null,
+  comment?: string | null,
+  date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Open a support ticket for a customer. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.tickets.create({
+	body: {
+		title: 'do something',
+		priority: 'haute',
+		company_id: 89,
+		project_id: 45,
+		workforce_id: 36,
+		custom_fields: { myCustomField: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  priority?: string,
+  company_id?: string | number,
+  employees_ids?: number[],
+  project_id?: string | number,
+  workforce_id?: string | number,
+  custom_fields?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `is_closed` | `boolean \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `workforce_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `review` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `other_recipients` | `(string \| null)[] \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  date?: string | null,
+  author?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  ticket_id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  timestamp?: number | string | null,
+  duration?: number | string | null,
+  content?: string | null,
+  nature?: string | null,
+  flow?: number | string | null,
+  is_done?: boolean | null,
+  opportunity_id?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  employees?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  attachments?: {
+    invoices?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    quotations?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="review full type">
+
+```text
+{
+  asked?: boolean | null,
+  note?: number | string | null,
+  reason?: string | null,
+  comment?: string | null,
+  date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tickets.get`
+
+Get one ticket with its comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.tickets.get({ ticketId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `is_closed` | `boolean \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `workforce_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `review` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `other_recipients` | `(string \| null)[] \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  date?: string | null,
+  author?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  ticket_id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  timestamp?: number | string | null,
+  duration?: number | string | null,
+  content?: string | null,
+  nature?: string | null,
+  flow?: number | string | null,
+  is_done?: boolean | null,
+  opportunity_id?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  employees?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  attachments?: {
+    invoices?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    quotations?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="review full type">
+
+```text
+{
+  asked?: boolean | null,
+  note?: number | string | null,
+  reason?: string | null,
+  comment?: string | null,
+  date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+List support tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.tickets.list({ is_closed: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string \| number` | No | Filters tickets by Company id |
+| `is_closed` | `boolean` | No | Filters closed tickets (true or false) |
+| `sort` | `id \| last_update_date` | No | Order of the returned data |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  reference?: string | null,
+  status?: string | null,
+  priority?: string | null,
+  creation_date?: string | null,
+  last_update_date?: string | null,
+  is_closed?: boolean | null,
+  company_id?: string | number | null,
+  workforce_id?: string | number | null,
+  project_id?: string | number | null,
+  comments?: {
+    date?: string | null,
+    author?: string | null,
+    text?: string | null
+  }[] | null,
+  emails?: {
+    id?: string | number | null,
+    company_id?: string | number | null,
+    ticket_id?: string | number | null,
+    title?: string | null,
+    date?: string | null,
+    timestamp?: number | string | null,
+    duration?: number | string | null,
+    content?: string | null,
+    nature?: string | null,
+    flow?: number | string | null,
+    is_done?: boolean | null,
+    opportunity_id?: string | number | null,
+    users?: {
+      id?: string | number | null,
+      email?: string | null,
+      fullname?: string | null
+    }[] | null,
+    employees?: {
+      id?: string | number | null,
+      email?: string | null,
+      fullname?: string | null
+    }[] | null,
+    attachments?: {
+      invoices?: {
+        id?: string | number | null,
+        number?: number | string | null
+      }[] | null,
+      quotations?: {
+        id?: string | number | null,
+        number?: number | string | null
+      }[] | null,
+      documents?: {
+        id?: string | number | null
+      }[] | null
+    } | null
+  }[] | null,
+  review?: {
+    asked?: boolean | null,
+    note?: number | string | null,
+    reason?: string | null,
+    comment?: string | null,
+    date?: string | null
+  } | null,
+  employees?: {
+    id?: string | number | null,
+    name?: string | null,
+    phone_number?: string | null,
+    cellphone_number?: string | null
+  }[] | null,
+  other_recipients?: (string | null)[] | null,
+  tags?: (string | null)[] | null,
+  custom_fields?: {
+    customFieldName?: JsonValue | null,
+    myCustomField?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceTags
+
+`tickets.replaceTags`
+
+Set the exact tags of a ticket. Tags you leave out are removed, and an empty list removes them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.tickets.replaceTags({
+	ticketId: 55,
+	body: {
+		tags: ['urgent'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `is_closed` | `boolean \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `workforce_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `review` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `other_recipients` | `(string \| null)[] \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  date?: string | null,
+  author?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  ticket_id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  timestamp?: number | string | null,
+  duration?: number | string | null,
+  content?: string | null,
+  nature?: string | null,
+  flow?: number | string | null,
+  is_done?: boolean | null,
+  opportunity_id?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  employees?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  attachments?: {
+    invoices?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    quotations?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="review full type">
+
+```text
+{
+  asked?: boolean | null,
+  note?: number | string | null,
+  reason?: string | null,
+  comment?: string | null,
+  date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tickets.update`
+
+Change the title, priority, customer, project or person of a ticket, or close it. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.tickets.update({
+	ticketId: 55,
+	body: {
+		title: 'do something',
+		priority: 'haute',
+		company_id: 89,
+		project_id: 45,
+		workforce_id: 36,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  priority?: string,
+  company_id?: string | number,
+  project_id?: string | number,
+  workforce_id?: string | number,
+  is_closed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `is_closed` | `boolean \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `workforce_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `review` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `other_recipients` | `(string \| null)[] \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  date?: string | null,
+  author?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  ticket_id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  timestamp?: number | string | null,
+  duration?: number | string | null,
+  content?: string | null,
+  nature?: string | null,
+  flow?: number | string | null,
+  is_done?: boolean | null,
+  opportunity_id?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  employees?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  attachments?: {
+    invoices?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    quotations?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="review full type">
+
+```text
+{
+  asked?: boolean | null,
+  note?: number | string | null,
+  reason?: string | null,
+  comment?: string | null,
+  date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

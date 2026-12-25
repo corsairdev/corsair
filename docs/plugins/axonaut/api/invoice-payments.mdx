@@ -1,0 +1,136 @@
+---
+title: "Axonaut API: Invoice Payments"
+sidebarTitle: "Invoice Payments"
+description: "Axonaut API reference for Invoice Payments: 2 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoicePayments.create`
+
+Record a payment on an invoice. No money moves. The API can't remove it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.invoicePayments.create({
+	body: {
+		invoice_id: 55,
+		nature: 5,
+		amount: 78.87,
+		reference: 'DKZD54D5A',
+		date: '2022-05-28T18:05:35+02:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  invoice_id: string | number,
+  nature: 1 | 2 | 3 | 4 | 5 | 6,
+  amount: number,
+  reference?: string,
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `invoice_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `nature` | `string \| null` | No | — |
+| `bank_transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bank_transactions full type">
+
+```text
+{
+  id?: string | number | null,
+  operation_date?: string | null,
+  amount?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoicePayments.list`
+
+List payments customers made, by invoice, company or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.invoicePayments.list({ invoice_id: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string \| number` | No | Filters payments by Company id |
+| `invoice_id` | `string \| number` | No | Filters payments by Invoice id |
+| `invoice_number` | `string` | No | Filters payments by Invoice number |
+| `date_before` | `string` | No | Invoice payment date prior to the given date (format DD/MM/YYYY) |
+| `date_after` | `string` | No | Invoice payment date after the given date (format DD/MM/YYYY) |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  invoice_id?: string | number | null,
+  amount?: number | string | null,
+  date?: string | null,
+  reference?: string | null,
+  nature?: string | null,
+  bank_transactions?: {
+    id?: string | number | null,
+    operation_date?: string | null,
+    amount?: string | null,
+    description?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

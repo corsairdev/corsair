@@ -1,0 +1,687 @@
+---
+title: "Axonaut API: Opportunities"
+sidebarTitle: "Opportunities"
+description: "Axonaut API reference for Opportunities: 8 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`opportunities.create`
+
+Add an opportunity to a pipeline. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.opportunities.create({
+	body: {
+		company_id: 98,
+		amount: 48.6,
+		probability: 95.6,
+		name: 'foo',
+		pipe_name: 'Mailing process',
+		pipe_step_name: 'send quotation',
+		due_date_ts: 5489512156,
+		pipe_step_date_ts: 5489512156,
+		business_manager_email: 'bob@mycompany.com',
+		custom_fields: { myCustomField: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: string | number,
+  amount?: number,
+  probability?: number,
+  name: string,
+  comments?: string,
+  pipe_name?: string,
+  pipe_step_name?: string,
+  due_date_ts?: number,
+  pipe_step_date_ts?: number,
+  employees?: {
+    employee_firstname?: string,
+    employee_lastname?: string,
+    employee_email?: string,
+    employee_phone?: string,
+    employee_cellphone?: string
+  }[],
+  business_manager_email?: string,
+  custom_fields?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `probability` | `number \| string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `is_win` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `pipe_name` | `string \| null` | No | — |
+| `pipe_step_name` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: number | string | null,
+  is_supplier?: boolean | null,
+  is_prospect?: boolean | null,
+  is_customer?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`opportunities.get`
+
+Get one opportunity.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.opportunities.get({ opportunityId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `probability` | `number \| string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `is_win` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `pipe_name` | `string \| null` | No | — |
+| `pipe_step_name` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: number | string | null,
+  is_supplier?: boolean | null,
+  is_prospect?: boolean | null,
+  is_customer?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`opportunities.list`
+
+List sales opportunities.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.opportunities.list({ status: 'ongoing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ongoing \| archived \| all` | No | Filters the Opportunities status |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  comments?: string | null,
+  amount?: number | string | null,
+  probability?: number | string | null,
+  creation_date?: string | null,
+  due_date?: string | null,
+  end_date?: string | null,
+  is_win?: boolean | null,
+  is_archived?: boolean | null,
+  user_name?: string | null,
+  pipe_name?: string | null,
+  pipe_step_name?: string | null,
+  custom_fields?: {
+    customFieldName?: JsonValue | null,
+    myCustomField?: number | string | null
+  } | null,
+  company?: {
+    id?: string | number | null,
+    name?: number | string | null,
+    is_supplier?: boolean | null,
+    is_prospect?: boolean | null,
+    is_customer?: boolean | null
+  } | null,
+  employees?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    phone_number?: string | null,
+    cellphone_number?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCompany
+
+`opportunities.listByCompany`
+
+List the opportunities of one company.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.opportunities.listByCompany({ companyId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ongoing \| archived \| all` | No | Filters the Opportunities status |
+| `companyId` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  comments?: string | null,
+  amount?: number | string | null,
+  probability?: number | string | null,
+  creation_date?: string | null,
+  due_date?: string | null,
+  end_date?: string | null,
+  is_win?: boolean | null,
+  is_archived?: boolean | null,
+  user_name?: string | null,
+  pipe_name?: string | null,
+  pipe_step_name?: string | null,
+  custom_fields?: {
+    customFieldName?: JsonValue | null,
+    myCustomField?: number | string | null
+  } | null,
+  company?: {
+    id?: string | number | null,
+    name?: number | string | null,
+    is_supplier?: boolean | null,
+    is_prospect?: boolean | null,
+    is_customer?: boolean | null
+  } | null,
+  employees?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    phone_number?: string | null,
+    cellphone_number?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markLost
+
+`opportunities.markLost`
+
+Record an opportunity as lost. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.opportunities.markLost({
+	opportunityId: 55,
+	body: { date: '2022-05-28T18:05:35+02:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `probability` | `number \| string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `is_win` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `pipe_name` | `string \| null` | No | — |
+| `pipe_step_name` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: number | string | null,
+  is_supplier?: boolean | null,
+  is_prospect?: boolean | null,
+  is_customer?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markWon
+
+`opportunities.markWon`
+
+Record an opportunity as won. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.opportunities.markWon({
+	opportunityId: 55,
+	body: { date: '2022-05-28T18:05:35+02:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `probability` | `number \| string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `is_win` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `pipe_name` | `string \| null` | No | — |
+| `pipe_step_name` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: number | string | null,
+  is_supplier?: boolean | null,
+  is_prospect?: boolean | null,
+  is_customer?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`opportunities.remove`
+
+Delete an opportunity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.opportunities.remove({ opportunityId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`opportunities.update`
+
+Change an opportunity or move it to another step. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.opportunities.update({
+	opportunityId: 55,
+	body: {
+		amount: 48.6,
+		probability: 95.6,
+		name: 'foo',
+		pipe_step_name: 'send quotation',
+		due_date_ts: 5489512156,
+		business_manager_email: 'bob@mycompany.com',
+		custom_fields: { myCustomField: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number,
+  probability?: number,
+  name?: string,
+  comments?: string,
+  pipe_step_name?: string,
+  due_date_ts?: number,
+  business_manager_email?: string,
+  custom_fields?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `probability` | `number \| string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `is_win` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `pipe_name` | `string \| null` | No | — |
+| `pipe_step_name` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: number | string | null,
+  is_supplier?: boolean | null,
+  is_prospect?: boolean | null,
+  is_customer?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

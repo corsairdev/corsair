@@ -1,0 +1,169 @@
+---
+title: "Axonaut API: Suppliers"
+sidebarTitle: "Suppliers"
+description: "Axonaut API reference for Suppliers: 3 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`suppliers.create`
+
+Add a supplier.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.suppliers.create({
+	body: {
+		name: 'foo',
+		address_contact_name: 'Claire Rousseau',
+		address_street: '5 rue de la gare',
+		address_zip_code: 31500,
+		address_city: 'Toulouse',
+		address_country: 'France',
+		intracommunity_number: '1X123456789',
+		siret: 1234567891012,
+		custom_fields: { myCustomField: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  address_contact_name?: string,
+  address_street?: string,
+  address_zip_code?: string | number,
+  address_city?: string,
+  address_country?: string,
+  intracommunity_number?: string,
+  siret?: string | number,
+  comments?: string,
+  custom_fields?: Record<string, JsonValue>,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`suppliers.get`
+
+Get one supplier.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.suppliers.get({ supplierId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplierId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `prefered_tax_rate` | `string \| null` | No | — |
+| `thirdparty_code` | `number \| string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `categories` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`suppliers.list`
+
+List suppliers.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.suppliers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  name?: string | null,
+  prefered_tax_rate?: string | null,
+  thirdparty_code?: number | string | null,
+  custom_fields?: {
+    customFieldName?: JsonValue | null,
+    myCustomField?: number | string | null
+  } | null,
+  categories?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

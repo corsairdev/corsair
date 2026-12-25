@@ -132,6 +132,7 @@ export const BaseProviders = [
 	'aweber',
 	'aws',
 	'axiom',
+	'axonaut',
 	'ayrshare',
 	'azureblobstorage',
 	'azuredevops',
@@ -1946,6 +1947,7 @@ export const ProviderDisplayNames = {
 	aweber: 'AWeber',
 	aws: 'AWS',
 	axiom: 'Axiom',
+	axonaut: 'Axonaut',
 	ayrshare: 'Ayrshare',
 	azureblobstorage: 'Azure Blob Storage',
 	azuredevops: 'Azure DevOps',
@@ -3767,6 +3769,7 @@ export type AllProviders =
 	| 'aweber'
 	| 'aws'
 	| 'axiom'
+	| 'axonaut'
 	| 'ayrshare'
 	| 'azureblobstorage'
 	| 'azuredevops'
