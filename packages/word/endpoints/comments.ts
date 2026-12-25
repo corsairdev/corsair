@@ -1,8 +1,9 @@
 import { logEventFromContext } from 'corsair/core';
 import type { WordEndpoints } from '..';
-import { addComment, listComments } from '../docx';
+import { listComments } from '../docx';
 import { displayName, openDocument } from '../drive';
 import { asPluginError, editDocument, targetOf } from './edit';
+import * as edits from './edits';
 
 export const list: WordEndpoints['commentsList'] = async (ctx, input) => {
 	try {
@@ -22,15 +23,9 @@ export const list: WordEndpoints['commentsList'] = async (ctx, input) => {
 
 export const add: WordEndpoints['commentsAdd'] = async (ctx, input) => {
 	const author = input.author ?? (await displayName(ctx.key)) ?? 'Corsair';
-	const result = await editDocument(ctx.key, input, (doc) => {
-		const commentId = addComment(doc, {
-			paragraph: doc.paragraph(input.block),
-			comment: input.comment,
-			author,
-			...(input.anchorText ? { anchorText: input.anchorText } : {}),
-		});
-		return { result: { commentId }, changed: true };
-	});
+	const result = await editDocument(ctx.key, input, (doc) =>
+		edits.comment(doc, input, author),
+	);
 	await logEventFromContext(
 		ctx,
 		'word.comments.add',
