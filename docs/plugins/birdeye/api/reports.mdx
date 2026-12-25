@@ -1,0 +1,1975 @@
+---
+title: "Birdeye API: Reports"
+sidebarTitle: "Reports"
+description: "Birdeye API reference for Reports: 21 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getActiveConversations
+
+`reports.getActiveConversations`
+
+Get how many Inbox conversations were active over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getActiveConversations({
+	body: {
+		startDate: '10/21/2026',
+		endDate: '11/19/2026',
+		businessNumbers: [177337970010644, 177337970029743],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  businessNumbers?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `dateDiff` | `number \| string \| null` | No | — |
+| `groupByType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  actual?: {
+    totalCount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataPoints full type">
+
+```text
+{
+  actual?: {
+    label?: string | null,
+    shortLabel?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    activeConversationCount?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAudienceGrowth
+
+`reports.getAudienceGrowth`
+
+Get how your followers grew on each social channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getAudienceGrowth({
+	body: {
+		startDate: '10/21/2026',
+		endDate: '11/19/2026',
+		businessNumbers: [177337970010644, 177337970029743],
+		socialChannels: ['facebook', 'instagram'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  businessNumbers?: (string | number)[],
+  socialChannels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `dateDiff` | `number \| string \| null` | No | — |
+| `groupByType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  actual?: {
+    followerGain?: number | string | null,
+    followerLost?: number | string | null,
+    likeGain?: number | string | null,
+    likeLost?: number | string | null,
+    net?: number | string | null,
+    totalAudience?: number | string | null,
+    channelWiseData?: Record<string, Record<string, JsonValue>> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataPoints full type">
+
+```text
+{
+  actual?: {
+    label?: string | null,
+    shortLabel?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    totalFollowers?: number | string | null,
+    totalLikes?: number | string | null,
+    total?: number | string | null,
+    fbNetGrowth?: number | string | null,
+    igNetGrowth?: number | string | null,
+    lnNetGrowth?: number | string | null,
+    ttNetGrowth?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCategoriesByLocation
+
+`reports.getCategoriesByLocation`
+
+Get how customers feel about each category, by location.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getCategoriesByLocation({
+	businessId: 12345678,
+	body: {
+		startDate: '04/01/2013',
+		endDate: '05/3/2015',
+		reviewSites: ['2', '110', '1', '100', '3', '303', '6', '84', '33', '202', '25', '21', '4', '5', '63'],
+		businessNumbers: ['9489687712', '2136910876'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  reviewSites?: string[],
+  businessNumbers?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alias?: string | null,
+  avgScore?: number | string | null,
+  grade?: string | null,
+  totalCount?: number | string | null,
+  metricForLocn?: Record<string, {
+    category?: string | null,
+    avgScore?: number | string | null,
+    count?: number | string | null,
+    grade?: string | null,
+    parentCategory?: string | null
+  } | {
+    category?: string | null,
+    avgScore?: number | string | null,
+    count?: number | string | null,
+    grade?: string | null
+  } | {
+    category?: string | null,
+    parentCategory?: string | null,
+    avgScore?: number | string | null,
+    count?: number | string | null,
+    grade?: string | null
+  } | {
+    category?: string | null,
+    avgScore?: number | string | null,
+    count?: number | string | null
+  } | null> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCountByEmployee
+
+`reports.getCountByEmployee`
+
+Get how many reviews of each star rating mention each employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getCountByEmployee({
+	businessId: 12345678,
+	body: {
+		businessNumbers: [145308764185002, 145308769721320],
+		sourceAlias: ['google', 'citysearch'],
+		employees: [{ firstName: 'David', lastName: 'Wood', phone: '4424242424' }],
+		fromDate: '04/01/2013',
+		toDate: '05/3/2015',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers?: (string | number)[],
+  sourceAlias?: string[],
+  fromDate?: string,
+  toDate?: string,
+  employees?: {
+    firstName?: string,
+    lastName?: string,
+    phone?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  employee?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    phone?: string | null
+  } | null,
+  countByRating?: {
+    rating?: number | string | null,
+    count?: number | string | null
+  }[] | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCountByRating
+
+`reports.getCountByRating`
+
+Get how many reviews had each star rating.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getCountByRating({
+	businessId: 12345678,
+	body: {
+		businessNumbers: [145308764185002, 145308769721320],
+		sourceAlias: ['google', 'citysearch'],
+		fromDate: '04/01/2013',
+		toDate: '05/3/2015',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers?: (string | number)[],
+  sourceAlias?: string[],
+  fromDate?: string,
+  toDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewCount` | `number \| string \| null` | No | — |
+| `countByRating` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countByRating full type">
+
+```text
+{
+  rating?: number | string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDashboard
+
+`reports.getDashboard`
+
+Get the overview of a business: reviews, rating, sentiment and the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getDashboard({ businessId: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allTime` | `object \| null` | No | — |
+| `last30Days` | `object \| null` | No | — |
+| `negativeReviews` | `object[] \| null` | No | — |
+| `positiveReviews` | `object[] \| null` | No | — |
+| `syndication` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allTime full type">
+
+```text
+{
+  avgRating?: {
+    percentChange?: number | string | null,
+    rating?: number | string | null
+  } | null,
+  benchmark?: {
+    industryRating?: number | string | null,
+    industryReviewCount?: number | string | null,
+    percentChange?: number | string | null,
+    rating?: number | string | null
+  } | null,
+  custCommn?: Record<string, JsonValue> | null,
+  reviewCount?: {
+    count?: number | string | null,
+    percentChange?: number | string | null
+  } | null,
+  sentiments?: {
+    negative?: number | string | null,
+    neutral?: number | string | null,
+    positive?: number | string | null
+  } | null,
+  visitors?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last30Days full type">
+
+```text
+{
+  avgRating?: {
+    rating?: number | string | null
+  } | null,
+  benchmark?: {
+    industryRating?: number | string | null,
+    industryReviewCount?: number | string | null,
+    percentChange?: number | string | null,
+    rating?: number | string | null
+  } | null,
+  custCommn?: {
+    reviewRequest?: number | string | null,
+    reviewRequestSms?: number | string | null,
+    shareReview?: number | string | null
+  } | null,
+  reviewCount?: {
+    count?: number | string | null,
+    percentChange?: number | string | null
+  } | null,
+  sentiments?: {
+    negative?: number | string | null,
+    neutral?: number | string | null,
+    positive?: number | string | null
+  } | null,
+  visitors?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="negativeReviews full type">
+
+```text
+{
+  comments?: string | null,
+  rating?: number | string | null,
+  response?: string | null,
+  reviewDate?: string | null,
+  reviewId?: string | number | null,
+  reviewUrl?: string | null,
+  reviewer?: {
+    city?: string | null,
+    nickName?: string | null,
+    state?: string | null,
+    thumbnailUrl?: string | null
+  } | null,
+  sourceType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="positiveReviews full type">
+
+```text
+{
+  comments?: string | null,
+  rating?: number | string | null,
+  response?: string | null,
+  reviewDate?: string | null,
+  reviewId?: string | number | null,
+  reviewUrl?: string | null,
+  reviewer?: {
+    city?: string | null,
+    nickName?: string | null,
+    state?: string | null,
+    thumbnailUrl?: string | null
+  } | null,
+  sourceType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="syndication full type">
+
+```text
+{
+  presenceCount?: number | string | null,
+  reviewDistribution?: {
+    count?: number | string | null,
+    name?: string | null
+  }[] | null,
+  reviewListings?: {
+    id?: string | number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListingCompleteness
+
+`reports.getListingCompleteness`
+
+Get how complete your profile is on each listing site.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getListingCompleteness({
+	body: {
+		startDate: '10/21/2026',
+		endDate: '11/19/2026',
+		businessNumbers: [177337970010644, 177337970029743],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  businessNumbers?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `Record<string, JsonValue> \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `dateDiff` | `number \| string \| null` | No | — |
+| `groupByType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  actual?: {
+    label?: string | null,
+    sourceId?: string | number | null,
+    subDataPoints?: {
+      label?: string | null,
+      value?: number | string | null
+    }[] | null,
+    localizedLabel?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNpsByLocation
+
+`reports.getNpsByLocation`
+
+Get the Net Promoter Score worked out from reviews for each location. It is not the score from surveys.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getNpsByLocation({
+	businessId: 12345678,
+	body: {
+		startDate: '10/08/2019',
+		endDate: '01/15/2020',
+		reviewSites: ['2', '110'],
+		businessNumbers: ['9489676910876', '9434065498803'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  reviewSites?: string[],
+  businessNumbers?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `avgNpsScore` | `number \| string \| null` | No | — |
+| `promoters` | `number \| string \| null` | No | — |
+| `passives` | `number \| string \| null` | No | — |
+| `detractors` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `groupByType` | `string \| null` | No | — |
+| `dateDiff` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  nodeId?: string | number | null,
+  label?: string | null,
+  detractorPercentile?: number | string | null,
+  passivePercentile?: number | string | null,
+  promoterPercentile?: number | string | null,
+  npsScore?: number | string | null,
+  positiveCount?: number | string | null,
+  negativeCount?: number | string | null,
+  neutralCount?: number | string | null,
+  totalCount?: number | string | null,
+  businessNumber?: string | number | null,
+  dynamicLabel?: {
+    header?: string | null,
+    value?: string | null,
+    order?: number | string | null,
+    cellType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNpsOverTime
+
+`reports.getNpsOverTime`
+
+Get the Net Promoter Score worked out from reviews over time. It is not the score from surveys.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getNpsOverTime({
+	businessId: 12345678,
+	body: {
+		startDate: '10/08/2019',
+		endDate: '01/15/2020',
+		reviewSites: ['2', '110'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  reviewSites?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `avgNpsScore` | `number \| string \| null` | No | — |
+| `promoters` | `number \| string \| null` | No | — |
+| `passives` | `number \| string \| null` | No | — |
+| `detractors` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `groupByType` | `string \| null` | No | — |
+| `dateDiff` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  nodeId?: string | number | null,
+  label?: string | null,
+  shortLabel?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  totalCount?: number | string | null,
+  detractorPercentile?: number | string | null,
+  passivePercentile?: number | string | null,
+  npsScore?: number | string | null,
+  positiveCount?: number | string | null,
+  negativeCount?: number | string | null,
+  neutralCount?: number | string | null,
+  dynamicLabel?: {
+    header?: string | null,
+    value?: string | null,
+    order?: number | string | null,
+    cellType?: string | null
+  } | null,
+  promoterPercentile?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfileViews
+
+`reports.getProfileViews`
+
+Get how often the public Birdeye profiles of your locations were seen.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getProfileViews({
+	businessNumber: 169744180007807,
+	body: {
+		businessNumbers: [147286063579104, 147286063579108],
+		startDate: '2022-11-23',
+		endDate: '2023-11-23',
+		limit: 5,
+		order: 'desc',
+		sortby: 'location',
+		startIndex: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  limit?: number,
+  startIndex?: number,
+  sortby?: string,
+  order?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  locationName?: string | null,
+  count?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQrScans
+
+`reports.getQrScans`
+
+Get how often your review QR codes were scanned over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getQrScans({
+	body: {
+		startDate: '10/21/2026',
+		endDate: '11/19/2026',
+		businessNumbers: [177337970010644, 177337970029743],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  businessNumbers?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `dateDiff` | `number \| string \| null` | No | — |
+| `groupByType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  actual?: {
+    scanCount?: number | string | null,
+    clickCount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataPoints full type">
+
+```text
+{
+  actual?: {
+    label?: string | null,
+    shortLabel?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    scanCount?: number | string | null,
+    clickCount?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRatingByLocation
+
+`reports.getRatingByLocation`
+
+Get the number of reviews and the average rating of each location.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getRatingByLocation({
+	businessId: 12345678,
+	body: {
+		sourceAliases: ['citysearch ', 'google'],
+		businessNumbers: ['943967608', '943476803'],
+		months: 12,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `sortBy` | `string` | No | Values can be 'count' or 'rating'. |
+| `sortOrder` | `number` | No | '0' for ascending and '1' for descending order. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceAliases?: string[],
+  businessNumbers?: (string | number)[],
+  months?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rating?: number | string | null,
+  count?: number | string | null,
+  milestone?: string | null,
+  businessId?: string | number | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRatingOverTime
+
+`reports.getRatingOverTime`
+
+Get the number of reviews and the average rating over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getRatingOverTime({
+	businessId: 12345678,
+	body: {
+		sourceAliases: ['citysearch ', 'google'],
+		businessNumbers: ['943967608', '943476803'],
+		days: 12,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `sortBy` | `string` | No | Values can be 'count' or 'rating'. |
+| `sortOrder` | `number` | No | '0' for ascending and '1' for descending order. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceAliases?: string[],
+  businessNumbers?: (string | number)[],
+  days?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rating?: number | string | null,
+  count?: number | string | null,
+  milestone?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRequestConversion
+
+`reports.getRequestConversion`
+
+Get how many review requests by email and text were opened, clicked and turned into reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getRequestConversion({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `fromDate` | `string` | No | Date from result is expected. Format MM/DD/YYYY. |
+| `toDate` | `string` | No | Date up to result is expected. Format MM/DD/YYYY. |
+| `days` | `number` | No | Use to get results for last some days. |
+| `months` | `number` | No | Use to get results for last some months. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailSentInfo` | `object \| null` | No | — |
+| `emailOpenInfo` | `object \| null` | No | — |
+| `emailClickInfo` | `object \| null` | No | — |
+| `reviews` | `object[] \| null` | No | — |
+| `smsDetail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emailSentInfo full type">
+
+```text
+{
+  total?: number | string | null,
+  emailDetails?: {
+    reqType?: string | null,
+    count?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emailOpenInfo full type">
+
+```text
+{
+  total?: number | string | null,
+  pc?: number | string | null,
+  mobile?: {
+    ios?: number | string | null,
+    android?: string | number | null,
+    other?: number | string | null
+  } | null,
+  tablet?: {
+    ios?: number | string | null,
+    android?: string | number | null,
+    other?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emailClickInfo full type">
+
+```text
+{
+  total?: number | string | null,
+  pc?: {
+    citysearch?: number | string | null,
+    google?: number | string | null,
+    birdeye?: number | string | null,
+    otherSites?: number | string | null
+  } | null,
+  mobile?: {
+    citysearch?: number | string | null,
+    google?: number | string | null,
+    birdeye?: number | string | null,
+    otherSites?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  sourceName?: string | null,
+  sourceAlias?: string | null,
+  avgRating?: number | string | null,
+  reviewCount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="smsDetail full type">
+
+```text
+{
+  msgSent?: number | string | null,
+  msgClick?: number | string | null,
+  destination?: {
+    citysearch?: number | string | null,
+    google?: number | string | null,
+    birdeye?: number | string | null,
+    otherSites?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResponseRateByLocation
+
+`reports.getResponseRateByLocation`
+
+Get the share of reviews each location replied to.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getResponseRateByLocation({
+	body: {
+		reviewSites: [2, 1, 110, 100],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		comparisonFilter: { startDate: '01/01/2025', endDate: '01/10/2025' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `order` | `number` | No | Sort order. 1 for descending, 0 for ascending. |
+| `sortBy` | `string` | No | Field used for sorting, for example rate. |
+| `startIndex` | `number` | No | Starting index for pagination. |
+| `size` | `number` | No | Number of records to return. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewSites?: number[],
+  ratings?: string[],
+  businessNumbers?: (string | number)[],
+  startDate?: string,
+  endDate?: string,
+  comparisonFilter?: {
+    startDate?: string,
+    endDate?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `dataPresent` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  actual?: {
+    totalCount?: number | string | null,
+    responseRate?: number | string | null,
+    unrespondedRate?: number | string | null,
+    unrespondedCount?: number | string | null,
+    respondedCount?: number | string | null
+  } | null,
+  compare?: {
+    totalCount?: number | string | null,
+    responseRate?: number | string | null,
+    unrespondedRate?: number | string | null,
+    unrespondedCount?: number | string | null,
+    respondedCount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataPoints full type">
+
+```text
+{
+  actual?: {
+    label?: string | null,
+    totalCount?: number | string | null,
+    responseRate?: number | string | null,
+    unrespondedRate?: number | string | null,
+    unrespondedCount?: number | string | null,
+    respondedCount?: number | string | null,
+    businessNumber?: string | number | null
+  } | null,
+  compare?: {
+    label?: string | null,
+    totalCount?: number | string | null,
+    responseRate?: number | string | null,
+    unrespondedRate?: number | string | null,
+    unrespondedCount?: number | string | null,
+    respondedCount?: number | string | null,
+    businessNumber?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResponseRateOverTime
+
+`reports.getResponseRateOverTime`
+
+Get the share of reviews you replied to over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getResponseRateOverTime({
+	body: {
+		reviewSites: [2, 1, 110, 100],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		comparisonFilter: { startDate: '01/01/2025', endDate: '01/10/2025' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewSites?: number[],
+  ratings?: string[],
+  businessNumbers?: (string | number)[],
+  startDate?: string,
+  endDate?: string,
+  comparisonFilter?: {
+    startDate?: string,
+    endDate?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `dateDiff` | `number \| string \| null` | No | — |
+| `groupByType` | `string \| null` | No | — |
+| `dataPresent` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  actual?: {
+    totalCount?: number | string | null,
+    avgRating?: number | string | null,
+    responseRate?: number | string | null,
+    unrespondedRate?: number | string | null,
+    unrespondedCount?: number | string | null,
+    respondedCount?: number | string | null,
+    unrespondedCountGrowth?: number | string | null,
+    respondedCountGrowth?: number | string | null,
+    totalCountGrowth?: number | string | null,
+    responseRateGrowth?: number | string | null
+  } | null,
+  compare?: {
+    totalCount?: number | string | null,
+    avgRating?: number | string | null,
+    responseRate?: number | string | null,
+    unrespondedRate?: number | string | null,
+    unrespondedCount?: number | string | null,
+    respondedCount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataPoints full type">
+
+```text
+{
+  actual?: {
+    label?: string | null,
+    shortLabel?: string | null,
+    totalCount?: number | string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    responseRate?: number | string | null,
+    unrespondedCount?: number | string | null,
+    respondedCount?: number | string | null,
+    respondedCountGrowth?: number | string | null,
+    totalCountGrowth?: number | string | null,
+    responseRateGrowth?: number | string | null
+  } | null,
+  compare?: {
+    label?: string | null,
+    shortLabel?: string | null,
+    totalCount?: number | string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    responseRate?: number | string | null,
+    unrespondedCount?: number | string | null,
+    respondedCount?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResponseTimeByLocation
+
+`reports.getResponseTimeByLocation`
+
+Get how fast each location replies to reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getResponseTimeByLocation({
+	body: {
+		reviewSites: [2, 1, 110, 100],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		comparisonFilter: { startDate: '01/01/2025', endDate: '01/10/2025' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `order` | `number` | No | Sort order. 1 for descending, 0 for ascending. |
+| `sortBy` | `string` | No | Field used for sorting. |
+| `startIndex` | `number` | No | Starting index for pagination. |
+| `size` | `number` | No | Number of records to return. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewSites?: number[],
+  ratings?: string[],
+  businessNumbers?: (string | number)[],
+  startDate?: string,
+  endDate?: string,
+  comparisonFilter?: {
+    startDate?: string,
+    endDate?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `dateDiff` | `number \| string \| null` | No | — |
+| `groupByType` | `string \| null` | No | — |
+| `dataPresent` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  actual?: {
+    avgResponseTime?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    respondedCount?: number | string | null
+  } | null,
+  compare?: {
+    avgResponseTime?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    respondedCount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataPoints full type">
+
+```text
+{
+  actual?: {
+    label?: string | null,
+    avgResponseTime?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    respondedCount?: number | string | null,
+    businessNumber?: string | number | null
+  } | null,
+  compare?: {
+    label?: string | null,
+    avgResponseTime?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    respondedCount?: number | string | null,
+    businessNumber?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResponseTimeOverTime
+
+`reports.getResponseTimeOverTime`
+
+Get how fast you reply to reviews over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getResponseTimeOverTime({
+	body: {
+		reviewSites: [2, 1, 110, 100],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		comparisonFilter: { startDate: '01/01/2025', endDate: '01/10/2025' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewSites?: number[],
+  ratings?: string[],
+  businessNumbers?: (string | number)[],
+  startDate?: string,
+  endDate?: string,
+  comparisonFilter?: {
+    startDate?: string,
+    endDate?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `dateDiff` | `number \| string \| null` | No | — |
+| `groupByType` | `string \| null` | No | — |
+| `dataPresent` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  actual?: {
+    avgResponseTime?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    respondedCount?: number | string | null
+  } | null,
+  compare?: {
+    avgResponseTime?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    respondedCount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataPoints full type">
+
+```text
+{
+  actual?: {
+    label?: string | null,
+    shortLabel?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    avgResponseTime?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    respondedCount?: number | string | null
+  } | null,
+  compare?: {
+    label?: string | null,
+    shortLabel?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    avgResponseTime?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    respondedCount?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReviewsBySource
+
+`reports.getReviewsBySource`
+
+Get the number of reviews and the average rating of each source.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getReviewsBySource({
+	businessId: 12345678,
+	body: {
+		sourceAliases: ['citysearch ', 'google'],
+		businessNumbers: ['943967608', '943476803'],
+		months: 12,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceAliases?: string[],
+  businessNumbers?: (string | number)[],
+  months?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | string | null,
+  milestone?: string | null,
+  businessId?: string | number | null,
+  reviewSites?: {
+    sourceAlias?: string | null,
+    count?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUsage
+
+`reports.getUsage`
+
+Get how many review requests were sent, opened and clicked.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getUsage({
+	businessId: 12345678,
+	reportType: 'rating',
+	startIndex: 1,
+	count: '100',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `reportType` | `string` | Yes | The type of Report - Summary or Tabular. |
+| `startIndex` | `number` | Yes | The starting index of the reviews |
+| `count` | `string` | Yes | The number of reviews to query |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  reviewSites?: number[],
+  ratings?: number[],
+  days?: number,
+  groupByDays?: number,
+  reviewSiteAllFlag?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  alias1?: string | null,
+  emailSentInfo?: {
+    total?: number | string | null,
+    percent?: number | string | null,
+    reqCount?: number | string | null,
+    reqReminderCount?: number | string | null,
+    shareReqCount?: number | string | null,
+    shareReqReminderCount?: number | string | null
+  } | null,
+  emailOpenInfo?: {
+    total?: number | string | null,
+    percent?: number | string | null,
+    reqCount?: number | string | null,
+    reqReminderCount?: number | string | null,
+    shareReqCount?: number | string | null,
+    shareReqReminderCount?: number | string | null
+  } | null,
+  emailClickInfo?: {
+    total?: number | string | null,
+    percent?: number | string | null,
+    rcmdCount?: {
+      name?: string | null,
+      count?: number | string | null,
+      percent?: number | string | null,
+      sourceId?: string | number | null
+    }[] | null,
+    nonRcmdCount?: {
+      name?: string | null,
+      count?: number | string | null,
+      percent?: number | string | null,
+      sourceId?: string | number | null
+    }[] | null
+  } | null,
+  rcmdReviewsCount?: {
+    sourceId?: string | number | null,
+    sourceName?: string | null,
+    sourceAlias?: string | null,
+    avgRating?: JsonValue | null,
+    reviewCount?: number | string | null
+  }[] | null,
+  nonRcmdReviewsCount?: {
+    sourceId?: string | number | null,
+    sourceName?: string | null,
+    sourceAlias?: string | null,
+    avgRating?: JsonValue | null,
+    reviewCount?: number | string | null
+  }[] | null,
+  smsSentInfo?: {
+    total?: number | string | null,
+    percent?: number | string | null,
+    reqCount?: number | string | null,
+    reqReminderCount?: number | string | null,
+    shareReqCount?: number | string | null,
+    shareReqReminderCount?: number | string | null
+  } | null,
+  smsOpenInfo?: {
+    total?: number | string | null,
+    percent?: number | string | null,
+    reqCount?: number | string | null,
+    reqReminderCount?: number | string | null,
+    shareReqCount?: number | string | null,
+    shareReqReminderCount?: number | string | null
+  } | null,
+  smsClickInfo?: {
+    total?: number | string | null,
+    percent?: number | string | null,
+    rcmdCount?: {
+      name?: string | null,
+      count?: number | string | null,
+      percent?: number | string | null,
+      sourceId?: string | number | null
+    }[] | null,
+    nonRcmdCount?: {
+      name?: string | null,
+      count?: number | string | null,
+      percent?: number | string | null,
+      sourceId?: string | number | null
+    }[] | null
+  } | null,
+  totalReviewsCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVisitors
+
+`reports.getVisitors`
+
+Get the visitors of your profiles by where they came from.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reports.getVisitors({
+	businessId: 12345678,
+	body: {
+		sourceAliases: ['citysearch ', 'google'],
+		businessNumbers: ['943967608', '943476803'],
+		months: 12,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceAliases?: string[],
+  businessNumbers?: (string | number)[],
+  months?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | string | null,
+  milestone?: string | null,
+  businessId?: string | number | null,
+  visitors?: {
+    sourceAlias?: string | null,
+    count?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

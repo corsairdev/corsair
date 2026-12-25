@@ -1,0 +1,2007 @@
+---
+title: "Guesty API: Reservations"
+sidebarTitle: "Reservations"
+description: "Guesty API reference for Reservations: 26 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`reservations.approve`
+
+Approve a channel reservation that is in 'reserved' status. This endpoint creates an approval request that will be processed asynchronously. The reservation must be from a channel (like Airbnb, Booking.com, etc.) and in 'reserved' status to be approved. The guest and the channel are told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.approve({ reservationId: '5f92cbf10cf217478ba93561' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## assignGuest
+
+`reservations.assignGuest`
+
+Assign a single guest entity to a reservation. Guest type (adult / children / infant / pet) is not tied to guestsCount or numberOfGuests.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.reservations.assignGuest({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: { _id: '6213b03e7f0ba50032296f4a', type: 'adult' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  _id: number | string,
+  type: adult | children | infant | pet
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`reservations.create`
+
+Book a stay, or save an inquiry, without a quote. The status decides whether it blocks the dates. The account's automations may message the guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.create({
+	body: {
+		checkInDateLocalized: '2024-01-01',
+		checkOutDateLocalized: '2024-01-02',
+		listingId: '5f92cbf10cf217478ba93561',
+		source: 'manual',
+		status: 'confirmed',
+		guestsCount: 2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  checkInDateLocalized: string,
+  checkOutDateLocalized: string,
+  listingId: number | string,
+  source: string,
+  status: inquiry | awaiting_payment | reserved | confirmed,
+  guestId?: number | string,
+  guest?: {
+    firstName: string,
+    lastName: string,
+    phones: string[],
+    email: string,
+    address?: {
+      street?: string,
+      zipCode?: string,
+      city?: string,
+      state?: string,
+      country?: string,
+      countryCode?: string
+    },
+    preferredLanguage?: string
+  },
+  guestsCount: number,
+  numberOfGuests?: {
+    numberOfChildren?: number,
+    numberOfInfants?: number,
+    numberOfPets?: number,
+    numberOfAdults?: number
+  },
+  couponCode?: string,
+  ratePlanId?: number | string,
+  accommodationFare?: number,
+  cleaningFee?: number,
+  applyPromotions?: boolean,
+  ignoreCalendar?: boolean,
+  ignoreTerms?: boolean,
+  ignoreBlocks?: boolean,
+  confirmedAt?: string,
+  bookingDate?: string,
+  reservedUntil?: -1 | 0.5 | 0.25 | 0.17 | 12 | 24 | 36 | 48 | 72,
+  confirmationCode?: string,
+  origin?: string,
+  originId?: number | string,
+  lockProperty?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `quoteId` | `number \| string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `guestId` | `number \| string \| null` | No | — |
+| `numberOfGuests` | `object \| null` | No | — |
+| `creationTime` | `string \| null` | No | — |
+| `bookingDate` | `string \| null` | No | — |
+| `reservedExpiresAt` | `string \| null` | No | — |
+| `checkInDate` | `string \| null` | No | — |
+| `checkOutDate` | `string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `unitId` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `guestsCount` | `number \| string \| null` | No | — |
+| `guests` | `object[] \| null` | No | — |
+| `creationInfo` | `JsonValue \| null` | No | — |
+| `propertyLock` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="numberOfGuests full type">
+
+```text
+{
+  numberOfChildren?: number | string | null,
+  numberOfInfants?: number | string | null,
+  numberOfPets?: number | string | null,
+  numberOfAdults?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guests full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  assignedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="propertyLock full type">
+
+```text
+{
+  locked?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromQuote
+
+`reservations.createFromQuote`
+
+Book a stay from a quote. The account's automations may message the guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.createFromQuote({
+	body: { quoteId: '6213b03e7f0ba50032296f4a', status: 'confirmed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quoteId: number | string,
+  status: inquiry | awaiting_payment | reserved | confirmed,
+  ratePlanId?: number | string,
+  reservedUntil?: -1 | 0.5 | 0.25 | 0.17 | 12 | 24 | 36 | 48 | 72,
+  guestId?: number | string,
+  guest?: {
+    firstName: string,
+    lastName: string,
+    phones: string[],
+    email: string,
+    address?: {
+      street?: string,
+      zipCode?: string,
+      city?: string,
+      state?: string,
+      country?: string,
+      countryCode?: string
+    },
+    preferredLanguage?: string
+  },
+  ignoreCalendar?: boolean,
+  ignoreTerms?: boolean,
+  ignoreBlocks?: boolean,
+  confirmedAt?: string,
+  confirmationCode?: string,
+  origin?: string,
+  originId?: number | string,
+  lockProperty?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `quoteId` | `number \| string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `guestId` | `number \| string \| null` | No | — |
+| `numberOfGuests` | `object \| null` | No | — |
+| `creationTime` | `string \| null` | No | — |
+| `bookingDate` | `string \| null` | No | — |
+| `reservedExpiresAt` | `string \| null` | No | — |
+| `checkInDate` | `string \| null` | No | — |
+| `checkOutDate` | `string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `unitId` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `guestsCount` | `number \| string \| null` | No | — |
+| `guests` | `object[] \| null` | No | — |
+| `creationInfo` | `JsonValue \| null` | No | — |
+| `propertyLock` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="numberOfGuests full type">
+
+```text
+{
+  numberOfChildren?: number | string | null,
+  numberOfInfants?: number | string | null,
+  numberOfPets?: number | string | null,
+  numberOfAdults?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guests full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  assignedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="propertyLock full type">
+
+```text
+{
+  locked?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMidStay
+
+`reservations.createMidStay`
+
+Move the guests to another listing during their stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.createMidStay({
+	body: {
+		reservationId: '6213b03e7f0ba50032296f4a',
+		checkInDateLocalized: '2024-01-25',
+		unitTypeId: '65aff36cbf774b59c718a0c7',
+		unitId: '65aff3853c12c9228bca87f1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reservationId: number | string,
+  checkInDateLocalized: string,
+  unitTypeId: number | string,
+  unitId: number | string,
+  ratePlanId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `integrationId` | `number \| string \| null` | No | — |
+| `stay` | `object[] \| null` | No | — |
+| `bookerId` | `number \| string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `quoteId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `confirmedAt` | `string \| null` | No | — |
+| `moneyId` | `number \| string \| null` | No | — |
+| `alteredAt` | `string \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `guestStay` | `object \| null` | No | — |
+| `creationFlow` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stay full type">
+
+```text
+{
+  _id?: number | string | null,
+  unitTypeId?: number | string | null,
+  unitId?: number | string | null,
+  eta?: string | null,
+  etd?: string | null,
+  numberOfGuests?: {
+    numberOfChildren?: number | string | null,
+    numberOfInfants?: number | string | null,
+    numberOfPets?: number | string | null,
+    numberOfAdults?: number | string | null
+  } | null,
+  checkInDateLocalized?: string | null,
+  checkOutDateLocalized?: string | null,
+  guestsCount?: number | string | null,
+  ratePlanId?: number | string | null,
+  earlyCheckIn?: JsonValue | null,
+  lateCheckOut?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="guestStay full type">
+
+```text
+{
+  doneBy?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  _id?: number | string | null,
+  fieldId?: number | string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decline
+
+`reservations.decline`
+
+Decline a channel reservation that is in 'reserved' status with a reason and message to the guest. This endpoint creates a decline request that will be processed asynchronously. The reservation must be from a channel (like Airbnb, Booking.com, etc.) and in 'reserved' status to be declined.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.decline({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string,
+  messageToGuest?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## get
+
+`reservations.get`
+
+Read up to 10 reservations by ID, with their money, guests and stays.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reservations.get({
+	reservationIds: ['5f92cbf10cf217478ba93561', '5f92cbf10cf217478ba93562'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationIds` | `string[]` | Yes | Reservation IDs from Guesty |
+| `includePaymentsTemplate` | `boolean` | No | Include payments template information in the response |
+| `mergeAccommodationFarePriceComponents` | `boolean` | No | If set to true, Markups, ExtraPersonFee, and Discounts are hidden from both the nightly rates and invoice items—they are included within the Accommodation Fee (AF). If set to false, these components are itemized separately in the response. |
+| `applyGuestFacingMerges` | `boolean` | No | Controls whether financial items are merged into a simplified, guest-facing view. true: Merges all backend financial breakdowns back into their base line items. This hides internal fee structures and yields a clean, customer-eligible quote. |
+| `mergeInclusiveTaxes` | `boolean` | No | If set to true, inclusive taxes are merged into their respective line items. If set to false, inclusive taxes are shown as separate line items. If not supplied, the parameter is not passed to the underlying service (default behavior). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: number | string | null,
+  groupId?: number | string | null,
+  sendQuoteId?: number | string | null,
+  integrationId?: number | string | null,
+  status?: string | null,
+  preApproveState?: boolean | null,
+  stay?: {
+    _id?: number | string | null,
+    unitTypeId?: number | string | null,
+    unitId?: number | string | null,
+    eta?: string | null,
+    etd?: string | null,
+    numberOfGuests?: {
+      numberOfChildren?: number | string | null,
+      numberOfInfants?: number | string | null,
+      numberOfPets?: number | string | null,
+      numberOfAdults?: number | string | null
+    } | null,
+    checkInDateLocalized?: string | null,
+    checkOutDateLocalized?: string | null,
+    guestsCount?: number | string | null,
+    ratePlanId?: number | string | null,
+    earlyCheckIn?: JsonValue | null,
+    lateCheckOut?: JsonValue | null
+  }[] | null,
+  bookerId?: number | string | null,
+  guests?: {
+    id?: number | string | null,
+    type?: string | null,
+    assignedAt?: string | null
+  }[] | null,
+  platform?: string | null,
+  quoteId?: number | string | null,
+  accountId?: number | string | null,
+  source?: string | null,
+  confirmedAt?: string | null,
+  reservedAt?: string | null,
+  reservedUntil?: number | string | null,
+  canceledAt?: string | null,
+  isAssigned?: boolean | null,
+  moneyId?: number | string | null,
+  specialRequests?: string | null,
+  keyCode?: string | null,
+  alteredAt?: string | null,
+  conversationId?: number | string | null,
+  conversationExternalId?: number | string | null,
+  transportation?: JsonValue | null,
+  agentBooking?: boolean | null,
+  reasonForVisit?: string | null,
+  canceledBy?: string | null,
+  cancellationReason?: string | null,
+  cancellationNote?: string | null,
+  guestStay?: {
+    doneBy?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    status?: string | null
+  } | null,
+  pointOfSale?: string | null,
+  creationInfo?: {
+    owner?: {
+      _id?: JsonValue | string | null,
+      fullName?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      locale?: string | null
+    } | null
+  } | null,
+  creationFlow?: string | null,
+  origin?: string | null,
+  originId?: number | string | null,
+  importedAt?: string | null,
+  manuallyCreated?: boolean | null,
+  uploadedAt?: string | null,
+  unifiedId?: number | string | null,
+  channelMetadata?: {
+    channelMetadata?: JsonValue | null,
+    merchantOfRecord?: string | null,
+    externalReservationId?: number | string | null,
+    externalListingId?: number | string | null,
+    hotelId?: number | string | null,
+    stayId?: number | string | null,
+    hostRole?: string | null,
+    loyaltyProgram?: string | null,
+    createdAt?: string | null,
+    confirmedAt?: string | null,
+    updatedAt?: string | null,
+    canceledAt?: string | null,
+    canceledBy?: string | null,
+    ratePlan?: {
+      name?: string | null,
+      id?: number | string | null,
+      childId?: number | string | null
+    } | null,
+    cancellationTerms?: {
+      penaltyAmount?: string | null,
+      reasons?: string[] | null
+    } | null,
+    cancellationPolicy?: string | null,
+    isGroupReservation?: boolean | null,
+    isFullReservationData?: boolean | null,
+    cancellationFee?: number | string | null,
+    guestContact?: {
+      state?: string | null,
+      phoneNumbers?: string[] | null,
+      hasTemporaryPhoneNumbers?: boolean | null,
+      expiresAt?: string | null,
+      suggestedDoorCode?: string | null,
+      registeredSmsSenders?: string[] | null,
+      phoneNumbersClearedAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  } | null,
+  guestPreferences?: {
+    guestPreferences?: {
+      smoking?: boolean | null
+    } | null,
+    smoking?: boolean | null
+  } | null,
+  ratePlans?: {
+    ratePlanId?: number | string | null,
+    name?: string | null,
+    mealPlan?: string | null,
+    isExternalModificationFound?: boolean | null,
+    promotionData?: {
+      _id?: JsonValue | null,
+      name?: string | null,
+      externalPromotionId?: number | string | null
+    } | null,
+    cancellationPolicy?: string | null,
+    cancellationPolicyDescription?: string | null,
+    cancellationFee?: number | string | null
+  }[] | null,
+  channelsSyncState?: {
+    channelsSyncState?: {
+      listing?: {
+        unlockOnListingId?: number | string | null,
+        syncMode?: string | null
+      } | null
+    } | null,
+    listing?: {
+      unlockOnListingId?: number | string | null,
+      syncMode?: string | null
+    } | null
+  } | null,
+  propertyLock?: {
+    locked?: boolean | null,
+    lockedAt?: string | null,
+    lockedBy?: string | null,
+    lockedById?: number | string | null
+  } | null,
+  isUsingVCC?: boolean | null,
+  createdAt?: string | null,
+  bookingDate?: string | null,
+  customFields?: {
+    _id?: number | string | null,
+    fieldId?: number | string | null,
+    value?: JsonValue | null
+  }[] | null,
+  notes?: {
+    other?: string | null,
+    cleaning?: string | null,
+    guest?: string | null,
+    specialRequests?: string | null,
+    keyCode?: string | null
+  } | null,
+  confirmationCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFolioBalances
+
+`reservations.getFolioBalances`
+
+Returns the folio balance of a reservation, in total and per ledger, in the reservation's currency. Balances include current and future entries. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reservations.getFolioBalances({ reservationId: '5d6e7a7ebf8e3800207735ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | ID of the reservation, e.g. `5d6e7a7ebf8e3800207735ae`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `balance` | `number \| string \| null` | No | — |
+| `ledgers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ledgers full type">
+
+```text
+{
+  name?: string | null,
+  balance?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGuests
+
+`reservations.listGuests`
+
+Read-only listing of guest entity links (refs only) for the reservation, including the booker row. Does not hydrate the full guest/contact profile. Guest type values are guest entity types (adult | children | infant) and are not tied to guestsCount / numberOfGuests.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reservations.listGuests({ reservationId: '5f92cbf10cf217478ba93561' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: number | string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLogs
+
+`reservations.listLogs`
+
+Retrieve a paginated list of activity log entries for a specific reservation.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reservations.listLogs({ reservationId: 'a1b2c3', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The unique identifier of the reservation to retrieve logs for |
+| `cursor` | `string` | No | The ID of the last log entry from the previous response, used as a cursor for pagination. Pass the `logId` of the last item received to retrieve the next page of results. |
+| `limit` | `number` | No | 20 if you leave it out, 20 at most. |
+| `sort` | `asc \| desc` | No | Sort order of the results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  logId?: number | string | null,
+  event?: string | null,
+  at?: string | null,
+  by?: string | null,
+  label?: string | null,
+  source?: string | null,
+  details?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  activityType?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lockProperty
+
+`reservations.lockProperty`
+
+Locks the reservation property against listing/unit changes. Idempotent: locking an already locked reservation refreshes lock metadata. Only propertyLock.locked is returned in the response.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.reservations.lockProperty({ reservationId: '5f92cbf10cf217478ba93561' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `propertyLock` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="propertyLock full type">
+
+```text
+{
+  locked?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preApprove
+
+`reservations.preApprove`
+
+Pre-approve a channel reservation that is in 'inquiry' status. This endpoint creates a pre-approval request that will be processed asynchronously. The reservation must be from a channel (like Airbnb) and in 'inquiry' status to be pre-approved. The guest and the channel are told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.preApprove({ reservationId: '5f92cbf10cf217478ba93561' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## relocate
+
+`reservations.relocate`
+
+Move a reservation to another listing. The price can change. Guesty overwrites a change to a booking from a channel with the next update from that channel, so make it there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.relocate({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: { listingId: '5f92cbf10cf217478ba93561' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `mergeAccommodationFarePriceComponents` | `boolean` | No | If set to true, Markups, ExtraPersonFee, and Discounts are hidden from both the nightly rates and invoice items—they are included within the Accommodation Fee (AF). If set to false, these components are itemized separately in the response. |
+| `applyGuestFacingMerges` | `boolean` | No | Controls whether financial items are merged into a simplified, guest-facing view. true: Merges all backend financial breakdowns back into their base line items. This hides internal fee structures and yields a clean, customer-eligible quote. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ignoreCalendar?: boolean,
+  ignoreTerms?: boolean,
+  ignoreBlocks?: boolean,
+  listingId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `money` | `object \| null` | No | — |
+| `listingId` | `number \| string \| null` | No | — |
+| `unitId` | `number \| string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="money full type">
+
+```text
+{
+  invoiceItems?: {
+    _id?: JsonValue | null,
+    amount?: number | string | null,
+    currency?: string | null,
+    isLocked?: boolean | null,
+    normalType?: string | null,
+    title?: string | null,
+    type?: string | null,
+    isTax?: boolean | null,
+    isDeducted?: boolean | null,
+    metadata?: boolean | null,
+    evaluatedPercent?: number | string | null,
+    baseAmount?: number | string | null,
+    isAutoAdditionalFee?: boolean | null,
+    secondIdentifier?: string | null
+  }[] | null,
+  _id?: JsonValue | null,
+  reservationId?: number | string | null,
+  fareAccommodationAdjustment?: number | string | null,
+  fareAccommodationDiscount?: number | string | null,
+  currency?: string | null,
+  fareAccommodation?: number | string | null,
+  guestTotalPrice?: number | string | null,
+  fareAccommodationAdjusted?: number | string | null,
+  fareCleaning?: number | string | null,
+  hostServiceFee?: number | string | null,
+  hostServiceFeeTax?: number | string | null,
+  hostServiceFeeIncTax?: number | string | null,
+  subTotalPrice?: number | string | null,
+  hostPayout?: number | string | null,
+  hostPayoutUsd?: number | string | null,
+  totalTaxes?: number | string | null,
+  payments?: string[] | null,
+  totalRefunded?: number | string | null,
+  totalPaid?: number | string | null,
+  paymentsDue?: number | string | null,
+  balanceDue?: number | string | null,
+  isFullyPaid?: boolean | null,
+  settingsSnapshot?: JsonValue | null,
+  netIncomeFormula?: string | null,
+  commissionFormula?: string | null,
+  commissionTaxPercentage?: number | string | null,
+  ownerRevenueFormula?: string | null,
+  useAccountRevenueShare?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestCancellation
+
+`reservations.requestCancellation`
+
+Ask Airbnb to cancel a confirmed reservation, with a reason and a message to the guest. Guesty takes this for Airbnb reservations only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.requestCancellation({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: {
+		reason: 'DECLINE_REASON_HOST_CHANGE',
+		subReason: 'DECLINE_REASON_HOST_EMERGENCY',
+		messageToChannel: 'Due to an emergency situation, we need to cancel this reservation',
+		messageToGuest: 'We sincerely apologize, but due to unforeseen circumstances, we must cancel your reservation. We hope to host you in the future',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: DECLINE_REASON_HOST_DOUBLE | DECLINE_REASON_HOST_CHANGE | DECLINE_REASON_HOST_UNAUTHORIZED_PARTY | DECLINE_REASON_HOST_BEHAVIOR | DECLINE_REASON_HOST_OTHER | DECLINE_REASON_HOST_ASKED | DECLINE_REASON_COVID19_HOST | DECLINE_REASON_HOST_BAD_FIT | DECLINE_REASON_HOST_BAD_REVIEWS_SPARSE_PROFILE,
+  subReason: DECLINE_REASON_HOST_EMERGENCY | DECLINE_REASON_HOST_HOST_UNAVAILABLE | DECLINE_REASON_HOST_DOUBLE_BOOKED | DECLINE_REASON_HOST_RESERVATION_LENGTH | DECLINE_REASON_HOST_DIFFERENT_PRICE | DECLINE_REASON_HOST_UNAUTHORIZED_PARTY | DECLINE_REASON_HOST_PARTY_REVIEWS | DECLINE_REASON_HOST_PARTY_INDICATION | DECLINE_REASON_HOST_BEHAVIOR_REVIEWS | DECLINE_REASON_HOST_BEHAVIOR_INDICATION | DECLINE_REASON_HOST_BEHAVIOR_OTHER | DECLINE_REASON_HOST_GUEST_PROFILE,
+  messageToChannel: string,
+  messageToGuest: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## search
+
+`reservations.search`
+
+Find reservations by dates, status, listing, source or confirmation code. A filter name ends in its comparison, such as checkIn_gte.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reservations.search({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Number of records to skip |
+| `limit` | `number` | No | 25 if you leave it out, 100 at most. |
+| `sort` | `_id \| -_id \| checkIn \| -checkIn \| checkOut \| -checkOut \| createdAt \| -createdAt \| lastUpdatedAt \| -lastUpdatedAt` | No | Sort field. Prefix with - for descending. Allowed: _id, checkIn, checkOut, createdAt, lastUpdatedAt |
+| `reservationId_in` | `string` | No | Comma-separated reservation IDs (up to 100) |
+| `reservationId` | `string` | No | Reservation ID, or comma-separated reservation IDs for implicit IN (up to 100) |
+| `source` | `string` | No | Reservation source (comma-separated for implicit IN). E.g. airbnb,booking.com |
+| `confirmationCode` | `string` | No | Confirmation code (comma-separated for implicit IN) |
+| `listingId` | `string` | No | Listing ID (comma-separated for implicit IN). Matches unitId or unitTypeId on first stay. |
+| `status_ne` | `string` | No | Status not equal to value |
+| `status` | `string` | No | Status (comma-separated for implicit IN). E.g. confirmed,reserved |
+| `lastUpdatedAt_lt` | `string` | No | Reservation last changed strictly before timestamp (ISO 8601) |
+| `lastUpdatedAt_gte` | `string` | No | Reservation last changed on/after timestamp (ISO 8601), backed by the stored `alteredAt` timestamp. |
+| `createdAt_lt` | `string` | No | Reservation created strictly before timestamp (ISO 8601) |
+| `createdAt_gte` | `string` | No | Reservation created on/after timestamp (ISO 8601) |
+| `checkOut_lte` | `string` | No | Check-out on/before date |
+| `checkOut_gte` | `string` | No | Check-out on/after date |
+| `checkIn_lt` | `string` | No | Check-in strictly before date |
+| `checkIn_gte` | `string` | No | Check-in on/after date (localized, e.g. 2026-01-01) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  reservationId?: number | string | null,
+  confirmationCode?: string | null,
+  status?: string | null,
+  guestId?: number | string | null,
+  checkIn?: string | null,
+  checkOut?: string | null,
+  checkInDateLocalized?: string | null,
+  checkOutDateLocalized?: string | null,
+  source?: string | null,
+  channel?: string | null,
+  createdAt?: string | null,
+  bookingDate?: string | null,
+  lastUpdatedAt?: string | null,
+  reservedExpiresAt?: string | null,
+  creationInfo?: string | null,
+  notes?: {
+    other?: string | null,
+    cleaning?: string | null,
+    guest?: string | null,
+    specialRequests?: string | null,
+    keyCode?: string | null
+  } | null,
+  customFields?: {
+    _id?: number | string | null,
+    fieldId?: number | string | null,
+    value?: JsonValue | null
+  }[] | null,
+  groupId?: number | string | null,
+  sendQuoteId?: number | string | null,
+  pointOfSale?: string | null,
+  guestStay?: {
+    doneBy?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    status?: string | null
+  } | null,
+  uploadedAt?: string | null,
+  unifiedId?: number | string | null,
+  channelMetadata?: {
+    merchantOfRecord?: string | null,
+    guestPreferences?: {
+      smoking?: boolean | null
+    } | null,
+    guestContact?: {
+      state?: string | null,
+      phoneNumbers?: string[] | null,
+      hasTemporaryPhoneNumbers?: boolean | null,
+      expiresAt?: string | null,
+      suggestedDoorCode?: string | null,
+      registeredSmsSenders?: string[] | null,
+      phoneNumbersClearedAt?: string | null,
+      updatedAt?: string | null
+    } | null,
+    externalReservationId?: number | string | null,
+    externalListingId?: number | string | null,
+    hotelId?: number | string | null,
+    stayId?: number | string | null,
+    hostRole?: string | null,
+    loyaltyProgram?: string | null,
+    createdAt?: string | null,
+    confirmedAt?: string | null,
+    updatedAt?: string | null,
+    canceledAt?: string | null,
+    canceledBy?: string | null,
+    ratePlan?: {
+      name?: string | null,
+      id?: number | string | null,
+      childId?: number | string | null
+    } | null,
+    cancellationTerms?: {
+      penaltyAmount?: string | null,
+      reasons?: string[] | null
+    } | null,
+    cancellationPolicy?: string | null,
+    isGroupReservation?: boolean | null,
+    isFullReservationData?: boolean | null,
+    cancellationFee?: number | string | null
+  } | null,
+  stay?: {
+    listingId?: number | string | null,
+    parentListingId?: number | string | null,
+    ratePlanId?: number | string | null,
+    checkIn?: string | null,
+    checkOut?: string | null,
+    checkInDateLocalized?: string | null,
+    checkOutDateLocalized?: string | null,
+    guestsCount?: number | string | null,
+    numberOfGuests?: {
+      numberOfChildren?: number | string | null,
+      numberOfInfants?: number | string | null,
+      numberOfPets?: number | string | null,
+      numberOfAdults?: number | string | null
+    } | null
+  }[] | null,
+  propertyLock?: {
+    locked?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  skip?: number | string | null,
+  limit?: number | string | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignGuest
+
+`reservations.unassignGuest`
+
+Unassign a single guest entity from a reservation. Guest entities are not tied to guestsCount or numberOfGuests. The booker cannot be unassigned.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.reservations.unassignGuest({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: { _id: '6213b03e7f0ba50032296f4a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  _id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## unlockProperty
+
+`reservations.unlockProperty`
+
+Unlocks the reservation property so listing/unit changes are allowed again. Idempotent for already unlocked reservations. Only propertyLock.locked is returned in the response.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.reservations.unlockProperty({ reservationId: '5f92cbf10cf217478ba93561' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `propertyLock` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="propertyLock full type">
+
+```text
+{
+  locked?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBookingDate
+
+`reservations.updateBookingDate`
+
+Update the real-world booking date for a reservation. The date must be provided in UTC (UTC+0).
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.reservations.updateBookingDate({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: { bookingDate: '2024-07-06T09:12:06.574Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bookingDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `bookingDate` | `string \| null` | No | — |
+
+
+
+---
+
+## updateConfirmationCode
+
+`reservations.updateConfirmationCode`
+
+Change the confirmation code of a reservation.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.reservations.updateConfirmationCode({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  confirmationCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+
+
+
+---
+
+## updateDates
+
+`reservations.updateDates`
+
+Change the check-in or check-out of a reservation. New dates always recalculate its price. New times alone do so only with applyRecalculation. Guesty overwrites a change to a booking from a channel with the next update from that channel, so make it there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.updateDates({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `mergeAccommodationFarePriceComponents` | `boolean` | No | If set to true, Markups, ExtraPersonFee, and Discounts are hidden from both the nightly rates and invoice items—they are included within the Accommodation Fee (AF). If set to false, these components are itemized separately in the response. |
+| `applyGuestFacingMerges` | `boolean` | No | Controls whether financial items are merged into a simplified, guest-facing view. true: Merges all backend financial breakdowns back into their base line items. This hides internal fee structures and yields a clean, customer-eligible quote. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ignoreCalendar?: boolean,
+  ignoreTerms?: boolean,
+  ignoreBlocks?: boolean,
+  checkInDateLocalized?: string,
+  checkOutDateLocalized?: string,
+  plannedArrival?: string,
+  plannedDeparture?: string,
+  earlyCheckIn?: {
+    blockDay?: boolean,
+    addAdditionalFee?: boolean
+  },
+  lateCheckOut?: {
+    blockDay?: boolean,
+    addAdditionalFee?: boolean
+  },
+  applyRecalculation: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `money` | `object \| null` | No | — |
+| `creationTime` | `string \| null` | No | — |
+| `checkInDate` | `string \| null` | No | — |
+| `checkOutDate` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="money full type">
+
+```text
+{
+  invoiceItems?: {
+    _id?: JsonValue | null,
+    amount?: number | string | null,
+    currency?: string | null,
+    isLocked?: boolean | null,
+    normalType?: string | null,
+    title?: string | null,
+    type?: string | null,
+    isTax?: boolean | null,
+    isDeducted?: boolean | null,
+    metadata?: boolean | null,
+    evaluatedPercent?: number | string | null,
+    baseAmount?: number | string | null,
+    isAutoAdditionalFee?: boolean | null,
+    secondIdentifier?: string | null
+  }[] | null,
+  _id?: JsonValue | null,
+  reservationId?: number | string | null,
+  fareAccommodationAdjustment?: number | string | null,
+  fareAccommodationDiscount?: number | string | null,
+  currency?: string | null,
+  fareAccommodation?: number | string | null,
+  guestTotalPrice?: number | string | null,
+  fareAccommodationAdjusted?: number | string | null,
+  fareCleaning?: number | string | null,
+  hostServiceFee?: number | string | null,
+  hostServiceFeeTax?: number | string | null,
+  hostServiceFeeIncTax?: number | string | null,
+  subTotalPrice?: number | string | null,
+  hostPayout?: number | string | null,
+  hostPayoutUsd?: number | string | null,
+  totalTaxes?: number | string | null,
+  payments?: string[] | null,
+  totalRefunded?: number | string | null,
+  totalPaid?: number | string | null,
+  paymentsDue?: number | string | null,
+  balanceDue?: number | string | null,
+  isFullyPaid?: boolean | null,
+  settingsSnapshot?: JsonValue | null,
+  netIncomeFormula?: string | null,
+  commissionFormula?: string | null,
+  commissionTaxPercentage?: number | string | null,
+  ownerRevenueFormula?: string | null,
+  useAccountRevenueShare?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGuestCount
+
+`reservations.updateGuestCount`
+
+Change how many guests a reservation has. Guesty recalculates its price. Guesty overwrites a change to a booking from a channel with the next update from that channel, so make it there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.updateGuestCount({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: { guestsCount: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `mergeAccommodationFarePriceComponents` | `boolean` | No | If set to true, Markups, ExtraPersonFee, and Discounts are hidden from both the nightly rates and invoice items—they are included within the Accommodation Fee (AF). If set to false, these components are itemized separately in the response. |
+| `applyGuestFacingMerges` | `boolean` | No | Controls whether financial items are merged into a simplified, guest-facing view. true: Merges all backend financial breakdowns back into their base line items. This hides internal fee structures and yields a clean, customer-eligible quote. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ignoreCalendar?: boolean,
+  ignoreTerms?: boolean,
+  ignoreBlocks?: boolean,
+  guestsCount: number,
+  numberOfGuests?: {
+    numberOfChildren: number,
+    numberOfInfants: number,
+    numberOfPets: number,
+    numberOfAdults: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `money` | `object \| null` | No | — |
+| `guestsCount` | `number \| string \| null` | No | — |
+| `numberOfGuests` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="money full type">
+
+```text
+{
+  invoiceItems?: {
+    _id?: JsonValue | null,
+    amount?: number | string | null,
+    currency?: string | null,
+    isLocked?: boolean | null,
+    normalType?: string | null,
+    title?: string | null,
+    type?: string | null,
+    isTax?: boolean | null,
+    isDeducted?: boolean | null,
+    metadata?: boolean | null,
+    evaluatedPercent?: number | string | null,
+    baseAmount?: number | string | null,
+    isAutoAdditionalFee?: boolean | null,
+    secondIdentifier?: string | null
+  }[] | null,
+  _id?: JsonValue | null,
+  reservationId?: number | string | null,
+  fareAccommodationAdjustment?: number | string | null,
+  fareAccommodationDiscount?: number | string | null,
+  currency?: string | null,
+  fareAccommodation?: number | string | null,
+  guestTotalPrice?: number | string | null,
+  fareAccommodationAdjusted?: number | string | null,
+  fareCleaning?: number | string | null,
+  hostServiceFee?: number | string | null,
+  hostServiceFeeTax?: number | string | null,
+  hostServiceFeeIncTax?: number | string | null,
+  subTotalPrice?: number | string | null,
+  hostPayout?: number | string | null,
+  hostPayoutUsd?: number | string | null,
+  totalTaxes?: number | string | null,
+  payments?: string[] | null,
+  totalRefunded?: number | string | null,
+  totalPaid?: number | string | null,
+  paymentsDue?: number | string | null,
+  balanceDue?: number | string | null,
+  isFullyPaid?: boolean | null,
+  settingsSnapshot?: JsonValue | null,
+  netIncomeFormula?: string | null,
+  commissionFormula?: string | null,
+  commissionTaxPercentage?: number | string | null,
+  ownerRevenueFormula?: string | null,
+  useAccountRevenueShare?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="numberOfGuests full type">
+
+```text
+{
+  numberOfChildren?: number | string | null,
+  numberOfInfants?: number | string | null,
+  numberOfPets?: number | string | null,
+  numberOfAdults?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGuestStay
+
+`reservations.updateGuestStay`
+
+Mark the guests as checked in, checked out or not shown up. The account's automations may message the guest.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.reservations.updateGuestStay({
+	body: { reservationId: '5acca18ffe1641001f17a999', status: 'checked_in' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reservationId: number | string,
+  status: not_set | checked_in | checked_out | no_show
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## updateNotes
+
+`reservations.updateNotes`
+
+Change the notes of a reservation, with the key code and special requests. Send all notes: Guesty does not say whether the ones you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.updateNotes({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: {
+		notes: {
+			other: 'Other notes',
+			cleaning: 'Cleaning notes',
+			guest: 'Guest notes',
+			specialRequests: 'Special request',
+			keyCode: '123456',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  notes: {
+    other?: string,
+    cleaning?: string,
+    guest?: string,
+    specialRequests?: string,
+    keyCode?: string,
+    doneBy?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `notes` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## updateSource
+
+`reservations.updateSource`
+
+Change the source and point of sale of a reservation. Its price is recalculated only with applyRecalculation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.updateSource({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: { source: 'summer-campaign' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `mergeAccommodationFarePriceComponents` | `boolean` | No | If set to true, Markups, ExtraPersonFee, and Discounts are hidden from both the nightly rates and invoice items—they are included within the Accommodation Fee (AF). If set to false, these components are itemized separately in the response. |
+| `applyGuestFacingMerges` | `boolean` | No | Controls whether financial items are merged into a simplified, guest-facing view. true: Merges all backend financial breakdowns back into their base line items. This hides internal fee structures and yields a clean, customer-eligible quote. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source: string,
+  pointOfSale?: string,
+  applyRecalculation: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `money` | `object \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `pointOfSale` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="money full type">
+
+```text
+{
+  invoiceItems?: {
+    _id?: JsonValue | null,
+    amount?: number | string | null,
+    currency?: string | null,
+    isLocked?: boolean | null,
+    normalType?: string | null,
+    title?: string | null,
+    type?: string | null,
+    isTax?: boolean | null,
+    isDeducted?: boolean | null,
+    metadata?: boolean | null,
+    evaluatedPercent?: number | string | null,
+    baseAmount?: number | string | null,
+    isAutoAdditionalFee?: boolean | null,
+    secondIdentifier?: string | null
+  }[] | null,
+  _id?: JsonValue | null,
+  reservationId?: number | string | null,
+  fareAccommodationAdjustment?: number | string | null,
+  fareAccommodationDiscount?: number | string | null,
+  currency?: string | null,
+  fareAccommodation?: number | string | null,
+  guestTotalPrice?: number | string | null,
+  fareAccommodationAdjusted?: number | string | null,
+  fareCleaning?: number | string | null,
+  hostServiceFee?: number | string | null,
+  hostServiceFeeTax?: number | string | null,
+  hostServiceFeeIncTax?: number | string | null,
+  subTotalPrice?: number | string | null,
+  hostPayout?: number | string | null,
+  hostPayoutUsd?: number | string | null,
+  totalTaxes?: number | string | null,
+  payments?: string[] | null,
+  totalRefunded?: number | string | null,
+  totalPaid?: number | string | null,
+  paymentsDue?: number | string | null,
+  balanceDue?: number | string | null,
+  isFullyPaid?: boolean | null,
+  settingsSnapshot?: JsonValue | null,
+  netIncomeFormula?: string | null,
+  commissionFormula?: string | null,
+  commissionTaxPercentage?: number | string | null,
+  ownerRevenueFormula?: string | null,
+  useAccountRevenueShare?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`reservations.updateStatus`
+
+Change the status of a reservation, such as confirm or cancel it. Cancel a booking from a channel in that channel's own extranet, except Vrbo: canceling it here can leave the guest with a valid booking there. The account's automations may message the guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reservations.updateStatus({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: { status: 'confirmed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: confirmed | reserved | awaiting_payment | inquiry | canceled | closed | declined | expired,
+  canceledBy?: OWNER | GUEST | TEAM_MEMBER | HOST,
+  cancellationReason?: string,
+  cancellationNote?: string,
+  reservedUntil?: -1 | 0.5 | 0.25 | 0.17 | 12 | 24 | 36 | 48 | 72
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `reservedUntil` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateTravelInformation
+
+`reservations.updateTravelInformation`
+
+Change how the guests travel, why they come, and whether someone else booked for them. Send all of it: Guesty does not say whether parts you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.reservations.updateTravelInformation({
+	reservationId: '5f92cbf10cf217478ba93561',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | The Guesty reservation ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transportation?: {
+    train?: boolean,
+    car?: boolean,
+    flight?: boolean,
+    other?: boolean,
+    publicTransport?: boolean,
+    flightNumber?: string
+  },
+  reasonForVisit?: business | leisure | family | event | other,
+  agentBooking?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `transportation` | `object \| null` | No | — |
+| `reasonForVisit` | `string \| null` | No | — |
+| `agentBooking` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transportation full type">
+
+```text
+{
+  train?: boolean | null,
+  car?: boolean | null,
+  flight?: boolean | null,
+  other?: boolean | null,
+  publicTransport?: boolean | null,
+  flightNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

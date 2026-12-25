@@ -1,0 +1,410 @@
+---
+title: "Temporal API: Audit Sinks"
+sidebarTitle: "Audit Sinks"
+description: "Temporal API reference for Audit Sinks: 6 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`auditSinks.create`
+
+Start sending the account's audit logs to a Kinesis stream or Pub/Sub topic. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.auditSinks.create({
+	body: {
+		spec: {
+			name: 'audit',
+			enabled: true,
+			kinesisSink: { roleName: 'temporal-audit', destinationUri: 'arn:aws:kinesis:us-west-2:123456789012:stream/audit', region: 'us-west-2' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  spec: {
+    enabled?: boolean,
+    kinesisSink?: {
+      destinationUri?: string,
+      region?: string,
+      roleName?: string
+    },
+    name?: string,
+    pubSubSink?: {
+      gcpProjectId?: string | number,
+      serviceAccountId?: string | number,
+      topicName?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`auditSinks.get`
+
+Get one audit log destination with its health.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.auditSinks.get({ name: 'archive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | The name of the sink to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sink` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sink full type">
+
+```text
+{
+  errorMessage?: string | null,
+  health?: string | null,
+  lastSucceededTime?: string | null,
+  name?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    enabled?: boolean | null,
+    kinesisSink?: {
+      destinationUri?: string | null,
+      region?: string | null,
+      roleName?: string | null
+    } | null,
+    name?: string | null,
+    pubSubSink?: {
+      gcpProjectId?: string | number | null,
+      serviceAccountId?: string | number | null,
+      topicName?: string | null
+    } | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`auditSinks.list`
+
+List where audit logs are sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.auditSinks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The requested size of the page to retrieve. Cannot exceed 1000. Defaults to 100 if not specified. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `sinks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sinks full type">
+
+```text
+{
+  errorMessage?: string | null,
+  health?: string | null,
+  lastSucceededTime?: string | null,
+  name?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    enabled?: boolean | null,
+    kinesisSink?: {
+      destinationUri?: string | null,
+      region?: string | null,
+      roleName?: string | null
+    } | null,
+    name?: string | null,
+    pubSubSink?: {
+      gcpProjectId?: string | number | null,
+      serviceAccountId?: string | number | null,
+      topicName?: string | null
+    } | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`auditSinks.remove`
+
+Stop sending audit logs to a destination. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.auditSinks.remove({ name: 'archive', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | The name of the sink to delete. |
+| `resourceVersion` | `string` | Yes | The version of the sink to delete. The latest version can be retrieved using the GetAccountAuditLogSink call. |
+| `asyncOperationId` | `string \| number` | No | The ID to use for this async operation - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`auditSinks.update`
+
+Change an audit log destination or turn it off. The spec replaces the old one, so send all of it. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.auditSinks.update({
+	name: 'archive',
+	body: {
+		spec: {
+			enabled: true,
+			kinesisSink: { roleName: 'temporal-audit', destinationUri: 'arn:aws:kinesis:us-west-2:123456789012:stream/audit', region: 'us-west-2' },
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Name of the sink e.g. "audit_log_01" |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec: {
+    enabled: boolean,
+    kinesisSink?: {
+      destinationUri?: string,
+      region?: string,
+      roleName?: string
+    },
+    pubSubSink?: {
+      gcpProjectId?: string | number,
+      serviceAccountId?: string | number,
+      topicName?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`auditSinks.validate`
+
+Test an audit log destination before you create it. It delivers an empty file there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.auditSinks.validate({
+	body: {
+		spec: {
+			name: 'audit',
+			enabled: true,
+			kinesisSink: { roleName: 'temporal-audit', destinationUri: 'arn:aws:kinesis:us-west-2:123456789012:stream/audit', region: 'us-west-2' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  spec: {
+    enabled?: boolean,
+    kinesisSink?: {
+      destinationUri?: string,
+      region?: string,
+      roleName?: string
+    },
+    name?: string,
+    pubSubSink?: {
+      gcpProjectId?: string | number,
+      serviceAccountId?: string | number,
+      topicName?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

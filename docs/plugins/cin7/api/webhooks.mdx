@@ -1,0 +1,254 @@
+---
+title: "Cin7 Core API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Cin7 Core API reference for Webhooks: 4 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send an event to an address of yours. Webhooks need the Automation module of Cin7 Core. If this waits for approval, the password, token and header values are stored with the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.webhooks.create({
+	body: {
+		Type: 'Sale/OrderAuthorised',
+		IsActive: true,
+		ExternalURL: 'https://hookb.in/Zn8950P7',
+		ExternalAuthorizationType: 'basicauth',
+		ExternalUserName: 'Hello',
+		ExternalPassword: '123',
+		ExternalBearerToken: '',
+		ExternalHeaders: [{ Key: 'Key', Value: '123' }, { Key: '6', Value: '0' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Type: string,
+  IsActive: boolean,
+  ExternalURL: string,
+  ExternalAuthorizationType: noauth | basicauth | bearerauth,
+  ExternalUserName?: string | null,
+  ExternalPassword?: string | null,
+  ExternalBearerToken?: string | null,
+  ExternalHeaders?: (string | Record<string, JsonValue>)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Webhooks full type">
+
+```text
+{
+  ID?: string | null,
+  Type?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  ExternalURL?: string | null,
+  ExternalAuthorizationType?: string | null,
+  ExternalUserName?: string | null,
+  ExternalPassword?: string | null,
+  ExternalBearerToken?: JsonValue | null,
+  ExternalHeaders?: {
+    Key?: string | null,
+    Value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.webhooks.delete({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Webhook to Delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Webhooks` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks with their type and address. Their passwords, tokens and header values are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Webhooks full type">
+
+```text
+{
+  ID?: string | null,
+  Type?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  ExternalURL?: string | null,
+  ExternalAuthorizationType?: string | null,
+  ExternalUserName?: string | null,
+  ExternalPassword?: string | null,
+  ExternalBearerToken?: string | null,
+  ExternalHeaders?: {
+    Key?: string | null,
+    Value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook. Send its address, password, token and headers again, because webhooks.list does not show them. If this waits for approval, the password, token and header values are stored with the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.webhooks.update({
+	body: {
+		ID: '1cf8cb83-bf39-494b-87f9-1252b684d6d5',
+		Type: 'Sale/OrderAuthorised',
+		IsActive: true,
+		ExternalURL: 'https://hookb.in/Zn8950P7',
+		ExternalAuthorizationType: 'basicauth',
+		ExternalUserName: 'Hello',
+		ExternalPassword: '123',
+		ExternalHeaders: [{ Key: 'Key', Value: '123' }, { Key: '6', Value: '0' }, { Key: 'New Key', Value: 'New Value' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ID: string,
+  Type: string,
+  IsActive: boolean,
+  ExternalURL: string,
+  ExternalAuthorizationType: noauth | basicauth | bearerauth,
+  ExternalUserName?: string | null,
+  ExternalPassword?: string | null,
+  ExternalBearerToken?: string | null,
+  ExternalHeaders?: (string | Record<string, JsonValue>)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Webhooks full type">
+
+```text
+{
+  ID?: string | null,
+  Type?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  ExternalURL?: string | null,
+  ExternalAuthorizationType?: string | null,
+  ExternalUserName?: string | null,
+  ExternalPassword?: string | null,
+  ExternalBearerToken?: JsonValue | null,
+  ExternalHeaders?: {
+    Key?: string | null,
+    Value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

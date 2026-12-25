@@ -1,0 +1,2722 @@
+---
+title: "Publer API: Posts"
+sidebarTitle: "Posts"
+description: "Publer API reference for Posts: 13 `publer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Publer API reference](/plugins/publer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeState
+
+`posts.changeState`
+
+Turn a draft into a scheduled post, which then goes out on its own, or move a scheduled post back to draft. Publer doesn't say what happens to a draft without a date or with a past one, so read scheduled_at with posts.get first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.posts.changeState({
+	id: '6810dec617eae6d55d7a5e5b',
+	body: {
+		post: { state: 'scheduled' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the post |
+| `body` | `object` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  post: {
+    state: scheduled | draft | draft_private | draft_public
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `text` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `media` | `object[] \| null` | No | — |
+| `link` | `object \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `auto` | `boolean \| null` | No | — |
+| `recycling` | `object \| null` | No | — |
+| `recurring` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  name?: string | null,
+  picture?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  picture?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  path?: string | null,
+  caption?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="link full type">
+
+```text
+{
+  url?: string | null,
+  title?: string | null,
+  description?: string | null,
+  image_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recycling full type">
+
+```text
+{
+  solo?: boolean | null,
+  gap?: number | string | null,
+  gap_freq?: string | null,
+  start_date?: string | null,
+  expire_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  frequency?: string | null,
+  repeat_every?: number | string | null,
+  weekdays?: (string | null)[] | null,
+  start_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`posts.get`
+
+Get one post with its media, link, labels and repeat settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.posts.get({ id: '6810dec617eae6d55d7a5e5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the post to retrieve |
+| `analytics` | `boolean` | No | Include analytics data. Only applies to imported/synced posts; ignored for posts created through Publer. |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `text` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `media` | `object[] \| null` | No | — |
+| `link` | `object \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `auto` | `boolean \| null` | No | — |
+| `recycling` | `object \| null` | No | — |
+| `recurring` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  name?: string | null,
+  picture?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  picture?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  path?: string | null,
+  caption?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="link full type">
+
+```text
+{
+  url?: string | null,
+  title?: string | null,
+  description?: string | null,
+  image_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recycling full type">
+
+```text
+{
+  solo?: boolean | null,
+  gap?: number | string | null,
+  gap_freq?: string | null,
+  start_date?: string | null,
+  expire_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  frequency?: string | null,
+  repeat_every?: number | string | null,
+  weekdays?: (string | null)[] | null,
+  start_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+List posts. Filter by state, account, date, type, author or text. Send from and to together. Pages count from 0 up to total_pages - 1.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.posts.list({
+	state: ['scheduled', 'draft'],
+	from: '2025-05-15',
+	to: '2025-05-31',
+	page: 1,
+	account_ids: ['66db83154e299efa19a2d8eb'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `(all \| scheduled \| scheduled_approved \| scheduled_pending \| scheduled_declined \| scheduled_reauth \| scheduled_locked \| published \| published_posted \| published_deleted \| published_hidden \| draft \| draft_dated \| draft_undated \| draft_private \| draft_public \| failed \| recycling \| recycling_active \| recycling_paused \| recycling_expired \| recycling_failed \| recycling_pending \| recycling_declined \| recycling_reauth \| recycling_locked \| recurring)[]` | No | Only posts in these states. scheduled, published, draft and recycling each cover all their own sub-states. |
+| `from` | `string \| string` | No | Filter posts scheduled/published after this date - Example: 2025-05-15 Required if `to` is provided |
+| `to` | `string \| string` | No | Filter posts scheduled/published before this date - Example: 2025-05-15 Required if `from` is provided |
+| `page` | `number` | No | Page number for pagination |
+| `account_ids` | `string[]` | No | Filter posts by multiple account IDs |
+| `query` | `string` | No | Search query to filter posts by content |
+| `postType` | `status \| link \| photo \| gif \| video \| reel \| story \| short \| poll \| document \| carousel \| article` | No | Filter by post type Available options: `status`, `link`, `photo`, `gif`, `video`, `reel`, `story`, `short`, `poll`, `document`, `carousel`, `article` `photo` and `video` also return multimedia posts. |
+| `member_id` | `string \| number` | No | Filter posts by team member ID |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | number | null,
+  text?: string | null,
+  url?: string | null,
+  state?: string | null,
+  type?: string | null,
+  account_id?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | null,
+    picture?: string | null
+  } | null,
+  scheduled_at?: string | null,
+  has_media?: boolean | null,
+  network?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`posts.publish`
+
+Publish posts on social media right now. For a later time use posts.schedule. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.posts.publish({
+	posts: [{
+		networks: {
+			facebook: { type: 'status', text: 'Just published this update' },
+		},
+		accounts: [{ id: '66db83154e299efa19a2d8eb' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[]` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string,
+  networks: {
+    facebook?: {
+      type: status | photo | video | link | gif | carousel,
+      text?: string,
+      title?: string,
+      excerpt?: string,
+      url?: string,
+      question?: string,
+      duration?: number,
+      details?: {
+        type?: reel | story,
+        text_format_preset_id?: 106018623298955 | 365653833956649 | 618093735238824 | 191761991491375 | 2193627793985415 | 200521337465306 | 1821844087883360 | 177465482945164 | 160419724814650 | 248623902401250 | 240401816771706 | 1868855943417360 | 255989551804163 | 1792915444087912 | 1654916007940525 | 1679248482160767 | 518948401838663 | 423339708139719 | 204187940028597 | 621731364695726 | 518596398537417 | 134273813910336 | 217321755510854 | 323371698179784 | 901751159967576 | 552118025129095 | 263789377694911 | 606643333067842 | 458988134561491 | 548109108916650 | 175493843120364 | 338976169966519 | 206513879997925 | 168373304017982 | 1271157196337260 | 174496469882866 | 862667370603267 | 127541261450947 | 218067308976029 | 688479024672716 | 238863426886624 | 301029513638534 | 154977255088164 | 1941912679424590 | 396343990807392 | 143093446467972 | 161409924510923 | 145893972683590 | 217761075370932 | 931584293685988 | 148862695775447 | 100114277230063 | 558836317844129 | 172497526576609 | 433967226963128 | 197865920864520 | 643122496026756 | 762009070855346 | 228164237768720 | 146487026137131 | 221828835275596 | 1903718606535395 | 1881421442117417 | 249307305544279 | 1777259169190672 | 303063890126415 | 122708641613922 | 319468561816672 | 121945541697934 | 288211338285858 | 446330032368780 | 219266485227663 | 1289741387813798 | 1365883126823705,
+        reminder?: boolean,
+        sponsor?: {
+          id?: string | number,
+          name?: string,
+          verified?: boolean,
+          boost?: boolean
+        }
+      },
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      sublinks?: {
+        url: string,
+        provider_display?: string,
+        original_description?: string,
+        original_title?: string,
+        original_images?: string[],
+        original_url?: string,
+        description: string,
+        title: string,
+        images: string[],
+        default_image?: number,
+        caption?: string | null,
+        call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK,
+        phone_number?: string,
+        customized?: boolean
+      }[],
+      tags?: string[],
+      categories?: string[],
+      featured_media?: {
+        path?: string
+      },
+      options?: string[]
+    },
+    instagram?: {
+      type: photo | video | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        type?: reel | story,
+        audio?: string,
+        feed?: boolean,
+        audio_configuration?: {
+          audio_id: string | number,
+          audio_volume?: number,
+          video_volume?: number,
+          title?: string,
+          display_artist?: string,
+          ig_username?: string,
+          download_url?: string,
+          cover_artwork_thumbnail_uri?: string,
+          cover_artwork_thumbnail_url?: string,
+          profile_picture_url?: string,
+          on_platform_audio_preview_link?: string
+        }
+      }
+    },
+    twitter?: {
+      type: status | photo | video | link | gif | poll | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number,
+      details?: {
+        type?: long_post,
+        community?: {
+          id?: string | number,
+          name?: string,
+          share_with_followers?: boolean
+        }
+      }
+    },
+    linkedin?: {
+      type: status | photo | video | link | poll | gif,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number,
+      question?: string,
+      details?: {
+        type?: document
+      }
+    },
+    pinterest?: {
+      type: photo | video | gif,
+      text?: string,
+      url?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      title?: string
+    },
+    google?: {
+      type: status | photo | video | link,
+      text?: string,
+      title?: string,
+      url?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        type?: photo | event | offer,
+        title?: string,
+        start?: string,
+        end?: string,
+        coupon?: string,
+        terms?: string
+      }
+    },
+    youtube?: {
+      type: video,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      title?: string,
+      text?: string,
+      details?: {
+        type?: short,
+        privacy?: public | unlisted | private
+      }
+    },
+    tiktok?: {
+      type: video | photo,
+      text?: string,
+      title?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        privacy?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY,
+        comment?: boolean,
+        duet?: boolean,
+        stitch?: boolean,
+        promotional?: boolean,
+        paid?: boolean,
+        auto_add_music?: boolean,
+        reminder?: boolean
+      }
+    },
+    wordpress_oauth?: {
+      type: article,
+      text?: string,
+      excerpt?: string,
+      title?: string,
+      url?: string,
+      content: {
+        id: string | number,
+        type: paragraph | header | list | media | table | delimiter | code | html | quote,
+        data: {
+          text?: string,
+          level?: number,
+          style?: ordered | unordered,
+          items?: string[],
+          url?: string,
+          type?: photo | video,
+          stretched?: boolean,
+          withHeadings?: boolean,
+          content?: string[],
+          code?: string,
+          html?: string,
+          caption?: string | null
+        }
+      }[],
+      categories?: string[],
+      tags?: string[],
+      featured_media?: {
+        path?: string
+      }
+    },
+    wordpress_basic?: {
+      type: article,
+      text?: string,
+      excerpt?: string,
+      title?: string,
+      url?: string,
+      content: {
+        id: string | number,
+        type: paragraph | header | list | media | table | delimiter | code | html | quote,
+        data: {
+          text?: string,
+          level?: number,
+          style?: ordered | unordered,
+          items?: string[],
+          url?: string,
+          type?: photo | video,
+          stretched?: boolean,
+          withHeadings?: boolean,
+          content?: string[],
+          code?: string,
+          html?: string,
+          caption?: string | null
+        }
+      }[],
+      categories?: string[],
+      tags?: string[],
+      featured_media?: {
+        path?: string
+      }
+    },
+    telegram?: {
+      type: status | photo | video | link | gif,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    mastodon?: {
+      type: status | photo | video | link | gif | poll,
+      title?: string,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number
+    },
+    threads?: {
+      type: status | photo | video | link | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    bluesky?: {
+      type: status | photo | video | link,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    default?: {
+      type: string,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[]
+    }
+  },
+  accounts: {
+    id: string,
+    comments?: {
+      text?: string,
+      language?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      }
+    }[],
+    share?: {
+      account_ids?: string[],
+      crossshare?: {
+        enabled: boolean,
+        dark_mode?: boolean
+      },
+      text?: string,
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      delay?: {
+        duration: number,
+        unit: Minute | Hour | Day | Week
+      }
+    },
+    delete?: {
+      conditions: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      hide?: boolean
+    },
+    ai_generated?: boolean
+  }[],
+  labels?: {
+    name: string,
+    color?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## publishNow
+
+`posts.publishNow`
+
+Publish a draft, scheduled or failed post right now. Runs in the background: check jobs.get with the returned job_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.posts.publishNow({ id: '6810dec617eae6d55d7a5e5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the post to publish |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`posts.remove`
+
+Delete posts from Publer by ID, such as drafts and scheduled posts. To take a published post off the social network, use posts.removePublished.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.posts.remove({
+	post_ids: ['6810dec617eae6d55d7a5e5b'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_ids` | `string[]` | Yes | Array of post IDs to delete. Can include both MongoDB ObjectIDs and PostgreSQL IDs. |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_ids` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## removePublished
+
+`posts.removePublished`
+
+Take a published post off the social network. It stays in Publer as deleted. TikTok does not allow this, and Instagram only for accounts connected through Facebook. Runs in the background: check jobs.get with the returned job_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.posts.removePublished({ id: '6810dec617eae6d55d7a5e5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of a published post. |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## reschedule
+
+`posts.reschedule`
+
+Move a post to another time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.posts.reschedule({
+	id: '6810dec617eae6d55d7a5e5b',
+	body: { scheduled_at: '2026-10-14T09:30:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the post to reschedule |
+| `body` | `object` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduled_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `state` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `details` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## saveDrafts
+
+`posts.saveDrafts`
+
+Save draft posts for accounts. Nothing is published, even with a date. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.posts.saveDrafts({
+	posts: [{
+		networks: {
+			facebook: { type: 'status', text: 'First Draft' },
+		},
+		accounts: [{ id: '647a0edddb2797b89044e2c1', scheduled_at: '2025-06-23T10:43:00+02:00' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[]` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string,
+  networks: {
+    facebook?: {
+      type: status | photo | video | link | gif | carousel,
+      text?: string,
+      title?: string,
+      excerpt?: string,
+      url?: string,
+      question?: string,
+      duration?: number,
+      details?: {
+        type?: reel | story,
+        text_format_preset_id?: 106018623298955 | 365653833956649 | 618093735238824 | 191761991491375 | 2193627793985415 | 200521337465306 | 1821844087883360 | 177465482945164 | 160419724814650 | 248623902401250 | 240401816771706 | 1868855943417360 | 255989551804163 | 1792915444087912 | 1654916007940525 | 1679248482160767 | 518948401838663 | 423339708139719 | 204187940028597 | 621731364695726 | 518596398537417 | 134273813910336 | 217321755510854 | 323371698179784 | 901751159967576 | 552118025129095 | 263789377694911 | 606643333067842 | 458988134561491 | 548109108916650 | 175493843120364 | 338976169966519 | 206513879997925 | 168373304017982 | 1271157196337260 | 174496469882866 | 862667370603267 | 127541261450947 | 218067308976029 | 688479024672716 | 238863426886624 | 301029513638534 | 154977255088164 | 1941912679424590 | 396343990807392 | 143093446467972 | 161409924510923 | 145893972683590 | 217761075370932 | 931584293685988 | 148862695775447 | 100114277230063 | 558836317844129 | 172497526576609 | 433967226963128 | 197865920864520 | 643122496026756 | 762009070855346 | 228164237768720 | 146487026137131 | 221828835275596 | 1903718606535395 | 1881421442117417 | 249307305544279 | 1777259169190672 | 303063890126415 | 122708641613922 | 319468561816672 | 121945541697934 | 288211338285858 | 446330032368780 | 219266485227663 | 1289741387813798 | 1365883126823705,
+        reminder?: boolean,
+        sponsor?: {
+          id?: string | number,
+          name?: string,
+          verified?: boolean,
+          boost?: boolean
+        }
+      },
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      sublinks?: {
+        url: string,
+        provider_display?: string,
+        original_description?: string,
+        original_title?: string,
+        original_images?: string[],
+        original_url?: string,
+        description: string,
+        title: string,
+        images: string[],
+        default_image?: number,
+        caption?: string | null,
+        call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK,
+        phone_number?: string,
+        customized?: boolean
+      }[],
+      tags?: string[],
+      categories?: string[],
+      featured_media?: {
+        path?: string
+      },
+      options?: string[]
+    },
+    instagram?: {
+      type: photo | video | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        type?: reel | story,
+        audio?: string,
+        feed?: boolean,
+        audio_configuration?: {
+          audio_id: string | number,
+          audio_volume?: number,
+          video_volume?: number,
+          title?: string,
+          display_artist?: string,
+          ig_username?: string,
+          download_url?: string,
+          cover_artwork_thumbnail_uri?: string,
+          cover_artwork_thumbnail_url?: string,
+          profile_picture_url?: string,
+          on_platform_audio_preview_link?: string
+        }
+      }
+    },
+    twitter?: {
+      type: status | photo | video | link | gif | poll | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number,
+      details?: {
+        type?: long_post,
+        community?: {
+          id?: string | number,
+          name?: string,
+          share_with_followers?: boolean
+        }
+      }
+    },
+    linkedin?: {
+      type: status | photo | video | link | poll | gif,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number,
+      question?: string,
+      details?: {
+        type?: document
+      }
+    },
+    pinterest?: {
+      type: photo | video | gif,
+      text?: string,
+      url?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      title?: string
+    },
+    google?: {
+      type: status | photo | video | link,
+      text?: string,
+      title?: string,
+      url?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        type?: photo | event | offer,
+        title?: string,
+        start?: string,
+        end?: string,
+        coupon?: string,
+        terms?: string
+      }
+    },
+    youtube?: {
+      type: video,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      title?: string,
+      text?: string,
+      details?: {
+        type?: short,
+        privacy?: public | unlisted | private
+      }
+    },
+    tiktok?: {
+      type: video | photo,
+      text?: string,
+      title?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        privacy?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY,
+        comment?: boolean,
+        duet?: boolean,
+        stitch?: boolean,
+        promotional?: boolean,
+        paid?: boolean,
+        auto_add_music?: boolean,
+        reminder?: boolean
+      }
+    },
+    wordpress_oauth?: {
+      type: article,
+      text?: string,
+      excerpt?: string,
+      title?: string,
+      url?: string,
+      content: {
+        id: string | number,
+        type: paragraph | header | list | media | table | delimiter | code | html | quote,
+        data: {
+          text?: string,
+          level?: number,
+          style?: ordered | unordered,
+          items?: string[],
+          url?: string,
+          type?: photo | video,
+          stretched?: boolean,
+          withHeadings?: boolean,
+          content?: string[],
+          code?: string,
+          html?: string,
+          caption?: string | null
+        }
+      }[],
+      categories?: string[],
+      tags?: string[],
+      featured_media?: {
+        path?: string
+      }
+    },
+    wordpress_basic?: {
+      type: article,
+      text?: string,
+      excerpt?: string,
+      title?: string,
+      url?: string,
+      content: {
+        id: string | number,
+        type: paragraph | header | list | media | table | delimiter | code | html | quote,
+        data: {
+          text?: string,
+          level?: number,
+          style?: ordered | unordered,
+          items?: string[],
+          url?: string,
+          type?: photo | video,
+          stretched?: boolean,
+          withHeadings?: boolean,
+          content?: string[],
+          code?: string,
+          html?: string,
+          caption?: string | null
+        }
+      }[],
+      categories?: string[],
+      tags?: string[],
+      featured_media?: {
+        path?: string
+      }
+    },
+    telegram?: {
+      type: status | photo | video | link | gif,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    mastodon?: {
+      type: status | photo | video | link | gif | poll,
+      title?: string,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number
+    },
+    threads?: {
+      type: status | photo | video | link | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    bluesky?: {
+      type: status | photo | video | link,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    default?: {
+      type: string,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[]
+    }
+  },
+  accounts: {
+    id: string,
+    scheduled_at?: string,
+    comments?: {
+      text?: string,
+      language?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      }
+    }[],
+    share?: {
+      account_ids?: string[],
+      crossshare?: {
+        enabled: boolean,
+        dark_mode?: boolean
+      },
+      text?: string,
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      delay?: {
+        duration: number,
+        unit: Minute | Hour | Day | Week
+      }
+    },
+    delete?: {
+      conditions: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      hide?: boolean
+    },
+    ai_generated?: boolean
+  }[],
+  labels?: {
+    name: string,
+    color?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## saveIdeas
+
+`posts.saveIdeas`
+
+Save ideas that belong to no account yet. Nothing is published. Runs in the background: check jobs.get with the returned job_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.posts.saveIdeas({
+	visibility: 'public',
+	ideas: [{ type: 'status', text: 'A public idea' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visibility` | `public \| private` | Yes | public shows the ideas to the whole workspace, private only to you. |
+| `ideas` | `object[]` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="ideas full type">
+
+```text
+{
+  type: article | status | photo | video | link,
+  name?: string,
+  text?: string,
+  content?: {
+    id: string | number,
+    type: paragraph | header | list | media | table | delimiter | code | html | quote,
+    data: {
+      text?: string,
+      level?: number,
+      style?: ordered | unordered,
+      items?: string[],
+      url?: string,
+      type?: photo | video,
+      stretched?: boolean,
+      withHeadings?: boolean,
+      content?: string[],
+      code?: string,
+      html?: string,
+      caption?: string | null
+    }
+  }[],
+  media?: {
+    id?: string | number,
+    type?: photo | video | gif,
+    caption?: string | null,
+    path?: string
+  }[],
+  link?: {
+    url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## schedule
+
+`posts.schedule`
+
+Schedule posts to go out on their own. An account without scheduled_at gets the next free slot of its posting schedule, inside range if you set one. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.posts.schedule({
+	posts: [{
+		id: 'spring-launch-1',
+		networks: {
+			facebook: {
+				type: 'photo',
+				text: 'Meet the new product',
+				media: [{ id: '6813892b5ec8b1e65235ae9e', type: 'photo', caption: 'Product on white background' }],
+			},
+			twitter: { type: 'status', text: 'It is here' },
+		},
+		accounts: [{ id: '66db83154e299efa19a2d8eb', scheduled_at: '2027-05-15T14:30:00Z' }, { id: '66e973ac4e299e531f5dc034' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[]` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string,
+  networks: {
+    facebook?: {
+      type: status | photo | video | link | gif | carousel,
+      text?: string,
+      title?: string,
+      excerpt?: string,
+      url?: string,
+      question?: string,
+      duration?: number,
+      details?: {
+        type?: reel | story,
+        text_format_preset_id?: 106018623298955 | 365653833956649 | 618093735238824 | 191761991491375 | 2193627793985415 | 200521337465306 | 1821844087883360 | 177465482945164 | 160419724814650 | 248623902401250 | 240401816771706 | 1868855943417360 | 255989551804163 | 1792915444087912 | 1654916007940525 | 1679248482160767 | 518948401838663 | 423339708139719 | 204187940028597 | 621731364695726 | 518596398537417 | 134273813910336 | 217321755510854 | 323371698179784 | 901751159967576 | 552118025129095 | 263789377694911 | 606643333067842 | 458988134561491 | 548109108916650 | 175493843120364 | 338976169966519 | 206513879997925 | 168373304017982 | 1271157196337260 | 174496469882866 | 862667370603267 | 127541261450947 | 218067308976029 | 688479024672716 | 238863426886624 | 301029513638534 | 154977255088164 | 1941912679424590 | 396343990807392 | 143093446467972 | 161409924510923 | 145893972683590 | 217761075370932 | 931584293685988 | 148862695775447 | 100114277230063 | 558836317844129 | 172497526576609 | 433967226963128 | 197865920864520 | 643122496026756 | 762009070855346 | 228164237768720 | 146487026137131 | 221828835275596 | 1903718606535395 | 1881421442117417 | 249307305544279 | 1777259169190672 | 303063890126415 | 122708641613922 | 319468561816672 | 121945541697934 | 288211338285858 | 446330032368780 | 219266485227663 | 1289741387813798 | 1365883126823705,
+        reminder?: boolean,
+        sponsor?: {
+          id?: string | number,
+          name?: string,
+          verified?: boolean,
+          boost?: boolean
+        }
+      },
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      sublinks?: {
+        url: string,
+        provider_display?: string,
+        original_description?: string,
+        original_title?: string,
+        original_images?: string[],
+        original_url?: string,
+        description: string,
+        title: string,
+        images: string[],
+        default_image?: number,
+        caption?: string | null,
+        call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK,
+        phone_number?: string,
+        customized?: boolean
+      }[],
+      tags?: string[],
+      categories?: string[],
+      featured_media?: {
+        path?: string
+      },
+      options?: string[]
+    },
+    instagram?: {
+      type: photo | video | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        type?: reel | story,
+        audio?: string,
+        feed?: boolean,
+        audio_configuration?: {
+          audio_id: string | number,
+          audio_volume?: number,
+          video_volume?: number,
+          title?: string,
+          display_artist?: string,
+          ig_username?: string,
+          download_url?: string,
+          cover_artwork_thumbnail_uri?: string,
+          cover_artwork_thumbnail_url?: string,
+          profile_picture_url?: string,
+          on_platform_audio_preview_link?: string
+        }
+      }
+    },
+    twitter?: {
+      type: status | photo | video | link | gif | poll | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number,
+      details?: {
+        type?: long_post,
+        community?: {
+          id?: string | number,
+          name?: string,
+          share_with_followers?: boolean
+        }
+      }
+    },
+    linkedin?: {
+      type: status | photo | video | link | poll | gif,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number,
+      question?: string,
+      details?: {
+        type?: document
+      }
+    },
+    pinterest?: {
+      type: photo | video | gif,
+      text?: string,
+      url?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      title?: string
+    },
+    google?: {
+      type: status | photo | video | link,
+      text?: string,
+      title?: string,
+      url?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        type?: photo | event | offer,
+        title?: string,
+        start?: string,
+        end?: string,
+        coupon?: string,
+        terms?: string
+      }
+    },
+    youtube?: {
+      type: video,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      title?: string,
+      text?: string,
+      details?: {
+        type?: short,
+        privacy?: public | unlisted | private
+      }
+    },
+    tiktok?: {
+      type: video | photo,
+      text?: string,
+      title?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        privacy?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY,
+        comment?: boolean,
+        duet?: boolean,
+        stitch?: boolean,
+        promotional?: boolean,
+        paid?: boolean,
+        auto_add_music?: boolean,
+        reminder?: boolean
+      }
+    },
+    wordpress_oauth?: {
+      type: article,
+      text?: string,
+      excerpt?: string,
+      title?: string,
+      url?: string,
+      content: {
+        id: string | number,
+        type: paragraph | header | list | media | table | delimiter | code | html | quote,
+        data: {
+          text?: string,
+          level?: number,
+          style?: ordered | unordered,
+          items?: string[],
+          url?: string,
+          type?: photo | video,
+          stretched?: boolean,
+          withHeadings?: boolean,
+          content?: string[],
+          code?: string,
+          html?: string,
+          caption?: string | null
+        }
+      }[],
+      categories?: string[],
+      tags?: string[],
+      featured_media?: {
+        path?: string
+      }
+    },
+    wordpress_basic?: {
+      type: article,
+      text?: string,
+      excerpt?: string,
+      title?: string,
+      url?: string,
+      content: {
+        id: string | number,
+        type: paragraph | header | list | media | table | delimiter | code | html | quote,
+        data: {
+          text?: string,
+          level?: number,
+          style?: ordered | unordered,
+          items?: string[],
+          url?: string,
+          type?: photo | video,
+          stretched?: boolean,
+          withHeadings?: boolean,
+          content?: string[],
+          code?: string,
+          html?: string,
+          caption?: string | null
+        }
+      }[],
+      categories?: string[],
+      tags?: string[],
+      featured_media?: {
+        path?: string
+      }
+    },
+    telegram?: {
+      type: status | photo | video | link | gif,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    mastodon?: {
+      type: status | photo | video | link | gif | poll,
+      title?: string,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number
+    },
+    threads?: {
+      type: status | photo | video | link | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    bluesky?: {
+      type: status | photo | video | link,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    default?: {
+      type: string,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[]
+    }
+  },
+  accounts: {
+    id: string,
+    scheduled_at?: string,
+    comments?: {
+      text?: string,
+      language?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      }
+    }[],
+    share?: {
+      account_ids?: string[],
+      crossshare?: {
+        enabled: boolean,
+        dark_mode?: boolean
+      },
+      text?: string,
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      delay?: {
+        duration: number,
+        unit: Minute | Hour | Day | Week
+      }
+    },
+    delete?: {
+      conditions: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      hide?: boolean
+    },
+    ai_generated?: boolean
+  }[],
+  labels?: {
+    name: string,
+    color?: string
+  }[],
+  auto?: boolean,
+  range?: {
+    start_date: string,
+    end_date?: string | null
+  },
+  share_next?: boolean,
+  recycling?: {
+    solo?: boolean,
+    gap: number,
+    gap_freq?: Day | Week | Month,
+    start_date?: string,
+    expire_count?: number | string,
+    expire_date?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## scheduleRecurring
+
+`posts.scheduleRecurring`
+
+Schedule a post that repeats every day, week, month or year, until its end date. One post per call. Weekdays count from 0 for Monday to 6 for Sunday, so check the dates with posts.list afterwards. Runs in the background: check jobs.get with the returned job_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.posts.scheduleRecurring({
+	posts: [{
+		networks: {
+			default: { type: 'status', text: 'Weekly reminder: check our latest updates' },
+		},
+		accounts: [{ id: '66f509f7db2797026a37ba76' }],
+		recurring: {
+			start_date: '2025-06-05T13:29+02:00',
+			end_date: '2025-07-21T13:29+02:00',
+			repeat: 'weekly',
+			repeat_rate: 1,
+			days_of_week: [1, 4],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[]` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string,
+  networks: {
+    facebook?: {
+      type: status | photo | video | link | gif | carousel,
+      text?: string,
+      title?: string,
+      excerpt?: string,
+      url?: string,
+      question?: string,
+      duration?: number,
+      details?: {
+        type?: reel | story,
+        text_format_preset_id?: 106018623298955 | 365653833956649 | 618093735238824 | 191761991491375 | 2193627793985415 | 200521337465306 | 1821844087883360 | 177465482945164 | 160419724814650 | 248623902401250 | 240401816771706 | 1868855943417360 | 255989551804163 | 1792915444087912 | 1654916007940525 | 1679248482160767 | 518948401838663 | 423339708139719 | 204187940028597 | 621731364695726 | 518596398537417 | 134273813910336 | 217321755510854 | 323371698179784 | 901751159967576 | 552118025129095 | 263789377694911 | 606643333067842 | 458988134561491 | 548109108916650 | 175493843120364 | 338976169966519 | 206513879997925 | 168373304017982 | 1271157196337260 | 174496469882866 | 862667370603267 | 127541261450947 | 218067308976029 | 688479024672716 | 238863426886624 | 301029513638534 | 154977255088164 | 1941912679424590 | 396343990807392 | 143093446467972 | 161409924510923 | 145893972683590 | 217761075370932 | 931584293685988 | 148862695775447 | 100114277230063 | 558836317844129 | 172497526576609 | 433967226963128 | 197865920864520 | 643122496026756 | 762009070855346 | 228164237768720 | 146487026137131 | 221828835275596 | 1903718606535395 | 1881421442117417 | 249307305544279 | 1777259169190672 | 303063890126415 | 122708641613922 | 319468561816672 | 121945541697934 | 288211338285858 | 446330032368780 | 219266485227663 | 1289741387813798 | 1365883126823705,
+        reminder?: boolean,
+        sponsor?: {
+          id?: string | number,
+          name?: string,
+          verified?: boolean,
+          boost?: boolean
+        }
+      },
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      sublinks?: {
+        url: string,
+        provider_display?: string,
+        original_description?: string,
+        original_title?: string,
+        original_images?: string[],
+        original_url?: string,
+        description: string,
+        title: string,
+        images: string[],
+        default_image?: number,
+        caption?: string | null,
+        call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK,
+        phone_number?: string,
+        customized?: boolean
+      }[],
+      tags?: string[],
+      categories?: string[],
+      featured_media?: {
+        path?: string
+      },
+      options?: string[]
+    },
+    instagram?: {
+      type: photo | video | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        type?: reel | story,
+        audio?: string,
+        feed?: boolean,
+        audio_configuration?: {
+          audio_id: string | number,
+          audio_volume?: number,
+          video_volume?: number,
+          title?: string,
+          display_artist?: string,
+          ig_username?: string,
+          download_url?: string,
+          cover_artwork_thumbnail_uri?: string,
+          cover_artwork_thumbnail_url?: string,
+          profile_picture_url?: string,
+          on_platform_audio_preview_link?: string
+        }
+      }
+    },
+    twitter?: {
+      type: status | photo | video | link | gif | poll | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number,
+      details?: {
+        type?: long_post,
+        community?: {
+          id?: string | number,
+          name?: string,
+          share_with_followers?: boolean
+        }
+      }
+    },
+    linkedin?: {
+      type: status | photo | video | link | poll | gif,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number,
+      question?: string,
+      details?: {
+        type?: document
+      }
+    },
+    pinterest?: {
+      type: photo | video | gif,
+      text?: string,
+      url?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      title?: string
+    },
+    google?: {
+      type: status | photo | video | link,
+      text?: string,
+      title?: string,
+      url?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        type?: photo | event | offer,
+        title?: string,
+        start?: string,
+        end?: string,
+        coupon?: string,
+        terms?: string
+      }
+    },
+    youtube?: {
+      type: video,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      title?: string,
+      text?: string,
+      details?: {
+        type?: short,
+        privacy?: public | unlisted | private
+      }
+    },
+    tiktok?: {
+      type: video | photo,
+      text?: string,
+      title?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      details?: {
+        privacy?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY,
+        comment?: boolean,
+        duet?: boolean,
+        stitch?: boolean,
+        promotional?: boolean,
+        paid?: boolean,
+        auto_add_music?: boolean,
+        reminder?: boolean
+      }
+    },
+    wordpress_oauth?: {
+      type: article,
+      text?: string,
+      excerpt?: string,
+      title?: string,
+      url?: string,
+      content: {
+        id: string | number,
+        type: paragraph | header | list | media | table | delimiter | code | html | quote,
+        data: {
+          text?: string,
+          level?: number,
+          style?: ordered | unordered,
+          items?: string[],
+          url?: string,
+          type?: photo | video,
+          stretched?: boolean,
+          withHeadings?: boolean,
+          content?: string[],
+          code?: string,
+          html?: string,
+          caption?: string | null
+        }
+      }[],
+      categories?: string[],
+      tags?: string[],
+      featured_media?: {
+        path?: string
+      }
+    },
+    wordpress_basic?: {
+      type: article,
+      text?: string,
+      excerpt?: string,
+      title?: string,
+      url?: string,
+      content: {
+        id: string | number,
+        type: paragraph | header | list | media | table | delimiter | code | html | quote,
+        data: {
+          text?: string,
+          level?: number,
+          style?: ordered | unordered,
+          items?: string[],
+          url?: string,
+          type?: photo | video,
+          stretched?: boolean,
+          withHeadings?: boolean,
+          content?: string[],
+          code?: string,
+          html?: string,
+          caption?: string | null
+        }
+      }[],
+      categories?: string[],
+      tags?: string[],
+      featured_media?: {
+        path?: string
+      }
+    },
+    telegram?: {
+      type: status | photo | video | link | gif,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    mastodon?: {
+      type: status | photo | video | link | gif | poll,
+      title?: string,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      },
+      options?: string[],
+      duration?: number
+    },
+    threads?: {
+      type: status | photo | video | link | multimedia,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    bluesky?: {
+      type: status | photo | video | link,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      link?: {
+        url?: string,
+        title?: string,
+        description?: string,
+        image_id?: string | number
+      }
+    },
+    default?: {
+      type: string,
+      text?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[]
+    }
+  },
+  accounts: {
+    id: string,
+    comments?: {
+      text?: string,
+      language?: string,
+      media?: {
+        id?: string | number,
+        type?: photo | video | gif,
+        caption?: string | null,
+        path?: string
+      }[],
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      }
+    }[],
+    share?: {
+      account_ids?: string[],
+      crossshare?: {
+        enabled: boolean,
+        dark_mode?: boolean
+      },
+      text?: string,
+      conditions?: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      delay?: {
+        duration: number,
+        unit: Minute | Hour | Day | Week
+      }
+    },
+    delete?: {
+      conditions: {
+        relation?: AND | OR,
+        clauses: {
+          age?: {
+            duration: number,
+            unit: Minute | Hour | Day | Week
+          },
+          engagements?: {
+            comparison: gt | lt,
+            value: number
+          },
+          reach?: {
+            comparison: gt | lt,
+            value: number
+          }
+        }
+      },
+      hide?: boolean
+    },
+    ai_generated?: boolean
+  }[],
+  labels?: {
+    name: string,
+    color?: string
+  }[],
+  recurring: {
+    start_date: string,
+    end_date: string,
+    repeat: daily | weekly | monthly | yearly,
+    repeat_rate: number,
+    days_of_week?: number[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`posts.update`
+
+Change the content of a post. Fields you leave out stay, but a list you send (media, labels, options) replaces the whole list. On a published post the change is live at once, as far as the network allows it. The creator of the post, the workspace owner and members with access to post actions can change it. On a recurring post the change reaches every upcoming one. If the workspace approves posts, the post goes back for approval and the approvers are notified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.posts.update({
+	id: '6810dec617eae6d55d7a5e5b',
+	body: {
+		post: {
+			text: 'New text',
+			labels: [{ name: 'Q4 Launch', color: '#E8613C' }],
+			details: { ai_generated: true },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the post to update |
+| `body` | `object` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  post: {
+    text?: string,
+    title?: string,
+    type?: status | link | photo | gif | video | poll | carousel | article | multimedia,
+    url?: string,
+    name?: string,
+    media?: {
+      id: string | number,
+      type?: photo | video | gif,
+      caption?: string | null
+    }[],
+    link?: {
+      url?: string,
+      title?: string,
+      description?: string,
+      images?: string[]
+    },
+    details?: {
+      type?: story | reel | short | document,
+      privacy?: string,
+      comment?: boolean,
+      duet?: boolean,
+      stitch?: boolean,
+      ai_generated?: boolean,
+      language?: string,
+      reminder?: boolean
+    },
+    question?: string,
+    options?: string[],
+    duration?: number,
+    excerpt?: string,
+    content?: Record<string, JsonValue>[],
+    tags?: string[],
+    categories?: string[],
+    featured_media?: {
+      path?: string
+    },
+    sublinks?: Record<string, JsonValue>[],
+    labels?: {
+      name: string,
+      color?: string
+    }[],
+    location?: {
+      id?: string | number,
+      name?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `text` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `media` | `object[] \| null` | No | — |
+| `link` | `object \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `auto` | `boolean \| null` | No | — |
+| `recycling` | `object \| null` | No | — |
+| `recurring` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  name?: string | null,
+  picture?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  picture?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  path?: string | null,
+  caption?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="link full type">
+
+```text
+{
+  url?: string | null,
+  title?: string | null,
+  description?: string | null,
+  image_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recycling full type">
+
+```text
+{
+  solo?: boolean | null,
+  gap?: number | string | null,
+  gap_freq?: string | null,
+  start_date?: string | null,
+  expire_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  frequency?: string | null,
+  repeat_every?: number | string | null,
+  weekdays?: (string | null)[] | null,
+  start_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

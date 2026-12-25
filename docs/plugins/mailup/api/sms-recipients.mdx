@@ -1,0 +1,231 @@
+---
+title: "MailUp API: Sms Recipients"
+sidebarTitle: "Sms Recipients"
+description: "MailUp API reference for Sms Recipients: 5 `mailup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailUp API reference](/plugins/mailup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`smsRecipients.add`
+
+Subscribe a mobile number to the texts of a list. The reply is the recipient ID. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic messages of the account can go to the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailup.api.smsRecipients.add({
+	list_id: 12,
+	body: {
+		MobileNumber: '3351234567',
+		MobilePrefix: '0039',
+		Name: '',
+		Fields: [{ Id: 1, Value: 'Peter' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  MobileNumber: string,
+  MobilePrefix: string,
+  Name: string,
+  Fields?: {
+    Id: number,
+    Description?: string | null,
+    Value: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## listSubscribed
+
+`smsRecipients.listSubscribed`
+
+List who is subscribed to texts on a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.smsRecipients.listSubscribed({ list_id: 12, pageNumber: 0, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `pageNumber` | `number` | No | The first page is 0. |
+| `pageSize` | `number` | No | The default is 20. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
+| `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `PageNumber` | `number \| null` | No | — |
+| `PageSize` | `number \| null` | No | — |
+| `TotalElementsCount` | `number \| null` | No | — |
+| `IsPaginated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Fields?: {
+    Description?: string | null,
+    Id?: number | string | null,
+    Value?: string | null
+  }[] | null,
+  Name?: string | null,
+  idRecipient?: number | string | null,
+  Email?: string | null,
+  MobileNumber?: string | null,
+  MobilePrefix?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnsubscribed
+
+`smsRecipients.listUnsubscribed`
+
+List who left the texts of a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.smsRecipients.listUnsubscribed({ list_id: 12, pageNumber: 0, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `pageNumber` | `number` | No | The first page is 0. |
+| `pageSize` | `number` | No | The default is 20. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
+| `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `PageNumber` | `number \| null` | No | — |
+| `PageSize` | `number \| null` | No | — |
+| `TotalElementsCount` | `number \| null` | No | — |
+| `IsPaginated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Fields?: {
+    Description?: string | null,
+    Id?: number | string | null,
+    Value?: string | null
+  }[] | null,
+  Name?: string | null,
+  idRecipient?: number | string | null,
+  Email?: string | null,
+  MobileNumber?: string | null,
+  MobilePrefix?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribe
+
+`smsRecipients.subscribe`
+
+Subscribe a person who is in the account to the texts of a list. It reads the person first, and refuses if they left those texts or still have to confirm. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailup.api.smsRecipients.subscribe({ list_id: 12, recipient_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `recipient_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## unsubscribe
+
+`smsRecipients.unsubscribe`
+
+Unsubscribe a person from the texts of a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailup.api.smsRecipients.unsubscribe({ list_id: 12, recipient_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `recipient_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

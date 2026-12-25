@@ -1,0 +1,99 @@
+---
+title: "Sharetribe API: Messages"
+sidebarTitle: "Messages"
+description: "Sharetribe API reference for Messages: 1 `sharetribe.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sharetribe API reference](/plugins/sharetribe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`messages.list`
+
+Read the messages of a transaction, newest first, or up to 100 messages by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.messages.list({
+	transactionId: 'ef98e897-5b81-49a5-aca6-01d9759df075',
+	include: ['sender'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | 100 by default. |
+| `include` | `string[]` | No | Related resources to return too, such as sender or publicFileAttachments.file. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    content?: string | null,
+    createdAt?: string | null,
+    deleted?: boolean | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  perPage?: number | null,
+  paginationLimit?: number | null,
+  paginationUnsupported?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

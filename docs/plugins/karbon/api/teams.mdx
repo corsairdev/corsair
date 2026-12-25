@@ -1,0 +1,190 @@
+---
+title: "Karbon API: Teams"
+sidebarTitle: "Teams"
+description: "Karbon API reference for Teams: 4 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`teams.addMembers`
+
+Add users to a team, which can give them access to its clients. People already on the team are skipped. Nobody is added if one key is wrong.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.teams.addMembers({
+	TeamKey: '2Nw8tnxwQCVf',
+	body: {
+		UserKeys: ['YzTNXkxxq2W'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TeamKey` | `string \| number` | Yes | The key of the Team to add members to. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  UserKeys: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`teams.get`
+
+Get one team with its members.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.teams.get({ TeamKey: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TeamKey` | `string \| number` | Yes | The key of the Team to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Members` | `object[] \| null` | No | — |
+| `TeamKey` | `string` | Yes | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `ParentTeamKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Members full type">
+
+```text
+{
+  Key?: string | null,
+  Type?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List teams. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Only Name with eq. Example: Name eq 'Audit' |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 100. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  TeamKey?: string | null,
+  Name?: string | null,
+  Description?: string | null,
+  ParentTeamKey?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`teams.removeMember`
+
+Remove a user from a team, which can end their access to its clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.teams.removeMember({
+	TeamKey: '2Nw8tnxwQCVf',
+	body: { UserKey: '7mKdP2xWqR5n' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TeamKey` | `string \| number` | Yes | The key of the Team to remove a member from. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  UserKey: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
