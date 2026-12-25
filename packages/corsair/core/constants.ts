@@ -781,6 +781,7 @@ export const BaseProviders = [
 	'memberpress',
 	'meraki',
 	'metricool',
+	'novu',
 	'onepagecrm',
 	'onfleet',
 	'ontraport',
@@ -2653,6 +2654,7 @@ export const ProviderDisplayNames = {
 	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
 	metricool: 'Metricool',
+	novu: 'Novu',
 	onepagecrm: 'OnePageCRM',
 	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
@@ -4532,6 +4534,7 @@ export type AllProviders =
 	| 'memberpress'
 	| 'meraki'
 	| 'metricool'
+	| 'novu'
 	| 'onepagecrm'
 	| 'onfleet'
 	| 'ontraport'
