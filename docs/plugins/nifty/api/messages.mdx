@@ -1,0 +1,1347 @@
+---
+title: "Nifty API: Messages"
+sidebarTitle: "Messages"
+description: "Nifty API reference for Messages: 7 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messages.create`
+
+Post a message to a chat, or a comment on a task, document or file. With recipientMemberId it goes to one person. Give exactly one place. Clients read the comments on a task they sent, and the comments posted on a task after it was shown to them: hiddenFor keeps one internal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.messages.create({ taskId: 'KfS0ha8P', text: 'Ready for review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | Message body. Supports Markdown formatting, plus embedded mention tags (&lt;@memberId&gt; person, &lt;?taskId&gt; task, &lt;#projectId&gt; project, &lt;??statusId&gt; status, &lt;^listId&gt; list, &lt;~labelId&gt; label, &lt;$portfolioId&gt; portfolio, &lt;!discussionId&gt; discussion). Nullable for non-text messages (gif, audio). |
+| `url` | `string \| null` | No | External URL: used for type=gif messages (GIF source URL). Null otherwise. |
+| `type` | `text \| gif \| audio` | No | Kind of message: text, the default, gif with url, or audio with url and audioDuration. It cannot be changed later. |
+| `hideLinkPreview` | `boolean` | No | When true, link previews are not rendered for URLs in this message. |
+| `audioDuration` | `number \| null` | No | Audio playback duration in seconds: populated for type=audio messages. |
+| `chatId` | `string \| number \| null` | No | The chat this message belongs to (group, direct, or a project discussion). Exactly one parent context per message. |
+| `taskId` | `string \| number \| null` | No | The task this message comments on. Exactly one parent context per message. |
+| `documentId` | `string \| number \| null` | No | The document this message comments on. Exactly one parent context per message. |
+| `fileId` | `string \| number \| null` | No | The file this message comments on. Exactly one parent context per message: fileId and annotationId may be sent together (a comment on an annotation drawn on a file). |
+| `annotationId` | `string \| number \| null` | No | The annotation this message is threaded under. Exactly one parent context per message: fileId and annotationId may be sent together (a comment on an annotation drawn on a file). |
+| `parentMessageId` | `string \| number \| null` | No | The discussion message this one replies to in its thread. Only a message in a chat discussion (it has chatId) can be a thread parent: to answer a task comment, post another task comment with taskId instead. Exactly one parent context per message. |
+| `replyToMessageId` | `string \| number \| null` | No | The message this one answers inline, shown above it in the chat. Not a thread reply (that is parentMessageId): the message still needs chatId, and the original must be in that same chat and readable by you. Create only. |
+| `notifyRepliedTo` | `boolean` | No | With replyToMessageId: whether the author of the original gets a "replied to your message" notification. Defaults to true. Replying to your own message never notifies. Create only, not stored. |
+| `sentToChat` | `boolean` | No | True when this thread reply is also shown in its parent's chat discussion (sentToChatId is set). Write it on a thread reply (parentMessageId) to a message in a chat discussion: true also shows the reply there, false takes it out. Only the reply's author can change it. Not stored: it sets sentToChatId. |
+| `recipientMemberId` | `string \| number` | No | Send a direct message: provide this instead of chatId, taskId or the other parent contexts. The 1:1 chat is created if it does not exist. Create-only, and must differ from the caller. |
+| `tagged` | `string[]` | No | Team members to @-mention on this message, by id. Accepted when the message is created; the mention list of an existing message is not editable, so it is not part of the update body. At most 100 ids. An id that is not an active member of your team (removed, in another team, or unknown) is skipped and the message is still created. In a chat, every id must be a member of that chat. Read them back with expand tagged. |
+| `files` | `string[]` | No | Existing files attached to this message, by id. Writable on create and on update: on update the array you send becomes the COMPLETE set, so a file dropped from it is detached (the file itself is not deleted). Omit the key to leave it untouched. Read them back with expand files. |
+| `hiddenFor` | `string[]` | No | Roles to hide this message from, by role id or role name (e.g. ["client"] to hide it from guests). Requires the hideMessage permission. An unknown role, or a value that is not an array, is a 400. Applied before any notification goes out, so hidden roles are never notified. Create only: to hide an existing message use the hiddenFor sub-route. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `subtype` | `string \| number \| null` | No | — |
+| `isEdited` | `boolean \| number \| string \| null` | No | — |
+| `hideLinkPreview` | `boolean \| number \| string \| null` | No | — |
+| `botName` | `string \| number \| null` | No | — |
+| `botAvatar` | `string \| number \| null` | No | — |
+| `viaApp` | `string \| number \| null` | No | — |
+| `audioDuration` | `number \| string \| null` | No | — |
+| `editHistory` | `object[] \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `chatId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `documentId` | `string \| number \| null` | No | — |
+| `fileId` | `string \| number \| null` | No | — |
+| `annotationId` | `string \| number \| null` | No | — |
+| `parentMessageId` | `string \| number \| null` | No | — |
+| `sharedDocumentId` | `string \| number \| null` | No | — |
+| `replyToMessageId` | `string \| number \| null` | No | — |
+| `replyTo` | `object \| null` | No | — |
+| `sentToChatId` | `string \| number \| null` | No | — |
+| `sentToChatAt` | `string \| number \| null` | No | — |
+| `sentToChat` | `boolean \| number \| string \| null` | No | — |
+| `forwardedFrom` | `object \| null` | No | — |
+| `mentions` | `object[] \| null` | No | — |
+| `repliesCount` | `number \| string \| null` | No | — |
+| `repliers` | `(string \| number)[] \| null` | No | — |
+| `created` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="editHistory full type">
+
+```text
+{
+  id?: string | number | null,
+  timestamp?: string | number | null,
+  actorId?: string | number | null,
+  source?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  kind?: string | number | null,
+  id?: string | number | null,
+  authorId?: string | number | null,
+  text?: string | number | null,
+  type?: string | number | null,
+  attachment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    mimeType?: string | number | null
+  } | null,
+  edited?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  unavailable?: boolean | number | string | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="forwardedFrom full type">
+
+```text
+{
+  authorName?: string | number | null,
+  chatName?: string | number | null,
+  sourceMessageId?: string | number | null,
+  sourceChatId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  glyph?: string | number | null,
+  type?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`messages.delete`
+
+Move a message to the trash. It is deleted for good after 30 days; until then messages.restore brings it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.messages.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Message. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`messages.get`
+
+Get one message.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.messages.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Message. |
+| `expand` | `(author \| deletedBy \| chat \| task \| document \| file \| annotation \| parentMessage \| sharedDocument \| tagged \| seenBy \| hiddenFor \| files \| replies)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `subtype` | `string \| number \| null` | No | — |
+| `isEdited` | `boolean \| number \| string \| null` | No | — |
+| `hideLinkPreview` | `boolean \| number \| string \| null` | No | — |
+| `botName` | `string \| number \| null` | No | — |
+| `botAvatar` | `string \| number \| null` | No | — |
+| `viaApp` | `string \| number \| null` | No | — |
+| `audioDuration` | `number \| string \| null` | No | — |
+| `editHistory` | `object[] \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `chatId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `documentId` | `string \| number \| null` | No | — |
+| `fileId` | `string \| number \| null` | No | — |
+| `annotationId` | `string \| number \| null` | No | — |
+| `parentMessageId` | `string \| number \| null` | No | — |
+| `sharedDocumentId` | `string \| number \| null` | No | — |
+| `replyToMessageId` | `string \| number \| null` | No | — |
+| `replyTo` | `object \| null` | No | — |
+| `sentToChatId` | `string \| number \| null` | No | — |
+| `sentToChatAt` | `string \| number \| null` | No | — |
+| `sentToChat` | `boolean \| number \| string \| null` | No | — |
+| `forwardedFrom` | `object \| null` | No | — |
+| `mentions` | `object[] \| null` | No | — |
+| `repliesCount` | `number \| string \| null` | No | — |
+| `repliers` | `(string \| number)[] \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `chat` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `file` | `object \| null` | No | — |
+| `annotation` | `object \| null` | No | — |
+| `parentMessage` | `object \| null` | No | — |
+| `sharedDocument` | `object \| null` | No | — |
+| `tagged` | `object[] \| null` | No | — |
+| `seenBy` | `object[] \| null` | No | — |
+| `hiddenFor` | `object[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `replies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="editHistory full type">
+
+```text
+{
+  id?: string | number | null,
+  timestamp?: string | number | null,
+  actorId?: string | number | null,
+  source?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  kind?: string | number | null,
+  id?: string | number | null,
+  authorId?: string | number | null,
+  text?: string | number | null,
+  type?: string | number | null,
+  attachment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    mimeType?: string | number | null
+  } | null,
+  edited?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  unavailable?: boolean | number | string | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="forwardedFrom full type">
+
+```text
+{
+  authorName?: string | number | null,
+  chatName?: string | number | null,
+  sourceMessageId?: string | number | null,
+  sourceChatId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  glyph?: string | number | null,
+  type?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chat full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotation full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parentMessage full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharedDocument full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tagged full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="seenBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hiddenFor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="replies full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+List messages in a chat or comments on a task, document or file.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `createdAt \| updatedAt \| -createdAt \| -updatedAt` | No | Field to sort by. Put - in front for the opposite order. Default: -createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(author \| deletedBy \| chat \| task \| document \| file \| annotation \| parentMessage \| sharedDocument \| tagged \| seenBy \| hiddenFor \| files \| replies)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `purgeAtIsSet` | `boolean` | No | true finds records that have it. |
+| `purgeAtFrom` | `string` | No | At or after this. |
+| `purgeAtTo` | `string` | No | At or before this. |
+| `authorId` | `string \| number` | No | — |
+| `authorIdIn` | `string[]` | No | One or more of these. |
+| `chatId` | `string \| number` | No | — |
+| `chatIdIn` | `string[]` | No | One or more of these. |
+| `taskId` | `string \| number` | No | — |
+| `taskIdIn` | `string[]` | No | One or more of these. |
+| `documentId` | `string \| number` | No | — |
+| `documentIdIn` | `string[]` | No | One or more of these. |
+| `fileId` | `string \| number` | No | — |
+| `fileIdIn` | `string[]` | No | One or more of these. |
+| `annotationId` | `string \| number` | No | — |
+| `annotationIdIn` | `string[]` | No | One or more of these. |
+| `parentMessageId` | `string \| number` | No | — |
+| `parentMessageIdIn` | `string[]` | No | One or more of these. |
+| `sharedDocumentId` | `string \| number` | No | — |
+| `sharedDocumentIdIn` | `string[]` | No | One or more of these. |
+| `type` | `text \| gif \| document \| audio` | No | — |
+| `typeIn` | `(text \| gif \| document \| audio)[]` | No | One or more of these. |
+| `subtype` | `hello \| joinProject \| joinChat \| createTask \| archiveTask \| unarchiveTask \| addTaskDeadline \| removeTaskDeadline \| completeTask \| moveTask \| moveSubtask \| convertToTask \| untieTask \| tieTask \| assignTask \| unassignTask \| moveProject \| meetingStart \| meetingEnd \| mentionTaskInCommit \| mentionTaskInPR \| addTaskStartDate \| removeTaskStartDate \| sendMessage \| unCompleteTask \| enableRecurringOnTask \| taskAddLabel \| taskRemoveLabel \| taskAddAssignee \| taskRemoveAssignee \| taskAddGoal \| taskRemoveGoal \| taskUpdateDependency \| taskUpdateField \| taskUpdateReminder \| taskUpdateStoryPoints \| timeEntryCreate \| taskOverdue \| taskAddChecklist \| taskRemoveChecklist \| taskUpdateChecklist \| taskAddChecklistItem \| taskRemoveChecklistItem \| taskUpdateChecklistItem \| taskCompleteChecklistItem \| taskUncompleteChecklistItem \| taskAddLabeledAssignee \| taskRemoveLabeledAssignee \| timeEntryEdited \| timeEntryRemoved \| taskAddSubscriber \| taskRemoveSubscriber` | No | — |
+| `subtypeIn` | `(hello \| joinProject \| joinChat \| createTask \| archiveTask \| unarchiveTask \| addTaskDeadline \| removeTaskDeadline \| completeTask \| moveTask \| moveSubtask \| convertToTask \| untieTask \| tieTask \| assignTask \| unassignTask \| moveProject \| meetingStart \| meetingEnd \| mentionTaskInCommit \| mentionTaskInPR \| addTaskStartDate \| removeTaskStartDate \| sendMessage \| unCompleteTask \| enableRecurringOnTask \| taskAddLabel \| taskRemoveLabel \| taskAddAssignee \| taskRemoveAssignee \| taskAddGoal \| taskRemoveGoal \| taskUpdateDependency \| taskUpdateField \| taskUpdateReminder \| taskUpdateStoryPoints \| timeEntryCreate \| taskOverdue \| taskAddChecklist \| taskRemoveChecklist \| taskUpdateChecklist \| taskAddChecklistItem \| taskRemoveChecklistItem \| taskUpdateChecklistItem \| taskCompleteChecklistItem \| taskUncompleteChecklistItem \| taskAddLabeledAssignee \| taskRemoveLabeledAssignee \| timeEntryEdited \| timeEntryRemoved \| taskAddSubscriber \| taskRemoveSubscriber)[]` | No | One or more of these. |
+| `subtypeIsNull` | `boolean` | No | true finds records without it. |
+| `subtypeIsSet` | `boolean` | No | true finds records that have it. |
+| `isEdited` | `boolean` | No | — |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  teamId?: string | number | null,
+  text?: string | number | null,
+  url?: string | number | null,
+  type?: string | number | null,
+  subtype?: string | number | null,
+  isEdited?: boolean | number | string | null,
+  hideLinkPreview?: boolean | number | string | null,
+  botName?: string | number | null,
+  botAvatar?: string | number | null,
+  viaApp?: string | number | null,
+  audioDuration?: number | string | null,
+  editHistory?: {
+    id?: string | number | null,
+    timestamp?: string | number | null,
+    actorId?: string | number | null,
+    source?: string | number | null
+  }[] | null,
+  authorId?: string | number | null,
+  chatId?: string | number | null,
+  taskId?: string | number | null,
+  documentId?: string | number | null,
+  fileId?: string | number | null,
+  annotationId?: string | number | null,
+  parentMessageId?: string | number | null,
+  sharedDocumentId?: string | number | null,
+  replyToMessageId?: string | number | null,
+  replyTo?: {
+    kind?: string | number | null,
+    id?: string | number | null,
+    authorId?: string | number | null,
+    text?: string | number | null,
+    type?: string | number | null,
+    attachment?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      mimeType?: string | number | null
+    } | null,
+    edited?: boolean | number | string | null,
+    deleted?: boolean | number | string | null,
+    unavailable?: boolean | number | string | null,
+    createdAt?: string | number | null
+  } | null,
+  sentToChatId?: string | number | null,
+  sentToChatAt?: string | number | null,
+  sentToChat?: boolean | number | string | null,
+  forwardedFrom?: {
+    authorName?: string | number | null,
+    chatName?: string | number | null,
+    sourceMessageId?: string | number | null,
+    sourceChatId?: string | number | null
+  } | null,
+  mentions?: {
+    glyph?: string | number | null,
+    type?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  repliesCount?: number | string | null,
+  repliers?: (string | number)[] | null,
+  author?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  deletedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  chat?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  task?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  document?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  file?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  annotation?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  parentMessage?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  sharedDocument?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tagged?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  seenBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  hiddenFor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  files?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  replies?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`messages.restore`
+
+Bring a deleted message back from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.messages.restore({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Message. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `subtype` | `string \| number \| null` | No | — |
+| `isEdited` | `boolean \| number \| string \| null` | No | — |
+| `hideLinkPreview` | `boolean \| number \| string \| null` | No | — |
+| `botName` | `string \| number \| null` | No | — |
+| `botAvatar` | `string \| number \| null` | No | — |
+| `viaApp` | `string \| number \| null` | No | — |
+| `audioDuration` | `number \| string \| null` | No | — |
+| `editHistory` | `object[] \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `chatId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `documentId` | `string \| number \| null` | No | — |
+| `fileId` | `string \| number \| null` | No | — |
+| `annotationId` | `string \| number \| null` | No | — |
+| `parentMessageId` | `string \| number \| null` | No | — |
+| `sharedDocumentId` | `string \| number \| null` | No | — |
+| `replyToMessageId` | `string \| number \| null` | No | — |
+| `replyTo` | `object \| null` | No | — |
+| `sentToChatId` | `string \| number \| null` | No | — |
+| `sentToChatAt` | `string \| number \| null` | No | — |
+| `sentToChat` | `boolean \| number \| string \| null` | No | — |
+| `forwardedFrom` | `object \| null` | No | — |
+| `mentions` | `object[] \| null` | No | — |
+| `repliesCount` | `number \| string \| null` | No | — |
+| `repliers` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="editHistory full type">
+
+```text
+{
+  id?: string | number | null,
+  timestamp?: string | number | null,
+  actorId?: string | number | null,
+  source?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  kind?: string | number | null,
+  id?: string | number | null,
+  authorId?: string | number | null,
+  text?: string | number | null,
+  type?: string | number | null,
+  attachment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    mimeType?: string | number | null
+  } | null,
+  edited?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  unavailable?: boolean | number | string | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="forwardedFrom full type">
+
+```text
+{
+  authorName?: string | number | null,
+  chatName?: string | number | null,
+  sourceMessageId?: string | number | null,
+  sourceChatId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  glyph?: string | number | null,
+  type?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`messages.search`
+
+Search messages in a chat or comments on a task by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.messages.search({ q: 'design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(author \| deletedBy \| chat \| task \| document \| file \| annotation \| parentMessage \| sharedDocument \| tagged \| seenBy \| hiddenFor \| files \| replies)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `purgeAtIsSet` | `boolean` | No | true finds records that have it. |
+| `purgeAtFrom` | `string` | No | At or after this. |
+| `purgeAtTo` | `string` | No | At or before this. |
+| `authorId` | `string \| number` | No | — |
+| `authorIdIn` | `string[]` | No | One or more of these. |
+| `chatId` | `string \| number` | No | — |
+| `chatIdIn` | `string[]` | No | One or more of these. |
+| `taskId` | `string \| number` | No | — |
+| `taskIdIn` | `string[]` | No | One or more of these. |
+| `documentId` | `string \| number` | No | — |
+| `documentIdIn` | `string[]` | No | One or more of these. |
+| `fileId` | `string \| number` | No | — |
+| `fileIdIn` | `string[]` | No | One or more of these. |
+| `annotationId` | `string \| number` | No | — |
+| `annotationIdIn` | `string[]` | No | One or more of these. |
+| `parentMessageId` | `string \| number` | No | — |
+| `parentMessageIdIn` | `string[]` | No | One or more of these. |
+| `sharedDocumentId` | `string \| number` | No | — |
+| `sharedDocumentIdIn` | `string[]` | No | One or more of these. |
+| `type` | `text \| gif \| document \| audio` | No | — |
+| `typeIn` | `(text \| gif \| document \| audio)[]` | No | One or more of these. |
+| `subtype` | `hello \| joinProject \| joinChat \| createTask \| archiveTask \| unarchiveTask \| addTaskDeadline \| removeTaskDeadline \| completeTask \| moveTask \| moveSubtask \| convertToTask \| untieTask \| tieTask \| assignTask \| unassignTask \| moveProject \| meetingStart \| meetingEnd \| mentionTaskInCommit \| mentionTaskInPR \| addTaskStartDate \| removeTaskStartDate \| sendMessage \| unCompleteTask \| enableRecurringOnTask \| taskAddLabel \| taskRemoveLabel \| taskAddAssignee \| taskRemoveAssignee \| taskAddGoal \| taskRemoveGoal \| taskUpdateDependency \| taskUpdateField \| taskUpdateReminder \| taskUpdateStoryPoints \| timeEntryCreate \| taskOverdue \| taskAddChecklist \| taskRemoveChecklist \| taskUpdateChecklist \| taskAddChecklistItem \| taskRemoveChecklistItem \| taskUpdateChecklistItem \| taskCompleteChecklistItem \| taskUncompleteChecklistItem \| taskAddLabeledAssignee \| taskRemoveLabeledAssignee \| timeEntryEdited \| timeEntryRemoved \| taskAddSubscriber \| taskRemoveSubscriber` | No | — |
+| `subtypeIn` | `(hello \| joinProject \| joinChat \| createTask \| archiveTask \| unarchiveTask \| addTaskDeadline \| removeTaskDeadline \| completeTask \| moveTask \| moveSubtask \| convertToTask \| untieTask \| tieTask \| assignTask \| unassignTask \| moveProject \| meetingStart \| meetingEnd \| mentionTaskInCommit \| mentionTaskInPR \| addTaskStartDate \| removeTaskStartDate \| sendMessage \| unCompleteTask \| enableRecurringOnTask \| taskAddLabel \| taskRemoveLabel \| taskAddAssignee \| taskRemoveAssignee \| taskAddGoal \| taskRemoveGoal \| taskUpdateDependency \| taskUpdateField \| taskUpdateReminder \| taskUpdateStoryPoints \| timeEntryCreate \| taskOverdue \| taskAddChecklist \| taskRemoveChecklist \| taskUpdateChecklist \| taskAddChecklistItem \| taskRemoveChecklistItem \| taskUpdateChecklistItem \| taskCompleteChecklistItem \| taskUncompleteChecklistItem \| taskAddLabeledAssignee \| taskRemoveLabeledAssignee \| timeEntryEdited \| timeEntryRemoved \| taskAddSubscriber \| taskRemoveSubscriber)[]` | No | One or more of these. |
+| `subtypeIsNull` | `boolean` | No | true finds records without it. |
+| `subtypeIsSet` | `boolean` | No | true finds records that have it. |
+| `isEdited` | `boolean` | No | — |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  teamId?: string | number | null,
+  text?: string | number | null,
+  url?: string | number | null,
+  type?: string | number | null,
+  subtype?: string | number | null,
+  isEdited?: boolean | number | string | null,
+  hideLinkPreview?: boolean | number | string | null,
+  botName?: string | number | null,
+  botAvatar?: string | number | null,
+  viaApp?: string | number | null,
+  audioDuration?: number | string | null,
+  editHistory?: {
+    id?: string | number | null,
+    timestamp?: string | number | null,
+    actorId?: string | number | null,
+    source?: string | number | null
+  }[] | null,
+  authorId?: string | number | null,
+  chatId?: string | number | null,
+  taskId?: string | number | null,
+  documentId?: string | number | null,
+  fileId?: string | number | null,
+  annotationId?: string | number | null,
+  parentMessageId?: string | number | null,
+  sharedDocumentId?: string | number | null,
+  replyToMessageId?: string | number | null,
+  replyTo?: {
+    kind?: string | number | null,
+    id?: string | number | null,
+    authorId?: string | number | null,
+    text?: string | number | null,
+    type?: string | number | null,
+    attachment?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      mimeType?: string | number | null
+    } | null,
+    edited?: boolean | number | string | null,
+    deleted?: boolean | number | string | null,
+    unavailable?: boolean | number | string | null,
+    createdAt?: string | number | null
+  } | null,
+  sentToChatId?: string | number | null,
+  sentToChatAt?: string | number | null,
+  sentToChat?: boolean | number | string | null,
+  forwardedFrom?: {
+    authorName?: string | number | null,
+    chatName?: string | number | null,
+    sourceMessageId?: string | number | null,
+    sourceChatId?: string | number | null
+  } | null,
+  mentions?: {
+    glyph?: string | number | null,
+    type?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  repliesCount?: number | string | null,
+  repliers?: (string | number)[] | null,
+  author?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  deletedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  chat?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  task?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  document?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  file?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  annotation?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  parentMessage?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  sharedDocument?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tagged?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  seenBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  hiddenFor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  files?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  replies?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`messages.update`
+
+Change the text of a message, or its files. The files you send become the whole set.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.messages.update({ id: 'KfS0ha8P', text: 'Looks good — shipping this today.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Message. |
+| `text` | `string \| null` | No | Message body. Supports Markdown formatting, plus embedded mention tags (&lt;@memberId&gt; person, &lt;?taskId&gt; task, &lt;#projectId&gt; project, &lt;??statusId&gt; status, &lt;^listId&gt; list, &lt;~labelId&gt; label, &lt;$portfolioId&gt; portfolio, &lt;!discussionId&gt; discussion). Nullable for non-text messages (gif, audio). |
+| `hideLinkPreview` | `boolean` | No | When true, link previews are not rendered for URLs in this message. |
+| `files` | `string[]` | No | Existing files attached to this message, by id. Writable on create and on update: on update the array you send becomes the COMPLETE set, so a file dropped from it is detached (the file itself is not deleted). Omit the key to leave it untouched. Read them back with expand files. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `subtype` | `string \| number \| null` | No | — |
+| `isEdited` | `boolean \| number \| string \| null` | No | — |
+| `hideLinkPreview` | `boolean \| number \| string \| null` | No | — |
+| `botName` | `string \| number \| null` | No | — |
+| `botAvatar` | `string \| number \| null` | No | — |
+| `viaApp` | `string \| number \| null` | No | — |
+| `audioDuration` | `number \| string \| null` | No | — |
+| `editHistory` | `object[] \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `chatId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `documentId` | `string \| number \| null` | No | — |
+| `fileId` | `string \| number \| null` | No | — |
+| `annotationId` | `string \| number \| null` | No | — |
+| `parentMessageId` | `string \| number \| null` | No | — |
+| `sharedDocumentId` | `string \| number \| null` | No | — |
+| `replyToMessageId` | `string \| number \| null` | No | — |
+| `replyTo` | `object \| null` | No | — |
+| `sentToChatId` | `string \| number \| null` | No | — |
+| `sentToChatAt` | `string \| number \| null` | No | — |
+| `sentToChat` | `boolean \| number \| string \| null` | No | — |
+| `forwardedFrom` | `object \| null` | No | — |
+| `mentions` | `object[] \| null` | No | — |
+| `repliesCount` | `number \| string \| null` | No | — |
+| `repliers` | `(string \| number)[] \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `chat` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `file` | `object \| null` | No | — |
+| `annotation` | `object \| null` | No | — |
+| `parentMessage` | `object \| null` | No | — |
+| `sharedDocument` | `object \| null` | No | — |
+| `tagged` | `object[] \| null` | No | — |
+| `seenBy` | `object[] \| null` | No | — |
+| `hiddenFor` | `object[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `replies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="editHistory full type">
+
+```text
+{
+  id?: string | number | null,
+  timestamp?: string | number | null,
+  actorId?: string | number | null,
+  source?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  kind?: string | number | null,
+  id?: string | number | null,
+  authorId?: string | number | null,
+  text?: string | number | null,
+  type?: string | number | null,
+  attachment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    mimeType?: string | number | null
+  } | null,
+  edited?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  unavailable?: boolean | number | string | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="forwardedFrom full type">
+
+```text
+{
+  authorName?: string | number | null,
+  chatName?: string | number | null,
+  sourceMessageId?: string | number | null,
+  sourceChatId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  glyph?: string | number | null,
+  type?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chat full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotation full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parentMessage full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharedDocument full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tagged full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="seenBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hiddenFor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="replies full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

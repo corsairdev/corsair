@@ -1,0 +1,3629 @@
+{
+  "id": "inngest",
+  "displayName": "Inngest",
+  "description": "Find failed Inngest runs, read their traces, rerun or cancel them, send events and invoke functions.",
+  "npmPackageName": "@corsair-dev/inngest",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 76,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "apps.list"
+    }
+  },
+  "api": [
+    {
+      "path": "inngest.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the Inngest account behind the key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, email?: string | null, id?: string | number | null, name?: string | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.account.getUsage",
+      "shortPath": "account.getUsage",
+      "description": "Read how many runs and steps the account has used in the billing period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ executionCap?: { enforced?: boolean | null, limit?: string | null } | null, executions?: string | null, executionsLimit?: string | null, limits?: { concurrentSteps?: string | null, workers?: string | null } | null, periodEnd?: string | null, periodStart?: string | null, seats?: { limit?: string | null, used?: string | null } | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.apps.get",
+      "shortPath": "apps.get",
+      "description": "Get one app with its latest sync.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "The user-defined app ID"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ appVersion?: string | null, archivedAt?: string | null, createdAt?: string | null, functionCount?: number | string | null, id?: string | number | null, isArchived?: boolean | null, latestSync?: { appVersion?: string | null, error?: string | null, framework?: string | null, sdkLanguage?: string | null, sdkVersion?: string | null, status?: string | null, syncedAt?: string | null, url?: string | null } | null, method?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.apps.getSync",
+      "shortPath": "apps.getSync",
+      "description": "Get one sync with its status and error.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "The user-defined app ID"
+          },
+          {
+            "key": "syncId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Sync UUID"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ appId?: string | number | null, appVersion?: string | null, createdAt?: string | null, error?: { code?: string | null, message?: string | null } | null, framework?: string | null, id?: string | number | null, sdkLanguage?: string | null, sdkVersion?: string | null, status?: string | null, url?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.apps.list",
+      "shortPath": "apps.list",
+      "description": "List apps with their latest sync.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of apps to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return archived apps instead of active apps"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ appVersion?: string | null, archivedAt?: string | null, createdAt?: string | null, functionCount?: number | string | null, id?: string | number | null, isArchived?: boolean | null, latestSync?: { appVersion?: string | null, error?: string | null, framework?: string | null, sdkLanguage?: string | null, sdkVersion?: string | null, status?: string | null, syncedAt?: string | null, url?: string | null } | null, method?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.apps.listSyncs",
+      "shortPath": "apps.listSyncs",
+      "description": "List an app's syncs, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "The user-defined app ID"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response: the UUID of the last returned sync"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of syncs to return per page: 1-100; 0 or omitted uses 20. Default 20."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ appId?: string | number | null, appVersion?: string | null, createdAt?: string | null, error?: { code?: string | null, message?: string | null } | null, framework?: string | null, id?: string | number | null, sdkLanguage?: string | null, sdkVersion?: string | null, status?: string | null, url?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.apps.remove",
+      "shortPath": "apps.remove",
+      "description": "Delete an app that Inngest's compute runs. Its runs are cancelled and its workers stop. Run history stays. An app you host yourself is refused: archive it in the dashboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "The user-defined app ID"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ appVersion?: string | null, archivedAt?: string | null, createdAt?: string | null, functionCount?: number | string | null, id?: string | number | null, isArchived?: boolean | null, latestSync?: { appVersion?: string | null, error?: string | null, framework?: string | null, sdkLanguage?: string | null, sdkVersion?: string | null, status?: string | null, syncedAt?: string | null, url?: string | null } | null, method?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.apps.sync",
+      "shortPath": "apps.sync",
+      "description": "Sync an app from its URL. Inngest calls the URL and replaces the app's live functions with the ones it finds.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "App ID"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ appId?: string | number | null, error?: { code?: string | null, message?: string | null } | null, id?: string | number | null, status?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.builds.cancel",
+      "shortPath": "builds.cancel",
+      "description": "Cancel a build that has not finished.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buildId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ architecture?: string | null, artifactDigest?: string | null, createdAt?: string | null, error?: string | null, finishedAt?: string | null, id?: string | number | null, name?: string | null, status?: string | null, tag?: string | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.builds.get",
+      "shortPath": "builds.get",
+      "description": "Get one build with its status and error.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buildId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ architecture?: string | null, artifactDigest?: string | null, createdAt?: string | null, error?: string | null, finishedAt?: string | null, id?: string | number | null, name?: string | null, status?: string | null, tag?: string | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.builds.list",
+      "shortPath": "builds.list",
+      "description": "List recent builds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ architecture?: string | null, artifactDigest?: string | null, createdAt?: string | null, error?: string | null, finishedAt?: string | null, id?: string | number | null, name?: string | null, status?: string | null, tag?: string | null, updatedAt?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.compute.listLogs",
+      "shortPath": "compute.listLogs",
+      "description": "Read the output of hosted apps, builds and sandboxes over at most 7 days. Compute is in beta.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "page.cursor from the previous response. Reuse the same filters."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of lines per page (min: 1, max: 1000). Zero uses the default. Default 200."
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Inclusive lower bound on the line timestamp. At most 7 days before until."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Exclusive upper bound on the line timestamp. Defaults to the current time. The effective window is returned in metadata.timeRange."
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only lines of these kinds, using response kind values: APP, BUILD, DEPLOY, or SANDBOX. Repeat to match any of them. Omit to read every kind."
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "string",
+            "description": "Only lines from this stream, using response stream values: STDOUT or STDERR."
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only lines from this workload, a UUID from instanceId."
+          },
+          {
+            "key": "buildId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only lines from the workloads of this build: its builder (BUILD), its sync (DEPLOY), and the app instances that ran it (APP)."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only lines that contain this text, ignoring case. Slow on wide windows."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ body?: string | null, instanceId?: string | number | null, kind?: string | null, partial?: boolean | null, stream?: string | null, timestamp?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.deploys.cancel",
+      "shortPath": "deploys.cancel",
+      "description": "Cancel a deploy that has not finished.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ architecture?: string | null, artifactDigest?: string | null, createdAt?: string | null, error?: string | null, finishedAt?: string | null, id?: string | number | null, name?: string | null, status?: string | null, sync?: { error?: string | null, status?: string | null, url?: string | null } | null, tag?: string | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.deploys.get",
+      "shortPath": "deploys.get",
+      "description": "Get one deploy with its status and error.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ architecture?: string | null, artifactDigest?: string | null, createdAt?: string | null, error?: string | null, finishedAt?: string | null, id?: string | number | null, name?: string | null, status?: string | null, sync?: { error?: string | null, status?: string | null, url?: string | null } | null, tag?: string | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.deploys.list",
+      "shortPath": "deploys.list",
+      "description": "List recent deploys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ architecture?: string | null, artifactDigest?: string | null, createdAt?: string | null, error?: string | null, finishedAt?: string | null, id?: string | number | null, name?: string | null, status?: string | null, sync?: { error?: string | null, status?: string | null, url?: string | null } | null, tag?: string | null, updatedAt?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.envs.create",
+      "shortPath": "envs.create",
+      "description": "Create a custom environment.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string | number, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, id?: string | number | null, isArchived?: boolean | null, name?: string | null, type?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.envs.list",
+      "shortPath": "envs.list",
+      "description": "List custom environments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of environments to return per page (min: 1, max: 250). Default 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt?: string | null, id?: string | number | null, isArchived?: boolean | null, name?: string | null, type?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.envs.setArchived",
+      "shortPath": "envs.setArchived",
+      "description": "Archive an environment, which stops its functions, or bring it back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the environment to update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ isArchived: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, id?: string | number | null, isArchived?: boolean | null, name?: string | null, type?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get one event by its internal ID. Pass include with payload for the data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Internal event ULID, also used by GetEventRuns."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "payload[]",
+            "description": "Optional event expansions. Use payload to return the stored event JSON. Payloads can contain personal data and be large, so request them only when needed. Default CLI and MCP OAuth scopes include events:read:*, so agents can read payloads. Events can be up to 5 MiB in Cloud (less on lower plans)."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, idempotencyKey?: string | null, name?: string | null, occurredAt?: string | null, payload?: Record<string, JsonValue> | null, receivedAt?: string | null, source?: { id?: string | number | null, name?: string | null } | null, version?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.events.list",
+      "shortPath": "events.list",
+      "description": "List received events. Covers the last hour unless you set from. Pass include with payload for the data, at most 5 at a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the last returned event from the previous response. Reuse the same filters and metadata.timeRange on subsequent pages."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of events per page (min: 1, max: 50). With include=payload the maximum and default are 5; otherwise the default is 40. Zero uses the default. Events can be up to 5 MiB in Cloud (less on lower plans)."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive received-time lower bound. Defaults to one hour before until, or one hour before the current time if until is omitted. Must not be after until. The effective window is returned in metadata.timeRange."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive received-time upper bound. Defaults to the current time. When from is omitted, it defaults to one hour before this bound. The effective window is returned in metadata.timeRange."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string[]",
+            "description": "Exact event names to include. Repeat to match any of up to 20 names, with up to 256 characters each and no backslashes or control characters."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "payload[]",
+            "description": "Optional event expansions. Use payload to return the stored event JSON. Payloads can contain personal data and be large, so request them only when needed. Default CLI and MCP OAuth scopes include events:read:*, so agents can read payloads."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, idempotencyKey?: string | null, name?: string | null, occurredAt?: string | null, payload?: Record<string, JsonValue> | null, receivedAt?: string | null, source?: { id?: string | number | null, name?: string | null } | null, version?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.events.listRuns",
+      "shortPath": "events.listRuns",
+      "description": "List the runs an event started.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of runs to return per page (min: 1, max: 40). Default 20."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "output[]",
+            "description": "Optional run expansions selected by their lowerCamelCase API names."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app?: { id?: string | number | null } | null, deferredFrom?: { functionName?: string | null, functionSlug?: string | null } | null, durationMs?: string | null, endedAt?: string | null, function?: { app?: { id?: string | number | null } | null, id?: string | number | null, name?: string | null, slug?: string | null } | null, id?: string | number | null, isDeferred?: boolean | null, output?: Record<string, JsonValue> | null, queuedAt?: string | null, startedAt?: string | null, status?: string | null, trigger?: { batchId?: string | number | null, cronSchedule?: string | null, eventIds?: (string | null)[] | null, eventName?: string | null, isBatch?: boolean | null } | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.events.send",
+      "shortPath": "events.send",
+      "description": "Send an event. Every function that listens for it starts. It can also cancel runs of functions that name it in their cancellations. With an id, sending the same event again within 24 hours starts nothing, except for functions that debounce or batch events and events that arrived while a function was paused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data?: Record<string, JsonValue>, id?: string | number, name: string, ts?: number | string }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ eventId?: string | number | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.experiments.get",
+      "shortPath": "experiments.get",
+      "description": "Compare the variants of an experiment by runs and scores.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "experimentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "variant",
+            "optional": true,
+            "type": "string",
+            "description": "Optional variant name to restrict the aggregate response."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ firstSeen?: string | null, id?: string | number | null, lastSeen?: string | null, selectionStrategy?: string | null, variantWeights?: { variantName?: string | null, weight?: number | string | null }[] | null, variants?: { metrics?: { avg?: number | string | null, key?: string | null, max?: number | string | null, min?: number | string | null }[] | null, runCount?: number | string | null, variantName?: string | null }[] | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.experiments.list",
+      "shortPath": "experiments.list",
+      "description": "List the experiments in an environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of experiments to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "functionId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ firstSeen?: string | null, function?: { app?: { id?: string | number | null } | null, id?: string | number | null, name?: string | null, slug?: string | null } | null, id?: string | number | null, lastSeen?: string | null, selectionStrategy?: string | null, totalRuns?: number | string | null, variantCount?: number | string | null, variants?: (string | null)[] | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.experiments.listByFunction",
+      "shortPath": "experiments.listByFunction",
+      "description": "List one function's experiments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of experiments to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ firstSeen?: string | null, function?: { app?: { id?: string | number | null } | null, id?: string | number | null, name?: string | null, slug?: string | null } | null, id?: string | number | null, lastSeen?: string | null, selectionStrategy?: string | null, totalRuns?: number | string | null, variantCount?: number | string | null, variants?: (string | null)[] | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.archive",
+      "shortPath": "functions.archive",
+      "description": "Archive a function, so events and schedules no longer start it. Runs in progress continue. functions.unarchive or a sync that still has the function brings it back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ app?: { id?: string | number | null } | null, configuration?: { cancellations?: { condition?: string | null, event?: string | null, timeout?: string | null }[] | null, concurrency?: { key?: string | null, limit?: { isPlanLimit?: boolean | null, value?: number | string | null } | null, scope?: string | null }[] | null, debounce?: { key?: string | null, period?: string | null } | null, eventsBatch?: { key?: string | null, maxSize?: number | string | null, timeout?: string | null } | null, priority?: string | null, rateLimit?: { key?: string | null, limit?: number | string | null, period?: string | null } | null, retries?: { isDefault?: boolean | null, value?: number | string | null } | null, singleton?: { key?: string | null, mode?: string | null } | null, throttle?: { burst?: number | string | null, key?: string | null, limit?: number | string | null, period?: string | null } | null } | null, failureHandler?: { name?: string | null, slug?: string | null } | null, id?: string | number | null, isArchived?: boolean | null, isPaused?: boolean | null, metadata?: Record<string, JsonValue> | null, name?: string | null, slug?: string | null, triggers?: { if?: string | null, type?: string | null, value?: string | null }[] | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.get",
+      "shortPath": "functions.get",
+      "description": "Get one function with its triggers and limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ app?: { id?: string | number | null } | null, configuration?: { cancellations?: { condition?: string | null, event?: string | null, timeout?: string | null }[] | null, concurrency?: { key?: string | null, limit?: { isPlanLimit?: boolean | null, value?: number | string | null } | null, scope?: string | null }[] | null, debounce?: { key?: string | null, period?: string | null } | null, eventsBatch?: { key?: string | null, maxSize?: number | string | null, timeout?: string | null } | null, priority?: string | null, rateLimit?: { key?: string | null, limit?: number | string | null, period?: string | null } | null, retries?: { isDefault?: boolean | null, value?: number | string | null } | null, singleton?: { key?: string | null, mode?: string | null } | null, throttle?: { burst?: number | string | null, key?: string | null, limit?: number | string | null, period?: string | null } | null } | null, failureHandler?: { name?: string | null, slug?: string | null } | null, id?: string | number | null, isArchived?: boolean | null, isPaused?: boolean | null, metadata?: Record<string, JsonValue> | null, name?: string | null, slug?: string | null, triggers?: { if?: string | null, type?: string | null, value?: string | null }[] | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.getObjectState",
+      "shortPath": "functions.getObjectState",
+      "description": "Read the stored state of a durable object by its key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "App ID defined in user code"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string",
+            "description": "User-defined ID of the object function"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the object instance"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string",
+            "description": "Version the caller already has, as an earlier read returned it. When it is the current version, the state is left out and unchanged is true"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string",
+            "description": "Scope of the object instance, for an object function that sets a scope expression. Leave it out for an unscoped object"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ state?: JsonValue | null, unchanged?: boolean | null, version?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.invoke",
+      "shortPath": "functions.invoke",
+      "description": "Start one function directly with your own data. The reply holds the run ID. With an idempotencyKey, a repeated call is refused with 409 for a while instead of starting a second run, and the error names the first run.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the app containing the function"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the function to invoke"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data?: Record<string, JsonValue>, idempotencyKey?: string }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ completedAt?: string | null, error?: string | null, queuedAt?: string | null, result?: string | null, runId?: string | number | null, startedAt?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.list",
+      "shortPath": "functions.list",
+      "description": "List the functions of an environment with their triggers and limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response. Reuse the same metadataType and archived on subsequent pages."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of functions to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "metadataType",
+            "optional": true,
+            "type": "string",
+            "description": "Only return functions whose metadata.type equals this value, for example agent. Up to 256 characters with no control characters."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return archived functions instead of active functions"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app?: { id?: string | number | null } | null, configuration?: { cancellations?: { condition?: string | null, event?: string | null, timeout?: string | null }[] | null, concurrency?: { key?: string | null, limit?: { isPlanLimit?: boolean | null, value?: number | string | null } | null, scope?: string | null }[] | null, debounce?: { key?: string | null, period?: string | null } | null, eventsBatch?: { key?: string | null, maxSize?: number | string | null, timeout?: string | null } | null, priority?: string | null, rateLimit?: { key?: string | null, limit?: number | string | null, period?: string | null } | null, retries?: { isDefault?: boolean | null, value?: number | string | null } | null, singleton?: { key?: string | null, mode?: string | null } | null, throttle?: { burst?: number | string | null, key?: string | null, limit?: number | string | null, period?: string | null } | null } | null, failureHandler?: { name?: string | null, slug?: string | null } | null, id?: string | number | null, isArchived?: boolean | null, isPaused?: boolean | null, metadata?: Record<string, JsonValue> | null, name?: string | null, slug?: string | null, triggers?: { if?: string | null, type?: string | null, value?: string | null }[] | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.listByApp",
+      "shortPath": "functions.listByApp",
+      "description": "List one app's functions with their triggers and limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of functions to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app?: { id?: string | number | null } | null, configuration?: { cancellations?: { condition?: string | null, event?: string | null, timeout?: string | null }[] | null, concurrency?: { key?: string | null, limit?: { isPlanLimit?: boolean | null, value?: number | string | null } | null, scope?: string | null }[] | null, debounce?: { key?: string | null, period?: string | null } | null, eventsBatch?: { key?: string | null, maxSize?: number | string | null, timeout?: string | null } | null, priority?: string | null, rateLimit?: { key?: string | null, limit?: number | string | null, period?: string | null } | null, retries?: { isDefault?: boolean | null, value?: number | string | null } | null, singleton?: { key?: string | null, mode?: string | null } | null, throttle?: { burst?: number | string | null, key?: string | null, limit?: number | string | null, period?: string | null } | null } | null, failureHandler?: { name?: string | null, slug?: string | null } | null, id?: string | number | null, isArchived?: boolean | null, isPaused?: boolean | null, metadata?: Record<string, JsonValue> | null, name?: string | null, slug?: string | null, triggers?: { if?: string | null, type?: string | null, value?: string | null }[] | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.pause",
+      "shortPath": "functions.pause",
+      "description": "Pause a function. New runs are skipped until functions.resume and are not made up later. Runs that are still unfinished after 7 days paused are cancelled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "App ID."
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string",
+            "description": "Function ID."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ app?: { id?: string | number | null } | null, configuration?: { cancellations?: { condition?: string | null, event?: string | null, timeout?: string | null }[] | null, concurrency?: { key?: string | null, limit?: { isPlanLimit?: boolean | null, value?: number | string | null } | null, scope?: string | null }[] | null, debounce?: { key?: string | null, period?: string | null } | null, eventsBatch?: { key?: string | null, maxSize?: number | string | null, timeout?: string | null } | null, priority?: string | null, rateLimit?: { key?: string | null, limit?: number | string | null, period?: string | null } | null, retries?: { isDefault?: boolean | null, value?: number | string | null } | null, singleton?: { key?: string | null, mode?: string | null } | null, throttle?: { burst?: number | string | null, key?: string | null, limit?: number | string | null, period?: string | null } | null } | null, failureHandler?: { name?: string | null, slug?: string | null } | null, id?: string | number | null, isArchived?: boolean | null, isPaused?: boolean | null, metadata?: Record<string, JsonValue> | null, name?: string | null, slug?: string | null, triggers?: { if?: string | null, type?: string | null, value?: string | null }[] | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.pauseMany",
+      "shortPath": "functions.pauseMany",
+      "description": "Pause the functions of an app that you name. The reply says for each one whether it worked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ functionIds: string[] }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ error?: { code?: string | null, message?: string | null } | null, function?: { app?: { id?: string | number | null } | null, configuration?: { cancellations?: { condition?: string | null, event?: string | null, timeout?: string | null }[] | null, concurrency?: { key?: string | null, limit?: { isPlanLimit?: boolean | null, value?: number | string | null } | null, scope?: string | null }[] | null, debounce?: { key?: string | null, period?: string | null } | null, eventsBatch?: { key?: string | null, maxSize?: number | string | null, timeout?: string | null } | null, priority?: string | null, rateLimit?: { key?: string | null, limit?: number | string | null, period?: string | null } | null, retries?: { isDefault?: boolean | null, value?: number | string | null } | null, singleton?: { key?: string | null, mode?: string | null } | null, throttle?: { burst?: number | string | null, key?: string | null, limit?: number | string | null, period?: string | null } | null } | null, failureHandler?: { name?: string | null, slug?: string | null } | null, id?: string | number | null, isArchived?: boolean | null, isPaused?: boolean | null, metadata?: Record<string, JsonValue> | null, name?: string | null, slug?: string | null, triggers?: { if?: string | null, type?: string | null, value?: string | null }[] | null } | null, functionId?: string | number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.resume",
+      "shortPath": "functions.resume",
+      "description": "Resume a paused function. New events start it again. Runs skipped while it was paused are not created.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "App ID."
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string",
+            "description": "Function ID."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ app?: { id?: string | number | null } | null, configuration?: { cancellations?: { condition?: string | null, event?: string | null, timeout?: string | null }[] | null, concurrency?: { key?: string | null, limit?: { isPlanLimit?: boolean | null, value?: number | string | null } | null, scope?: string | null }[] | null, debounce?: { key?: string | null, period?: string | null } | null, eventsBatch?: { key?: string | null, maxSize?: number | string | null, timeout?: string | null } | null, priority?: string | null, rateLimit?: { key?: string | null, limit?: number | string | null, period?: string | null } | null, retries?: { isDefault?: boolean | null, value?: number | string | null } | null, singleton?: { key?: string | null, mode?: string | null } | null, throttle?: { burst?: number | string | null, key?: string | null, limit?: number | string | null, period?: string | null } | null } | null, failureHandler?: { name?: string | null, slug?: string | null } | null, id?: string | number | null, isArchived?: boolean | null, isPaused?: boolean | null, metadata?: Record<string, JsonValue> | null, name?: string | null, slug?: string | null, triggers?: { if?: string | null, type?: string | null, value?: string | null }[] | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.resumeMany",
+      "shortPath": "functions.resumeMany",
+      "description": "Resume the functions of an app that you name. The reply says for each one whether it worked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ functionIds: string[] }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ error?: { code?: string | null, message?: string | null } | null, function?: { app?: { id?: string | number | null } | null, configuration?: { cancellations?: { condition?: string | null, event?: string | null, timeout?: string | null }[] | null, concurrency?: { key?: string | null, limit?: { isPlanLimit?: boolean | null, value?: number | string | null } | null, scope?: string | null }[] | null, debounce?: { key?: string | null, period?: string | null } | null, eventsBatch?: { key?: string | null, maxSize?: number | string | null, timeout?: string | null } | null, priority?: string | null, rateLimit?: { key?: string | null, limit?: number | string | null, period?: string | null } | null, retries?: { isDefault?: boolean | null, value?: number | string | null } | null, singleton?: { key?: string | null, mode?: string | null } | null, throttle?: { burst?: number | string | null, key?: string | null, limit?: number | string | null, period?: string | null } | null } | null, failureHandler?: { name?: string | null, slug?: string | null } | null, id?: string | number | null, isArchived?: boolean | null, isPaused?: boolean | null, metadata?: Record<string, JsonValue> | null, name?: string | null, slug?: string | null, triggers?: { if?: string | null, type?: string | null, value?: string | null }[] | null } | null, functionId?: string | number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.functions.unarchive",
+      "shortPath": "functions.unarchive",
+      "description": "Bring an archived function back, so events start it again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ app?: { id?: string | number | null } | null, configuration?: { cancellations?: { condition?: string | null, event?: string | null, timeout?: string | null }[] | null, concurrency?: { key?: string | null, limit?: { isPlanLimit?: boolean | null, value?: number | string | null } | null, scope?: string | null }[] | null, debounce?: { key?: string | null, period?: string | null } | null, eventsBatch?: { key?: string | null, maxSize?: number | string | null, timeout?: string | null } | null, priority?: string | null, rateLimit?: { key?: string | null, limit?: number | string | null, period?: string | null } | null, retries?: { isDefault?: boolean | null, value?: number | string | null } | null, singleton?: { key?: string | null, mode?: string | null } | null, throttle?: { burst?: number | string | null, key?: string | null, limit?: number | string | null, period?: string | null } | null } | null, failureHandler?: { name?: string | null, slug?: string | null } | null, id?: string | number | null, isArchived?: boolean | null, isPaused?: boolean | null, metadata?: Record<string, JsonValue> | null, name?: string | null, slug?: string | null, triggers?: { if?: string | null, type?: string | null, value?: string | null }[] | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.insights.listEventSchemas",
+      "shortPath": "insights.listEventSchemas",
+      "description": "List event types with the shape of their data, for writing a query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of event schemas to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, schema?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.insights.listTables",
+      "shortPath": "insights.listTables",
+      "description": "List the tables and columns insights.query can read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ columns?: { description?: string | null, name?: string | null, type?: string | null }[] | null, description?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.insights.query",
+      "shortPath": "insights.query",
+      "description": "Query events and runs with SQL. insights.listTables shows the tables. diagnostics in the reply explains a query that didn't work.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query: string }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ columns?: { name?: string | null, pathHints?: { hint?: string | null, path?: { key?: string | null, wildcard?: boolean | null }[] | null }[] | null, type?: string | null }[] | null, diagnostics?: { code?: string | null, message?: string | null, position?: { context?: string | null, end?: number | string | null, start?: number | string | null } | null, severity?: string | null }[] | null, info?: { limited?: boolean | null, primaryTable?: string | null, tables?: (string | null)[] | null } | null, rows?: { values?: JsonValue[] | null }[] | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.keys.listEventKeys",
+      "shortPath": "keys.listEventKeys",
+      "description": "List event keys by name and environment. The keys themselves are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of event keys to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt?: string | null, environment?: string | null, id?: string | number | null, key?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.keys.listSigningKeys",
+      "shortPath": "keys.listSigningKeys",
+      "description": "List signing keys by name and environment. The keys themselves are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of signing keys to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt?: string | null, environment?: string | null, id?: string | number | null, key?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.processes.get",
+      "shortPath": "processes.get",
+      "description": "Get one process with its state and exit code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "processId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ command?: (string | null)[] | null, endedAt?: string | null, exitCode?: number | string | null, id?: string | number | null, pid?: number | string | null, startedAt?: string | null, state?: string | null, terminationSignal?: number | string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.processes.getOutput",
+      "shortPath": "processes.getOutput",
+      "description": "Read what a process has written. The output is base64.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "processId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "tailBytes",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ chunks?: { at?: string | null, data?: string | null, encoding?: string | null, stream?: string | null }[] | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.processes.list",
+      "shortPath": "processes.list",
+      "description": "List the processes started in a sandbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ command?: (string | null)[] | null, endedAt?: string | null, exitCode?: number | string | null, id?: string | number | null, pid?: number | string | null, startedAt?: string | null, state?: string | null, terminationSignal?: number | string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.processes.signal",
+      "shortPath": "processes.signal",
+      "description": "Send a signal such as 15 to a process, which can end it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "processId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ includeChildren?: boolean, signal: number }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "inngest.api.processes.start",
+      "shortPath": "processes.start",
+      "description": "Start a process in a sandbox without waiting for it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ command: string[], cwd?: string, environment?: Record<string, string> }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ command?: (string | null)[] | null, endedAt?: string | null, exitCode?: number | string | null, id?: string | number | null, pid?: number | string | null, startedAt?: string | null, state?: string | null, terminationSignal?: number | string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.processes.wait",
+      "shortPath": "processes.wait",
+      "description": "Wait for a process to end and get its exit code, up to 5 minutes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "processId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "string",
+            "description": "How long to wait, such as 20s or 5m. 5 minutes at most."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ command?: (string | null)[] | null, endedAt?: string | null, exitCode?: number | string | null, id?: string | number | null, pid?: number | string | null, startedAt?: string | null, state?: string | null, terminationSignal?: number | string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.addScores",
+      "shortPath": "runs.addScores",
+      "description": "Save named scores for a run or its steps, for comparing experiments.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Run ID (ULID) of the function run to score"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ experiment?: { id?: string | number, variant?: string }, name: string, stepId?: string | number, value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ experiment?: { id?: string | number | null, variant?: string | null } | null, name?: string | null, runId?: string | number | null, stepId?: string | number | null, value?: JsonValue | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.cancel",
+      "shortPath": "runs.cancel",
+      "description": "Cancel a run. No new steps start.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ runId?: string | number | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.cancelMany",
+      "shortPath": "runs.cancelMany",
+      "description": "Cancel every unfinished run of a function that was queued between two times, running and sleeping ones too. There is no limit on the range, so narrow it with an if expression over the event where you can. It happens after the reply, a step that is already executing may finish, and each call makes another cancellation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "SDK app ID containing the function"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string",
+            "description": "SDK function ID within the app. Legacy app-prefixed function IDs are also accepted (at most 256 bytes)."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from: string, if?: string, name?: string, until: string }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ appId?: string | number | null, createdAt?: string | null, from?: string | null, functionId?: string | number | null, id?: string | number | null, if?: string | null, name?: string | null, until?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.get",
+      "shortPath": "runs.get",
+      "description": "Get one run with its status and timing. Pass include with output for what it returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "output[]",
+            "description": "Optional run expansions selected by their lowerCamelCase API names."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ app?: { id?: string | number | null } | null, deferredFrom?: { functionName?: string | null, functionSlug?: string | null } | null, durationMs?: string | null, endedAt?: string | null, function?: { app?: { id?: string | number | null } | null, id?: string | number | null, name?: string | null, slug?: string | null } | null, id?: string | number | null, isDeferred?: boolean | null, output?: Record<string, JsonValue> | null, queuedAt?: string | null, startedAt?: string | null, status?: string | null, trigger?: { batchId?: string | number | null, cronSchedule?: string | null, eventIds?: (string | null)[] | null, eventName?: string | null, isBatch?: boolean | null } | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.getTrace",
+      "shortPath": "runs.getTrace",
+      "description": "Get the steps of a run with timing and errors. Pass include with output for what each step returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "output[]",
+            "description": "Optional trace expansions selected by their lowerCamelCase API names."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ rootSpan?: { durationMs?: string | null, endedAt?: string | null, groupKind?: string | null, id?: string | number | null, input?: Record<string, JsonValue> | null, metadata?: { isUser?: boolean | null, kind?: string | null, scope?: string | null, updatedAt?: string | null, values?: Record<string, string> | null }[] | null, name?: string | null, origin?: string | null, output?: Record<string, JsonValue> | null, queuedAt?: string | null, startedAt?: string | null, status?: string | null, stepId?: string | number | null, stepOp?: string | null, stepType?: string | null, children?: { durationMs?: string | null, endedAt?: string | null, groupKind?: string | null, id?: string | number | null, input?: Record<string, JsonValue> | null, metadata?: { isUser?: boolean | null, kind?: string | null, scope?: string | null, updatedAt?: string | null, values?: Record<string, string> | null }[] | null, name?: string | null, origin?: string | null, output?: Record<string, JsonValue> | null, queuedAt?: string | null, startedAt?: string | null, status?: string | null, stepId?: string | number | null, stepOp?: string | null, stepType?: string | null, children?: (recursive)[] | null }[] | null } | null, runId?: string | number | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.list",
+      "shortPath": "runs.list",
+      "description": "List runs, newest first. Filter by status, time, app, function, or a CEL query over the event, output or error.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of runs to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive start of the run time range"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive end of the run time range"
+          },
+          {
+            "key": "timeField",
+            "optional": true,
+            "type": "string",
+            "description": "Run timestamp field used for filtering and ordering. Accepts queuedAt, startedAt, or endedAt. Snake case aliases such as QUEUED_AT, STARTED_AT, and ENDED_AT are also accepted."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string[]",
+            "description": "Statuses to include, using response status values such as COMPLETED, FAILED, RUNNING, QUEUED, CANCELLED, SKIPPED, or PAUSED"
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "App IDs to include"
+          },
+          {
+            "key": "functionId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Function IDs to include"
+          },
+          {
+            "key": "isDeferred",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include only deferred or non-deferred runs"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort direction. Accepts ASC or DESC."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "CEL expression used to filter runs by event, output, or error data"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(output | deferredFrom)[]",
+            "description": "Optional run expansions selected by their lowerCamelCase API names."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app?: { id?: string | number | null } | null, deferredFrom?: { functionName?: string | null, functionSlug?: string | null } | null, durationMs?: string | null, endedAt?: string | null, function?: { app?: { id?: string | number | null } | null, id?: string | number | null, name?: string | null, slug?: string | null } | null, id?: string | number | null, isDeferred?: boolean | null, output?: Record<string, JsonValue> | null, queuedAt?: string | null, startedAt?: string | null, status?: string | null, trigger?: { batchId?: string | number | null, cronSchedule?: string | null, eventIds?: (string | null)[] | null, eventName?: string | null, isBatch?: boolean | null } | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.listByFunction",
+      "shortPath": "runs.listByFunction",
+      "description": "List one function's runs, newest first. Takes the same filters as runs.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of runs to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive start of the run time range"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive end of the run time range"
+          },
+          {
+            "key": "timeField",
+            "optional": true,
+            "type": "string",
+            "description": "Run timestamp field used for filtering and ordering. Accepts queuedAt, startedAt, or endedAt. Snake case aliases such as QUEUED_AT, STARTED_AT, and ENDED_AT are also accepted."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string[]",
+            "description": "Statuses to include, using response status values such as COMPLETED, FAILED, RUNNING, QUEUED, CANCELLED, SKIPPED, or PAUSED"
+          },
+          {
+            "key": "isDeferred",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include only deferred or non-deferred runs"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort direction. Accepts ASC or DESC."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "CEL expression used to filter runs by event, output, or error data"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(output | deferredFrom)[]",
+            "description": "Optional run expansions selected by their lowerCamelCase API names."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app?: { id?: string | number | null } | null, deferredFrom?: { functionName?: string | null, functionSlug?: string | null } | null, durationMs?: string | null, endedAt?: string | null, function?: { app?: { id?: string | number | null } | null, id?: string | number | null, name?: string | null, slug?: string | null } | null, id?: string | number | null, isDeferred?: boolean | null, output?: Record<string, JsonValue> | null, queuedAt?: string | null, startedAt?: string | null, status?: string | null, trigger?: { batchId?: string | number | null, cronSchedule?: string | null, eventIds?: (string | null)[] | null, eventName?: string | null, isBatch?: boolean | null } | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.listInboxEvents",
+      "shortPath": "runs.listInboxEvents",
+      "description": "List the events waiting in an object run's inbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ULID of the object run"
+          },
+          {
+            "key": "inbox",
+            "optional": false,
+            "type": "string | number",
+            "description": "Subscribed inbox name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of events to return"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ event?: Record<string, JsonValue> | null, id?: string | number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.replay",
+      "shortPath": "runs.replay",
+      "description": "Run a function again for every past run in a time range with the statuses you name. It can start many runs, and calling it twice replays them twice.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "SDK app ID containing the function"
+          },
+          {
+            "key": "functionId",
+            "optional": false,
+            "type": "string",
+            "description": "SDK function ID within the app. Legacy app-prefixed function IDs are also accepted (at most 256 bytes)."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from: string, name: string, statuses: (ALL | COMPLETED | FAILED | CANCELLED | SKIPPED_PAUSED)[], until: string }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, from?: string | null, functionId?: string | number | null, id?: string | number | null, name?: string | null, statuses?: (string | null)[] | null, until?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.runs.rerun",
+      "shortPath": "runs.rerun",
+      "description": "Start a new run with the same event. fromStep starts from one step instead, with other input if you give it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fromStep?: { input?: Record<string, JsonValue>[], stepId: string | number } }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ runId?: string | number | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sandboxes.create",
+      "shortPath": "sandboxes.create",
+      "description": "Start a sandbox from the default image, your own image or a snapshot. It uses the account's compute until you remove or pause it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ environment?: Record<string, string>, image?: string, memoryMb?: number, name?: string, secrets?: string[], snapshotId?: string | number, vcpu?: number }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, endedAt?: string | null, error?: string | null, id?: string | number | null, imageDigest?: string | null, imageRef?: string | null, name?: string | null, resources?: { memoryMb?: number | string | null, vcpu?: number | string | null } | null, startedAt?: string | null, status?: string | null, vpcId?: string | number | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sandboxes.exec",
+      "shortPath": "sandboxes.exec",
+      "description": "Run a command in a sandbox and wait up to 5 minutes for its output and exit code. For longer ones use processes.start.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ command: string[], cwd?: string, environment?: Record<string, string>, timeout?: string }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ encoding?: string | null, exitCode?: number | string | null, stderr?: string | null, stdout?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sandboxes.get",
+      "shortPath": "sandboxes.get",
+      "description": "Get one sandbox with its status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, endedAt?: string | null, error?: string | null, id?: string | number | null, imageDigest?: string | null, imageRef?: string | null, name?: string | null, resources?: { memoryMb?: number | string | null, vcpu?: number | string | null } | null, startedAt?: string | null, status?: string | null, vpcId?: string | number | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sandboxes.list",
+      "shortPath": "sandboxes.list",
+      "description": "List sandboxes. Sandboxes are in beta.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt?: string | null, endedAt?: string | null, error?: string | null, id?: string | number | null, imageDigest?: string | null, imageRef?: string | null, name?: string | null, resources?: { memoryMb?: number | string | null, vcpu?: number | string | null } | null, startedAt?: string | null, status?: string | null, vpcId?: string | number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sandboxes.pause",
+      "shortPath": "sandboxes.pause",
+      "description": "Pause a sandbox. Its processes stop until sandboxes.resume.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, endedAt?: string | null, error?: string | null, id?: string | number | null, imageDigest?: string | null, imageRef?: string | null, name?: string | null, resources?: { memoryMb?: number | string | null, vcpu?: number | string | null } | null, startedAt?: string | null, status?: string | null, vpcId?: string | number | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sandboxes.readFile",
+      "shortPath": "sandboxes.readFile",
+      "description": "Read a file from a sandbox, at most 25 MB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sandboxes.remove",
+      "shortPath": "sandboxes.remove",
+      "description": "Destroy a sandbox with everything in it that has no snapshot.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, endedAt?: string | null, error?: string | null, id?: string | number | null, imageDigest?: string | null, imageRef?: string | null, name?: string | null, resources?: { memoryMb?: number | string | null, vcpu?: number | string | null } | null, startedAt?: string | null, status?: string | null, vpcId?: string | number | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sandboxes.resume",
+      "shortPath": "sandboxes.resume",
+      "description": "Resume a paused sandbox.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, endedAt?: string | null, error?: string | null, id?: string | number | null, imageDigest?: string | null, imageRef?: string | null, name?: string | null, resources?: { memoryMb?: number | string | null, vcpu?: number | string | null } | null, startedAt?: string | null, status?: string | null, vpcId?: string | number | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sandboxes.writeFile",
+      "shortPath": "sandboxes.writeFile",
+      "description": "Write a file to a path in a sandbox, at most 25 MB. A file that is already there is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ bytesWritten?: number | string | null, path?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "List the sessions of a session key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of sessions to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ failedRunCount?: number | string | null, failureRate?: number | string | null, functions?: { app?: { id?: string | number | null } | null, id?: string | number | null, name?: string | null, slug?: string | null }[] | null, id?: string | number | null, lastActiveAt?: string | null, runCount?: number | string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sessions.listKeys",
+      "shortPath": "sessions.listKeys",
+      "description": "List the session keys seen in an environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of sessions to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt?: string | null, id?: string | number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.sessions.listRuns",
+      "shortPath": "sessions.listRuns",
+      "description": "List the runs of one session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of session runs to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endedAt?: string | null, eventName?: string | null, function?: { app?: { id?: string | number | null } | null, id?: string | number | null, name?: string | null, slug?: string | null } | null, id?: string | number | null, queuedAt?: string | null, startedAt?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.snapshots.create",
+      "shortPath": "snapshots.create",
+      "description": "Save a sandbox as a snapshot that can start new ones.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string }"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ compatibilityId?: string | number | null, createdAt?: string | null, diskPackCount?: number | string | null, error?: string | null, expiresAt?: string | null, id?: string | number | null, memoryPackCount?: number | string | null, name?: string | null, resources?: { memoryMb?: number | string | null, vcpu?: number | string | null } | null, sourceImageId?: string | number | null, status?: string | null, storedBytes?: string | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.snapshots.get",
+      "shortPath": "snapshots.get",
+      "description": "Get one sandbox snapshot.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshotId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ compatibilityId?: string | number | null, createdAt?: string | null, diskPackCount?: number | string | null, error?: string | null, expiresAt?: string | null, id?: string | number | null, memoryPackCount?: number | string | null, name?: string | null, resources?: { memoryMb?: number | string | null, vcpu?: number | string | null } | null, sourceImageId?: string | number | null, status?: string | null, storedBytes?: string | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.snapshots.list",
+      "shortPath": "snapshots.list",
+      "description": "List sandbox snapshots.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Only snapshots with exactly this name, newest first."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ compatibilityId?: string | number | null, createdAt?: string | null, diskPackCount?: number | string | null, error?: string | null, expiresAt?: string | null, id?: string | number | null, memoryPackCount?: number | string | null, name?: string | null, resources?: { memoryMb?: number | string | null, vcpu?: number | string | null } | null, sourceImageId?: string | number | null, status?: string | null, storedBytes?: string | null, updatedAt?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fetchedAt?: string | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.snapshots.remove",
+      "shortPath": "snapshots.remove",
+      "description": "Delete a sandbox snapshot.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshotId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "inngest.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create a webhook that turns HTTP calls into events. The reply holds its address, which other calls don't show again. Anyone who has it can send events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "env",
+            "optional": false,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ eventFilter?: { events?: string[], filter?: ALLOW | DENY }, name: string, response?: string, transform?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, environment?: string | null, eventFilter?: { events?: (string | null)[] | null, filter?: string | null } | null, id?: string | number | null, name?: string | null, response?: string | null, transform?: string | null, updatedAt?: string | null, url?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the webhooks that turn HTTP calls into events. Their addresses are left out, because anyone who has one can send events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from previous response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of webhooks to return per page (min: 1, max: 100). Default 20."
+          },
+          {
+            "key": "env",
+            "optional": false,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt?: string | null, environment?: string | null, eventFilter?: { events?: (string | null)[] | null, filter?: string | null } | null, id?: string | number | null, name?: string | null, response?: string | null, transform?: string | null, updatedAt?: string | null, url?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ cursor?: string | null, hasMore?: boolean | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inngest.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change a webhook's name, transform or response function. Fields you leave out stay. An empty response removes the custom response.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the webhook to update"
+          },
+          {
+            "key": "env",
+            "optional": false,
+            "type": "string",
+            "description": "The environment or branch name, such as production or staging."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, response?: string, transform?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, environment?: string | null, eventFilter?: { events?: (string | null)[] | null, filter?: string | null } | null, id?: string | number | null, name?: string | null, response?: string | null, transform?: string | null, updatedAt?: string | null, url?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cachedUntil?: string | null, fetchedAt?: string | null, timeRange?: { from?: string | null, until?: string | null } | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

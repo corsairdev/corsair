@@ -1,0 +1,744 @@
+displayName: Seam
+domain: seam.co
+description: 'Work with the smart locks, access systems, thermostats, noise sensors, cameras and pools connected
+  to Seam: give someone access for a stay, make door codes, lock and unlock doors, set temperatures and read what
+  happened.'
+category: security
+readmeAuthLine: 'In Seam Console, choose the workspace, open Developer tools > API keys and choose Create API key.
+  A key belongs to one workspace: a key of a sandbox workspace controls virtual devices only, a key of a production
+  workspace controls real ones.'
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: seam_abc123
+  check:
+    op: workspace.get
+overviewNote: 'In Seam Console, choose the workspace, open Developer tools > API keys and choose Create API key.
+  A key belongs to one workspace: a key of a sandbox workspace controls virtual devices only, a key of a production
+  workspace controls real ones.
+
+
+  A key can open every door in its workspace, so give it only to agents you trust with that. Unlocking and locking,
+  every change to who may enter, and every change that a thermostat or pool acts on are marked destructive: permission
+  mode cautious asks a person before each of them, strict refuses them.
+
+
+  Start with devices.list or entrances.list for ids. To let someone in, accessGrants.create is the way Seam recommends:
+  it takes the person, the doors or spaces, a start and an end, and makes a door code, key card or mobile key. A
+  grant or code without an end stays valid until you delete it. A deleted code or key can go on working until its
+  lock has removed it, so check before you say that someone is out.
+
+
+  Devices answer late. Many operations return an action attempt that is still pending: call actionAttempts.get until
+  its status is success or error before you say that it is done.
+
+
+  Lists that have more pages return pagination.next_page_cursor: pass it back as page_cursor. Door codes are part
+  of the replies. Sign-in tokens of client sessions are shown only by clientSessions.create and clientSessions.getOrCreate,
+  and links that open doors only by accessMethods.get, instantKeys.get and userIdentities.generateInstantKey.
+
+
+  Events are signed. Corsair creates one webhook with 71 event types. Events carry ids, not codes or names. Seam
+  bills for each managed device.
+
+
+  [Seam API reference](https://www.seam.co/docs/api)'
+examples:
+  read:
+    path: devices.list
+    title: Find the locks at the lake house
+    args:
+      search: lake house
+  write:
+    path: accessGrants.create
+    title: Give a guest a door code for their stay
+    args:
+      user_identity:
+        full_name: Jane Doe
+        email_address: jane@example.com
+      device_ids:
+      - b3c4d5e6-f7a8-49bc-8ef1-23456789abcd
+      requested_access_methods:
+      - mode: code
+      starts_at: '2027-06-01T15:00:00Z'
+      ends_at: '2027-06-04T11:00:00Z'
+apiExamples:
+  accessCodes.create:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      ends_at: '2027-06-04T11:00:00Z'
+      starts_at: '2027-06-01T15:00:00Z'
+      name: Jane Doe
+  accessCodes.createMultiple:
+    args:
+      device_ids:
+      - 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      ends_at: '2027-06-04T11:00:00Z'
+      starts_at: '2027-06-01T15:00:00Z'
+      name: Cleaner
+  accessCodes.delete:
+    args:
+      access_code_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessCodes.suggest:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessCodes.get:
+    args:
+      access_code_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  accessCodes.list:
+    args: {}
+  accessCodes.pullBackup:
+    args:
+      access_code_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  sandbox.createCodeOutsideSeam:
+    args:
+      code: '4871'
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      name: Example
+  unmanagedAccessCodes.takeOver:
+    args:
+      access_code_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  unmanagedAccessCodes.delete:
+    args:
+      access_code_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  unmanagedAccessCodes.get:
+    args:
+      access_code_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  unmanagedAccessCodes.list:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  unmanagedAccessCodes.update:
+    args:
+      access_code_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      is_managed: true
+  accessCodes.update:
+    args:
+      access_code_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      ends_at: '2027-06-05T11:00:00Z'
+  accessCodes.updateMultiple:
+    args:
+      common_code_key: cleaning
+      ends_at: '2027-06-05T11:00:00Z'
+  accessGrants.create:
+    args:
+      requested_access_methods:
+      - mode: code
+      user_identity:
+        full_name: Jane Doe
+        email_address: jane@example.com
+      device_ids:
+      - b3c4d5e6-f7a8-49bc-8ef1-23456789abcd
+      starts_at: '2027-06-01T15:00:00Z'
+      ends_at: '2027-06-04T11:00:00Z'
+  accessGrants.delete:
+    args:
+      access_grant_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessGrants.get:
+    args:
+      access_grant_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  accessGrants.getRelated:
+    args:
+      access_grant_ids:
+      - 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  accessGrants.list:
+    args: {}
+  accessGrants.addMethods:
+    args:
+      access_grant_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      requested_access_methods:
+      - code: '4871'
+        instant_key_max_use_count: 25
+        mode: code
+  unmanagedAccessGrants.get:
+    args:
+      access_grant_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  unmanagedAccessGrants.list:
+    args: {}
+  unmanagedAccessGrants.update:
+    args:
+      access_grant_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      is_managed: true
+  accessGrants.update:
+    args:
+      access_grant_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+      ends_at: '2027-06-05T11:00:00Z'
+  accessMethods.assignCard:
+    args:
+      access_method_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      card_number: '1234567890'
+  accessMethods.delete:
+    args:
+      access_method_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessMethods.encodeCard:
+    args:
+      access_method_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_encoder_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessMethods.get:
+    args:
+      access_method_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessMethods.getQrCode:
+    args:
+      access_method_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessMethods.getRelated:
+    args:
+      access_method_ids:
+      - 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessMethods.list:
+    args: {}
+  accessMethods.unlock:
+    args:
+      access_method_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_entrance_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  unmanagedAccessMethods.get:
+    args:
+      access_method_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  unmanagedAccessMethods.list:
+    args:
+      access_grant_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessGroups.delete:
+    args:
+      acs_access_group_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessGroups.get:
+    args:
+      acs_access_group_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessGroups.list:
+    args: {}
+  accessGroups.listEntrances:
+    args:
+      acs_access_group_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  accessGroups.listUsers:
+    args:
+      acs_access_group_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  credentials.assign:
+    args:
+      acs_credential_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  credentials.create:
+    args:
+      access_method: code
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  credentials.delete:
+    args:
+      acs_credential_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  credentials.get:
+    args:
+      acs_credential_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  credentials.list:
+    args: {}
+  credentials.listEntrances:
+    args:
+      acs_credential_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  credentials.unassign:
+    args:
+      acs_credential_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  credentials.update:
+    args:
+      acs_credential_id: abc123
+  encoders.encode:
+    args:
+      acs_encoder_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_credential_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  encoders.get:
+    args:
+      acs_encoder_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  encoders.list:
+    args: {}
+  encoders.scan:
+    args:
+      acs_encoder_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  encoders.scanToAssign:
+    args:
+      acs_encoder_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  entrances.get:
+    args:
+      acs_entrance_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  entrances.grantAccess:
+    args:
+      acs_entrance_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  entrances.list:
+    args: {}
+  entrances.listCredentials:
+    args:
+      acs_entrance_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  entrances.unlock:
+    args:
+      acs_credential_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_entrance_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  systems.get:
+    args:
+      acs_system_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  systems.list:
+    args: {}
+  systems.listCredentialManagers:
+    args:
+      acs_system_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  systemUsers.addToGroup:
+    args:
+      acs_access_group_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_user_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  systemUsers.create:
+    args:
+      acs_system_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      full_name: Jane Doe
+  systemUsers.delete:
+    args:
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  systemUsers.get:
+    args:
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  systemUsers.list:
+    args: {}
+  systemUsers.listEntrances:
+    args:
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  systemUsers.removeFromGroup:
+    args:
+      acs_access_group_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  systemUsers.revokeAll:
+    args:
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  systemUsers.suspend:
+    args:
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  systemUsers.unsuspend:
+    args:
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  systemUsers.update:
+    args:
+      acs_user_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+      full_name: Jane Doe
+  actionAttempts.get:
+    args:
+      action_attempt_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  actionAttempts.list:
+    args: {}
+  cameras.getClip:
+    args:
+      event_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  cameras.getImage:
+    args:
+      event_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  clientSessions.create:
+    args:
+      user_identity_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  clientSessions.delete:
+    args:
+      client_session_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  clientSessions.get:
+    args:
+      client_session_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  clientSessions.getOrCreate:
+    args:
+      user_identity_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  clientSessions.grantAccess:
+    args:
+      client_session_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+      user_identity_id: 7b1a2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+  clientSessions.list:
+    args: {}
+  clientSessions.revoke:
+    args:
+      client_session_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  connectWebviews.create:
+    args: {}
+  connectWebviews.delete:
+    args:
+      connect_webview_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  connectWebviews.get:
+    args:
+      connect_webview_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  connectWebviews.list:
+    args: {}
+  connectWebviews.reconnect:
+    args:
+      connected_account_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  connectedAccounts.delete:
+    args:
+      connected_account_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  connectedAccounts.get:
+    args:
+      connected_account_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  connectedAccounts.list:
+    args: {}
+  sandbox.disconnectAccount:
+    args:
+      connected_account_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  connectedAccounts.sync:
+    args:
+      connected_account_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  connectedAccounts.update:
+    args:
+      connected_account_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      display_name: Lake houses
+  devices.get:
+    args:
+      device_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  devices.list:
+    args: {}
+  devices.listProviders:
+    args: {}
+  sandbox.connectDevice:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  sandbox.disconnectDevice:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  sandbox.removeDevice:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  unmanagedDevices.get:
+    args:
+      device_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  unmanagedDevices.list:
+    args: {}
+  unmanagedDevices.update:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  devices.update:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      name: Front door
+  devices.setManaged:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      is_managed: false
+  events.get:
+    args:
+      event_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  events.list:
+    args:
+      since: '2027-06-01T00:00:00Z'
+  instantKeys.delete:
+    args:
+      instant_key_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  instantKeys.get:
+    args:
+      instant_key_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  instantKeys.list:
+    args: {}
+  locks.setAutoLock:
+    args:
+      auto_lock_enabled: true
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      auto_lock_delay_seconds: 30
+  locks.list:
+    args: {}
+  locks.lock:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  sandbox.enterCode:
+    args:
+      code: '4871'
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  sandbox.lockByKeypad:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  locks.unlock:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  noiseSensors.list:
+    args: {}
+  noiseThresholds.create:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      ends_daily_at: 07:00:00[America/Los_Angeles]
+      starts_daily_at: 22:00:00[America/Los_Angeles]
+  noiseThresholds.delete:
+    args:
+      noise_threshold_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  noiseThresholds.get:
+    args:
+      noise_threshold_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  noiseThresholds.list:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  noiseThresholds.update:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      noise_threshold_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  sandbox.triggerNoise:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  phones.deactivate:
+    args:
+      device_id: abc123
+  phones.get:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  phones.list:
+    args: {}
+  sandbox.createPhone:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  pools.heat:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      heating_set_point_celsius: 28
+  pools.list:
+    args: {}
+  poolSchedules.create:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      ends_at: '2027-06-04T11:00:00Z'
+      starts_at: '2027-06-01T10:00:00Z'
+      temperature_setting:
+        heating_set_point_celsius: 28
+  poolSchedules.delete:
+    args:
+      pool_schedule_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  poolSchedules.get:
+    args:
+      pool_schedule_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  poolSchedules.list:
+    args: {}
+  poolSchedules.update:
+    args:
+      pool_schedule_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      ends_at: '2027-06-05T11:00:00Z'
+      temperature_setting:
+        heating_set_point_celsius: 28
+  pools.turnOff:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  spaces.addEntrances:
+    args:
+      acs_entrance_ids:
+      - 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      space_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  spaces.addAccount:
+    args:
+      connected_account_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      space_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  spaces.addDevices:
+    args:
+      device_ids:
+      - 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      space_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  spaces.create:
+    args:
+      name: Example
+  spaces.delete:
+    args:
+      space_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  spaces.get:
+    args:
+      space_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  spaces.getRelated:
+    args:
+      space_ids:
+      - 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  spaces.list:
+    args: {}
+  spaces.removeEntrances:
+    args:
+      space_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_entrance_ids:
+      - 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  spaces.removeAccount:
+    args:
+      space_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      connected_account_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  spaces.removeDevices:
+    args:
+      space_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      device_ids:
+      - 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  spaces.update:
+    args:
+      space_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+      name: Room 101
+  thermostats.activatePreset:
+    args:
+      climate_preset_key: Away
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostats.activateWeeklyProgram:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostats.cool:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      cooling_set_point_celsius: 25
+  thermostats.createPreset:
+    args:
+      climate_preset_key: Away
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  dailyPrograms.create:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      name: Example
+      periods:
+      - climate_preset_key: Away
+        starts_at_time: 07:00:00
+  dailyPrograms.delete:
+    args:
+      thermostat_daily_program_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  dailyPrograms.update:
+    args:
+      name: Example
+      periods:
+      - climate_preset_key: Away
+        starts_at_time: 07:00:00
+      thermostat_daily_program_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostats.deletePreset:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      climate_preset_key: Away
+  thermostats.heat:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      heating_set_point_celsius: 20
+  thermostats.heatCool:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      heating_set_point_celsius: 20
+      cooling_set_point_celsius: 25
+  thermostats.list:
+    args: {}
+  thermostats.turnOff:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostatSchedules.create:
+    args:
+      climate_preset_key: Away
+      device_id: abc123
+      ends_at: '2026-12-01T10:00:00Z'
+      starts_at: '2026-12-01T10:00:00Z'
+  thermostatSchedules.delete:
+    args:
+      thermostat_schedule_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostatSchedules.get:
+    args:
+      thermostat_schedule_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostatSchedules.list:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostatSchedules.update:
+    args:
+      thermostat_schedule_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      ends_at: '2027-06-05T11:00:00Z'
+  thermostats.setFallbackPreset:
+    args:
+      climate_preset_key: Away
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostats.setFanMode:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostats.setMode:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      hvac_mode_setting: heat
+      heating_set_point_celsius: 20
+  thermostats.setAlertRange:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      lower_limit_celsius: 16
+      upper_limit_celsius: 28
+  sandbox.adjustThermostat:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      hvac_mode: heat
+      heating_set_point_celsius: 20
+  sandbox.reachTemperature:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostats.updatePreset:
+    args:
+      climate_preset_key: Away
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  thermostats.setWeeklyProgram:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.addSystemUser:
+    args:
+      acs_user_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      user_identity_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  userIdentities.create:
+    args: {}
+  userIdentities.delete:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.generateInstantKey:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.get:
+    args:
+      user_identity_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+  userIdentities.grantDevice:
+    args:
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.list:
+    args: {}
+  userIdentities.listDevices:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.listEntrances:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.listSystems:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.listSystemUsers:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.merge:
+    args:
+      user_identity_id: 0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11
+      merged_user_identity_ids:
+      - 7b1a2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+  userIdentities.removeSystemUser:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      acs_user_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.revokeDevice:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      device_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  unmanagedUserIdentities.get:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  unmanagedUserIdentities.list:
+    args: {}
+  unmanagedUserIdentities.update:
+    args:
+      is_managed: true
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  userIdentities.update:
+    args:
+      user_identity_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      full_name: Jane Doe
+  webhooks.create:
+    args:
+      event_types:
+      - lock.unlocked
+      url: https://example.com/seam
+  webhooks.delete:
+    args:
+      webhook_id: abc123
+  webhooks.get:
+    args:
+      webhook_id: abc123
+  webhooks.list:
+    args: {}
+  webhooks.update:
+    args:
+      event_types:
+      - lock.unlocked
+      webhook_id: abc123
+  workspace.get:
+    args: {}
+  workspace.list:
+    args: {}
+  workspace.resetSandbox:
+    args: {}
+  workspace.update:
+    args:
+      name: Lake houses

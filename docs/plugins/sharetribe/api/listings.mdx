@@ -1,0 +1,1058 @@
+---
+title: "Sharetribe API: Listings"
+sidebarTitle: "Listings"
+description: "Sharetribe API reference for Listings: 9 `sharetribe.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sharetribe API reference](/plugins/sharetribe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`listings.approve`
+
+Approve a listing that waits for approval, which publishes it. Sharetribe emails the author, unless that notification is switched off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.listings.approve({
+	body: { id: 'c6ff7190-bdf7-47a0-8a2b-e3136e74334f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    description?: string | null,
+    deleted?: boolean | null,
+    geolocation?: {
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    state?: string | null,
+    title?: string | null,
+    availabilityPlan?: {
+      type?: string | null,
+      entries?: {
+        dayOfWeek?: string | null,
+        seats?: number | string | null
+      }[] | null
+    } | null,
+    privateData?: Record<string, JsonValue> | null,
+    publicData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## close
+
+`listings.close`
+
+Close a listing, so people no longer find it. It can still be opened by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.listings.close({
+	body: { id: 'c6ff7190-bdf7-47a0-8a2b-e3136e74334f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    description?: string | null,
+    deleted?: boolean | null,
+    geolocation?: {
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    state?: string | null,
+    title?: string | null,
+    availabilityPlan?: {
+      type?: string | null,
+      entries?: {
+        dayOfWeek?: string | null,
+        seats?: number | string | null
+      }[] | null
+    } | null,
+    privateData?: Record<string, JsonValue> | null,
+    publicData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`listings.create`
+
+Create a listing. Published ones are on the marketplace at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.listings.create({
+	body: {
+		title: 'Very good item',
+		authorId: '7966463a-1b15-4931-b056-27a546dd12bb',
+		state: 'published',
+		description: 'Brand new track bike.',
+		geolocation: { lat: 40.64542, lng: -74.08508 },
+		privateData: { externalServiceId: 'new-service-id-4324' },
+		publicData: {
+			address: { country: 'USA' },
+			category: 'track',
+			gears: 22,
+		},
+		metadata: { verified: true, promoted: false, rating: 4 },
+		images: ['f8afadaa-dd4f-4536-b9a7-b405834dc25d'],
+	},
+	include: ['images'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related resources to return too, such as images. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  authorId: string,
+  geolocation?: {
+    lat: number,
+    lng: number
+  },
+  price?: {
+    amount: number,
+    currency: string
+  },
+  availabilityPlan?: {
+    type: availability-plan/day | availability-plan/time,
+    timezone?: string,
+    entries: {
+      dayOfWeek: mon | tue | wed | thu | fri | sat | sun,
+      seats: number,
+      startTime?: string,
+      endTime?: string
+    }[]
+  },
+  images?: string[],
+  protectedFileAttachments?: {
+    fileId: string
+  }[],
+  publicData?: Record<string, JsonValue>,
+  privateData?: Record<string, JsonValue>,
+  metadata?: Record<string, JsonValue>,
+  state: published | pendingApproval
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    description?: string | null,
+    deleted?: boolean | null,
+    geolocation?: {
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    state?: string | null,
+    title?: string | null,
+    availabilityPlan?: {
+      type?: string | null,
+      entries?: {
+        dayOfWeek?: string | null,
+        seats?: number | string | null
+      }[] | null
+    } | null,
+    privateData?: Record<string, JsonValue> | null,
+    publicData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPending
+
+`listings.createPending`
+
+Create a listing that waits for approval. Nobody else sees it before listings.approve.
+
+**Risk:** `write`
+
+```ts
+await corsair.sharetribe.api.listings.createPending({
+	body: {
+		title: 'Very good item',
+		authorId: '7966463a-1b15-4931-b056-27a546dd12bb',
+		description: 'Brand new track bike.',
+		geolocation: { lat: 40.64542, lng: -74.08508 },
+		privateData: { externalServiceId: 'new-service-id-4324' },
+		publicData: {
+			address: { country: 'USA' },
+			category: 'track',
+			gears: 22,
+		},
+		metadata: { verified: true, promoted: false, rating: 4 },
+		images: ['f8afadaa-dd4f-4536-b9a7-b405834dc25d'],
+		price: { amount: 1590, currency: 'USD' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related resources to return too, such as images. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  authorId: string,
+  geolocation?: {
+    lat: number,
+    lng: number
+  },
+  price?: {
+    amount: number,
+    currency: string
+  },
+  availabilityPlan?: {
+    type: availability-plan/day | availability-plan/time,
+    timezone?: string,
+    entries: {
+      dayOfWeek: mon | tue | wed | thu | fri | sat | sun,
+      seats: number,
+      startTime?: string,
+      endTime?: string
+    }[]
+  },
+  images?: string[],
+  protectedFileAttachments?: {
+    fileId: string
+  }[],
+  publicData?: Record<string, JsonValue>,
+  privateData?: Record<string, JsonValue>,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    description?: string | null,
+    deleted?: boolean | null,
+    geolocation?: {
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    state?: string | null,
+    title?: string | null,
+    availabilityPlan?: {
+      type?: string | null,
+      entries?: {
+        dayOfWeek?: string | null,
+        seats?: number | string | null
+      }[] | null
+    } | null,
+    privateData?: Record<string, JsonValue> | null,
+    publicData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`listings.get`
+
+Read one listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.listings.get({ id: 'c6ff7190-bdf7-47a0-8a2b-e3136e74334f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string[]` | No | Related resources to return too, such as author, images or currentStock. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    description?: string | null,
+    deleted?: boolean | null,
+    geolocation?: {
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    state?: string | null,
+    title?: string | null,
+    availabilityPlan?: {
+      type?: string | null,
+      entries?: {
+        dayOfWeek?: string | null,
+        seats?: number | string | null
+      }[] | null
+    } | null,
+    privateData?: Record<string, JsonValue> | null,
+    publicData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`listings.list`
+
+Search listings by author, state, words, place, price, free dates or extended data, newest first. It returns 100 at a time: pass page for more. Searches by time or with minDuration return one page only.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.listings.list({
+	states: ['published'],
+	price: '1400,1600',
+	publicData: { gears: ',23' },
+	include: ['author', 'images'],
+	fields: {
+		image: ['variants.default'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorId` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+| `states` | `(draft \| pendingApproval \| published \| closed)[]` | No | All of them if you leave it out. |
+| `createdAtStart` | `string` | No | — |
+| `createdAtEnd` | `string` | No | — |
+| `keywords` | `string` | No | Searches title, description and text fields. |
+| `origin` | `string` | No | Latitude and longitude, such as 40.12,-70.33. The nearest come first. |
+| `bounds` | `string` | No | A box as NE latitude, NE longitude, SW latitude, SW longitude. |
+| `price` | `string` | No | In cents or the like: 1400, or a range from,below such as 1400,1600 or 1400, |
+| `start` | `string` | No | Only listings that are free from here to end. |
+| `end` | `string` | No | — |
+| `seats` | `number` | No | — |
+| `availability` | `day-full \| day-partial \| time-full \| time-partial` | No | — |
+| `minDuration` | `number` | No | Days for day-partial, minutes for time-partial. |
+| `publicData` | `Record<string, string \| number \| boolean>` | No | Fields of the public data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one. |
+| `metadata` | `Record<string, string \| number \| boolean>` | No | Fields of the metadata that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one. |
+| `sort` | `string` | No | Up to 3 attributes, with a comma between them. The highest or newest comes first, and a minus sign before one turns it around: price,-createdAt. |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | 100 by default. |
+| `include` | `string[]` | No | Related resources to return too, such as author, images, currentStock or protectedFileAttachments.file. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    description?: string | null,
+    deleted?: boolean | null,
+    geolocation?: {
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    state?: string | null,
+    title?: string | null,
+    availabilityPlan?: {
+      type?: string | null,
+      entries?: {
+        dayOfWeek?: string | null,
+        seats?: number | string | null
+      }[] | null
+    } | null,
+    privateData?: Record<string, JsonValue> | null,
+    publicData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  perPage?: number | null,
+  paginationLimit?: number | null,
+  paginationUnsupported?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## open
+
+`listings.open`
+
+Publish a closed listing again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.listings.open({
+	body: { id: 'c6ff7190-bdf7-47a0-8a2b-e3136e74334f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    description?: string | null,
+    deleted?: boolean | null,
+    geolocation?: {
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    state?: string | null,
+    title?: string | null,
+    availabilityPlan?: {
+      type?: string | null,
+      entries?: {
+        dayOfWeek?: string | null,
+        seats?: number | string | null
+      }[] | null
+    } | null,
+    privateData?: Record<string, JsonValue> | null,
+    publicData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`listings.update`
+
+Change a listing with its price, availability, images and files. The plan, images and files you send replace the old ones, and images that are not in the list are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.listings.update({
+	body: {
+		id: 'c6ff7190-bdf7-47a0-8a2b-e3136e74334f',
+		description: 'Brand new track bike.',
+		privateData: { externalServiceId: 'new-service-id-4324' },
+		publicData: {
+			address: { country: 'USA' },
+			category: 'track',
+			rules: null,
+		},
+		metadata: { verified: true, promoted: false, rating: 4 },
+		images: ['f8afadaa-dd4f-4536-b9a7-b405834dc25d'],
+	},
+	include: ['images'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related resources to return too, such as images. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  title?: string,
+  description?: string,
+  geolocation?: {
+    lat: number,
+    lng: number
+  } | null,
+  publicData?: Record<string, JsonValue>,
+  privateData?: Record<string, JsonValue>,
+  metadata?: Record<string, JsonValue>,
+  price?: {
+    amount: number,
+    currency: string
+  } | null,
+  availabilityPlan?: {
+    type: availability-plan/day | availability-plan/time,
+    timezone?: string,
+    entries: {
+      dayOfWeek: mon | tue | wed | thu | fri | sat | sun,
+      seats: number,
+      startTime?: string,
+      endTime?: string
+    }[]
+  } | null,
+  images?: string[],
+  protectedFileAttachments?: {
+    fileId: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    description?: string | null,
+    deleted?: boolean | null,
+    geolocation?: {
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    state?: string | null,
+    title?: string | null,
+    availabilityPlan?: {
+      type?: string | null,
+      entries?: {
+        dayOfWeek?: string | null,
+        seats?: number | string | null
+      }[] | null
+    } | null,
+    privateData?: Record<string, JsonValue> | null,
+    publicData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDetails
+
+`listings.updateDetails`
+
+Change the title, description, place or extended data of a listing. A published listing shows the change at once.
+
+**Risk:** `write`
+
+```ts
+await corsair.sharetribe.api.listings.updateDetails({
+	body: {
+		id: 'c6ff7190-bdf7-47a0-8a2b-e3136e74334f',
+		description: 'Brand new track bike.',
+		privateData: { externalServiceId: 'new-service-id-4324' },
+		publicData: {
+			address: { country: 'USA' },
+			category: 'track',
+			rules: null,
+		},
+		metadata: { verified: true, promoted: false, rating: 4 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related resources to return too, such as images. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  title?: string,
+  description?: string,
+  geolocation?: {
+    lat: number,
+    lng: number
+  } | null,
+  publicData?: Record<string, JsonValue>,
+  privateData?: Record<string, JsonValue>,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    description?: string | null,
+    deleted?: boolean | null,
+    geolocation?: {
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    state?: string | null,
+    title?: string | null,
+    availabilityPlan?: {
+      type?: string | null,
+      entries?: {
+        dayOfWeek?: string | null,
+        seats?: number | string | null
+      }[] | null
+    } | null,
+    privateData?: Record<string, JsonValue> | null,
+    publicData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

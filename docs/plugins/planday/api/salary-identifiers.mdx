@@ -1,0 +1,217 @@
+---
+title: "Planday API: Salary Identifiers"
+sidebarTitle: "Salary Identifiers"
+description: "Planday API reference for Salary Identifiers: 5 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`salaryIdentifiers.get`
+
+Get the ids an employee has in the payroll system.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.salaryIdentifiers.get({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | The employee id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number \| null` | No | — |
+| `salaryIdentifier` | `string \| number \| null` | No | — |
+| `departmentSalaryIdentifiers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departmentSalaryIdentifiers full type">
+
+```text
+{
+  departmentId?: string | number | null,
+  salaryIdentifier?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForDepartment
+
+`salaryIdentifiers.getForDepartment`
+
+Get the payroll id of an employee in a department.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.salaryIdentifiers.getForDepartment({ employeeId: 614517, departmentId: 6324 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique employee identifier |
+| `departmentId` | `string \| number` | Yes | Unique department identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number \| null` | No | — |
+| `departmentId` | `string \| number \| null` | No | — |
+| `salaryIdentifier` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`salaryIdentifiers.list`
+
+List the payroll ids of all employees.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.salaryIdentifiers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  employeeId?: string | number | null,
+  salaryIdentifier?: string | number | null,
+  departmentSalaryIdentifiers?: {
+    departmentId?: string | number | null,
+    salaryIdentifier?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`salaryIdentifiers.set`
+
+Set the ids an employee has in the payroll system. A wrong one can pay the wrong person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.salaryIdentifiers.set({
+	employeeId: 614517,
+	departmentSalaryIdentifiers: [{ departmentId: 6324, salaryIdentifier: 'E-1042' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | The unique employee identifier |
+| `salaryIdentifier` | `string \| null` | No | The salary identifier for the employee |
+| `departmentSalaryIdentifiers` | `object[]` | Yes | The salary identifiers for the departments the employee is associated with |
+
+<AccordionGroup>
+<Accordion title="departmentSalaryIdentifiers full type">
+
+```text
+{
+  departmentId: string | number,
+  salaryIdentifier?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number \| null` | No | — |
+| `salaryIdentifier` | `string \| number \| null` | No | — |
+| `departmentSalaryIdentifiers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departmentSalaryIdentifiers full type">
+
+```text
+{
+  departmentId?: string | number | null,
+  salaryIdentifier?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setForDepartment
+
+`salaryIdentifiers.setForDepartment`
+
+Set the payroll id of an employee in a department. A wrong one can pay the wrong person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.salaryIdentifiers.setForDepartment({ employeeId: 614517, departmentId: 6324, salaryIdentifier: 'E-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique employee identifier |
+| `departmentId` | `string \| number` | Yes | Unique department identifier |
+| `salaryIdentifier` | `string` | Yes | The new salary identifier |
+
+
+
+**Output:** `null`
+
+
+---
+

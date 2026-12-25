@@ -1,0 +1,274 @@
+---
+title: "Snov.io API: Blocklists"
+sidebarTitle: "Blocklists"
+description: "Snov.io API reference for Blocklists: 6 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItems
+
+`blocklists.addItems`
+
+Put emails, domains or LinkedIn profiles on a do-not-email list. Campaigns that use the list stop writing to them, and recipients who are blocked this way stay blocked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.blocklists.addItems({
+	list_id: 25,
+	items: ['john@example.com', 'example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the do-not-email list. |
+| `items` | `string[]` | Yes | 1 to 100 emails, domains or addresses of LinkedIn profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added?: (string | number)[] | null,
+  duplicates?: (string | number)[] | null,
+  rejected?: {
+    item?: string | number | null,
+    reason?: string | number | null
+  }[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`blocklists.create`
+
+Create a do-not-email list.
+
+**Risk:** `write`
+
+```ts
+await corsair.snovio.api.blocklists.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list_id?: string | number | null,
+  name?: string | number | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`blocklists.delete`
+
+Delete a do-not-email list. Campaigns that used it no longer skip the people on it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snovio.api.blocklists.delete({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the do-not-email list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteItems
+
+`blocklists.deleteItems`
+
+Take emails, domains or LinkedIn profiles off a do-not-email list. New campaigns can write to them again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.blocklists.deleteItems({
+	list_id: 25,
+	items: ['john@example.com', 'example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the do-not-email list. |
+| `items` | `string[]` | Yes | 1 to 100 emails, domains or addresses of LinkedIn profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: (string | number)[] | null,
+  not_found?: (string | number)[] | null,
+  rejected?: {
+    item?: string | number | null,
+    reason?: string | number | null
+  }[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blocklists.list`
+
+List do-not-email lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.blocklists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  owner?: string | number | null,
+  total?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`blocklists.listItems`
+
+List the emails, domains and LinkedIn profiles on a do-not-email list.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.blocklists.listItems({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the do-not-email list. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Rows per page. 5000 when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  list_id?: string | number | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | number | null,
+  value?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

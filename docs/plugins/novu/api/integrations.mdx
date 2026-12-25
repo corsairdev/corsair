@@ -1,0 +1,1049 @@
+---
+title: "Novu API: Integrations"
+sidebarTitle: "Integrations"
+description: "Novu API reference for Integrations: 7 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autoConfigure
+
+`integrations.autoConfigure`
+
+Set up a provider's webhook to Novu, so delivery and opens are tracked. It makes a signing key at the provider. The webhook address is left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.integrations.autoConfigure({ integrationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  integration?: Record<string, JsonValue> | null,
+  webhookUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`integrations.create`
+
+Add a provider with its credentials. An active one can send right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.integrations.create({
+	body: {
+		providerId: 'sendgrid',
+		channel: 'email',
+		name: 'Main email',
+		credentials: { apiKey: 'provider-key', from: 'hello@example.org', senderName: 'Acme' },
+		active: true,
+		check: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  identifier?: string,
+  _environmentId?: string | number,
+  providerId?: string | number,
+  channel?: in_app | email | sms | chat | push | tool,
+  kind?: delivery | agent,
+  credentials?: {
+    apiKey?: string,
+    user?: string,
+    secretKey?: string,
+    hmacSecretKeyEncoding?: text | base64 | hex,
+    authMethod?: apiKey | smtp,
+    domain?: string,
+    password?: string,
+    host?: string,
+    port?: string,
+    secure?: boolean,
+    region?: string,
+    accountSid?: string,
+    messageProfileId?: string | number,
+    token?: string,
+    from?: string,
+    senderName?: string,
+    projectName?: string,
+    applicationId?: string | number,
+    clientId?: string | number,
+    requireTls?: boolean,
+    ignoreTls?: boolean,
+    tlsOptions?: Record<string, JsonValue>,
+    baseUrl?: string,
+    webhookUrl?: string,
+    redirectUrl?: string,
+    hmac?: boolean,
+    serviceAccount?: string,
+    ipPoolName?: string,
+    configurationSetName?: string,
+    apiKeyRequestHeader?: string,
+    secretKeyRequestHeader?: string,
+    idPath?: string,
+    datePath?: string,
+    apiToken?: string,
+    authenticateByToken?: boolean,
+    authenticationTokenKey?: string,
+    instanceId?: string | number,
+    alertUid?: string | number,
+    title?: string,
+    imageUrl?: string,
+    state?: string,
+    externalLink?: string,
+    channelId?: string | number,
+    phoneNumberIdentification?: string,
+    accessKey?: string,
+    appSid?: string,
+    senderId?: string | number,
+    tenantId?: string | number,
+    AppIOBaseUrl?: string,
+    signingSecret?: string,
+    outboundIntegrationId?: string | number,
+    outboundConnectedAt?: string,
+    whatsNextCompletedAt?: string,
+    useFromAddressOverride?: boolean,
+    fromAddressOverride?: string,
+    emailSlugPrefix?: string,
+    externalEnvironmentId?: string | number,
+    externalVaultId?: string | number,
+    externalWorkspaceId?: string | number
+  },
+  active?: boolean,
+  check?: boolean,
+  conditions?: {
+    isNegated: boolean,
+    type: BOOLEAN | TEXT | DATE | NUMBER | STATEMENT | LIST | MULTI_LIST | GROUP,
+    value: AND | OR,
+    children: {
+      field: string,
+      value: string,
+      operator: LARGER | SMALLER | LARGER_EQUAL | SMALLER_EQUAL | EQUAL | NOT_EQUAL | ALL_IN | ANY_IN | NOT_IN | BETWEEN | NOT_BETWEEN | LIKE | NOT_LIKE | IN,
+      on: subscriber | payload
+    }[]
+  }[],
+  rules?: Record<string, JsonValue> | null,
+  configurations?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  providerId?: string | number | null,
+  channel?: string | null,
+  kind?: string | null,
+  credentials?: {
+    apiKey?: string | null,
+    user?: string | null,
+    secretKey?: string | null,
+    hmacSecretKeyEncoding?: string | null,
+    authMethod?: string | null,
+    domain?: string | null,
+    password?: string | null,
+    host?: string | null,
+    port?: string | null,
+    secure?: boolean | null,
+    region?: string | null,
+    accountSid?: string | null,
+    messageProfileId?: string | number | null,
+    token?: string | null,
+    from?: string | null,
+    senderName?: string | null,
+    projectName?: string | null,
+    applicationId?: string | number | null,
+    clientId?: string | number | null,
+    requireTls?: boolean | null,
+    ignoreTls?: boolean | null,
+    tlsOptions?: Record<string, JsonValue> | null,
+    baseUrl?: string | null,
+    webhookUrl?: string | null,
+    redirectUrl?: string | null,
+    hmac?: boolean | null,
+    serviceAccount?: string | null,
+    ipPoolName?: string | null,
+    configurationSetName?: string | null,
+    apiKeyRequestHeader?: string | null,
+    secretKeyRequestHeader?: string | null,
+    idPath?: string | null,
+    datePath?: string | null,
+    apiToken?: string | null,
+    authenticateByToken?: boolean | null,
+    authenticationTokenKey?: string | null,
+    instanceId?: string | number | null,
+    alertUid?: string | number | null,
+    title?: string | null,
+    imageUrl?: string | null,
+    state?: string | null,
+    externalLink?: string | null,
+    channelId?: string | number | null,
+    phoneNumberIdentification?: string | null,
+    accessKey?: string | null,
+    appSid?: string | null,
+    senderId?: string | number | null,
+    tenantId?: string | number | null,
+    AppIOBaseUrl?: string | null,
+    signingSecret?: string | null,
+    outboundIntegrationId?: string | number | null,
+    outboundConnectedAt?: string | null,
+    whatsNextCompletedAt?: string | null,
+    useFromAddressOverride?: boolean | null,
+    fromAddressOverride?: string | null,
+    emailSlugPrefix?: string | null,
+    externalEnvironmentId?: string | number | null,
+    externalVaultId?: string | number | null,
+    externalWorkspaceId?: string | number | null
+  } | null,
+  configurations?: {
+    inboundWebhookEnabled?: boolean | null,
+    inboundWebhookSigningKey?: string | null,
+    payloadSchema?: string | null
+  } | null,
+  active?: boolean | null,
+  deleted?: boolean | null,
+  deletedAt?: string | null,
+  deletedBy?: string | null,
+  primary?: boolean | null,
+  conditions?: {
+    isNegated?: boolean | null,
+    type?: string | null,
+    value?: string | null,
+    children?: {
+      field?: string | null,
+      value?: string | null,
+      operator?: string | null,
+      on?: string | null
+    }[] | null
+  }[] | null,
+  rules?: Record<string, JsonValue> | null,
+  verificationError?: {
+    message?: string | null,
+    checkedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+List the email, SMS, push, chat and in-app providers. Credentials are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.integrations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  providerId?: string | number | null,
+  channel?: string | null,
+  kind?: string | null,
+  credentials?: {
+    apiKey?: string | null,
+    user?: string | null,
+    secretKey?: string | null,
+    hmacSecretKeyEncoding?: string | null,
+    authMethod?: string | null,
+    domain?: string | null,
+    password?: string | null,
+    host?: string | null,
+    port?: string | null,
+    secure?: boolean | null,
+    region?: string | null,
+    accountSid?: string | null,
+    messageProfileId?: string | number | null,
+    token?: string | null,
+    from?: string | null,
+    senderName?: string | null,
+    projectName?: string | null,
+    applicationId?: string | number | null,
+    clientId?: string | number | null,
+    requireTls?: boolean | null,
+    ignoreTls?: boolean | null,
+    tlsOptions?: Record<string, JsonValue> | null,
+    baseUrl?: string | null,
+    webhookUrl?: string | null,
+    redirectUrl?: string | null,
+    hmac?: boolean | null,
+    serviceAccount?: string | null,
+    ipPoolName?: string | null,
+    configurationSetName?: string | null,
+    apiKeyRequestHeader?: string | null,
+    secretKeyRequestHeader?: string | null,
+    idPath?: string | null,
+    datePath?: string | null,
+    apiToken?: string | null,
+    authenticateByToken?: boolean | null,
+    authenticationTokenKey?: string | null,
+    instanceId?: string | number | null,
+    alertUid?: string | number | null,
+    title?: string | null,
+    imageUrl?: string | null,
+    state?: string | null,
+    externalLink?: string | null,
+    channelId?: string | number | null,
+    phoneNumberIdentification?: string | null,
+    accessKey?: string | null,
+    appSid?: string | null,
+    senderId?: string | number | null,
+    tenantId?: string | number | null,
+    AppIOBaseUrl?: string | null,
+    signingSecret?: string | null,
+    outboundIntegrationId?: string | number | null,
+    outboundConnectedAt?: string | null,
+    whatsNextCompletedAt?: string | null,
+    useFromAddressOverride?: boolean | null,
+    fromAddressOverride?: string | null,
+    emailSlugPrefix?: string | null,
+    externalEnvironmentId?: string | number | null,
+    externalVaultId?: string | number | null,
+    externalWorkspaceId?: string | number | null
+  } | null,
+  configurations?: {
+    inboundWebhookEnabled?: boolean | null,
+    inboundWebhookSigningKey?: string | null,
+    payloadSchema?: string | null
+  } | null,
+  active?: boolean | null,
+  deleted?: boolean | null,
+  deletedAt?: string | null,
+  deletedBy?: string | null,
+  primary?: boolean | null,
+  conditions?: {
+    isNegated?: boolean | null,
+    type?: string | null,
+    value?: string | null,
+    children?: {
+      field?: string | null,
+      value?: string | null,
+      operator?: string | null,
+      on?: string | null
+    }[] | null
+  }[] | null,
+  rules?: Record<string, JsonValue> | null,
+  verificationError?: {
+    message?: string | null,
+    checkedAt?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActive
+
+`integrations.listActive`
+
+List the providers that are turned on. Credentials are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.integrations.listActive({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  providerId?: string | number | null,
+  channel?: string | null,
+  kind?: string | null,
+  credentials?: {
+    apiKey?: string | null,
+    user?: string | null,
+    secretKey?: string | null,
+    hmacSecretKeyEncoding?: string | null,
+    authMethod?: string | null,
+    domain?: string | null,
+    password?: string | null,
+    host?: string | null,
+    port?: string | null,
+    secure?: boolean | null,
+    region?: string | null,
+    accountSid?: string | null,
+    messageProfileId?: string | number | null,
+    token?: string | null,
+    from?: string | null,
+    senderName?: string | null,
+    projectName?: string | null,
+    applicationId?: string | number | null,
+    clientId?: string | number | null,
+    requireTls?: boolean | null,
+    ignoreTls?: boolean | null,
+    tlsOptions?: Record<string, JsonValue> | null,
+    baseUrl?: string | null,
+    webhookUrl?: string | null,
+    redirectUrl?: string | null,
+    hmac?: boolean | null,
+    serviceAccount?: string | null,
+    ipPoolName?: string | null,
+    configurationSetName?: string | null,
+    apiKeyRequestHeader?: string | null,
+    secretKeyRequestHeader?: string | null,
+    idPath?: string | null,
+    datePath?: string | null,
+    apiToken?: string | null,
+    authenticateByToken?: boolean | null,
+    authenticationTokenKey?: string | null,
+    instanceId?: string | number | null,
+    alertUid?: string | number | null,
+    title?: string | null,
+    imageUrl?: string | null,
+    state?: string | null,
+    externalLink?: string | null,
+    channelId?: string | number | null,
+    phoneNumberIdentification?: string | null,
+    accessKey?: string | null,
+    appSid?: string | null,
+    senderId?: string | number | null,
+    tenantId?: string | number | null,
+    AppIOBaseUrl?: string | null,
+    signingSecret?: string | null,
+    outboundIntegrationId?: string | number | null,
+    outboundConnectedAt?: string | null,
+    whatsNextCompletedAt?: string | null,
+    useFromAddressOverride?: boolean | null,
+    fromAddressOverride?: string | null,
+    emailSlugPrefix?: string | null,
+    externalEnvironmentId?: string | number | null,
+    externalVaultId?: string | number | null,
+    externalWorkspaceId?: string | number | null
+  } | null,
+  configurations?: {
+    inboundWebhookEnabled?: boolean | null,
+    inboundWebhookSigningKey?: string | null,
+    payloadSchema?: string | null
+  } | null,
+  active?: boolean | null,
+  deleted?: boolean | null,
+  deletedAt?: string | null,
+  deletedBy?: string | null,
+  primary?: boolean | null,
+  conditions?: {
+    isNegated?: boolean | null,
+    type?: string | null,
+    value?: string | null,
+    children?: {
+      field?: string | null,
+      value?: string | null,
+      operator?: string | null,
+      on?: string | null
+    }[] | null
+  }[] | null,
+  rules?: Record<string, JsonValue> | null,
+  verificationError?: {
+    message?: string | null,
+    checkedAt?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`integrations.remove`
+
+Delete a provider. Its messages fail or go through another one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.integrations.remove({ integrationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  providerId?: string | number | null,
+  channel?: string | null,
+  kind?: string | null,
+  credentials?: {
+    apiKey?: string | null,
+    user?: string | null,
+    secretKey?: string | null,
+    hmacSecretKeyEncoding?: string | null,
+    authMethod?: string | null,
+    domain?: string | null,
+    password?: string | null,
+    host?: string | null,
+    port?: string | null,
+    secure?: boolean | null,
+    region?: string | null,
+    accountSid?: string | null,
+    messageProfileId?: string | number | null,
+    token?: string | null,
+    from?: string | null,
+    senderName?: string | null,
+    projectName?: string | null,
+    applicationId?: string | number | null,
+    clientId?: string | number | null,
+    requireTls?: boolean | null,
+    ignoreTls?: boolean | null,
+    tlsOptions?: Record<string, JsonValue> | null,
+    baseUrl?: string | null,
+    webhookUrl?: string | null,
+    redirectUrl?: string | null,
+    hmac?: boolean | null,
+    serviceAccount?: string | null,
+    ipPoolName?: string | null,
+    configurationSetName?: string | null,
+    apiKeyRequestHeader?: string | null,
+    secretKeyRequestHeader?: string | null,
+    idPath?: string | null,
+    datePath?: string | null,
+    apiToken?: string | null,
+    authenticateByToken?: boolean | null,
+    authenticationTokenKey?: string | null,
+    instanceId?: string | number | null,
+    alertUid?: string | number | null,
+    title?: string | null,
+    imageUrl?: string | null,
+    state?: string | null,
+    externalLink?: string | null,
+    channelId?: string | number | null,
+    phoneNumberIdentification?: string | null,
+    accessKey?: string | null,
+    appSid?: string | null,
+    senderId?: string | number | null,
+    tenantId?: string | number | null,
+    AppIOBaseUrl?: string | null,
+    signingSecret?: string | null,
+    outboundIntegrationId?: string | number | null,
+    outboundConnectedAt?: string | null,
+    whatsNextCompletedAt?: string | null,
+    useFromAddressOverride?: boolean | null,
+    fromAddressOverride?: string | null,
+    emailSlugPrefix?: string | null,
+    externalEnvironmentId?: string | number | null,
+    externalVaultId?: string | number | null,
+    externalWorkspaceId?: string | number | null
+  } | null,
+  configurations?: {
+    inboundWebhookEnabled?: boolean | null,
+    inboundWebhookSigningKey?: string | null,
+    payloadSchema?: string | null
+  } | null,
+  active?: boolean | null,
+  deleted?: boolean | null,
+  deletedAt?: string | null,
+  deletedBy?: string | null,
+  primary?: boolean | null,
+  conditions?: {
+    isNegated?: boolean | null,
+    type?: string | null,
+    value?: string | null,
+    children?: {
+      field?: string | null,
+      value?: string | null,
+      operator?: string | null,
+      on?: string | null
+    }[] | null
+  }[] | null,
+  rules?: Record<string, JsonValue> | null,
+  verificationError?: {
+    message?: string | null,
+    checkedAt?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPrimary
+
+`integrations.setPrimary`
+
+Make a provider the one its channel uses first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.integrations.setPrimary({ integrationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  providerId?: string | number | null,
+  channel?: string | null,
+  kind?: string | null,
+  credentials?: {
+    apiKey?: string | null,
+    user?: string | null,
+    secretKey?: string | null,
+    hmacSecretKeyEncoding?: string | null,
+    authMethod?: string | null,
+    domain?: string | null,
+    password?: string | null,
+    host?: string | null,
+    port?: string | null,
+    secure?: boolean | null,
+    region?: string | null,
+    accountSid?: string | null,
+    messageProfileId?: string | number | null,
+    token?: string | null,
+    from?: string | null,
+    senderName?: string | null,
+    projectName?: string | null,
+    applicationId?: string | number | null,
+    clientId?: string | number | null,
+    requireTls?: boolean | null,
+    ignoreTls?: boolean | null,
+    tlsOptions?: Record<string, JsonValue> | null,
+    baseUrl?: string | null,
+    webhookUrl?: string | null,
+    redirectUrl?: string | null,
+    hmac?: boolean | null,
+    serviceAccount?: string | null,
+    ipPoolName?: string | null,
+    configurationSetName?: string | null,
+    apiKeyRequestHeader?: string | null,
+    secretKeyRequestHeader?: string | null,
+    idPath?: string | null,
+    datePath?: string | null,
+    apiToken?: string | null,
+    authenticateByToken?: boolean | null,
+    authenticationTokenKey?: string | null,
+    instanceId?: string | number | null,
+    alertUid?: string | number | null,
+    title?: string | null,
+    imageUrl?: string | null,
+    state?: string | null,
+    externalLink?: string | null,
+    channelId?: string | number | null,
+    phoneNumberIdentification?: string | null,
+    accessKey?: string | null,
+    appSid?: string | null,
+    senderId?: string | number | null,
+    tenantId?: string | number | null,
+    AppIOBaseUrl?: string | null,
+    signingSecret?: string | null,
+    outboundIntegrationId?: string | number | null,
+    outboundConnectedAt?: string | null,
+    whatsNextCompletedAt?: string | null,
+    useFromAddressOverride?: boolean | null,
+    fromAddressOverride?: string | null,
+    emailSlugPrefix?: string | null,
+    externalEnvironmentId?: string | number | null,
+    externalVaultId?: string | number | null,
+    externalWorkspaceId?: string | number | null
+  } | null,
+  configurations?: {
+    inboundWebhookEnabled?: boolean | null,
+    inboundWebhookSigningKey?: string | null,
+    payloadSchema?: string | null
+  } | null,
+  active?: boolean | null,
+  deleted?: boolean | null,
+  deletedAt?: string | null,
+  deletedBy?: string | null,
+  primary?: boolean | null,
+  conditions?: {
+    isNegated?: boolean | null,
+    type?: string | null,
+    value?: string | null,
+    children?: {
+      field?: string | null,
+      value?: string | null,
+      operator?: string | null,
+      on?: string | null
+    }[] | null
+  }[] | null,
+  rules?: Record<string, JsonValue> | null,
+  verificationError?: {
+    message?: string | null,
+    checkedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`integrations.update`
+
+Change a provider's name, credentials, conditions or whether it is on. Credentials you send replace the old ones as a whole.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.integrations.update({
+	integrationId: '507f1f77bcf86cd799439011',
+	body: { active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  identifier?: string,
+  _environmentId?: string | number,
+  active?: boolean,
+  credentials?: {
+    apiKey?: string,
+    user?: string,
+    secretKey?: string,
+    hmacSecretKeyEncoding?: text | base64 | hex,
+    authMethod?: apiKey | smtp,
+    domain?: string,
+    password?: string,
+    host?: string,
+    port?: string,
+    secure?: boolean,
+    region?: string,
+    accountSid?: string,
+    messageProfileId?: string | number,
+    token?: string,
+    from?: string,
+    senderName?: string,
+    projectName?: string,
+    applicationId?: string | number,
+    clientId?: string | number,
+    requireTls?: boolean,
+    ignoreTls?: boolean,
+    tlsOptions?: Record<string, JsonValue>,
+    baseUrl?: string,
+    webhookUrl?: string,
+    redirectUrl?: string,
+    hmac?: boolean,
+    serviceAccount?: string,
+    ipPoolName?: string,
+    configurationSetName?: string,
+    apiKeyRequestHeader?: string,
+    secretKeyRequestHeader?: string,
+    idPath?: string,
+    datePath?: string,
+    apiToken?: string,
+    authenticateByToken?: boolean,
+    authenticationTokenKey?: string,
+    instanceId?: string | number,
+    alertUid?: string | number,
+    title?: string,
+    imageUrl?: string,
+    state?: string,
+    externalLink?: string,
+    channelId?: string | number,
+    phoneNumberIdentification?: string,
+    accessKey?: string,
+    appSid?: string,
+    senderId?: string | number,
+    tenantId?: string | number,
+    AppIOBaseUrl?: string,
+    signingSecret?: string,
+    outboundIntegrationId?: string | number,
+    outboundConnectedAt?: string,
+    whatsNextCompletedAt?: string,
+    useFromAddressOverride?: boolean,
+    fromAddressOverride?: string,
+    emailSlugPrefix?: string,
+    externalEnvironmentId?: string | number,
+    externalVaultId?: string | number,
+    externalWorkspaceId?: string | number
+  },
+  check?: boolean,
+  conditions?: {
+    isNegated: boolean,
+    type: BOOLEAN | TEXT | DATE | NUMBER | STATEMENT | LIST | MULTI_LIST | GROUP,
+    value: AND | OR,
+    children: {
+      field: string,
+      value: string,
+      operator: LARGER | SMALLER | LARGER_EQUAL | SMALLER_EQUAL | EQUAL | NOT_EQUAL | ALL_IN | ANY_IN | NOT_IN | BETWEEN | NOT_BETWEEN | LIKE | NOT_LIKE | IN,
+      on: subscriber | payload
+    }[]
+  }[],
+  rules?: Record<string, JsonValue> | null,
+  configurations?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  providerId?: string | number | null,
+  channel?: string | null,
+  kind?: string | null,
+  credentials?: {
+    apiKey?: string | null,
+    user?: string | null,
+    secretKey?: string | null,
+    hmacSecretKeyEncoding?: string | null,
+    authMethod?: string | null,
+    domain?: string | null,
+    password?: string | null,
+    host?: string | null,
+    port?: string | null,
+    secure?: boolean | null,
+    region?: string | null,
+    accountSid?: string | null,
+    messageProfileId?: string | number | null,
+    token?: string | null,
+    from?: string | null,
+    senderName?: string | null,
+    projectName?: string | null,
+    applicationId?: string | number | null,
+    clientId?: string | number | null,
+    requireTls?: boolean | null,
+    ignoreTls?: boolean | null,
+    tlsOptions?: Record<string, JsonValue> | null,
+    baseUrl?: string | null,
+    webhookUrl?: string | null,
+    redirectUrl?: string | null,
+    hmac?: boolean | null,
+    serviceAccount?: string | null,
+    ipPoolName?: string | null,
+    configurationSetName?: string | null,
+    apiKeyRequestHeader?: string | null,
+    secretKeyRequestHeader?: string | null,
+    idPath?: string | null,
+    datePath?: string | null,
+    apiToken?: string | null,
+    authenticateByToken?: boolean | null,
+    authenticationTokenKey?: string | null,
+    instanceId?: string | number | null,
+    alertUid?: string | number | null,
+    title?: string | null,
+    imageUrl?: string | null,
+    state?: string | null,
+    externalLink?: string | null,
+    channelId?: string | number | null,
+    phoneNumberIdentification?: string | null,
+    accessKey?: string | null,
+    appSid?: string | null,
+    senderId?: string | number | null,
+    tenantId?: string | number | null,
+    AppIOBaseUrl?: string | null,
+    signingSecret?: string | null,
+    outboundIntegrationId?: string | number | null,
+    outboundConnectedAt?: string | null,
+    whatsNextCompletedAt?: string | null,
+    useFromAddressOverride?: boolean | null,
+    fromAddressOverride?: string | null,
+    emailSlugPrefix?: string | null,
+    externalEnvironmentId?: string | number | null,
+    externalVaultId?: string | number | null,
+    externalWorkspaceId?: string | number | null
+  } | null,
+  configurations?: {
+    inboundWebhookEnabled?: boolean | null,
+    inboundWebhookSigningKey?: string | null,
+    payloadSchema?: string | null
+  } | null,
+  active?: boolean | null,
+  deleted?: boolean | null,
+  deletedAt?: string | null,
+  deletedBy?: string | null,
+  primary?: boolean | null,
+  conditions?: {
+    isNegated?: boolean | null,
+    type?: string | null,
+    value?: string | null,
+    children?: {
+      field?: string | null,
+      value?: string | null,
+      operator?: string | null,
+      on?: string | null
+    }[] | null
+  }[] | null,
+  rules?: Record<string, JsonValue> | null,
+  verificationError?: {
+    message?: string | null,
+    checkedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

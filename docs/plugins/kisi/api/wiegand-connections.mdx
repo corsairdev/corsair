@@ -1,0 +1,350 @@
+---
+title: "Kisi API: Wiegand Connections"
+sidebarTitle: "Wiegand Connections"
+description: "Kisi API reference for Wiegand Connections: 5 `kisi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`wiegandConnections.create`
+
+Connect an older reader or controller to a Wiegand port. It changes how a real door or alarm reacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.wiegandConnections.create({ type: 'legacy_reader', controller_wiegand_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `legacy_reader \| legacy_controller \| legacy_keypad_reader` | Yes | — |
+| `controller_wiegand_id` | `string \| number` | Yes | The controller_wiegand ID of the controller wiegand connection |
+| `lock_id` | `string \| number` | No | The lock ID of the controller wiegand connection |
+| `elevator_id` | `string \| number \| null` | No | The elevator ID of the controller wiegand connection |
+| `name` | `string \| null` | No | The name of the controller wiegand connection |
+| `virtual_card_format_name` | `hid_h10301 \| hid_h10302 \| hid_h10304 \| em_410x_26 \| em_410x_32_34 \| keyscan_c15001 \| hid_d10202 \| null` | No | The format of the virtual card. |
+| `virtual_card_card_number` | `number \| null` | No | The card number of the virtual card. |
+| `virtual_card_facility_code` | `number \| null` | No | The facility code of the virtual card. |
+| `virtual_card_card_id` | `string \| number \| null` | No | The card id of the virtual card. Only applies to EM_410X_32_34 cards. |
+| `virtual_card_oem` | `number \| null` | No | The oem of the virtual card. Only applies to KEYSCAN_C15001 cards. |
+| `virtual_card_uid` | `string \| null` | No | The uid of the virtual card. |
+| `virtual_card_length` | `number \| null` | No | The bit length of the virtual card's uid. |
+| `master_pin_code` | `string \| null` | No | The master pin code of the legacy keypad reader connection. |
+| `facility_code` | `number \| null` | No | The facility code of the keypad reader. |
+| `keypad_type` | `single_key_wiegand_6_bit_rosslare_format \| single_key_wiegand_8_bit_nibbles_complemented \| four_keys_binary_plus_facility_code_wiegand_26_bit \| one_to_five_keys_plus_facility_code_wiegand_26_bit \| single_key_wiegand_4_bit` | No | The type of keypad connected to the wiegand channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `controller_wiegand_id` | `string \| number \| null` | No | — |
+| `controller_wiegand` | `object \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `lock_id` | `string \| number \| null` | No | — |
+| `lock` | `object \| null` | No | — |
+| `elevator_id` | `string \| number \| null` | No | — |
+| `elevator` | `object \| null` | No | — |
+| `virtual_card_format_name` | `string \| number \| null` | No | — |
+| `virtual_card_oem` | `number \| string \| null` | No | — |
+| `virtual_card_length` | `number \| string \| null` | No | — |
+| `keypad_type` | `string \| number \| null` | No | — |
+| `two_factor_enabled` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="controller_wiegand full type">
+
+```text
+{
+  id?: string | number | null,
+  channel?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lock full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="elevator full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`wiegandConnections.delete`
+
+Delete a Wiegand connection. The reader on it stops working through Kisi.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kisi.api.wiegandConnections.delete({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`wiegandConnections.get`
+
+Get one Wiegand connection. Its master PIN and card codes are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.wiegandConnections.get({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `controller_wiegand_id` | `string \| number \| null` | No | — |
+| `controller_wiegand` | `object \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `lock_id` | `string \| number \| null` | No | — |
+| `lock` | `object \| null` | No | — |
+| `elevator_id` | `string \| number \| null` | No | — |
+| `elevator` | `object \| null` | No | — |
+| `virtual_card_format_name` | `string \| number \| null` | No | — |
+| `virtual_card_oem` | `number \| string \| null` | No | — |
+| `virtual_card_length` | `number \| string \| null` | No | — |
+| `keypad_type` | `string \| number \| null` | No | — |
+| `two_factor_enabled` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="controller_wiegand full type">
+
+```text
+{
+  id?: string | number | null,
+  channel?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lock full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="elevator full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`wiegandConnections.list`
+
+List older readers and controllers on the Wiegand ports. Their master PIN and card codes are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.wiegandConnections.list({ controller_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `controller_id` | `string \| number` | Yes | Filter by controller ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    controller_wiegand_id?: string | number | null,
+    controller_wiegand?: {
+      id?: string | number | null,
+      channel?: number | string | null,
+      name?: string | number | null
+    } | null,
+    type?: string | number | null,
+    lock_id?: string | number | null,
+    lock?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    elevator_id?: string | number | null,
+    elevator?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | {
+    id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    controller_wiegand_id?: string | number | null,
+    controller_wiegand?: {
+      id?: string | number | null,
+      channel?: number | string | null,
+      name?: string | number | null
+    } | null,
+    type?: string | number | null,
+    virtual_card_format_name?: string | number | null,
+    virtual_card_oem?: number | string | null,
+    virtual_card_length?: number | string | null,
+    lock_id?: string | number | null,
+    lock?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | {
+    id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    controller_wiegand_id?: string | number | null,
+    controller_wiegand?: {
+      id?: string | number | null,
+      channel?: number | string | null,
+      name?: string | number | null
+    } | null,
+    type?: string | number | null,
+    keypad_type?: string | number | null,
+    two_factor_enabled?: boolean | number | string | null,
+    lock_id?: string | number | null,
+    lock?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    elevator_id?: string | number | null,
+    elevator?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`wiegandConnections.update`
+
+Change a Wiegand connection. It changes how a real door or alarm reacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.wiegandConnections.update({ id: 5678, name: 'Main entrance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `name` | `string \| null` | No | The name of the controller wiegand connection |
+| `virtual_card_format_name` | `hid_h10301 \| hid_h10302 \| hid_h10304 \| em_410x_26 \| em_410x_32_34 \| keyscan_c15001 \| hid_d10202 \| null` | No | The format of the virtual card. |
+| `virtual_card_card_number` | `number \| null` | No | The card number of the virtual card. |
+| `virtual_card_facility_code` | `number \| null` | No | The facility code of the virtual card. |
+| `virtual_card_card_id` | `string \| number \| null` | No | The card id of the virtual card. Only applies to EM_410X_32_34 cards. |
+| `virtual_card_oem` | `number \| null` | No | The oem of the virtual card. Only applies to KEYSCAN_C15001 cards. |
+| `virtual_card_uid` | `string \| null` | No | The uid of the virtual card. |
+| `virtual_card_length` | `number \| null` | No | The bit length of the virtual card's uid. |
+
+
+
+**Output:** `null`
+
+
+---
+

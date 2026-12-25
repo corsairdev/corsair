@@ -1,0 +1,162 @@
+---
+title: "Cin7 Core API: Purchase Credit Notes"
+sidebarTitle: "Purchase Credit Notes"
+description: "Cin7 Core API reference for Purchase Credit Notes: 2 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`purchaseCreditNotes.delete`
+
+Delete a credit note of an advanced purchase.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.purchaseCreditNotes.delete({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | ID of Credit Note Purchase to Void |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PurchaseID` | `string \| null` | No | — |
+| `CreditNotes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="CreditNotes full type">
+
+```text
+{
+  TaskID?: string | null,
+  CombineAdditionalCharges?: boolean | null,
+  CreditNoteNumber?: string | null,
+  CreditNoteInvoiceNumber?: string | null,
+  CreditNoteDate?: string | null,
+  Status?: string | null,
+  Lines?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    Name?: string | null,
+    Quantity?: number | string | null,
+    Price?: number | string | null,
+    Discount?: number | string | null,
+    Tax?: number | string | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Comment?: string | null,
+    Total?: number | string | null
+  }[] | null,
+  AdditionalCharges?: JsonValue[] | null,
+  Unstock?: {
+    CardID?: string | null,
+    Date?: string | null,
+    Quantity?: number | string | null,
+    ProductID?: string | null,
+    SKU?: string | null,
+    Name?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null
+  }[] | null,
+  TotalBeforeTax?: number | string | null,
+  Tax?: number | string | null,
+  Total?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`purchaseCreditNotes.list`
+
+List the credit notes of all purchases.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.purchaseCreditNotes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. |
+| `Search` | `string` | No | Only return purchase orders with search value contained in one of these fields: OrderNumber, Status, Supplier, InvoiceNumber, CreditNoteNumber |
+| `UpdatedSince` | `string` | No | Only return purchase changed after specified date. Date must follow ISO 8601 format. |
+| `UpdatedUntil` | `string` | No | Only return sales changed before specified date. Date must follow ISO 8601 format. |
+| `CreditNoteStatus` | `string` | No | Only return purchase orders with specified credit note status |
+| `Status` | `string` | No | Only return purchase orders with specified purchase status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `PurchaseList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PurchaseList full type">
+
+```text
+{
+  ID?: string | null,
+  BlindReceipt?: boolean | null,
+  OrderNumber?: string | null,
+  Status?: string | null,
+  OrderDate?: string | null,
+  InvoiceDate?: string | null,
+  Supplier?: string | null,
+  SupplierID?: string | null,
+  InvoiceNumber?: string | null,
+  InvoiceAmount?: number | string | null,
+  PaidAmount?: number | string | null,
+  InvoiceDueDate?: string | null,
+  RequiredBy?: JsonValue | null,
+  BaseCurrency?: string | null,
+  SupplierCurrency?: string | null,
+  CreditNoteNumber?: string | null,
+  OrderStatus?: string | null,
+  StockReceivedStatus?: string | null,
+  UnstockStatus?: string | null,
+  InvoiceStatus?: string | null,
+  CreditNoteStatus?: string | null,
+  LastUpdatedDate?: string | null,
+  Type?: string | null,
+  CombinedInvoiceStatus?: string | null,
+  CombinedPaymentStatus?: string | null,
+  CombinedReceivingStatus?: string | null,
+  IsServiceOnly?: boolean | null,
+  DropShipTaskID?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

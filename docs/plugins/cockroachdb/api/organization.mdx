@@ -1,0 +1,119 @@
+---
+title: "CockroachDB API: Organization"
+sidebarTitle: "Organization"
+description: "CockroachDB API reference for Organization: 2 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organization.get`
+
+Get the organization behind the key.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.organization.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cockroach_cloud_service_principals` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cockroach_cloud_service_principals full type">
+
+```text
+{
+  aws?: {
+    user_arn?: string | null
+  } | null,
+  azure?: {
+    app_registration_client_id?: string | number | null,
+    app_registration_name?: string | null
+  } | null,
+  gcp?: {
+    service_account_email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAuditLogs
+
+`organization.listAuditLogs`
+
+List audit log events: who changed what in the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.organization.listAuditLogs({ starting_from: '2026-12-01T00:00:00Z', sort_order: 'ASC', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_from` | `string` | No | starting_from is the (exclusive) timestamp from which log entries will be returned in the response based on their created_at time, respecting the sort order specified in pagination. If unset, the default will be the current time if results are returned in descending order and the beginning of time if results are in ascending order. |
+| `sort_order` | `ASC \| DESC` | No | sort_order is the direction of pagination, with starting_from as the start point. If unset, the default is ascending order. - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+| `limit` | `number` | No | limit is the number of entries requested in the response. Note that the response may still contain slightly more results, since the response will always contain every entry at a particular timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `next_starting_from` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  action?: string | null,
+  cluster_id?: string | number | null,
+  cluster_name?: string | null,
+  created_at?: string | null,
+  error?: string | null,
+  id?: string | number | null,
+  metadata?: {
+    ip_address?: string | null
+  } | null,
+  payload?: string | null,
+  service_account_name?: string | null,
+  session_id?: string | number | null,
+  source?: string | null,
+  system_actor_name?: string | null,
+  trace_id?: string | number | null,
+  user_email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

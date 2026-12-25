@@ -1,0 +1,146 @@
+---
+title: "OwnerRez API: Spot Rates"
+sidebarTitle: "Spot Rates"
+description: "OwnerRez API reference for Spot Rates: 2 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`spotRates.list`
+
+List nightly rates and rules that were set for single days.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.spotRates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property_ids` | `(string \| number)[]` | No | Property IDs to include. All accessible properties when it is left out. |
+| `from` | `string` | No | Earliest override date (property-local calendar date, inclusive). |
+| `to` | `string` | No | Latest override date (property-local calendar date, inclusive). |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | number | null,
+  date?: string | number | null,
+  is_arrival_disallowed?: boolean | number | string | null,
+  is_departure_disallowed?: boolean | number | string | null,
+  is_gap_required?: boolean | number | string | null,
+  max_nights?: number | string | null,
+  min_nights?: number | string | null,
+  overrides_gap_arrival?: boolean | number | string | null,
+  overrides_gap_departure?: boolean | number | string | null,
+  overrides_gap_min_nights?: boolean | number | string | null,
+  property_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`spotRates.update`
+
+Set the nightly rate or the stay rules of single days. New quotes and the connected channels use them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ownerrez.api.spotRates.update({
+	rates: [{
+		property_id: 4821,
+		date: '2027-03-01',
+		amount: 210,
+		min_nights: 3,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rates` | `object[]` | Yes | Nights to change. Send only the values that change. null takes a value back to the season or property |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string,
+  date: string,
+  is_arrival_disallowed?: boolean | null,
+  is_departure_disallowed?: boolean | null,
+  is_gap_required?: boolean | null,
+  max_nights?: number | null,
+  min_nights?: number | null,
+  overrides_gap_arrival?: boolean | null,
+  overrides_gap_departure?: boolean | null,
+  overrides_gap_min_nights?: boolean | null,
+  property_id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | number | null,
+  date?: string | number | null,
+  is_arrival_disallowed?: boolean | number | string | null,
+  is_departure_disallowed?: boolean | number | string | null,
+  is_gap_required?: boolean | number | string | null,
+  max_nights?: number | string | null,
+  min_nights?: number | string | null,
+  overrides_gap_arrival?: boolean | number | string | null,
+  overrides_gap_departure?: boolean | number | string | null,
+  overrides_gap_min_nights?: boolean | number | string | null,
+  property_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

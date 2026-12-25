@@ -1,0 +1,161 @@
+---
+title: "Seam plugin"
+sidebarTitle: "Overview"
+description: "Work with the smart locks, access systems, thermostats, noise sensors, cameras and pools connected to Seam: give someone access for a stay, make door codes, lock and unlock doors, set temperatures and read what happened."
+---
+
+Use **Seam** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Seam Console, choose the workspace, open Developer tools &gt; API keys and choose Create API key. A key belongs to one workspace: a key of a sandbox workspace controls virtual devices only, a key of a production workspace controls real ones.
+
+A key can open every door in its workspace, so give it only to agents you trust with that. Unlocking and locking, every change to who may enter, and every change that a thermostat or pool acts on are marked destructive: permission mode cautious asks a person before each of them, strict refuses them.
+
+Start with devices.list or entrances.list for ids. To let someone in, accessGrants.create is the way Seam recommends: it takes the person, the doors or spaces, a start and an end, and makes a door code, key card or mobile key. A grant or code without an end stays valid until you delete it. A deleted code or key can go on working until its lock has removed it, so check before you say that someone is out.
+
+Devices answer late. Many operations return an action attempt that is still pending: call actionAttempts.get until its status is success or error before you say that it is done.
+
+Lists that have more pages return pagination.next_page_cursor: pass it back as page_cursor. Door codes are part of the replies. Sign-in tokens of client sessions are shown only by clientSessions.create and clientSessions.getOrCreate, and links that open doors only by accessMethods.get, instantKeys.get and userIdentities.generateInstantKey.
+
+Events are signed. Corsair creates one webhook with 71 event types. Events carry ids, not codes or names. Seam bills for each managed device.
+
+[Seam API reference](https://www.seam.co/docs/api)
+
+**What you get:**
+
+- 199 typed API operations
+- 71 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/seam better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/seam better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/seam better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/seam better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { seam } from '@corsair-dev/seam';
+
+export const corsair = createCorsair({
+	plugins: [
+		seam({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Seam credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+seam({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'seam',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find the locks at the lake house**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.seam.api.devices.list({ search: 'lake house' });
+```
+
+
+**Give a guest a door code for their stay**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.seam.api.accessGrants.create({
+	user_identity: { full_name: 'Jane Doe', email_address: 'jane@example.com' },
+	device_ids: ['b3c4d5e6-f7a8-49bc-8ef1-23456789abcd'],
+	requested_access_methods: [{ mode: 'code' }],
+	starts_at: '2027-06-01T15:00:00Z',
+	ends_at: '2027-06-04T11:00:00Z',
+});
+```
+
+
+See the full list on the [API](/plugins/seam/api) page.
+
+## Webhooks
+
+This plugin registers **71** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/seam/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/seam/api">
+    Every `seam.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/seam/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

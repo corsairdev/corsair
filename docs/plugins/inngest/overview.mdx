@@ -1,0 +1,145 @@
+---
+title: "Inngest plugin"
+sidebarTitle: "Overview"
+description: "Find failed Inngest runs, read their traces, rerun or cancel them, send events and invoke functions."
+---
+
+Use **Inngest** through Corsair: one client, typed API calls.
+
+In the Inngest dashboard, an organization admin can create a key on the API keys page. Give it read access, plus write access for what an agent may change. A signing key works too, for its own environment.
+
+Calls reach the production environment unless you pass `env` with another environment or branch name. envs.list shows the custom ones.
+
+To look into a failure, call runs.list with `status` `["FAILED"]`, then runs.getTrace to find the step and its error. runs.rerun starts it again. events.send answers with an event ID: events.listRuns shows the runs it started.
+
+Lists return one page. While `page.hasMore` is true, pass `page.cursor` back with the same filters, or the list is cut off. An empty list can mean the wrong environment or a mistyped ID. events.list only looks at the last hour unless you set `from`.
+
+Some replies leave out fields that are false, zero or empty, so a missing `hasMore` or `isPaused` means no.
+
+Sandboxes, builds, deploys and compute logs belong to Inngest's hosted compute, which is in beta and not on every account.
+
+[API reference](https://api-docs.inngest.com/v2)
+
+**What you get:**
+
+- 76 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/inngest better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/inngest better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/inngest better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/inngest better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { inngest } from '@corsair-dev/inngest';
+
+export const corsair = createCorsair({
+	plugins: [
+		inngest({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Inngest credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+inngest({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'inngest',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.inngest.api.apps.list({});
+```
+
+
+**`apps.remove`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.inngest.api.apps.remove({ appId: 'shop' });
+```
+
+
+See the full list on the [API](/plugins/inngest/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/inngest/api">
+    Every `inngest.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

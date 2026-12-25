@@ -1,0 +1,161 @@
+---
+title: "Nifty API: Activities"
+sidebarTitle: "Activities"
+description: "Nifty API reference for Activities: 2 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`activities.get`
+
+Get one entry of the change log.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.activities.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Activity. |
+| `expand` | `(project \| createdBy)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `resourceType` | `string \| number \| null` | No | — |
+| `resourceId` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `field` | `string \| number \| null` | No | — |
+| `actionResourceId` | `string \| number \| null` | No | — |
+| `previousValue` | `JsonValue \| null` | No | — |
+| `nextValue` | `JsonValue \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `createdById` | `string \| number \| null` | No | — |
+| `createdByType` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activities.list`
+
+List the change log of tasks, projects and other records, with who changed which field.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.activities.list({ projectId: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | Restrict the list to one project. An activity list must pass this, or filter by resourceId; a list with none of them is rejected with 400 project_not_specified. |
+| `sort` | `createdAt \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: -createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(project \| createdBy)[]` | No | Related records to return inline instead of only their ids. |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `resourceType` | `task \| project \| list` | No | — |
+| `resourceTypeIn` | `(task \| project \| list)[]` | No | One or more of these. |
+| `resourceId` | `string \| number` | No | — |
+| `resourceIdIn` | `string[]` | No | One or more of these. |
+| `action` | `hello \| joinProject \| joinChat \| createTask \| archiveTask \| unarchiveTask \| addTaskDeadline \| removeTaskDeadline \| completeTask \| moveTask \| moveSubtask \| convertToTask \| untieTask \| tieTask \| assignTask \| unassignTask \| moveProject \| meetingStart \| meetingEnd \| mentionTaskInCommit \| mentionTaskInPR \| addTaskStartDate \| removeTaskStartDate \| sendMessage \| unCompleteTask \| enableRecurringOnTask \| taskAddLabel \| taskRemoveLabel \| taskAddAssignee \| taskRemoveAssignee \| taskAddGoal \| taskRemoveGoal \| taskUpdateDependency \| taskUpdateField \| taskUpdateReminder \| taskUpdateStoryPoints \| timeEntryCreate \| taskOverdue \| taskAddChecklist \| taskRemoveChecklist \| taskUpdateChecklist \| taskAddChecklistItem \| taskRemoveChecklistItem \| taskUpdateChecklistItem \| taskCompleteChecklistItem \| taskUncompleteChecklistItem \| taskAddLabeledAssignee \| taskRemoveLabeledAssignee \| timeEntryEdited \| timeEntryRemoved \| taskAddSubscriber \| taskRemoveSubscriber \| tour \| inviteTeam \| joinTeam \| leaveTeam \| inviteProject \| createProject \| leaveProject \| inviteChat \| leaveChat \| convertToSubtask \| recordingCompleted \| changeTaskDeadline \| changeTaskStartDate \| removeChat \| disableRecurringOnTask \| googleMeetingStart \| googleMeetingEnd \| teamMeetingStart \| teamMeetingEnd \| zoomMeetingStart \| zoomMeetingEnd` | No | — |
+| `actionIn` | `(hello \| joinProject \| joinChat \| createTask \| archiveTask \| unarchiveTask \| addTaskDeadline \| removeTaskDeadline \| completeTask \| moveTask \| moveSubtask \| convertToTask \| untieTask \| tieTask \| assignTask \| unassignTask \| moveProject \| meetingStart \| meetingEnd \| mentionTaskInCommit \| mentionTaskInPR \| addTaskStartDate \| removeTaskStartDate \| sendMessage \| unCompleteTask \| enableRecurringOnTask \| taskAddLabel \| taskRemoveLabel \| taskAddAssignee \| taskRemoveAssignee \| taskAddGoal \| taskRemoveGoal \| taskUpdateDependency \| taskUpdateField \| taskUpdateReminder \| taskUpdateStoryPoints \| timeEntryCreate \| taskOverdue \| taskAddChecklist \| taskRemoveChecklist \| taskUpdateChecklist \| taskAddChecklistItem \| taskRemoveChecklistItem \| taskUpdateChecklistItem \| taskCompleteChecklistItem \| taskUncompleteChecklistItem \| taskAddLabeledAssignee \| taskRemoveLabeledAssignee \| timeEntryEdited \| timeEntryRemoved \| taskAddSubscriber \| taskRemoveSubscriber \| tour \| inviteTeam \| joinTeam \| leaveTeam \| inviteProject \| createProject \| leaveProject \| inviteChat \| leaveChat \| convertToSubtask \| recordingCompleted \| changeTaskDeadline \| changeTaskStartDate \| removeChat \| disableRecurringOnTask \| googleMeetingStart \| googleMeetingEnd \| teamMeetingStart \| teamMeetingEnd \| zoomMeetingStart \| zoomMeetingEnd)[]` | No | One or more of these. |
+| `field` | `string` | No | — |
+| `fieldIn` | `string[]` | No | One or more of these. |
+| `createdById` | `string \| number` | No | — |
+| `createdByIdIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  projectId?: string | number | null,
+  resourceType?: string | number | null,
+  resourceId?: string | number | null,
+  action?: string | number | null,
+  field?: string | number | null,
+  actionResourceId?: string | number | null,
+  previousValue?: JsonValue | null,
+  nextValue?: JsonValue | null,
+  text?: string | number | null,
+  createdById?: string | number | null,
+  createdByType?: string | number | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

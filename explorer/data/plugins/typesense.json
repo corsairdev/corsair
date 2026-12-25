@@ -1,0 +1,4016 @@
+{
+  "id": "typesense",
+  "displayName": "Typesense",
+  "description": "Search Typesense collections, add and edit documents, and manage schemas, synonyms, curations and search keys.",
+  "npmPackageName": "@corsair-dev/typesense",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 79,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      },
+      "base_url": {
+        "label": "Server address",
+        "required": true,
+        "example": "https://xyz.a1.typesense.net"
+      }
+    },
+    "check": {
+      "op": "collections.list"
+    }
+  },
+  "api": [
+    {
+      "path": "typesense.api.aliases.get",
+      "shortPath": "aliases.get",
+      "description": "Get one alias.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliasName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the alias to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "collection_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.aliases.list",
+      "shortPath": "aliases.list",
+      "description": "List aliases and the collection each one points to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliases",
+            "optional": false,
+            "type": "{ name?: string | null, collection_name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.aliases.remove",
+      "shortPath": "aliases.remove",
+      "description": "Delete an alias. Searches that use it fail. The collection stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliasName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the alias to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "collection_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.aliases.save",
+      "shortPath": "aliases.save",
+      "description": "Point an alias at a collection. If the alias exists, live searches move to the new collection at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliasName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the alias to create/update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ collection_name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "collection_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.analytics.createEvent",
+      "shortPath": "analytics.createEvent",
+      "description": "Record a click, conversion or visit for a user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, event_type: string, data: { user_id?: string | number, doc_id?: string | number, doc_ids?: string[], q?: string, analytics_tag?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.analytics.createRules",
+      "shortPath": "analytics.createRules",
+      "description": "Create analytics rules. They write counts into the collection you name. For a list, the reply has one entry per rule: check each for an error, because a refused one doesn't fail the call.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type: popular_queries | nohits_queries | counter | log, collection: string, event_type: string, rule_tag?: string, params?: { destination_collection?: string, limit?: number, capture_search_requests?: boolean, meta_fields?: string[], expand_query?: boolean, counter_field?: string, weight?: number } } | { name: string, type: popular_queries | nohits_queries | counter | log, collection: string, event_type: string, rule_tag?: string, params?: { destination_collection?: string, limit?: number, capture_search_requests?: boolean, meta_fields?: string[], expand_query?: boolean, counter_field?: string, weight?: number } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, type?: string | null, collection?: string | null, event_type?: string | null, rule_tag?: string | null, params?: { destination_collection?: string | null, limit?: number | string | null, capture_search_requests?: boolean | null, meta_fields?: (string | null)[] | null, expand_query?: boolean | null, counter_field?: string | null, weight?: number | string | null } | null } | ({ name?: string | null, type?: string | null, collection?: string | null, event_type?: string | null, rule_tag?: string | null, params?: { destination_collection?: string | null, limit?: number | string | null, capture_search_requests?: boolean | null, meta_fields?: (string | null)[] | null, expand_query?: boolean | null, counter_field?: string | null, weight?: number | string | null } | null } | { error?: string | null })[]"
+      }
+    },
+    {
+      "path": "typesense.api.analytics.flush",
+      "shortPath": "analytics.flush",
+      "description": "Save the analytics data that waits in memory now.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.analytics.getRule",
+      "shortPath": "analytics.getRule",
+      "description": "Get one analytics rule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ruleName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the analytics rule to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rule_tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "params",
+            "optional": true,
+            "type": "{ destination_collection?: string | null, limit?: number | string | null, capture_search_requests?: boolean | null, meta_fields?: (string | null)[] | null, expand_query?: boolean | null, counter_field?: string | null, weight?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.analytics.getStatus",
+      "shortPath": "analytics.getStatus",
+      "description": "See how much analytics data waits to be saved.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "popular_prefix_queries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "nohits_prefix_queries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "log_prefix_queries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "query_log_events",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "query_counter_events",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "doc_log_events",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "doc_counter_events",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.analytics.listEvents",
+      "shortPath": "analytics.listEvents",
+      "description": "List the latest events of one user for an analytics rule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Analytics rule name"
+          },
+          {
+            "key": "n",
+            "optional": false,
+            "type": "number",
+            "description": "Number of events to return (max 1000)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ name?: string | null, event_type?: string | null, collection?: string | null, timestamp?: number | string | null, user_id?: string | number | null, doc_id?: string | number | null, doc_ids?: (string | null)[] | null, query?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.analytics.listRules",
+      "shortPath": "analytics.listRules",
+      "description": "List analytics rules, which count popular and empty searches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_tag",
+            "optional": true,
+            "type": "string",
+            "description": "Filter rules by rule_tag"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, type?: string | null, collection?: string | null, event_type?: string | null, rule_tag?: string | null, params?: { destination_collection?: string | null, limit?: number | string | null, capture_search_requests?: boolean | null, meta_fields?: (string | null)[] | null, expand_query?: boolean | null, counter_field?: string | null, weight?: number | string | null } | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.analytics.removeRule",
+      "shortPath": "analytics.removeRule",
+      "description": "Delete an analytics rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ruleName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the analytics rule to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rule_tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "params",
+            "optional": true,
+            "type": "{ destination_collection?: string | null, limit?: number | string | null, capture_search_requests?: boolean | null, meta_fields?: (string | null)[] | null, expand_query?: boolean | null, counter_field?: string | null, weight?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.analytics.saveRule",
+      "shortPath": "analytics.saveRule",
+      "description": "Create an analytics rule or replace it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ruleName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the analytics rule to upsert"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, type?: popular_queries | nohits_queries | counter | log, collection?: string, event_type?: string, rule_tag?: string, params?: { destination_collection?: string, limit?: number, capture_search_requests?: boolean, meta_fields?: string[], expand_query?: boolean, counter_field?: string, weight?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rule_tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "params",
+            "optional": true,
+            "type": "{ destination_collection?: string | null, limit?: number | string | null, capture_search_requests?: boolean | null, meta_fields?: (string | null)[] | null, expand_query?: boolean | null, counter_field?: string | null, weight?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "Create a collection with its fields. src_name copies the settings of another one, and copy_documents its documents too.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "src_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of an existing collection to clone. The new collection copies its fields and settings, but not its `metadata`, and only `name` is read from the request body."
+          },
+          {
+            "key": "copy_documents",
+            "optional": true,
+            "type": "true",
+            "description": "true copies the documents of src_name too. Leave it out to copy the settings only."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, fields?: { name: string, type?: string, optional?: boolean, facet?: boolean, index?: boolean, locale?: string, sort?: boolean, infix?: boolean, reference?: string, async_reference?: boolean, cascade_delete?: boolean, num_dim?: number, hnsw_params?: { ef_construction?: number, M?: number }, drop?: boolean, store?: boolean, vec_dist?: string, range_index?: boolean, stem?: boolean, stem_dictionary?: string, truncate_len?: number, token_separators?: string[], symbols_to_index?: string[], embed?: { from: string[], model_config: { model_name: string, api_key?: string, url?: string, access_token?: string, refresh_token?: string, client_id?: string | number, client_secret?: string, project_id?: string | number, region?: string, service_account?: { client_email: string, private_key: string, token_uri?: string }, document_task?: string, query_task?: string, indexing_prefix?: string, query_prefix?: string } } }[], default_sorting_field?: string, token_separators?: string[], synonym_sets?: string[], enable_nested_fields?: boolean, symbols_to_index?: string[], curation_sets?: string[], voice_query_model?: { model_name?: string }, metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "num_documents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name?: string | null, type?: string | null, optional?: boolean | null, facet?: boolean | null, index?: boolean | null, locale?: string | null, sort?: boolean | null, infix?: boolean | null, reference?: string | null, async_reference?: boolean | null, cascade_delete?: boolean | null, num_dim?: number | string | null, hnsw_params?: { ef_construction?: number | string | null, M?: number | string | null } | null, drop?: boolean | null, store?: boolean | null, vec_dist?: string | null, range_index?: boolean | null, stem?: boolean | null, stem_dictionary?: string | null, truncate_len?: number | string | null, token_separators?: (string | null)[] | null, symbols_to_index?: (string | null)[] | null, embed?: { from?: (string | null)[] | null, model_config?: { model_name?: string | null, api_key?: string | null, url?: string | null, access_token?: string | null, refresh_token?: string | null, client_id?: string | number | null, client_secret?: string | null, project_id?: string | number | null, region?: string | null, service_account?: { client_email?: string | null, private_key?: string | null, token_uri?: string | null } | null, document_task?: string | null, query_task?: string | null, indexing_prefix?: string | null, query_prefix?: string | null } | null } | null }[] | null"
+          },
+          {
+            "key": "default_sorting_field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token_separators",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "synonym_sets",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "enable_nested_fields",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "symbols_to_index",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "curation_sets",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "voice_query_model",
+            "optional": true,
+            "type": "{ model_name?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "Get one collection with its fields and number of documents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "num_documents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name?: string | null, type?: string | null, optional?: boolean | null, facet?: boolean | null, index?: boolean | null, locale?: string | null, sort?: boolean | null, infix?: boolean | null, reference?: string | null, async_reference?: boolean | null, cascade_delete?: boolean | null, num_dim?: number | string | null, hnsw_params?: { ef_construction?: number | string | null, M?: number | string | null } | null, drop?: boolean | null, store?: boolean | null, vec_dist?: string | null, range_index?: boolean | null, stem?: boolean | null, stem_dictionary?: string | null, truncate_len?: number | string | null, token_separators?: (string | null)[] | null, symbols_to_index?: (string | null)[] | null, embed?: { from?: (string | null)[] | null, model_config?: { model_name?: string | null, api_key?: string | null, url?: string | null, access_token?: string | null, refresh_token?: string | null, client_id?: string | number | null, client_secret?: string | null, project_id?: string | number | null, region?: string | null, service_account?: { client_email?: string | null, private_key?: string | null, token_uri?: string | null } | null, document_task?: string | null, query_task?: string | null, indexing_prefix?: string | null, query_prefix?: string | null } | null } | null }[] | null"
+          },
+          {
+            "key": "default_sorting_field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token_separators",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "synonym_sets",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "enable_nested_fields",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "symbols_to_index",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "curation_sets",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "voice_query_model",
+            "optional": true,
+            "type": "{ model_name?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.collections.list",
+      "shortPath": "collections.list",
+      "description": "List collections with their fields and number of documents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of fields from the collection to exclude from the response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of collections to fetch. Default: returns all collections."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Identifies the starting point to return collections when paginating."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ num_documents?: number | string | null, created_at?: number | string | null, name?: string | null, fields?: { name?: string | null, type?: string | null, optional?: boolean | null, facet?: boolean | null, index?: boolean | null, locale?: string | null, sort?: boolean | null, infix?: boolean | null, reference?: string | null, async_reference?: boolean | null, cascade_delete?: boolean | null, num_dim?: number | string | null, hnsw_params?: { ef_construction?: number | string | null, M?: number | string | null } | null, drop?: boolean | null, store?: boolean | null, vec_dist?: string | null, range_index?: boolean | null, stem?: boolean | null, stem_dictionary?: string | null, truncate_len?: number | string | null, token_separators?: (string | null)[] | null, symbols_to_index?: (string | null)[] | null, embed?: { from?: (string | null)[] | null, model_config?: { model_name?: string | null, api_key?: string | null, url?: string | null, access_token?: string | null, refresh_token?: string | null, client_id?: string | number | null, client_secret?: string | null, project_id?: string | number | null, region?: string | null, service_account?: { client_email?: string | null, private_key?: string | null, token_uri?: string | null } | null, document_task?: string | null, query_task?: string | null, indexing_prefix?: string | null, query_prefix?: string | null } | null } | null }[] | null, default_sorting_field?: string | null, token_separators?: (string | null)[] | null, synonym_sets?: (string | null)[] | null, enable_nested_fields?: boolean | null, symbols_to_index?: (string | null)[] | null, curation_sets?: (string | null)[] | null, voice_query_model?: { model_name?: string | null } | null, metadata?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.collections.listSchemaChanges",
+      "shortPath": "collections.listSchemaChanges",
+      "description": "See how far running collections.update calls are.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ collection?: string | null, validated_docs?: number | string | null, altered_docs?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.collections.remove",
+      "shortPath": "collections.remove",
+      "description": "Delete a collection with every document in it. This can't be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to delete"
+          },
+          {
+            "key": "compact_store",
+            "optional": true,
+            "type": "boolean",
+            "description": "Compact the on-disk store's key range for the collection after deleting it, to reclaim disk space immediately. Default: false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "num_documents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name?: string | null, type?: string | null, optional?: boolean | null, facet?: boolean | null, index?: boolean | null, locale?: string | null, sort?: boolean | null, infix?: boolean | null, reference?: string | null, async_reference?: boolean | null, cascade_delete?: boolean | null, num_dim?: number | string | null, hnsw_params?: { ef_construction?: number | string | null, M?: number | string | null } | null, drop?: boolean | null, store?: boolean | null, vec_dist?: string | null, range_index?: boolean | null, stem?: boolean | null, stem_dictionary?: string | null, truncate_len?: number | string | null, token_separators?: (string | null)[] | null, symbols_to_index?: (string | null)[] | null, embed?: { from?: (string | null)[] | null, model_config?: { model_name?: string | null, api_key?: string | null, url?: string | null, access_token?: string | null, refresh_token?: string | null, client_id?: string | number | null, client_secret?: string | null, project_id?: string | number | null, region?: string | null, service_account?: { client_email?: string | null, private_key?: string | null, token_uri?: string | null } | null, document_task?: string | null, query_task?: string | null, indexing_prefix?: string | null, query_prefix?: string | null } | null } | null }[] | null"
+          },
+          {
+            "key": "default_sorting_field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token_separators",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "synonym_sets",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "enable_nested_fields",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "symbols_to_index",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "curation_sets",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "voice_query_model",
+            "optional": true,
+            "type": "{ model_name?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.collections.update",
+      "shortPath": "collections.update",
+      "description": "Add, change or drop fields, or replace the synonym and curation sets a collection uses. Typesense works through every document, and writes wait until it is done. A field is dropped with `{\"name\":\"x\",\"drop\":true}`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields?: { name: string, type?: string, optional?: boolean, facet?: boolean, index?: boolean, locale?: string, sort?: boolean, infix?: boolean, reference?: string, async_reference?: boolean, cascade_delete?: boolean, num_dim?: number, hnsw_params?: { ef_construction?: number, M?: number }, drop?: boolean, store?: boolean, vec_dist?: string, range_index?: boolean, stem?: boolean, stem_dictionary?: string, truncate_len?: number, token_separators?: string[], symbols_to_index?: string[], embed?: { from: string[], model_config: { model_name: string, api_key?: string, url?: string, access_token?: string, refresh_token?: string, client_id?: string | number, client_secret?: string, project_id?: string | number, region?: string, service_account?: { client_email: string, private_key: string, token_uri?: string }, document_task?: string, query_task?: string, indexing_prefix?: string, query_prefix?: string } } }[], synonym_sets?: string[], curation_sets?: string[], metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name?: string | null, type?: string | null, optional?: boolean | null, facet?: boolean | null, index?: boolean | null, locale?: string | null, sort?: boolean | null, infix?: boolean | null, reference?: string | null, async_reference?: boolean | null, cascade_delete?: boolean | null, num_dim?: number | string | null, hnsw_params?: { ef_construction?: number | string | null, M?: number | string | null } | null, drop?: boolean | null, store?: boolean | null, vec_dist?: string | null, range_index?: boolean | null, stem?: boolean | null, stem_dictionary?: string | null, truncate_len?: number | string | null, token_separators?: (string | null)[] | null, symbols_to_index?: (string | null)[] | null, embed?: { from?: (string | null)[] | null, model_config?: { model_name?: string | null, api_key?: string | null, url?: string | null, access_token?: string | null, refresh_token?: string | null, client_id?: string | number | null, client_secret?: string | null, project_id?: string | number | null, region?: string | null, service_account?: { client_email?: string | null, private_key?: string | null, token_uri?: string | null } | null, document_task?: string | null, query_task?: string | null, indexing_prefix?: string | null, query_prefix?: string | null } | null } | null }[] | null"
+          },
+          {
+            "key": "synonym_sets",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "curation_sets",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.conversationModels.create",
+      "shortPath": "conversationModels.create",
+      "description": "Add an AI model for conversational search. Searches that use it are billed to the key you give.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ model_name: string, max_bytes: number, history_collection: string, id?: string | number, api_key?: string, account_id?: string | number, system_prompt?: string, ttl?: number, vllm_url?: string, openai_url?: string, openai_path?: string, url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_bytes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "history_collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ttl",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "vllm_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openai_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openai_path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.conversationModels.get",
+      "shortPath": "conversationModels.get",
+      "description": "Get one conversation model. Its key is masked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the conversation model to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_bytes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "history_collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ttl",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "vllm_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openai_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openai_path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.conversationModels.list",
+      "shortPath": "conversationModels.list",
+      "description": "List the AI models that answer conversational searches. Their keys are masked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, model_name?: string | null, max_bytes?: number | string | null, history_collection?: string | null, api_key?: string | null, account_id?: string | number | null, system_prompt?: string | null, ttl?: number | string | null, vllm_url?: string | null, openai_url?: string | null, openai_path?: string | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.conversationModels.remove",
+      "shortPath": "conversationModels.remove",
+      "description": "Delete a conversation model. Searches that use it fail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the conversation model to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_bytes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "history_collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ttl",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "vllm_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openai_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openai_path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.conversationModels.update",
+      "shortPath": "conversationModels.update",
+      "description": "Change a conversation model. Fields you leave out stay, and so does its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the conversation model to update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ model_name?: string, api_key?: string, history_collection?: string, account_id?: string | number, system_prompt?: string, ttl?: number, max_bytes?: number, vllm_url?: string, openai_url?: string, openai_path?: string, url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_bytes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "history_collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ttl",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "vllm_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openai_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openai_path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.curations.get",
+      "shortPath": "curations.get",
+      "description": "Get one curation set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "curationSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the curation set to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ rule?: { tags?: (string | null)[] | null, query?: string | null, match?: string | null, filter_by?: string | null, synonyms?: boolean | null, stem?: boolean | null, stemming_dictionary?: string | null } | null, includes?: { id?: string | number | null, position?: number | string | null }[] | null, excludes?: { id?: string | number | null }[] | null, filter_by?: string | null, remove_matched_tokens?: boolean | null, metadata?: Record<string, JsonValue> | null, sort_by?: string | null, replace_query?: string | null, filter_curated_hits?: boolean | null, effective_from_ts?: number | string | null, effective_to_ts?: number | string | null, stop_processing?: boolean | null, id?: string | number | null, diversity?: { similarity_metric?: { field?: string | null, method?: string | null, weight?: number | string | null }[] | null } | null }[]"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.curations.getItem",
+      "shortPath": "curations.getItem",
+      "description": "Get one curation rule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "curationSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the curation set"
+          },
+          {
+            "key": "itemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the curation item to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "rule",
+            "optional": true,
+            "type": "{ tags?: (string | null)[] | null, query?: string | null, match?: string | null, filter_by?: string | null, synonyms?: boolean | null, stem?: boolean | null, stemming_dictionary?: string | null } | null"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ id?: string | number | null, position?: number | string | null }[] | null"
+          },
+          {
+            "key": "excludes",
+            "optional": true,
+            "type": "{ id?: string | number | null }[] | null"
+          },
+          {
+            "key": "filter_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "remove_matched_tokens",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "replace_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filter_curated_hits",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "effective_from_ts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "effective_to_ts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stop_processing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "diversity",
+            "optional": true,
+            "type": "{ similarity_metric?: { field?: string | null, method?: string | null, weight?: number | string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.curations.list",
+      "shortPath": "curations.list",
+      "description": "List curation sets, the rules that pin or hide results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, items?: { rule?: { tags?: (string | null)[] | null, query?: string | null, match?: string | null, filter_by?: string | null, synonyms?: boolean | null, stem?: boolean | null, stemming_dictionary?: string | null } | null, includes?: { id?: string | number | null, position?: number | string | null }[] | null, excludes?: { id?: string | number | null }[] | null, filter_by?: string | null, remove_matched_tokens?: boolean | null, metadata?: Record<string, JsonValue> | null, sort_by?: string | null, replace_query?: string | null, filter_curated_hits?: boolean | null, effective_from_ts?: number | string | null, effective_to_ts?: number | string | null, stop_processing?: boolean | null, id?: string | number | null, diversity?: { similarity_metric?: { field?: string | null, method?: string | null, weight?: number | string | null }[] | null } | null }[] | null, description?: string | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.curations.listItems",
+      "shortPath": "curations.listItems",
+      "description": "List the rules of a curation set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "curationSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the curation set to retrieve items for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, rule?: { tags?: (string | null)[] | null, query?: string | null, match?: string | null, filter_by?: string | null, synonyms?: boolean | null, stem?: boolean | null, stemming_dictionary?: string | null } | null, includes?: { id?: string | number | null, position?: number | string | null }[] | null, excludes?: { id?: string | number | null }[] | null, filter_by?: string | null, remove_matched_tokens?: boolean | null, metadata?: Record<string, JsonValue> | null, sort_by?: string | null, replace_query?: string | null, filter_curated_hits?: boolean | null, effective_from_ts?: number | string | null, effective_to_ts?: number | string | null, stop_processing?: boolean | null, diversity?: { similarity_metric?: { field?: string | null, method?: string | null, weight?: number | string | null }[] | null } | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.curations.remove",
+      "shortPath": "curations.remove",
+      "description": "Delete a curation set.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "curationSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the curation set to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.curations.removeItem",
+      "shortPath": "curations.removeItem",
+      "description": "Delete one curation rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "curationSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the curation set"
+          },
+          {
+            "key": "itemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the curation item to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.curations.save",
+      "shortPath": "curations.save",
+      "description": "Create a curation set or replace all its rules.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "curationSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the curation set to create/update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ items: { rule: { tags?: string[], query?: string, match?: exact | contains, filter_by?: string, synonyms?: boolean, stem?: boolean, stemming_dictionary?: string }, includes?: { id: string | number, position: number }[], excludes?: { id: string | number }[], filter_by?: string, remove_matched_tokens?: boolean, metadata?: Record<string, JsonValue>, sort_by?: string, replace_query?: string, filter_curated_hits?: boolean, effective_from_ts?: number, effective_to_ts?: number, stop_processing?: boolean, id?: string | number, diversity?: { similarity_metric?: { field: string, method: equality | jaccard | vector_distance, weight?: number }[] } }[], description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ rule?: { tags?: (string | null)[] | null, query?: string | null, match?: string | null, filter_by?: string | null, synonyms?: boolean | null, stem?: boolean | null, stemming_dictionary?: string | null } | null, includes?: { id?: string | number | null, position?: number | string | null }[] | null, excludes?: { id?: string | number | null }[] | null, filter_by?: string | null, remove_matched_tokens?: boolean | null, metadata?: Record<string, JsonValue> | null, sort_by?: string | null, replace_query?: string | null, filter_curated_hits?: boolean | null, effective_from_ts?: number | string | null, effective_to_ts?: number | string | null, stop_processing?: boolean | null, id?: string | number | null, diversity?: { similarity_metric?: { field?: string | null, method?: string | null, weight?: number | string | null }[] | null } | null }[]"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.curations.saveItem",
+      "shortPath": "curations.saveItem",
+      "description": "Add one curation rule, or replace the one with this ID as a whole. Searches that use the set change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "curationSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the curation set"
+          },
+          {
+            "key": "itemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the curation item to upsert"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ rule: { tags?: string[], query?: string, match?: exact | contains, filter_by?: string, synonyms?: boolean, stem?: boolean, stemming_dictionary?: string }, includes?: { id: string | number, position: number }[], excludes?: { id: string | number }[], filter_by?: string, remove_matched_tokens?: boolean, metadata?: Record<string, JsonValue>, sort_by?: string, replace_query?: string, filter_curated_hits?: boolean, effective_from_ts?: number, effective_to_ts?: number, stop_processing?: boolean, id?: string | number, diversity?: { similarity_metric?: { field: string, method: equality | jaccard | vector_distance, weight?: number }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "rule",
+            "optional": true,
+            "type": "{ tags?: (string | null)[] | null, query?: string | null, match?: string | null, filter_by?: string | null, synonyms?: boolean | null, stem?: boolean | null, stemming_dictionary?: string | null } | null"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ id?: string | number | null, position?: number | string | null }[] | null"
+          },
+          {
+            "key": "excludes",
+            "optional": true,
+            "type": "{ id?: string | number | null }[] | null"
+          },
+          {
+            "key": "filter_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "remove_matched_tokens",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "replace_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filter_curated_hits",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "effective_from_ts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "effective_to_ts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stop_processing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "diversity",
+            "optional": true,
+            "type": "{ similarity_metric?: { field?: string | null, method?: string | null, weight?: number | string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Add one document. An ID that exists is refused with 409.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to add the document to"
+          },
+          {
+            "key": "dirty_values",
+            "optional": true,
+            "type": "coerce_or_reject | coerce_or_drop | drop | reject",
+            "description": "Dealing with Dirty Data"
+          },
+          {
+            "key": "remote_embedding_timeout_ms",
+            "optional": true,
+            "type": "number",
+            "description": "Timeout (in milliseconds) for fetching remote embeddings. Default: 60000."
+          },
+          {
+            "key": "remote_embedding_num_tries",
+            "optional": true,
+            "type": "number",
+            "description": "Number of times to retry fetching remote embeddings. Default: 2."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "The document, with the fields of the collection. Leave out id to get one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "typesense.api.documents.export",
+      "shortPath": "documents.export",
+      "description": "Read whole documents, up to 25 MB in one reply. Narrow it with filter_by and include_fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection"
+          },
+          {
+            "key": "filter_by",
+            "optional": true,
+            "type": "string",
+            "description": "Filter conditions for refining your search results. Separate multiple conditions with &&."
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string",
+            "description": "List of fields from the document to include in the search result"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string",
+            "description": "List of fields from the document to exclude in the search result"
+          },
+          {
+            "key": "batch_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of documents the server reads and sends per chunk of the response. A larger value speeds up the export, but the server holds each chunk in memory. The default is 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "typesense.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Get one document by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to search for the document under"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The Document ID"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of fields from the document to include in the response"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of fields from the document to exclude from the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "typesense.api.documents.import",
+      "shortPath": "documents.import",
+      "description": "Add or change many documents in one call. action create refuses IDs that exist, update changes the fields you send, emplace does either, and upsert replaces the whole document. The reply has one entry per document: check success on each.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection"
+          },
+          {
+            "key": "batch_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "return_id",
+            "optional": true,
+            "type": "boolean",
+            "description": "Returning the id of the imported documents. If you want the import response to return the ingested document's id in the response, you can use the return_id parameter."
+          },
+          {
+            "key": "remote_embedding_batch_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "remote_embedding_timeout_ms",
+            "optional": true,
+            "type": "number",
+            "description": "Timeout (in milliseconds) for fetching remote embeddings. Default: 60000."
+          },
+          {
+            "key": "remote_embedding_num_tries",
+            "optional": true,
+            "type": "number",
+            "description": "Number of times to retry fetching remote embeddings. Default: 2."
+          },
+          {
+            "key": "return_doc",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "create | update | upsert | emplace"
+          },
+          {
+            "key": "dirty_values",
+            "optional": true,
+            "type": "coerce_or_reject | coerce_or_drop | drop | reject"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]",
+            "description": "The documents. Each one needs its fields, and an id to change one that exists."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: boolean, id?: string | number | null, error?: string | null, code?: number | null, document?: JsonValue | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.documents.remove",
+      "shortPath": "documents.remove",
+      "description": "Delete one document. Documents in other collections that reference it are deleted too, unless their reference field has cascade_delete false or they still reference another document. This can't be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to search for the document under"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The Document ID"
+          },
+          {
+            "key": "ignore_not_found",
+            "optional": true,
+            "type": "boolean",
+            "description": "Respond 200 with `{\"id\": documentId}` instead of 404 when the document doesn't exist."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "typesense.api.documents.removeMany",
+      "shortPath": "documents.removeMany",
+      "description": "Delete every document that matches filter_by. Documents in other collections that reference them are deleted too, unless their reference field has cascade_delete false or they still reference another document. This can't be undone. Check the match with documents.search first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to delete documents from"
+          },
+          {
+            "key": "filter_by",
+            "optional": false,
+            "type": "string",
+            "description": "Which documents to delete, such as in_stock:false && price:<10."
+          },
+          {
+            "key": "batch_size",
+            "optional": true,
+            "type": "number",
+            "description": "Batch size parameter controls the number of documents that should be deleted at a time. A larger value will speed up deletions, but will impact performance of other operations running on the server."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "num_deleted",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.documents.search",
+      "shortPath": "documents.search",
+      "description": "Search one collection. q is the text and query_by the fields to look in. Use page and per_page for more hits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to search for the document under"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "The query text to search for in the collection. Use * as the search string to return all documents. This is typically useful when used in conjunction with filter_by."
+          },
+          {
+            "key": "query_by",
+            "optional": true,
+            "type": "string",
+            "description": "A list of `string` fields that should be queried against. Multiple fields are separated with a comma."
+          },
+          {
+            "key": "validate_field_names",
+            "optional": true,
+            "type": "boolean",
+            "description": "Controls whether Typesense should validate if the fields exist in the schema. When set to false, Typesense will not throw an error if a field is missing. This is useful for programmatic grouping where not all fields may exist."
+          },
+          {
+            "key": "nl_query",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to use natural language processing to parse the query."
+          },
+          {
+            "key": "nl_model_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The ID of the natural language model to use."
+          },
+          {
+            "key": "nl_query_prompt_cache_ttl",
+            "optional": true,
+            "type": "number",
+            "description": "How long (in seconds) the collection schema prompt sent to the natural language model is cached. Default: 86400."
+          },
+          {
+            "key": "query_by_weights",
+            "optional": true,
+            "type": "string",
+            "description": "The relative weight to give each `query_by` field when ranking results. This can be used to boost fields in priority, when looking for matches. Multiple fields are separated with a comma."
+          },
+          {
+            "key": "text_match_type",
+            "optional": true,
+            "type": "string",
+            "description": "In a multi-field matching context, this parameter determines how the representative text match score of a record is calculated. Possible values are max_score (default) or max_weight."
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string",
+            "description": "Boolean field to indicate that the last word in the query should be treated as a prefix, and not as a whole word. This is used for building autocomplete and instant search interfaces. Defaults to true."
+          },
+          {
+            "key": "infix",
+            "optional": true,
+            "type": "string",
+            "description": "If infix index is enabled for this field, infix searching can be done on a per-field basis by sending a comma separated string parameter called infix to the search query. This parameter can have 3 values; `off` infix search is disabled, which is default `always` infix search is performed along with regular search `fallback` infix search is performed if regular search does not produce results"
+          },
+          {
+            "key": "max_extra_prefix",
+            "optional": true,
+            "type": "number",
+            "description": "There are also 2 parameters that allow you to control the extent of infix searching max_extra_prefix and max_extra_suffix which specify the maximum number of symbols before or after the query that can be present in the token. For example query \"K2100\" has 2 extra symbols in \"6PK2100\". By default, any number of prefixes/suffixes can be present for a match."
+          },
+          {
+            "key": "max_extra_suffix",
+            "optional": true,
+            "type": "number",
+            "description": "There are also 2 parameters that allow you to control the extent of infix searching max_extra_prefix and max_extra_suffix which specify the maximum number of symbols before or after the query that can be present in the token. For example query \"K2100\" has 2 extra symbols in \"6PK2100\". By default, any number of prefixes/suffixes can be present for a match."
+          },
+          {
+            "key": "filter_by",
+            "optional": true,
+            "type": "string",
+            "description": "Filter conditions for refining your open api validator search results. Separate multiple conditions with &&."
+          },
+          {
+            "key": "enable_lazy_filter",
+            "optional": true,
+            "type": "boolean",
+            "description": "Applies the filtering operation incrementally / lazily. Set this to true when you are potentially filtering on large values but the tokens in the query are expected to match very few documents. Default: false"
+          },
+          {
+            "key": "max_filter_by_candidates",
+            "optional": true,
+            "type": "number",
+            "description": "Controls the number of similar words that Typesense considers during fuzzy search on filter_by values. Useful for controlling prefix matches like company_name:Acm*."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "A list of numerical fields and their corresponding sort orders that will be used for ordering your results. Up to 3 sort fields can be specified. The text similarity score is exposed as a special `_text_match` field that you can use in the list of sorting fields. If no `sort_by` parameter is specified, results are sorted by `_text_match:desc,default_sorting_field:desc`"
+          },
+          {
+            "key": "facet_by",
+            "optional": true,
+            "type": "string",
+            "description": "A list of fields that will be used for faceting your results on. Separate multiple fields with a comma."
+          },
+          {
+            "key": "max_facet_values",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of facet values to be returned."
+          },
+          {
+            "key": "facet_query",
+            "optional": true,
+            "type": "string",
+            "description": "Facet values that are returned can now be filtered via this parameter. The matching facet text is also highlighted. For example, when faceting by `category`, you can set `facet_query=category:shoe` to return only facet values that contain the prefix \"shoe\"."
+          },
+          {
+            "key": "facet_query_num_typos",
+            "optional": true,
+            "type": "number",
+            "description": "Controls the fuzziness of the facet query filter. Default: 2."
+          },
+          {
+            "key": "num_typos",
+            "optional": true,
+            "type": "string",
+            "description": "The number of typographical errors (1 or 2) that would be tolerated. Default: 2"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Results from this specific page number would be fetched."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to fetch per page. Default: 10"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of hits to fetch. Can be used as an alternative to the per_page parameter. Default: 10."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Identifies the starting point to return hits from a result set. Can be used as an alternative to the page parameter."
+          },
+          {
+            "key": "group_by",
+            "optional": true,
+            "type": "string",
+            "description": "You can aggregate search results into groups or buckets by specify one or more `group_by` fields. Separate multiple fields with a comma. To group on a particular field, it must be a faceted field."
+          },
+          {
+            "key": "group_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of hits to be returned for every group. If the `group_limit` is set as `K` then only the top K hits in each group are returned in the response. Default: 3"
+          },
+          {
+            "key": "group_missing_values",
+            "optional": true,
+            "type": "boolean",
+            "description": "Setting this parameter to true will place all documents that have a null value in the group_by field, into a single group. Setting this parameter to false, will cause each document with a null value in the group_by field to not be grouped with other documents. Default: true"
+          },
+          {
+            "key": "group_max_candidates",
+            "optional": true,
+            "type": "number",
+            "description": "Overrides the behavior of group_by queries where found value is an approximation. When group_max_candidates is passed, found will be accurate up until its value."
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string",
+            "description": "List of fields from the document to include in the search result"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string",
+            "description": "List of fields from the document to exclude in the search result"
+          },
+          {
+            "key": "highlight_full_fields",
+            "optional": true,
+            "type": "string",
+            "description": "List of fields which should be highlighted fully without snippeting"
+          },
+          {
+            "key": "highlight_affix_num_tokens",
+            "optional": true,
+            "type": "number",
+            "description": "The number of tokens that should surround the highlighted text on each side. Default: 4"
+          },
+          {
+            "key": "highlight_start_tag",
+            "optional": true,
+            "type": "string",
+            "description": "The start tag used for the highlighted snippets. Default: `<mark>`"
+          },
+          {
+            "key": "highlight_end_tag",
+            "optional": true,
+            "type": "string",
+            "description": "The end tag used for the highlighted snippets. Default: `</mark>`"
+          },
+          {
+            "key": "enable_highlight_v1",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag for enabling/disabling the deprecated, old highlight structure in the response. Default: true"
+          },
+          {
+            "key": "enable_analytics",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag for enabling/disabling analytics aggregation for specific search queries (for e.g. those originating from a test script)."
+          },
+          {
+            "key": "analytics_tag",
+            "optional": true,
+            "type": "string",
+            "description": "A tag recorded with the analytics events this search query generates."
+          },
+          {
+            "key": "snippet_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "Field values under this length will be fully highlighted, instead of showing a snippet of relevant portion. Default: 30"
+          },
+          {
+            "key": "synonym_sets",
+            "optional": true,
+            "type": "string",
+            "description": "List of synonym set names to associate with this search query"
+          },
+          {
+            "key": "drop_tokens_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "If the number of results found for a specific query is less than this number, Typesense will attempt to drop the tokens in the query until enough results are found. Tokens that have the least individual hits are dropped first. Set to 0 to disable. Default: 10"
+          },
+          {
+            "key": "drop_tokens_mode",
+            "optional": true,
+            "type": "right_to_left | left_to_right | both_sides:3",
+            "description": "Dictates the direction in which the words in the query must be dropped when the original words in the query do not appear in any document. Values: right_to_left (default), left_to_right, both_sides:3 A note on both_sides:3 - for queries up to 3 tokens (words) in length, this mode will drop tokens from both sides and exhaustively rank all matching results."
+          },
+          {
+            "key": "typo_tokens_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "If the number of results found for a specific query is less than this number, Typesense will attempt to look for tokens with more typos until enough results are found. Default: 100"
+          },
+          {
+            "key": "enable_typos_for_alpha_numerical_tokens",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set this parameter to false to disable typos on alphanumerical query tokens. Default: true."
+          },
+          {
+            "key": "filter_curated_hits",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the filter_by condition of the search query should be applicable to curated results (curation definitions, pinned hits, hidden hits, etc.). Default: false"
+          },
+          {
+            "key": "enable_synonyms",
+            "optional": true,
+            "type": "boolean",
+            "description": "If you have some synonyms defined but want to disable all of them for a particular search query, set enable_synonyms to false. Default: true"
+          },
+          {
+            "key": "synonym_prefix",
+            "optional": true,
+            "type": "boolean",
+            "description": "Allow synonym resolution on word prefixes in the query. Default: false"
+          },
+          {
+            "key": "demote_synonym_match",
+            "optional": true,
+            "type": "boolean",
+            "description": "When set to true, search results that matched via synonyms will be demoted in ranking, appearing below results that have a direct match. Default: false"
+          },
+          {
+            "key": "synonym_num_typos",
+            "optional": true,
+            "type": "number",
+            "description": "Allow synonym resolution on typo-corrected words in the query. Default: 0"
+          },
+          {
+            "key": "pinned_hits",
+            "optional": true,
+            "type": "string",
+            "description": "A list of records to unconditionally include in the search results at specific positions. An example use case would be to feature or promote certain items on the top of search results. A list of `record_id:hit_position`. Eg: to include a record with ID 123 at Position 1 and another record with ID 456 at Position 5, you'd specify `123:1,456:5`."
+          },
+          {
+            "key": "hidden_hits",
+            "optional": true,
+            "type": "string",
+            "description": "A list of records to unconditionally hide from search results. A list of `record_id`s to hide. Eg: to hide records with IDs 123 and 456, you'd specify `123,456`. You could also use the Curation feature to override search results based on rules. Curations are applied first, followed by `pinned_hits` and finally `hidden_hits`."
+          },
+          {
+            "key": "curation_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Comma separated list of tags to trigger the curations rules that match the tags."
+          },
+          {
+            "key": "highlight_fields",
+            "optional": true,
+            "type": "string",
+            "description": "A list of custom fields that must be highlighted even if you don't query for them"
+          },
+          {
+            "key": "rerank_hybrid_matches",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, computes both text match and vector distance scores for all matches in hybrid search. Documents found only through keyword search will get a vector distance score, and documents found only through vector search will get a text match score."
+          },
+          {
+            "key": "split_join_tokens",
+            "optional": true,
+            "type": "string",
+            "description": "Treat space as typo: search for q=basket ball if q=basketball is not found or vice-versa. Splitting/joining of tokens will only be attempted if the original query produces no results. To always trigger this behavior, set value to `always`. To disable, set value to `off`. Default is `fallback`."
+          },
+          {
+            "key": "pre_segmented_query",
+            "optional": true,
+            "type": "boolean",
+            "description": "You can index content from any logographic language into Typesense if you are able to segment / split the text into space-separated words yourself before indexing and querying. Set this parameter to true to do the same"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string",
+            "description": "Search using a bunch of search parameters by setting this parameter to the name of the existing Preset."
+          },
+          {
+            "key": "enable_curations",
+            "optional": true,
+            "type": "boolean",
+            "description": "If you have some curation sets defined but want to disable all of them during query time, you can do that by setting this parameter to false"
+          },
+          {
+            "key": "prioritize_exact_match",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set this parameter to true to ensure that an exact match is ranked above the others"
+          },
+          {
+            "key": "max_candidates",
+            "optional": true,
+            "type": "number",
+            "description": "Control the number of words that Typesense considers for typo and prefix searching."
+          },
+          {
+            "key": "prioritize_token_position",
+            "optional": true,
+            "type": "boolean",
+            "description": "Make Typesense prioritize documents where the query words appear earlier in the text."
+          },
+          {
+            "key": "prioritize_num_matching_fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "Make Typesense prioritize documents where the query words appear in more number of fields."
+          },
+          {
+            "key": "enable_typos_for_numerical_tokens",
+            "optional": true,
+            "type": "boolean",
+            "description": "Make Typesense disable typos for numerical tokens."
+          },
+          {
+            "key": "exhaustive_search",
+            "optional": true,
+            "type": "boolean",
+            "description": "Setting this to true will make Typesense consider all prefixes and typo corrections of the words in the query without stopping early when enough results are found (drop_tokens_threshold and typo_tokens_threshold configurations are ignored)."
+          },
+          {
+            "key": "search_cutoff_ms",
+            "optional": true,
+            "type": "number",
+            "description": "Typesense will attempt to return results early if the cutoff time has elapsed. This is not a strict guarantee and facet computation is not bound by this parameter."
+          },
+          {
+            "key": "limit_hits",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of hits that can be fetched from the collection. page * per_page should be less than this number for the search request to return results."
+          },
+          {
+            "key": "use_cache",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable server side caching of search query results. By default, caching is disabled."
+          },
+          {
+            "key": "cache_ttl",
+            "optional": true,
+            "type": "number",
+            "description": "The duration (in seconds) that determines how long the search query is cached. This value can be set on a per-query basis. Default: 60."
+          },
+          {
+            "key": "min_len_1typo",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum word length for 1-typo correction to be applied. The value of num_typos is still treated as the maximum allowed typos."
+          },
+          {
+            "key": "min_len_2typo",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum word length for 2-typo correction to be applied. The value of num_typos is still treated as the maximum allowed typos."
+          },
+          {
+            "key": "vector_query",
+            "optional": true,
+            "type": "string",
+            "description": "Vector query expression for fetching documents \"closest\" to a given query/document vector."
+          },
+          {
+            "key": "remote_embedding_timeout_ms",
+            "optional": true,
+            "type": "number",
+            "description": "Timeout (in milliseconds) for fetching remote embeddings."
+          },
+          {
+            "key": "remote_embedding_num_tries",
+            "optional": true,
+            "type": "number",
+            "description": "Number of times to retry fetching remote embeddings."
+          },
+          {
+            "key": "facet_strategy",
+            "optional": true,
+            "type": "string",
+            "description": "Choose the underlying faceting strategy used. Comma separated string of allows values: exhaustive, top_values or automatic (default)."
+          },
+          {
+            "key": "stopwords",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the stopwords set to apply for this search, the keywords present in the set will be removed from the search query."
+          },
+          {
+            "key": "facet_return_parent",
+            "optional": true,
+            "type": "string",
+            "description": "Comma separated string of nested facet fields whose parent object should be returned in facet response."
+          },
+          {
+            "key": "facet_sample_percent",
+            "optional": true,
+            "type": "number",
+            "description": "Percentage of hits that will be used to estimate facet counts. Default: 100."
+          },
+          {
+            "key": "facet_sample_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum number of hits above which the facet counts are sampled. Default: 0."
+          },
+          {
+            "key": "facet_sample_slope",
+            "optional": true,
+            "type": "number",
+            "description": "Controls how steeply facet_sample_percent falls as the collection grows. facet_sample_threshold should be non-zero for facet_sample_slope to be effective. Default: 0."
+          },
+          {
+            "key": "voice_query",
+            "optional": true,
+            "type": "string",
+            "description": "The base64 encoded audio file in 16 khz 16-bit WAV format."
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable conversational search."
+          },
+          {
+            "key": "conversation_model_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The Id of Conversation Model to be used."
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The Id of a previous conversation to continue, this tells Typesense to include prior context when communicating with the LLM."
+          },
+          {
+            "key": "diversity_lambda",
+            "optional": true,
+            "type": "number",
+            "description": "Balances relevance against diversity when a matching curation rule diversifies results: 1 ranks purely by relevance, 0 purely by diversity. Values outside 0 to 1 fall back to the default. Default: 0.5."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "facet_counts",
+            "optional": true,
+            "type": "{ counts?: { count?: number | string | null, highlighted?: string | null, value?: string | null, parent?: Record<string, JsonValue> | null }[] | null, field_name?: string | null, sampled?: boolean | null, stats?: { max?: number | string | null, min?: number | string | null, sum?: number | string | null, total_values?: number | string | null, avg?: number | string | null } | null }[] | null"
+          },
+          {
+            "key": "found",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "found_docs",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "search_time_ms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "out_of",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "search_cutoff",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "grouped_hits",
+            "optional": true,
+            "type": "{ found?: number | string | null, group_key?: JsonValue[] | null, hits?: { highlights?: { field?: string | null, snippet?: string | null, snippets?: (string | null)[] | null, value?: string | null, values?: (string | null)[] | null, indices?: (number | string | null)[] | null, matched_tokens?: JsonValue[] | null }[] | Record<string, JsonValue> | null, highlight?: Record<string, JsonValue> | null, document?: Record<string, JsonValue> | null, text_match?: number | string | null, text_match_info?: { best_field_score?: string | null, best_field_weight?: number | string | null, fields_matched?: number | string | null, num_tokens_dropped?: number | string | null, score?: string | null, tokens_matched?: number | string | null, typo_prefix_score?: number | string | null } | null, geo_distance_meters?: Record<string, number | string> | null, vector_distance?: number | string | null, hybrid_search_info?: { rank_fusion_score?: number | string | null } | null, search_index?: number | string | null }[] | null }[] | null"
+          },
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "{ highlights?: { field?: string | null, snippet?: string | null, snippets?: (string | null)[] | null, value?: string | null, values?: (string | null)[] | null, indices?: (number | string | null)[] | null, matched_tokens?: JsonValue[] | null }[] | Record<string, JsonValue> | null, highlight?: Record<string, JsonValue> | null, document?: Record<string, JsonValue> | null, text_match?: number | string | null, text_match_info?: { best_field_score?: string | null, best_field_weight?: number | string | null, fields_matched?: number | string | null, num_tokens_dropped?: number | string | null, score?: string | null, tokens_matched?: number | string | null, typo_prefix_score?: number | string | null } | null, geo_distance_meters?: Record<string, number | string> | null, vector_distance?: number | string | null, hybrid_search_info?: { rank_fusion_score?: number | string | null } | null, search_index?: number | string | null }[] | null"
+          },
+          {
+            "key": "request_params",
+            "optional": true,
+            "type": "{ collection_name?: string | null, first_q?: string | null, q?: string | null, per_page?: number | string | null, voice_query?: { transcribed_query?: string | null } | null } | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "{ answer?: string | null, conversation_history?: Record<string, JsonValue>[] | null, conversation_id?: string | number | null, query?: string | null } | null"
+          },
+          {
+            "key": "union_request_params",
+            "optional": true,
+            "type": "{ collection_name?: string | null, first_q?: string | null, q?: string | null, per_page?: number | string | null, voice_query?: { transcribed_query?: string | null } | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.documents.searchMany",
+      "shortPath": "documents.searchMany",
+      "description": "Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it. More than 50 searches need limit_multi_searches beside body. For an answer in words, put q, conversation true and conversation_model_id beside body.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "The query text to search for in the collection. Use * as the search string to return all documents. This is typically useful when used in conjunction with filter_by."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Results from this specific page number would be fetched."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to fetch per page. Default: 10"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of hits to fetch. Can be used as an alternative to the per_page parameter. Default: 10."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Identifies the starting point to return hits from a result set. Can be used as an alternative to the page parameter."
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable conversational search."
+          },
+          {
+            "key": "conversation_model_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The Id of Conversation Model to be used."
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The Id of a previous conversation to continue, this tells Typesense to include prior context when communicating with the LLM."
+          },
+          {
+            "key": "limit_multi_searches",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of searches the request may contain. A value embedded in a scoped API key overrides it. Only read from the query string. Default: 50."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ union?: boolean, remove_duplicates?: boolean, searches: { x-typesense-api-key?: string, q?: string, query_by?: string, nl_query?: boolean, nl_model_id?: string | number, nl_query_prompt_cache_ttl?: number, query_by_weights?: string, text_match_type?: string, prefix?: string, infix?: string, max_extra_prefix?: number, max_extra_suffix?: number, filter_by?: string, enable_lazy_filter?: boolean, max_filter_by_candidates?: number, sort_by?: string, facet_by?: string, max_facet_values?: number, facet_query?: string, facet_query_num_typos?: number, num_typos?: string, page?: number, per_page?: number, limit?: number, offset?: number, group_by?: string, group_limit?: number, group_missing_values?: boolean, group_max_candidates?: number, include_fields?: string, exclude_fields?: string, highlight_full_fields?: string, highlight_affix_num_tokens?: number, highlight_start_tag?: string, highlight_end_tag?: string, enable_highlight_v1?: boolean, snippet_threshold?: number, drop_tokens_threshold?: number, drop_tokens_mode?: right_to_left | left_to_right | both_sides:3, typo_tokens_threshold?: number, enable_typos_for_alpha_numerical_tokens?: boolean, filter_curated_hits?: boolean, enable_synonyms?: boolean, synonym_sets?: string, enable_analytics?: boolean, analytics_tag?: string, synonym_prefix?: boolean, demote_synonym_match?: boolean, synonym_num_typos?: number, pinned_hits?: string, hidden_hits?: string, curation_tags?: string, highlight_fields?: string, rerank_hybrid_matches?: boolean, split_join_tokens?: string, pre_segmented_query?: boolean, preset?: string, enable_curations?: boolean, prioritize_exact_match?: boolean, max_candidates?: number, prioritize_token_position?: boolean, prioritize_num_matching_fields?: boolean, enable_typos_for_numerical_tokens?: boolean, exhaustive_search?: boolean, search_cutoff_ms?: number, limit_hits?: number, use_cache?: boolean, cache_ttl?: number, min_len_1typo?: number, min_len_2typo?: number, vector_query?: string, remote_embedding_timeout_ms?: number, remote_embedding_num_tries?: number, facet_strategy?: string, stopwords?: string, facet_return_parent?: string, facet_sample_percent?: number, facet_sample_threshold?: number, facet_sample_slope?: number, voice_query?: string, collection?: string, validate_field_names?: boolean, diversity_lambda?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ results: { code?: number | string | null, error?: string | null, facet_counts?: { counts?: { count?: number | string | null, highlighted?: string | null, value?: string | null, parent?: Record<string, JsonValue> | null }[] | null, field_name?: string | null, sampled?: boolean | null, stats?: { max?: number | string | null, min?: number | string | null, sum?: number | string | null, total_values?: number | string | null, avg?: number | string | null } | null }[] | null, found?: number | string | null, found_docs?: number | string | null, search_time_ms?: number | string | null, out_of?: number | string | null, search_cutoff?: boolean | null, page?: number | string | null, grouped_hits?: { found?: number | string | null, group_key?: JsonValue[] | null, hits?: { highlights?: { field?: string | null, snippet?: string | null, snippets?: (string | null)[] | null, value?: string | null, values?: (string | null)[] | null, indices?: (number | string | null)[] | null, matched_tokens?: JsonValue[] | null }[] | Record<string, JsonValue> | null, highlight?: Record<string, JsonValue> | null, document?: Record<string, JsonValue> | null, text_match?: number | string | null, text_match_info?: { best_field_score?: string | null, best_field_weight?: number | string | null, fields_matched?: number | string | null, num_tokens_dropped?: number | string | null, score?: string | null, tokens_matched?: number | string | null, typo_prefix_score?: number | string | null } | null, geo_distance_meters?: Record<string, number | string> | null, vector_distance?: number | string | null, hybrid_search_info?: { rank_fusion_score?: number | string | null } | null, search_index?: number | string | null }[] | null }[] | null, hits?: { highlights?: { field?: string | null, snippet?: string | null, snippets?: (string | null)[] | null, value?: string | null, values?: (string | null)[] | null, indices?: (number | string | null)[] | null, matched_tokens?: JsonValue[] | null }[] | Record<string, JsonValue> | null, highlight?: Record<string, JsonValue> | null, document?: Record<string, JsonValue> | null, text_match?: number | string | null, text_match_info?: { best_field_score?: string | null, best_field_weight?: number | string | null, fields_matched?: number | string | null, num_tokens_dropped?: number | string | null, score?: string | null, tokens_matched?: number | string | null, typo_prefix_score?: number | string | null } | null, geo_distance_meters?: Record<string, number | string> | null, vector_distance?: number | string | null, hybrid_search_info?: { rank_fusion_score?: number | string | null } | null, search_index?: number | string | null }[] | null, request_params?: { collection_name?: string | null, first_q?: string | null, q?: string | null, per_page?: number | string | null, voice_query?: { transcribed_query?: string | null } | null } | null, conversation?: { answer?: string | null, conversation_history?: Record<string, JsonValue>[] | null, conversation_id?: string | number | null, query?: string | null } | null, union_request_params?: { collection_name?: string | null, first_q?: string | null, q?: string | null, per_page?: number | string | null, voice_query?: { transcribed_query?: string | null } | null }[] | null, metadata?: Record<string, JsonValue> | null }[], conversation?: { answer?: string | null, conversation_history?: Record<string, JsonValue>[] | null, conversation_id?: string | number | null, query?: string | null } | null } | { facet_counts?: { counts?: { count?: number | string | null, highlighted?: string | null, value?: string | null, parent?: Record<string, JsonValue> | null }[] | null, field_name?: string | null, sampled?: boolean | null, stats?: { max?: number | string | null, min?: number | string | null, sum?: number | string | null, total_values?: number | string | null, avg?: number | string | null } | null }[] | null, found?: number | string | null, found_docs?: number | string | null, search_time_ms?: number | string | null, out_of?: number | string | null, search_cutoff?: boolean | null, page?: number | string | null, grouped_hits?: { found?: number | string | null, group_key?: JsonValue[] | null, hits?: { highlights?: { field?: string | null, snippet?: string | null, snippets?: (string | null)[] | null, value?: string | null, values?: (string | null)[] | null, indices?: (number | string | null)[] | null, matched_tokens?: JsonValue[] | null }[] | Record<string, JsonValue> | null, highlight?: Record<string, JsonValue> | null, document?: Record<string, JsonValue> | null, text_match?: number | string | null, text_match_info?: { best_field_score?: string | null, best_field_weight?: number | string | null, fields_matched?: number | string | null, num_tokens_dropped?: number | string | null, score?: string | null, tokens_matched?: number | string | null, typo_prefix_score?: number | string | null } | null, geo_distance_meters?: Record<string, number | string> | null, vector_distance?: number | string | null, hybrid_search_info?: { rank_fusion_score?: number | string | null } | null, search_index?: number | string | null }[] | null }[] | null, hits?: { highlights?: { field?: string | null, snippet?: string | null, snippets?: (string | null)[] | null, value?: string | null, values?: (string | null)[] | null, indices?: (number | string | null)[] | null, matched_tokens?: JsonValue[] | null }[] | Record<string, JsonValue> | null, highlight?: Record<string, JsonValue> | null, document?: Record<string, JsonValue> | null, text_match?: number | string | null, text_match_info?: { best_field_score?: string | null, best_field_weight?: number | string | null, fields_matched?: number | string | null, num_tokens_dropped?: number | string | null, score?: string | null, tokens_matched?: number | string | null, typo_prefix_score?: number | string | null } | null, geo_distance_meters?: Record<string, number | string> | null, vector_distance?: number | string | null, hybrid_search_info?: { rank_fusion_score?: number | string | null } | null, search_index?: number | string | null }[] | null, request_params?: { collection_name?: string | null, first_q?: string | null, q?: string | null, per_page?: number | string | null, voice_query?: { transcribed_query?: string | null } | null } | null, conversation?: { answer?: string | null, conversation_history?: Record<string, JsonValue>[] | null, conversation_id?: string | number | null, query?: string | null } | null, union_request_params?: { collection_name?: string | null, first_q?: string | null, q?: string | null, per_page?: number | string | null, voice_query?: { transcribed_query?: string | null } | null }[] | null, metadata?: Record<string, JsonValue> | null }"
+      }
+    },
+    {
+      "path": "typesense.api.documents.update",
+      "shortPath": "documents.update",
+      "description": "Change some fields of one document. Fields you leave out stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to search for the document under"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The Document ID"
+          },
+          {
+            "key": "dirty_values",
+            "optional": true,
+            "type": "coerce_or_reject | coerce_or_drop | drop | reject",
+            "description": "Dealing with Dirty Data"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "typesense.api.documents.updateMany",
+      "shortPath": "documents.updateMany",
+      "description": "Set the same fields on every document that matches filter_by. The filter * changes every document. Check the match with documents.search first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the collection to update documents in"
+          },
+          {
+            "key": "filter_by",
+            "optional": false,
+            "type": "string",
+            "description": "Which documents to change, such as in_stock:false && price:<10. * means all of them."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "num_updated",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.keys.create",
+      "shortPath": "keys.create",
+      "description": "Create an API key for some actions and collections. Actions * on collections * make an admin key, which can do everything on the server. The reply shows the key once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description: string, actions: string[], collections: string[], expires_at: number, autodelete?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "value_prefix",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "collections",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "autodelete",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.keys.get",
+      "shortPath": "keys.get",
+      "description": "Get one API key's settings. Only its first characters are shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the key to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "value_prefix",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "collections",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "autodelete",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.keys.list",
+      "shortPath": "keys.list",
+      "description": "List API keys with what they allow. Only the first characters of each key are shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keys",
+            "optional": false,
+            "type": "{ id?: string | number | null, value_prefix?: string | null, value?: string | null, description?: string | null, actions?: (string | null)[] | null, collections?: (string | null)[] | null, expires_at?: number | string | null, autodelete?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.keys.remove",
+      "shortPath": "keys.remove",
+      "description": "Delete an API key. Everything that uses it stops working.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the key to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.presets.get",
+      "shortPath": "presets.get",
+      "description": "Get one preset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presetId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the preset to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ q?: string | null, query_by?: string | null, validate_field_names?: boolean | null, nl_query?: boolean | null, nl_model_id?: string | number | null, nl_query_prompt_cache_ttl?: number | string | null, query_by_weights?: string | null, text_match_type?: string | null, prefix?: string | null, infix?: string | null, max_extra_prefix?: number | string | null, max_extra_suffix?: number | string | null, filter_by?: string | null, enable_lazy_filter?: boolean | null, max_filter_by_candidates?: number | string | null, sort_by?: string | null, facet_by?: string | null, max_facet_values?: number | string | null, facet_query?: string | null, facet_query_num_typos?: number | string | null, num_typos?: string | null, page?: number | string | null, per_page?: number | string | null, limit?: number | string | null, offset?: number | string | null, group_by?: string | null, group_limit?: number | string | null, group_missing_values?: boolean | null, group_max_candidates?: number | string | null, include_fields?: string | null, exclude_fields?: string | null, highlight_full_fields?: string | null, highlight_affix_num_tokens?: number | string | null, highlight_start_tag?: string | null, highlight_end_tag?: string | null, enable_highlight_v1?: boolean | null, enable_analytics?: boolean | null, analytics_tag?: string | null, snippet_threshold?: number | string | null, synonym_sets?: string | null, drop_tokens_threshold?: number | string | null, drop_tokens_mode?: string | null, typo_tokens_threshold?: number | string | null, enable_typos_for_alpha_numerical_tokens?: boolean | null, filter_curated_hits?: boolean | null, enable_synonyms?: boolean | null, synonym_prefix?: boolean | null, demote_synonym_match?: boolean | null, synonym_num_typos?: number | string | null, pinned_hits?: string | null, hidden_hits?: string | null, curation_tags?: string | null, highlight_fields?: string | null, rerank_hybrid_matches?: boolean | null, split_join_tokens?: string | null, pre_segmented_query?: boolean | null, preset?: string | null, enable_curations?: boolean | null, prioritize_exact_match?: boolean | null, max_candidates?: number | string | null, prioritize_token_position?: boolean | null, prioritize_num_matching_fields?: boolean | null, enable_typos_for_numerical_tokens?: boolean | null, exhaustive_search?: boolean | null, search_cutoff_ms?: number | string | null, limit_hits?: number | string | null, use_cache?: boolean | null, cache_ttl?: number | string | null, min_len_1typo?: number | string | null, min_len_2typo?: number | string | null, vector_query?: string | null, remote_embedding_timeout_ms?: number | string | null, remote_embedding_num_tries?: number | string | null, facet_strategy?: string | null, stopwords?: string | null, facet_return_parent?: string | null, facet_sample_percent?: number | string | null, facet_sample_threshold?: number | string | null, facet_sample_slope?: number | string | null, voice_query?: string | null, conversation?: boolean | null, conversation_model_id?: string | number | null, conversation_id?: string | number | null, diversity_lambda?: number | string | null } | { union?: boolean | null, remove_duplicates?: boolean | null, searches?: { x-typesense-api-key?: string | null, q?: string | null, query_by?: string | null, nl_query?: boolean | null, nl_model_id?: string | number | null, nl_query_prompt_cache_ttl?: number | string | null, query_by_weights?: string | null, text_match_type?: string | null, prefix?: string | null, infix?: string | null, max_extra_prefix?: number | string | null, max_extra_suffix?: number | string | null, filter_by?: string | null, enable_lazy_filter?: boolean | null, max_filter_by_candidates?: number | string | null, sort_by?: string | null, facet_by?: string | null, max_facet_values?: number | string | null, facet_query?: string | null, facet_query_num_typos?: number | string | null, num_typos?: string | null, page?: number | string | null, per_page?: number | string | null, limit?: number | string | null, offset?: number | string | null, group_by?: string | null, group_limit?: number | string | null, group_missing_values?: boolean | null, group_max_candidates?: number | string | null, include_fields?: string | null, exclude_fields?: string | null, highlight_full_fields?: string | null, highlight_affix_num_tokens?: number | string | null, highlight_start_tag?: string | null, highlight_end_tag?: string | null, enable_highlight_v1?: boolean | null, snippet_threshold?: number | string | null, drop_tokens_threshold?: number | string | null, drop_tokens_mode?: string | null, typo_tokens_threshold?: number | string | null, enable_typos_for_alpha_numerical_tokens?: boolean | null, filter_curated_hits?: boolean | null, enable_synonyms?: boolean | null, synonym_sets?: string | null, enable_analytics?: boolean | null, analytics_tag?: string | null, synonym_prefix?: boolean | null, demote_synonym_match?: boolean | null, synonym_num_typos?: number | string | null, pinned_hits?: string | null, hidden_hits?: string | null, curation_tags?: string | null, highlight_fields?: string | null, rerank_hybrid_matches?: boolean | null, split_join_tokens?: string | null, pre_segmented_query?: boolean | null, preset?: string | null, enable_curations?: boolean | null, prioritize_exact_match?: boolean | null, max_candidates?: number | string | null, prioritize_token_position?: boolean | null, prioritize_num_matching_fields?: boolean | null, enable_typos_for_numerical_tokens?: boolean | null, exhaustive_search?: boolean | null, search_cutoff_ms?: number | string | null, limit_hits?: number | string | null, use_cache?: boolean | null, cache_ttl?: number | string | null, min_len_1typo?: number | string | null, min_len_2typo?: number | string | null, vector_query?: string | null, remote_embedding_timeout_ms?: number | string | null, remote_embedding_num_tries?: number | string | null, facet_strategy?: string | null, stopwords?: string | null, facet_return_parent?: string | null, facet_sample_percent?: number | string | null, facet_sample_threshold?: number | string | null, facet_sample_slope?: number | string | null, voice_query?: string | null, collection?: string | null, validate_field_names?: boolean | null, diversity_lambda?: number | string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.presets.list",
+      "shortPath": "presets.list",
+      "description": "List presets, saved search settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presets",
+            "optional": false,
+            "type": "{ name?: string | null, value?: { q?: string | null, query_by?: string | null, validate_field_names?: boolean | null, nl_query?: boolean | null, nl_model_id?: string | number | null, nl_query_prompt_cache_ttl?: number | string | null, query_by_weights?: string | null, text_match_type?: string | null, prefix?: string | null, infix?: string | null, max_extra_prefix?: number | string | null, max_extra_suffix?: number | string | null, filter_by?: string | null, enable_lazy_filter?: boolean | null, max_filter_by_candidates?: number | string | null, sort_by?: string | null, facet_by?: string | null, max_facet_values?: number | string | null, facet_query?: string | null, facet_query_num_typos?: number | string | null, num_typos?: string | null, page?: number | string | null, per_page?: number | string | null, limit?: number | string | null, offset?: number | string | null, group_by?: string | null, group_limit?: number | string | null, group_missing_values?: boolean | null, group_max_candidates?: number | string | null, include_fields?: string | null, exclude_fields?: string | null, highlight_full_fields?: string | null, highlight_affix_num_tokens?: number | string | null, highlight_start_tag?: string | null, highlight_end_tag?: string | null, enable_highlight_v1?: boolean | null, enable_analytics?: boolean | null, analytics_tag?: string | null, snippet_threshold?: number | string | null, synonym_sets?: string | null, drop_tokens_threshold?: number | string | null, drop_tokens_mode?: string | null, typo_tokens_threshold?: number | string | null, enable_typos_for_alpha_numerical_tokens?: boolean | null, filter_curated_hits?: boolean | null, enable_synonyms?: boolean | null, synonym_prefix?: boolean | null, demote_synonym_match?: boolean | null, synonym_num_typos?: number | string | null, pinned_hits?: string | null, hidden_hits?: string | null, curation_tags?: string | null, highlight_fields?: string | null, rerank_hybrid_matches?: boolean | null, split_join_tokens?: string | null, pre_segmented_query?: boolean | null, preset?: string | null, enable_curations?: boolean | null, prioritize_exact_match?: boolean | null, max_candidates?: number | string | null, prioritize_token_position?: boolean | null, prioritize_num_matching_fields?: boolean | null, enable_typos_for_numerical_tokens?: boolean | null, exhaustive_search?: boolean | null, search_cutoff_ms?: number | string | null, limit_hits?: number | string | null, use_cache?: boolean | null, cache_ttl?: number | string | null, min_len_1typo?: number | string | null, min_len_2typo?: number | string | null, vector_query?: string | null, remote_embedding_timeout_ms?: number | string | null, remote_embedding_num_tries?: number | string | null, facet_strategy?: string | null, stopwords?: string | null, facet_return_parent?: string | null, facet_sample_percent?: number | string | null, facet_sample_threshold?: number | string | null, facet_sample_slope?: number | string | null, voice_query?: string | null, conversation?: boolean | null, conversation_model_id?: string | number | null, conversation_id?: string | number | null, diversity_lambda?: number | string | null } | { union?: boolean | null, remove_duplicates?: boolean | null, searches?: { x-typesense-api-key?: string | null, q?: string | null, query_by?: string | null, nl_query?: boolean | null, nl_model_id?: string | number | null, nl_query_prompt_cache_ttl?: number | string | null, query_by_weights?: string | null, text_match_type?: string | null, prefix?: string | null, infix?: string | null, max_extra_prefix?: number | string | null, max_extra_suffix?: number | string | null, filter_by?: string | null, enable_lazy_filter?: boolean | null, max_filter_by_candidates?: number | string | null, sort_by?: string | null, facet_by?: string | null, max_facet_values?: number | string | null, facet_query?: string | null, facet_query_num_typos?: number | string | null, num_typos?: string | null, page?: number | string | null, per_page?: number | string | null, limit?: number | string | null, offset?: number | string | null, group_by?: string | null, group_limit?: number | string | null, group_missing_values?: boolean | null, group_max_candidates?: number | string | null, include_fields?: string | null, exclude_fields?: string | null, highlight_full_fields?: string | null, highlight_affix_num_tokens?: number | string | null, highlight_start_tag?: string | null, highlight_end_tag?: string | null, enable_highlight_v1?: boolean | null, snippet_threshold?: number | string | null, drop_tokens_threshold?: number | string | null, drop_tokens_mode?: string | null, typo_tokens_threshold?: number | string | null, enable_typos_for_alpha_numerical_tokens?: boolean | null, filter_curated_hits?: boolean | null, enable_synonyms?: boolean | null, synonym_sets?: string | null, enable_analytics?: boolean | null, analytics_tag?: string | null, synonym_prefix?: boolean | null, demote_synonym_match?: boolean | null, synonym_num_typos?: number | string | null, pinned_hits?: string | null, hidden_hits?: string | null, curation_tags?: string | null, highlight_fields?: string | null, rerank_hybrid_matches?: boolean | null, split_join_tokens?: string | null, pre_segmented_query?: boolean | null, preset?: string | null, enable_curations?: boolean | null, prioritize_exact_match?: boolean | null, max_candidates?: number | string | null, prioritize_token_position?: boolean | null, prioritize_num_matching_fields?: boolean | null, enable_typos_for_numerical_tokens?: boolean | null, exhaustive_search?: boolean | null, search_cutoff_ms?: number | string | null, limit_hits?: number | string | null, use_cache?: boolean | null, cache_ttl?: number | string | null, min_len_1typo?: number | string | null, min_len_2typo?: number | string | null, vector_query?: string | null, remote_embedding_timeout_ms?: number | string | null, remote_embedding_num_tries?: number | string | null, facet_strategy?: string | null, stopwords?: string | null, facet_return_parent?: string | null, facet_sample_percent?: number | string | null, facet_sample_threshold?: number | string | null, facet_sample_slope?: number | string | null, voice_query?: string | null, collection?: string | null, validate_field_names?: boolean | null, diversity_lambda?: number | string | null }[] | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.presets.remove",
+      "shortPath": "presets.remove",
+      "description": "Delete a preset. Searches that use it fail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presetId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the preset to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.presets.save",
+      "shortPath": "presets.save",
+      "description": "Create a preset or replace its settings. Live searches that use it change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presetId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the preset set to upsert."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ value: { q?: string, query_by?: string, validate_field_names?: boolean, nl_query?: boolean, nl_model_id?: string | number, nl_query_prompt_cache_ttl?: number, query_by_weights?: string, text_match_type?: string, prefix?: string, infix?: string, max_extra_prefix?: number, max_extra_suffix?: number, filter_by?: string, enable_lazy_filter?: boolean, max_filter_by_candidates?: number, sort_by?: string, facet_by?: string, max_facet_values?: number, facet_query?: string, facet_query_num_typos?: number, num_typos?: string, page?: number, per_page?: number, limit?: number, offset?: number, group_by?: string, group_limit?: number, group_missing_values?: boolean, group_max_candidates?: number, include_fields?: string, exclude_fields?: string, highlight_full_fields?: string, highlight_affix_num_tokens?: number, highlight_start_tag?: string, highlight_end_tag?: string, enable_highlight_v1?: boolean, enable_analytics?: boolean, analytics_tag?: string, snippet_threshold?: number, synonym_sets?: string, drop_tokens_threshold?: number, drop_tokens_mode?: right_to_left | left_to_right | both_sides:3, typo_tokens_threshold?: number, enable_typos_for_alpha_numerical_tokens?: boolean, filter_curated_hits?: boolean, enable_synonyms?: boolean, synonym_prefix?: boolean, demote_synonym_match?: boolean, synonym_num_typos?: number, pinned_hits?: string, hidden_hits?: string, curation_tags?: string, highlight_fields?: string, rerank_hybrid_matches?: boolean, split_join_tokens?: string, pre_segmented_query?: boolean, preset?: string, enable_curations?: boolean, prioritize_exact_match?: boolean, max_candidates?: number, prioritize_token_position?: boolean, prioritize_num_matching_fields?: boolean, enable_typos_for_numerical_tokens?: boolean, exhaustive_search?: boolean, search_cutoff_ms?: number, limit_hits?: number, use_cache?: boolean, cache_ttl?: number, min_len_1typo?: number, min_len_2typo?: number, vector_query?: string, remote_embedding_timeout_ms?: number, remote_embedding_num_tries?: number, facet_strategy?: string, stopwords?: string, facet_return_parent?: string, facet_sample_percent?: number, facet_sample_threshold?: number, facet_sample_slope?: number, voice_query?: string, conversation?: boolean, conversation_model_id?: string | number, conversation_id?: string | number, diversity_lambda?: number } | { union?: boolean, remove_duplicates?: boolean, searches: { x-typesense-api-key?: string, q?: string, query_by?: string, nl_query?: boolean, nl_model_id?: string | number, nl_query_prompt_cache_ttl?: number, query_by_weights?: string, text_match_type?: string, prefix?: string, infix?: string, max_extra_prefix?: number, max_extra_suffix?: number, filter_by?: string, enable_lazy_filter?: boolean, max_filter_by_candidates?: number, sort_by?: string, facet_by?: string, max_facet_values?: number, facet_query?: string, facet_query_num_typos?: number, num_typos?: string, page?: number, per_page?: number, limit?: number, offset?: number, group_by?: string, group_limit?: number, group_missing_values?: boolean, group_max_candidates?: number, include_fields?: string, exclude_fields?: string, highlight_full_fields?: string, highlight_affix_num_tokens?: number, highlight_start_tag?: string, highlight_end_tag?: string, enable_highlight_v1?: boolean, snippet_threshold?: number, drop_tokens_threshold?: number, drop_tokens_mode?: right_to_left | left_to_right | both_sides:3, typo_tokens_threshold?: number, enable_typos_for_alpha_numerical_tokens?: boolean, filter_curated_hits?: boolean, enable_synonyms?: boolean, synonym_sets?: string, enable_analytics?: boolean, analytics_tag?: string, synonym_prefix?: boolean, demote_synonym_match?: boolean, synonym_num_typos?: number, pinned_hits?: string, hidden_hits?: string, curation_tags?: string, highlight_fields?: string, rerank_hybrid_matches?: boolean, split_join_tokens?: string, pre_segmented_query?: boolean, preset?: string, enable_curations?: boolean, prioritize_exact_match?: boolean, max_candidates?: number, prioritize_token_position?: boolean, prioritize_num_matching_fields?: boolean, enable_typos_for_numerical_tokens?: boolean, exhaustive_search?: boolean, search_cutoff_ms?: number, limit_hits?: number, use_cache?: boolean, cache_ttl?: number, min_len_1typo?: number, min_len_2typo?: number, vector_query?: string, remote_embedding_timeout_ms?: number, remote_embedding_num_tries?: number, facet_strategy?: string, stopwords?: string, facet_return_parent?: string, facet_sample_percent?: number, facet_sample_threshold?: number, facet_sample_slope?: number, voice_query?: string, collection?: string, validate_field_names?: boolean, diversity_lambda?: number }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ q?: string | null, query_by?: string | null, validate_field_names?: boolean | null, nl_query?: boolean | null, nl_model_id?: string | number | null, nl_query_prompt_cache_ttl?: number | string | null, query_by_weights?: string | null, text_match_type?: string | null, prefix?: string | null, infix?: string | null, max_extra_prefix?: number | string | null, max_extra_suffix?: number | string | null, filter_by?: string | null, enable_lazy_filter?: boolean | null, max_filter_by_candidates?: number | string | null, sort_by?: string | null, facet_by?: string | null, max_facet_values?: number | string | null, facet_query?: string | null, facet_query_num_typos?: number | string | null, num_typos?: string | null, page?: number | string | null, per_page?: number | string | null, limit?: number | string | null, offset?: number | string | null, group_by?: string | null, group_limit?: number | string | null, group_missing_values?: boolean | null, group_max_candidates?: number | string | null, include_fields?: string | null, exclude_fields?: string | null, highlight_full_fields?: string | null, highlight_affix_num_tokens?: number | string | null, highlight_start_tag?: string | null, highlight_end_tag?: string | null, enable_highlight_v1?: boolean | null, enable_analytics?: boolean | null, analytics_tag?: string | null, snippet_threshold?: number | string | null, synonym_sets?: string | null, drop_tokens_threshold?: number | string | null, drop_tokens_mode?: string | null, typo_tokens_threshold?: number | string | null, enable_typos_for_alpha_numerical_tokens?: boolean | null, filter_curated_hits?: boolean | null, enable_synonyms?: boolean | null, synonym_prefix?: boolean | null, demote_synonym_match?: boolean | null, synonym_num_typos?: number | string | null, pinned_hits?: string | null, hidden_hits?: string | null, curation_tags?: string | null, highlight_fields?: string | null, rerank_hybrid_matches?: boolean | null, split_join_tokens?: string | null, pre_segmented_query?: boolean | null, preset?: string | null, enable_curations?: boolean | null, prioritize_exact_match?: boolean | null, max_candidates?: number | string | null, prioritize_token_position?: boolean | null, prioritize_num_matching_fields?: boolean | null, enable_typos_for_numerical_tokens?: boolean | null, exhaustive_search?: boolean | null, search_cutoff_ms?: number | string | null, limit_hits?: number | string | null, use_cache?: boolean | null, cache_ttl?: number | string | null, min_len_1typo?: number | string | null, min_len_2typo?: number | string | null, vector_query?: string | null, remote_embedding_timeout_ms?: number | string | null, remote_embedding_num_tries?: number | string | null, facet_strategy?: string | null, stopwords?: string | null, facet_return_parent?: string | null, facet_sample_percent?: number | string | null, facet_sample_threshold?: number | string | null, facet_sample_slope?: number | string | null, voice_query?: string | null, conversation?: boolean | null, conversation_model_id?: string | number | null, conversation_id?: string | number | null, diversity_lambda?: number | string | null } | { union?: boolean | null, remove_duplicates?: boolean | null, searches?: { x-typesense-api-key?: string | null, q?: string | null, query_by?: string | null, nl_query?: boolean | null, nl_model_id?: string | number | null, nl_query_prompt_cache_ttl?: number | string | null, query_by_weights?: string | null, text_match_type?: string | null, prefix?: string | null, infix?: string | null, max_extra_prefix?: number | string | null, max_extra_suffix?: number | string | null, filter_by?: string | null, enable_lazy_filter?: boolean | null, max_filter_by_candidates?: number | string | null, sort_by?: string | null, facet_by?: string | null, max_facet_values?: number | string | null, facet_query?: string | null, facet_query_num_typos?: number | string | null, num_typos?: string | null, page?: number | string | null, per_page?: number | string | null, limit?: number | string | null, offset?: number | string | null, group_by?: string | null, group_limit?: number | string | null, group_missing_values?: boolean | null, group_max_candidates?: number | string | null, include_fields?: string | null, exclude_fields?: string | null, highlight_full_fields?: string | null, highlight_affix_num_tokens?: number | string | null, highlight_start_tag?: string | null, highlight_end_tag?: string | null, enable_highlight_v1?: boolean | null, snippet_threshold?: number | string | null, drop_tokens_threshold?: number | string | null, drop_tokens_mode?: string | null, typo_tokens_threshold?: number | string | null, enable_typos_for_alpha_numerical_tokens?: boolean | null, filter_curated_hits?: boolean | null, enable_synonyms?: boolean | null, synonym_sets?: string | null, enable_analytics?: boolean | null, analytics_tag?: string | null, synonym_prefix?: boolean | null, demote_synonym_match?: boolean | null, synonym_num_typos?: number | string | null, pinned_hits?: string | null, hidden_hits?: string | null, curation_tags?: string | null, highlight_fields?: string | null, rerank_hybrid_matches?: boolean | null, split_join_tokens?: string | null, pre_segmented_query?: boolean | null, preset?: string | null, enable_curations?: boolean | null, prioritize_exact_match?: boolean | null, max_candidates?: number | string | null, prioritize_token_position?: boolean | null, prioritize_num_matching_fields?: boolean | null, enable_typos_for_numerical_tokens?: boolean | null, exhaustive_search?: boolean | null, search_cutoff_ms?: number | string | null, limit_hits?: number | string | null, use_cache?: boolean | null, cache_ttl?: number | string | null, min_len_1typo?: number | string | null, min_len_2typo?: number | string | null, vector_query?: string | null, remote_embedding_timeout_ms?: number | string | null, remote_embedding_num_tries?: number | string | null, facet_strategy?: string | null, stopwords?: string | null, facet_return_parent?: string | null, facet_sample_percent?: number | string | null, facet_sample_threshold?: number | string | null, facet_sample_slope?: number | string | null, voice_query?: string | null, collection?: string | null, validate_field_names?: boolean | null, diversity_lambda?: number | string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.searchModels.create",
+      "shortPath": "searchModels.create",
+      "description": "Add an AI model that turns plain questions into searches. Searches that use it are billed to the key you give.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string | number, model_name?: string, api_key?: string, api_url?: string, url?: string, max_bytes?: number, temperature?: number, system_prompt?: string, top_p?: number, top_k?: number, stop_sequences?: string[], api_version?: string, project_id?: string | number, access_token?: string, refresh_token?: string, client_id?: string | number, client_secret?: string, service_account?: { client_email: string, private_key: string, token_uri?: string }, region?: string, max_output_tokens?: number, account_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_bytes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_k",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stop_sequences",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "access_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refresh_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "client_secret",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "service_account",
+            "optional": true,
+            "type": "{ client_email?: string | null, private_key?: string | null, token_uri?: string | null } | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_output_tokens",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.searchModels.get",
+      "shortPath": "searchModels.get",
+      "description": "Get one of the models that read plain questions. Its key is masked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the NL search model to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_bytes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_k",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stop_sequences",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "access_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refresh_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "client_secret",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "service_account",
+            "optional": true,
+            "type": "{ client_email?: string | null, private_key?: string | null, token_uri?: string | null } | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_output_tokens",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.searchModels.list",
+      "shortPath": "searchModels.list",
+      "description": "List the AI models that turn a plain question into a search. Their keys are masked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, model_name?: string | null, api_key?: string | null, api_url?: string | null, url?: string | null, max_bytes?: number | string | null, temperature?: number | string | null, system_prompt?: string | null, top_p?: number | string | null, top_k?: number | string | null, stop_sequences?: (string | null)[] | null, api_version?: string | null, project_id?: string | number | null, access_token?: string | null, refresh_token?: string | null, client_id?: string | number | null, client_secret?: string | null, service_account?: { client_email?: string | null, private_key?: string | null, token_uri?: string | null } | null, region?: string | null, max_output_tokens?: number | string | null, account_id?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.searchModels.remove",
+      "shortPath": "searchModels.remove",
+      "description": "Delete a model that reads plain questions. Searches that use it fail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the NL search model to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.searchModels.update",
+      "shortPath": "searchModels.update",
+      "description": "Change a model that reads plain questions. Fields you leave out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the NL search model to update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ model_name?: string, api_key?: string, api_url?: string, url?: string, max_bytes?: number, temperature?: number, system_prompt?: string, top_p?: number, top_k?: number, stop_sequences?: string[], api_version?: string, project_id?: string | number, access_token?: string, refresh_token?: string, client_id?: string | number, client_secret?: string, service_account?: { client_email: string, private_key: string, token_uri?: string }, region?: string, max_output_tokens?: number, account_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_bytes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_k",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stop_sequences",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "access_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refresh_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "client_secret",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "service_account",
+            "optional": true,
+            "type": "{ client_email?: string | null, private_key?: string | null, token_uri?: string | null } | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_output_tokens",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.server.clearCache",
+      "shortPath": "server.clearCache",
+      "description": "Clear the cache of search results. Searches are slower until it fills again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.server.compact",
+      "shortPath": "server.compact",
+      "description": "Compact the database on disk. It can slow the server while it runs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.server.createSnapshot",
+      "shortPath": "server.createSnapshot",
+      "description": "Write a backup of the node's data to a folder on the server.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot_path",
+            "optional": false,
+            "type": "string",
+            "description": "The directory on the server where the snapshot should be saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.server.getHealth",
+      "shortPath": "server.getHealth",
+      "description": "See whether the server is ready.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.server.getInfo",
+      "shortPath": "server.getInfo",
+      "description": "Read the server version and whether this node leads the cluster.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.server.getMetrics",
+      "shortPath": "server.getMetrics",
+      "description": "Read memory, CPU, disk and network use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "typesense.api.server.getStats",
+      "shortPath": "server.getStats",
+      "description": "Read request rates and response times.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delete_latency_ms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "delete_requests_per_second",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "import_latency_ms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "import_requests_per_second",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "latency_ms",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "overloaded_requests_per_second",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pending_write_batches",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "requests_per_second",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "search_latency_ms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "search_requests_per_second",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_requests_per_second",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "write_latency_ms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "write_requests_per_second",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.server.setSlowLog",
+      "shortPath": "server.setSlowLog",
+      "description": "Set how slow a request must be, in milliseconds, before the server logs it. -1 turns the log off.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ log-slow-requests-time-ms: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.server.startElection",
+      "shortPath": "server.startElection",
+      "description": "Make a follower node start an election for a new leader. For recovery of a cluster.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.stemming.get",
+      "shortPath": "stemming.get",
+      "description": "Get one stemming dictionary.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dictionaryId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the dictionary to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "words",
+            "optional": true,
+            "type": "{ word?: string | null, root?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.stemming.import",
+      "shortPath": "stemming.import",
+      "description": "Create a stemming dictionary or replace the one with this ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID to assign to the dictionary"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ word: string, root: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ word?: string | null, root?: string | null, success?: boolean | null, error?: string | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.stemming.list",
+      "shortPath": "stemming.list",
+      "description": "List stemming dictionaries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dictionaries",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.stopwords.get",
+      "shortPath": "stopwords.get",
+      "description": "Get one stopwords set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "setId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the stopwords set to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stopwords",
+            "optional": true,
+            "type": "{ id?: string | number | null, stopwords?: (string | null)[] | null, locale?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.stopwords.list",
+      "shortPath": "stopwords.list",
+      "description": "List stopwords sets, the words a search ignores.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stopwords",
+            "optional": false,
+            "type": "{ id?: string | number | null, stopwords?: (string | null)[] | null, locale?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.stopwords.remove",
+      "shortPath": "stopwords.remove",
+      "description": "Delete a stopwords set. Searches that name it fail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "setId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the stopwords set to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.stopwords.save",
+      "shortPath": "stopwords.save",
+      "description": "Create a stopwords set or replace all its words.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "setId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the stopwords set to upsert."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ stopwords: string[], locale?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "stopwords",
+            "optional": false,
+            "type": "(string | null)[]"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.synonyms.get",
+      "shortPath": "synonyms.get",
+      "description": "Get one synonym set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "synonymSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the synonym set to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ synonyms?: (string | null)[] | null, root?: string | null, locale?: string | null, symbols_to_index?: (string | null)[] | null, id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.synonyms.getItem",
+      "shortPath": "synonyms.getItem",
+      "description": "Get one synonym item.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "synonymSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the synonym set"
+          },
+          {
+            "key": "itemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the synonym item to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "root",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "symbols_to_index",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.synonyms.list",
+      "shortPath": "synonyms.list",
+      "description": "List synonym sets with their items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, items?: { synonyms?: (string | null)[] | null, root?: string | null, locale?: string | null, symbols_to_index?: (string | null)[] | null, id?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.synonyms.listItems",
+      "shortPath": "synonyms.listItems",
+      "description": "List the items of a synonym set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "synonymSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the synonym set to retrieve items for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ synonyms?: (string | null)[] | null, root?: string | null, locale?: string | null, symbols_to_index?: (string | null)[] | null, id?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "typesense.api.synonyms.remove",
+      "shortPath": "synonyms.remove",
+      "description": "Delete a synonym set.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "synonymSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the synonym set to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.synonyms.removeItem",
+      "shortPath": "synonyms.removeItem",
+      "description": "Delete one synonym item.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "synonymSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the synonym set"
+          },
+          {
+            "key": "itemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the synonym item to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.synonyms.save",
+      "shortPath": "synonyms.save",
+      "description": "Create a synonym set or replace all its items.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "synonymSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the synonym set to create/update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ items: { synonyms: string[], root?: string, locale?: string, symbols_to_index?: string[], id: string | number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ synonyms?: (string | null)[] | null, root?: string | null, locale?: string | null, symbols_to_index?: (string | null)[] | null, id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typesense.api.synonyms.saveItem",
+      "shortPath": "synonyms.saveItem",
+      "description": "Add one synonym item, or replace the one with this ID as a whole. Searches that use the set change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "synonymSetName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the synonym set"
+          },
+          {
+            "key": "itemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the synonym item to upsert"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ synonyms: string[], root?: string, locale?: string, symbols_to_index?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "root",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "symbols_to_index",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

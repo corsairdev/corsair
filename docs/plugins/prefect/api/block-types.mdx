@@ -1,0 +1,216 @@
+---
+title: "Prefect API: Block Types"
+sidebarTitle: "Block Types"
+description: "Prefect API reference for Block Types: 3 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`blockTypes.get`
+
+Get one block type by its slug, such as `slack-webhook`.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.blockTypes.get({ slug: 'slack-webhook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| number` | Yes | The block type name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `documentation_url` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `code_example` | `string \| null \| null` | No | — |
+| `is_protected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`blockTypes.list`
+
+List block types, the kinds of saved configuration. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.blockTypes.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block_types?: {
+    name?: {
+      like_?: string | null
+    } | null,
+    slug?: {
+      any_?: string[] | null
+    } | null
+  } | null,
+  block_schemas?: {
+    operator?: and_ | or_,
+    block_type_id?: {
+      any_?: string[] | null
+    } | null,
+    block_capabilities?: {
+      all_?: string[] | null
+    } | null,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    version?: {
+      any_?: string[] | null
+    } | null
+  } | null,
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  slug?: string | null,
+  logo_url?: string | null | null,
+  documentation_url?: string | null | null,
+  description?: string | null | null,
+  code_example?: string | null | null,
+  is_protected?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSchemas
+
+`blockTypes.listSchemas`
+
+List block schemas, newest first. A block needs a schema ID and a type ID. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.blockTypes.listSchemas({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block_schemas?: {
+    operator?: and_ | or_,
+    block_type_id?: {
+      any_?: string[] | null
+    } | null,
+    block_capabilities?: {
+      all_?: string[] | null
+    } | null,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    version?: {
+      any_?: string[] | null
+    } | null
+  } | null,
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  checksum?: string | null,
+  fields?: Record<string, JsonValue> | null,
+  block_type_id?: string | number | null | null,
+  block_type?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    name?: string | null,
+    slug?: string | null,
+    logo_url?: string | null | null,
+    documentation_url?: string | null | null,
+    description?: string | null | null,
+    code_example?: string | null | null,
+    is_protected?: boolean | null
+  } | null | null,
+  capabilities?: (string | null)[] | null,
+  version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

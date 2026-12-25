@@ -1,0 +1,445 @@
+---
+title: "Novu API: Preferences"
+sidebarTitle: "Preferences"
+description: "Novu API reference for Preferences: 3 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`preferences.get`
+
+Read which channels a subscriber wants, overall and for each workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.preferences.get({ subscriberId: 'customer-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `criticality` | `critical \| nonCritical \| all` | No | — |
+| `contextKeys` | `string[]` | No | Context keys for filtering preferences (e.g., ["tenant:acme"]) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  global?: {
+    enabled?: boolean | null,
+    channels?: {
+      email?: boolean | null,
+      sms?: boolean | null,
+      in_app?: boolean | null,
+      chat?: boolean | null,
+      push?: boolean | null,
+      tool?: boolean | null
+    } | null,
+    schedule?: {
+      isEnabled?: boolean | null,
+      weeklySchedule?: {
+        monday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        tuesday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        wednesday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        thursday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        friday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        saturday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        sunday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  workflows?: {
+    enabled?: boolean | null,
+    channels?: {
+      email?: boolean | null,
+      sms?: boolean | null,
+      in_app?: boolean | null,
+      chat?: boolean | null,
+      push?: boolean | null,
+      tool?: boolean | null
+    } | null,
+    overrides?: {
+      channel?: string | null,
+      source?: string | null
+    }[] | null,
+    workflow?: {
+      slug?: string | null,
+      identifier?: string | null,
+      name?: string | null,
+      updatedAt?: string | null
+    } | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`preferences.update`
+
+Change which channels a subscriber gets messages on, overall or for one workflow. This is their own choice, so change it only when they asked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.preferences.update({
+	subscriberId: 'customer-123',
+	body: {
+		channels: { email: false },
+		workflowId: 'product-news',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channels?: {
+    email?: boolean,
+    sms?: boolean,
+    in_app?: boolean,
+    push?: boolean,
+    chat?: boolean,
+    tool?: boolean
+  },
+  workflowId?: string | number,
+  schedule?: {
+    isEnabled: boolean,
+    weeklySchedule?: {
+      monday?: {
+        isEnabled: boolean,
+        hours?: {
+          start: string,
+          end: string
+        }[]
+      },
+      tuesday?: {
+        isEnabled: boolean,
+        hours?: {
+          start: string,
+          end: string
+        }[]
+      },
+      wednesday?: {
+        isEnabled: boolean,
+        hours?: {
+          start: string,
+          end: string
+        }[]
+      },
+      thursday?: {
+        isEnabled: boolean,
+        hours?: {
+          start: string,
+          end: string
+        }[]
+      },
+      friday?: {
+        isEnabled: boolean,
+        hours?: {
+          start: string,
+          end: string
+        }[]
+      },
+      saturday?: {
+        isEnabled: boolean,
+        hours?: {
+          start: string,
+          end: string
+        }[]
+      },
+      sunday?: {
+        isEnabled: boolean,
+        hours?: {
+          start: string,
+          end: string
+        }[]
+      }
+    }
+  },
+  context?: Record<string, string | {
+    id: string | number,
+    data?: Record<string, JsonValue>
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  global?: {
+    enabled?: boolean | null,
+    channels?: {
+      email?: boolean | null,
+      sms?: boolean | null,
+      in_app?: boolean | null,
+      chat?: boolean | null,
+      push?: boolean | null,
+      tool?: boolean | null
+    } | null,
+    schedule?: {
+      isEnabled?: boolean | null,
+      weeklySchedule?: {
+        monday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        tuesday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        wednesday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        thursday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        friday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        saturday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        sunday?: {
+          isEnabled?: boolean | null,
+          hours?: {
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  workflows?: {
+    enabled?: boolean | null,
+    channels?: {
+      email?: boolean | null,
+      sms?: boolean | null,
+      in_app?: boolean | null,
+      chat?: boolean | null,
+      push?: boolean | null,
+      tool?: boolean | null
+    } | null,
+    overrides?: {
+      channel?: string | null,
+      source?: string | null
+    }[] | null,
+    workflow?: {
+      slug?: string | null,
+      identifier?: string | null,
+      name?: string | null,
+      updatedAt?: string | null
+    } | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`preferences.updateMany`
+
+Change a subscriber's channels for several workflows. This is their own choice, so change it only when they asked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.preferences.updateMany({
+	subscriberId: 'customer-123',
+	body: {
+		preferences: [{
+			workflowId: 'product-news',
+			channels: { email: false },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  preferences: {
+    channels: {
+      email?: boolean,
+      sms?: boolean,
+      in_app?: boolean,
+      push?: boolean,
+      chat?: boolean,
+      tool?: boolean
+    },
+    workflowId: string | number
+  }[],
+  context?: Record<string, string | {
+    id: string | number,
+    data?: Record<string, JsonValue>
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  level?: string | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  enabled?: boolean | null,
+  channels?: {
+    email?: boolean | null,
+    sms?: boolean | null,
+    in_app?: boolean | null,
+    chat?: boolean | null,
+    push?: boolean | null,
+    tool?: boolean | null
+  } | null,
+  condition?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

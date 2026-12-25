@@ -1,0 +1,397 @@
+---
+title: "Double API: Users"
+sidebarTitle: "Users"
+description: "Double API reference for Users: 12 `doublehq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Double API reference](/plugins/doublehq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`users.count`
+
+Count the people of the practice.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.users.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user of the practice. Their tasks stay assigned to them. Double advises to remove a connected personal inbox first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.doublehq.api.users.delete({ userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | ID of the user to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`users.get`
+
+Get one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.users.get({ userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | ID of the user to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `selectedAccounts` | `(number \| string)[] \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `avatarUrl` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `branchId` | `string \| number \| null` | No | — |
+| `phoneNumber` | `string \| number \| null` | No | — |
+| `hasTaxAccess` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## grantBranch
+
+`users.grantBranch`
+
+Let a person see a branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.users.grantBranch({ userId: 12, branchId: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | ID of the user |
+| `branchId` | `string \| number` | Yes | ID of the branch to grant access to |
+
+
+
+**Output:** `null`
+
+
+---
+
+## invite
+
+`users.invite`
+
+Create a user of the practice. Double emails them an invitation at once. A practiceAdmin sees every client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.users.invite({
+	email: 'ana@example.com',
+	name: 'Ana Ruiz',
+	role: 'practiceEmployee',
+	selectedAccounts: [311],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | User's email address (will receive invitation email) |
+| `name` | `string` | Yes | User's full name |
+| `phoneNumber` | `string` | No | User's phone number |
+| `isMFAEnabled` | `boolean` | No | Whether MFA is enabled for the user |
+| `role` | `practiceAdmin \| practiceEmployee \| manager` | Yes | User's role (admin roles auto-enable tax access and cannot have selectedAccounts) |
+| `selectedAccounts` | `number[]` | No | Ids of the clients the person sees. Needed for every role but practiceAdmin. |
+| `hasTaxAccess` | `boolean` | No | Whether user has tax access (automatically enabled for admin roles) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List the people of the practice.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Number of users to skip |
+| `limit` | `number` | No | How many to return. Double does not say how many come without it: compare with users.count. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  role?: string | number | null,
+  selectedAccounts?: (number | string)[] | null,
+  email?: string | number | null,
+  avatarUrl?: string | number | null,
+  color?: string | number | null,
+  branchId?: string | number | null,
+  phoneNumber?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBranches
+
+`users.listBranches`
+
+List the branches a person can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.users.listBranches({ userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | ID of the user to get branches for |
+| `offset` | `number` | No | Number of branches to skip for pagination. Left out, Double uses 0. |
+| `limit` | `number` | No | Number of branches to return (maximum 100). Left out, Double uses 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="branches full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`users.rename`
+
+Change the name of a person.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.users.rename({ userId: 12, name: 'Ana Ruiz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | ID of the user to update |
+| `name` | `string` | Yes | User's full name |
+
+
+
+**Output:** `null`
+
+
+---
+
+## revokeBranch
+
+`users.revokeBranch`
+
+Take a branch away from a person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.users.revokeBranch({ userId: 12, branchId: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | ID of the user |
+| `branchId` | `string \| number` | Yes | ID of the branch to revoke access from |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setAccess
+
+`users.setAccess`
+
+Change the role of a person, the clients they see, tax access, phone number or two-step sign-in. selectedAccounts takes the place of the clients there. practiceAdmin gives access to every client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.users.setAccess({
+	userId: 12,
+	role: 'manager',
+	selectedAccounts: [311],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | ID of the user to update |
+| `phoneNumber` | `string` | No | User's phone number |
+| `isMFAEnabled` | `boolean` | No | Whether MFA is enabled for the user |
+| `role` | `practiceAdmin \| practiceEmployee \| manager` | No | User's role (promoting to admin auto-enables tax access and clears selectedAccounts) |
+| `selectedAccounts` | `number[]` | No | Ids of the clients the person sees, in place of the ones there. Not for a practiceAdmin. An empty list is refused, because Double does not say what they see then. |
+| `hasTaxAccess` | `boolean` | No | Whether user has tax access |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setEmailAccess
+
+`users.setEmailAccess`
+
+Choose whether a person can read the inbox of the practice and the emails with clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.users.setEmailAccess({ userId: 12, isPracticeInboxEnabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | ID of the user |
+| `isPracticeInboxEnabled` | `boolean` | No | Enable or disable practice inbox access |
+| `isClientEmailHistoryEnabled` | `boolean` | No | Enable or disable client email history access |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setPersonalInbox
+
+`users.setPersonalInbox`
+
+Turn the personal inbox of a person on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.users.setPersonalInbox({ userId: 12, isPersonalInboxEnabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | ID of the user |
+| `isPersonalInboxEnabled` | `boolean` | Yes | Enable or disable personal inbox |
+
+
+
+**Output:** `null`
+
+
+---
+
