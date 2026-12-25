@@ -95,6 +95,31 @@ describe('variants.predictByPosition', () => {
 			'/vep/homo_sapiens/region',
 		]);
 	});
+	it('goes on when none of 50 places exist, and stops on other refusals', async () => {
+		const answers = [
+			new Response('{"error":"No results found"}', { status: 404 }),
+			new Response(JSON.stringify([bases('21:25587758-25587758', 'G')])),
+			new Response(JSON.stringify([effect(good)])),
+		];
+		const fetched = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(
+				async () => answers.shift() ?? new Response('{}', { status: 400 }),
+			);
+		const gone = Array.from({ length: 50 }, (_, i) => `99 ${i + 1} . A C`);
+		await expect(
+			variants.predictByPosition({ species, variants: [...gone, good] }),
+		).resolves.toEqual({
+			results: [effect(good)],
+			missing: gone,
+			wrong_reference: [],
+		});
+		fetched.mockClear();
+		await expect(
+			variants.predictByPosition({ species, variants: [good] }),
+		).rejects.toMatchObject({ status: 400 });
+		expect(fetched).toHaveBeenCalledTimes(1);
+	});
 	it('refuses a form whose reference allele cannot be compared', async () => {
 		const fetched = replies([]);
 		await expect(
@@ -102,6 +127,32 @@ describe('variants.predictByPosition', () => {
 		).rejects.toThrow('reference allele');
 		expect(fetched).not.toHaveBeenCalled();
 	});
+});
+
+// Tried on 2026-12-25: without the extra flag, Ensembl leaves the VCF text out.
+it('asks for the VCF text when fields name it', async () => {
+	replies([]);
+	const query = () =>
+		new URL(String(jest.mocked(fetch).mock.lastCall?.[0])).search;
+	const names = { species: 'human', ids: ['rs56116432'] };
+	await variants.convertNames({ ...names, fields: 'id,vcf_string' });
+	expect(query()).toBe('?fields=id%2Cvcf_string&vcf_string=1');
+	await variants.convertNames({ ...names, fields: 'id,spdi' });
+	expect(query()).toBe('?fields=id%2Cspdi');
+	await variants.convertNames(names);
+	expect(query()).toBe('');
+});
+
+it('compares with the primates, a group that Ensembl lists', async () => {
+	replies([]);
+	await regions.getAlignment({
+		species: 'human',
+		region: '2:106040000-106040050',
+		species_set_group: 'primates',
+	});
+	expect(String(jest.mocked(fetch).mock.lastCall?.[0])).toContain(
+		'species_set_group=primates',
+	);
 });
 
 describe('batches name what is missing', () => {

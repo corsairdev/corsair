@@ -24,6 +24,8 @@ const docs: {
 			expect(reply).toBeDefined();
 			// A note says that nothing was found. Every documented example has to find something.
 			expect(reply).not.toHaveProperty('note');
+			if ('results' in reply)
+				expect(Object.keys(reply.results)).not.toHaveLength(0);
 		},
 		60_000,
 	);

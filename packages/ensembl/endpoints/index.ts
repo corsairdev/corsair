@@ -867,7 +867,14 @@ const operations = {
 				'Place in the genome, as chromosome:start-end, such as 2:106040000-106040050. At most 10 million bases.',
 			),
 			species_set_group: z
-				.enum(['mammals', 'amniotes', 'fish', 'sauropsids', 'murinae'])
+				.enum([
+					'mammals',
+					'primates',
+					'amniotes',
+					'fish',
+					'sauropsids',
+					'murinae',
+				])
 				.optional()
 				.describe('Group of species to compare with. The default is mammals.'),
 			method: z
@@ -1160,7 +1167,7 @@ const operations = {
 				: reply,
 	),
 	'variants.convertNames': operation(
-		'Turn variant IDs, HGVS or SPDI names into every other name for the same variants. Up to 200 at a time. `missing` holds the names that could not be read. Human positions are on GRCh38 unless assembly says GRCh37.',
+		'Turn variant IDs, HGVS or SPDI names into every other name for the same variants. Up to 200 at a time. `missing` holds the names that could not be read. If none can be read, the call fails with the reason. Human positions are on GRCh38 unless assembly says GRCh37.',
 		z.strictObject({
 			species: species.describe(
 				'Species, as homo_sapiens or an alias such as human or mouse. species.list has them all.',
@@ -1192,7 +1199,13 @@ const operations = {
 		({ species, ids, assembly, ...query }) => ({
 			path: `/variant_recoder/${segment(species)}`,
 			assembly,
-			query,
+			query: {
+				...query,
+				vcf_string:
+					query.fields
+						?.split(',')
+						.some((name) => name.trim() === 'vcf_string') || undefined,
+			},
 			body: { ids },
 			wrap: 'results',
 		}),
@@ -1208,7 +1221,7 @@ const operations = {
 		},
 	),
 	'variants.predictByHgvs': operation(
-		'Predict what variants do to genes and proteins, from their HGVS names. Up to 200 at a time. `missing` holds the names that could not be read, or whose reference base is not the one in the genome. Human names with a chromosome are on GRCh38 unless assembly says GRCh37.',
+		'Predict what variants do to genes and proteins, from their HGVS names. Up to 200 at a time. `missing` holds the names that could not be read, or whose reference base is not the one in the genome. If no name can be used, the call fails with the reason. Human names with a chromosome are on GRCh38 unless assembly says GRCh37.',
 		z.strictObject({
 			species: species.describe(
 				'Species, as homo_sapiens or an alias such as human or mouse. species.list has them all.',
@@ -1283,7 +1296,7 @@ const operations = {
 		}),
 	),
 	'variants.predictById': operation(
-		'Predict what known variants do to genes and proteins, from their IDs. Up to 200 at a time. `missing` holds the IDs that Ensembl does not know.',
+		'Predict what known variants do to genes and proteins, from their IDs. Up to 200 at a time. `missing` holds the IDs that Ensembl does not know. If it knows none, the call fails.',
 		z.strictObject({
 			species: species.describe(
 				'Species, as homo_sapiens or an alias such as human or mouse. species.list has them all.',
@@ -1356,7 +1369,7 @@ const operations = {
 		}),
 	),
 	'variants.predictByPosition': operation(
-		'Predict what variants do to genes and proteins, from their place and alleles. Up to 200 at a time. Human positions are on GRCh38 unless assembly says GRCh37. `missing` holds the variants that could not be read. The plugin compares the reference allele with the genome: `wrong_reference` holds the variants where it differs, which mostly means that the position is from the other assembly, and no effect is given for them.',
+		'Predict what variants do to genes and proteins, from their place and alleles. Up to 200 at a time. Human positions are on GRCh38 unless assembly says GRCh37. `missing` holds the variants that could not be read. If none can be read, the call fails with the reason. The plugin compares the reference allele with the genome: `wrong_reference` holds the variants where it differs, which mostly means that the position is from the other assembly, and no effect is given for them.',
 		z.strictObject({
 			species: species.describe(
 				'Species, as homo_sapiens or an alias such as human or mouse. species.list has them all.',
@@ -1953,7 +1966,7 @@ const operations = {
 		}),
 	),
 	'taxonomy.get': operation(
-		'Read a taxon: scientific and common names, rank, parent and children.',
+		'Read a taxon: scientific and common names, parent and children.',
 		z.strictObject({
 			id: z
 				.union([z.number().int().positive(), words])

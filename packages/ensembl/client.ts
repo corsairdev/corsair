@@ -59,6 +59,12 @@ async function read(response: Response) {
 
 const Sequences = z.looseObject({ query: z.string(), seq: z.string() }).array();
 
+/** Ensembl leaves a place that does not exist out of the reply, but answers 404 when all of them are. */
+function noneFound(error: unknown) {
+	if (error instanceof ApiError && error.status === 404) return [];
+	throw error;
+}
+
 /** Ensembl predicts an effect even when the reference allele is not in the genome. This finds those variants. */
 async function wrongReferences(asked: Request, references: Reference[]) {
 	const path = asked.path.replace(
@@ -72,7 +78,7 @@ async function wrongReferences(asked: Request, references: Reference[]) {
 		const regions = [...new Set(some.map(({ place }) => place))];
 		const { assembly } = asked;
 		const found = Sequences.safeParse(
-			await send({ path, assembly, body: { regions } }),
+			await send({ path, assembly, body: { regions } }).catch(noneFound),
 		);
 		if (!found.success)
 			throw new Error('Ensembl sent an unexpected reply at sequence.');
