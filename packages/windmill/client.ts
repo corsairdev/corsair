@@ -497,9 +497,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		}
 		case 'scripts.update': {
 			const now = await current('scripts.get');
-			if (typeof now.hash !== 'string' || typeof now.content !== 'string')
+			if (
+				typeof now.hash !== 'string' ||
+				typeof now.content !== 'string' ||
+				typeof now.archived !== 'boolean'
+			)
 				throw new Error(
 					'The script could not be read, so nothing was changed.',
+				);
+			if (now.archived)
+				throw new Error(
+					'This script is archived, and a change would bring it back, so nothing was changed. To bring it back, use scripts.create at the same path.',
 				);
 			if (now.codebase)
 				throw new Error(
@@ -521,8 +529,15 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		}
 		case 'flows.update': {
 			const now = await current('flows.get');
-			if (!Array.isArray(Object(now.value).modules))
+			if (
+				!Array.isArray(Object(now.value).modules) ||
+				typeof now.archived !== 'boolean'
+			)
 				throw new Error('The flow could not be read, so nothing was changed.');
+			if (now.archived)
+				throw new Error(
+					'This flow is archived, so nothing was changed. Bring it back first with flows.setArchived.',
+				);
 			return finish({
 				...pick(now, FLOW),
 				...filled(args),
@@ -635,6 +650,36 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				);
 			break;
 		}
+		// These would cut the connection off, or take away what everyone can use.
+		case 'users.update':
+		case 'users.remove': {
+			const { username } = Object(await call('users.whoami', {})) as Loose;
+			if (typeof username !== 'string')
+				throw new Error(
+					'The user of this connection could not be read, so nothing was changed.',
+				);
+			const harmless =
+				id === 'users.update' &&
+				args.disabled !== true &&
+				(args.role ?? 'admin') === 'admin';
+			if (username === args.username && !harmless)
+				throw new Error(
+					'This is the user of this connection, so nothing was changed. Another admin can do it in Windmill.',
+				);
+			break;
+		}
+		case 'tokens.delete':
+			if (key.startsWith(args.token_prefix))
+				throw new Error(
+					'This is the token of this connection, so it was not deleted. Delete it in Windmill when the connection is no longer used.',
+				);
+			break;
+		case 'groups.delete':
+			if (args.name === 'all')
+				throw new Error(
+					'Everyone in the workspace is in the group all, so it was not deleted.',
+				);
+			break;
 		case 'users.revokeInvite': {
 			const all = await call('users.listInvites', {});
 			if (!Array.isArray(all))

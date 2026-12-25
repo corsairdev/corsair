@@ -220,6 +220,7 @@ test.each([
 
 const script = {
 	hash: 'e49ef511da1caae6',
+	archived: false,
 	path: 'f/shop/x',
 	summary: 'Send invoice',
 	description: 'Mails it',
@@ -243,14 +244,14 @@ test('a script keeps the settings that are left out', async () => {
 	).toEqual({
 		hash: 'aaaabbbbccccdddd',
 	});
-	const { hash, created_by, timeout, ...kept } = script;
+	const { hash, created_by, timeout, archived, ...kept } = script;
 	expect(calls[1]).toMatchObject({ method: 'POST', url: 'scripts/create' });
 	expect(calls[1]?.body).toEqual({
 		...kept,
 		summary: 'Invoices',
 		parent_hash: hash,
 	});
-	expect([created_by, timeout]).toEqual(['kim', null]);
+	expect([created_by, timeout, archived]).toEqual(['kim', null, false]);
 });
 test('new code of a script gets a new lock file and form', async () => {
 	replies = [
@@ -296,6 +297,7 @@ test('a flow keeps the settings that are left out', async () => {
 			path: 'f/shop/order',
 			summary: 'Order',
 			value,
+			archived: false,
 			tag: 'big',
 			timeout: 60,
 			edited_by: 'kim',
@@ -477,6 +479,62 @@ test('an invitation is withdrawn with the role it was made with', async () => {
 	).rejects.toThrow('no open invitation');
 	expect(calls).toHaveLength(3);
 });
+
+test.each([
+	['users.remove', { username: 'kim' }, 'user of this connection'],
+	[
+		'users.update',
+		{ username: 'kim', disabled: true },
+		'user of this connection',
+	],
+	[
+		'users.update',
+		{ username: 'kim', role: 'operator' },
+		'user of this connection',
+	],
+	['groups.delete', { name: 'all' }, 'group all'],
+	['tokens.delete', { token_prefix: 'fixture-to' }, 'token of this connection'],
+] as [Id, Record<string, unknown>, string][])(
+	'%s does not cut off the connection or everyone: %j',
+	async (id, args, words) => {
+		replies = id.startsWith('users.')
+			? [json({ username: 'kim', is_admin: true })]
+			: [];
+		await expect(send(options, id, args)).rejects.toThrow(words);
+		expect(calls.filter(({ method }) => method !== 'GET')).toEqual([]);
+	},
+);
+test('a member is not changed when the own user cannot be read', async () => {
+	replies = [json({})];
+	await expect(
+		send(options, 'users.remove', { username: 'lee' }),
+	).rejects.toThrow('nothing was changed');
+	expect(calls).toHaveLength(1);
+});
+test.each([
+	[
+		'scripts.update',
+		{ path: 'f/shop/hello', summary: 'New' },
+		{
+			path: 'f/shop/hello',
+			hash: 'b3bd7b5b838651ad',
+			content: 'x',
+			archived: true,
+		},
+	],
+	[
+		'flows.update',
+		{ path: 'f/shop/order', summary: 'New' },
+		{ path: 'f/shop/order', value: { modules: [] }, archived: true },
+	],
+] as [Id, Record<string, unknown>, unknown][])(
+	'%s does not bring back an archived one',
+	async (id, args, record) => {
+		replies = [json(record)];
+		await expect(send(options, id, args)).rejects.toThrow('archived');
+		expect(calls).toHaveLength(1);
+	},
+);
 
 test('rights go only to names that exist', async () => {
 	replies = [json([{ username: 'kim' }]), text('Added kim to group finance')];
@@ -805,6 +863,7 @@ const order = {
 	path: 'f/shop/order',
 	summary: 'Order',
 	value: { modules: [] },
+	archived: false,
 };
 const weekly = {
 	path: 'f/shop/weekly',
@@ -875,6 +934,24 @@ test.each([
 		{ kind: 'script', path: 'f/shop/hello', owner: 'u/kim', write: false },
 		[json([{ username: 'kim' }]), text('Successfully modified granular acl')],
 		{ message: 'Successfully modified granular acl' },
+	],
+	[
+		'users.update',
+		{ username: 'lee', role: 'operator' },
+		[json({ username: 'kim' }), text('user lee updated')],
+		{ message: 'user lee updated' },
+	],
+	[
+		'users.update',
+		{ username: 'kim', disabled: false },
+		[json({ username: 'kim' }), text('user kim updated')],
+		{ message: 'user kim updated' },
+	],
+	[
+		'users.remove',
+		{ username: 'lee' },
+		[json({ username: 'kim' }), text('username lee deleted')],
+		{ message: 'username lee deleted' },
 	],
 	[
 		'users.revokeInvite',

@@ -82,7 +82,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Changes the role of a member or shuts them out, for admins. It can also be used on yourself, and then you can lose your own rights.',
+			'Changes the role of a member or shuts them out, for admins. Shutting out or lowering the user of this connection is refused.',
 	},
 	'users.remove': {
 		method: 'DELETE',
@@ -92,7 +92,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Removes a member from the workspace, with their drafts, saved inputs and tokens for it. What they own stays under their name.',
+			'Removes a member from the workspace, with their drafts, saved inputs and tokens for it. What they own stays under their name. The user of this connection is refused.',
 	},
 	'users.previewRemoval': {
 		method: 'GET',
@@ -164,7 +164,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes one of your tokens. What uses it stops working, this connection too if it is its own token.',
+			'Deletes one of your tokens. What uses it stops working. The token of this connection is refused.',
 	},
 	'tokens.list': {
 		method: 'GET',
@@ -384,7 +384,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Deploys a new version of a script. What you leave out stays as it is. Schedules, flows, apps and routes that use the script run the new version from now on.',
+			'Deploys a new version of a script. What you leave out stays as it is. Schedules, flows, apps and routes that use the script run the new version from now on. An archived script is refused.',
 	},
 	'workers.listTags': {
 		method: 'GET',
@@ -586,7 +586,7 @@ export const routes = {
 		repeat: ['path'],
 		riskLevel: 'destructive',
 		description:
-			'Deploys a new version of a flow. What you leave out stays as it is. Everything that uses the flow runs the new version from now on.',
+			'Deploys a new version of a flow. What you leave out stays as it is. Everything that uses the flow runs the new version from now on. An archived flow is refused.',
 	},
 	'flows.setArchived': {
 		method: 'POST',
@@ -1079,7 +1079,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a group. Its members lose the access they had through it.',
+			'Deletes a group. Its members lose the access they had through it. The group all is refused.',
 	},
 	'groups.get': {
 		method: 'GET',

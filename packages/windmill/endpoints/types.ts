@@ -2225,7 +2225,6 @@ export const windmillEndpointOutputSchemas = {
 			tag: text.nullish(),
 			priority: count.nullish(),
 			workspace_id: text.nullish(),
-			started_at: text.nullish(),
 		}),
 	),
 	'jobs.countQueue': z.looseObject({
