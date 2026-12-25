@@ -6,6 +6,7 @@ export const SpreadsheetsEndpoints = {
 	create: Spreadsheets.create,
 	delete: Spreadsheets.deleteSpreadsheet,
 	list: Spreadsheets.listSpreadsheets,
+	batchUpdate: Spreadsheets.batchUpdate,
 };
 
 export const SheetsEndpoints = {
