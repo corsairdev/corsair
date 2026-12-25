@@ -25,6 +25,8 @@ it.each([
 	`password: |\n  first\n  ${S}\nuser: bob`,
 	`password: >-\n  ${S}\nuser: bob`,
 	`- password:\n    value: ${S}\n  user: bob`,
+	`password:\n  name: ${S}\nuser: bob`,
+	`{"password":{"id":"${S}"},"city":"Lyon"} sent`,
 	`password: """a "quoted"\n${S}"""`,
 	`env:\n  - name: DB_PASSWORD\n    value: ${S}\n  - name: CITY\n    value: Lyon`,
 	`env: [{name: API_KEY, value: ${S}}]`,
@@ -144,6 +146,9 @@ it.each([
 	['set-cookie', [S]],
 	['credentials', { user: 'bob', more: { deep: S } }],
 	['connectionString', `AccountKey=${S}`],
+	['password', { name: S }],
+	['password', [{ id: S, label: 'x' }]],
+	['row', `{"password":{"type":"string","name":"${S}"}}`],
 	['secretKeyId', S],
 	['private_key_pem', S],
 	['consumerKey', S],
@@ -322,8 +327,51 @@ it('leaves the form of a secret readable, without its values', () => {
 		hide({ login: 1, password: { type: 'basic', word: 'made-up' } }),
 	).toEqual({
 		login: 1,
-		password: { type: 'basic', word: HIDDEN },
+		password: { type: HIDDEN, word: HIDDEN },
 	});
+	// Data holds no forms: a row can have a column called password with any of these below it.
+	expect(
+		hide(
+			{ password: { type: 'string', name: 'made-up', id: 7, on: true } },
+			'',
+			true,
+		),
+	).toEqual({
+		password: { type: HIDDEN, name: HIDDEN, id: HIDDEN, on: true },
+	});
+});
+
+it('hides a value in JSON where it stands, and changes nothing else', () => {
+	const row =
+		'{ "id": 9007199254740993, "price": 1.10, "password": "made-up", "big": 1e400, "a\\u0062": "\\u00e9" }';
+	expect(hide({ log: row })).toEqual({
+		log: row.replace('"made-up"', `"${HIDDEN}"`),
+	});
+	const lines = `start\n${row}\n[9007199254740993, {"token": ["made-up", 12345678901234567890]}]\nend 9007199254740993`;
+	expect(hide({ log: lines })).toEqual({
+		log: lines
+			.replace('"made-up", 12345678901234567890', `"${HIDDEN}", "${HIDDEN}"`)
+			.replace('"made-up"', `"${HIDDEN}"`),
+	});
+	const inside = `{"n": 9007199254740993, "body": ${JSON.stringify(row)}}`;
+	expect(hide({ log: inside })).toEqual({
+		log: inside.replace('\\"made-up\\"', `\\"${HIDDEN}\\"`),
+	});
+	// A name can be there twice, and only one of the two is read by a parser.
+	for (const twice of [
+		'{"password":"made-up","password":null}',
+		'{"a":{"x":"password=made-up","x":1},"token":"made-up"}',
+	])
+		expect(JSON.stringify(hide({ log: twice }))).not.toContain('made-up');
+	expect(hide({ log: '['.repeat(5000) + ']'.repeat(5000) })).toEqual({
+		log: HIDDEN,
+	});
+	const long = `[${`{"password":"${'x'.repeat(3000)}","id":9007199254740993},`.repeat(3000)}"${'\\n'.repeat(2_000_000)}"]`;
+	const started = Date.now();
+	expect(hide({ log: long })).toEqual({
+		log: long.replace(/x{3000}/g, HIDDEN),
+	});
+	expect(Date.now() - started).toBeLessThan(5000);
 });
 
 it('names the servers of a record and of a text', () => {
@@ -367,7 +415,18 @@ it('takes no longer than the length of a text', () => {
 		'name=token,a=b,'.repeat(30_000),
 		'password:\n'.repeat(40_000),
 		' '.repeat(400_000),
-	])
-		hideText(text);
+		'\n'.repeat(400_000),
+		`password: a${' '.repeat(400_000)}b`,
+		`password: a${';'.repeat(400_000)}b`,
+		`{"a":1, "b":"${' '.repeat(400_000)}c"}`,
+		`https://${'.'.repeat(400_000)}a`,
+		'password: *a\na: &a b\n'.repeat(20_000),
+		'{password: x '.repeat(30_000),
+		'name: token, value: [{('.repeat(20_000),
+		'password: {a: '.repeat(20_000),
+	]) {
+		hide({ log: text });
+		hideText(text, undefined, true);
+	}
 	expect(Date.now() - started).toBeLessThan(8000);
 });

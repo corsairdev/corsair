@@ -1,5 +1,6 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
+import type { Raw } from './hide';
 import {
 	openobserveEndpointInputSchemas as inputs,
 	openobserve,
@@ -17,15 +18,15 @@ type Id = keyof typeof routes;
 let calls: {
 	method?: string;
 	url: string;
-	body: unknown;
+	body: Raw;
 	headers: Record<string, string>;
 }[];
 let replies: Response[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const text = (body: string, status = 200) => new Response(body, { status });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -279,7 +280,7 @@ test('hides the secrets of a destination', async () => {
 
 const SECRET = 'madeUpSecret1';
 const base64 = (text: string) => Buffer.from(text).toString('base64');
-const shown: [Id, Record<string, unknown>, unknown, unknown?][] = [
+const shown: [Id, Record<string, Raw>, Raw, Raw?][] = [
 	[
 		'search.run',
 		{ sql: 'SELECT * FROM shop', start_time: FROM, end_time: TO },
@@ -533,7 +534,7 @@ test.each(
 	if (wanted) expect(seen).toMatchObject(Object(wanted));
 });
 
-test.each<[Id, Record<string, unknown>, unknown, unknown]>([
+test.each<[Id, Record<string, Raw>, Raw, Raw]>([
 	['keyValues.get', { key: 'api_tokens' }, 314159, { value: '[hidden]' }],
 	['keyValues.get', { key: 'tokens' }, 314159, { value: '[hidden]' }],
 	['keyValues.get', { key: 'shops' }, 314159, { value: '314159' }],
@@ -599,7 +600,7 @@ test('the password is not repeated from a hint of the server', async () => {
 	expect(message).not.toContain(key);
 });
 
-test.each<[Id, Record<string, unknown>]>([
+test.each<[Id, Record<string, Raw>]>([
 	[
 		'alertDestinations.update',
 		{ destination_name: 'web', headers: { Authorization: '[hidden]' } },
@@ -729,7 +730,7 @@ const person = {
 	last_name: 'Ma',
 	password: 'Example-Pass-42',
 };
-test.each<[Id, Record<string, unknown>, string]>([
+test.each<[Id, Record<string, Raw>, string]>([
 	['users.create', person, 'User saved successfully'],
 	[
 		'users.addExisting',
@@ -960,7 +961,7 @@ test('refuses a part of a query that would do nothing', async () => {
 	expect(calls).toHaveLength(1);
 });
 
-test.each<[Id, Record<string, unknown>]>([
+test.each<[Id, Record<string, Raw>]>([
 	['alerts.update', { alert_id: ALERT, description: 'x' }],
 	['alertDestinations.update', { destination_name: 'web', method: 'put' }],
 	['alertTemplates.update', { template_name: 'plain', body: 'x' }],
@@ -1174,7 +1175,7 @@ const panels = [
 	{ dashboard: '75', folder: 'sales', tabs: ['default'], period: '7d' },
 ];
 const says = (message: string) => ({ code: 200, message });
-test.each<[Id, Record<string, unknown>, unknown[], string, unknown]>([
+test.each<[Id, Record<string, Raw>, Raw[], string, Raw]>([
 	[
 		'alerts.create',
 		{
@@ -1491,7 +1492,7 @@ test('gives settings without the tokens among them', async () => {
 	]);
 });
 
-test.each<[string, Id, Record<string, unknown>]>([
+test.each<[string, Id, Record<string, Raw>]>([
 	[
 		'a timezone that does not exist',
 		'reports.create',
@@ -1542,7 +1543,7 @@ const stream = (id: string, io_type: string, stream_name: string) => ({
 	io_type,
 });
 // Requests from the OpenAPI file and the API tests of OpenObserve 1.3.0, with the names of fields used here.
-const examples: [Id, Record<string, unknown>][] = [
+const examples: [Id, Record<string, Raw>][] = [
 	[
 		'search.run',
 		{
@@ -1740,7 +1741,7 @@ test.each([
 		{ stream_name: 'shop', type: 'logs', data_retention: 3 },
 		{ code: 200, message: 'Not saved' },
 	],
-] as [Id, Record<string, unknown>, unknown][])(
+] as [Id, Record<string, Raw>, Raw][])(
 	'%s is not done when the reply says something else',
 	async (id, args, reply) => {
 		replies = [json(reply)];
@@ -1767,7 +1768,7 @@ test.each([
 		{ folder_type: 'alerts', folder_id: 'default' },
 		'folder default',
 	],
-] as [Id, Record<string, unknown>, string][])(
+] as [Id, Record<string, Raw>, string][])(
 	'%s does not cut off the connection: %j',
 	async (id, args, words) => {
 		replies = [];
@@ -1775,3 +1776,49 @@ test.each([
 		expect(calls).toHaveLength(0);
 	},
 );
+
+test.each([
+	[{ value: 'a' }, 'cannot be called value'],
+	[{ shop: 'x', Value: 'a' }, 'cannot be called Value'],
+	[{ __name__: 'a' }, 'cannot be called __name__'],
+	[{ _timestamp: 'a' }, 'cannot be called _timestamp'],
+	[{ Shop: 'a', shop: 'b' }, 'Two labels would be saved as shop'],
+])('does not lose a label of a metric: %j', async (labels, words) => {
+	const points = [
+		{ name: 'up', type: 'gauge', value: 1 },
+		{ name: 'up', type: 'gauge', value: 1, labels },
+	];
+	await expect(send(options, 'metrics.add', { points })).rejects.toThrow(words);
+	expect(calls).toHaveLength(0);
+});
+
+test('changes no number in a log line that holds a secret', async () => {
+	const line = '{"id":9007199254740993,"price":1.10,"password":"example"}';
+	replies = [
+		json({
+			hits: [
+				{
+					log: line,
+					body: `at 9007199254740993 ${line}`,
+					function: 'password=example',
+				},
+			],
+			total: 1,
+		}),
+	];
+	const shown = Object(
+		await send(options, 'search.run', {
+			sql: 'SELECT * FROM shop',
+			start_time: FROM,
+			end_time: TO,
+		}),
+	);
+	const safe = line.replace('example', '[hidden]');
+	expect(shown.hits).toEqual([
+		{
+			log: safe,
+			body: `at 9007199254740993 ${safe}`,
+			function: 'password=[hidden]',
+		},
+	]);
+});

@@ -5,6 +5,7 @@ import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import { endpointMeta } from './endpoints';
 import { routes } from './endpoints/routes';
+import type { Raw } from './hide';
 import { openobserve, openobserveEndpointSchemas } from './index';
 import type { Route } from './transport';
 
@@ -12,21 +13,21 @@ type Id = keyof typeof openobserveEndpointSchemas;
 type Case = {
 	id: Id;
 	// Arguments differ per operation.
-	args: Record<string, unknown>;
+	args: Record<string, Raw>;
 	method: string;
 	path: string;
 	/** The whole address, as the server gets it. */
 	url: string;
 	query: string[][];
 	// Request and reply bodies differ per operation.
-	body: unknown;
+	body: Raw;
 	encode: string;
 	accept: string;
 	status: number;
 	// Request and reply bodies differ per operation.
-	response: unknown;
+	response: Raw;
 	// Set when the plugin leaves something out of the reply on purpose.
-	expected?: unknown;
+	expected?: Raw;
 	risk: string;
 };
 /** An operation that looks at the server first. The last look answers the change itself. */
@@ -35,7 +36,7 @@ type Followed = Pick<
 	'id' | 'args' | 'method' | 'url' | 'body' | 'risk'
 > & {
 	// Replies differ per operation.
-	looks: { status?: number; json?: unknown; text?: string }[];
+	looks: { status?: number; json?: Raw; text?: string }[];
 	/** The place of the look that answers the request named here. */
 	at: number;
 };
@@ -46,7 +47,7 @@ const requests: (Case | Followed)[] = JSON.parse(
 const wire = requests.filter((c): c is Case => !('looks' in c));
 const followed = requests.filter((c): c is Followed => 'looks' in c);
 // Request and reply bodies differ per operation.
-const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
+const examples: { id: Id; input?: Raw; output?: Raw }[] = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
 const options = {
@@ -58,12 +59,9 @@ const options = {
 const plugin = openobserve({ ...options, permissions: { mode: 'open' } });
 // The cases name operations as text, so the typed tree is read by name.
 const api = createCorsair({ plugins: [plugin] }).openobserve
-	.api as unknown as Record<
-	string,
-	Record<string, (args: unknown) => Promise<unknown>>
->;
+	.api as Raw as Record<string, Record<string, (args: Raw) => Promise<Raw>>>;
 // The cases name operations as text, so the typed tree is read by name.
-const call = (id: string, args: unknown) => {
+const call = (id: string, args: Raw) => {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
 };
@@ -109,7 +107,7 @@ async function sent(init: RequestInit | undefined) {
 }
 // How a form carries one value, by the rules in the API reference.
 // Form values differ per operation, and each part is a name with its text or file.
-function form(name: string, value: unknown): unknown[] {
+function form(name: string, value: Raw): Raw[] {
 	if (value === null || value === undefined) return [];
 	if (Array.isArray(value)) return value.flatMap((v) => form(`${name}[]`, v));
 	if (typeof value !== 'object') return [[name, String(value)]];

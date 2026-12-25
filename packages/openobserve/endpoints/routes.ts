@@ -498,7 +498,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Adds values to metrics. They cannot be taken out one by one, and alerts act on them.',
+			'Adds values to metrics. They cannot be taken out one by one, and alerts act on them. A label cannot be called value, which is the number itself.',
 	},
 	'keyValues.list': {
 		method: 'GET',

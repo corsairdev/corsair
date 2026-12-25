@@ -1,5 +1,6 @@
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
+import type { Raw } from './hide';
 import {
 	HIDDEN,
 	hide,
@@ -39,7 +40,7 @@ export function server(raw: string) {
 }
 
 // Arguments and replies differ per operation; both are checked by its schemas.
-type Loose = Record<string, unknown>;
+type Loose = Record<string, Raw>;
 type Id = keyof typeof routes;
 
 // What the server says in words, and what it means here.
@@ -126,7 +127,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // The body has passed no schema. Only names of fields are repeated from it.
-function problem(_status: number, body: unknown): Problem {
+function problem(_status: number, body: Raw): Problem {
 	const { message, error, hint, code } = Object(body) as Loose;
 	const says = String(message || error || code || '').slice(0, 2000);
 	const unknown = /^unknown (field|function) '([\w.]{1,64})'/.exec(says);
@@ -154,6 +155,24 @@ function problem(_status: number, body: unknown): Problem {
 	};
 }
 
+/** The labels of a metric. OpenObserve saves the names in small letters, and of two that are then the same it keeps one. */
+function labelsOf(labels: Raw): Loose {
+	const seen = new Set<string>();
+	for (const name of Object.keys(Object(labels))) {
+		const saved = name.toLowerCase();
+		if (/^(?:value|exemplars|_timestamp|__(?:name|type|hash)__)$/.test(saved))
+			throw new Error(
+				`OpenObserve uses ${saved} for something else, so a label cannot be called ${name}. Nothing was sent.`,
+			);
+		if (seen.has(saved))
+			throw new Error(
+				`Two labels would be saved as ${saved}, and one of them lost. Nothing was sent.`,
+			);
+		seen.add(saved);
+	}
+	return Object(labels);
+}
+
 /** Code can be saved as base64. When there is a secret in it, all of it is hidden. */
 function codeText(value: string) {
 	const text = Buffer.from(value, 'base64').toString('utf8');
@@ -162,7 +181,7 @@ function codeText(value: string) {
 }
 
 /** Hides the value of a condition on a secret column, and secrets in code that is saved as base64. */
-function conditionsOf(value: unknown): unknown {
+function conditionsOf(value: Raw): Raw {
 	if (Array.isArray(value)) return value.map(conditionsOf);
 	if (!value || typeof value !== 'object') return value;
 	const secret =
@@ -184,7 +203,7 @@ const DATA = /^(?:keyValues|metrics|traces|search|logs|functions\.test)\b/;
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
-function pick(value: unknown, fields: readonly string[]): Loose {
+function pick(value: Raw, fields: readonly string[]): Loose {
 	return Object.fromEntries(
 		Object.entries(Object(value)).filter(
 			([name, item]) => fields.includes(name) && item !== null,
@@ -192,13 +211,13 @@ function pick(value: unknown, fields: readonly string[]): Loose {
 	);
 }
 
-const list = (value: unknown, what: string): Loose[] => {
+const list = (value: Raw, what: string): Loose[] => {
 	if (!Array.isArray(value)) throw new Error(`The ${what} could not be read.`);
 	return value.map((item) => Object(item));
 };
 
 /** A dashboard comes in a field that is named after its version. */
-function content(reply: unknown): Loose {
+function content(reply: Raw): Loose {
 	const { version } = Object(reply);
 	const inner = Object(reply)[`v${version}`];
 	if (!inner || typeof inner !== 'object')
@@ -208,7 +227,7 @@ function content(reply: unknown): Loose {
 
 const PLACE = ['folder_id', 'folder_name'];
 
-function dashboard(reply: unknown, short = false): Loose {
+function dashboard(reply: Raw, short = false): Loose {
 	const { dashboardId, tabs, ...rest } = content(reply);
 	return {
 		dashboard_id: dashboardId,
@@ -228,14 +247,14 @@ function dashboard(reply: unknown, short = false): Loose {
 }
 
 /** What a destination sends along can all be secret, and its address, too. */
-const covered = (value: unknown, plain?: string) =>
+const covered = (value: Raw, plain?: string) =>
 	Object.fromEntries(
 		Object.entries(Object(value)).map(([name, item]) => [
 			name,
 			name === plain ? item : HIDDEN,
 		]),
 	);
-const destination = (value: unknown): Loose => {
+const destination = (value: Raw): Loose => {
 	const { url, headers, metadata, previous_webhook, ...rest } = Object(value);
 	return {
 		...Object(hide(rest)),
@@ -248,7 +267,7 @@ const destination = (value: unknown): Loose => {
 	};
 };
 
-const alert = (value: unknown): Loose => {
+const alert = (value: Raw): Loose => {
 	const { id, ...rest } = Object(value);
 	return { alert_id: id, ...rest };
 };
@@ -290,7 +309,7 @@ const SETTINGS = [
 
 /** The reply, with its secrets hidden. */
 // The reply has passed no schema yet.
-function show(id: Id, args: Loose, reply: unknown): unknown {
+function show(id: Id, args: Loose, reply: Raw): Raw {
 	switch (id) {
 		case 'keyValues.get':
 			// A number under a name such as tokens can be a count elsewhere, not here.
@@ -367,7 +386,7 @@ function show(id: Id, args: Loose, reply: unknown): unknown {
 	return hide(conditionsOf(shape(id, reply)), '', DATA.test(id));
 }
 
-const found = (reply: unknown) =>
+const found = (reply: Raw) =>
 	pick(reply, [
 		'total',
 		'from',
@@ -383,7 +402,7 @@ const found = (reply: unknown) =>
 	]);
 
 // The reply has passed no schema yet.
-function shape(id: Id, reply: unknown): unknown {
+function shape(id: Id, reply: Raw): Raw {
 	switch (id) {
 		case 'keyValues.set':
 			return { message: 'Saved' };
@@ -473,7 +492,7 @@ const SAID: Partial<Record<Id, string>> = {
 };
 
 // The reply has passed no schema yet.
-function done(id: Id, args: Loose, reply: unknown): boolean {
+function done(id: Id, args: Loose, reply: Raw): boolean {
 	const said = SAID[id];
 	const answer = Object(reply) as Loose;
 	if (said !== undefined) return answer.message === said;
@@ -495,7 +514,7 @@ function done(id: Id, args: Loose, reply: unknown): boolean {
 		case 'dashboards.addAnnotations':
 			return (
 				Array.isArray(reply) &&
-				reply.length === (args.annotations as unknown[]).length
+				reply.length === (args.annotations as Raw[]).length
 			);
 		case 'dashboards.addPanel':
 			return typeof Object(answer.panel).id === 'string';
@@ -531,7 +550,7 @@ function done(id: Id, args: Loose, reply: unknown): boolean {
 }
 
 /** Microseconds, with all six digits when the time has them. */
-const micro = (time: unknown) => {
+const micro = (time: Raw) => {
 	const digits = /\.(\d+)/.exec(String(time))?.[1] ?? '';
 	if (/[1-9]/.test(digits.slice(6)))
 		throw new Error('OpenObserve keeps six digits of a second, and no more.');
@@ -568,7 +587,7 @@ const RENAMED: Partial<Record<Id, Loose>> = {
 };
 
 /** Simple conditions in the form the server keeps them in. */
-const group = (conditions: unknown) => ({
+const group = (conditions: Raw) => ({
 	version: 2,
 	conditions: {
 		filterType: 'group',
@@ -582,7 +601,7 @@ const group = (conditions: unknown) => ({
 });
 
 /** What an alert looks for. Parts of another kind of query do not stay behind. */
-function lookFor(given: unknown, now: unknown = {}) {
+function lookFor(given: Raw, now: Raw = {}) {
 	const { conditions, promql_condition, ...rest } = Object(given) as Loose;
 	return {
 		...Object(now),
@@ -615,7 +634,7 @@ const PARTS: Record<string, readonly string[]> = {
 	custom: ['conditions'],
 };
 /** The server takes parts of another kind of query, and does nothing with them. */
-function fitting(given: unknown, saved?: unknown) {
+function fitting(given: Raw, saved?: Raw) {
 	const { type = saved, ...parts } = Object(given) as Loose;
 	const odd = Object.keys(filled(parts)).find(
 		(name) => !PARTS[String(type)]?.includes(name),
@@ -626,7 +645,7 @@ function fitting(given: unknown, saved?: unknown) {
 		);
 }
 
-function schedule(given: unknown, now: unknown = {}) {
+function schedule(given: Raw, now: Raw = {}) {
 	const when = Object(given) as Loose;
 	return {
 		...Object(now),
@@ -646,7 +665,7 @@ const column = (name: string) => ({
 	color: null,
 });
 
-function queries(given: unknown) {
+function queries(given: Raw) {
 	return (given as Loose[]).map((item) => ({
 		query: item.query,
 		vrlFunctionQuery: '',
@@ -775,12 +794,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const finish = async (sent: Loose, headers?: Record<string, string>) =>
 		show(id, args, await call(id, sent, headers));
 	/** Reads what is about to change, and makes sure that it is the right one. */
-	const current = async (
-		name: Id,
-		sent: Loose,
-		field: string,
-		value: unknown,
-	) => {
+	const current = async (name: Id, sent: Loose, field: string, value: Raw) => {
 		const record = Object(await call(name, sent)) as Loose;
 		if (record[field] !== value)
 			throw new Error('It could not be read, so nothing was changed.');
@@ -819,7 +833,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			'name',
 			args.stream_name,
 		);
-	const own = (nodes: unknown) =>
+	const own = (nodes: Raw) =>
 		(nodes as Loose[]).map((node) => ({
 			...node,
 			// Data and queries stay within the organization of this connection.
@@ -827,10 +841,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				data: { ...Object(node.data), org_id: organization },
 			}),
 		}));
-	const source = (given: unknown) => ({
-		...Object(given),
-		org_id: organization,
-	});
+	const source = (given: Raw) => ({ ...Object(given), org_id: organization });
 	/** Reads again what a change was for. When that fails, the change itself can still be there. */
 	const after = async <T>(read: () => Promise<T>) => {
 		try {
@@ -887,7 +898,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			return finish({
 				body: (args.points as Loose[]).map(
 					({ name, type, value, time, labels }) => ({
-						...Object(labels),
+						...labelsOf(labels),
 						__name__: name,
 						__type__: type,
 						value,
