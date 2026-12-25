@@ -1,0 +1,296 @@
+---
+title: "RD Station Marketing API: Fields"
+sidebarTitle: "Fields"
+description: "RD Station Marketing API reference for Fields: 4 `rdstation.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RD Station Marketing API reference](/plugins/rdstation/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fields.create`
+
+Create a custom contact field with translated names and labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.rdstation.api.fields.create({
+	body: {
+		data_type: 'STRING',
+		name: { default: 'Department' },
+		label: { default: 'Department' },
+		presentation_type: 'TEXT_INPUT',
+		api_identifier: 'cf_department',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  api_identifier: string,
+  data_type: STRING | INTEGER | BOOLEAN | STRING[],
+  name: Record<string, string>,
+  label: Record<string, string>,
+  presentation_type: TEXT_INPUT | EMAIL_INPUT | COMBO_BOX | URL_INPUT | TEXT_AREA | RADIO_BUTTON | PHONE_INPUT | NUMBER_INPUT | CHECK_BOX | MULTIPLE_CHOICE,
+  validation_rules?: {
+    valid_options?: {
+      value?: string,
+      label?: Record<string, string>
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string \| null` | No | — |
+| `api_identifier` | `string \| null` | No | — |
+| `custom_field` | `boolean \| null` | No | — |
+| `data_type` | `string \| null` | No | — |
+| `name` | `object \| null` | No | — |
+| `label` | `object \| null` | No | — |
+| `presentation_type` | `string \| null` | No | — |
+| `validation_rules` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  default?: string | null,
+  pt-BR?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  default?: string | null,
+  pt-BR?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="validation_rules full type">
+
+```text
+{
+  valid_options?: {
+    value?: string | null,
+    label?: {
+      pt-BR?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fields.delete`
+
+Delete a custom field and its saved contact values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rdstation.api.fields.delete({ uuid: '9d31b6d4-e051-41bd-b3ca-868cfd739313' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`fields.list`
+
+List built-in and custom contact fields with their API identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.rdstation.api.fields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  uuid?: number | string | null,
+  api_identifier?: string | null,
+  custom_field?: boolean | null,
+  data_type?: string | null,
+  name?: {
+    default?: string | null,
+    pt-BR?: string | null
+  } | null,
+  label?: {
+    default?: string | null,
+    pt-BR?: string | null
+  } | null,
+  presentation_type?: string | null,
+  validation_rules?: {
+    valid_options?: {
+      value?: string | null,
+      label?: {
+        pt-BR?: string | null
+      } | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fields.update`
+
+Edit the field definition. Changing the type or available choices can invalidate existing values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rdstation.api.fields.update({
+	uuid: '9d31b6d4-e051-41bd-b3ca-868cfd739313',
+	body: {
+		data_type: 'STRING',
+		name: { default: 'Department' },
+		label: { default: 'Department' },
+		presentation_type: 'TEXT_INPUT',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data_type: STRING | INTEGER | BOOLEAN | STRING[],
+  name: Record<string, string>,
+  label: Record<string, string>,
+  presentation_type: TEXT_INPUT | EMAIL_INPUT | COMBO_BOX | URL_INPUT | TEXT_AREA | RADIO_BUTTON | PHONE_INPUT | NUMBER_INPUT | CHECK_BOX | MULTIPLE_CHOICE,
+  validation_rules?: {
+    valid_options?: {
+      value?: string,
+      label?: Record<string, string>
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string \| null` | No | — |
+| `api_identifier` | `string \| null` | No | — |
+| `custom_field` | `boolean \| null` | No | — |
+| `data_type` | `string \| null` | No | — |
+| `name` | `object \| null` | No | — |
+| `label` | `object \| null` | No | — |
+| `presentation_type` | `string \| null` | No | — |
+| `validation_rules` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  default?: string | null,
+  pt-BR?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  default?: string | null,
+  pt-BR?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="validation_rules full type">
+
+```text
+{
+  valid_options?: {
+    value?: string | null,
+    label?: {
+      pt-BR?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

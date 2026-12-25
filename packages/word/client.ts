@@ -41,6 +41,65 @@ export type GraphRequestOptions = {
 	headers?: Record<string, string>;
 };
 
+/**
+ * Graph signs in work accounts that have no OneDrive, then refuses every file
+ * call in words only an admin would know. Said here as what is wrong and what
+ * to do. Short, because Hub shows the first 200 characters.
+ */
+const NO_ONEDRIVE = [
+	{
+		status: 400,
+		says: /does not have a SPO license/i,
+		message:
+			'This work account has no OneDrive, so Word has nowhere to keep files. Ask the Microsoft 365 admin for a OneDrive licence, or connect a personal Microsoft account.',
+	},
+	{
+		status: 404,
+		says: /mysite not found/i,
+		message:
+			'This OneDrive is not set up yet. Open OneDrive in a browser once with this Microsoft account and try again. If it does not open, ask the Microsoft 365 admin for a OneDrive licence.',
+	},
+] as const;
+
+/** Graph's `{ error: { code, message } }`, as far as the body has one. */
+// unknown: whatever Graph, or a proxy in front of it, answered with.
+function graphError(body: unknown): { message?: unknown } {
+	const error =
+		typeof body === 'object' && body !== null && 'error' in body
+			? body.error
+			: undefined;
+	return typeof error === 'object' && error !== null ? error : {};
+}
+
+/** The same error in plain words when the account has no OneDrive, and unchanged otherwise. */
+// unknown: it takes what a catch clause caught, which can be any value, and hands it back.
+function explained(error: unknown): unknown {
+	if (!(error instanceof ApiError)) return error;
+	const detail = graphError(error.body);
+	const { message } = detail;
+	const known = NO_ONEDRIVE.find(
+		({ status, says }) =>
+			error.status === status &&
+			typeof message === 'string' &&
+			says.test(message),
+	);
+	if (!known) return error;
+	const plain = new ApiError(
+		error.request,
+		{
+			url: error.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			// Graph's code and request id stay, for whoever has to trace it.
+			body: { ...error.body, error: { ...detail, message: known.message } },
+		},
+		known.message,
+	);
+	plain.cause = error;
+	return plain;
+}
+
 export async function makeWordRequest<T>(
 	endpoint: string,
 	token: string,
@@ -76,9 +135,13 @@ export async function makeWordRequest<T>(
 		responseType,
 		...(headers ? { headers } : {}),
 	};
-	return request<T>(config, requestOptions, {
-		rateLimitConfig: RATE_LIMIT_CONFIG,
-	});
+	try {
+		return await request<T>(config, requestOptions, {
+			rateLimitConfig: RATE_LIMIT_CONFIG,
+		});
+	} catch (error) {
+		throw explained(error);
+	}
 }
 
 /** Retry-After as milliseconds, the way core reads it: seconds, or an HTTP date. */
