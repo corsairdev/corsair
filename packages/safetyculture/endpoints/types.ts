@@ -107,6 +107,12 @@ const actor = z
 			.strictObject({ group_id: z.string().min(1) })
 			.optional()
 			.describe('Members of this group who are also members of the site.'),
+		organisation: z
+			.strictObject({ organisation_id: z.string().min(1) })
+			.optional()
+			.describe(
+				'A whole other organization that has access already. Send cross_org and organisation_id with it, as inspections.getAccess shows them.',
+			),
 		cross_org: z
 			.boolean()
 			.optional()
@@ -118,9 +124,18 @@ const actor = z
 			.min(1)
 			.optional()
 			.describe(
-				'As inspections.getAccess shows it, for a user or group of another organization.',
+				'As inspections.getAccess shows it, for access of another organization.',
 			),
 	})
+	.refine(
+		(v) =>
+			!v.organisation ||
+			(v.cross_org === true && v.organisation_id !== undefined),
+		{
+			path: ['organisation'],
+			message: 'For the organization of the inspection, use everyone',
+		},
+	)
 	.refine(
 		(v) =>
 			[
@@ -129,59 +144,100 @@ const actor = z
 				v.everyone,
 				v.selected_site,
 				v.site_intersection,
+				v.organisation,
 			].filter(Boolean).length === 1,
-		'Name exactly one of user, group, everyone, selected_site and site_intersection',
+		'Name exactly one of user, group, everyone, selected_site, site_intersection and organisation',
 	);
-const answer = z.strictObject({
+// Each type of question takes its own kind of answer.
+const question = {
 	item_id: z
 		.string()
 		.min(1)
 		.describe('From items or header_items of the inspection or template.'),
 	label: z.string().optional(),
-	type: z.enum([
-		'text',
-		'textsingle',
-		'address',
-		'datetime',
-		'question',
-		'list',
-		'checkbox',
-		'slider',
-		'switch',
-	]),
-	responses: z
+};
+const note = z
+	.string()
+	.optional()
+	.describe(
+		'Goes with the answer. Mitti removes the answer when a note comes without it.',
+	);
+const choice = z.looseObject({ id: z.string().min(1) });
+const chosen = (selected: z.ZodArray<typeof choice>) =>
+	z
 		.strictObject({
-			text: z.string().optional(),
-			value: z
-				.union([z.string(), z.number()])
-				.optional()
-				.describe('For sliders, checkboxes and switches.'),
-			datetime: moment.optional(),
-			location_text: z.string().optional(),
-			location: place.optional(),
-			selected: z
-				.array(z.looseObject({ id: z.string().min(1) }))
-				.min(1)
+			selected: selected
 				.optional()
 				.describe(
 					'The chosen options, by ID. Take them from the list of this question: an ID from another list shows as no answer.',
 				),
-			failed: z.boolean().optional(),
-			note: z
+			text: z
 				.string()
 				.optional()
-				.describe(
-					'Goes with the answer. Mitti removes the answer when a note comes without it.',
-				),
+				.describe('For a question that takes a text instead of options.'),
+			failed: z.boolean().optional(),
+			note,
 		})
 		.refine(
-			(v) =>
-				[v.text, v.value, v.datetime, v.location_text, v.selected].some(
-					(x) => x !== undefined,
+			(v) => (v.selected === undefined) !== (v.text === undefined),
+			'Send either selected or text: Mitti removes the answer when only a note comes',
+		);
+const answer = z.discriminatedUnion('type', [
+	z.strictObject({
+		...question,
+		type: z.enum(['text', 'textsingle']),
+		responses: z.strictObject({ text: z.string(), note }),
+	}),
+	z.strictObject({
+		...question,
+		type: z.literal('address'),
+		responses: z.strictObject({
+			location_text: z.string(),
+			location: place.optional(),
+			note,
+		}),
+	}),
+	z.strictObject({
+		...question,
+		type: z.literal('datetime'),
+		responses: z.strictObject({
+			datetime: moment
+				.refine((v) => v.endsWith('Z'), 'Send the time in UTC, ending in Z')
+				.describe('In UTC, such as 2027-01-04T12:00:00Z.'),
+			note,
+		}),
+	}),
+	z.strictObject({
+		...question,
+		type: z.literal('question').describe('One choice.'),
+		responses: chosen(z.array(choice).length(1)),
+	}),
+	z.strictObject({
+		...question,
+		type: z.literal('list').describe('One or more choices.'),
+		responses: chosen(z.array(choice).min(1)),
+	}),
+	z.strictObject({
+		...question,
+		type: z.literal('slider'),
+		responses: z.strictObject({
+			value: z.union([z.number(), z.string().regex(/^-?\d+(\.\d+)?$/)]),
+			note,
+		}),
+	}),
+	z.strictObject({
+		...question,
+		type: z.enum(['checkbox', 'switch']),
+		responses: z.strictObject({
+			value: z
+				.union([z.string().min(1), z.number()])
+				.describe(
+					'As inspections.getLegacy shows it for this kind of question.',
 				),
-			'Send the answer too: Mitti removes it when only a note comes',
-		),
-});
+			note,
+		}),
+	}),
+]);
 const fieldValue = z.strictObject({
 	name: z.string().optional(),
 	field_id: z.string().optional().describe('From assets.listFields.'),
@@ -435,7 +491,7 @@ const templatesSearchInput = z.strictObject({
 		.min(1)
 		.optional()
 		.describe(
-			'The fields to return. Defaults to just `audit_id`. - template_id: Include `template_id` in the response. - name: Include `name` in the response. - modified_at: Include `modified_at` in the response. - created_at: Include `modified_at` in the response.',
+			'The fields to return. Defaults to just `audit_id`. - template_id: Include `template_id` in the response. - name: Include `name` in the response. - modified_at: Include `modified_at` in the response. - created_at: Include `created_at` in the response.',
 		),
 	order: z
 		.enum(['asc', 'desc'])
@@ -693,9 +749,7 @@ const actionsSetPriorityInput = z.strictObject({
 const actionsSetDueDateInput = z.strictObject({
 	task_id: segment.describe('The UUID of the task being updated'),
 	body: z.strictObject({
-		due_at: moment.describe(
-			'Date/time this task is due. If this is empty, "due at" will be unset.',
-		),
+		due_at: moment.nullable().describe('null removes the due date.'),
 	}),
 });
 const actionsSetAssigneesInput = z.strictObject({
@@ -928,9 +982,7 @@ const issuesSetPriorityInput = z.strictObject({
 const issuesSetDueDateInput = z.strictObject({
 	task_id: segment.describe('The UUID of the task being updated'),
 	body: z.strictObject({
-		due_at: moment.describe(
-			'Date/time this task is due. If this is empty, "due at" will be unset.',
-		),
+		due_at: moment.nullable().describe('null removes the due date.'),
 	}),
 });
 const issuesSetCategoryInput = z.strictObject({

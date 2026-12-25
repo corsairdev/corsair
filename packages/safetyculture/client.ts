@@ -409,6 +409,7 @@ const savedItems = z
 	.array(
 		z.looseObject({
 			item_id: z.string(),
+			type: z.string().nullish(),
 			// Mitti reads a note as notes and takes it as note.
 			responses: z.looseObject({ notes: z.string().nullish() }).nullish(),
 		}),
@@ -423,6 +424,7 @@ const sentItems = z
 	.array(
 		z.looseObject({
 			item_id: z.string(),
+			type: z.string(),
 			responses: z.looseObject({ note: z.string().optional() }),
 		}),
 	)
@@ -431,7 +433,7 @@ const sentAnswers = z.looseObject({
 	header_items: sentItems,
 	items: sentItems,
 });
-// Mitti saves an answer together with its note.
+// Mitti saves an answer together with its note, and by the type of its question.
 async function withNotes(ctx: Caller, id: Id, args: Fields) {
 	const body = sentAnswers.parse(args.body);
 	const saved = readable(
@@ -444,15 +446,27 @@ async function withNotes(ctx: Caller, id: Id, args: Fields) {
 		),
 		id,
 	);
-	const notes = new Map(
+	const questions = new Map(
 		[...(saved.header_items ?? []), ...(saved.items ?? [])].map((item) => [
 			item.item_id,
-			item.responses?.notes,
+			item,
 		]),
 	);
+	for (const { item_id, type } of [
+		...(body.header_items ?? []),
+		...(body.items ?? []),
+	]) {
+		const asked = questions.get(item_id)?.type;
+		if (asked && asked !== type)
+			throw refuse(
+				id,
+				'body. A type differs from the one of its question in the inspection',
+			);
+	}
 	const keep = (items: typeof body.items) =>
 		items?.map((item) => {
-			const note = item.responses.note ?? notes.get(item.item_id);
+			const note =
+				item.responses.note ?? questions.get(item.item_id)?.responses?.notes;
 			return note ? { ...item, responses: { ...item.responses, note } } : item;
 		});
 	return {
@@ -508,11 +522,13 @@ async function seatsChosen(ctx: Caller, id: Id, args: Fields) {
 		),
 		id,
 	);
-	const known = users
-		.filter(({ operation }) =>
-			['ACTION_UPDATE', 'ACTION_NO_CHANGE'].includes(operation?.action ?? ''),
-		)
-		.map(({ user }) => user?.username?.toLowerCase());
+	const existing = users.filter(({ operation }) =>
+		['ACTION_UPDATE', 'ACTION_NO_CHANGE'].includes(operation?.action ?? ''),
+	);
+	// Mitti can name someone by another username than the one that was sent.
+	if (existing.length === users.length && users.length === body.users.length)
+		return args;
+	const known = existing.map(({ user }) => user?.username?.toLowerCase());
 	if (open.some((name) => !known.includes(name)))
 		throw refuse(
 			id,

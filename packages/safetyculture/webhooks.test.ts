@@ -105,6 +105,7 @@ it.each(cases)('gives %s its ID and no content', async (name, type) => {
 		triggeredBy: 'user_1',
 		userId: 'user_2',
 		organizationId: 'org_1',
+		webhookId: '5378baaa-a470-48cc-8f11-ae2893551234',
 	});
 	const { payload } = before.mock.calls[0]![1];
 	expect(
@@ -142,7 +143,11 @@ describe('setting itself up', () => {
 	});
 	const ctx = { key: 'mock-access' };
 	const ask = { target, secret: 'unused', resource: '' };
-	const vendor = (rows: ReturnType<typeof row>[], refuse?: number) => {
+	const vendor = (
+		rows: ReturnType<typeof row>[],
+		refuse?: number,
+		stuck: string[] = [],
+	) => {
 		const seen: string[] = [];
 		jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
 			const { pathname } = new URL(String(url));
@@ -156,6 +161,8 @@ describe('setting itself up', () => {
 			if (init?.method === 'DELETE') {
 				const at = rows.findIndex((r) => pathname.endsWith('/' + r.webhook_id));
 				if (at < 0) return Response.json({}, { status: 404 });
+				if (stuck.includes(rows[at]!.webhook_id))
+					return Response.json({}, { status: 500 });
 				rows.splice(at, 1);
 				return Response.json({});
 			}
@@ -190,6 +197,17 @@ describe('setting itself up', () => {
 			secret,
 		});
 		expect(seen).toEqual(['DELETE /webhooks/v1/webhooks/2']);
+	});
+	it('removes later what it could not remove at once', async () => {
+		const rows = [row('1'), row('2'), row('3')];
+		const stuck = ['2'];
+		vendor(rows, undefined, stuck);
+		const { vendorId } = await webhookContract.subscribe(ctx, ask);
+		expect(rows.map((r) => r.webhook_id)).toEqual(['1', '2']);
+		stuck.pop();
+		rows.push(row('newer'));
+		await webhookContract.unsubscribe(ctx, { vendorId, resource: '' });
+		expect(rows.map((r) => r.webhook_id)).toEqual(['newer']);
 	});
 	it.each([[row('1', target, all, false)], [row('1', target, all.slice(1))]])(
 		'replaces one that is off or misses events',

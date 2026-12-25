@@ -1449,7 +1449,7 @@ await corsair.safetyculture.api.inspections.search({
 
 `inspections.setAccess`
 
-Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first and send back what should stay, with cross_org and organisation_id for people of another organization. Access of a whole other organization cannot be sent here and is lost: only the Mitti web app can give it again. Mitti calls this route a beta.
+Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first and send back what should stay, with cross_org and organisation_id for access of another organization: once that is gone, only the Mitti web app can give it again. Mitti calls this route a beta.
 
 **Risk:** `destructive`
 
@@ -1495,6 +1495,9 @@ await corsair.safetyculture.api.inspections.setAccess({
       },
       site_intersection?: {
         group_id: string
+      },
+      organisation?: {
+        organisation_id: string
       },
       cross_org?: boolean,
       organisation_id?: string
@@ -1563,7 +1566,7 @@ await corsair.safetyculture.api.inspections.setAccess({
 
 `inspections.setAnswers`
 
-Change answers of an inspection. Answers you leave out stay. An answer and its note are saved together, so this reads the inspection first and sends a saved note along when you send only the answer. An empty text clears an answer. A completed inspection changes too. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out.
+Change answers of an inspection. Answers you leave out stay. An answer and its note are saved together, so this reads the inspection first and sends a saved note along when you send only the answer. A note that someone else changes at that same moment is put back, so let one person or tool answer at a time. A completed inspection changes too. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out.
 
 **Risk:** `destructive`
 
@@ -1596,72 +1599,174 @@ await corsair.safetyculture.api.inspections.setAnswers({
 ```text
 {
   archived: boolean,
-  header_items?: {
-    item_id: string,
-    label?: string,
-    type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
-    responses: {
-      text?: string,
-      value?: string | number,
-      datetime?: string,
-      location_text?: string,
-      location?: {
-        name?: string,
-        country?: string,
-        iso_country_code?: string,
-        administrative_area?: string,
-        sub_administrative_area?: string,
-        locality?: string,
-        sub_locality?: string,
-        postal_code?: string,
-        thoroughfare?: string,
-        sub_thoroughfare?: string,
-        formatted_address?: string[],
-        geometry?: {
-          type: Point,
-          coordinates: number[]
-        }
-      },
-      selected?: {
-        id: string
-      }[],
-      failed?: boolean,
-      note?: string
+  header_items?: (
+    {
+      item_id: string,
+      label?: string,
+      type: text | textsingle,
+      responses: {
+        text: string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: address,
+      responses: {
+        location_text: string,
+        location?: {
+          name?: string,
+          country?: string,
+          iso_country_code?: string,
+          administrative_area?: string,
+          sub_administrative_area?: string,
+          locality?: string,
+          sub_locality?: string,
+          postal_code?: string,
+          thoroughfare?: string,
+          sub_thoroughfare?: string,
+          formatted_address?: string[],
+          geometry?: {
+            type: Point,
+            coordinates: number[]
+          }
+        },
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: datetime,
+      responses: {
+        datetime: string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: question,
+      responses: {
+        selected?: {
+          id: string
+        }[],
+        text?: string,
+        failed?: boolean,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: list,
+      responses: {
+        selected?: {
+          id: string
+        }[],
+        text?: string,
+        failed?: boolean,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: slider,
+      responses: {
+        value: number | string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: checkbox | switch,
+      responses: {
+        value: string | number,
+        note?: string
+      }
     }
-  }[],
-  items?: {
-    item_id: string,
-    label?: string,
-    type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
-    responses: {
-      text?: string,
-      value?: string | number,
-      datetime?: string,
-      location_text?: string,
-      location?: {
-        name?: string,
-        country?: string,
-        iso_country_code?: string,
-        administrative_area?: string,
-        sub_administrative_area?: string,
-        locality?: string,
-        sub_locality?: string,
-        postal_code?: string,
-        thoroughfare?: string,
-        sub_thoroughfare?: string,
-        formatted_address?: string[],
-        geometry?: {
-          type: Point,
-          coordinates: number[]
-        }
-      },
-      selected?: {
-        id: string
-      }[],
-      failed?: boolean,
-      note?: string
+  )[],
+  items?: (
+    {
+      item_id: string,
+      label?: string,
+      type: text | textsingle,
+      responses: {
+        text: string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: address,
+      responses: {
+        location_text: string,
+        location?: {
+          name?: string,
+          country?: string,
+          iso_country_code?: string,
+          administrative_area?: string,
+          sub_administrative_area?: string,
+          locality?: string,
+          sub_locality?: string,
+          postal_code?: string,
+          thoroughfare?: string,
+          sub_thoroughfare?: string,
+          formatted_address?: string[],
+          geometry?: {
+            type: Point,
+            coordinates: number[]
+          }
+        },
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: datetime,
+      responses: {
+        datetime: string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: question,
+      responses: {
+        selected?: {
+          id: string
+        }[],
+        text?: string,
+        failed?: boolean,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: list,
+      responses: {
+        selected?: {
+          id: string
+        }[],
+        text?: string,
+        failed?: boolean,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: slider,
+      responses: {
+        value: number | string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: checkbox | switch,
+      responses: {
+        value: string | number,
+        note?: string
+      }
     }
-  }[]
+  )[]
 }
 ```
 </Accordion>
@@ -2268,72 +2373,174 @@ await corsair.safetyculture.api.inspections.start({
 ```text
 {
   template_id: string,
-  header_items?: {
-    item_id: string,
-    label?: string,
-    type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
-    responses: {
-      text?: string,
-      value?: string | number,
-      datetime?: string,
-      location_text?: string,
-      location?: {
-        name?: string,
-        country?: string,
-        iso_country_code?: string,
-        administrative_area?: string,
-        sub_administrative_area?: string,
-        locality?: string,
-        sub_locality?: string,
-        postal_code?: string,
-        thoroughfare?: string,
-        sub_thoroughfare?: string,
-        formatted_address?: string[],
-        geometry?: {
-          type: Point,
-          coordinates: number[]
-        }
-      },
-      selected?: {
-        id: string
-      }[],
-      failed?: boolean,
-      note?: string
+  header_items?: (
+    {
+      item_id: string,
+      label?: string,
+      type: text | textsingle,
+      responses: {
+        text: string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: address,
+      responses: {
+        location_text: string,
+        location?: {
+          name?: string,
+          country?: string,
+          iso_country_code?: string,
+          administrative_area?: string,
+          sub_administrative_area?: string,
+          locality?: string,
+          sub_locality?: string,
+          postal_code?: string,
+          thoroughfare?: string,
+          sub_thoroughfare?: string,
+          formatted_address?: string[],
+          geometry?: {
+            type: Point,
+            coordinates: number[]
+          }
+        },
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: datetime,
+      responses: {
+        datetime: string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: question,
+      responses: {
+        selected?: {
+          id: string
+        }[],
+        text?: string,
+        failed?: boolean,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: list,
+      responses: {
+        selected?: {
+          id: string
+        }[],
+        text?: string,
+        failed?: boolean,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: slider,
+      responses: {
+        value: number | string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: checkbox | switch,
+      responses: {
+        value: string | number,
+        note?: string
+      }
     }
-  }[],
-  items?: {
-    item_id: string,
-    label?: string,
-    type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
-    responses: {
-      text?: string,
-      value?: string | number,
-      datetime?: string,
-      location_text?: string,
-      location?: {
-        name?: string,
-        country?: string,
-        iso_country_code?: string,
-        administrative_area?: string,
-        sub_administrative_area?: string,
-        locality?: string,
-        sub_locality?: string,
-        postal_code?: string,
-        thoroughfare?: string,
-        sub_thoroughfare?: string,
-        formatted_address?: string[],
-        geometry?: {
-          type: Point,
-          coordinates: number[]
-        }
-      },
-      selected?: {
-        id: string
-      }[],
-      failed?: boolean,
-      note?: string
+  )[],
+  items?: (
+    {
+      item_id: string,
+      label?: string,
+      type: text | textsingle,
+      responses: {
+        text: string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: address,
+      responses: {
+        location_text: string,
+        location?: {
+          name?: string,
+          country?: string,
+          iso_country_code?: string,
+          administrative_area?: string,
+          sub_administrative_area?: string,
+          locality?: string,
+          sub_locality?: string,
+          postal_code?: string,
+          thoroughfare?: string,
+          sub_thoroughfare?: string,
+          formatted_address?: string[],
+          geometry?: {
+            type: Point,
+            coordinates: number[]
+          }
+        },
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: datetime,
+      responses: {
+        datetime: string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: question,
+      responses: {
+        selected?: {
+          id: string
+        }[],
+        text?: string,
+        failed?: boolean,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: list,
+      responses: {
+        selected?: {
+          id: string
+        }[],
+        text?: string,
+        failed?: boolean,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: slider,
+      responses: {
+        value: number | string,
+        note?: string
+      }
+    } | {
+      item_id: string,
+      label?: string,
+      type: checkbox | switch,
+      responses: {
+        value: string | number,
+        note?: string
+      }
     }
-  }[]
+  )[]
 }
 ```
 </Accordion>

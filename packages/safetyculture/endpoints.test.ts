@@ -290,10 +290,44 @@ describe('inspections.setAnswers', () => {
 			expect(spy).toHaveBeenCalledTimes(1);
 		}
 	});
-	it('says that a note needs its answer', async () => {
+	it('stops when the question is of another type', async () => {
+		const other = {
+			...saved,
+			items: [{ item_id: 'i1', type: 'slider', responses: { value: '3' } }],
+		};
+		const spy = mock().mockReset().mockResolvedValueOnce(reply(other));
 		await expect(
-			call('inspections.setAnswers', args({ note: 'checked' })),
-		).rejects.toThrow('Send the answer too');
+			call('inspections.setAnswers', args({ text: 'New' })),
+		).rejects.toThrow('A type differs');
+		expect(spy).toHaveBeenCalledTimes(1);
+	});
+	it('sends an answer of each type', async () => {
+		const kinds: [string, Json][] = [
+			['textsingle', { text: 'Store 12' }],
+			['address', { location_text: '145 Corben St' }],
+			['datetime', { datetime: '2027-01-04T12:00:00Z' }],
+			['question', { selected: [{ id: 'o1' }] }],
+			['question', { text: 'Other' }],
+			['list', { selected: [{ id: 'o1' }, { id: 'o2' }] }],
+			['slider', { value: 7 }],
+			['slider', { value: '7.5' }],
+			['switch', { value: '1' }],
+			['checkbox', { value: 1 }],
+		];
+		for (const [type, responses] of kinds) {
+			const items = [{ item_id: 'i1', type, responses }];
+			const spy = mock()
+				.mockReset()
+				.mockResolvedValueOnce(reply({ audit_id: 'audit_1', items }))
+				.mockResolvedValueOnce(Response.json({ audit_id: 'audit_1' }));
+			await call('inspections.setAnswers', {
+				audit_id: 'audit_1',
+				body: { archived: false, items },
+			});
+			expect(JSON.parse(String(spy.mock.calls.at(-1)![1]?.body)).items).toEqual(
+				items,
+			);
+		}
 	});
 });
 describe('users.save', () => {
@@ -335,6 +369,15 @@ describe('users.save', () => {
 		);
 		expect(bodies.map((body) => body.validate_only)).toEqual([true, false]);
 	});
+	it('knows someone who exists under another username', async () => {
+		const renamed = {
+			users: [
+				{ operation: { action: 'ACTION_UPDATE' }, user: { username: 'sam' } },
+			],
+		};
+		const { bodies } = await run(args({}), renamed);
+		expect(bodies.map((body) => body.validate_only)).toEqual([true, false]);
+	});
 	it('needs no look when every seat is named', async () => {
 		const { bodies } = await run(
 			args({ seat_type: 'SUBSCRIPTION_SEAT_TYPE_LITE' }),
@@ -342,6 +385,34 @@ describe('users.save', () => {
 		);
 		expect(bodies.map((body) => body.validate_only)).toEqual([false]);
 	});
+});
+describe('removing a due date', () => {
+	it.each(['actions.setDueDate', 'issues.setDueDate'])(
+		'sends null for %s',
+		async (id) => {
+			const spy = mock().mockReset().mockResolvedValueOnce(Response.json({}));
+			await call(id, { task_id: 't1', body: { due_at: null } });
+			expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual({
+				due_at: null,
+			});
+		},
+	);
+});
+it('keeps the access of another organization', async () => {
+	const permissions = [
+		{
+			actor: {
+				organisation: { organisation_id: 'org_external' },
+				cross_org: true,
+				organisation_id: 'org_external',
+			},
+			access_level: 'ACCESS_LEVEL_VIEW',
+		},
+	];
+	const body = { owner_id: 'user_1', permissions };
+	const spy = mock().mockReset().mockResolvedValueOnce(reply(body));
+	await call('inspections.setAccess', { inspection_id: 'a1', body });
+	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual(body);
 });
 it('names an unknown field without sending it', async () => {
 	const spy = mock();
@@ -522,7 +593,7 @@ it.each<[string, Json, string]>([
 				],
 			},
 		},
-		'body.items.0.responses',
+		'body.items.0.responses.text',
 	],
 	[
 		'inspections.setAnswers',
@@ -533,7 +604,190 @@ it.each<[string, Json, string]>([
 				items: [{ item_id: 'i1', type: 'text', responses: {} }],
 			},
 		},
+		'body.items.0.responses.text',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{
+						item_id: 'i1',
+						type: 'text',
+						responses: { value: 7, note: 'checked' },
+					},
+				],
+			},
+		},
+		'body.items.0.responses.text',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{ item_id: 'i1', type: 'text', responses: { text: 'a', value: 7 } },
+				],
+			},
+		},
 		'body.items.0.responses',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [{ item_id: 'i1', type: 'slider', responses: { text: 'a' } }],
+			},
+		},
+		'body.items.0.responses.value',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{ item_id: 'i1', type: 'slider', responses: { value: 'high' } },
+				],
+			},
+		},
+		'body.items.0.responses.value',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [{ item_id: 'i1', type: 'switch', responses: { text: 'on' } }],
+			},
+		},
+		'body.items.0.responses.value',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{
+						item_id: 'i1',
+						type: 'textsingle',
+						responses: { datetime: '2027-01-04T12:00:00Z' },
+					},
+				],
+			},
+		},
+		'body.items.0.responses.text',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{ item_id: 'i1', type: 'datetime', responses: { text: '2027' } },
+				],
+			},
+		},
+		'body.items.0.responses.datetime',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{
+						item_id: 'i1',
+						type: 'datetime',
+						responses: { datetime: '2027-01-04T12:00:00+02:00' },
+					},
+				],
+			},
+		},
+		'body.items.0.responses.datetime',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{ item_id: 'i1', type: 'address', responses: { text: 'Main St' } },
+				],
+			},
+		},
+		'body.items.0.responses.location_text',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [{ item_id: 'i1', type: 'question', responses: { value: 1 } }],
+			},
+		},
+		'body.items.0.responses',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{ item_id: 'i1', type: 'list', responses: { note: 'checked' } },
+				],
+			},
+		},
+		'body.items.0.responses',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{
+						item_id: 'i1',
+						type: 'question',
+						responses: { selected: [{ id: 'o1' }], text: 'a' },
+					},
+				],
+			},
+		},
+		'body.items.0.responses',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{
+						item_id: 'i1',
+						type: 'question',
+						responses: { selected: [{ id: 'o1' }, { id: 'o1' }] },
+					},
+				],
+			},
+		},
+		'body.items.0.responses.selected',
 	],
 	[
 		'inspections.setAnswers',
@@ -562,7 +816,7 @@ it.each<[string, Json, string]>([
 				],
 			},
 		},
-		'body.permissions.0.actor',
+		'body.permissions.0.actor.organisation',
 	],
 	[
 		'inspections.setAccess',
@@ -638,6 +892,12 @@ it.each<[string, Json, string]>([
 	],
 	['actions.setAssignees', { task_id: 't1', body: {} }, 'body.assignees'],
 	['actions.setDueDate', { task_id: 't1', body: {} }, 'body.due_at'],
+	[
+		'actions.setDueDate',
+		{ task_id: 't1', body: { due_at: '' } },
+		'body.due_at',
+	],
+	['issues.setDueDate', { task_id: 't1', body: {} }, 'body.due_at'],
 	[
 		'actions.setSite',
 		{ task_id: 't1', body: { site_id: {} } },

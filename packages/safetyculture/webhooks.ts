@@ -117,6 +117,12 @@ const response = z.object({
 		.optional()
 		.describe('For training: the user who took the course.'),
 	organizationId: z.string().optional(),
+	webhookId: z
+		.string()
+		.optional()
+		.describe(
+			'The webhook that sent it, as webhookEndpoints.create returned it.',
+		),
 });
 // A delivery names its event and the groups the event belongs to.
 const typeOf = (_: Headers, body: Unchecked) => {
@@ -135,6 +141,7 @@ const dataOf = (headers: Headers, body: Unchecked) => {
 		triggeredBy: found.event.triggered_by?.user ?? undefined,
 		userId: found.data?.user_id ?? undefined,
 		organizationId: found.event.triggered_by?.organization ?? undefined,
+		webhookId: found.webhook_id ?? undefined,
 	};
 };
 const SIGNATURE = 'x-safetyculture-signature';
@@ -223,13 +230,13 @@ export const webhookContract = {
 							body: { url: target, trigger_events: wanted },
 						}),
 					).webhook.webhook_id;
-			// The kept one works by now. An old one that stays does not undo that.
-			await Promise.allSettled(
-				mine
-					.filter((h) => h.webhook_id !== id)
-					.map((h) => remove(ctx, h.webhook_id)),
-			);
-			return { vendorId: id + '@' + markOf(target), secret: token };
+			// The kept one works by now. An old one that stays does not undo that, but
+			// unsubscribe has to know it.
+			const kept = [id];
+			for (const { webhook_id } of mine)
+				if (webhook_id !== id)
+					await remove(ctx, webhook_id).catch(() => kept.push(webhook_id));
+			return { vendorId: kept.join(',') + '@' + markOf(target), secret: token };
 		} catch (error) {
 			if (error instanceof ApiError && error.status === 403)
 				throw new WebhookSubscribeError('needs_admin');
@@ -237,11 +244,12 @@ export const webhookContract = {
 		}
 	},
 	async unsubscribe(ctx: Account, { vendorId }) {
-		const [id, mark] = vendorId.split('@');
-		// Only this webhook, and only while it is on our address: a newer one can be there
-		// by now, or the account can belong to another organization.
+		const [ids = '', mark] = vendorId.split('@');
+		const ours = ids.split(',');
+		// Only these webhooks, and only while they are on our address: a newer one can be
+		// there by now, or the account can belong to another organization.
 		for (const { webhook_id, url } of await hooksOf(ctx))
-			if (webhook_id === id && markOf(url) === mark)
+			if (ours.includes(webhook_id) && markOf(url) === mark)
 				await remove(ctx, webhook_id);
 	},
 } satisfies PluginWebhookContract;

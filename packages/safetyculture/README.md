@@ -24,7 +24,7 @@ pnpm add @corsair-dev/safetyculture
 | `actions.setAsset` | `safetyculture.api.actions.setAsset` | `write` | Link an action to another asset. |
 | `actions.setAssignees` | `safetyculture.api.actions.setAssignees` | `destructive` | Replace the people an action is assigned to. Anyone you leave out is taken off it, and an empty list takes everyone off. Mitti can notify the people on it, as each one has set. |
 | `actions.setDescription` | `safetyculture.api.actions.setDescription` | `write` | Replace the description of an action. An empty text clears it. |
-| `actions.setDueDate` | `safetyculture.api.actions.setDueDate` | `write` | Change when an action is due. |
+| `actions.setDueDate` | `safetyculture.api.actions.setDueDate` | `write` | Change when an action is due, or remove its due date with null. |
 | `actions.setLabels` | `safetyculture.api.actions.setLabels` | `write` | Replace the labels of an action. An empty list removes all of them. |
 | `actions.setPriority` | `safetyculture.api.actions.setPriority` | `write` | Change the priority of an action. Actions you read show the IDs of priorities. |
 | `actions.setSite` | `safetyculture.api.actions.setSite` | `write` | Move an action to another site. |
@@ -67,8 +67,8 @@ pnpm add @corsair-dev/safetyculture
 | `inspections.restore` | `safetyculture.api.inspections.restore` | `write` | Bring an inspection back from the archive. |
 | `inspections.revealReportLink` | `safetyculture.api.inspections.revealReportLink` | `destructive` | Get the public web report link of an inspection. If there is none, this makes one. Anyone who has it can read the report, and it works until it is deleted. |
 | `inspections.search` | `safetyculture.api.inspections.search` | `read` | Find inspections that changed in a period. The reply has IDs, starting with audit_. To read on, search in the order asc and set modified_after to the last modified_at. |
-| `inspections.setAccess` | `safetyculture.api.inspections.setAccess` | `destructive` | Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first and send back what should stay, with cross_org and organisation_id for people of another organization. Access of a whole other organization cannot be sent here and is lost: only the Mitti web app can give it again. Mitti calls this route a beta. |
-| `inspections.setAnswers` | `safetyculture.api.inspections.setAnswers` | `destructive` | Change answers of an inspection. Answers you leave out stay. An answer and its note are saved together, so this reads the inspection first and sends a saved note along when you send only the answer. An empty text clears an answer. A completed inspection changes too. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out. |
+| `inspections.setAccess` | `safetyculture.api.inspections.setAccess` | `destructive` | Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first and send back what should stay, with cross_org and organisation_id for access of another organization: once that is gone, only the Mitti web app can give it again. Mitti calls this route a beta. |
+| `inspections.setAnswers` | `safetyculture.api.inspections.setAnswers` | `destructive` | Change answers of an inspection. Answers you leave out stay. An answer and its note are saved together, so this reads the inspection first and sends a saved note along when you send only the answer. A note that someone else changes at that same moment is put back, so let one person or tool answer at a time. A completed inspection changes too. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out. |
 | `inspections.setOwner` | `safetyculture.api.inspections.setOwner` | `destructive` | Give an inspection another owner. |
 | `inspections.setSite` | `safetyculture.api.inspections.setSite` | `write` | Set the site of an inspection. If its title is built from the site, the title changes too. |
 | `inspections.share` | `safetyculture.api.inspections.share` | `destructive` | Give people or groups access to an inspection. For someone who has access already nothing changes: inspections.setAccess replaces it. |
@@ -91,7 +91,7 @@ pnpm add @corsair-dev/safetyculture
 | `issues.removeAssignee` | `safetyculture.api.issues.removeAssignee` | `destructive` | Take a person or group off an issue. |
 | `issues.setCategory` | `safetyculture.api.issues.setCategory` | `destructive` | Move an issue to another category. Other people can see it then, and others can be notified. |
 | `issues.setDescription` | `safetyculture.api.issues.setDescription` | `write` | Replace the description of an issue. An empty text clears it. |
-| `issues.setDueDate` | `safetyculture.api.issues.setDueDate` | `write` | Change when an issue is due. |
+| `issues.setDueDate` | `safetyculture.api.issues.setDueDate` | `write` | Change when an issue is due, or remove its due date with null. |
 | `issues.setPriority` | `safetyculture.api.issues.setPriority` | `write` | Change the priority of an issue. Issues you read show the IDs of priorities. |
 | `issues.setSite` | `safetyculture.api.issues.setSite` | `write` | Move an issue to another site. |
 | `issues.setStatus` | `safetyculture.api.issues.setStatus` | `destructive` | Open or resolve an issue. Mitti can notify the people on it, as each one has set. |

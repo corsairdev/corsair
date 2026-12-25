@@ -112,7 +112,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change answers of an inspection. Answers you leave out stay. An answer and its note are saved together, so this reads the inspection first and sends a saved note along when you send only the answer. An empty text clears an answer. A completed inspection changes too. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out.',
+			'Change answers of an inspection. Answers you leave out stay. An answer and its note are saved together, so this reads the inspection first and sends a saved note along when you send only the answer. A note that someone else changes at that same moment is put back, so let one person or tool answer at a time. A completed inspection changes too. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out.',
 		tells: ['template_id', 'audit_id', 'archived', 'created_at', 'modified_at'],
 	},
 	'inspections.clone': {
@@ -189,7 +189,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first and send back what should stay, with cross_org and organisation_id for people of another organization. Access of a whole other organization cannot be sent here and is lost: only the Mitti web app can give it again. Mitti calls this route a beta.',
+			'Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first and send back what should stay, with cross_org and organisation_id for access of another organization: once that is gone, only the Mitti web app can give it again. Mitti calls this route a beta.',
 		tells: ['owner_id', 'inspection_identity', 'permissions'],
 	},
 	'inspections.share': {
@@ -379,7 +379,8 @@ export const routes = {
 		path: '/tasks/v1/actions/{task_id}/due_at',
 		query: [],
 		riskLevel: 'write',
-		description: 'Change when an action is due.',
+		description:
+			'Change when an action is due, or remove its due date with null.',
 		empty: true,
 	},
 	'actions.setAssignees': {
@@ -540,7 +541,8 @@ export const routes = {
 		path: '/tasks/v1/incidents/{task_id}/due_at',
 		query: [],
 		riskLevel: 'write',
-		description: 'Change when an issue is due.',
+		description:
+			'Change when an issue is due, or remove its due date with null.',
 		empty: true,
 	},
 	'issues.setCategory': {
