@@ -1,0 +1,1124 @@
+---
+title: "Cin7 Core API: Stock Transfers"
+sidebarTitle: "Stock Transfers"
+description: "Cin7 Core API reference for Stock Transfers: 10 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stockTransfers.create`
+
+Write a stock transfer between locations. With the status IN TRANSIT the goods leave the first location, and with COMPLETED they are in the second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockTransfers.create({
+	body: {
+		Status: 'DRAFT',
+		From: 'cd3ed3bb-673a-4d48-b47b-5f92a973ae8c',
+		FromLocation: 'Main Warehouse',
+		To: '284a6935-d54a-40f6-b91d-c707604d5bec',
+		ToLocation: 'Main Warehouse: Bin 1',
+		CostDistributionType: 'Cost',
+		InTransitAccount: '715',
+		DepartureDate: '2018-03-12T00:00:00',
+		CompletionDate: '2017-12-19T00:00:00',
+		RequiredByDate: '2017-12-19T00:00:00',
+		Reference: '',
+		Lines: [{
+			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
+			SKU: 'Bread',
+			ProductName: 'Baked Bread',
+			TransferQuantity: 100,
+			BatchSN: '1',
+			ExpiryDate: '2017-12-13T00:00:00',
+			Comments: '',
+		}],
+		ManualJournals: [],
+		SkipOrder: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  From?: string | null,
+  FromLocation?: string | null,
+  To?: string | null,
+  ToLocation?: string | null,
+  Status: DRAFT | IN TRANSIT | COMPLETED | VOIDED,
+  Number?: string | null,
+  CostDistributionType?: string | null,
+  InTransitAccount?: string | null,
+  DepartureDate?: string | null,
+  CompletionDate: string | null,
+  RequiredByDate?: string | null,
+  Reference?: string | null,
+  SkipOrder?: boolean | null,
+  Lines: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | null,
+    QuantityAvailable?: number | null,
+    TransferQuantity?: number | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null
+  }[],
+  Order?: {
+    Status?: string | null,
+    Lines?: {
+      ProductID?: string | null,
+      SKU?: string | null,
+      ProductName?: string | null,
+      QuantityOnHand?: number | null,
+      QuantityAvailable?: number | null,
+      TransferQuantity?: number | null,
+      Comments?: string | null,
+      WeightUnits?: string | null,
+      DimensionsUnits?: string | null
+    }[]
+  },
+  ManualJournals?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `From` | `string \| null` | No | — |
+| `FromLocation` | `string \| null` | No | — |
+| `To` | `string \| null` | No | — |
+| `ToLocation` | `string \| null` | No | — |
+| `Number` | `string \| null` | No | — |
+| `CostDistributionType` | `string \| null` | No | — |
+| `InTransitAccount` | `string \| null` | No | — |
+| `DepartureDate` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `RequiredByDate` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `ManualJournals` | `JsonValue[] \| null` | No | — |
+| `SkipOrder` | `boolean \| null` | No | — |
+| `Order` | `object \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  QuantityAvailable?: number | string | null,
+  TransferQuantity?: number | string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Order full type">
+
+```text
+{
+  Status?: string | null,
+  Lines?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`stockTransfers.createDraft`
+
+Write a stock transfer between locations as a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.stockTransfers.createDraft({
+	body: {
+		From: 'cd3ed3bb-673a-4d48-b47b-5f92a973ae8c',
+		FromLocation: 'Main Warehouse',
+		To: '284a6935-d54a-40f6-b91d-c707604d5bec',
+		ToLocation: 'Main Warehouse: Bin 1',
+		CostDistributionType: 'Cost',
+		InTransitAccount: '715',
+		DepartureDate: '2018-03-12T00:00:00',
+		CompletionDate: '2017-12-19T00:00:00',
+		RequiredByDate: '2017-12-19T00:00:00',
+		Reference: '',
+		Lines: [{
+			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
+			SKU: 'Bread',
+			ProductName: 'Baked Bread',
+			TransferQuantity: 100,
+			BatchSN: '1',
+			ExpiryDate: '2017-12-13T00:00:00',
+			Comments: '',
+		}],
+		ManualJournals: [],
+		SkipOrder: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  From?: string | null,
+  FromLocation?: string | null,
+  To?: string | null,
+  ToLocation?: string | null,
+  Number?: string | null,
+  CostDistributionType?: string | null,
+  InTransitAccount?: string | null,
+  DepartureDate?: string | null,
+  CompletionDate: string | null,
+  RequiredByDate?: string | null,
+  Reference?: string | null,
+  SkipOrder?: boolean | null,
+  Lines: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | null,
+    QuantityAvailable?: number | null,
+    TransferQuantity?: number | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null
+  }[],
+  ManualJournals?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `From` | `string \| null` | No | — |
+| `FromLocation` | `string \| null` | No | — |
+| `To` | `string \| null` | No | — |
+| `ToLocation` | `string \| null` | No | — |
+| `Number` | `string \| null` | No | — |
+| `CostDistributionType` | `string \| null` | No | — |
+| `InTransitAccount` | `string \| null` | No | — |
+| `DepartureDate` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `RequiredByDate` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `ManualJournals` | `JsonValue[] \| null` | No | — |
+| `SkipOrder` | `boolean \| null` | No | — |
+| `Order` | `object \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  QuantityAvailable?: number | string | null,
+  TransferQuantity?: number | string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Order full type">
+
+```text
+{
+  Status?: string | null,
+  Lines?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`stockTransfers.get`
+
+Read a stock transfer between locations with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.stockTransfers.get({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | Returns detailed info of a particular Stock Transfer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `From` | `string \| null` | No | — |
+| `FromLocation` | `string \| null` | No | — |
+| `To` | `string \| null` | No | — |
+| `ToLocation` | `string \| null` | No | — |
+| `Number` | `string \| null` | No | — |
+| `CostDistributionType` | `string \| null` | No | — |
+| `InTransitAccount` | `string \| null` | No | — |
+| `DepartureDate` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `RequiredByDate` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `ManualJournals` | `JsonValue[] \| null` | No | — |
+| `SkipOrder` | `boolean \| null` | No | — |
+| `Order` | `object \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  QuantityAvailable?: number | string | null,
+  TransferQuantity?: number | string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Order full type">
+
+```text
+{
+  Status?: string | null,
+  Lines?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | string | null,
+    QuantityAvailable?: number | string | null,
+    TransferQuantity?: number | string | null,
+    Comments?: string | null,
+    ProductLength?: number | string | null,
+    ProductWidth?: number | string | null,
+    ProductHeight?: number | string | null,
+    ProductWeight?: number | string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    ProductCustomField1?: string | null,
+    ProductCustomField2?: string | null,
+    ProductCustomField3?: string | null,
+    ProductCustomField4?: string | null,
+    ProductCustomField5?: string | null,
+    ProductCustomField6?: string | null,
+    ProductCustomField7?: string | null,
+    ProductCustomField8?: string | null,
+    ProductCustomField9?: string | null,
+    ProductCustomField10?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrder
+
+`stockTransfers.getOrder`
+
+Read the order of a stock transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.stockTransfers.getOrder({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | Returns detailed info of a particular Stock Transfer Order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  QuantityAvailable?: number | string | null,
+  TransferQuantity?: number | string | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: string | null,
+  ProductCustomField2?: string | null,
+  ProductCustomField3?: string | null,
+  ProductCustomField4?: string | null,
+  ProductCustomField5?: string | null,
+  ProductCustomField6?: string | null,
+  ProductCustomField7?: string | null,
+  ProductCustomField8?: string | null,
+  ProductCustomField9?: string | null,
+  ProductCustomField10?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stockTransfers.list`
+
+List stock transfers.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.stockTransfers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. |
+| `Status` | `string` | No | Only return stock take with specified status |
+| `Search` | `string` | No | Only return stock transfers with search value contained in one of these fields: FromLocation, ToLocation, Status, CustomerReference, Number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `StockTransferList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="StockTransferList full type">
+
+```text
+{
+  TaskID?: string | null,
+  From?: string | null,
+  FromLocation?: string | null,
+  To?: string | null,
+  ToLocation?: string | null,
+  Status?: string | null,
+  Number?: string | null,
+  CompletionDate?: string | null,
+  DepartureDate?: string | null,
+  InTransitAccount?: string | null,
+  CostDistributionType?: string | null,
+  Reference?: string | null,
+  LastModifiedOn?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveOrder
+
+`stockTransfers.saveOrder`
+
+Write the order of a stock transfer and authorise it if you like. Lines you send replace the lines it has, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockTransfers.saveOrder({
+	body: {
+		TaskID: '76a1294b-cea1-4a67-bde7-97363a9cd718',
+		Status: 'AUTHORISED',
+		Lines: [{
+			ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
+			SKU: 'GB3-White',
+			ProductName: 'Golf balls white 3-pack',
+			TransferQuantity: 1,
+			Comments: '',
+		}, {
+			ProductID: '9f35c272-5964-44c9-b372-170e9b9fd5be',
+			SKU: '21354 - 002',
+			ProductName: 'Big Family red',
+			TransferQuantity: 1,
+			Comments: '',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID: string,
+  Status: DRAFT | AUTHORISED | NOT AVAILABLE,
+  Lines: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | null,
+    QuantityAvailable?: number | null,
+    TransferQuantity?: number | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  QuantityAvailable?: number | string | null,
+  TransferQuantity?: number | string | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: string | null,
+  ProductCustomField2?: string | null,
+  ProductCustomField3?: string | null,
+  ProductCustomField4?: string | null,
+  ProductCustomField5?: string | null,
+  ProductCustomField6?: string | null,
+  ProductCustomField7?: string | null,
+  ProductCustomField8?: string | null,
+  ProductCustomField9?: string | null,
+  ProductCustomField10?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveOrderDraft
+
+`stockTransfers.saveOrderDraft`
+
+Write the order of a stock transfer as a draft. Lines you send replace the lines it has, so send all of them.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.stockTransfers.saveOrderDraft({
+	body: {
+		TaskID: '76a1294b-cea1-4a67-bde7-97363a9cd718',
+		Lines: [{
+			ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
+			SKU: 'GB3-White',
+			ProductName: 'Golf balls white 3-pack',
+			TransferQuantity: 1,
+			Comments: '',
+		}, {
+			ProductID: '9f35c272-5964-44c9-b372-170e9b9fd5be',
+			SKU: '21354 - 002',
+			ProductName: 'Big Family red',
+			TransferQuantity: 1,
+			Comments: '',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID: string,
+  Lines: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | null,
+    QuantityAvailable?: number | null,
+    TransferQuantity?: number | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  QuantityAvailable?: number | string | null,
+  TransferQuantity?: number | string | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: string | null,
+  ProductCustomField2?: string | null,
+  ProductCustomField3?: string | null,
+  ProductCustomField4?: string | null,
+  ProductCustomField5?: string | null,
+  ProductCustomField6?: string | null,
+  ProductCustomField7?: string | null,
+  ProductCustomField8?: string | null,
+  ProductCustomField9?: string | null,
+  ProductCustomField10?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`stockTransfers.undo`
+
+Undo a stock transfer between locations. It goes back to a draft with its lines, and its stock movements are reversed. A transfer whose goods have been used can no longer be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockTransfers.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Stock Transfer to Void |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `From` | `string \| null` | No | — |
+| `FromLocation` | `string \| null` | No | — |
+| `To` | `string \| null` | No | — |
+| `ToLocation` | `string \| null` | No | — |
+| `Number` | `string \| null` | No | — |
+| `CostDistributionType` | `string \| null` | No | — |
+| `InTransitAccount` | `string \| null` | No | — |
+| `DepartureDate` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `RequiredByDate` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `ManualJournals` | `JsonValue[] \| null` | No | — |
+| `SkipOrder` | `boolean \| null` | No | — |
+| `Order` | `object \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Order full type">
+
+```text
+{
+  Status?: string | null,
+  Lines?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`stockTransfers.update`
+
+Change a stock transfer between locations. With the status IN TRANSIT the goods leave the first location, and with COMPLETED they are in the second. Lines you send replace the lines it has, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockTransfers.update({
+	body: {
+		TaskID: '418f0b3a-1bf4-46d3-9f25-ca499c680727',
+		Status: 'COMPLETED',
+		From: 'cd3ed3bb-673a-4d48-b47b-5f92a973ae8c',
+		FromLocation: 'Main Warehouse',
+		To: '284a6935-d54a-40f6-b91d-c707604d5bec',
+		ToLocation: 'Main Warehouse: Bin 1',
+		Number: 'TR-00005',
+		CostDistributionType: 'Cost',
+		InTransitAccount: '715',
+		DepartureDate: '2018-03-12T00:00:00',
+		CompletionDate: '2017-12-19T00:00:00',
+		RequiredByDate: '2017-12-19T00:00:00',
+		Reference: '',
+		Lines: [{
+			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
+			SKU: 'Bread',
+			ProductName: 'Baked Bread',
+			QuantityOnHand: 900,
+			QuantityAvailable: 900,
+			TransferQuantity: 100,
+			BatchSN: '1',
+			ExpiryDate: '2017-12-13T00:00:00',
+			Comments: '',
+			WeightUnits: 'g',
+			DimensionsUnits: 'mm',
+		}],
+		ManualJournals: [],
+		SkipOrder: false,
+		Order: {
+			Status: 'AUTHORISED',
+			Lines: [{
+				ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
+				SKU: 'GB3-White',
+				ProductName: 'Golf balls white 3-pack',
+				QuantityOnHand: 2,
+				QuantityAvailable: 2,
+				TransferQuantity: 1,
+				Comments: '',
+				WeightUnits: null,
+				DimensionsUnits: null,
+			}, {
+				ProductID: '9f35c272-5964-44c9-b372-170e9b9fd5be',
+				SKU: '21354 - 002',
+				ProductName: 'Big Family red',
+				QuantityOnHand: 32,
+				QuantityAvailable: 32,
+				TransferQuantity: 1,
+				Comments: '',
+				WeightUnits: 'g',
+				DimensionsUnits: 'cm',
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID: string,
+  From?: string | null,
+  FromLocation?: string | null,
+  To?: string | null,
+  ToLocation?: string | null,
+  Status: DRAFT | IN TRANSIT | COMPLETED | VOIDED,
+  Number?: string | null,
+  CostDistributionType?: string | null,
+  InTransitAccount?: string | null,
+  DepartureDate?: string | null,
+  CompletionDate?: string | null,
+  RequiredByDate?: string | null,
+  Reference?: string | null,
+  SkipOrder?: boolean | null,
+  Lines?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | null,
+    QuantityAvailable?: number | null,
+    TransferQuantity?: number | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null
+  }[],
+  Order?: {
+    Status?: string | null,
+    Lines?: {
+      ProductID?: string | null,
+      SKU?: string | null,
+      ProductName?: string | null,
+      QuantityOnHand?: number | null,
+      QuantityAvailable?: number | null,
+      TransferQuantity?: number | null,
+      Comments?: string | null,
+      WeightUnits?: string | null,
+      DimensionsUnits?: string | null
+    }[]
+  },
+  ManualJournals?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `From` | `string \| null` | No | — |
+| `FromLocation` | `string \| null` | No | — |
+| `To` | `string \| null` | No | — |
+| `ToLocation` | `string \| null` | No | — |
+| `Number` | `string \| null` | No | — |
+| `CostDistributionType` | `string \| null` | No | — |
+| `InTransitAccount` | `string \| null` | No | — |
+| `DepartureDate` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `RequiredByDate` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `ManualJournals` | `JsonValue[] \| null` | No | — |
+| `SkipOrder` | `boolean \| null` | No | — |
+| `Order` | `object \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  QuantityAvailable?: number | string | null,
+  TransferQuantity?: number | string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Order full type">
+
+```text
+{
+  Status?: string | null,
+  Lines?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | string | null,
+    QuantityAvailable?: number | string | null,
+    TransferQuantity?: number | string | null,
+    Comments?: string | null,
+    ProductLength?: number | string | null,
+    ProductWidth?: number | string | null,
+    ProductHeight?: number | string | null,
+    ProductWeight?: number | string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    ProductCustomField1?: string | null,
+    ProductCustomField2?: string | null,
+    ProductCustomField3?: string | null,
+    ProductCustomField4?: string | null,
+    ProductCustomField5?: string | null,
+    ProductCustomField6?: string | null,
+    ProductCustomField7?: string | null,
+    ProductCustomField8?: string | null,
+    ProductCustomField9?: string | null,
+    ProductCustomField10?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`stockTransfers.void`
+
+Void a stock transfer between locations for good. Its stock movements are reversed, and it cannot be opened again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockTransfers.void({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Stock Transfer to Void |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `From` | `string \| null` | No | — |
+| `FromLocation` | `string \| null` | No | — |
+| `To` | `string \| null` | No | — |
+| `ToLocation` | `string \| null` | No | — |
+| `Number` | `string \| null` | No | — |
+| `CostDistributionType` | `string \| null` | No | — |
+| `InTransitAccount` | `string \| null` | No | — |
+| `DepartureDate` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `RequiredByDate` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `ManualJournals` | `JsonValue[] \| null` | No | — |
+| `SkipOrder` | `boolean \| null` | No | — |
+| `Order` | `object \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Order full type">
+
+```text
+{
+  Status?: string | null,
+  Lines?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

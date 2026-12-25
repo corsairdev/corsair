@@ -1,0 +1,370 @@
+---
+title: "Nifty API: Goal Groups"
+sidebarTitle: "Goal Groups"
+description: "Nifty API reference for Goal Groups: 6 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`goalGroups.create`
+
+Create a goal group.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.goalGroups.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for this goal group. 1–100 characters; a blank name is rejected. |
+| `description` | `string \| null` | No | Free-text description of the group. Send null or "" to clear it; it always reads back as a string, empty when unset. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`goalGroups.delete`
+
+Delete a goal group for good. Its goals stay, without a group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.goalGroups.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Goal Group. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`goalGroups.get`
+
+Get one goal group.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.goalGroups.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Goal Group. |
+| `expand` | `goals[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`goalGroups.list`
+
+List goal groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.goalGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `name \| createdAt \| -name \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `goals[]` | No | Related records to return inline instead of only their ids. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  goals?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`goalGroups.search`
+
+Search goal groups by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.goalGroups.search({ q: 'design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `goals[]` | No | Related records to return inline instead of only their ids. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  goals?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`goalGroups.update`
+
+Change a goal group. Only what you send changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.goalGroups.update({ id: 'KfS0ha8P', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Goal Group. |
+| `name` | `string` | No | Display name for this goal group. 1–100 characters; a blank name is rejected. |
+| `description` | `string \| null` | No | Free-text description of the group. Send null or "" to clear it; it always reads back as a string, empty when unset. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

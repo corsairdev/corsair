@@ -1,0 +1,409 @@
+---
+title: "Bento API: Procedures"
+sidebarTitle: "Procedures"
+description: "Bento API reference for Procedures: 7 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`procedures.create`
+
+Create a procedure. It stays off until procedures.update switches it on. It needs the key of a chat administrator.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.procedures.create({
+	name: 'Refund',
+	trigger: 'The customer wants a refund',
+	steps: [{ type: 'instruction', text: 'Ask for the order number.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `trigger` | `string` | Yes | — |
+| `steps` | `object[]` | Yes | — |
+| `agent_ids` | `(string \| number)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type: string,
+  text?: string,
+  branches?: JsonValue[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `agent_ids` | `(string \| number)[] \| null` | No | — |
+| `agents` | `Record<string, JsonValue>[] \| null` | No | — |
+| `tools` | `(string \| number \| Record<string, JsonValue>)[] \| null` | No | — |
+| `stats` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: string | number | null,
+  text?: string | number | null,
+  branches?: {
+    kind?: string | number | null,
+    condition?: string | number | null,
+    steps?: {
+      type?: JsonValue | null,
+      text?: JsonValue | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`procedures.delete`
+
+Delete a procedure. It needs the key of a chat administrator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bento.api.procedures.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`procedures.get`
+
+Get one procedure with its steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.procedures.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `agent_ids` | `(string \| number)[] \| null` | No | — |
+| `agents` | `Record<string, JsonValue>[] \| null` | No | — |
+| `tools` | `(string \| number \| Record<string, JsonValue>)[] \| null` | No | — |
+| `stats` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: string | number | null,
+  text?: string | number | null,
+  branches?: {
+    kind?: string | number | null,
+    condition?: string | number | null,
+    steps?: {
+      type?: JsonValue | null,
+      text?: JsonValue | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`procedures.list`
+
+List procedures, the step by step instructions for AI agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.procedures.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `procedures` | `object[]` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="procedures full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  trigger?: string | number | null,
+  enabled?: boolean | number | string | null,
+  steps?: {
+    type?: string | number | null,
+    text?: string | number | null,
+    branches?: {
+      kind?: string | number | null,
+      condition?: string | number | null,
+      steps?: {
+        type?: JsonValue | null,
+        text?: JsonValue | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  agent_ids?: (string | number)[] | null,
+  agents?: Record<string, JsonValue>[] | null,
+  tools?: (string | number | Record<string, JsonValue>)[] | null,
+  stats?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`procedures.listRuns`
+
+List when a procedure ran.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.procedures.listRuns({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | null,
+  has_more?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`procedures.listTemplates`
+
+List ready-made procedures to start from.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.procedures.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  name?: string | number | null,
+  trigger?: string | number | null,
+  steps?: {
+    type?: string | number | null,
+    text?: string | number | null,
+    branches?: {
+      kind?: JsonValue | null,
+      condition?: JsonValue | null,
+      steps?: JsonValue | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`procedures.update`
+
+Change a procedure or switch it on or off. AI agents follow it with customers. Steps and agents you send take the place of those there. It needs the key of a chat administrator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.procedures.update({ id: 25, enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `trigger` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+| `steps` | `object[]` | No | — |
+| `agent_ids` | `(string \| number)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type: string,
+  text?: string,
+  branches?: JsonValue[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `agent_ids` | `(string \| number)[] \| null` | No | — |
+| `agents` | `Record<string, JsonValue>[] \| null` | No | — |
+| `tools` | `(string \| number \| Record<string, JsonValue>)[] \| null` | No | — |
+| `stats` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: string | number | null,
+  text?: string | number | null,
+  branches?: {
+    kind?: string | number | null,
+    condition?: string | number | null,
+    steps?: {
+      type?: JsonValue | null,
+      text?: JsonValue | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

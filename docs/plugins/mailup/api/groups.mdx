@@ -1,0 +1,310 @@
+---
+title: "MailUp API: Groups"
+sidebarTitle: "Groups"
+description: "MailUp API reference for Groups: 7 `mailup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailUp API reference](/plugins/mailup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countRecipients
+
+`groups.countRecipients`
+
+Count who is subscribed in a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.groups.countRecipients({ list_id: 12, group_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `number`
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a group in a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailup.api.groups.create({
+	list_id: 12,
+	body: { Name: 'Webinar guests', Notes: 'Spring event' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Count` | `number \| string \| null` | No | — |
+| `Deletable` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `idGroup` | `number \| string \| null` | No | — |
+| `idList` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailup.api.groups.delete({ list_id: 12, group_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## empty
+
+`groups.empty`
+
+Take everyone out of a group. They stay on the list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailup.api.groups.empty({ list_id: 12, group_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Removed` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List the groups of a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.groups.list({ list_id: 12, pageNumber: 0, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `pageNumber` | `number` | No | The first page is 0. |
+| `pageSize` | `number` | No | The default is 20. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
+| `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `PageNumber` | `number \| null` | No | — |
+| `PageSize` | `number \| null` | No | — |
+| `TotalElementsCount` | `number \| null` | No | — |
+| `IsPaginated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Count?: number | string | null,
+  Deletable?: boolean | null,
+  Name?: string | null,
+  Notes?: string | null,
+  idGroup?: number | string | null,
+  idList?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`groups.listRecipients`
+
+List the people in a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.groups.listRecipients({ group_id: 12, pageNumber: 0, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `pageNumber` | `number` | No | The first page is 0. |
+| `pageSize` | `number` | No | The default is 20. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
+| `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `PageNumber` | `number \| null` | No | — |
+| `PageSize` | `number \| null` | No | — |
+| `TotalElementsCount` | `number \| null` | No | — |
+| `IsPaginated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Fields?: {
+    Description?: string | null,
+    Id?: number | string | null,
+    Value?: string | null
+  }[] | null,
+  Name?: string | null,
+  idRecipient?: number | string | null,
+  Email?: string | null,
+  MobileNumber?: string | null,
+  MobilePrefix?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Rename a group, and set its notes.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailup.api.groups.update({
+	list_id: 12,
+	group_id: 12,
+	body: { Name: 'Webinar guests 2027', Notes: 'Spring event' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Notes: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Count` | `number \| string \| null` | No | — |
+| `Deletable` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `idGroup` | `number \| string \| null` | No | — |
+| `idList` | `number \| string \| null` | No | — |
+
+
+
+---
+

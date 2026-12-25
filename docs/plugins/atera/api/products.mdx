@@ -1,0 +1,190 @@
+---
+title: "Atera API: Products"
+sidebarTitle: "Products"
+description: "Atera API reference for Products: 5 `atera.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Atera API reference](/plugins/atera/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Add a product to the price list.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.products.create({ Description: 'Laptop charger', Amount: 45 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string` | Yes | — |
+| `Amount` | `number` | Yes | Price |
+| `SKU` | `string \| null` | No | — |
+| `Category` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.atera.api.products.delete({ productId: 14 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Required - System Product ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`products.get`
+
+Get one product.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.products.get({ productId: 14 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Required - System product ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RateID` | `string \| number \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `Description` | `string \| number \| null` | No | — |
+| `SKU` | `string \| number \| null` | No | — |
+| `Category` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`products.list`
+
+List products with their price.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  RateID?: string | number | null,
+  Amount?: number | string | null,
+  Description?: string | number | null,
+  SKU?: string | number | null,
+  Category?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Change a product, its price or whether it is archived.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.atera.api.products.update({ productId: 14, Amount: 49 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Required - System Product ID |
+| `Description` | `string \| null` | No | — |
+| `Amount` | `number \| null` | No | Price |
+| `SKU` | `string \| null` | No | — |
+| `Archived` | `boolean \| null` | No | true archives it, false brings it back |
+| `Category` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+

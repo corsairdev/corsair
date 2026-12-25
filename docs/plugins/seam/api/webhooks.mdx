@@ -1,0 +1,209 @@
+---
+title: "Seam API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Seam API reference for Webhooks: 5 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send events to an address. Some events carry door codes, such as access_code.issued and lock.unlocked. The signing secret is returned only here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.webhooks.create({
+	event_types: ['lock.unlocked'],
+	url: 'https://example.com/seam',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_types` | `string[]` | Yes | The types of event to send, such as lock.unlocked. [""] means all of them, door codes included. |
+| `url` | `string` | Yes | URL for the new webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  event_types?: (string | number)[] | null,
+  secret?: string | number | null,
+  url?: string | number | null,
+  webhook_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.seam.api.webhooks.delete({ webhook_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | ID of the webhook that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook. Of its address only the host is shown, and its signing secret is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.webhooks.get({ webhook_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | ID of the webhook that you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  event_types?: (string | number)[] | null,
+  secret?: string | number | null,
+  url?: string | number | null,
+  webhook_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Of an address only the host is shown, and signing secrets are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  event_types?: (string | number)[] | null,
+  secret?: string | number | null,
+  url?: string | number | null,
+  webhook_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Replace the event types a webhook gets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.webhooks.update({
+	event_types: ['lock.unlocked'],
+	webhook_id: 'abc123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_types` | `string[]` | Yes | Types of event, such as lock.unlocked. |
+| `webhook_id` | `string \| number` | Yes | ID of the webhook that you want to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

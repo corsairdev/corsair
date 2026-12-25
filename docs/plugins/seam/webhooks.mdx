@@ -1,0 +1,156 @@
+---
+title: "Seam webhooks"
+sidebarTitle: "Webhooks"
+description: "Seam incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Seam plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/seam/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `accessCode`
+  - [`codeChanged`](/plugins/seam/webhooks/access-code#code-changed) (`accessCode.codeChanged`)
+  - [`created`](/plugins/seam/webhooks/access-code#created) (`accessCode.created`)
+  - [`createdOutsideSeam`](/plugins/seam/webhooks/access-code#created-outside-seam) (`accessCode.createdOutsideSeam`)
+  - [`deleted`](/plugins/seam/webhooks/access-code#deleted) (`accessCode.deleted`)
+  - [`deleteFailed`](/plugins/seam/webhooks/access-code#delete-failed) (`accessCode.deleteFailed`)
+  - [`issued`](/plugins/seam/webhooks/access-code#issued) (`accessCode.issued`)
+  - [`issuingDelayed`](/plugins/seam/webhooks/access-code#issuing-delayed) (`accessCode.issuingDelayed`)
+  - [`issuingFailed`](/plugins/seam/webhooks/access-code#issuing-failed) (`accessCode.issuingFailed`)
+  - [`revertFailed`](/plugins/seam/webhooks/access-code#revert-failed) (`accessCode.revertFailed`)
+  - [`timesChanged`](/plugins/seam/webhooks/access-code#times-changed) (`accessCode.timesChanged`)
+  - [`updateFailed`](/plugins/seam/webhooks/access-code#update-failed) (`accessCode.updateFailed`)
+- `accessGrant`
+  - [`created`](/plugins/seam/webhooks/access-grant#created) (`accessGrant.created`)
+  - [`deleted`](/plugins/seam/webhooks/access-grant#deleted) (`accessGrant.deleted`)
+  - [`doorLost`](/plugins/seam/webhooks/access-grant#door-lost) (`accessGrant.doorLost`)
+  - [`failed`](/plugins/seam/webhooks/access-grant#failed) (`accessGrant.failed`)
+  - [`ready`](/plugins/seam/webhooks/access-grant#ready) (`accessGrant.ready`)
+  - [`timesChanged`](/plugins/seam/webhooks/access-grant#times-changed) (`accessGrant.timesChanged`)
+- `accessMethod`
+  - [`cardNeeded`](/plugins/seam/webhooks/access-method#card-needed) (`accessMethod.cardNeeded`)
+  - [`deleted`](/plugins/seam/webhooks/access-method#deleted) (`accessMethod.deleted`)
+  - [`deleteFailed`](/plugins/seam/webhooks/access-method#delete-failed) (`accessMethod.deleteFailed`)
+  - [`failed`](/plugins/seam/webhooks/access-method#failed) (`accessMethod.failed`)
+  - [`issued`](/plugins/seam/webhooks/access-method#issued) (`accessMethod.issued`)
+  - [`issuingDelayed`](/plugins/seam/webhooks/access-method#issuing-delayed) (`accessMethod.issuingDelayed`)
+  - [`reissued`](/plugins/seam/webhooks/access-method#reissued) (`accessMethod.reissued`)
+  - [`revoked`](/plugins/seam/webhooks/access-method#revoked) (`accessMethod.revoked`)
+- `action`
+  - [`lockFailed`](/plugins/seam/webhooks/action#lock-failed) (`action.lockFailed`)
+  - [`lockSucceeded`](/plugins/seam/webhooks/action#lock-succeeded) (`action.lockSucceeded`)
+  - [`unlockFailed`](/plugins/seam/webhooks/action#unlock-failed) (`action.unlockFailed`)
+  - [`unlockSucceeded`](/plugins/seam/webhooks/action#unlock-succeeded) (`action.unlockSucceeded`)
+- `camera`
+  - [`activated`](/plugins/seam/webhooks/camera#activated) (`camera.activated`)
+- `connectedAccount`
+  - [`connected`](/plugins/seam/webhooks/connected-account#connected) (`connectedAccount.connected`)
+  - [`deleted`](/plugins/seam/webhooks/connected-account#deleted) (`connectedAccount.deleted`)
+  - [`disconnected`](/plugins/seam/webhooks/connected-account#disconnected) (`connectedAccount.disconnected`)
+  - [`signInNeeded`](/plugins/seam/webhooks/connected-account#sign-in-needed) (`connectedAccount.signInNeeded`)
+  - [`synced`](/plugins/seam/webhooks/connected-account#synced) (`connectedAccount.synced`)
+- `connectWebview`
+  - [`failed`](/plugins/seam/webhooks/connect-webview#failed) (`connectWebview.failed`)
+  - [`succeeded`](/plugins/seam/webhooks/connect-webview#succeeded) (`connectWebview.succeeded`)
+- `credential`
+  - [`deleted`](/plugins/seam/webhooks/credential#deleted) (`credential.deleted`)
+  - [`issued`](/plugins/seam/webhooks/credential#issued) (`credential.issued`)
+- `device`
+  - [`added`](/plugins/seam/webhooks/device#added) (`device.added`)
+  - [`batteryLow`](/plugins/seam/webhooks/device#battery-low) (`device.batteryLow`)
+  - [`connected`](/plugins/seam/webhooks/device#connected) (`device.connected`)
+  - [`deleted`](/plugins/seam/webhooks/device#deleted) (`device.deleted`)
+  - [`disconnected`](/plugins/seam/webhooks/device#disconnected) (`device.disconnected`)
+  - [`doorbellRang`](/plugins/seam/webhooks/device#doorbell-rang) (`device.doorbellRang`)
+  - [`managed`](/plugins/seam/webhooks/device#managed) (`device.managed`)
+  - [`removed`](/plugins/seam/webhooks/device#removed) (`device.removed`)
+  - [`smokingDetected`](/plugins/seam/webhooks/device#smoking-detected) (`device.smokingDetected`)
+  - [`tampered`](/plugins/seam/webhooks/device#tampered) (`device.tampered`)
+  - [`unmanaged`](/plugins/seam/webhooks/device#unmanaged) (`device.unmanaged`)
+- `entrance`
+  - [`added`](/plugins/seam/webhooks/entrance#added) (`entrance.added`)
+  - [`removed`](/plugins/seam/webhooks/entrance#removed) (`entrance.removed`)
+- `lock`
+  - [`accessDenied`](/plugins/seam/webhooks/lock#access-denied) (`lock.accessDenied`)
+  - [`doorClosed`](/plugins/seam/webhooks/lock#door-closed) (`lock.doorClosed`)
+  - [`doorOpened`](/plugins/seam/webhooks/lock#door-opened) (`lock.doorOpened`)
+  - [`jammed`](/plugins/seam/webhooks/lock#jammed) (`lock.jammed`)
+  - [`locked`](/plugins/seam/webhooks/lock#locked) (`lock.locked`)
+  - [`unlocked`](/plugins/seam/webhooks/lock#unlocked) (`lock.unlocked`)
+- `noise`
+  - [`thresholdPassed`](/plugins/seam/webhooks/noise#threshold-passed) (`noise.thresholdPassed`)
+- `phone`
+  - [`deactivated`](/plugins/seam/webhooks/phone#deactivated) (`phone.deactivated`)
+- `pool`
+  - [`temperatureReached`](/plugins/seam/webhooks/pool#temperature-reached) (`pool.temperatureReached`)
+- `space`
+  - [`devicesChanged`](/plugins/seam/webhooks/space#devices-changed) (`space.devicesChanged`)
+- `system`
+  - [`connected`](/plugins/seam/webhooks/system#connected) (`system.connected`)
+  - [`disconnected`](/plugins/seam/webhooks/system#disconnected) (`system.disconnected`)
+- `systemUser`
+  - [`created`](/plugins/seam/webhooks/system-user#created) (`systemUser.created`)
+  - [`deleted`](/plugins/seam/webhooks/system-user#deleted) (`systemUser.deleted`)
+- `thermostat`
+  - [`adjusted`](/plugins/seam/webhooks/thermostat#adjusted) (`thermostat.adjusted`)
+  - [`backInRange`](/plugins/seam/webhooks/thermostat#back-in-range) (`thermostat.backInRange`)
+  - [`outsideRange`](/plugins/seam/webhooks/thermostat#outside-range) (`thermostat.outsideRange`)
+  - [`presetActivated`](/plugins/seam/webhooks/thermostat#preset-activated) (`thermostat.presetActivated`)
+  - [`presetMayFail`](/plugins/seam/webhooks/thermostat#preset-may-fail) (`thermostat.presetMayFail`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Seam has 71 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Access Code | 11 | [Access Code](/plugins/seam/webhooks/access-code) |
+| Access Grant | 6 | [Access Grant](/plugins/seam/webhooks/access-grant) |
+| Access Method | 8 | [Access Method](/plugins/seam/webhooks/access-method) |
+| Action | 4 | [Action](/plugins/seam/webhooks/action) |
+| Camera | 1 | [Camera](/plugins/seam/webhooks/camera) |
+| Connected Account | 5 | [Connected Account](/plugins/seam/webhooks/connected-account) |
+| Connect Webview | 2 | [Connect Webview](/plugins/seam/webhooks/connect-webview) |
+| Credential | 2 | [Credential](/plugins/seam/webhooks/credential) |
+| Device | 11 | [Device](/plugins/seam/webhooks/device) |
+| Entrance | 2 | [Entrance](/plugins/seam/webhooks/entrance) |
+| Lock | 6 | [Lock](/plugins/seam/webhooks/lock) |
+| Noise | 1 | [Noise](/plugins/seam/webhooks/noise) |
+| Phone | 1 | [Phone](/plugins/seam/webhooks/phone) |
+| Pool | 1 | [Pool](/plugins/seam/webhooks/pool) |
+| Space | 1 | [Space](/plugins/seam/webhooks/space) |
+| System | 2 | [System](/plugins/seam/webhooks/system) |
+| System User | 2 | [System User](/plugins/seam/webhooks/system-user) |
+| Thermostat | 5 | [Thermostat](/plugins/seam/webhooks/thermostat) |

@@ -1,0 +1,185 @@
+---
+title: "Novu API: Request Logs"
+sidebarTitle: "Request Logs"
+description: "Novu API reference for Request Logs: 2 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`requestLogs.get`
+
+Get one API request and what it started.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.requestLogs.get({ requestId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  request?: {
+    id?: string | number | null,
+    createdAt?: string | null,
+    url?: string | null,
+    urlPattern?: string | null,
+    method?: string | null,
+    statusCode?: number | string | null,
+    path?: string | null,
+    hostname?: string | null,
+    transactionId?: string | number | null,
+    apiKeyLast4?: string | null,
+    ip?: string | null,
+    userAgent?: string | null,
+    requestBody?: string | null,
+    responseBody?: string | null,
+    userId?: string | number | null,
+    organizationId?: string | number | null,
+    environmentId?: string | number | null,
+    authType?: string | null,
+    durationMs?: number | string | null,
+    source?: string | null,
+    redaction?: {
+      hidden?: (string | null)[] | null,
+      wholeBlocks?: (string | null)[] | null,
+      filtered?: {
+        path?: string | null,
+        word?: string | null
+      }[] | null
+    } | null
+  } | null,
+  traces?: {
+    id?: string | number | null,
+    createdAt?: string | null,
+    eventType?: string | null,
+    title?: string | null,
+    message?: string | null,
+    rawData?: string | null,
+    status?: string | null,
+    entityType?: string | null,
+    entityId?: string | number | null,
+    organizationId?: string | number | null,
+    environmentId?: string | number | null,
+    userId?: string | number | null,
+    externalSubscriberId?: string | number | null,
+    subscriberId?: string | number | null
+  }[] | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requestLogs.list`
+
+List API requests made to Novu, with status and time.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.requestLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination |
+| `limit` | `number` | No | Number of items per page. Default 10. |
+| `statusCodes` | `number[]` | No | Filter by HTTP status codes |
+| `urlPattern` | `string` | No | Filter by URL pattern |
+| `endpoint` | `string` | No | Filter by endpoint: requests whose URL pattern contains this text, e.g. `/v1/events` |
+| `method` | `GET \| POST \| PUT \| PATCH \| DELETE` | No | Filter by HTTP method |
+| `apiKeyLast4` | `string` | No | Filter by the last 4 characters of the secret key that made the request |
+| `transactionId` | `string \| number` | No | Filter by transaction identifier |
+| `createdGte` | `number` | No | Filter requests created after this timestamp (Unix timestamp in milliseconds). Defaults to the start of your plan's activity retention window; an earlier timestamp returns 402. |
+| `source` | `http \| inbound_email` | No | Filter by request origin: 'http' for API requests or 'inbound_email' for inbound mail |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  url?: string | null,
+  urlPattern?: string | null,
+  method?: string | null,
+  statusCode?: number | string | null,
+  path?: string | null,
+  hostname?: string | null,
+  transactionId?: string | number | null,
+  apiKeyLast4?: string | null,
+  ip?: string | null,
+  userAgent?: string | null,
+  requestBody?: string | null,
+  responseBody?: string | null,
+  userId?: string | number | null,
+  organizationId?: string | number | null,
+  environmentId?: string | number | null,
+  authType?: string | null,
+  durationMs?: number | string | null,
+  source?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

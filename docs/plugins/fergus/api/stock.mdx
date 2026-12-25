@@ -1,0 +1,402 @@
+---
+title: "Fergus API: Stock"
+sidebarTitle: "Stock"
+description: "Fergus API reference for Stock: 6 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`stock.add`
+
+Add material to a phase. With priceBookLineItemId only itemQuantity is needed and allowed; without it give itemDescription, itemPrice, itemCost and itemQuantity.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.stock.add({ jobPhaseId: 88, itemQuantity: 2, priceBookLineItemId: 7001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPhaseId` | `string \| number` | Yes | — |
+| `itemQuantity` | `number` | Yes | — |
+| `priceBookLineItemId` | `string \| number` | No | — |
+| `salesAccountId` | `string \| number` | No | — |
+| `itemDescription` | `string` | No | — |
+| `itemPrice` | `number` | No | — |
+| `itemCost` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  itemDescription?: string | number | null,
+  jobId?: string | number | null,
+  jobPhaseId?: string | number | null,
+  itemCost?: number | string | null,
+  itemCostQuantity?: number | string | null,
+  itemCostTotal?: number | string | null,
+  itemPrice?: number | string | null,
+  itemQuantity?: number | string | null,
+  itemTotal?: number | string | null,
+  priceBookLineItemId?: string | number | null,
+  priceBookId?: string | number | null,
+  createdBy?: number | string | null,
+  dateEntered?: string | number | null,
+  lastModified?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stock.list`
+
+List the stock on hand of all phases.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.stock.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `sortField` | `dateEntered \| lastModified` | No | — |
+| `filterSearchText` | `string` | No | Searchable fields: - itemDescription |
+| `lastModified` | `string` | No | — |
+| `dateEntered` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  itemDescription?: string | number | null,
+  jobId?: string | number | null,
+  jobPhaseId?: string | number | null,
+  itemCost?: number | string | null,
+  itemCostQuantity?: number | string | null,
+  itemCostTotal?: number | string | null,
+  itemPrice?: number | string | null,
+  itemQuantity?: number | string | null,
+  itemTotal?: number | string | null,
+  priceBookLineItemId?: string | number | null,
+  priceBookId?: string | number | null,
+  createdBy?: number | string | null,
+  dateEntered?: string | number | null,
+  lastModified?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForPhase
+
+`stock.listForPhase`
+
+List the stock on hand of a phase.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.stock.listForPhase({ jobPhaseId: 88 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPhaseId` | `string \| number` | Yes | — |
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `sortField` | `dateEntered \| lastModified` | No | — |
+| `filterSearchText` | `string` | No | Searchable fields: - itemDescription |
+| `lastModified` | `string` | No | — |
+| `dateEntered` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  itemDescription?: string | number | null,
+  jobId?: string | number | null,
+  jobPhaseId?: string | number | null,
+  itemCost?: number | string | null,
+  itemCostQuantity?: number | string | null,
+  itemCostTotal?: number | string | null,
+  itemPrice?: number | string | null,
+  itemQuantity?: number | string | null,
+  itemTotal?: number | string | null,
+  priceBookLineItemId?: string | number | null,
+  priceBookId?: string | number | null,
+  createdBy?: number | string | null,
+  dateEntered?: string | number | null,
+  lastModified?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsed
+
+`stock.listUsed`
+
+List the materials that were invoiced to customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.stock.listUsed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterDateFrom` | `string` | No | Filter stock used on or after this date (yyyy-mm-dd) default is 90 days ago and max up to 180 days ago |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  productCode?: string | number | null,
+  productName?: string | number | null,
+  pricebookLineItemId?: string | number | null,
+  pricebookId?: string | number | null,
+  totalQty?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`stock.remove`
+
+Remove material from a phase.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fergus.api.stock.remove({ jobPhaseId: 88, stockOnHandId: 91 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPhaseId` | `string \| number` | Yes | — |
+| `stockOnHandId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`stock.update`
+
+Change material on a phase.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.stock.update({ jobPhaseId: 88, stockOnHandId: 91, itemQuantity: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPhaseId` | `string \| number` | Yes | — |
+| `stockOnHandId` | `string \| number` | Yes | — |
+| `itemDescription` | `string` | No | — |
+| `itemPrice` | `number` | No | — |
+| `itemCost` | `number` | No | — |
+| `itemQuantity` | `number` | No | — |
+| `salesAccountId` | `string \| number` | No | — |
+| `isLabour` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  itemDescription?: string | number | null,
+  jobId?: string | number | null,
+  jobPhaseId?: string | number | null,
+  itemCost?: number | string | null,
+  itemCostQuantity?: number | string | null,
+  itemCostTotal?: number | string | null,
+  itemPrice?: number | string | null,
+  itemQuantity?: number | string | null,
+  itemTotal?: number | string | null,
+  priceBookLineItemId?: string | number | null,
+  priceBookId?: string | number | null,
+  createdBy?: number | string | null,
+  dateEntered?: string | number | null,
+  lastModified?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

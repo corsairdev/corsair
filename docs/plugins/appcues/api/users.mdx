@@ -1,0 +1,252 @@
+---
+title: "Appcues API: Users"
+sidebarTitle: "Users"
+description: "Appcues API reference for Users: 6 `appcues.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Appcues API reference](/plugins/appcues/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteProfile
+
+`users.deleteProfile`
+
+Permanently delete a user's profile. The user can then see one-time flows and dismissed banners again, and their checklists start over. Their past activity stays in analytics. Runs in the background.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.users.deleteProfile({ user_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | End user ID, as your app sends it to Appcues. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## getProfile
+
+`users.getProfile`
+
+Get every property Appcues holds about one end user.
+
+**Risk:** `read`
+
+```ts
+await corsair.appcues.api.users.getProfile({ user_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | End user ID, as your app sends it to Appcues. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listEvents
+
+`users.listEvents`
+
+List what one user did most recently, survey scores and feedback included.
+
+**Risk:** `read`
+
+```ts
+await corsair.appcues.api.users.listEvents({ user_id: 'abc123', limit: 50, time_zone: '-04:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | End user ID, as your app sends it to Appcues. |
+| `limit` | `number` | No | How many events to return, newest first. Appcues returns 100 if you leave it out, and has no next page: ask for more with a higher limit, or use exports.events. |
+| `time_zone` | `string \| number` | No | Time zone of the timestamps, such as -04:00 or minutes from UTC (-240). UTC if you leave it out. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  timestamp?: string | number | null,
+  user_id?: string | number | null,
+  attributes?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## requestGdprDeletion
+
+`users.requestGdprDeletion`
+
+Schedule users for GDPR deletion. This is permanent, and Appcues gives no job to follow it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.users.requestGdprDeletion({
+	body: {
+		users: ['a-user', 'another-user'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## trackEvent
+
+`users.trackEvent`
+
+Record an event for a user. It counts for targeting at once and shows in analytics after a few minutes. Appcues has no call to take an event back. The account's workflows and live experiences may react, and can message the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.users.trackEvent({
+	user_id: 'abc123',
+	body: {
+		group_id: 'awesome_people',
+		name: 'Verified email',
+		timestamp: '2021-08-10T09:41:53-04:00',
+		attributes: {
+			verified_from: 'mobile',
+			_identity: { name: 'test' },
+		},
+		context: { url: 'http://appcues.com' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | End user ID, as your app sends it to Appcues. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  timestamp: string,
+  attributes?: Record<string, JsonValue>,
+  context?: {
+    url?: string
+  },
+  group_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## updateProfile
+
+`users.updateProfile`
+
+Set properties on a user's profile. A property that exists is overwritten. They count for targeting at once. An ID that doesn't exist yet creates a new user. The account's workflows and live experiences may react, and can message the user.
+
+**Risk:** `write`
+
+```ts
+await corsair.appcues.api.users.updateProfile({
+	user_id: 'abc123',
+	body: { first_name: 'Captain', last_name: 'Cues', email: 'captaincues@appcues.net' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | End user ID, as your app sends it to Appcues. |
+| `body` | `Record<string, JsonValue>` | Yes | Property names and values to set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,345 @@
+---
+title: "Temporal API: Rate Limits"
+sidebarTitle: "Rate Limits"
+description: "Temporal API reference for Rate Limits: 5 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rateLimits.create`
+
+Limit how fast a caller can use a namespace. 0 blocks the caller. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.rateLimits.create({
+	namespace: 'orders.a1b2c',
+	body: {
+		spec: {
+			namespaceLimit: { namespaceId: 'web.a1b2c', rps: 100 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The target namespace for this caller rate limit. Required. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  spec: {
+    namespaceDefault?: {
+      rps: number
+    },
+    namespaceLimit?: {
+      namespaceId: string | number,
+      rps: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+| `callerRateLimitId` | `string \| number \| null` | No | — |
+| `namespace` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`rateLimits.get`
+
+Get one caller rate limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.rateLimits.get({ namespace: 'orders.a1b2c', callerRateLimitId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The target namespace for the caller rate limit. Required. |
+| `callerRateLimitId` | `string \| number` | Yes | The id of the caller rate limit. Required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callerRateLimit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="callerRateLimit full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  namespace?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    namespaceDefault?: {
+      rps?: number | string | null
+    } | null,
+    namespaceLimit?: {
+      namespaceId?: string | number | null,
+      rps?: number | string | null
+    } | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rateLimits.list`
+
+List the limits on how fast callers can use a namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.rateLimits.list({ namespace: 'orders.a1b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The target namespace for the caller rate limits. Required. |
+| `pageSize` | `number` | No | The size of the page to retrieve. Optional, defaults to 100. Cannot exceed 1000. |
+| `pageToken` | `string` | No | Optional. The page token when continuing from another response. |
+| `callerFilter.callerType` | `string` | No | The type of caller to filter on. Required when caller_filter is set. Accepted values are "namespace". |
+| `callerFilter.default` | `boolean` | No | Optional, list the default rate limit for the type. |
+| `callerFilter.caller` | `string` | No | Optional, list the rate limit for a specific caller. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callerRateLimits` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="callerRateLimits full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  namespace?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    namespaceDefault?: {
+      rps?: number | string | null
+    } | null,
+    namespaceLimit?: {
+      namespaceId?: string | number | null,
+      rps?: number | string | null
+    } | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`rateLimits.remove`
+
+Delete a caller rate limit. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.rateLimits.remove({ namespace: 'orders.a1b2c', callerRateLimitId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The target namespace for the caller rate limit. Required. |
+| `callerRateLimitId` | `string \| number` | Yes | The id of the caller rate limit. Required. |
+| `resourceVersion` | `string` | Yes | The version of the caller rate limit spec being deleted. The latest version can be found in the GetCallerRateLimit operation response. Required. |
+| `asyncOperationId` | `string \| number` | No | The id to use for this async operation. Optional, if not provided a random id will be generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rateLimits.update`
+
+Change a caller rate limit. The spec replaces the old one, so send all of it. 0 blocks the caller. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.rateLimits.update({
+	namespace: 'orders.a1b2c',
+	callerRateLimitId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		spec: {
+			namespaceLimit: { namespaceId: 'web.a1b2c', rps: 100 },
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The target namespace for the caller rate limit. Required. |
+| `callerRateLimitId` | `string \| number` | Yes | The id of the caller rate limit. Required. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec: {
+    namespaceDefault?: {
+      rps: number
+    },
+    namespaceLimit?: {
+      namespaceId: string | number,
+      rps: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,974 @@
+---
+title: "Nifty API: Documents"
+sidebarTitle: "Documents"
+description: "Nifty API reference for Documents: 12 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLabels
+
+`documents.addLabels`
+
+Add labels to a document. Those already there stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.documents.addLabels({
+	id: 'KfS0ha8P',
+	ids: ['xbUMIqgS', 'rXYsOME8'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Document. |
+| `ids` | `(string \| number)[]` | Yes | Labels to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  default?: boolean | number | string | null,
+  type?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## append
+
+`documents.append`
+
+Add Markdown to the end of a document. What is there stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.documents.append({ id: 'KfS0ha8P', content: 'Looks good — shipping this today.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Document. |
+| `content` | `string` | Yes | Markdown to append to the END of the document body. Never replaces or deletes existing content. Supports headings, lists, tables, code blocks and Nifty mention syntax. Empty content is an honest no-op: it returns blocksAppended: 0 and changes nothing, rather than being rejected: so a caller cannot mistake a rejected empty write for a failure. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number \| null` | No | — |
+| `blocksAppended` | `number \| string \| null` | No | — |
+| `byteSize` | `number \| string \| null` | No | — |
+| `sanitized` | `boolean \| number \| string \| null` | No | — |
+| `idempotentReplay` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`documents.create`
+
+Create a document from Markdown. Everyone in the project can see it unless accessType is limited.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.documents.create({ name: 'Example', projectId: 'iV6vIU8N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Document display name. Required on create; editable. |
+| `description` | `string \| null` | No | 1–3 sentence summary of what this document is for (max 2,000 chars; null = none). Surfaced in list results so agents can discover a project's knowledge without fetching bodies. Set it when creating a document; keep it short: it is metadata, not a second body. |
+| `projectId` | `string \| number` | Yes | The project this document belongs to. Required on create, a document always lives in a project, and immutable afterwards. |
+| `parentDocumentId` | `string \| number \| null` | No | The document this one is nested under: a parent in the same project. Set once at creation and immutable thereafter. |
+| `folderId` | `string \| number \| null` | No | The folder this document sits in: a document folder in the same project. Omit or send null to place it at the project root. The folder path is derived by the server. Set once at creation; moving a document between folders is not part of the update surface yet. |
+| `accessType` | `public \| limited` | No | Who can see this document. public (the default), everyone in the project. limited, only the document's own member list, which starts out as JUST THE RESOLVED AUTHOR: when an agent or integration creates a limited document, the author it resolves to is the one who can reach it, not the caller. private, a legacy state the API cannot set; those documents are readable and filterable but cannot be created here. |
+| `content` | `string` | No | The first text of the document, as Markdown with headings, lists, tables, code blocks and the mention syntax of Nifty. Change it later with documents.append and documents.editText, and read it with documents.getContent. |
+| `locked` | `boolean` | No | Whether the document is locked against edits. |
+| `archived` | `boolean` | No | Whether the document is archived. Archived documents stay in the project but are hidden from default views. Independent of deletion: an archived document is not deleted, and a deleted document is not archived. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `subtype` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `parentDocumentId` | `string \| number \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `externalEmbedUrl` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `parentDocument` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parentDocument full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Move a document to the trash. It is deleted for good after 30 days; until then documents.restore brings it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.documents.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Document. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## editText
+
+`documents.editText`
+
+Replace exact text in a document. Without occurrence or anchors it changes the first match. Read the text with documents.getContent first.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.documents.editText({ id: 'KfS0ha8P', find: 'Example find', replace: 'Example replace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Document. |
+| `find` | `string` | Yes | Exact text to locate in the document body (read it first with content: this must match verbatim, not a pattern). Must be non-empty. |
+| `replace` | `string` | Yes | Text that replaces the located find match. May be empty to delete the matched text outright. Plain text only: unlike append's Markdown, no formatting/mentions are interpreted here; the replacement inherits the surrounding text's existing formatting. |
+| `occurrence` | `number` | No | When find matches more than once, replace only the Nth match (1-based). Omit to target the first match. Ignored when replaceAll is true. |
+| `anchorBefore` | `string` | No | Disambiguate a non-unique find by requiring this exact text to immediately PRECEDE the match. Use when occurrence is inconvenient (e.g. the match position may shift). |
+| `anchorAfter` | `string` | No | Disambiguate a non-unique find by requiring this exact text to immediately FOLLOW the match. Can be combined with anchorBefore to pin both sides of an ambiguous match. |
+| `replaceAll` | `boolean` | No | Replace every occurrence of find in the document, not just one. When true, occurrence is ignored. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number \| null` | No | — |
+| `replacements` | `number \| string \| null` | No | — |
+| `byteSize` | `number \| string \| null` | No | — |
+| `idempotentReplay` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Get one document, without its text. Read that with documents.getContent.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.documents.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Document. |
+| `expand` | `(project \| author \| parentDocument \| deletedBy \| labels)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `subtype` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `parentDocumentId` | `string \| number \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `externalEmbedUrl` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `parentDocument` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parentDocument full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContent
+
+`documents.getContent`
+
+Read the text of a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.documents.getContent({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `truncated` | `boolean \| number \| string \| null` | No | — |
+| `byteSize` | `number \| string \| null` | No | — |
+| `lossy` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List documents, without their text.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | Restrict the list to one project. Omit to list documents across every project you can access. |
+| `sort` | `name \| createdAt \| -name \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(project \| author \| parentDocument \| deletedBy \| labels)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `purgeAtIsSet` | `boolean` | No | true finds records that have it. |
+| `purgeAtFrom` | `string` | No | At or after this. |
+| `purgeAtTo` | `string` | No | At or before this. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `parentDocumentId` | `string \| number` | No | — |
+| `parentDocumentIdIn` | `string[]` | No | One or more of these. |
+| `parentDocumentIdIsNull` | `boolean` | No | true finds records without it. |
+| `parentDocumentIdIsSet` | `boolean` | No | true finds records that have it. |
+| `type` | `nifty \| google \| dropbox \| microsoft` | No | — |
+| `typeIn` | `(nifty \| google \| dropbox \| microsoft)[]` | No | One or more of these. |
+| `accessType` | `public \| limited \| private` | No | — |
+| `accessTypeIn` | `(public \| limited \| private)[]` | No | One or more of these. |
+| `archived` | `boolean` | No | — |
+| `editorVersion` | `number` | No | — |
+| `editorVersionIn` | `number[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  archived?: boolean | number | string | null,
+  accessType?: string | number | null,
+  type?: string | number | null,
+  subtype?: string | number | null,
+  projectId?: string | number | null,
+  authorId?: string | number | null,
+  parentDocumentId?: string | number | null,
+  folderId?: string | number | null,
+  locked?: boolean | number | string | null,
+  externalId?: string | number | null,
+  externalEmbedUrl?: string | number | null,
+  url?: string | number | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  author?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  parentDocument?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  deletedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeLabels
+
+`documents.removeLabels`
+
+Remove labels from a document.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.documents.removeLabels({
+	id: 'KfS0ha8P',
+	ids: ['xbUMIqgS', 'rXYsOME8'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Document. |
+| `ids` | `(string \| number)[]` | Yes | Labels to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  default?: boolean | number | string | null,
+  type?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`documents.restore`
+
+Bring a deleted document back from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.documents.restore({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Document. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `subtype` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `parentDocumentId` | `string \| number \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `externalEmbedUrl` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`documents.search`
+
+Search the documents of a project by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.documents.search({ q: 'design', projectId: 'iV6vIU8N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `projectId` | `string \| number` | Yes | The project to search within. Required: documents are project-scoped and search has no workspace-wide mode. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(project \| author \| parentDocument \| deletedBy \| labels)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `purgeAtIsSet` | `boolean` | No | true finds records that have it. |
+| `purgeAtFrom` | `string` | No | At or after this. |
+| `purgeAtTo` | `string` | No | At or before this. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `parentDocumentId` | `string \| number` | No | — |
+| `parentDocumentIdIn` | `string[]` | No | One or more of these. |
+| `parentDocumentIdIsNull` | `boolean` | No | true finds records without it. |
+| `parentDocumentIdIsSet` | `boolean` | No | true finds records that have it. |
+| `type` | `nifty \| google \| dropbox \| microsoft` | No | — |
+| `typeIn` | `(nifty \| google \| dropbox \| microsoft)[]` | No | One or more of these. |
+| `accessType` | `public \| limited \| private` | No | — |
+| `accessTypeIn` | `(public \| limited \| private)[]` | No | One or more of these. |
+| `archived` | `boolean` | No | — |
+| `editorVersion` | `number` | No | — |
+| `editorVersionIn` | `number[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  archived?: boolean | number | string | null,
+  accessType?: string | number | null,
+  type?: string | number | null,
+  subtype?: string | number | null,
+  projectId?: string | number | null,
+  authorId?: string | number | null,
+  parentDocumentId?: string | number | null,
+  folderId?: string | number | null,
+  locked?: boolean | number | string | null,
+  externalId?: string | number | null,
+  externalEmbedUrl?: string | number | null,
+  url?: string | number | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  author?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  parentDocument?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  deletedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Change the name, summary, lock or archive state of a document. Only what you send changes. For the text use documents.append or documents.editText.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.documents.update({ id: 'KfS0ha8P', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Document. |
+| `name` | `string` | No | Document display name. Required on create; editable. |
+| `description` | `string \| null` | No | 1–3 sentence summary of what this document is for (max 2,000 chars; null = none). Surfaced in list results so agents can discover a project's knowledge without fetching bodies. Set it when creating a document; keep it short: it is metadata, not a second body. |
+| `locked` | `boolean` | No | Whether the document is locked against edits. |
+| `archived` | `boolean` | No | Whether the document is archived. Archived documents stay in the project but are hidden from default views. Independent of deletion: an archived document is not deleted, and a deleted document is not archived. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `subtype` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `authorId` | `string \| number \| null` | No | — |
+| `parentDocumentId` | `string \| number \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `externalEmbedUrl` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `parentDocument` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parentDocument full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

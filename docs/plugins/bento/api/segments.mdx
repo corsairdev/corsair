@@ -1,0 +1,264 @@
+---
+title: "Bento API: Segments"
+sidebarTitle: "Segments"
+description: "Bento API reference for Segments: 5 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`segments.get`
+
+Get one segment with its rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.segments.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Segment id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    visitor_event_query?: Record<string, JsonValue> | string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.segments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    visitor_event_query?: Record<string, JsonValue> | string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## match
+
+`segments.match`
+
+Check whether a person is in a segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.segments.match({ id: 'abc123', email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Segment id. |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  segment_id?: string | number | null,
+  email?: string | number | null,
+  match?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceRules
+
+`segments.replaceRules`
+
+Replace the rules of a segment. It changes who gets the broadcasts and workflows that use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.segments.replaceRules({
+	id: 'abc123',
+	visitor_event_query: {
+		condition: 'AND',
+		rules: [{
+			condition: 'AND',
+			data: { groupType: 'visitor' },
+			rules: [{
+				id: 'subscription_status',
+				field: 'subscription_status',
+				operator: 'equal',
+				value: 'is_subscribed',
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Segment id. |
+| `visitor_event_query` | `string \| Record<string, JsonValue>` | Yes | New rules, as segments.get returns them. They take the place of the old ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    visitor_event_query?: Record<string, JsonValue> | string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDetails
+
+`segments.updateDetails`
+
+Change the name or description of a segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.segments.updateDetails({ id: 'abc123', name: 'Paying customers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Segment id. |
+| `name` | `string` | No | New name. |
+| `description` | `string` | No | New description. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    visitor_event_query?: Record<string, JsonValue> | string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

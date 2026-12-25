@@ -1,0 +1,634 @@
+---
+title: "OwnerRez API: Surcharges"
+sidebarTitle: "Surcharges"
+description: "OwnerRez API reference for Surcharges: 5 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`surcharges.create`
+
+Create a surcharge. Unless active is false, it can raise the price of new quotes and bookings at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ownerrez.api.surcharges.create({ type: 'cleaning_fee', amount: 80, active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `criteria` | `object[]` | No | Conditions that limit when the surcharge applies. The field and operator values each type accepts are listed on field. Property, listing site and season conditions use property_ids, listing_site_ids and season_ids instead. |
+| `active` | `boolean` | No | Indicates whether this surcharge is active. |
+| `amount` | `number` | No | The base amount of the surcharge. Always a positive value, with at most 4 decimal places and less than 10000000000000. A write that sends amounts without amount sets it to the largest tier amount, or for a discount the smallest. |
+| `amount_multiplier` | `per_night \| per_stay \| per_increment \| per_night_and_increment` | No | The multiplier type for the surcharge amount (PerStay, PerNight, PerPerson, PerIncrement, etc.). |
+| `amounts` | `object[]` | No | Tiered amount rules. In an update, replaces all existing tiers. |
+| `auto_generate_description` | `boolean` | No | When true, a booking's charge line adds after the description, where they apply, the count it charges for, "based on" and the amount, and the nights it covers. It does not replace the description. |
+| `category` | `additional_bed \| administrative \| air_conditioning \| arrival_early \| arrival_late \| association_property \| baby_bed \| booking \| booking_early \| booking_late \| city_tax \| class \| cleaning \| club \| concierge \| consumption \| daily_cleaning \| departure_early \| departure_late \| deposit_damage \| electricity \| energy \| equipment \| final_cleaning \| food \| gardening \| gas \| guest \| heating \| high_chair \| hot_tub \| internet \| labor \| laundry \| linens \| linens_bath \| linens_bed \| management \| oil \| on_site_payment_method \| parking \| pet \| phone \| pool \| pool_heating \| property_fee \| rent \| reservation \| resort \| service \| spa \| tax \| toiletries \| tour \| tourist_tax \| transportation \| utensils_cleaning \| utensils_food \| vehicle \| waiver_damage \| water \| water_craft \| water_craft_mooring \| water_drinking \| wood \| discount \| cancellation_fee \| other` | No | The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when an update sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent. |
+| `commission` | `object` | No | Commission settings controlling how this surcharge is split between owner and property manager. |
+| `description` | `string` | No | The description of the surcharge (maximum 256 characters). HTML content, such as a tag or the sequence &#, is rejected with a validation error. Required on create when type is complex, and never blank. A create of any other type that leaves it out takes the type's name, such as "Length of Stay". |
+| `expense_amount` | `number` | No | The expense amount (minimum 0), with at most 2 decimal places and less than 10000000000000. |
+| `expense_calculation` | `none \| split \| all` | No | How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved. |
+| `expense_category_id` | `string \| number \| null` | No | The ID of the expense category. |
+| `expense_date_type` | `arrival_date \| departure_date \| booked_date \| canceled_date \| transaction_date \| null` | No | The booking date type for the expense. |
+| `expense_description` | `string` | No | The description of the expense. |
+| `expense_vendor_contact_id` | `string \| number \| null` | No | The ID of the expense vendor contact. |
+| `explanation` | `string` | No | Additional explanation text displayed to guests, as HTML. A save keeps formatting tags such as bold, italic, lists, tables, images and links, removes any other tag with its content, and removes event attributes such as onclick and javascript: or vbscript: links; the response returns the saved text. |
+| `increment` | `object` | No | Increment settings for multiplier-based surcharges (PerIncrement or PerNightAndIncrement). |
+| `is_applicable_to_rent_only` | `boolean` | No | Indicates whether this surcharge is applicable to rent only (when IsPercent is true). |
+| `is_expense_pre_deduct_pm` | `boolean` | No | Indicates whether the expense should be pre-deducted from the property manager. |
+| `is_percent` | `boolean` | No | Indicates whether the amount is a percentage of rent. |
+| `is_taxable` | `boolean` | No | Indicates whether this surcharge is taxable. |
+| `listing_site_ids` | `(string \| number)[]` | No | Listing site IDs this surcharge applies to. Used with listing_site_scope. |
+| `listing_site_scope` | `exclude \| include \| all \| null` | No | Whether the listing site list is an inclusion or exclusion list, or all. |
+| `mode` | `automatic \| optional \| manual \| code \| offline` | No | The mode of the surcharge (Automatic, Optional, Manual, Code, or Offline). |
+| `place_under_tax` | `boolean` | No | Indicates whether this surcharge should be placed under tax line items. Cannot be true if IsTaxable is true. |
+| `position` | `number \| null` | No | The display position/order of the surcharge (minimum 0). |
+| `property_ids` | `(string \| number)[]` | No | Property IDs this surcharge applies to. Used with property_scope. |
+| `property_scope` | `exclude \| include \| all \| null` | No | Whether the property list is an inclusion or exclusion list, or all. |
+| `season_ids` | `(string \| number)[]` | No | Season IDs this surcharge applies to. Used with season_scope. |
+| `season_scope` | `exclude \| include \| all \| null` | No | Whether the season list is an inclusion or exclusion list, or all. |
+| `show_as_rent` | `boolean` | No | Indicates whether this surcharge should be shown as rent. |
+| `type` | `complex \| rate_adjustment \| guest_fee \| pet_fee \| cleaning_fee \| linen_fee \| other_fee \| length_of_stay_discount \| last_minute_discount \| early_bird_discount \| audience_promotion \| member_promotion \| new_listing_discount \| high_rated_guest_discount` | No | The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  field?: arrival_days_from_now | departure_days_from_now | nights | guests | adults | children | pets | booked_date | arrival_date | departure_date | arrival_day_of_week | arrival_day_of_month | arrival_month_of_year | departure_day_of_week | departure_day_of_month | departure_month_of_year | booked_day_of_week | booked_day_of_month | booked_month_of_year | has_holiday | season | property | listing_site | tag | arrival_gap | departure_gap | arrival_or_departure_gap | email_address_status | payment_status | deposit_status | security_deposit_status | card_on_file_status | payment_method_status | renter_agreement_status | travel_insurance_status | pending_status | inquiry_status | has_comment | inquiry_source | has_phone_number | received_time | quote_status | dates_held | created_on_channel | guest_review_status | door_code_status | is_early_check_in | is_late_checkout | surcharge | discount | is_repeat_guest | booked_to_arrival_days | booked_to_departure_days | sentiment_status | booking_type | stay_date,
+  friendly_summary?: string,
+  operator?: equal_to | greater_than | greater_than_or_equal_to | less_than | less_than_or_equal_to | not_equal_to | on | after | on_or_after | before | on_or_before | not_on | yes | no | between | in_list | in_entity_list | not_in_entity_list | intersect_entity_list | not_intersect_entity_list | standard | early | late | new_guest | repeat_guest,
+  value?: string,
+  value_to?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  amount?: number,
+  threshold?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="commission full type">
+
+```text
+{
+  calculation?: owner | none | all,
+  owner_percent?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="increment full type">
+
+```text
+{
+  cap?: number | null,
+  group_size?: number | null,
+  included?: number | null,
+  type?: guest | adult | child | pet | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `criteria` | `object[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `amount_multiplier` | `string \| number \| null` | No | — |
+| `amounts` | `object[] \| null` | No | — |
+| `auto_generate_description` | `boolean \| number \| string \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `commission` | `object \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `expense_amount` | `number \| string \| null` | No | — |
+| `expense_calculation` | `string \| number \| null` | No | — |
+| `expense_category_id` | `string \| number \| null` | No | — |
+| `expense_date_type` | `string \| number \| null` | No | — |
+| `expense_description` | `string \| number \| null` | No | — |
+| `expense_vendor_contact_id` | `string \| number \| null` | No | — |
+| `explanation` | `string \| number \| null` | No | — |
+| `increment` | `object \| null` | No | — |
+| `is_applicable_to_rent_only` | `boolean \| number \| string \| null` | No | — |
+| `is_expense_pre_deduct_pm` | `boolean \| number \| string \| null` | No | — |
+| `is_percent` | `boolean \| number \| string \| null` | No | — |
+| `is_taxable` | `boolean \| number \| string \| null` | No | — |
+| `listing_site_ids` | `(string \| number)[] \| null` | No | — |
+| `listing_site_scope` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `place_under_tax` | `boolean \| number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `property_ids` | `(string \| number)[] \| null` | No | — |
+| `property_scope` | `string \| number \| null` | No | — |
+| `season_ids` | `(string \| number)[] \| null` | No | — |
+| `season_scope` | `string \| number \| null` | No | — |
+| `show_as_rent` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  field?: string | number | null,
+  friendly_summary?: string | number | null,
+  operator?: string | number | null,
+  value?: string | number | null,
+  value_to?: string | number | null,
+  values?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  amount?: number | string | null,
+  threshold?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="commission full type">
+
+```text
+{
+  calculation?: string | number | null,
+  owner_percent?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="increment full type">
+
+```text
+{
+  cap?: number | string | null,
+  group_size?: number | string | null,
+  included?: number | string | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`surcharges.delete`
+
+Delete a surcharge.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.surcharges.delete({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the surcharge to remove. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`surcharges.get`
+
+Get one surcharge.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.surcharges.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `criteria` | `object[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `amount_multiplier` | `string \| number \| null` | No | — |
+| `amounts` | `object[] \| null` | No | — |
+| `auto_generate_description` | `boolean \| number \| string \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `commission` | `object \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `expense_amount` | `number \| string \| null` | No | — |
+| `expense_calculation` | `string \| number \| null` | No | — |
+| `expense_category_id` | `string \| number \| null` | No | — |
+| `expense_date_type` | `string \| number \| null` | No | — |
+| `expense_description` | `string \| number \| null` | No | — |
+| `expense_vendor_contact_id` | `string \| number \| null` | No | — |
+| `explanation` | `string \| number \| null` | No | — |
+| `increment` | `object \| null` | No | — |
+| `is_applicable_to_rent_only` | `boolean \| number \| string \| null` | No | — |
+| `is_expense_pre_deduct_pm` | `boolean \| number \| string \| null` | No | — |
+| `is_percent` | `boolean \| number \| string \| null` | No | — |
+| `is_taxable` | `boolean \| number \| string \| null` | No | — |
+| `listing_site_ids` | `(string \| number)[] \| null` | No | — |
+| `listing_site_scope` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `place_under_tax` | `boolean \| number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `property_ids` | `(string \| number)[] \| null` | No | — |
+| `property_scope` | `string \| number \| null` | No | — |
+| `season_ids` | `(string \| number)[] \| null` | No | — |
+| `season_scope` | `string \| number \| null` | No | — |
+| `show_as_rent` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  field?: string | number | null,
+  friendly_summary?: string | number | null,
+  operator?: string | number | null,
+  value?: string | number | null,
+  value_to?: string | number | null,
+  values?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  amount?: number | string | null,
+  threshold?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="commission full type">
+
+```text
+{
+  calculation?: string | number | null,
+  owner_percent?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="increment full type">
+
+```text
+{
+  cap?: number | string | null,
+  group_size?: number | string | null,
+  included?: number | string | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`surcharges.list`
+
+List surcharges, such as cleaning and pet fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.surcharges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since_utc` | `string` | No | Filter for records created or changed since a specific date (UTC). |
+| `active` | `boolean` | No | Filter by active status. |
+| `type` | `(complex \| rate_adjustment \| guest_fee \| pet_fee \| cleaning_fee \| linen_fee \| other_fee \| length_of_stay_discount \| last_minute_discount \| early_bird_discount \| audience_promotion \| member_promotion \| new_listing_discount \| high_rated_guest_discount)[]` | No | Filter by type (comma-separated, e.g. CleaningFee, LengthOfStayDiscount). |
+| `category` | `additional_bed \| administrative \| air_conditioning \| arrival_early \| arrival_late \| association_property \| baby_bed \| booking \| booking_early \| booking_late \| city_tax \| class \| cleaning \| club \| concierge \| consumption \| daily_cleaning \| departure_early \| departure_late \| deposit_damage \| electricity \| energy \| equipment \| final_cleaning \| food \| gardening \| gas \| guest \| heating \| high_chair \| hot_tub \| internet \| labor \| laundry \| linens \| linens_bath \| linens_bed \| management \| oil \| on_site_payment_method \| parking \| pet \| phone \| pool \| pool_heating \| property_fee \| rent \| reservation \| resort \| service \| spa \| tax \| toiletries \| tour \| tourist_tax \| transportation \| utensils_cleaning \| utensils_food \| vehicle \| waiver_damage \| water \| water_craft \| water_craft_mooring \| water_drinking \| wood \| discount \| cancellation_fee \| other` | No | Filter by income category. |
+| `mode` | `automatic \| optional \| manual \| code \| offline` | No | Filter by mode (Automatic, Optional, Manual, Code, Offline). |
+| `property_id` | `string \| number` | No | Filter to records applicable to a specific property. |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  criteria?: {
+    field?: string | number | null,
+    friendly_summary?: string | number | null,
+    operator?: string | number | null,
+    value?: string | number | null,
+    value_to?: string | number | null,
+    values?: (string | number)[] | null
+  }[] | null,
+  active?: boolean | number | string | null,
+  amount?: number | string | null,
+  amount_multiplier?: string | number | null,
+  amounts?: {
+    amount?: number | string | null,
+    threshold?: number | string | null
+  }[] | null,
+  auto_generate_description?: boolean | number | string | null,
+  category?: string | number | null,
+  commission?: {
+    calculation?: string | number | null,
+    owner_percent?: number | string | null
+  } | null,
+  created_utc?: string | number | null,
+  description?: string | number | null,
+  expense_amount?: number | string | null,
+  expense_calculation?: string | number | null,
+  expense_category_id?: string | number | null,
+  expense_date_type?: string | number | null,
+  expense_description?: string | number | null,
+  expense_vendor_contact_id?: string | number | null,
+  explanation?: string | number | null,
+  increment?: {
+    cap?: number | string | null,
+    group_size?: number | string | null,
+    included?: number | string | null,
+    type?: string | number | null
+  } | null,
+  is_applicable_to_rent_only?: boolean | number | string | null,
+  is_expense_pre_deduct_pm?: boolean | number | string | null,
+  is_percent?: boolean | number | string | null,
+  is_taxable?: boolean | number | string | null,
+  listing_site_ids?: (string | number)[] | null,
+  listing_site_scope?: string | number | null,
+  mode?: string | number | null,
+  place_under_tax?: boolean | number | string | null,
+  position?: number | string | null,
+  property_ids?: (string | number)[] | null,
+  property_scope?: string | number | null,
+  season_ids?: (string | number)[] | null,
+  season_scope?: string | number | null,
+  show_as_rent?: boolean | number | string | null,
+  type?: string | number | null,
+  updated_utc?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`surcharges.update`
+
+Change a surcharge, which changes prices of new quotes and bookings. amounts replaces all stored steps. property_ids, listing_site_ids and season_ids count only when their scope is include or exclude, so send the scope too unless surcharges.get shows it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ownerrez.api.surcharges.update({ id: 1201, amount: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `active` | `boolean` | No | Indicates whether this surcharge is active. |
+| `amount` | `number` | No | The base amount of the surcharge. Always a positive value, with at most 4 decimal places and less than 10000000000000. A write that sends amounts without amount sets it to the largest tier amount, or for a discount the smallest. |
+| `amount_multiplier` | `per_night \| per_stay \| per_increment \| per_night_and_increment` | No | The multiplier type for the surcharge amount (PerStay, PerNight, PerPerson, PerIncrement, etc.). |
+| `amounts` | `object[]` | No | Tiered amount rules. In an update, replaces all existing tiers. |
+| `auto_generate_description` | `boolean` | No | When true, a booking's charge line adds after the description, where they apply, the count it charges for, "based on" and the amount, and the nights it covers. It does not replace the description. |
+| `category` | `additional_bed \| administrative \| air_conditioning \| arrival_early \| arrival_late \| association_property \| baby_bed \| booking \| booking_early \| booking_late \| city_tax \| class \| cleaning \| club \| concierge \| consumption \| daily_cleaning \| departure_early \| departure_late \| deposit_damage \| electricity \| energy \| equipment \| final_cleaning \| food \| gardening \| gas \| guest \| heating \| high_chair \| hot_tub \| internet \| labor \| laundry \| linens \| linens_bath \| linens_bed \| management \| oil \| on_site_payment_method \| parking \| pet \| phone \| pool \| pool_heating \| property_fee \| rent \| reservation \| resort \| service \| spa \| tax \| toiletries \| tour \| tourist_tax \| transportation \| utensils_cleaning \| utensils_food \| vehicle \| waiver_damage \| water \| water_craft \| water_craft_mooring \| water_drinking \| wood \| discount \| cancellation_fee \| other` | No | The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when an update sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent. |
+| `commission` | `object` | No | Commission settings controlling how this surcharge is split between owner and property manager. |
+| `criteria` | `object[]` | No | Conditions that limit when the surcharge applies. The field and operator values each type accepts are listed on field. Property, listing site and season conditions use property_ids, listing_site_ids and season_ids instead. |
+| `description` | `string` | No | The description of the surcharge (maximum 256 characters). HTML content, such as a tag or the sequence &#, is rejected with a validation error. Required on create when type is complex, and never blank. A create of any other type that leaves it out takes the type's name, such as "Length of Stay". |
+| `expense_amount` | `number` | No | The expense amount (minimum 0), with at most 2 decimal places and less than 10000000000000. |
+| `expense_calculation` | `none \| split \| all` | No | How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved. |
+| `expense_category_id` | `string \| number \| null` | No | The ID of the expense category. |
+| `expense_date_type` | `arrival_date \| departure_date \| booked_date \| canceled_date \| transaction_date` | No | The booking date type for the expense. |
+| `expense_description` | `string` | No | The description of the expense. |
+| `expense_vendor_contact_id` | `string \| number \| null` | No | The ID of the expense vendor contact. |
+| `explanation` | `string` | No | Additional explanation text displayed to guests, as HTML. A save keeps formatting tags such as bold, italic, lists, tables, images and links, removes any other tag with its content, and removes event attributes such as onclick and javascript: or vbscript: links; the response returns the saved text. |
+| `increment` | `object` | No | Increment settings for multiplier-based surcharges (PerIncrement or PerNightAndIncrement). |
+| `is_applicable_to_rent_only` | `boolean` | No | Indicates whether this surcharge is applicable to rent only (when IsPercent is true). |
+| `is_expense_pre_deduct_pm` | `boolean` | No | Indicates whether the expense should be pre-deducted from the property manager. |
+| `is_percent` | `boolean` | No | Indicates whether the amount is a percentage of rent. |
+| `is_taxable` | `boolean` | No | Indicates whether this surcharge is taxable. |
+| `listing_site_ids` | `(string \| number)[]` | No | Listing site IDs this surcharge applies to. Used with listing_site_scope. |
+| `listing_site_scope` | `exclude \| include \| all` | No | Whether the listing site list is an inclusion or exclusion list, or all. |
+| `mode` | `automatic \| optional \| manual \| code \| offline` | No | The mode of the surcharge (Automatic, Optional, Manual, Code, or Offline). |
+| `place_under_tax` | `boolean` | No | Indicates whether this surcharge should be placed under tax line items. Cannot be true if IsTaxable is true. |
+| `position` | `number \| null` | No | The display position/order of the surcharge (minimum 0). |
+| `property_ids` | `(string \| number)[]` | No | Property IDs this surcharge applies to. Used with property_scope. |
+| `property_scope` | `exclude \| include \| all` | No | Whether the property list is an inclusion or exclusion list, or all. |
+| `season_ids` | `(string \| number)[]` | No | Season IDs this surcharge applies to. Used with season_scope. |
+| `season_scope` | `exclude \| include \| all` | No | Whether the season list is an inclusion or exclusion list, or all. |
+| `show_as_rent` | `boolean` | No | Indicates whether this surcharge should be shown as rent. |
+| `type` | `complex \| rate_adjustment \| guest_fee \| pet_fee \| cleaning_fee \| linen_fee \| other_fee \| length_of_stay_discount \| last_minute_discount \| early_bird_discount \| audience_promotion \| member_promotion \| new_listing_discount \| high_rated_guest_discount` | No | The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other. |
+
+<AccordionGroup>
+<Accordion title="amounts full type">
+
+```text
+{
+  amount?: number,
+  threshold?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="commission full type">
+
+```text
+{
+  calculation?: owner | none | all,
+  owner_percent?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+  field?: arrival_days_from_now | departure_days_from_now | nights | guests | adults | children | pets | booked_date | arrival_date | departure_date | arrival_day_of_week | arrival_day_of_month | arrival_month_of_year | departure_day_of_week | departure_day_of_month | departure_month_of_year | booked_day_of_week | booked_day_of_month | booked_month_of_year | has_holiday | season | property | listing_site | tag | arrival_gap | departure_gap | arrival_or_departure_gap | email_address_status | payment_status | deposit_status | security_deposit_status | card_on_file_status | payment_method_status | renter_agreement_status | travel_insurance_status | pending_status | inquiry_status | has_comment | inquiry_source | has_phone_number | received_time | quote_status | dates_held | created_on_channel | guest_review_status | door_code_status | is_early_check_in | is_late_checkout | surcharge | discount | is_repeat_guest | booked_to_arrival_days | booked_to_departure_days | sentiment_status | booking_type | stay_date,
+  friendly_summary?: string,
+  operator?: equal_to | greater_than | greater_than_or_equal_to | less_than | less_than_or_equal_to | not_equal_to | on | after | on_or_after | before | on_or_before | not_on | yes | no | between | in_list | in_entity_list | not_in_entity_list | intersect_entity_list | not_intersect_entity_list | standard | early | late | new_guest | repeat_guest,
+  value?: string,
+  value_to?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="increment full type">
+
+```text
+{
+  cap?: number | null,
+  group_size?: number | null,
+  included?: number | null,
+  type?: guest | adult | child | pet | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `criteria` | `object[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `amount_multiplier` | `string \| number \| null` | No | — |
+| `amounts` | `object[] \| null` | No | — |
+| `auto_generate_description` | `boolean \| number \| string \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `commission` | `object \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `expense_amount` | `number \| string \| null` | No | — |
+| `expense_calculation` | `string \| number \| null` | No | — |
+| `expense_category_id` | `string \| number \| null` | No | — |
+| `expense_date_type` | `string \| number \| null` | No | — |
+| `expense_description` | `string \| number \| null` | No | — |
+| `expense_vendor_contact_id` | `string \| number \| null` | No | — |
+| `explanation` | `string \| number \| null` | No | — |
+| `increment` | `object \| null` | No | — |
+| `is_applicable_to_rent_only` | `boolean \| number \| string \| null` | No | — |
+| `is_expense_pre_deduct_pm` | `boolean \| number \| string \| null` | No | — |
+| `is_percent` | `boolean \| number \| string \| null` | No | — |
+| `is_taxable` | `boolean \| number \| string \| null` | No | — |
+| `listing_site_ids` | `(string \| number)[] \| null` | No | — |
+| `listing_site_scope` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `place_under_tax` | `boolean \| number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `property_ids` | `(string \| number)[] \| null` | No | — |
+| `property_scope` | `string \| number \| null` | No | — |
+| `season_ids` | `(string \| number)[] \| null` | No | — |
+| `season_scope` | `string \| number \| null` | No | — |
+| `show_as_rent` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  field?: string | number | null,
+  friendly_summary?: string | number | null,
+  operator?: string | number | null,
+  value?: string | number | null,
+  value_to?: string | number | null,
+  values?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  amount?: number | string | null,
+  threshold?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="commission full type">
+
+```text
+{
+  calculation?: string | number | null,
+  owner_percent?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="increment full type">
+
+```text
+{
+  cap?: number | string | null,
+  group_size?: number | string | null,
+  included?: number | string | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

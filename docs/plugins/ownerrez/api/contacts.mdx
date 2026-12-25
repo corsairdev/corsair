@@ -1,0 +1,842 @@
+---
+title: "OwnerRez API: Contacts"
+sidebarTitle: "Contacts"
+description: "OwnerRez API reference for Contacts: 10 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add a contact. It always makes a new one, also when the email is known, so look with contacts.list first. Its id is the guest_id of a booking or quote.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.contacts.create({
+	first_name: 'Ann',
+	last_name: 'Example',
+	email_addresses: [{ address: 'ann@example.com', is_default: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[]` | No | — |
+| `company_name` | `string \| null` | No | The contact's company name. |
+| `email_addresses` | `object[]` | No | — |
+| `first_name` | `string` | No | — |
+| `is_vendor` | `boolean` | No | Whether this contact can be used as an expense vendor. Clearing is refused while vendor dependencies remain. |
+| `last_name` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `phones` | `object[]` | No | — |
+| `preferred_language` | `string` | No | The guest's preferred language as a BCP 47 tag ("es" or "es-MX"). Values are normalized on save; unrecognized tags are rejected. Filled automatically from the booking channel when it shares one. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  city?: string,
+  country?: string,
+  is_default?: boolean,
+  postal_code?: string,
+  province?: string,
+  state?: string,
+  street1?: string,
+  street2?: string,
+  type?: home | work | other | null
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  address?: string,
+  is_default?: boolean,
+  type?: home | work | mobile | other | null
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  extension?: string,
+  is_default?: boolean | null,
+  number?: string,
+  type?: home | work | mobile | other | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object[] \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `company_name` | `string \| number \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `is_banned` | `boolean \| number \| string \| null` | No | — |
+| `is_channel_identity` | `boolean \| number \| string \| null` | No | — |
+| `is_owner` | `boolean \| number \| string \| null` | No | — |
+| `is_vendor` | `boolean \| number \| string \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `opt_out_marketing_email` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_marketing_sms` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_transactional_sms` | `boolean \| number \| string \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `preferred_language` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  code?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  is_default?: boolean | number | string | null,
+  postal_code?: string | number | null,
+  province?: string | number | null,
+  state?: string | number | null,
+  street1?: string | number | null,
+  street2?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  is_default?: boolean | number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  id?: string | number | null,
+  extension?: string | number | null,
+  is_default?: boolean | number | string | null,
+  number?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact. It is refused while the contact has bookings or is used as an owner or vendor.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.contacts.delete({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The contact Id. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAddress
+
+`contacts.deleteAddress`
+
+Delete an address of a contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.contacts.deleteAddress({ id: 1201, address_id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The contact Id. |
+| `address_id` | `string \| number` | Yes | The Id of an address on the contact. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteEmail
+
+`contacts.deleteEmail`
+
+Delete an email address of a contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.contacts.deleteEmail({ id: 1201, email_address_id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The contact Id. |
+| `email_address_id` | `string \| number` | Yes | The Id of an email address on the contact. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePhone
+
+`contacts.deletePhone`
+
+Delete a phone number of a contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.contacts.deletePhone({ id: 1201, phone_id: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The contact Id. |
+| `phone_id` | `string \| number` | Yes | The Id of a phone number on the contact. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get one contact with emails, phones, addresses, tags and custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.contacts.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The contact unqiue Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object[] \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `company_name` | `string \| number \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `is_banned` | `boolean \| number \| string \| null` | No | — |
+| `is_channel_identity` | `boolean \| number \| string \| null` | No | — |
+| `is_owner` | `boolean \| number \| string \| null` | No | — |
+| `is_vendor` | `boolean \| number \| string \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `opt_out_marketing_email` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_marketing_sms` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_transactional_sms` | `boolean \| number \| string \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `preferred_language` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  code?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  is_default?: boolean | number | string | null,
+  postal_code?: string | number | null,
+  province?: string | number | null,
+  state?: string | number | null,
+  street1?: string | number | null,
+  street2?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  is_default?: boolean | number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  id?: string | number | null,
+  extension?: string | number | null,
+  is_default?: boolean | number | string | null,
+  number?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts, newest first: guests, owners and vendors. q finds every contact whose details hold each of its words, so compare the email yourself.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.contacts.list({
+	type: ['guest', 'vendor'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Search names, company names and contact details. |
+| `since_utc` | `string` | No | Only contacts created or updated at or after this instant (UTC). |
+| `type` | `(guest \| owner \| vendor \| channel_identity)[]` | No | A comma list of roles, matched as a union. Guest excludes channel identities and includes owners or vendors with booking, quote or inquiry activity. |
+| `include_tags` | `boolean` | No | Include contact tags. |
+| `include_fields` | `boolean` | No | Include contact custom fields. |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  fields?: {
+    code?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  tags?: (string | number)[] | null,
+  addresses?: {
+    id?: string | number | null,
+    city?: string | number | null,
+    country?: string | number | null,
+    is_default?: boolean | number | string | null,
+    postal_code?: string | number | null,
+    province?: string | number | null,
+    state?: string | number | null,
+    street1?: string | number | null,
+    street2?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  company_name?: string | number | null,
+  created_utc?: string | number | null,
+  email_addresses?: {
+    id?: string | number | null,
+    address?: string | number | null,
+    is_default?: boolean | number | string | null,
+    type?: string | number | null
+  }[] | null,
+  first_name?: string | number | null,
+  is_banned?: boolean | number | string | null,
+  is_channel_identity?: boolean | number | string | null,
+  is_owner?: boolean | number | string | null,
+  is_vendor?: boolean | number | string | null,
+  last_name?: string | number | null,
+  notes?: string | number | null,
+  opt_out_marketing_email?: boolean | number | string | null,
+  opt_out_marketing_sms?: boolean | number | string | null,
+  opt_out_transactional_sms?: boolean | number | string | null,
+  phones?: {
+    id?: string | number | null,
+    extension?: string | number | null,
+    is_default?: boolean | number | string | null,
+    number?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  preferred_language?: string | number | null,
+  updated_utc?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAddresses
+
+`contacts.setAddresses`
+
+Set the emails, phones or addresses of a contact. OwnerRez does not say whether a list replaces the stored one or adds to it, so give every entry that must stay and compare with contacts.get afterwards. To take one away, use contacts.deleteEmail, contacts.deletePhone or contacts.deleteAddress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ownerrez.api.contacts.setAddresses({
+	id: 1201,
+	phones: [{ number: '+14155550100', is_default: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `addresses` | `object[]` | No | — |
+| `email_addresses` | `object[]` | No | — |
+| `phones` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  city?: string,
+  country?: string,
+  is_default?: boolean,
+  postal_code?: string,
+  province?: string,
+  state?: string,
+  street1?: string,
+  street2?: string,
+  type?: home | work | other | null
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  address?: string,
+  is_default?: boolean,
+  type?: home | work | mobile | other | null
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  extension?: string,
+  is_default?: boolean | null,
+  number?: string,
+  type?: home | work | mobile | other | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object[] \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `company_name` | `string \| number \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `is_banned` | `boolean \| number \| string \| null` | No | — |
+| `is_channel_identity` | `boolean \| number \| string \| null` | No | — |
+| `is_owner` | `boolean \| number \| string \| null` | No | — |
+| `is_vendor` | `boolean \| number \| string \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `opt_out_marketing_email` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_marketing_sms` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_transactional_sms` | `boolean \| number \| string \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `preferred_language` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  code?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  is_default?: boolean | number | string | null,
+  postal_code?: string | number | null,
+  province?: string | number | null,
+  state?: string | number | null,
+  street1?: string | number | null,
+  street2?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  is_default?: boolean | number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  id?: string | number | null,
+  extension?: string | number | null,
+  is_default?: boolean | number | string | null,
+  number?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setConsent
+
+`contacts.setConsent`
+
+Set whether a contact gets marketing emails, marketing texts and booking texts, or ban them. Change it only when the person asked for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ownerrez.api.contacts.setConsent({ id: 1201, opt_out_marketing_email: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `is_banned` | `boolean` | No | — |
+| `opt_out_marketing_email` | `boolean` | No | — |
+| `opt_out_marketing_sms` | `boolean` | No | — |
+| `opt_out_transactional_sms` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object[] \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `company_name` | `string \| number \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `is_banned` | `boolean \| number \| string \| null` | No | — |
+| `is_channel_identity` | `boolean \| number \| string \| null` | No | — |
+| `is_owner` | `boolean \| number \| string \| null` | No | — |
+| `is_vendor` | `boolean \| number \| string \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `opt_out_marketing_email` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_marketing_sms` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_transactional_sms` | `boolean \| number \| string \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `preferred_language` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  code?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  is_default?: boolean | number | string | null,
+  postal_code?: string | number | null,
+  province?: string | number | null,
+  state?: string | number | null,
+  street1?: string | number | null,
+  street2?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  is_default?: boolean | number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  id?: string | number | null,
+  extension?: string | number | null,
+  is_default?: boolean | number | string | null,
+  number?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change the name, company, notes or language of a contact, or whether they are a vendor. Only what you send changes. For emails, phones and addresses use contacts.setAddresses.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.contacts.update({ id: 1201, notes: 'Prefers the ground floor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `company_name` | `string \| null` | No | The contact's company name. |
+| `first_name` | `string` | No | — |
+| `is_vendor` | `boolean` | No | Whether this contact can be used as an expense vendor. Clearing is refused while vendor dependencies remain. |
+| `last_name` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `preferred_language` | `string` | No | The guest's preferred language as a BCP 47 tag ("es" or "es-MX"). Values are normalized on save; unrecognized tags are rejected. Filled automatically from the booking channel when it shares one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object[] \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `company_name` | `string \| number \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `is_banned` | `boolean \| number \| string \| null` | No | — |
+| `is_channel_identity` | `boolean \| number \| string \| null` | No | — |
+| `is_owner` | `boolean \| number \| string \| null` | No | — |
+| `is_vendor` | `boolean \| number \| string \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `opt_out_marketing_email` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_marketing_sms` | `boolean \| number \| string \| null` | No | — |
+| `opt_out_transactional_sms` | `boolean \| number \| string \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `preferred_language` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  code?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  is_default?: boolean | number | string | null,
+  postal_code?: string | number | null,
+  province?: string | number | null,
+  state?: string | number | null,
+  street1?: string | number | null,
+  street2?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  is_default?: boolean | number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  id?: string | number | null,
+  extension?: string | number | null,
+  is_default?: boolean | number | string | null,
+  number?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

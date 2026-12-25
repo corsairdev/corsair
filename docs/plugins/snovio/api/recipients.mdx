@@ -1,0 +1,254 @@
+---
+title: "Snov.io API: Recipients"
+sidebarTitle: "Recipients"
+description: "Snov.io API reference for Recipients: 5 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`recipients.check`
+
+Check whether people are in a campaign, and their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.recipients.check({
+	campaign_id: 25,
+	emails: ['admin@snov.io', 'jn@snov.io'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `emails` | `string[]` | Yes | 1 to 100 email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | number | null,
+  exist?: boolean | number | string | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivity
+
+`recipients.listActivity`
+
+List what happened in a campaign: sent, opened, clicked, replied, bounced and unsubscribed. Give a period, or one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.recipients.listActivity({ campaignId: 7, date_from: '2027-06-01', date_to: '2027-06-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | ID of the campaign. |
+| `date_from` | `string` | No | First day, UTC. Needed without email and linkedin_url, for at most 31 days. |
+| `date_to` | `string` | No | Last day, UTC. |
+| `email` | `string` | No | Only this person. Not together with linkedin_url. |
+| `linkedin_url` | `string` | No | Only this person, by the address of the LinkedIn profile. |
+| `offset` | `number` | No | Rows to skip. |
+| `limit` | `number` | No | Rows per page. 100 when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event_time?: string | number | null,
+  event_type?: string | number | null,
+  sender_email?: string | number | null,
+  email_subject?: string | number | null,
+  recipient_email?: string | number | null,
+  recipient_name?: string | number | null,
+  phone?: string | number | null,
+  industry?: string | number | null,
+  country?: string | number | null,
+  location?: string | number | null,
+  company?: string | number | null,
+  job_position?: string | number | null,
+  hq_phone?: string | number | null,
+  website?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  has_more?: boolean | number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFinished
+
+`recipients.listFinished`
+
+List the people who finished a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.recipients.listFinished({ campaignId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  prospectId?: string | number | null,
+  userName?: string | number | null,
+  userEmail?: string | number | null,
+  campaign?: string | number | null,
+  hash?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveToStep
+
+`recipients.moveToStep`
+
+Move recipients of a paused campaign to a step. When the campaign goes on, they get that step, also if they had it before, and finished recipients become active again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.recipients.moveToStep({
+	campaign_id: 25,
+	step_ref: '1773996379996',
+	emails: ['admin@snov.io'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `step_ref` | `string \| number` | Yes | The step: its _ref in campaigns.get, as it comes. sequence.entry starts from the beginning. |
+| `emails` | `string[]` | No | Email addresses. |
+| `linkedin_urls` | `string[]` | No | Addresses of LinkedIn profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  moved?: number | string | null,
+  skipped?: (string | number)[] | null,
+  not_found?: (string | number)[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`recipients.setStatus`
+
+Set one recipient of a campaign to active, paused or unsubscribed. An active recipient gets the next emails. Active also brings back someone who unsubscribed: only do that when they asked for it. Snov.io refuses the change for people who finished or moved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.recipients.setStatus({ email: 'sam@example.org', campaign_id: 25, status: 'Active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the person. |
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `status` | `Active \| Paused \| Unsubscribed` | Yes | New status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

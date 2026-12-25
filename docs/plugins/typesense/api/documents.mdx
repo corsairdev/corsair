@@ -1,0 +1,946 @@
+---
+title: "Typesense API: Documents"
+sidebarTitle: "Documents"
+description: "Typesense API reference for Documents: 10 `typesense.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Typesense API reference](/plugins/typesense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`documents.create`
+
+Add one document. An ID that exists is refused with 409.
+
+**Risk:** `write`
+
+```ts
+await corsair.typesense.api.documents.create({
+	collectionName: 'products',
+	body: {
+		id: '124',
+		name: 'Rain jacket',
+		price: 79.9,
+		in_stock: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to add the document to |
+| `dirty_values` | `coerce_or_reject \| coerce_or_drop \| drop \| reject` | No | Dealing with Dirty Data |
+| `remote_embedding_timeout_ms` | `number` | No | Timeout (in milliseconds) for fetching remote embeddings. Default: 60000. |
+| `remote_embedding_num_tries` | `number` | No | Number of times to retry fetching remote embeddings. Default: 2. |
+| `body` | `Record<string, JsonValue>` | Yes | The document, with the fields of the collection. Leave out id to get one. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## export
+
+`documents.export`
+
+Read whole documents, up to 25 MB in one reply. Narrow it with filter_by and include_fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.documents.export({ collectionName: 'products', filter_by: 'in_stock:true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection |
+| `filter_by` | `string` | No | Filter conditions for refining your search results. Separate multiple conditions with &&. |
+| `include_fields` | `string` | No | List of fields from the document to include in the search result |
+| `exclude_fields` | `string` | No | List of fields from the document to exclude in the search result |
+| `batch_size` | `number` | No | Number of documents the server reads and sends per chunk of the response. A larger value speeds up the export, but the server holds each chunk in memory. The default is 100. |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## get
+
+`documents.get`
+
+Get one document by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.documents.get({ collectionName: 'products', documentId: '124' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to search for the document under |
+| `documentId` | `string \| number` | Yes | The Document ID |
+| `include_fields` | `string` | No | Comma-separated list of fields from the document to include in the response |
+| `exclude_fields` | `string` | No | Comma-separated list of fields from the document to exclude from the response |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## import
+
+`documents.import`
+
+Add or change many documents in one call. action create refuses IDs that exist, update changes the fields you send, emplace does either, and upsert replaces the whole document. The reply has one entry per document: check success on each.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.documents.import({
+	collectionName: 'products',
+	action: 'emplace',
+	body: [{
+		id: '124',
+		name: 'Rain jacket',
+		price: 79.9,
+		in_stock: true,
+	}, {
+		id: '125',
+		name: 'Rain jacket',
+		price: 79.9,
+		in_stock: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection |
+| `batch_size` | `number` | No | — |
+| `return_id` | `boolean` | No | Returning the id of the imported documents. If you want the import response to return the ingested document's id in the response, you can use the return_id parameter. |
+| `remote_embedding_batch_size` | `number` | No | — |
+| `remote_embedding_timeout_ms` | `number` | No | Timeout (in milliseconds) for fetching remote embeddings. Default: 60000. |
+| `remote_embedding_num_tries` | `number` | No | Number of times to retry fetching remote embeddings. Default: 2. |
+| `return_doc` | `boolean` | No | — |
+| `action` | `create \| update \| upsert \| emplace` | No | — |
+| `dirty_values` | `coerce_or_reject \| coerce_or_drop \| drop \| reject` | No | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | The documents. Each one needs its fields, and an id to change one that exists. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: boolean,
+  id?: string | number | null,
+  error?: string | null,
+  code?: number | null,
+  document?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`documents.remove`
+
+Delete one document. Documents in other collections that reference it are deleted too, unless their reference field has cascade_delete false or they still reference another document. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.documents.remove({ collectionName: 'products', documentId: '124' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to search for the document under |
+| `documentId` | `string \| number` | Yes | The Document ID |
+| `ignore_not_found` | `boolean` | No | Respond 200 with `{"id": documentId}` instead of 404 when the document doesn't exist. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## removeMany
+
+`documents.removeMany`
+
+Delete every document that matches filter_by. Documents in other collections that reference them are deleted too, unless their reference field has cascade_delete false or they still reference another document. This can't be undone. Check the match with documents.search first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.documents.removeMany({ collectionName: 'products', filter_by: 'in_stock:false' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to delete documents from |
+| `filter_by` | `string` | Yes | Which documents to delete, such as in_stock:false && price:&lt;10. |
+| `batch_size` | `number` | No | Batch size parameter controls the number of documents that should be deleted at a time. A larger value will speed up deletions, but will impact performance of other operations running on the server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_deleted` | `number` | Yes | — |
+
+
+
+---
+
+## search
+
+`documents.search`
+
+Search one collection. q is the text and query_by the fields to look in. Use page and per_page for more hits.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.documents.search({
+	collectionName: 'products',
+	q: 'jacket',
+	query_by: 'name',
+	filter_by: 'price:<100 && in_stock:true',
+	sort_by: 'price:asc',
+	page: 1,
+	per_page: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to search for the document under |
+| `q` | `string` | No | The query text to search for in the collection. Use * as the search string to return all documents. This is typically useful when used in conjunction with filter_by. |
+| `query_by` | `string` | No | A list of `string` fields that should be queried against. Multiple fields are separated with a comma. |
+| `validate_field_names` | `boolean` | No | Controls whether Typesense should validate if the fields exist in the schema. When set to false, Typesense will not throw an error if a field is missing. This is useful for programmatic grouping where not all fields may exist. |
+| `nl_query` | `boolean` | No | Whether to use natural language processing to parse the query. |
+| `nl_model_id` | `string \| number` | No | The ID of the natural language model to use. |
+| `nl_query_prompt_cache_ttl` | `number` | No | How long (in seconds) the collection schema prompt sent to the natural language model is cached. Default: 86400. |
+| `query_by_weights` | `string` | No | The relative weight to give each `query_by` field when ranking results. This can be used to boost fields in priority, when looking for matches. Multiple fields are separated with a comma. |
+| `text_match_type` | `string` | No | In a multi-field matching context, this parameter determines how the representative text match score of a record is calculated. Possible values are max_score (default) or max_weight. |
+| `prefix` | `string` | No | Boolean field to indicate that the last word in the query should be treated as a prefix, and not as a whole word. This is used for building autocomplete and instant search interfaces. Defaults to true. |
+| `infix` | `string` | No | If infix index is enabled for this field, infix searching can be done on a per-field basis by sending a comma separated string parameter called infix to the search query. This parameter can have 3 values; `off` infix search is disabled, which is default `always` infix search is performed along with regular search `fallback` infix search is performed if regular search does not produce results |
+| `max_extra_prefix` | `number` | No | There are also 2 parameters that allow you to control the extent of infix searching max_extra_prefix and max_extra_suffix which specify the maximum number of symbols before or after the query that can be present in the token. For example query "K2100" has 2 extra symbols in "6PK2100". By default, any number of prefixes/suffixes can be present for a match. |
+| `max_extra_suffix` | `number` | No | There are also 2 parameters that allow you to control the extent of infix searching max_extra_prefix and max_extra_suffix which specify the maximum number of symbols before or after the query that can be present in the token. For example query "K2100" has 2 extra symbols in "6PK2100". By default, any number of prefixes/suffixes can be present for a match. |
+| `filter_by` | `string` | No | Filter conditions for refining your open api validator search results. Separate multiple conditions with &&. |
+| `enable_lazy_filter` | `boolean` | No | Applies the filtering operation incrementally / lazily. Set this to true when you are potentially filtering on large values but the tokens in the query are expected to match very few documents. Default: false |
+| `max_filter_by_candidates` | `number` | No | Controls the number of similar words that Typesense considers during fuzzy search on filter_by values. Useful for controlling prefix matches like company_name:Acm*. |
+| `sort_by` | `string` | No | A list of numerical fields and their corresponding sort orders that will be used for ordering your results. Up to 3 sort fields can be specified. The text similarity score is exposed as a special `_text_match` field that you can use in the list of sorting fields. If no `sort_by` parameter is specified, results are sorted by `_text_match:desc,default_sorting_field:desc` |
+| `facet_by` | `string` | No | A list of fields that will be used for faceting your results on. Separate multiple fields with a comma. |
+| `max_facet_values` | `number` | No | Maximum number of facet values to be returned. |
+| `facet_query` | `string` | No | Facet values that are returned can now be filtered via this parameter. The matching facet text is also highlighted. For example, when faceting by `category`, you can set `facet_query=category:shoe` to return only facet values that contain the prefix "shoe". |
+| `facet_query_num_typos` | `number` | No | Controls the fuzziness of the facet query filter. Default: 2. |
+| `num_typos` | `string` | No | The number of typographical errors (1 or 2) that would be tolerated. Default: 2 |
+| `page` | `number` | No | Results from this specific page number would be fetched. |
+| `per_page` | `number` | No | Number of results to fetch per page. Default: 10 |
+| `limit` | `number` | No | Number of hits to fetch. Can be used as an alternative to the per_page parameter. Default: 10. |
+| `offset` | `number` | No | Identifies the starting point to return hits from a result set. Can be used as an alternative to the page parameter. |
+| `group_by` | `string` | No | You can aggregate search results into groups or buckets by specify one or more `group_by` fields. Separate multiple fields with a comma. To group on a particular field, it must be a faceted field. |
+| `group_limit` | `number` | No | Maximum number of hits to be returned for every group. If the `group_limit` is set as `K` then only the top K hits in each group are returned in the response. Default: 3 |
+| `group_missing_values` | `boolean` | No | Setting this parameter to true will place all documents that have a null value in the group_by field, into a single group. Setting this parameter to false, will cause each document with a null value in the group_by field to not be grouped with other documents. Default: true |
+| `group_max_candidates` | `number` | No | Overrides the behavior of group_by queries where found value is an approximation. When group_max_candidates is passed, found will be accurate up until its value. |
+| `include_fields` | `string` | No | List of fields from the document to include in the search result |
+| `exclude_fields` | `string` | No | List of fields from the document to exclude in the search result |
+| `highlight_full_fields` | `string` | No | List of fields which should be highlighted fully without snippeting |
+| `highlight_affix_num_tokens` | `number` | No | The number of tokens that should surround the highlighted text on each side. Default: 4 |
+| `highlight_start_tag` | `string` | No | The start tag used for the highlighted snippets. Default: `<mark>` |
+| `highlight_end_tag` | `string` | No | The end tag used for the highlighted snippets. Default: `</mark>` |
+| `enable_highlight_v1` | `boolean` | No | Flag for enabling/disabling the deprecated, old highlight structure in the response. Default: true |
+| `enable_analytics` | `boolean` | No | Flag for enabling/disabling analytics aggregation for specific search queries (for e.g. those originating from a test script). |
+| `analytics_tag` | `string` | No | A tag recorded with the analytics events this search query generates. |
+| `snippet_threshold` | `number` | No | Field values under this length will be fully highlighted, instead of showing a snippet of relevant portion. Default: 30 |
+| `synonym_sets` | `string` | No | List of synonym set names to associate with this search query |
+| `drop_tokens_threshold` | `number` | No | If the number of results found for a specific query is less than this number, Typesense will attempt to drop the tokens in the query until enough results are found. Tokens that have the least individual hits are dropped first. Set to 0 to disable. Default: 10 |
+| `drop_tokens_mode` | `right_to_left \| left_to_right \| both_sides:3` | No | Dictates the direction in which the words in the query must be dropped when the original words in the query do not appear in any document. Values: right_to_left (default), left_to_right, both_sides:3 A note on both_sides:3 - for queries up to 3 tokens (words) in length, this mode will drop tokens from both sides and exhaustively rank all matching results. |
+| `typo_tokens_threshold` | `number` | No | If the number of results found for a specific query is less than this number, Typesense will attempt to look for tokens with more typos until enough results are found. Default: 100 |
+| `enable_typos_for_alpha_numerical_tokens` | `boolean` | No | Set this parameter to false to disable typos on alphanumerical query tokens. Default: true. |
+| `filter_curated_hits` | `boolean` | No | Whether the filter_by condition of the search query should be applicable to curated results (curation definitions, pinned hits, hidden hits, etc.). Default: false |
+| `enable_synonyms` | `boolean` | No | If you have some synonyms defined but want to disable all of them for a particular search query, set enable_synonyms to false. Default: true |
+| `synonym_prefix` | `boolean` | No | Allow synonym resolution on word prefixes in the query. Default: false |
+| `demote_synonym_match` | `boolean` | No | When set to true, search results that matched via synonyms will be demoted in ranking, appearing below results that have a direct match. Default: false |
+| `synonym_num_typos` | `number` | No | Allow synonym resolution on typo-corrected words in the query. Default: 0 |
+| `pinned_hits` | `string` | No | A list of records to unconditionally include in the search results at specific positions. An example use case would be to feature or promote certain items on the top of search results. A list of `record_id:hit_position`. Eg: to include a record with ID 123 at Position 1 and another record with ID 456 at Position 5, you'd specify `123:1,456:5`. |
+| `hidden_hits` | `string` | No | A list of records to unconditionally hide from search results. A list of `record_id`s to hide. Eg: to hide records with IDs 123 and 456, you'd specify `123,456`. You could also use the Curation feature to override search results based on rules. Curations are applied first, followed by `pinned_hits` and finally `hidden_hits`. |
+| `curation_tags` | `string` | No | Comma separated list of tags to trigger the curations rules that match the tags. |
+| `highlight_fields` | `string` | No | A list of custom fields that must be highlighted even if you don't query for them |
+| `rerank_hybrid_matches` | `boolean` | No | When true, computes both text match and vector distance scores for all matches in hybrid search. Documents found only through keyword search will get a vector distance score, and documents found only through vector search will get a text match score. |
+| `split_join_tokens` | `string` | No | Treat space as typo: search for q=basket ball if q=basketball is not found or vice-versa. Splitting/joining of tokens will only be attempted if the original query produces no results. To always trigger this behavior, set value to `always`. To disable, set value to `off`. Default is `fallback`. |
+| `pre_segmented_query` | `boolean` | No | You can index content from any logographic language into Typesense if you are able to segment / split the text into space-separated words yourself before indexing and querying. Set this parameter to true to do the same |
+| `preset` | `string` | No | Search using a bunch of search parameters by setting this parameter to the name of the existing Preset. |
+| `enable_curations` | `boolean` | No | If you have some curation sets defined but want to disable all of them during query time, you can do that by setting this parameter to false |
+| `prioritize_exact_match` | `boolean` | No | Set this parameter to true to ensure that an exact match is ranked above the others |
+| `max_candidates` | `number` | No | Control the number of words that Typesense considers for typo and prefix searching. |
+| `prioritize_token_position` | `boolean` | No | Make Typesense prioritize documents where the query words appear earlier in the text. |
+| `prioritize_num_matching_fields` | `boolean` | No | Make Typesense prioritize documents where the query words appear in more number of fields. |
+| `enable_typos_for_numerical_tokens` | `boolean` | No | Make Typesense disable typos for numerical tokens. |
+| `exhaustive_search` | `boolean` | No | Setting this to true will make Typesense consider all prefixes and typo corrections of the words in the query without stopping early when enough results are found (drop_tokens_threshold and typo_tokens_threshold configurations are ignored). |
+| `search_cutoff_ms` | `number` | No | Typesense will attempt to return results early if the cutoff time has elapsed. This is not a strict guarantee and facet computation is not bound by this parameter. |
+| `limit_hits` | `number` | No | Maximum number of hits that can be fetched from the collection. page * per_page should be less than this number for the search request to return results. |
+| `use_cache` | `boolean` | No | Enable server side caching of search query results. By default, caching is disabled. |
+| `cache_ttl` | `number` | No | The duration (in seconds) that determines how long the search query is cached. This value can be set on a per-query basis. Default: 60. |
+| `min_len_1typo` | `number` | No | Minimum word length for 1-typo correction to be applied. The value of num_typos is still treated as the maximum allowed typos. |
+| `min_len_2typo` | `number` | No | Minimum word length for 2-typo correction to be applied. The value of num_typos is still treated as the maximum allowed typos. |
+| `vector_query` | `string` | No | Vector query expression for fetching documents "closest" to a given query/document vector. |
+| `remote_embedding_timeout_ms` | `number` | No | Timeout (in milliseconds) for fetching remote embeddings. |
+| `remote_embedding_num_tries` | `number` | No | Number of times to retry fetching remote embeddings. |
+| `facet_strategy` | `string` | No | Choose the underlying faceting strategy used. Comma separated string of allows values: exhaustive, top_values or automatic (default). |
+| `stopwords` | `string` | No | Name of the stopwords set to apply for this search, the keywords present in the set will be removed from the search query. |
+| `facet_return_parent` | `string` | No | Comma separated string of nested facet fields whose parent object should be returned in facet response. |
+| `facet_sample_percent` | `number` | No | Percentage of hits that will be used to estimate facet counts. Default: 100. |
+| `facet_sample_threshold` | `number` | No | Minimum number of hits above which the facet counts are sampled. Default: 0. |
+| `facet_sample_slope` | `number` | No | Controls how steeply facet_sample_percent falls as the collection grows. facet_sample_threshold should be non-zero for facet_sample_slope to be effective. Default: 0. |
+| `voice_query` | `string` | No | The base64 encoded audio file in 16 khz 16-bit WAV format. |
+| `conversation` | `boolean` | No | Enable conversational search. |
+| `conversation_model_id` | `string \| number` | No | The Id of Conversation Model to be used. |
+| `conversation_id` | `string \| number` | No | The Id of a previous conversation to continue, this tells Typesense to include prior context when communicating with the LLM. |
+| `diversity_lambda` | `number` | No | Balances relevance against diversity when a matching curation rule diversifies results: 1 ranks purely by relevance, 0 purely by diversity. Values outside 0 to 1 fall back to the default. Default: 0.5. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `facet_counts` | `object[] \| null` | No | — |
+| `found` | `number \| string \| null` | No | — |
+| `found_docs` | `number \| string \| null` | No | — |
+| `search_time_ms` | `number \| string \| null` | No | — |
+| `out_of` | `number \| string \| null` | No | — |
+| `search_cutoff` | `boolean \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `grouped_hits` | `object[] \| null` | No | — |
+| `hits` | `object[] \| null` | No | — |
+| `request_params` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `union_request_params` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="facet_counts full type">
+
+```text
+{
+  counts?: {
+    count?: number | string | null,
+    highlighted?: string | null,
+    value?: string | null,
+    parent?: Record<string, JsonValue> | null
+  }[] | null,
+  field_name?: string | null,
+  sampled?: boolean | null,
+  stats?: {
+    max?: number | string | null,
+    min?: number | string | null,
+    sum?: number | string | null,
+    total_values?: number | string | null,
+    avg?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="grouped_hits full type">
+
+```text
+{
+  found?: number | string | null,
+  group_key?: JsonValue[] | null,
+  hits?: {
+    highlights?: {
+      field?: string | null,
+      snippet?: string | null,
+      snippets?: (string | null)[] | null,
+      value?: string | null,
+      values?: (string | null)[] | null,
+      indices?: (number | string | null)[] | null,
+      matched_tokens?: JsonValue[] | null
+    }[] | Record<string, JsonValue> | null,
+    highlight?: Record<string, JsonValue> | null,
+    document?: Record<string, JsonValue> | null,
+    text_match?: number | string | null,
+    text_match_info?: {
+      best_field_score?: string | null,
+      best_field_weight?: number | string | null,
+      fields_matched?: number | string | null,
+      num_tokens_dropped?: number | string | null,
+      score?: string | null,
+      tokens_matched?: number | string | null,
+      typo_prefix_score?: number | string | null
+    } | null,
+    geo_distance_meters?: Record<string, number | string> | null,
+    vector_distance?: number | string | null,
+    hybrid_search_info?: {
+      rank_fusion_score?: number | string | null
+    } | null,
+    search_index?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hits full type">
+
+```text
+{
+  highlights?: {
+    field?: string | null,
+    snippet?: string | null,
+    snippets?: (string | null)[] | null,
+    value?: string | null,
+    values?: (string | null)[] | null,
+    indices?: (number | string | null)[] | null,
+    matched_tokens?: JsonValue[] | null
+  }[] | Record<string, JsonValue> | null,
+  highlight?: Record<string, JsonValue> | null,
+  document?: Record<string, JsonValue> | null,
+  text_match?: number | string | null,
+  text_match_info?: {
+    best_field_score?: string | null,
+    best_field_weight?: number | string | null,
+    fields_matched?: number | string | null,
+    num_tokens_dropped?: number | string | null,
+    score?: string | null,
+    tokens_matched?: number | string | null,
+    typo_prefix_score?: number | string | null
+  } | null,
+  geo_distance_meters?: Record<string, number | string> | null,
+  vector_distance?: number | string | null,
+  hybrid_search_info?: {
+    rank_fusion_score?: number | string | null
+  } | null,
+  search_index?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="request_params full type">
+
+```text
+{
+  collection_name?: string | null,
+  first_q?: string | null,
+  q?: string | null,
+  per_page?: number | string | null,
+  voice_query?: {
+    transcribed_query?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  answer?: string | null,
+  conversation_history?: Record<string, JsonValue>[] | null,
+  conversation_id?: string | number | null,
+  query?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="union_request_params full type">
+
+```text
+{
+  collection_name?: string | null,
+  first_q?: string | null,
+  q?: string | null,
+  per_page?: number | string | null,
+  voice_query?: {
+    transcribed_query?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMany
+
+`documents.searchMany`
+
+Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it. More than 50 searches need limit_multi_searches beside body. For an answer in words, put q, conversation true and conversation_model_id beside body.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.documents.searchMany({
+	body: {
+		searches: [{ collection: 'products', q: 'jacket', query_by: 'name' }, { collection: 'brands', q: 'north', query_by: 'name' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | The query text to search for in the collection. Use * as the search string to return all documents. This is typically useful when used in conjunction with filter_by. |
+| `page` | `number` | No | Results from this specific page number would be fetched. |
+| `per_page` | `number` | No | Number of results to fetch per page. Default: 10 |
+| `limit` | `number` | No | Number of hits to fetch. Can be used as an alternative to the per_page parameter. Default: 10. |
+| `offset` | `number` | No | Identifies the starting point to return hits from a result set. Can be used as an alternative to the page parameter. |
+| `conversation` | `boolean` | No | Enable conversational search. |
+| `conversation_model_id` | `string \| number` | No | The Id of Conversation Model to be used. |
+| `conversation_id` | `string \| number` | No | The Id of a previous conversation to continue, this tells Typesense to include prior context when communicating with the LLM. |
+| `limit_multi_searches` | `number` | No | Maximum number of searches the request may contain. A value embedded in a scoped API key overrides it. Only read from the query string. Default: 50. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  union?: boolean,
+  remove_duplicates?: boolean,
+  searches: {
+    x-typesense-api-key?: string,
+    q?: string,
+    query_by?: string,
+    nl_query?: boolean,
+    nl_model_id?: string | number,
+    nl_query_prompt_cache_ttl?: number,
+    query_by_weights?: string,
+    text_match_type?: string,
+    prefix?: string,
+    infix?: string,
+    max_extra_prefix?: number,
+    max_extra_suffix?: number,
+    filter_by?: string,
+    enable_lazy_filter?: boolean,
+    max_filter_by_candidates?: number,
+    sort_by?: string,
+    facet_by?: string,
+    max_facet_values?: number,
+    facet_query?: string,
+    facet_query_num_typos?: number,
+    num_typos?: string,
+    page?: number,
+    per_page?: number,
+    limit?: number,
+    offset?: number,
+    group_by?: string,
+    group_limit?: number,
+    group_missing_values?: boolean,
+    group_max_candidates?: number,
+    include_fields?: string,
+    exclude_fields?: string,
+    highlight_full_fields?: string,
+    highlight_affix_num_tokens?: number,
+    highlight_start_tag?: string,
+    highlight_end_tag?: string,
+    enable_highlight_v1?: boolean,
+    snippet_threshold?: number,
+    drop_tokens_threshold?: number,
+    drop_tokens_mode?: right_to_left | left_to_right | both_sides:3,
+    typo_tokens_threshold?: number,
+    enable_typos_for_alpha_numerical_tokens?: boolean,
+    filter_curated_hits?: boolean,
+    enable_synonyms?: boolean,
+    synonym_sets?: string,
+    enable_analytics?: boolean,
+    analytics_tag?: string,
+    synonym_prefix?: boolean,
+    demote_synonym_match?: boolean,
+    synonym_num_typos?: number,
+    pinned_hits?: string,
+    hidden_hits?: string,
+    curation_tags?: string,
+    highlight_fields?: string,
+    rerank_hybrid_matches?: boolean,
+    split_join_tokens?: string,
+    pre_segmented_query?: boolean,
+    preset?: string,
+    enable_curations?: boolean,
+    prioritize_exact_match?: boolean,
+    max_candidates?: number,
+    prioritize_token_position?: boolean,
+    prioritize_num_matching_fields?: boolean,
+    enable_typos_for_numerical_tokens?: boolean,
+    exhaustive_search?: boolean,
+    search_cutoff_ms?: number,
+    limit_hits?: number,
+    use_cache?: boolean,
+    cache_ttl?: number,
+    min_len_1typo?: number,
+    min_len_2typo?: number,
+    vector_query?: string,
+    remote_embedding_timeout_ms?: number,
+    remote_embedding_num_tries?: number,
+    facet_strategy?: string,
+    stopwords?: string,
+    facet_return_parent?: string,
+    facet_sample_percent?: number,
+    facet_sample_threshold?: number,
+    facet_sample_slope?: number,
+    voice_query?: string,
+    collection?: string,
+    validate_field_names?: boolean,
+    diversity_lambda?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results: {
+    code?: number | string | null,
+    error?: string | null,
+    facet_counts?: {
+      counts?: {
+        count?: number | string | null,
+        highlighted?: string | null,
+        value?: string | null,
+        parent?: Record<string, JsonValue> | null
+      }[] | null,
+      field_name?: string | null,
+      sampled?: boolean | null,
+      stats?: {
+        max?: number | string | null,
+        min?: number | string | null,
+        sum?: number | string | null,
+        total_values?: number | string | null,
+        avg?: number | string | null
+      } | null
+    }[] | null,
+    found?: number | string | null,
+    found_docs?: number | string | null,
+    search_time_ms?: number | string | null,
+    out_of?: number | string | null,
+    search_cutoff?: boolean | null,
+    page?: number | string | null,
+    grouped_hits?: {
+      found?: number | string | null,
+      group_key?: JsonValue[] | null,
+      hits?: {
+        highlights?: {
+          field?: string | null,
+          snippet?: string | null,
+          snippets?: (string | null)[] | null,
+          value?: string | null,
+          values?: (string | null)[] | null,
+          indices?: (number | string | null)[] | null,
+          matched_tokens?: JsonValue[] | null
+        }[] | Record<string, JsonValue> | null,
+        highlight?: Record<string, JsonValue> | null,
+        document?: Record<string, JsonValue> | null,
+        text_match?: number | string | null,
+        text_match_info?: {
+          best_field_score?: string | null,
+          best_field_weight?: number | string | null,
+          fields_matched?: number | string | null,
+          num_tokens_dropped?: number | string | null,
+          score?: string | null,
+          tokens_matched?: number | string | null,
+          typo_prefix_score?: number | string | null
+        } | null,
+        geo_distance_meters?: Record<string, number | string> | null,
+        vector_distance?: number | string | null,
+        hybrid_search_info?: {
+          rank_fusion_score?: number | string | null
+        } | null,
+        search_index?: number | string | null
+      }[] | null
+    }[] | null,
+    hits?: {
+      highlights?: {
+        field?: string | null,
+        snippet?: string | null,
+        snippets?: (string | null)[] | null,
+        value?: string | null,
+        values?: (string | null)[] | null,
+        indices?: (number | string | null)[] | null,
+        matched_tokens?: JsonValue[] | null
+      }[] | Record<string, JsonValue> | null,
+      highlight?: Record<string, JsonValue> | null,
+      document?: Record<string, JsonValue> | null,
+      text_match?: number | string | null,
+      text_match_info?: {
+        best_field_score?: string | null,
+        best_field_weight?: number | string | null,
+        fields_matched?: number | string | null,
+        num_tokens_dropped?: number | string | null,
+        score?: string | null,
+        tokens_matched?: number | string | null,
+        typo_prefix_score?: number | string | null
+      } | null,
+      geo_distance_meters?: Record<string, number | string> | null,
+      vector_distance?: number | string | null,
+      hybrid_search_info?: {
+        rank_fusion_score?: number | string | null
+      } | null,
+      search_index?: number | string | null
+    }[] | null,
+    request_params?: {
+      collection_name?: string | null,
+      first_q?: string | null,
+      q?: string | null,
+      per_page?: number | string | null,
+      voice_query?: {
+        transcribed_query?: string | null
+      } | null
+    } | null,
+    conversation?: {
+      answer?: string | null,
+      conversation_history?: Record<string, JsonValue>[] | null,
+      conversation_id?: string | number | null,
+      query?: string | null
+    } | null,
+    union_request_params?: {
+      collection_name?: string | null,
+      first_q?: string | null,
+      q?: string | null,
+      per_page?: number | string | null,
+      voice_query?: {
+        transcribed_query?: string | null
+      } | null
+    }[] | null,
+    metadata?: Record<string, JsonValue> | null
+  }[],
+  conversation?: {
+    answer?: string | null,
+    conversation_history?: Record<string, JsonValue>[] | null,
+    conversation_id?: string | number | null,
+    query?: string | null
+  } | null
+} | {
+  facet_counts?: {
+    counts?: {
+      count?: number | string | null,
+      highlighted?: string | null,
+      value?: string | null,
+      parent?: Record<string, JsonValue> | null
+    }[] | null,
+    field_name?: string | null,
+    sampled?: boolean | null,
+    stats?: {
+      max?: number | string | null,
+      min?: number | string | null,
+      sum?: number | string | null,
+      total_values?: number | string | null,
+      avg?: number | string | null
+    } | null
+  }[] | null,
+  found?: number | string | null,
+  found_docs?: number | string | null,
+  search_time_ms?: number | string | null,
+  out_of?: number | string | null,
+  search_cutoff?: boolean | null,
+  page?: number | string | null,
+  grouped_hits?: {
+    found?: number | string | null,
+    group_key?: JsonValue[] | null,
+    hits?: {
+      highlights?: {
+        field?: string | null,
+        snippet?: string | null,
+        snippets?: (string | null)[] | null,
+        value?: string | null,
+        values?: (string | null)[] | null,
+        indices?: (number | string | null)[] | null,
+        matched_tokens?: JsonValue[] | null
+      }[] | Record<string, JsonValue> | null,
+      highlight?: Record<string, JsonValue> | null,
+      document?: Record<string, JsonValue> | null,
+      text_match?: number | string | null,
+      text_match_info?: {
+        best_field_score?: string | null,
+        best_field_weight?: number | string | null,
+        fields_matched?: number | string | null,
+        num_tokens_dropped?: number | string | null,
+        score?: string | null,
+        tokens_matched?: number | string | null,
+        typo_prefix_score?: number | string | null
+      } | null,
+      geo_distance_meters?: Record<string, number | string> | null,
+      vector_distance?: number | string | null,
+      hybrid_search_info?: {
+        rank_fusion_score?: number | string | null
+      } | null,
+      search_index?: number | string | null
+    }[] | null
+  }[] | null,
+  hits?: {
+    highlights?: {
+      field?: string | null,
+      snippet?: string | null,
+      snippets?: (string | null)[] | null,
+      value?: string | null,
+      values?: (string | null)[] | null,
+      indices?: (number | string | null)[] | null,
+      matched_tokens?: JsonValue[] | null
+    }[] | Record<string, JsonValue> | null,
+    highlight?: Record<string, JsonValue> | null,
+    document?: Record<string, JsonValue> | null,
+    text_match?: number | string | null,
+    text_match_info?: {
+      best_field_score?: string | null,
+      best_field_weight?: number | string | null,
+      fields_matched?: number | string | null,
+      num_tokens_dropped?: number | string | null,
+      score?: string | null,
+      tokens_matched?: number | string | null,
+      typo_prefix_score?: number | string | null
+    } | null,
+    geo_distance_meters?: Record<string, number | string> | null,
+    vector_distance?: number | string | null,
+    hybrid_search_info?: {
+      rank_fusion_score?: number | string | null
+    } | null,
+    search_index?: number | string | null
+  }[] | null,
+  request_params?: {
+    collection_name?: string | null,
+    first_q?: string | null,
+    q?: string | null,
+    per_page?: number | string | null,
+    voice_query?: {
+      transcribed_query?: string | null
+    } | null
+  } | null,
+  conversation?: {
+    answer?: string | null,
+    conversation_history?: Record<string, JsonValue>[] | null,
+    conversation_id?: string | number | null,
+    query?: string | null
+  } | null,
+  union_request_params?: {
+    collection_name?: string | null,
+    first_q?: string | null,
+    q?: string | null,
+    per_page?: number | string | null,
+    voice_query?: {
+      transcribed_query?: string | null
+    } | null
+  }[] | null,
+  metadata?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`documents.update`
+
+Change some fields of one document. Fields you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.typesense.api.documents.update({
+	collectionName: 'products',
+	documentId: '124',
+	body: { price: 69.9 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to search for the document under |
+| `documentId` | `string \| number` | Yes | The Document ID |
+| `dirty_values` | `coerce_or_reject \| coerce_or_drop \| drop \| reject` | No | Dealing with Dirty Data |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## updateMany
+
+`documents.updateMany`
+
+Set the same fields on every document that matches filter_by. The filter * changes every document. Check the match with documents.search first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.documents.updateMany({
+	collectionName: 'products',
+	filter_by: 'price:<10',
+	body: { in_stock: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to update documents in |
+| `filter_by` | `string` | Yes | Which documents to change, such as in_stock:false && price:&lt;10. * means all of them. |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_updated` | `number` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,646 @@
+---
+title: "Planday API: Timesheets"
+sidebarTitle: "Timesheets"
+description: "Planday API reference for Timesheets: 6 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`timesheets.approve`
+
+Approve timesheets of an employee for payroll. The same call can create, change and delete shifts in them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.timesheets.approve({
+	employeeId: 614517,
+	timesheets: [{
+		shiftBlocks: [{
+			departmentId: 6324,
+			floatingBreaks: [],
+			shiftsToCreate: [],
+			shiftsToUpdate: [],
+			shiftsToDelete: [{ kind: 'PunchClock', id: 9907, departmentId: 6324 }],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique identifier of the employee whose timesheets are being approved. |
+| `timesheets` | `object[]` | Yes | Timesheets to approve. Each entry is approved as one unit and counted once in the response's success or failure count, regardless of how many shifts or shift blocks it contains. |
+
+<AccordionGroup>
+<Accordion title="timesheets full type">
+
+```text
+{
+  shiftBlocks: {
+    departmentId: string | number,
+    floatingBreaks: {
+      kind: Manual | PunchClock | TimeAfterStartBreakRule | TimeAfterStartBreakRuleAdjustment | TimeOfDayBreakRule | TimeOfDayBreakRuleAdjustment,
+      start: string,
+      end: string,
+      isPaid: boolean,
+      uid?: string | null,
+      id?: string | number | null,
+      ruleId?: {
+        kind: Standard | Shadow,
+        value: number
+      } | null,
+      title?: string | null,
+      duration?: string | null,
+      offset?: string | null,
+      isForecasted?: boolean | null,
+      isEnabled?: boolean | null
+    }[],
+    shiftsToCreate: {
+      employeeGroupId: string | number,
+      departmentId: string | number,
+      positionId?: string | number | null,
+      shiftTypeId?: string | number | null,
+      start: string,
+      end: string,
+      canModifyBreakRules: boolean,
+      templateBreaks: {
+        kind: Manual | PunchClock | TimeAfterStartBreakRule | TimeAfterStartBreakRuleAdjustment | TimeOfDayBreakRule | TimeOfDayBreakRuleAdjustment,
+        start: string,
+        end: string,
+        isPaid: boolean,
+        uid?: string | null,
+        id?: string | number | null,
+        ruleId?: {
+          kind: Standard | Shadow,
+          value: number
+        } | null,
+        title?: string | null,
+        duration?: string | null,
+        offset?: string | null,
+        isForecasted?: boolean | null,
+        isEnabled?: boolean | null
+      }[],
+      manualSupplementsUpdate: {
+        kind: Ignore | RemoveInvalid | Apply,
+        updates: {
+          kind: SingleShift | FixedAmount,
+          supplementId: string | number,
+          relationId?: string | number | null,
+          amount?: number | null
+        }[]
+      },
+      shiftNote?: string | null,
+      managerComment?: string | null
+    }[],
+    shiftsToUpdate: {
+      kind: Scheduled | PunchClock | Combined,
+      id?: string | number | null,
+      scheduledShiftId?: string | number | null,
+      punchClockShiftId?: string | number | null,
+      employeeGroupId: string | number,
+      departmentId: string | number,
+      shiftTypeId?: string | number | null,
+      start: string,
+      end: string,
+      positionId?: string | number | null,
+      shiftSeriesId?: string | number | null,
+      canModifyBreakRules?: boolean | null,
+      templateBreaks: {
+        kind: Manual | PunchClock | TimeAfterStartBreakRule | TimeAfterStartBreakRuleAdjustment | TimeOfDayBreakRule | TimeOfDayBreakRuleAdjustment,
+        start: string,
+        end: string,
+        isPaid: boolean,
+        uid?: string | null,
+        id?: string | number | null,
+        ruleId?: {
+          kind: Standard | Shadow,
+          value: number
+        } | null,
+        title?: string | null,
+        duration?: string | null,
+        offset?: string | null,
+        isForecasted?: boolean | null,
+        isEnabled?: boolean | null
+      }[],
+      manualSupplementsUpdate: {
+        kind: Ignore | RemoveInvalid | Apply,
+        updates: {
+          kind: SingleShift | FixedAmount,
+          supplementId: string | number,
+          relationId?: string | number | null,
+          amount?: number | null
+        }[]
+      },
+      shiftNote?: string | null,
+      managerComment?: string | null
+    }[],
+    shiftsToDelete: {
+      kind: Scheduled | PunchClock | Combined,
+      id?: string | number | null,
+      scheduledShiftId?: string | number | null,
+      punchClockShiftId?: string | number | null,
+      departmentId: string | number,
+      shiftSeriesId?: string | number | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `number \| string \| null` | No | — |
+| `failure` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## approveOne
+
+`timesheets.approveOne`
+
+Approve one shift with the start and end you give, for payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.timesheets.approveOne({
+	employeeId: 614517,
+	shiftId: 88120,
+	start: '2026-01-01T09:00',
+	end: '2026-01-01T09:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique identifier of the employee whose timesheet is being approved. |
+| `shiftId` | `string \| number` | Yes | Identifier of the specific shift to approve. For scheduled shifts use the shift id. For punch-clock shifts use the shift id. For combined shifts use the scheduledShiftId. |
+| `punchClockShiftId` | `string \| number \| null` | No | Punch-clock component identifier: required when approving a combined shift. Use the punchClockShiftId from timesheets.list. Leave null for standalone scheduled or punch-clock shifts. |
+| `start` | `string` | Yes | Start time to apply to the shift, in the portal's local time without a UTC offset. |
+| `end` | `string` | Yes | End time to apply to the shift, in the portal's local time without a UTC offset. |
+| `note` | `string \| null` | No | Optional employee-facing shift note. |
+| `comment` | `string \| null` | No | Optional manager-facing comment. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`timesheets.delete`
+
+Delete the shifts behind timesheets, in the schedule, the punch clock or both.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.timesheets.delete({
+	shiftsToDelete: [{ kind: 'PunchClock', id: 9907, departmentId: 6324 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftsToDelete` | `object[]` | Yes | Shifts to delete. |
+
+<AccordionGroup>
+<Accordion title="shiftsToDelete full type">
+
+```text
+{
+  kind: Scheduled | PunchClock | Combined,
+  id?: string | number | null,
+  scheduledShiftId?: string | number | null,
+  punchClockShiftId?: string | number | null,
+  departmentId: string | number,
+  shiftSeriesId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftsDeletedSuccessfully` | `number \| string \| null` | No | — |
+| `shiftsDeletedUnsuccessfully` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`timesheets.list`
+
+List timesheets in a period, with scheduled and punched hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.timesheets.list({
+	from: '2027-03-01',
+	to: '2027-03-07',
+	shiftStatusFilter: 'All',
+	sortBy: 'Ascending',
+	shiftFilter: 'All',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Starting date (inclusive). |
+| `to` | `string` | Yes | Ending date (inclusive). Must be on or after from. |
+| `shiftStatusFilter` | `All \| Approved \| Pending` | Yes | Filter by shift approval status. Defaults to All. |
+| `departmentIds` | `(string \| number)[] \| null` | No | Return timesheets for the given department IDs only. |
+| `employeeIds` | `(string \| number)[] \| null` | No | Return timesheets for the given employee IDs only. |
+| `employeeGroupIds` | `(string \| number)[] \| null` | No | Return timesheets that contain shifts assigned to the given employee groups. |
+| `positionIds` | `(string \| number)[] \| null` | No | Return timesheets that contain shifts assigned to the given positions. |
+| `includeDeletedShiftTypes` | `boolean \| null` | No | Include shifts with a deleted shift type. Defaults to false. |
+| `includeSalaryLocked` | `boolean \| null` | No | Include timesheets within salary-locked periods. Defaults to false. |
+| `sortBy` | `Ascending \| Descending` | Yes | Sort order for the returned timesheets. |
+| `shiftFilter` | `All \| WithDeviations \| WithoutDeviations \| WithPunchClock \| WithoutPunchClock` | Yes | Filter for the shifts within the timesheets. |
+| `limit` | `number \| null` | No | Maximum number of timesheets to return. Must be between 0 and 50. Defaults to 50. |
+| `offset` | `number \| null` | No | Pagination offset. Defaults to 0. |
+| `includeDeactivatedEmployees` | `boolean \| null` | No | Include deactivated employees. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheets` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timesheets full type">
+
+```text
+{
+  employeeId?: string | number | null,
+  date?: string | number | null,
+  isApproved?: boolean | number | string | null,
+  isSalaryLocked?: boolean | number | string | null,
+  shiftBlocks?: {
+    id?: string | number | null,
+    employeeId?: string | number | null,
+    departmentId?: string | number | null,
+    date?: string | number | null,
+    shifts?: {
+      kind?: string | number | null,
+      id?: string | number | null,
+      scheduledShiftId?: string | number | null,
+      punchClockShiftId?: string | number | null,
+      employeeGroupId?: string | number | null,
+      departmentId?: string | number | null,
+      shiftTypeId?: string | number | null,
+      positionId?: string | number | null,
+      shiftSeriesId?: string | number | null,
+      isApproved?: boolean | number | string | null,
+      canModifyBreakRules?: boolean | number | string | null,
+      scheduledStart?: string | number | null,
+      scheduledEnd?: string | number | null,
+      registeredStart?: string | number | null,
+      registeredEnd?: string | number | null,
+      comment?: string | number | null,
+      shiftNote?: string | number | null,
+      managerComment?: string | number | null,
+      templateBreaks?: {
+        kind?: string | number | null,
+        start?: string | number | null,
+        end?: string | number | null,
+        isPaid?: boolean | number | string | null,
+        uid?: string | number | null,
+        id?: string | number | null,
+        ruleId?: {
+          kind?: string | number | null,
+          value?: number | string | null
+        } | null,
+        title?: string | number | null,
+        duration?: string | number | null,
+        offset?: string | number | null,
+        isForecasted?: boolean | number | string | null,
+        isEnabled?: boolean | number | string | null
+      }[] | null,
+      supplements?: {
+        kind?: string | number | null,
+        relationId?: string | number | null,
+        supplementId?: string | number | null,
+        name?: string | number | null,
+        amount?: number | string | null
+      }[] | null,
+      updateSuggestion?: {
+        start?: string | number | null,
+        end?: string | number | null
+      } | null,
+      punchAccessMetaData?: {
+        start?: {
+          validationMethod?: string | number | null,
+          client?: string | number | null,
+          device?: string | number | null,
+          geofenceId?: string | number | null,
+          ipId?: string | number | null,
+          profileId?: string | number | null,
+          entityType?: string | number | null,
+          entityName?: string | number | null
+        } | null,
+        end?: {
+          validationMethod?: string | number | null,
+          client?: string | number | null,
+          device?: string | number | null,
+          geofenceId?: string | number | null,
+          ipId?: string | number | null,
+          profileId?: string | number | null,
+          entityType?: string | number | null,
+          entityName?: string | number | null
+        } | null
+      } | null,
+      unpaidBreakDuration?: string | number | null,
+      paidDuration?: string | number | null,
+      breakDuration?: string | number | null,
+      workedDuration?: string | number | null
+    }[] | null,
+    floatingBreaks?: {
+      kind?: string | number | null,
+      start?: string | number | null,
+      end?: string | number | null,
+      isPaid?: boolean | number | string | null,
+      uid?: string | number | null,
+      id?: string | number | null,
+      ruleId?: {
+        kind?: string | number | null,
+        value?: number | string | null
+      } | null,
+      title?: string | number | null,
+      duration?: string | number | null,
+      offset?: string | number | null,
+      isForecasted?: boolean | number | string | null,
+      isEnabled?: boolean | number | string | null
+    }[] | null,
+    isApproved?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recalculate
+
+`timesheets.recalculate`
+
+Calculate hours, breaks and pay for the times you give. Planday lists this under reading rights.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.timesheets.recalculate({
+	groups: [{
+		employeeId: 614517,
+		shiftBlocks: [{
+			departmentId: 6324,
+			floatingBreaks: [],
+			shifts: [],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | Shift block groups to recalculate. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  employeeId: string | number,
+  shiftBlocks: {
+    id?: string | null,
+    departmentId: string | number,
+    shifts: {
+      kind: Scheduled | PunchClock | Combined | New,
+      id?: string | number | null,
+      newShiftId?: string | null,
+      scheduledShiftId?: string | number | null,
+      punchClockShiftId?: string | number | null,
+      employeeGroupId: string | number,
+      departmentId: string | number,
+      shiftTypeId?: string | number | null,
+      start: string,
+      end: string,
+      positionId?: string | number | null,
+      shiftSeriesId?: string | number | null,
+      canModifyBreakRules: boolean,
+      templateBreaks: {
+        kind: Manual | PunchClock | TimeAfterStartBreakRule | TimeAfterStartBreakRuleAdjustment | TimeOfDayBreakRule | TimeOfDayBreakRuleAdjustment,
+        start: string,
+        end: string,
+        isPaid: boolean,
+        uid?: string | null,
+        id?: string | number | null,
+        ruleId?: {
+          kind: Standard | Shadow,
+          value: number
+        } | null,
+        title?: string | null,
+        duration?: string | null,
+        offset?: string | null,
+        isForecasted?: boolean | null,
+        isEnabled?: boolean | null
+      }[]
+    }[],
+    floatingBreaks: {
+      kind: Manual | PunchClock | TimeAfterStartBreakRule | TimeAfterStartBreakRuleAdjustment | TimeOfDayBreakRule | TimeOfDayBreakRuleAdjustment,
+      start: string,
+      end: string,
+      isPaid: boolean,
+      uid?: string | null,
+      id?: string | number | null,
+      ruleId?: {
+        kind: Standard | Shadow,
+        value: number
+      } | null,
+      title?: string | null,
+      duration?: string | null,
+      offset?: string | null,
+      isForecasted?: boolean | null,
+      isEnabled?: boolean | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  employeeId?: string | number | null,
+  shiftBlocks?: {
+    id?: string | number | null,
+    departmentId?: string | number | null,
+    shifts?: {
+      kind?: string | number | null,
+      id?: string | number | null,
+      newShiftId?: string | number | null,
+      scheduledShiftId?: string | number | null,
+      punchClockShiftId?: string | number | null,
+      employeeGroupId?: string | number | null,
+      departmentId?: string | number | null,
+      shiftTypeId?: string | number | null,
+      positionId?: string | number | null,
+      shiftSeriesId?: string | number | null,
+      start?: string | number | null,
+      end?: string | number | null,
+      canModifyBreakRules?: boolean | number | string | null,
+      templateBreaks?: {
+        kind?: string | number | null,
+        start?: string | number | null,
+        end?: string | number | null,
+        isPaid?: boolean | number | string | null,
+        uid?: string | number | null,
+        id?: string | number | null,
+        ruleId?: {
+          kind?: string | number | null,
+          value?: number | string | null
+        } | null,
+        title?: string | number | null,
+        duration?: string | number | null,
+        offset?: string | number | null,
+        isForecasted?: boolean | number | string | null,
+        isEnabled?: boolean | number | string | null
+      }[] | null,
+      unpaidBreakDuration?: string | number | null,
+      paidDuration?: string | number | null,
+      breakDuration?: string | number | null,
+      workedDuration?: string | number | null
+    }[] | null,
+    floatingBreaks?: {
+      kind?: string | number | null,
+      start?: string | number | null,
+      end?: string | number | null,
+      isPaid?: boolean | number | string | null,
+      uid?: string | number | null,
+      id?: string | number | null,
+      ruleId?: {
+        kind?: string | number | null,
+        value?: number | string | null
+      } | null,
+      title?: string | number | null,
+      duration?: string | number | null,
+      offset?: string | number | null,
+      isForecasted?: boolean | number | string | null,
+      isEnabled?: boolean | number | string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unapprove
+
+`timesheets.unapprove`
+
+Take back the approval of timesheets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.timesheets.unapprove({
+	shiftsToUnapprove: [{ departmentId: 6324, shiftId: 88120 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftsToUnapprove` | `object[]` | Yes | Shifts to unapprove. |
+
+<AccordionGroup>
+<Accordion title="shiftsToUnapprove full type">
+
+```text
+{
+  departmentId: string | number,
+  shiftId: string | number,
+  shiftSeriesId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `number \| string \| null` | No | — |
+| `failure` | `number \| string \| null` | No | — |
+
+
+
+---
+

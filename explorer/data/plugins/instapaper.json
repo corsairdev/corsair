@@ -1,0 +1,1479 @@
+{
+  "id": "instapaper",
+  "displayName": "Instapaper",
+  "description": "Save articles, organize them in folders and tags, and read their text and highlights in Instapaper.",
+  "npmPackageName": "@corsair-dev/instapaper",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 25,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://www.instapaper.com/developers",
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "instaparser_api_key"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "instaparser_api_key"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Access token"
+      },
+      "instaparser_api_key": {
+        "label": "Instaparser key",
+        "needed_for": "article text through an app you didn't register"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "instapaper.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the signed-in account and whether it has Premium.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "premium",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.delete",
+      "shortPath": "bookmarks.delete",
+      "description": "Delete a saved article for good. To only put it away, move it to the archive with bookmarks.move.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.getContent",
+      "shortPath": "bookmarks.getContent",
+      "description": "Read the text of a saved article as HTML, with its author and word count. For a sign-in to an app that someone else registered, it needs an Instaparser key on the connection and uses its credits. Instapaper licenses this text for the person who saved it, not for republishing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          },
+          {
+            "key": "use_cache",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "0 skips the parser cache."
+          },
+          {
+            "key": "force",
+            "optional": true,
+            "type": "1",
+            "description": "1 reads the page again."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ title?: string | null, author?: { name?: string | null, url?: string | null } | null, pubtime?: number | string | null, thumbnail?: string | null, description?: string | null, private_source?: string | null, category?: number | string | null } | null"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ body?: string | null, images?: string[] | null, words?: number | string | null, paywalled?: boolean | null, direction?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.like",
+      "shortPath": "bookmarks.like",
+      "description": "Like an article. Instapaper does not say whether likes show on a public profile. Automations the person set up, such as in IFTTT, can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ percentage?: number | string | null, timestamp?: number | string | null } | null"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "When it was saved, in Unix seconds."
+          },
+          {
+            "key": "pubtime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "private_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.list",
+      "shortPath": "bookmarks.list",
+      "description": "List saved articles in the home list, the archive, the liked list, a folder or a tag. total counts the whole section: raise offset until you have them all.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "section",
+            "optional": true,
+            "type": "home | archive | liked | folder | tag",
+            "description": "home by default. A folder_id or tag picks its own section."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the tag."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Up to 500 at a time. 25 by default."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarks",
+            "optional": false,
+            "type": "{ id: number | string, url?: string | null, title?: string | null, description?: string | null, image?: string | null, progress?: { percentage?: number | string | null, timestamp?: number | string | null } | null, liked?: boolean | null, archived?: boolean | null, time?: number | string | null, pubtime?: number | string | null, author?: string | null, folder_id?: number | string | null, tags?: { id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null, private_source?: string | null, category?: number | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.listChanges",
+      "shortPath": "bookmarks.listChanges",
+      "description": "List what was saved, changed or deleted anywhere in the account since a time. Raise offset by the bookmarks plus deleted_ids you got, until a page holds fewer than limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": false,
+            "type": "number",
+            "description": "Unix seconds."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Up to 500 at a time. 25 by default."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarks",
+            "optional": false,
+            "type": "{ id: number | string, url?: string | null, title?: string | null, description?: string | null, image?: string | null, progress?: { percentage?: number | string | null, timestamp?: number | string | null } | null, liked?: boolean | null, archived?: boolean | null, time?: number | string | null, pubtime?: number | string | null, author?: string | null, folder_id?: number | string | null, tags?: { id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null, private_source?: string | null, category?: number | string | null }[]"
+          },
+          {
+            "key": "deleted_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.move",
+      "shortPath": "bookmarks.move",
+      "description": "Move an article to the archive, back to the home list, or into a folder. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ section: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ percentage?: number | string | null, timestamp?: number | string | null } | null"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "When it was saved, in Unix seconds."
+          },
+          {
+            "key": "pubtime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "private_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.parseHtml",
+      "shortPath": "bookmarks.parseHtml",
+      "description": "Turn HTML you have for a saved article into clean text. Instapaper does not say whether it keeps the result. For a sign-in to an app that someone else registered, it needs an Instaparser key on the connection and uses its credits.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ content: string, use_cache?: boolean, force?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ title?: string | null, author?: { name?: string | null, url?: string | null } | null, pubtime?: number | string | null, thumbnail?: string | null, description?: string | null, private_source?: string | null, category?: number | string | null } | null"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ body?: string | null, images?: string[] | null, words?: number | string | null, paywalled?: boolean | null, direction?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.publish",
+      "shortPath": "bookmarks.publish",
+      "description": "Move an article into a public folder. Anyone can then see it on the person's public profile, a private text included. Automations the person set up, such as in IFTTT, can run on it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ section: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ percentage?: number | string | null, timestamp?: number | string | null } | null"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "When it was saved, in Unix seconds."
+          },
+          {
+            "key": "pubtime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "private_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.save",
+      "shortPath": "bookmarks.save",
+      "description": "Save an article by its address. One that is already saved is updated with what you send and moves to the top of the list. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string, title?: string, description?: string, folder_id?: number | string, archived?: boolean, tags?: { name: string }[], canonicalize?: boolean, content?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ percentage?: number | string | null, timestamp?: number | string | null } | null"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "When it was saved, in Unix seconds."
+          },
+          {
+            "key": "pubtime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "private_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.savePrivate",
+      "shortPath": "bookmarks.savePrivate",
+      "description": "Save a text that has no public address, such as an email or a report, as HTML. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ private_source: string, content: string, title?: string, description?: string, folder_id?: number | string, archived?: boolean, tags?: { name: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ percentage?: number | string | null, timestamp?: number | string | null } | null"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "When it was saved, in Unix seconds."
+          },
+          {
+            "key": "pubtime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "private_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.unlike",
+      "shortPath": "bookmarks.unlike",
+      "description": "Take the like off an article.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ percentage?: number | string | null, timestamp?: number | string | null } | null"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "When it was saved, in Unix seconds."
+          },
+          {
+            "key": "pubtime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "private_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.update",
+      "shortPath": "bookmarks.update",
+      "description": "Change the title, description or reading progress of a saved article. What you leave out stays as it is. An article in a public folder shows the change on the profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string, description?: string, progress?: { percentage: number, timestamp: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ percentage?: number | string | null, timestamp?: number | string | null } | null"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "When it was saved, in Unix seconds."
+          },
+          {
+            "key": "pubtime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "private_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.updateTags",
+      "shortPath": "bookmarks.updateTags",
+      "description": "Add tags to an article or take them off. Tags you leave out stay. The reply lists all tags of the article. Automations the person set up, such as in IFTTT, can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ add_tags?: ({ id: number | string } | { name: string })[], remove_tags?: { id: number | string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_tags",
+            "optional": true,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.bookmarks.uploadFile",
+      "shortPath": "bookmarks.uploadFile",
+      "description": "Save a plain text or Markdown file of up to 5 MB to read later. It needs Instapaper Premium. A file that is already saved moves to the folder you name instead of being saved twice. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Save it in this folder. A public folder is refused."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Save it straight to the archive. Ignored with a folder_id."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tag names. New ones are created."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ percentage?: number | string | null, timestamp?: number | string | null } | null"
+          },
+          {
+            "key": "liked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "When it was saved, in Unix seconds."
+          },
+          {
+            "key": "pubtime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "private_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a folder. Its title must be new.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether it is on the person's public profile."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Delete a folder. Its articles move back to the home list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "instapaper.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List the folders in the person's own order. Home, archive and liked are sections of bookmarks.list, not folders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folders",
+            "optional": false,
+            "type": "{ id: number | string, title: string, slug?: string | null, position?: number | string | null, public?: boolean | null, count?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.folders.reorder",
+      "shortPath": "folders.reorder",
+      "description": "Put folders in another order. Folders you leave out keep their position, and unknown ones are skipped.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ order: { folder_id: number | string, position: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folders",
+            "optional": false,
+            "type": "{ id: number | string, title: string, slug?: string | null, position?: number | string | null, public?: boolean | null, count?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.highlights.create",
+      "shortPath": "highlights.create",
+      "description": "Highlight a passage in an article, with a note if you like. Accounts without Premium get five a month. Automations the person set up, such as in IFTTT, can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string, note?: string, position?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "bookmark_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.highlights.delete",
+      "shortPath": "highlights.delete",
+      "description": "Delete a highlight and its note for good.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "highlight_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "instapaper.api.highlights.list",
+      "shortPath": "highlights.list",
+      "description": "List the passages highlighted in an article, with their notes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmark_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id from bookmarks.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "highlights",
+            "optional": false,
+            "type": "{ id: number | string, bookmark_id?: number | string | null, text?: string | null, note?: string | null, position?: number | string | null, time?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a tag. Its name must be new.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List the tags, with how many articles have each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ id: number | string, name: string, slug?: string | null, count?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instapaper.api.tags.rename",
+      "shortPath": "tags.rename",
+      "description": "Rename a tag on every article that has it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

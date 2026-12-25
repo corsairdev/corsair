@@ -1,0 +1,619 @@
+displayName: Temporal
+domain: temporal.io
+description: 'Administer Temporal Cloud: namespaces, regions, users, roles, API keys, Nexus endpoints, history exports and
+  audit logs. It can''t start or query workflows.'
+category: cloud
+readmeAuthLine: In Temporal Cloud, open your profile, then API Keys, and create one. A service account key works too. What
+  it can do follows from the role of its owner.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+  check:
+    op: account.getIdentity
+overviewNote: 'In Temporal Cloud, open your profile, then API Keys, and create one. A service account key works too. What
+  it can do follows from the role of its owner.
+
+
+  This connects the Temporal Cloud Ops API, which manages the account. Temporal Cloud has no HTTP API for workflows, so this
+  plugin can''t start, signal, query or list workflows. Use a Temporal SDK or the CLI for those.
+
+
+  Changes finish later. Send your own `asyncOperationId` with a change, so you can look it up even if the reply gets lost.
+  Each one returns an `asyncOperation`: call operations.get with its `id` until `state` is `STATE_FULFILLED`, `STATE_FAILED`,
+  `STATE_REJECTED` or `STATE_CANCELLED`.
+
+
+  To change something, read it first. Send its whole `spec` back with your edits, because what is missing is cleared or switched
+  off, and its `resourceVersion`, which stops you from overwriting a newer change.
+
+
+  A namespace is named with its account, like `orders.a1b2c`. Lists return 100 entries unless you set `pageSize`, and `nextPageToken`
+  while there are more: pass it as `pageToken` for the next page. A filter that matches nothing gives an empty list, so check
+  the ID or email before you read it as none.
+
+
+  [API reference](https://cloud-api.docs.temporal.io/http/)'
+examples:
+  read:
+    path: account.getIdentity
+    title: Check the connection
+    args: {}
+apiExamples:
+  account.getIdentity:
+    args: {}
+  account.get:
+    args: {}
+  account.update:
+    args:
+      body:
+        spec:
+          metrics:
+            acceptedClientCa: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCg==
+          authenticationSettings:
+            restrictSessionLifetimes: true
+        resourceVersion: 3f9a
+  account.listAuditLogs:
+    args:
+      pageSize: 50
+      startTimeInclusive: '2026-12-01T00:00:00Z'
+      endTimeExclusive: '2026-12-02T00:00:00Z'
+  auditSinks.list:
+    args: {}
+  auditSinks.get:
+    args:
+      name: archive
+  auditSinks.create:
+    args:
+      body:
+        spec:
+          name: audit
+          enabled: true
+          kinesisSink:
+            roleName: temporal-audit
+            destinationUri: arn:aws:kinesis:us-west-2:123456789012:stream/audit
+            region: us-west-2
+  auditSinks.update:
+    args:
+      name: archive
+      body:
+        spec:
+          enabled: true
+          kinesisSink:
+            roleName: temporal-audit
+            destinationUri: arn:aws:kinesis:us-west-2:123456789012:stream/audit
+            region: us-west-2
+        resourceVersion: 3f9a
+  auditSinks.remove:
+    args:
+      name: archive
+      resourceVersion: 3f9a
+  auditSinks.validate:
+    args:
+      body:
+        spec:
+          name: audit
+          enabled: true
+          kinesisSink:
+            roleName: temporal-audit
+            destinationUri: arn:aws:kinesis:us-west-2:123456789012:stream/audit
+            region: us-west-2
+  namespaces.list:
+    args:
+      pageSize: 50
+  namespaces.get:
+    args:
+      namespace: orders.a1b2c
+  namespaces.create:
+    args:
+      body:
+        spec:
+          name: orders
+          replicas:
+          - region: aws-us-west-2
+          retentionDays: 30
+          apiKeyAuth:
+            enabled: true
+          lifecycle:
+            enableDeleteProtection: true
+        tags:
+          team: orders
+  namespaces.update:
+    args:
+      namespace: orders.a1b2c
+      body:
+        spec:
+          name: orders
+          replicas:
+          - region: aws-us-west-2
+          retentionDays: 60
+          apiKeyAuth:
+            enabled: true
+          lifecycle:
+            enableDeleteProtection: true
+          mtlsAuth:
+            enabled: true
+            acceptedClientCa: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCg==
+          connectivityRuleIds:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          capacitySpec:
+            onDemand: {}
+        resourceVersion: 3f9a
+  namespaces.remove:
+    args:
+      namespace: orders.a1b2c
+      resourceVersion: 3f9a
+  namespaces.getCapacity:
+    args:
+      namespace: orders.a1b2c
+  namespaces.updateTags:
+    args:
+      namespace: orders.a1b2c
+      body:
+        tagsToUpsert:
+          team: orders
+        tagsToRemove:
+        - old
+  namespaces.renameSearchAttribute:
+    args:
+      namespace: orders.a1b2c
+      body:
+        existingCustomSearchAttributeName: Customer
+        newCustomSearchAttributeName: CustomerId
+        resourceVersion: 3f9a
+  namespaces.addRegion:
+    args:
+      namespace: orders.a1b2c
+      body:
+        region: aws-us-east-1
+        resourceVersion: 3f9a
+  namespaces.removeRegion:
+    args:
+      namespace: orders.a1b2c
+      region: aws-us-west-2
+      resourceVersion: 3f9a
+  namespaces.failover:
+    args:
+      namespace: orders.a1b2c
+      body:
+        region: aws-us-east-1
+  namespaces.move:
+    args:
+      namespace: orders.a1b2c
+      body:
+        destinationProjectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        expectedSourceProjectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        ruleIds:
+          connectivityRuleIds:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        resourceVersion: 3f9a
+  namespaces.listUsers:
+    args:
+      namespace: orders.a1b2c
+  namespaces.listServiceAccounts:
+    args:
+      namespace: orders.a1b2c
+  namespaces.listGroups:
+    args:
+      namespace: orders.a1b2c
+  namespaces.setUserAccess:
+    args:
+      namespace: orders.a1b2c
+      userId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        access:
+          permission: PERMISSION_READ
+        resourceVersion: 3f9a
+  namespaces.setServiceAccountAccess:
+    args:
+      namespace: orders.a1b2c
+      serviceAccountId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        access:
+          permission: PERMISSION_READ
+        resourceVersion: 3f9a
+  namespaces.setGroupAccess:
+    args:
+      namespace: orders.a1b2c
+      groupId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        access:
+          permission: PERMISSION_READ
+        resourceVersion: 3f9a
+  rateLimits.list:
+    args:
+      namespace: orders.a1b2c
+  rateLimits.get:
+    args:
+      namespace: orders.a1b2c
+      callerRateLimitId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  rateLimits.create:
+    args:
+      namespace: orders.a1b2c
+      body:
+        spec:
+          namespaceLimit:
+            namespaceId: web.a1b2c
+            rps: 100
+  rateLimits.update:
+    args:
+      namespace: orders.a1b2c
+      callerRateLimitId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        spec:
+          namespaceLimit:
+            namespaceId: web.a1b2c
+            rps: 100
+        resourceVersion: 3f9a
+  rateLimits.remove:
+    args:
+      namespace: orders.a1b2c
+      callerRateLimitId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resourceVersion: 3f9a
+  exportSinks.list:
+    args:
+      namespace: orders.a1b2c
+  exportSinks.get:
+    args:
+      namespace: orders.a1b2c
+      name: archive
+  exportSinks.create:
+    args:
+      namespace: orders.a1b2c
+      body:
+        spec:
+          name: archive
+          enabled: true
+          s3:
+            roleName: temporal-export
+            bucketName: histories
+            region: us-west-2
+            awsAccountId: '123456789012'
+  exportSinks.update:
+    args:
+      namespace: orders.a1b2c
+      name: archive
+      body:
+        spec:
+          enabled: true
+          s3:
+            roleName: temporal-export
+            bucketName: histories
+            region: us-west-2
+            awsAccountId: '123456789012'
+        resourceVersion: 3f9a
+  exportSinks.remove:
+    args:
+      namespace: orders.a1b2c
+      name: archive
+      resourceVersion: 3f9a
+  exportSinks.validate:
+    args:
+      namespace: orders.a1b2c
+      body:
+        spec:
+          name: archive
+          enabled: true
+          s3:
+            roleName: temporal-export
+            bucketName: histories
+            region: us-west-2
+            awsAccountId: '123456789012'
+  connectivityRules.list:
+    args: {}
+  connectivityRules.get:
+    args:
+      connectivityRuleId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  connectivityRules.create:
+    args:
+      body:
+        spec:
+          privateRule:
+            connectionId: vpce-0123456789abcdef0
+            region: aws-us-west-2
+  connectivityRules.remove:
+    args:
+      connectivityRuleId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resourceVersion: 3f9a
+  nexusEndpoints.list:
+    args: {}
+  nexusEndpoints.get:
+    args:
+      endpointId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  nexusEndpoints.create:
+    args:
+      body:
+        spec:
+          name: payments
+          targetSpec:
+            workerTargetSpec:
+              namespaceId: orders.a1b2c
+              taskQueue: payments
+          policySpecs:
+          - allowedCloudNamespacePolicySpec:
+              namespaceId: web.a1b2c
+  nexusEndpoints.update:
+    args:
+      endpointId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        spec:
+          name: payments
+          targetSpec:
+            workerTargetSpec:
+              namespaceId: orders.a1b2c
+              taskQueue: payments
+          policySpecs:
+          - allowedCloudNamespacePolicySpec:
+              namespaceId: web.a1b2c
+        resourceVersion: 3f9a
+  nexusEndpoints.remove:
+    args:
+      endpointId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resourceVersion: 3f9a
+  nexusEndpoints.move:
+    args:
+      endpointId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        destinationProjectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        expectedSourceProjectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        resourceVersion: 3f9a
+  users.list:
+    args: {}
+  users.get:
+    args:
+      userId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  users.create:
+    args:
+      body:
+        spec:
+          email: sam@example.org
+          access:
+            accountAccess:
+              role: ROLE_DEVELOPER
+            namespaceAccesses:
+              orders.a1b2c:
+                permission: PERMISSION_WRITE
+  users.update:
+    args:
+      userId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        spec:
+          email: sam@example.org
+          access:
+            accountAccess:
+              role: ROLE_DEVELOPER
+            namespaceAccesses:
+              orders.a1b2c:
+                permission: PERMISSION_WRITE
+        resourceVersion: 3f9a
+  users.remove:
+    args:
+      userId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resourceVersion: 3f9a
+  groups.list:
+    args: {}
+  groups.get:
+    args:
+      groupId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  groups.listMembers:
+    args:
+      groupId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  groups.create:
+    args:
+      body:
+        spec:
+          displayName: Orders team
+          access:
+            accountAccess:
+              role: ROLE_DEVELOPER
+            namespaceAccesses:
+              orders.a1b2c:
+                permission: PERMISSION_WRITE
+          cloudGroup: {}
+  groups.update:
+    args:
+      groupId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        spec:
+          displayName: Orders team
+          access:
+            accountAccess:
+              role: ROLE_DEVELOPER
+            namespaceAccesses:
+              orders.a1b2c:
+                permission: PERMISSION_WRITE
+          cloudGroup: {}
+        resourceVersion: 3f9a
+  groups.remove:
+    args:
+      groupId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resourceVersion: 3f9a
+  groups.addMember:
+    args:
+      groupId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        memberId:
+          userId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  groups.removeMember:
+    args:
+      groupId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        memberId:
+          userId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  serviceAccounts.list:
+    args: {}
+  serviceAccounts.get:
+    args:
+      serviceAccountId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  serviceAccounts.create:
+    args:
+      body:
+        spec:
+          name: deployer
+          description: Runs the pipeline
+          access:
+            accountAccess:
+              role: ROLE_DEVELOPER
+            namespaceAccesses:
+              orders.a1b2c:
+                permission: PERMISSION_WRITE
+  serviceAccounts.update:
+    args:
+      serviceAccountId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        spec:
+          name: deployer
+          description: Runs the pipeline
+          access:
+            accountAccess:
+              role: ROLE_DEVELOPER
+            namespaceAccesses:
+              orders.a1b2c:
+                permission: PERMISSION_WRITE
+        resourceVersion: 3f9a
+  serviceAccounts.remove:
+    args:
+      serviceAccountId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resourceVersion: 3f9a
+  apiKeys.list:
+    args: {}
+  apiKeys.get:
+    args:
+      keyId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  apiKeys.create:
+    args:
+      body:
+        spec:
+          ownerId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          ownerType: OWNER_TYPE_SERVICE_ACCOUNT
+          displayName: pipeline
+          expiryTime: '2027-06-01T00:00:00Z'
+  apiKeys.update:
+    args:
+      keyId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        spec:
+          ownerId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          ownerType: OWNER_TYPE_SERVICE_ACCOUNT
+          displayName: orders pipeline
+          expiryTime: '2027-06-01T00:00:00Z'
+          disabled: false
+        resourceVersion: 3f9a
+  apiKeys.remove:
+    args:
+      keyId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resourceVersion: 3f9a
+  customRoles.list:
+    args: {}
+  customRoles.get:
+    args:
+      roleId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  customRoles.create:
+    args:
+      body:
+        spec:
+          name: Namespace reader
+          permissions:
+          - resources:
+              resourceType: namespace
+              allowAll: true
+            actions:
+            - read
+  customRoles.update:
+    args:
+      roleId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        spec:
+          name: Namespace reader
+          permissions:
+          - resources:
+              resourceType: namespace
+              allowAll: true
+            actions:
+            - read
+        resourceVersion: 3f9a
+  customRoles.remove:
+    args:
+      roleId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resourceVersion: 3f9a
+  projects.list:
+    args: {}
+  projects.get:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  projects.create:
+    args:
+      body:
+        spec:
+          displayName: Shop
+          description: Everything the shop runs
+  projects.update:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        spec:
+          displayName: Shop
+          description: Everything the shop runs
+          lifecycle:
+            enableDeleteProtection: true
+        resourceVersion: 3f9a
+  projects.remove:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resourceVersion: 3f9a
+  projects.listUsers:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  projects.listServiceAccountAccess:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  projects.listServiceAccounts:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  projects.listGroups:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  projects.setUserAccess:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      userId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        access:
+          role: PROJECT_ROLE_READ
+        resourceVersion: 3f9a
+  projects.setServiceAccountAccess:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      serviceAccountId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        access:
+          role: PROJECT_ROLE_READ
+        resourceVersion: 3f9a
+  projects.setGroupAccess:
+    args:
+      projectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      groupId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        access:
+          role: PROJECT_ROLE_READ
+        resourceVersion: 3f9a
+  regions.list:
+    args: {}
+  regions.get:
+    args:
+      region: aws-us-west-2
+  operations.get:
+    args:
+      asyncOperationId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  billingReports.create:
+    args:
+      body:
+        spec:
+          startTimeInclusive: '2026-11-01T00:00:00Z'
+          endTimeExclusive: '2026-12-01T00:00:00Z'
+          granularity: BILLING_REPORT_GRANULARITY_DAILY
+  billingReports.get:
+    args:
+      billingReportId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
