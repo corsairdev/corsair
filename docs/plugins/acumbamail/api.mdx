@@ -1,0 +1,2137 @@
+---
+title: "Acumbamail API reference"
+sidebarTitle: "API"
+description: "API reference for the Acumbamail plugin in Corsair: every `acumbamail.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Automations
+
+### activate
+
+`automations.activate`
+
+Turn an automation on. From then on it messages the people it applies to. The reply is true when it is on now. false means that it is not on: it needs a paid account, room in the plan and a published version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acumbamail.api.automations.activate({ automation_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string \| number` | Yes | ID of the automation. |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+### get
+
+`automations.get`
+
+Get one automation with its steps and results.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.automations.get({ automation_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string \| number` | Yes | ID of the automation. |
+| `metrics` | `boolean` | No | false leaves the numbers out. |
+| `range` | `7d \| 30d \| 6m \| alltime` | No | Period of the numbers. 7d when left out. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### getPersonHistory
+
+`automations.getPersonHistory`
+
+Get the way of one person through an automation.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.automations.getPersonHistory({ automation_id: 25, identity: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string \| number` | Yes | ID of the automation. |
+| `channel` | `email \| sms \| whatsapp` | No | How the person is reached. email when left out. |
+| `identity` | `string` | Yes | Email address of the person, or the phone number for sms and whatsapp. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### list
+
+`automations.list`
+
+List automations.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.automations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Only automations with this in their name. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### pause
+
+`automations.pause`
+
+Turn an automation off. The reply is false when it is off now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acumbamail.api.automations.pause({ automation_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string \| number` | Yes | ID of the automation. |
+| `policy` | `drain \| cancel` | No | What happens to people who are in it. drain: they finish. cancel: they stop at once. When left out, the setting of the automation counts. |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+### removePerson
+
+`automations.removePerson`
+
+Take a person out of an automation they are in, so that it stops for them. The reply is how many runs ended, 0 when they were not in it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.automations.removePerson({ automation_id: 25, identity: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string \| number` | Yes | ID of the automation. |
+| `channel` | `email \| sms \| whatsapp` | No | How the person is reached. email when left out. |
+| `identity` | `string` | Yes | Email address of the person, or the phone number for sms and whatsapp. |
+
+
+
+**Output:** `number`
+
+
+---
+
+## Campaigns
+
+### get
+
+`campaigns.get`
+
+Get the basic facts of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.get({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### getOpensByBrowser
+
+`campaigns.getOpensByBrowser`
+
+Get the opens of a campaign by browser.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.getOpensByBrowser({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### getOpensByCountry
+
+`campaigns.getOpensByCountry`
+
+Get the opens of a campaign by country.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.getOpensByCountry({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### getOpensByProvider
+
+`campaigns.getOpensByProvider`
+
+Get the opens of a campaign by mail provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.getOpensByProvider({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### getOpensBySystem
+
+`campaigns.getOpensBySystem`
+
+Get the opens of a campaign by operating system.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.getOpensBySystem({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### getTotals
+
+`campaigns.getTotals`
+
+Get the results of a campaign: delivered, opened, clicked, bounced, complaints and unsubscribed.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.getTotals({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_delivered` | `number \| string \| null` | No | — |
+| `opened` | `number \| string \| null` | No | — |
+| `unopened` | `number \| string \| null` | No | — |
+| `hard_bounces` | `number \| string \| null` | No | — |
+| `soft_bounces` | `number \| string \| null` | No | — |
+| `complaints` | `number \| string \| null` | No | — |
+| `unsubscribes` | `number \| string \| null` | No | — |
+| `emails_to_send` | `number \| string \| null` | No | — |
+| `unique_clicks` | `number \| string \| null` | No | — |
+| `total_clicks` | `number \| string \| null` | No | — |
+| `campaign_url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`campaigns.list`
+
+List campaigns, newest or by period and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Only campaigns from then on. |
+| `end_date` | `string` | No | Only campaigns until then. |
+| `date_field` | `created \| sent` | No | Which date counts. created when left out. |
+| `status` | `Editing \| Scheduled \| Sent \| Autoresponder-active \| Autoresponder-paused \| TestAB-in-progress \| Automation` | No | Only campaigns with this status. |
+| `complete_json` | `boolean` | No | true returns more about each campaign than its name. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listClicks
+
+`campaigns.listClicks`
+
+List who clicked in a campaign and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.listClicks({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listLinks
+
+`campaigns.listLinks`
+
+List the links of a campaign and who clicked each.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.listLinks({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listOpeners
+
+`campaigns.listOpeners`
+
+List who opened a campaign and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.listOpeners({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `exclude_clickers` | `boolean` | No | true leaves out people who clicked too. |
+| `block_index` | `number` | No | Block of 10,000 people, from 0. Everyone when left out. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listPublic
+
+`campaigns.listPublic`
+
+List sent campaigns with their public address and thumbnail, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.listPublic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | Only campaigns with this label. |
+| `list_id` | `string \| number` | No | Only campaigns to this list. |
+| `year` | `number` | No | Only campaigns of this year. |
+| `month` | `number` | No | Only campaigns of this month, with year. |
+| `page` | `number` | No | Page number, from 1. |
+| `page_size` | `number` | No | Campaigns per page. 100 when left out. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listSoftBounces
+
+`campaigns.listSoftBounces`
+
+List the soft bounces of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.campaigns.listSoftBounces({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### send
+
+`campaigns.send`
+
+Send an email campaign to whole lists or segments, at once or at date_send. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.campaigns.send({
+	name: 'June news',
+	from_name: 'Ann Lee',
+	from_email: 'ann@example.org',
+	subject: 'News',
+	lists: [1138335, 's123'],
+	content: '<p>Hello</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name inside the account. |
+| `from_name` | `string` | Yes | Name of the sender. |
+| `from_email` | `string` | Yes | Address of the sender. |
+| `subject` | `string` | Yes | Subject. |
+| `lists` | `(number \| string)[]` | Yes | IDs of the lists. For a segment write s and its ID, such as s123. Not a list and a segment of it, and not two segments of one list. |
+| `date_send` | `string` | No | When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed. |
+| `https` | `boolean` | No | true uses https in tracking links. It needs a DNS record for the IP address of Acumbamail first. |
+| `content` | `string` | Yes | HTML of the email. |
+| `tracking_urls` | `boolean` | No | Track clicks on links. true when left out. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### sendTemplate
+
+`campaigns.sendTemplate`
+
+Send an email campaign with a saved template to whole lists or segments, at once or at date_send. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.campaigns.sendTemplate({
+	name: 'June news',
+	from_name: 'Ann Lee',
+	from_email: 'ann@example.org',
+	subject: 'News',
+	lists: [1138335],
+	template_id: 8974913,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name inside the account. |
+| `from_name` | `string` | Yes | Name of the sender. |
+| `from_email` | `string` | Yes | Address of the sender. |
+| `subject` | `string` | Yes | Subject. |
+| `lists` | `(number \| string)[]` | Yes | IDs of the lists. For a segment write s and its ID, such as s123. Not a list and a segment of it, and not two segments of one list. |
+| `date_send` | `string` | No | When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed. |
+| `https` | `boolean` | No | true uses https in tracking links. It needs a DNS record for the IP address of Acumbamail first. |
+| `template_id` | `string \| number` | Yes | ID of the template. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Emails
+
+### getCredits
+
+`emails.getCredits`
+
+Get the credits for transactional email that are left.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.emails.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### getStatus
+
+`emails.getStatus`
+
+Get the status of a transactional email. 0: not sent. 1: sent. 2: opened. 3: error. -1: soft bounce, being sent again. -2: hard bounce. -3: soft bounce, given up. -4: complaint.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.emails.getStatus({ email_key: 'abc123emailkey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_key` | `string \| number` | Yes | Key of the email, from emails.send. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### send
+
+`emails.send`
+
+Send one transactional email, at once or at program_date. The reply is the key of the email, for emails.getStatus. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.emails.send({
+	from_email: 'ann@example.org',
+	to_email: 'bob@example.org',
+	subject: 'Your order',
+	body: '<p>Hello</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_email` | `string` | Yes | Address of the sender. |
+| `to_email` | `string` | Yes | Address of the recipient. |
+| `cc_email` | `string` | No | Address that gets a copy. |
+| `bcc_email` | `string` | No | Address that gets a hidden copy. |
+| `subject` | `string` | Yes | Subject. |
+| `body` | `string` | No | HTML of the email. Give this or template_id. |
+| `template_id` | `string \| number` | No | ID of the template to send. |
+| `merge_tags` | `Record<string, string \| number>` | No | Values for the tags in the template. |
+| `category` | `string` | No | Category. |
+| `program_date` | `string` | No | When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed. |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+### sendCertified
+
+`emails.sendCertified`
+
+Send a certified email, at once or at program_date. The reply is the key of the email, for emails.getStatus. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.emails.sendCertified({
+	from_email: 'ann@example.org',
+	to_email: 'bob@example.org',
+	subject: 'Your order',
+	body: '<p>Hello</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_email` | `string` | Yes | Address of the sender. |
+| `to_email` | `string` | Yes | Address of the recipient. |
+| `cc_email` | `string` | No | Address that gets a copy. |
+| `bcc_email` | `string` | No | Address that gets a hidden copy. |
+| `subject` | `string` | Yes | Subject. |
+| `body` | `string` | No | HTML of the email. Give this or template_id. |
+| `template_id` | `string \| number` | No | ID of the template to send. |
+| `merge_tags` | `Record<string, string \| number>` | No | Values for the tags in the template. |
+| `category` | `string` | No | Category. |
+| `program_date` | `string` | No | When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed. |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+### sendMany
+
+`emails.sendMany`
+
+Send several transactional emails with one call. The reply has the key of each email. A sentence in place of a key means that this email may not have been sent. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.emails.sendMany({
+	messages: [{
+		from_email: 'ann@example.org',
+		to_email: 'bob@example.org',
+		subject: 'Your order',
+		body: '<p>Hello</p>',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | The emails to send. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  from_email: string,
+  to_email: string,
+  cc_email?: string,
+  bcc_email?: string,
+  subject: string,
+  body?: string,
+  template_id?: string | number,
+  merge_tags?: Record<string, string | number>,
+  category?: string,
+  program_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## Fields
+
+### create
+
+`fields.create`
+
+Add a field to a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.acumbamail.api.fields.create({ list_id: 25, field_name: 'birthday', field_type: 'text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `field_name` | `string` | Yes | Name of the new field. |
+| `field_type` | `text \| boolean \| integer \| decimal \| time \| email \| longText \| ip \| url` | Yes | Type of the field. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`fields.list`
+
+List the fields of a list with ID, merge tag, name, type, options and visibility.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.fields.list({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listMergeTags
+
+`fields.listMergeTags`
+
+Get the type of each field of a list, by merge tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.fields.listMergeTags({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listTypes
+
+`fields.listTypes`
+
+Get the type of each field of a list, by field name.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.fields.listTypes({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## Lists
+
+### clear
+
+`lists.clear`
+
+Remove every subscriber from a list. It goes on in the background. lists.getStats shows 0 for total_subscribers when it is done.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.lists.clear({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`lists.create`
+
+Create a subscriber list.
+
+**Risk:** `write`
+
+```ts
+await corsair.acumbamail.api.lists.create({
+	sender_email: 'news@example.org',
+	name: 'Newsletter',
+	company: 'Acme',
+	country: 'Spain',
+	city: 'Madrid',
+	address: 'Calle Mayor 1',
+	phone: '+34600000000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_email` | `string` | Yes | Address that notices about the list come from. |
+| `name` | `string` | Yes | Name of the list. |
+| `company` | `string` | Yes | Company the list belongs to. |
+| `country` | `string` | Yes | Country of the company. |
+| `city` | `string` | Yes | City of the company. |
+| `address` | `string` | Yes | Street address of the company. |
+| `phone` | `string` | Yes | Phone number of the company. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  list_id: number | string
+} | {
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Delete a list with its subscribers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.lists.delete({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### getCampaignActivity
+
+`lists.getCampaignActivity`
+
+Get what each person on a list did with each campaign, 100 people at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.lists.getCampaignActivity({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `block_index` | `number` | No | Block of 100 people, from 0. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### getStats
+
+`lists.getStats`
+
+Get the size of a list and its averages for opens, clicks and bounces over the last 20 campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.lists.getStats({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `create_date` | `string \| number \| null` | No | — |
+| `total_subscribers` | `number \| string \| null` | No | — |
+| `unsubscribed_subscribers` | `number \| string \| null` | No | — |
+| `hard_bounced_subscribers` | `number \| string \| null` | No | — |
+| `spam_subscribers` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### getStatsByDate
+
+`lists.getStatsByDate`
+
+Get the totals of the campaigns sent to a list in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.lists.getStatsByDate({ list_id: 25, date_from: '2027-06-01', date_to: '2027-06-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `date_from` | `string` | Yes | First day. |
+| `date_to` | `string` | Yes | Last day. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### list
+
+`lists.list`
+
+List the subscriber lists, by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.lists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  name?: string | number | null,
+  description?: string | number | null
+}> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForms
+
+`lists.listForms`
+
+List the sign-up forms of a list, by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.lists.listForms({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listSegments
+
+`lists.listSegments`
+
+List the segments of a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.lists.listSegments({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## Sms
+
+### get
+
+`sms.get`
+
+Get one text message with its status.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.sms.get({ sms_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_id` | `string \| number` | Yes | ID of the text message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `sent_at` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `delivered_at` | `string \| number \| null` | No | — |
+| `sms_content` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getCredits
+
+`sms.getCredits`
+
+Get the SMS credits that are left.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.sms.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listCampaignRecipients
+
+`sms.listCampaignRecipients`
+
+List who got an SMS campaign, with the status for each person.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.sms.listCampaignRecipients({ sms_campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_campaign_id` | `string \| number` | Yes | ID of the SMS campaign. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listCampaigns
+
+`sms.listCampaigns`
+
+List SMS campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.sms.listCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Only campaigns made from this day on. |
+| `end_date` | `string` | No | Only campaigns made until this day. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  sent_date?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listQuickRecipients
+
+`sms.listQuickRecipients`
+
+List who got single texts in a period, with the ID and status of each text.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.sms.listQuickRecipients({ start_date: '2027-06-01 00:00', end_date: '2027-06-30 23:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | From. Acumbamail does not say in which time zone it reads this. |
+| `end_date` | `string` | Yes | Until. Acumbamail does not say in which time zone it reads this. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### send
+
+`sms.send`
+
+Send text messages. Each one uses SMS credits. In the reply, status 0 means sent and 1 means refused, with the reason.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.sms.send({
+	messages: [{ recipient: '+34600000000', body: 'Your table is ready.', sender: 'Acme' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | The texts to send. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  recipient: string,
+  body: string,
+  sender: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  status?: number | string | null,
+  error?: string | number | null,
+  credits?: number | string | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscribers
+
+### add
+
+`subscribers.add`
+
+Add a person to a list. No confirmation email is asked for, so add only people who agreed. It does not ask Acumbamail to change someone who is there. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message the person.
+
+**Risk:** `write`
+
+```ts
+await corsair.acumbamail.api.subscribers.add({
+	list_id: 1138335,
+	merge_fields: { email: 'ann@example.org', name: 'Ann' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `merge_fields` | `Record<string, string \| number>` | Yes | Values by merge tag, such as email and name. fields.listMergeTags gives the tags of a list. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  email?: string | number | null,
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### addMany
+
+`subscribers.addMany`
+
+Add up to 1000 people to a list. The reply gives an ID or an error for each one. It does not ask Acumbamail to change people who are there. Add only people who agreed. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message them.
+
+**Risk:** `write`
+
+```ts
+await corsair.acumbamail.api.subscribers.addMany({
+	list_id: 1138335,
+	subscribers_data: [{ email: 'ann@example.org', name: 'Ann' }, { email: 'bob@example.org' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `subscribers_data` | `Record<string, string \| number>[]` | Yes | Up to 1000 people, each with values by merge tag, such as &#123;"email": "ann@example.org"&#125;. |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+### addWithConfirmation
+
+`subscribers.addWithConfirmation`
+
+Add a person to a list and send them an email to confirm it. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acumbamail.api.subscribers.addWithConfirmation({
+	list_id: 1138335,
+	merge_fields: { email: 'ann@example.org', name: 'Ann' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `merge_fields` | `Record<string, string \| number>` | Yes | Values by merge tag, such as email and name. fields.listMergeTags gives the tags of a list. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  email?: string | number | null,
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`subscribers.delete`
+
+Remove a person from a list with their data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.subscribers.delete({ list_id: 25, email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `email` | `string` | Yes | Email address of the person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number` | Yes | — |
+
+
+
+---
+
+### deleteMany
+
+`subscribers.deleteMany`
+
+Remove people from a list with their data. The reply gives the outcome for each email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acumbamail.api.subscribers.deleteMany({
+	list_id: 25,
+	email_list: ['ann@example.org', 'bob@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `email_list` | `string[]` | Yes | Email addresses to remove. |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| true`
+
+
+---
+
+### get
+
+`subscribers.get`
+
+Get one person on a list with their status and fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.subscribers.get({ list_id: 25, subscriber: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `subscriber` | `string` | Yes | Email address of the person. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  email?: string | number | null,
+  status?: string | number | null,
+  create_date?: string | number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`subscribers.list`
+
+List the people on a list, 10,000 at a time, by email.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.subscribers.list({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `status` | `0 \| 1 \| 2 \| 3 \| 4` | No | Only people with this status. 0: active. 1: not verified yet. 2: unsubscribed. 3: hard bounce. 4: complained. |
+| `block_index` | `number` | No | Block of 10,000 people, from 0. |
+| `all_fields` | `boolean` | No | true returns every field of each person. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  email?: string | number | null,
+  status?: string | number | null,
+  create_date?: string | number | null
+}> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listInactive
+
+`subscribers.listInactive`
+
+List the people of the whole account who unsubscribed, complained or bounced in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.subscribers.listInactive({ date_from: '2027-06-01', date_to: '2027-06-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `string` | Yes | First day. |
+| `date_to` | `string` | Yes | Last day. |
+| `full_info` | `boolean` | No | true adds why and when. Reason 1: hard bounce. 2: complaint. 3: unsubscribed. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### search
+
+`subscribers.search`
+
+Find a person by email in every list.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.subscribers.search({ subscriber: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber` | `string` | Yes | Email address of the person. |
+
+
+
+**Output:** `object[] \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  status?: string | number | null,
+  create_date?: string | number | null,
+  list_id?: string | number | null
+}[] | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unsubscribe
+
+`subscribers.unsubscribe`
+
+Unsubscribe a person from a list. They get no more campaigns to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acumbamail.api.subscribers.unsubscribe({ list_id: 25, email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `email` | `string` | Yes | Email address of the person. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### update
+
+`subscribers.update`
+
+Change the fields of a person on a list. A person who is not there is added, and automations of the account may message them. Acumbamail does not say what this does for someone who unsubscribed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acumbamail.api.subscribers.update({
+	list_id: 1138335,
+	merge_fields: { email: 'ann@example.org', name: 'Ann' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `merge_fields` | `Record<string, string \| number>` | Yes | Values by merge tag, such as email and name. fields.listMergeTags gives the tags of a list. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  email?: string | number | null,
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateMany
+
+`subscribers.updateMany`
+
+Change the fields of up to 1000 people on a list. The reply gives an ID or an error for each one. People who are not there are added, and automations of the account may message them. Acumbamail does not say what this does for someone who unsubscribed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acumbamail.api.subscribers.updateMany({
+	list_id: 1138335,
+	subscribers_data: [{ email: 'ann@example.org', name: 'Ann' }, { email: 'bob@example.org' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `subscribers_data` | `Record<string, string \| number>[]` | Yes | Up to 1000 people, each with values by merge tag, such as &#123;"email": "ann@example.org"&#125;. |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+Create a template from HTML or from the Bee editor.
+
+**Risk:** `write`
+
+```ts
+await corsair.acumbamail.api.templates.create({ template_name: 'Welcome', html_content: '<p>Hello</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Name. |
+| `html_content` | `string` | No | HTML of the email. Give this or bee_json. |
+| `bee_json` | `string` | No | Content of the Bee editor, as JSON text. |
+| `custom_category` | `string` | No | Category. |
+| `subject` | `string` | No | Subject. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### duplicate
+
+`templates.duplicate`
+
+Copy a template.
+
+**Risk:** `write`
+
+```ts
+await corsair.acumbamail.api.templates.duplicate({ template_name: 'Welcome, copy', origin_template_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Name of the copy. |
+| `origin_template_id` | `string \| number` | Yes | ID of the template to copy. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  template_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`templates.list`
+
+List the templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  available?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### replace
+
+`templates.replace`
+
+Replace the content of a template. Automations that use it send the new one from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acumbamail.api.templates.replace({ template_name: 'Welcome', id: 25, html_content: '<p>Hello</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Name. |
+| `html_content` | `string` | No | HTML of the email. Give this or bee_json. |
+| `bee_json` | `string` | No | Content of the Bee editor, as JSON text. |
+| `id` | `string \| number` | Yes | ID of the template to change. |
+| `custom_category` | `string` | No | Category. |
+| `subject` | `string` | No | Subject. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhooks
+
+### getForEmail
+
+`webhooks.getForEmail`
+
+Get the webhook of transactional email. Only the host of its address is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.webhooks.getForEmail({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  active?: boolean | number | string | null,
+  subscribes?: boolean | number | string | null,
+  unsubscribes?: boolean | number | string | null,
+  delivered?: boolean | number | string | null,
+  hard_bounces?: boolean | number | string | null,
+  soft_bounces?: boolean | number | string | null,
+  complaints?: boolean | number | string | null,
+  opens?: boolean | number | string | null,
+  clicks?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getForList
+
+`webhooks.getForList`
+
+Get the webhook of a list. Only the host of its address is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.acumbamail.api.webhooks.getForList({ list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  active?: boolean | number | string | null,
+  subscribes?: boolean | number | string | null,
+  unsubscribes?: boolean | number | string | null,
+  delivered?: boolean | number | string | null,
+  hard_bounces?: boolean | number | string | null,
+  soft_bounces?: boolean | number | string | null,
+  complaints?: boolean | number | string | null,
+  opens?: boolean | number | string | null,
+  clicks?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setForEmail
+
+`webhooks.setForEmail`
+
+Set the web address that gets the events of transactional email. It takes the place of the one there. Acumbamail does not sign what it sends. Say true or false for every kind of event: Acumbamail does not say what happens to one that is left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acumbamail.api.webhooks.setForEmail({
+	callback_url: 'https://example.org/hook',
+	delivered: true,
+	hard_bounce: true,
+	soft_bounce: false,
+	complain: true,
+	opens: false,
+	click: false,
+	active: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | Yes | HTTPS address that gets the events. |
+| `delivered` | `boolean` | Yes | Emails that arrive. |
+| `hard_bounce` | `boolean` | Yes | Hard bounces. |
+| `soft_bounce` | `boolean` | Yes | Soft bounces. |
+| `complain` | `boolean` | Yes | Complaints. |
+| `opens` | `boolean` | Yes | Opens. |
+| `click` | `boolean` | Yes | Clicks. |
+| `active` | `boolean` | Yes | true turns the webhook on, false off. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setForList
+
+`webhooks.setForList`
+
+Set the web address that gets the events of a list. It takes the place of the one there. Acumbamail does not sign what it sends. Say true or false for every kind of event: Acumbamail does not say what happens to one that is left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acumbamail.api.webhooks.setForList({
+	list_id: 25,
+	callback_url: 'https://example.org/hook',
+	subscribes: true,
+	unsubscribes: true,
+	hard_bounce: true,
+	soft_bounce: false,
+	complain: true,
+	opens: false,
+	click: false,
+	active: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | ID of the list. |
+| `callback_url` | `string` | Yes | HTTPS address that gets the events. |
+| `subscribes` | `boolean` | Yes | People who subscribe. |
+| `unsubscribes` | `boolean` | Yes | People who unsubscribe. |
+| `hard_bounce` | `boolean` | Yes | Hard bounces. |
+| `soft_bounce` | `boolean` | Yes | Soft bounces. |
+| `complain` | `boolean` | Yes | Complaints. |
+| `opens` | `boolean` | Yes | Opens. |
+| `click` | `boolean` | Yes | Clicks. |
+| `active` | `boolean` | Yes | true turns the webhook on, false off. |
+
+
+
+**Output:** `number \| string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | string | {
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
