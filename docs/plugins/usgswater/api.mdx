@@ -121,11 +121,11 @@ await corsair.usgswater.api.locations.search({ text: 'potomac', site_type: 'ST',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `text` | `string` | No | Words from the name, number, state, county or kind of the station. All have to match. |
+| `text` | `string` | No | Words from the name, number, state, county or kind of the station. All have to match, and words with a comma between them match any one. |
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `state` | `string` | No | Full name of the state, such as Colorado. |
-| `county` | `string` | No | Full name of the county, such as Boulder County. |
-| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest. |
+| `state` | `string` | No | Name or postal code of the state, such as Colorado or CO. |
+| `county` | `string` | No | Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names. |
+| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest. |
 | `watershed` | `string` | No | Hydrologic unit code (HUC) of the watershed. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 | `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
@@ -155,6 +155,7 @@ await corsair.usgswater.api.locations.search({ text: 'potomac', site_type: 'ST',
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
@@ -254,6 +255,7 @@ await corsair.usgswater.api.parameters.search({ text: 'nitrate', limit: 2 });
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
@@ -314,14 +316,14 @@ await corsair.usgswater.api.quality.getProjects({
 | `detail` | `project \| projectmonitoringlocationweight` | No | project is the projects, projectmonitoringlocationweight how much each station counts in them. Defaults to "project". |
 | `location_ids` | `string[]` | No | Stations, such as USGS-04183500. |
 | `parameters` | `string[]` | No | Parameter codes, such as 00665 for phosphorus. |
-| `characteristics` | `string[]` | No | Names of what was measured, such as Phosphorus. |
-| `groups` | `string[]` | No | Groups, such as Nutrient or Sediment. |
-| `media` | `string[]` | No | What was sampled, such as Water or Sediment. |
+| `characteristics` | `string[]` | No | Names of what was measured, such as Phosphorus. Capitals count: phosphorus finds nothing. quality.getSummary shows the names used at a station. |
+| `groups` | `string[]` | No | Groups: Biological, Information, Microbiological, Nutrient, Physical, Population/Community, Radiochemical, Sediment, Stable Isotopes, Toxicity, or a longer name such as Organics, PFAS and Inorganics, Major, Metals. |
+| `media` | `string[]` | No | What was sampled: Air, Biological tissue, Sediment, Soil, Water or Other. |
 | `from` | `string` | No | Samples taken on or after this date. |
 | `to` | `string` | No | Samples taken on or before this date. |
 | `states` | `string[]` | No | States by FIPS code, such as US:39 for Ohio. |
 | `counties` | `string[]` | No | Counties by FIPS code, such as US:39:125. |
-| `watersheds` | `string[]` | No | Hydrologic unit codes. |
+| `watersheds` | `string[]` | No | Hydrologic unit codes, such as 04100005. A short code includes everything below it. |
 | `site_types` | `string[]` | No | Codes of the kinds of station, such as ST. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 
@@ -354,6 +356,7 @@ await corsair.usgswater.api.quality.getProjects({
 | `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
 | `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
 | `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `note` | `string` | No | — |
 
 
 
@@ -384,14 +387,14 @@ await corsair.usgswater.api.quality.getResults({
 | `detail` | `narrow \| basicphyschem \| fullphyschem \| basicbio \| fullbio \| resultdetectionquantitationlimit \| labsampleprep \| count` | No | Which columns: narrow, basic or full, for chemistry (physchem) or biology (bio). count only counts the results. Defaults to "basicphyschem". |
 | `location_ids` | `string[]` | No | Stations, such as USGS-04183500. |
 | `parameters` | `string[]` | No | Parameter codes, such as 00665 for phosphorus. |
-| `characteristics` | `string[]` | No | Names of what was measured, such as Phosphorus. |
-| `groups` | `string[]` | No | Groups, such as Nutrient or Sediment. |
-| `media` | `string[]` | No | What was sampled, such as Water or Sediment. |
+| `characteristics` | `string[]` | No | Names of what was measured, such as Phosphorus. Capitals count: phosphorus finds nothing. quality.getSummary shows the names used at a station. |
+| `groups` | `string[]` | No | Groups: Biological, Information, Microbiological, Nutrient, Physical, Population/Community, Radiochemical, Sediment, Stable Isotopes, Toxicity, or a longer name such as Organics, PFAS and Inorganics, Major, Metals. |
+| `media` | `string[]` | No | What was sampled: Air, Biological tissue, Sediment, Soil, Water or Other. |
 | `from` | `string` | No | Samples taken on or after this date. |
 | `to` | `string` | No | Samples taken on or before this date. |
 | `states` | `string[]` | No | States by FIPS code, such as US:39 for Ohio. |
 | `counties` | `string[]` | No | Counties by FIPS code, such as US:39:125. |
-| `watersheds` | `string[]` | No | Hydrologic unit codes. |
+| `watersheds` | `string[]` | No | Hydrologic unit codes, such as 04100005. A short code includes everything below it. |
 | `site_types` | `string[]` | No | Codes of the kinds of station, such as ST. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 
@@ -424,6 +427,7 @@ await corsair.usgswater.api.quality.getResults({
 | `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
 | `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
 | `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `note` | `string` | No | — |
 
 
 
@@ -454,14 +458,14 @@ await corsair.usgswater.api.quality.getSamples({
 | `detail` | `sampact \| actmetric \| actgroup \| count` | No | sampact is the samples, actmetric their metrics, actgroup how they are grouped, and count only counts them. Defaults to "sampact". |
 | `location_ids` | `string[]` | No | Stations, such as USGS-04183500. |
 | `parameters` | `string[]` | No | Parameter codes, such as 00665 for phosphorus. |
-| `characteristics` | `string[]` | No | Names of what was measured, such as Phosphorus. |
-| `groups` | `string[]` | No | Groups, such as Nutrient or Sediment. |
-| `media` | `string[]` | No | What was sampled, such as Water or Sediment. |
+| `characteristics` | `string[]` | No | Names of what was measured, such as Phosphorus. Capitals count: phosphorus finds nothing. quality.getSummary shows the names used at a station. |
+| `groups` | `string[]` | No | Groups: Biological, Information, Microbiological, Nutrient, Physical, Population/Community, Radiochemical, Sediment, Stable Isotopes, Toxicity, or a longer name such as Organics, PFAS and Inorganics, Major, Metals. |
+| `media` | `string[]` | No | What was sampled: Air, Biological tissue, Sediment, Soil, Water or Other. |
 | `from` | `string` | No | Samples taken on or after this date. |
 | `to` | `string` | No | Samples taken on or before this date. |
 | `states` | `string[]` | No | States by FIPS code, such as US:39 for Ohio. |
 | `counties` | `string[]` | No | Counties by FIPS code, such as US:39:125. |
-| `watersheds` | `string[]` | No | Hydrologic unit codes. |
+| `watersheds` | `string[]` | No | Hydrologic unit codes, such as 04100005. A short code includes everything below it. |
 | `site_types` | `string[]` | No | Codes of the kinds of station, such as ST. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 
@@ -494,6 +498,7 @@ await corsair.usgswater.api.quality.getSamples({
 | `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
 | `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
 | `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `note` | `string` | No | — |
 
 
 
@@ -532,6 +537,7 @@ await corsair.usgswater.api.quality.getSummary({ location_id: 'USGS-04183500' })
 | `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
 | `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
 | `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `note` | `string` | No | — |
 
 
 
@@ -594,6 +600,7 @@ await corsair.usgswater.api.quality.listLocations({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
@@ -628,7 +635,7 @@ await corsair.usgswater.api.quality.listLocations({
 
 `readings.listAnnualPeaks`
 
-List the highest flow and level of each water year, which runs from October to September.
+List the highest flow and level of each water year, which runs from October to September, oldest first. `local_date` and `local_time` are in the standard time of the station, as on the pages of USGS. `time` is the date in UTC, which can be one day later.
 
 **Risk:** `read`
 
@@ -636,7 +643,6 @@ List the highest flow and level of each water year, which runs from October to S
 await corsair.usgswater.api.readings.listAnnualPeaks({
 	location_ids: ['USGS-01646500'],
 	parameters: ['00060'],
-	limit: 3,
 });
 ```
 
@@ -645,16 +651,15 @@ await corsair.usgswater.api.readings.listAnnualPeaks({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `state` | `string` | No | Full name of the state, such as Colorado. |
-| `county` | `string` | No | Full name of the county, such as Boulder County. |
-| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest. |
+| `state` | `string` | No | Name or postal code of the state, such as Colorado or CO. |
+| `county` | `string` | No | Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names. |
+| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest. |
 | `watershed` | `string` | No | Hydrologic unit code (HUC) of the watershed. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 | `parameters` | `string[]` | No | What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others. |
 | `water_year` | `number` | No | Year the water year ends in. |
-| `newest_first` | `boolean` | No | Newest first. Such a reply has one page only, so raise limit instead of using cursor. |
-| `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
-| `cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
+| `newest_first` | `boolean` | No | Newest first. The default is oldest first. |
+| `limit` | `number` | No | Rows to return, up to 1000. The default is 200. There is no second page, and `cut` says when there may be more. |
 
 <AccordionGroup>
 <Accordion title="area full type">
@@ -680,7 +685,8 @@ await corsair.usgswater.api.readings.listAnnualPeaks({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
-| `next_cursor` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
+| `cut` | `boolean` | Yes | true when there may be more rows than limit |
 
 <AccordionGroup>
 <Accordion title="features full type">
@@ -706,7 +712,9 @@ await corsair.usgswater.api.readings.listAnnualPeaks({
     unit_of_measure?: string | null,
     value?: string | null,
     water_year?: number | null,
-    year?: number | null
+    year?: number | null,
+    local_date?: string | null,
+    local_time?: string | null
   }
 }[]
 ```
@@ -721,14 +729,14 @@ await corsair.usgswater.api.readings.listAnnualPeaks({
 
 `readings.listChannels`
 
-List the width, area and speed of the water measured in a channel during field visits.
+List the width, area and speed of the water measured in a channel during field visits, oldest first. Times are UTC.
 
 **Risk:** `read`
 
 ```ts
 await corsair.usgswater.api.readings.listChannels({
 	location_ids: ['USGS-01646500'],
-	limit: 2,
+	time: '2024-01-01/2024-12-31',
 });
 ```
 
@@ -737,10 +745,9 @@ await corsair.usgswater.api.readings.listChannels({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. |
-| `newest_first` | `boolean` | No | Newest first. Such a reply has one page only, so raise limit instead of using cursor. |
-| `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
-| `cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
+| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z. |
+| `newest_first` | `boolean` | No | Newest first. The default is oldest first. |
+| `limit` | `number` | No | Rows to return, up to 50000. The default is 200. There is no second page, and `cut` says when there may be more. |
 
 
 
@@ -752,7 +759,8 @@ await corsair.usgswater.api.readings.listChannels({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
-| `next_cursor` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
+| `cut` | `boolean` | Yes | true when there may be more rows than limit |
 
 <AccordionGroup>
 <Accordion title="features full type">
@@ -805,7 +813,7 @@ await corsair.usgswater.api.readings.listChannels({
 
 `readings.listContinuous`
 
-List sensor readings, usually one every 15 minutes. Without a time it covers the last year, and one request holds three years at most.
+List sensor readings, usually one every 15 minutes, oldest first. Times are UTC. Without a time it covers the last year, and one request spans 1100 days at most. The default limit holds about three days of one sensor. approval_status Provisional means that the value can still change.
 
 **Risk:** `read`
 
@@ -813,8 +821,7 @@ List sensor readings, usually one every 15 minutes. Without a time it covers the
 await corsair.usgswater.api.readings.listContinuous({
 	location_ids: ['USGS-01646500'],
 	parameters: ['00060'],
-	time: '2024-05-01T00:00:00Z/2024-05-01T03:00:00Z',
-	limit: 3,
+	time: '2024-05-01',
 });
 ```
 
@@ -823,16 +830,15 @@ await corsair.usgswater.api.readings.listContinuous({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `state` | `string` | No | Full name of the state, such as Colorado. |
-| `county` | `string` | No | Full name of the county, such as Boulder County. |
-| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest. |
+| `state` | `string` | No | Name or postal code of the state, such as Colorado or CO. |
+| `county` | `string` | No | Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names. |
+| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest. |
 | `watershed` | `string` | No | Hydrologic unit code (HUC) of the watershed. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 | `parameters` | `string[]` | No | What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others. |
-| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. |
-| `newest_first` | `boolean` | No | Newest first. Such a reply has one page only, so raise limit instead of using cursor. |
-| `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
-| `cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
+| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z. |
+| `newest_first` | `boolean` | No | Newest first. The default is oldest first. |
+| `limit` | `number` | No | Rows to return, up to 50000. The default is 300. There is no second page, and `cut` says when there may be more. |
 
 <AccordionGroup>
 <Accordion title="area full type">
@@ -858,7 +864,8 @@ await corsair.usgswater.api.readings.listContinuous({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
-| `next_cursor` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
+| `cut` | `boolean` | Yes | true when there may be more rows than limit |
 
 <AccordionGroup>
 <Accordion title="features full type">
@@ -896,7 +903,7 @@ await corsair.usgswater.api.readings.listContinuous({
 
 `readings.listDaily`
 
-List daily values, such as the mean flow of each day.
+List daily values, such as the mean flow of each day, oldest first. Days without a value are missing from the list. The default limit holds a year of one series. approval_status Provisional means that the value can still change.
 
 **Risk:** `read`
 
@@ -906,7 +913,6 @@ await corsair.usgswater.api.readings.listDaily({
 	parameters: ['00060'],
 	statistic: '00003',
 	time: '2024-05-01/2024-05-31',
-	limit: 3,
 });
 ```
 
@@ -915,17 +921,16 @@ await corsair.usgswater.api.readings.listDaily({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `state` | `string` | No | Full name of the state, such as Colorado. |
-| `county` | `string` | No | Full name of the county, such as Boulder County. |
-| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest. |
+| `state` | `string` | No | Name or postal code of the state, such as Colorado or CO. |
+| `county` | `string` | No | Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names. |
+| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest. |
 | `watershed` | `string` | No | Hydrologic unit code (HUC) of the watershed. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 | `parameters` | `string[]` | No | What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others. |
 | `statistic` | `string` | No | Which daily figure: 00003 mean, 00001 highest, 00002 lowest. |
 | `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. |
-| `newest_first` | `boolean` | No | Newest first. Such a reply has one page only, so raise limit instead of using cursor. |
-| `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
-| `cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
+| `newest_first` | `boolean` | No | Newest first. The default is oldest first. |
+| `limit` | `number` | No | Rows to return, up to 50000. The default is 400. There is no second page, and `cut` says when there may be more. |
 
 <AccordionGroup>
 <Accordion title="area full type">
@@ -951,7 +956,8 @@ await corsair.usgswater.api.readings.listDaily({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
-| `next_cursor` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
+| `cut` | `boolean` | Yes | true when there may be more rows than limit |
 
 <AccordionGroup>
 <Accordion title="features full type">
@@ -988,7 +994,7 @@ await corsair.usgswater.api.readings.listDaily({
 
 `readings.listField`
 
-List values that people measured by hand on a visit, such as groundwater levels and streamflow.
+List values that people measured by hand on a visit, such as groundwater levels and streamflow, oldest first. Times are UTC. approval_status Provisional means that the value can still change.
 
 **Risk:** `read`
 
@@ -996,7 +1002,7 @@ List values that people measured by hand on a visit, such as groundwater levels 
 await corsair.usgswater.api.readings.listField({
 	location_ids: ['USGS-425957088141001'],
 	parameters: ['72019'],
-	limit: 3,
+	time: '1970-01-01/1980-12-31',
 });
 ```
 
@@ -1005,16 +1011,15 @@ await corsair.usgswater.api.readings.listField({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `state` | `string` | No | Full name of the state, such as Colorado. |
-| `county` | `string` | No | Full name of the county, such as Boulder County. |
-| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest. |
+| `state` | `string` | No | Name or postal code of the state, such as Colorado or CO. |
+| `county` | `string` | No | Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names. |
+| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest. |
 | `watershed` | `string` | No | Hydrologic unit code (HUC) of the watershed. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 | `parameters` | `string[]` | No | What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others. |
-| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. |
-| `newest_first` | `boolean` | No | Newest first. Such a reply has one page only, so raise limit instead of using cursor. |
-| `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
-| `cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
+| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z. |
+| `newest_first` | `boolean` | No | Newest first. The default is oldest first. |
+| `limit` | `number` | No | Rows to return, up to 50000. The default is 200. There is no second page, and `cut` says when there may be more. |
 
 <AccordionGroup>
 <Accordion title="area full type">
@@ -1040,7 +1045,8 @@ await corsair.usgswater.api.readings.listField({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
-| `next_cursor` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
+| `cut` | `boolean` | Yes | true when there may be more rows than limit |
 
 <AccordionGroup>
 <Accordion title="features full type">
@@ -1089,7 +1095,7 @@ await corsair.usgswater.api.readings.listField({
 
 `readings.listLatest`
 
-Read the newest value of each sensor, such as the present flow and level of a river. Check the time of each value, because a sensor that stopped shows its last one.
+Read the newest value of each sensor, such as the present flow and level of a river. Check the time of each value, because a sensor that stopped years ago still shows its last one. Times are UTC. approval_status Provisional means that the value can still change.
 
 **Risk:** `read`
 
@@ -1097,7 +1103,6 @@ Read the newest value of each sensor, such as the present flow and level of a ri
 await corsair.usgswater.api.readings.listLatest({
 	location_ids: ['USGS-01646500'],
 	parameters: ['00060', '00065'],
-	limit: 5,
 });
 ```
 
@@ -1106,14 +1111,14 @@ await corsair.usgswater.api.readings.listLatest({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `state` | `string` | No | Full name of the state, such as Colorado. |
-| `county` | `string` | No | Full name of the county, such as Boulder County. |
-| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest. |
+| `state` | `string` | No | Name or postal code of the state, such as Colorado or CO. |
+| `county` | `string` | No | Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names. |
+| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest. |
 | `watershed` | `string` | No | Hydrologic unit code (HUC) of the watershed. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 | `parameters` | `string[]` | No | What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others. |
-| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. |
-| `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
+| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z. |
+| `limit` | `number` | No | Results a page, up to 50000. The default is 100. |
 | `cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
 
 <AccordionGroup>
@@ -1140,6 +1145,7 @@ await corsair.usgswater.api.readings.listLatest({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
@@ -1178,7 +1184,7 @@ await corsair.usgswater.api.readings.listLatest({
 
 `readings.listLatestDaily`
 
-Read the newest daily value of each series at the stations.
+Read the newest daily value of each series at the stations. Check the date of each value, because a series that ended years ago still shows its last one. approval_status Provisional means that the value can still change.
 
 **Risk:** `read`
 
@@ -1186,7 +1192,6 @@ Read the newest daily value of each series at the stations.
 await corsair.usgswater.api.readings.listLatestDaily({
 	location_ids: ['USGS-01646500'],
 	parameters: ['00060'],
-	limit: 2,
 });
 ```
 
@@ -1195,15 +1200,15 @@ await corsair.usgswater.api.readings.listLatestDaily({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `state` | `string` | No | Full name of the state, such as Colorado. |
-| `county` | `string` | No | Full name of the county, such as Boulder County. |
-| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest. |
+| `state` | `string` | No | Name or postal code of the state, such as Colorado or CO. |
+| `county` | `string` | No | Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names. |
+| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest. |
 | `watershed` | `string` | No | Hydrologic unit code (HUC) of the watershed. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 | `parameters` | `string[]` | No | What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others. |
 | `statistic` | `string` | No | Which daily figure: 00003 mean, 00001 highest, 00002 lowest. |
 | `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. |
-| `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
+| `limit` | `number` | No | Results a page, up to 50000. The default is 100. |
 | `cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
 
 <AccordionGroup>
@@ -1230,6 +1235,7 @@ await corsair.usgswater.api.readings.listLatestDaily({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
@@ -1267,14 +1273,13 @@ await corsair.usgswater.api.readings.listLatestDaily({
 
 `readings.listLatestField`
 
-Read the newest hand-measured value of each kind at the stations.
+Read the newest hand-measured value of each kind at the stations. Check the time of each value, because it can be years old. Times are UTC. approval_status Provisional means that the value can still change.
 
 **Risk:** `read`
 
 ```ts
 await corsair.usgswater.api.readings.listLatestField({
 	location_ids: ['USGS-425957088141001'],
-	limit: 2,
 });
 ```
 
@@ -1283,14 +1288,14 @@ await corsair.usgswater.api.readings.listLatestField({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `state` | `string` | No | Full name of the state, such as Colorado. |
-| `county` | `string` | No | Full name of the county, such as Boulder County. |
-| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest. |
+| `state` | `string` | No | Name or postal code of the state, such as Colorado or CO. |
+| `county` | `string` | No | Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names. |
+| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest. |
 | `watershed` | `string` | No | Hydrologic unit code (HUC) of the watershed. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 | `parameters` | `string[]` | No | What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others. |
-| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. |
-| `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
+| `time` | `string` | No | When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z. |
+| `limit` | `number` | No | Results a page, up to 50000. The default is 100. |
 | `cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
 
 <AccordionGroup>
@@ -1317,6 +1322,7 @@ await corsair.usgswater.api.readings.listLatestField({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
@@ -1393,6 +1399,7 @@ await corsair.usgswater.api.reference.listCodes({ list: 'site-types', limit: 3 }
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
@@ -1455,6 +1462,7 @@ await corsair.usgswater.api.series.list({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
@@ -1548,6 +1556,7 @@ await corsair.usgswater.api.series.listField({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
@@ -1604,14 +1613,14 @@ await corsair.usgswater.api.series.search({
 |------|------|----------|-------------|
 | `text` | `string` | No | Words from the name, number, state, county or kind of the station. |
 | `location_ids` | `string[]` | No | Stations, such as USGS-01646500. locations.search finds them. |
-| `state` | `string` | No | Full name of the state, such as Colorado. |
-| `county` | `string` | No | Full name of the county, such as Boulder County. |
-| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest. |
+| `state` | `string` | No | Name or postal code of the state, such as Colorado or CO. |
+| `county` | `string` | No | Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names. |
+| `site_type` | `string` | No | Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest. |
 | `watershed` | `string` | No | Hydrologic unit code (HUC) of the watershed. |
 | `area` | `object` | No | Only stations in this box, as west, south, east and north in degrees. |
 | `parameters` | `string[]` | No | What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others. |
 | `statistic` | `string` | No | Which daily figure: 00003 mean, 00001 highest, 00002 lowest. |
-| `data_type` | `string` | No | Kind of data, such as Continuous values, Daily values or Field measurements. |
+| `data_type` | `string` | No | Kind of data: Continuous values, Daily values, Field measurements or Peaks. |
 | `limit` | `number` | No | Results a page, up to 50000. The default is 10. |
 | `cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
 
@@ -1639,6 +1648,7 @@ await corsair.usgswater.api.series.search({
 | `features` | `object[]` | Yes | — |
 | `numberMatched` | `number \| null` | No | — |
 | `numberReturned` | `number \| null` | No | — |
+| `note` | `string` | No | — |
 | `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>

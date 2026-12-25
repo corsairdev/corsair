@@ -12,7 +12,9 @@ No key is needed to start. USGS limits how many requests an hour it answers, and
 
 Start with `locations.search` to find a station such as `USGS-01646500`. Then use `readings.listLatest` for its present flow and level, `readings.listDaily` for a longer time, or `quality.getSummary` for what was sampled there. `series.list` shows what a station measures and since when.
 
-Lists return 10 results unless you raise `limit`, and `quality.listLocations` returns 100. Pass `next_cursor` as `cursor`, with the same filters, for the next page. Values with `approval_status` Provisional can still change. Earthquakes are in the separate USGS Earthquakes plugin.
+Readings come in the order of time, oldest first unless you set `newest_first`. They have one page, so raise `limit` when `cut` is true. Other lists return 10 results, or 100 for the newest values and for `quality.listLocations`, and `next_cursor` goes into `cursor`, with the same filters, for the next page. USGS gives no totals. A `note` says why a list or a table may be empty.
+
+Times are UTC, and `locations.get` has the time zone of a station. Values with `approval_status` Provisional can still change. `qualifier` marks special values, such as ESTIMATED when ice covers a river, or DISCONTINUED for a sensor that was taken away. Earthquakes are in the separate USGS Earthquakes plugin.
 
 USGS data is in the public domain in the United States. USGS asks to be [named as the source](https://www.usgs.gov/information-policies-and-instructions/crediting-usgs).
 
@@ -115,7 +117,6 @@ const tenant = corsair.withTenant('acme');
 await tenant.usgswater.api.readings.listLatest({
 	location_ids: ['USGS-01646500'],
 	parameters: ['00060', '00065'],
-	limit: 5,
 });
 ```
 

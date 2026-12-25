@@ -294,7 +294,7 @@ export const Code = z.looseObject({ id: z.string().nullish() });
 const Geometry = z
 	.looseObject({ type: z.string(), coordinates: open })
 	.nullish();
-export const featuresOf = <T extends z.ZodType>(properties: T) =>
+const listOf = <T extends z.ZodType>(properties: T) =>
 	z.looseObject({
 		type: z.literal('FeatureCollection'),
 		features: z
@@ -306,7 +306,14 @@ export const featuresOf = <T extends z.ZodType>(properties: T) =>
 			.array(),
 		numberMatched: z.number().nullish(),
 		numberReturned: z.number().nullish(),
-		next_cursor: z.string().nullable(),
+		note: z.string().optional(),
+	});
+export const featuresOf = <T extends z.ZodType>(properties: T) =>
+	listOf(properties).extend({ next_cursor: z.string().nullable() });
+/** Rows in the order of time. USGS gives only one page of them. */
+export const seriesOf = <T extends z.ZodType>(properties: T) =>
+	listOf(properties).extend({
+		cut: z.boolean().describe('true when there may be more rows than limit'),
 	});
 export const Location = z.looseObject({
 	id: z.string(),

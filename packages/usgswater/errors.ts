@@ -20,7 +20,9 @@ export function explain(status: number, body: string) {
 	if (status === 429)
 		return 'The hourly limit is reached. Wait, or connect a free key from api.waterdata.usgs.gov/signup, which raises it.';
 	if (status === 404)
-		return 'There is no such station. Find its ID with locations.search.';
+		return 'Nothing has this ID. Find stations with locations.search.';
+	if (/envelope/i.test(description))
+		return 'The time is too long. One request for sensor readings spans 1100 days at most.';
 	if (/datetime/i.test(description))
 		return 'USGS cannot read the time. Write 2024-05-01, 2024-05-01/2024-05-31, 2024-05-01/.. or P7D.';
 	if (status >= 500)

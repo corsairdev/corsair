@@ -1,10 +1,16 @@
 import { ApiError, toFileOutput } from 'corsair/http';
+import { z } from 'zod';
+import { localTime } from './endpoints/times';
 import { explain, isBadKey } from './errors';
 
 type QueryValue = string | number | boolean | string[] | undefined;
 export type Request = {
 	path: string;
 	query?: Record<string, QueryValue>;
+	/** For a list in the order of time. USGS refuses a second page of it. */
+	sorted?: boolean;
+	/** Adds the date and time at the station to each row. */
+	local?: boolean;
 	/** `file` returns the bytes as a file with this name. */
 	file?: string;
 };
@@ -48,10 +54,15 @@ async function read(response: Response) {
 }
 
 type Page = {
-	features?: object[];
+	features: object[];
 	links?: { rel?: string; href?: string }[];
 	next?: string | null;
 };
+const hasFeatures = (reply: unknown): reply is Page =>
+	typeof reply === 'object' &&
+	reply !== null &&
+	'features' in reply &&
+	Array.isArray(reply.features);
 /** Some lists page by a cursor and others by an offset. The samples service sends a token. */
 function nextCursor({ links = [], next }: Page) {
 	const href = links.find((link) => link.rel === 'next')?.href;
@@ -66,8 +77,78 @@ export const pageAfter = (cursor = '') =>
 		? { offset: cursor.slice(7) }
 		: { cursor: cursor || undefined };
 
+const Rows = z
+	.looseObject({
+		properties: z.looseObject({
+			monitoring_location_id: z.string(),
+			time: z.string(),
+			time_of_day: z.string().nullish(),
+		}),
+	})
+	.array();
+const Stations = z.object({
+	features: z
+		.object({
+			id: z.string(),
+			properties: z.object({ time_zone_abbreviation: z.string().nullish() }),
+		})
+		.array(),
+});
+
+/** Peaks carry the date in UTC, which can be the day after the one at the station. */
+async function withLocalTimes(features: object[], key: string) {
+	const rows = Rows.safeParse(features);
+	// The operation's schema says what is wrong with such a reply.
+	if (!rows.success) return features;
+	const timed = rows.data.filter(({ properties }) => properties.time_of_day);
+	const ids = [
+		...new Set(timed.map((row) => row.properties.monitoring_location_id)),
+	];
+	const zones = new Map<string, string | null | undefined>();
+	// One address holds 100 stations.
+	for (let i = 0; i < ids.length; i += 100) {
+		const reply = await send(
+			{
+				path: '/ogcapi/v1/collections/monitoring-locations/items',
+				query: {
+					id: ids.slice(i, i + 100).join(','),
+					properties: 'time_zone_abbreviation',
+					limit: 100,
+					f: 'json',
+				},
+			},
+			key,
+		);
+		const found = Stations.safeParse(reply);
+		if (!found.success)
+			throw new Error('USGS Water sent an unexpected reply at stations.');
+		for (const { id, properties } of found.data.features)
+			zones.set(id, properties.time_zone_abbreviation);
+	}
+	return rows.data.map(({ properties, ...row }) => {
+		const { monitoring_location_id, time, time_of_day } = properties;
+		const local = localTime(
+			time,
+			time_of_day,
+			zones.get(monitoring_location_id),
+		);
+		return { ...row, properties: { ...properties, ...local } };
+	});
+}
+
 // The reply can be any JSON. Each operation checks it with its own output schema.
-export async function request(
+export async function request(asked: Request, key: string): Promise<unknown> {
+	const reply = await send(asked, key);
+	if (asked.file || !hasFeatures(reply)) return reply;
+	const next_cursor = nextCursor(reply);
+	if (!asked.sorted) return { ...reply, next_cursor };
+	const features = asked.local
+		? await withLocalTimes(reply.features, key)
+		: reply.features;
+	return { ...reply, features, cut: next_cursor !== null };
+}
+
+async function send(
 	{ path, query = {}, file }: Request,
 	key: string,
 ): Promise<unknown> {
@@ -76,6 +157,7 @@ export async function request(
 		for (const one of Array.isArray(value) ? value : [value])
 			if (one !== undefined) url.searchParams.append(name, String(one));
 	const method = 'GET';
+	const signal = AbortSignal.timeout(60_000);
 	let response: Response;
 	let bytes: Buffer;
 	try {
@@ -88,11 +170,15 @@ export async function request(
 			},
 			credentials: 'omit',
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal,
 		});
 		bytes = await read(response);
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
+		if (signal.aborted)
+			throw new Error(
+				'USGS Water did not answer within 60 seconds. Name stations, parameters and a shorter time.',
+			);
 		throw new Error('Could not reach USGS Water. Try again in a moment.');
 	}
 	if (!response.ok) {
@@ -115,11 +201,9 @@ export async function request(
 			maxBytes,
 			text: true,
 		});
-	let reply: Page;
 	try {
-		reply = JSON.parse(bytes.toString('utf8'));
+		return JSON.parse(bytes.toString('utf8'));
 	} catch {
 		throw new Error('USGS Water sent a reply that is not valid JSON.');
 	}
-	return reply?.features ? { ...reply, next_cursor: nextCursor(reply) } : reply;
 }

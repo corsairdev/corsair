@@ -1,6 +1,7 @@
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import { pageAfter, segment } from '../client';
+import { dataTypes, groups, media, stateName } from './names';
 import { operation } from './operation';
 import {
 	ChannelMeasurements,
@@ -17,10 +18,44 @@ import {
 	ParameterCodes,
 	Peaks,
 	SampleLocations,
+	seriesOf,
 	TimeSeriesMetadata,
 } from './schemas';
+import { days, moments, visits } from './times';
 
 const words = z.string().trim().min(1);
+const exactly = (names: string[]) =>
+	words.transform((text, ctx) => {
+		const name = names.find((one) => one.toLowerCase() === text.toLowerCase());
+		if (!name)
+			ctx.addIssue({
+				code: 'custom',
+				message: `use one of these names: ${names.join('; ')}`,
+			});
+		return name ?? z.NEVER;
+	});
+const Table = FileOutputSchema.extend({ note: z.string().optional() });
+/** A table without results has only the names of its columns. */
+const withRows = (table: z.output<typeof Table>) =>
+	table.text !== undefined && table.text.trim().split('\n').length < 2
+		? {
+				...table,
+				note: 'The table has no rows. Names such as Phosphorus have to be exactly as USGS writes them, and a station that does not exist gives the same. quality.getSummary shows what was sampled at a station.',
+			}
+		: table;
+type List = { features: object[]; cut?: boolean; note?: string };
+/** Says why a list is empty, or that it may go on. */
+const explained =
+	(empty: string) =>
+	<T extends List>(list: T): T => {
+		if (!list.features.length) return { ...list, note: empty };
+		return list.cut
+			? {
+					...list,
+					note: `These are the first ${list.features.length} rows, and USGS gives no total. There may be more: raise limit or ask for a shorter time.`,
+				}
+			: list;
+	};
 const locationId = z
 	.string()
 	.trim()
@@ -79,7 +114,7 @@ const operations = {
 			text: words
 				.optional()
 				.describe(
-					'Words from the name, number, state, county or kind of the station. All have to match.',
+					'Words from the name, number, state, county or kind of the station. All have to match, and words with a comma between them match any one.',
 				),
 			location_ids: locationId
 				.array()
@@ -90,16 +125,19 @@ const operations = {
 					'Stations, such as USGS-01646500. locations.search finds them.',
 				),
 			state: words
+				.transform(stateName)
 				.optional()
-				.describe('Full name of the state, such as Colorado.'),
+				.describe('Name or postal code of the state, such as Colorado or CO.'),
 			county: words
 				.optional()
-				.describe('Full name of the county, such as Boulder County.'),
+				.describe(
+					'Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names.',
+				),
 			site_type: words
 				.toUpperCase()
 				.optional()
 				.describe(
-					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest.',
+					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest.',
 				),
 			watershed: z
 				.string()
@@ -141,6 +179,9 @@ const operations = {
 				f: 'json',
 			},
 		}),
+		explained(
+			'Nothing matches. Names have to be exactly as USGS writes them, such as Boulder County, and a parameter needs its five digits.',
+		),
 	),
 	'locations.get': operation(
 		'Read one station: name, place, watershed, drainage area, altitude and well depth.',
@@ -156,7 +197,7 @@ const operations = {
 		}),
 	),
 	'readings.listLatest': operation(
-		'Read the newest value of each sensor, such as the present flow and level of a river. Check the time of each value, because a sensor that stopped shows its last one.',
+		'Read the newest value of each sensor, such as the present flow and level of a river. Check the time of each value, because a sensor that stopped years ago still shows its last one. Times are UTC. approval_status Provisional means that the value can still change.',
 		z.strictObject({
 			location_ids: locationId
 				.array()
@@ -167,16 +208,19 @@ const operations = {
 					'Stations, such as USGS-01646500. locations.search finds them.',
 				),
 			state: words
+				.transform(stateName)
 				.optional()
-				.describe('Full name of the state, such as Colorado.'),
+				.describe('Name or postal code of the state, such as Colorado or CO.'),
 			county: words
 				.optional()
-				.describe('Full name of the county, such as Boulder County.'),
+				.describe(
+					'Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names.',
+				),
 			site_type: words
 				.toUpperCase()
 				.optional()
 				.describe(
-					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest.',
+					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest.',
 				),
 			watershed: z
 				.string()
@@ -199,24 +243,18 @@ const operations = {
 				.describe(
 					'What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others.',
 				),
-			time: z
-				.string()
-				.trim()
-				.regex(
-					/^(?:P[\dYMWDTHS.]+|[\dT:.Z+-]+(?:\/(?:\.\.|[\dT:.Z+-]+))?|\.\.\/[\dT:.Z+-]+)$/,
-					'use 2024-05-01, 2024-05-01/2024-05-31, 2024-05-01/.. or P7D',
-				)
+			time: moments
 				.optional()
 				.describe(
-					'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days.',
+					'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
 				.max(50000)
-				.optional()
-				.describe('Results a page, up to 50000. The default is 10.'),
+				.default(100)
+				.describe('Results a page, up to 50000. The default is 100.'),
 			cursor: words
 				.optional()
 				.describe(
@@ -240,9 +278,12 @@ const operations = {
 				f: 'json',
 			},
 		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
 	),
 	'readings.listContinuous': operation(
-		'List sensor readings, usually one every 15 minutes. Without a time it covers the last year, and one request holds three years at most.',
+		'List sensor readings, usually one every 15 minutes, oldest first. Times are UTC. Without a time it covers the last year, and one request spans 1100 days at most. The default limit holds about three days of one sensor. approval_status Provisional means that the value can still change.',
 		z
 			.strictObject({
 				location_ids: locationId
@@ -254,16 +295,21 @@ const operations = {
 						'Stations, such as USGS-01646500. locations.search finds them.',
 					),
 				state: words
+					.transform(stateName)
 					.optional()
-					.describe('Full name of the state, such as Colorado.'),
+					.describe(
+						'Name or postal code of the state, such as Colorado or CO.',
+					),
 				county: words
 					.optional()
-					.describe('Full name of the county, such as Boulder County.'),
+					.describe(
+						'Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names.',
+					),
 				site_type: words
 					.toUpperCase()
 					.optional()
 					.describe(
-						'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest.',
+						'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest.',
 					),
 				watershed: z
 					.string()
@@ -286,41 +332,30 @@ const operations = {
 					.describe(
 						'What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others.',
 					),
-				time: z
-					.string()
-					.trim()
-					.regex(
-						/^(?:P[\dYMWDTHS.]+|[\dT:.Z+-]+(?:\/(?:\.\.|[\dT:.Z+-]+))?|\.\.\/[\dT:.Z+-]+)$/,
-						'use 2024-05-01, 2024-05-01/2024-05-31, 2024-05-01/.. or P7D',
-					)
+				time: moments
 					.optional()
 					.describe(
-						'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days.',
+						'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z.',
 					),
 				newest_first: z
 					.boolean()
 					.optional()
-					.describe(
-						'Newest first. Such a reply has one page only, so raise limit instead of using cursor.',
-					),
+					.describe('Newest first. The default is oldest first.'),
 				limit: z
 					.number()
 					.int()
 					.min(1)
 					.max(50000)
-					.optional()
-					.describe('Results a page, up to 50000. The default is 10.'),
-				cursor: words
-					.optional()
+					.default(300)
 					.describe(
-						'next_cursor of the page before. Give the same filters again.',
+						'Rows to return, up to 50000. The default is 300. There is no second page, and `cut` says when there may be more.',
 					),
 			})
 			.refine(
-				(a) => !(a.newest_first && a.cursor),
-				'newest_first has one page only, so leave cursor out',
+				(a) => a.parameters || a.time,
+				'name parameters or a time, because everything a station measured takes too long',
 			),
-		featuresOf(LatestContinuous),
+		seriesOf(LatestContinuous),
 		(a) => ({
 			path: '/ogcapi/v1/collections/continuous/items',
 			query: {
@@ -333,121 +368,17 @@ const operations = {
 				parameter_code: a.parameters?.join(','),
 				time: a.time,
 				limit: a.limit,
-				...pageAfter(a.cursor),
-				sortby: a.newest_first ? '-time' : undefined,
+				sortby: a.newest_first ? '-time' : 'time',
 				f: 'json',
 			},
+			sorted: true,
 		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
 	),
 	'readings.listDaily': operation(
-		'List daily values, such as the mean flow of each day.',
-		z
-			.strictObject({
-				location_ids: locationId
-					.array()
-					.min(1)
-					.max(100)
-					.optional()
-					.describe(
-						'Stations, such as USGS-01646500. locations.search finds them.',
-					),
-				state: words
-					.optional()
-					.describe('Full name of the state, such as Colorado.'),
-				county: words
-					.optional()
-					.describe('Full name of the county, such as Boulder County.'),
-				site_type: words
-					.toUpperCase()
-					.optional()
-					.describe(
-						'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest.',
-					),
-				watershed: z
-					.string()
-					.trim()
-					.regex(/^\d{2,12}$/, 'use digits such as 14010001')
-					.optional()
-					.describe('Hydrologic unit code (HUC) of the watershed.'),
-				area: area
-					.optional()
-					.describe(
-						'Only stations in this box, as west, south, east and north in degrees.',
-					),
-				parameters: z
-					.string()
-					.trim()
-					.regex(/^\d{5}$/, 'use five digits such as 00060')
-					.array()
-					.min(1)
-					.optional()
-					.describe(
-						'What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others.',
-					),
-				statistic: z
-					.string()
-					.trim()
-					.regex(/^\d{5}$/, 'use five digits such as 00003')
-					.optional()
-					.describe(
-						'Which daily figure: 00003 mean, 00001 highest, 00002 lowest.',
-					),
-				time: z
-					.string()
-					.trim()
-					.regex(
-						/^(?:P[\dYMWDTHS.]+|[\dT:.Z+-]+(?:\/(?:\.\.|[\dT:.Z+-]+))?|\.\.\/[\dT:.Z+-]+)$/,
-						'use 2024-05-01, 2024-05-01/2024-05-31, 2024-05-01/.. or P7D',
-					)
-					.optional()
-					.describe(
-						'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days.',
-					),
-				newest_first: z
-					.boolean()
-					.optional()
-					.describe(
-						'Newest first. Such a reply has one page only, so raise limit instead of using cursor.',
-					),
-				limit: z
-					.number()
-					.int()
-					.min(1)
-					.max(50000)
-					.optional()
-					.describe('Results a page, up to 50000. The default is 10.'),
-				cursor: words
-					.optional()
-					.describe(
-						'next_cursor of the page before. Give the same filters again.',
-					),
-			})
-			.refine(
-				(a) => !(a.newest_first && a.cursor),
-				'newest_first has one page only, so leave cursor out',
-			),
-		featuresOf(Daily),
-		(a) => ({
-			path: '/ogcapi/v1/collections/daily/items',
-			query: {
-				monitoring_location_id: a.location_ids?.join(','),
-				state_name: a.state,
-				county_name: a.county,
-				site_type_code: a.site_type,
-				hydrologic_unit_code: a.watershed,
-				bbox: a.area,
-				parameter_code: a.parameters?.join(','),
-				statistic_id: a.statistic,
-				time: a.time,
-				limit: a.limit,
-				...pageAfter(a.cursor),
-				sortby: a.newest_first ? '-time' : undefined,
-				f: 'json',
-			},
-		}),
-	),
-	'readings.listLatestDaily': operation(
-		'Read the newest daily value of each series at the stations.',
+		'List daily values, such as the mean flow of each day, oldest first. Days without a value are missing from the list. The default limit holds a year of one series. approval_status Provisional means that the value can still change.',
 		z.strictObject({
 			location_ids: locationId
 				.array()
@@ -458,16 +389,19 @@ const operations = {
 					'Stations, such as USGS-01646500. locations.search finds them.',
 				),
 			state: words
+				.transform(stateName)
 				.optional()
-				.describe('Full name of the state, such as Colorado.'),
+				.describe('Name or postal code of the state, such as Colorado or CO.'),
 			county: words
 				.optional()
-				.describe('Full name of the county, such as Boulder County.'),
+				.describe(
+					'Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names.',
+				),
 			site_type: words
 				.toUpperCase()
 				.optional()
 				.describe(
-					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest.',
+					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest.',
 				),
 			watershed: z
 				.string()
@@ -498,13 +432,104 @@ const operations = {
 				.describe(
 					'Which daily figure: 00003 mean, 00001 highest, 00002 lowest.',
 				),
-			time: z
+			time: days
+				.optional()
+				.describe(
+					'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days.',
+				),
+			newest_first: z
+				.boolean()
+				.optional()
+				.describe('Newest first. The default is oldest first.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(50000)
+				.default(400)
+				.describe(
+					'Rows to return, up to 50000. The default is 400. There is no second page, and `cut` says when there may be more.',
+				),
+		}),
+		seriesOf(Daily),
+		(a) => ({
+			path: '/ogcapi/v1/collections/daily/items',
+			query: {
+				monitoring_location_id: a.location_ids?.join(','),
+				state_name: a.state,
+				county_name: a.county,
+				site_type_code: a.site_type,
+				hydrologic_unit_code: a.watershed,
+				bbox: a.area,
+				parameter_code: a.parameters?.join(','),
+				statistic_id: a.statistic,
+				time: a.time,
+				limit: a.limit,
+				sortby: a.newest_first ? '-time' : 'time',
+				f: 'json',
+			},
+			sorted: true,
+		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
+	),
+	'readings.listLatestDaily': operation(
+		'Read the newest daily value of each series at the stations. Check the date of each value, because a series that ended years ago still shows its last one. approval_status Provisional means that the value can still change.',
+		z.strictObject({
+			location_ids: locationId
+				.array()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Stations, such as USGS-01646500. locations.search finds them.',
+				),
+			state: words
+				.transform(stateName)
+				.optional()
+				.describe('Name or postal code of the state, such as Colorado or CO.'),
+			county: words
+				.optional()
+				.describe(
+					'Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names.',
+				),
+			site_type: words
+				.toUpperCase()
+				.optional()
+				.describe(
+					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest.',
+				),
+			watershed: z
 				.string()
 				.trim()
-				.regex(
-					/^(?:P[\dYMWDTHS.]+|[\dT:.Z+-]+(?:\/(?:\.\.|[\dT:.Z+-]+))?|\.\.\/[\dT:.Z+-]+)$/,
-					'use 2024-05-01, 2024-05-01/2024-05-31, 2024-05-01/.. or P7D',
-				)
+				.regex(/^\d{2,12}$/, 'use digits such as 14010001')
+				.optional()
+				.describe('Hydrologic unit code (HUC) of the watershed.'),
+			area: area
+				.optional()
+				.describe(
+					'Only stations in this box, as west, south, east and north in degrees.',
+				),
+			parameters: z
+				.string()
+				.trim()
+				.regex(/^\d{5}$/, 'use five digits such as 00060')
+				.array()
+				.min(1)
+				.optional()
+				.describe(
+					'What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others.',
+				),
+			statistic: z
+				.string()
+				.trim()
+				.regex(/^\d{5}$/, 'use five digits such as 00003')
+				.optional()
+				.describe(
+					'Which daily figure: 00003 mean, 00001 highest, 00002 lowest.',
+				),
+			time: days
 				.optional()
 				.describe(
 					'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days.',
@@ -514,8 +539,8 @@ const operations = {
 				.int()
 				.min(1)
 				.max(50000)
-				.optional()
-				.describe('Results a page, up to 50000. The default is 10.'),
+				.default(100)
+				.describe('Results a page, up to 50000. The default is 100.'),
 			cursor: words
 				.optional()
 				.describe(
@@ -540,107 +565,12 @@ const operations = {
 				f: 'json',
 			},
 		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
 	),
 	'readings.listField': operation(
-		'List values that people measured by hand on a visit, such as groundwater levels and streamflow.',
-		z
-			.strictObject({
-				location_ids: locationId
-					.array()
-					.min(1)
-					.max(100)
-					.optional()
-					.describe(
-						'Stations, such as USGS-01646500. locations.search finds them.',
-					),
-				state: words
-					.optional()
-					.describe('Full name of the state, such as Colorado.'),
-				county: words
-					.optional()
-					.describe('Full name of the county, such as Boulder County.'),
-				site_type: words
-					.toUpperCase()
-					.optional()
-					.describe(
-						'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest.',
-					),
-				watershed: z
-					.string()
-					.trim()
-					.regex(/^\d{2,12}$/, 'use digits such as 14010001')
-					.optional()
-					.describe('Hydrologic unit code (HUC) of the watershed.'),
-				area: area
-					.optional()
-					.describe(
-						'Only stations in this box, as west, south, east and north in degrees.',
-					),
-				parameters: z
-					.string()
-					.trim()
-					.regex(/^\d{5}$/, 'use five digits such as 00060')
-					.array()
-					.min(1)
-					.optional()
-					.describe(
-						'What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others.',
-					),
-				time: z
-					.string()
-					.trim()
-					.regex(
-						/^(?:P[\dYMWDTHS.]+|[\dT:.Z+-]+(?:\/(?:\.\.|[\dT:.Z+-]+))?|\.\.\/[\dT:.Z+-]+)$/,
-						'use 2024-05-01, 2024-05-01/2024-05-31, 2024-05-01/.. or P7D',
-					)
-					.optional()
-					.describe(
-						'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days.',
-					),
-				newest_first: z
-					.boolean()
-					.optional()
-					.describe(
-						'Newest first. Such a reply has one page only, so raise limit instead of using cursor.',
-					),
-				limit: z
-					.number()
-					.int()
-					.min(1)
-					.max(50000)
-					.optional()
-					.describe('Results a page, up to 50000. The default is 10.'),
-				cursor: words
-					.optional()
-					.describe(
-						'next_cursor of the page before. Give the same filters again.',
-					),
-			})
-			.refine(
-				(a) => !(a.newest_first && a.cursor),
-				'newest_first has one page only, so leave cursor out',
-			),
-		featuresOf(FieldMeasurements),
-		(a) => ({
-			path: '/ogcapi/v1/collections/field-measurements/items',
-			query: {
-				monitoring_location_id: a.location_ids?.join(','),
-				state_name: a.state,
-				county_name: a.county,
-				site_type_code: a.site_type,
-				hydrologic_unit_code: a.watershed,
-				bbox: a.area,
-				parameter_code: a.parameters?.join(','),
-				time: a.time,
-				limit: a.limit,
-				...pageAfter(a.cursor),
-				sortby: a.newest_first ? '-time' : undefined,
-				f: 'json',
-			},
-		}),
-	),
-	'readings.listLatestField': operation(
-		'Read the newest hand-measured value of each kind at the stations.',
+		'List values that people measured by hand on a visit, such as groundwater levels and streamflow, oldest first. Times are UTC. approval_status Provisional means that the value can still change.',
 		z.strictObject({
 			location_ids: locationId
 				.array()
@@ -651,16 +581,19 @@ const operations = {
 					'Stations, such as USGS-01646500. locations.search finds them.',
 				),
 			state: words
+				.transform(stateName)
 				.optional()
-				.describe('Full name of the state, such as Colorado.'),
+				.describe('Name or postal code of the state, such as Colorado or CO.'),
 			county: words
 				.optional()
-				.describe('Full name of the county, such as Boulder County.'),
+				.describe(
+					'Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names.',
+				),
 			site_type: words
 				.toUpperCase()
 				.optional()
 				.describe(
-					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest.',
+					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest.',
 				),
 			watershed: z
 				.string()
@@ -683,24 +616,106 @@ const operations = {
 				.describe(
 					'What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others.',
 				),
-			time: z
-				.string()
-				.trim()
-				.regex(
-					/^(?:P[\dYMWDTHS.]+|[\dT:.Z+-]+(?:\/(?:\.\.|[\dT:.Z+-]+))?|\.\.\/[\dT:.Z+-]+)$/,
-					'use 2024-05-01, 2024-05-01/2024-05-31, 2024-05-01/.. or P7D',
-				)
+			time: visits
 				.optional()
 				.describe(
-					'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days.',
+					'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z.',
+				),
+			newest_first: z
+				.boolean()
+				.optional()
+				.describe('Newest first. The default is oldest first.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(50000)
+				.default(200)
+				.describe(
+					'Rows to return, up to 50000. The default is 200. There is no second page, and `cut` says when there may be more.',
+				),
+		}),
+		seriesOf(FieldMeasurements),
+		(a) => ({
+			path: '/ogcapi/v1/collections/field-measurements/items',
+			query: {
+				monitoring_location_id: a.location_ids?.join(','),
+				state_name: a.state,
+				county_name: a.county,
+				site_type_code: a.site_type,
+				hydrologic_unit_code: a.watershed,
+				bbox: a.area,
+				parameter_code: a.parameters?.join(','),
+				time: a.time,
+				limit: a.limit,
+				sortby: a.newest_first ? '-time' : 'time',
+				f: 'json',
+			},
+			sorted: true,
+		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
+	),
+	'readings.listLatestField': operation(
+		'Read the newest hand-measured value of each kind at the stations. Check the time of each value, because it can be years old. Times are UTC. approval_status Provisional means that the value can still change.',
+		z.strictObject({
+			location_ids: locationId
+				.array()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Stations, such as USGS-01646500. locations.search finds them.',
+				),
+			state: words
+				.transform(stateName)
+				.optional()
+				.describe('Name or postal code of the state, such as Colorado or CO.'),
+			county: words
+				.optional()
+				.describe(
+					'Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names.',
+				),
+			site_type: words
+				.toUpperCase()
+				.optional()
+				.describe(
+					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest.',
+				),
+			watershed: z
+				.string()
+				.trim()
+				.regex(/^\d{2,12}$/, 'use digits such as 14010001')
+				.optional()
+				.describe('Hydrologic unit code (HUC) of the watershed.'),
+			area: area
+				.optional()
+				.describe(
+					'Only stations in this box, as west, south, east and north in degrees.',
+				),
+			parameters: z
+				.string()
+				.trim()
+				.regex(/^\d{5}$/, 'use five digits such as 00060')
+				.array()
+				.min(1)
+				.optional()
+				.describe(
+					'What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others.',
+				),
+			time: visits
+				.optional()
+				.describe(
+					'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
 				.max(50000)
-				.optional()
-				.describe('Results a page, up to 50000. The default is 10.'),
+				.default(100)
+				.describe('Results a page, up to 50000. The default is 100.'),
 			cursor: words
 				.optional()
 				.describe(
@@ -724,81 +739,82 @@ const operations = {
 				f: 'json',
 			},
 		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
 	),
 	'readings.listAnnualPeaks': operation(
-		'List the highest flow and level of each water year, which runs from October to September.',
-		z
-			.strictObject({
-				location_ids: locationId
-					.array()
-					.min(1)
-					.max(100)
-					.optional()
-					.describe(
-						'Stations, such as USGS-01646500. locations.search finds them.',
-					),
-				state: words
-					.optional()
-					.describe('Full name of the state, such as Colorado.'),
-				county: words
-					.optional()
-					.describe('Full name of the county, such as Boulder County.'),
-				site_type: words
-					.toUpperCase()
-					.optional()
-					.describe(
-						'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest.',
-					),
-				watershed: z
-					.string()
-					.trim()
-					.regex(/^\d{2,12}$/, 'use digits such as 14010001')
-					.optional()
-					.describe('Hydrologic unit code (HUC) of the watershed.'),
-				area: area
-					.optional()
-					.describe(
-						'Only stations in this box, as west, south, east and north in degrees.',
-					),
-				parameters: z
-					.string()
-					.trim()
-					.regex(/^\d{5}$/, 'use five digits such as 00060')
-					.array()
-					.min(1)
-					.optional()
-					.describe(
-						'What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others.',
-					),
-				water_year: z
-					.number()
-					.int()
-					.optional()
-					.describe('Year the water year ends in.'),
-				newest_first: z
-					.boolean()
-					.optional()
-					.describe(
-						'Newest first. Such a reply has one page only, so raise limit instead of using cursor.',
-					),
-				limit: z
-					.number()
-					.int()
-					.min(1)
-					.max(50000)
-					.optional()
-					.describe('Results a page, up to 50000. The default is 10.'),
-				cursor: words
-					.optional()
-					.describe(
-						'next_cursor of the page before. Give the same filters again.',
-					),
-			})
-			.refine(
-				(a) => !(a.newest_first && a.cursor),
-				'newest_first has one page only, so leave cursor out',
-			),
-		featuresOf(Peaks),
+		'List the highest flow and level of each water year, which runs from October to September, oldest first. `local_date` and `local_time` are in the standard time of the station, as on the pages of USGS. `time` is the date in UTC, which can be one day later.',
+		z.strictObject({
+			location_ids: locationId
+				.array()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Stations, such as USGS-01646500. locations.search finds them.',
+				),
+			state: words
+				.transform(stateName)
+				.optional()
+				.describe('Name or postal code of the state, such as Colorado or CO.'),
+			county: words
+				.optional()
+				.describe(
+					'Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names.',
+				),
+			site_type: words
+				.toUpperCase()
+				.optional()
+				.describe(
+					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest.',
+				),
+			watershed: z
+				.string()
+				.trim()
+				.regex(/^\d{2,12}$/, 'use digits such as 14010001')
+				.optional()
+				.describe('Hydrologic unit code (HUC) of the watershed.'),
+			area: area
+				.optional()
+				.describe(
+					'Only stations in this box, as west, south, east and north in degrees.',
+				),
+			parameters: z
+				.string()
+				.trim()
+				.regex(/^\d{5}$/, 'use five digits such as 00060')
+				.array()
+				.min(1)
+				.optional()
+				.describe(
+					'What was measured: 00060 streamflow, 00065 gage height, 00010 water temperature, 72019 depth to groundwater. parameters.search finds others.',
+				),
+			water_year: z
+				.number()
+				.int()
+				.optional()
+				.describe('Year the water year ends in.'),
+			newest_first: z
+				.boolean()
+				.optional()
+				.describe('Newest first. The default is oldest first.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(1000)
+				.default(200)
+				.describe(
+					'Rows to return, up to 1000. The default is 200. There is no second page, and `cut` says when there may be more.',
+				),
+		}),
+		seriesOf(
+			Peaks.extend({
+				local_date: z.string().nullish(),
+				local_time: z.string().nullish(),
+			}),
+		),
 		(a) => ({
 			path: '/ogcapi/v1/collections/peaks/items',
 			query: {
@@ -811,70 +827,61 @@ const operations = {
 				parameter_code: a.parameters?.join(','),
 				water_year: a.water_year,
 				limit: a.limit,
-				...pageAfter(a.cursor),
-				sortby: a.newest_first ? '-time' : undefined,
+				sortby: a.newest_first ? '-time' : 'time',
 				f: 'json',
 			},
+			sorted: true,
+			local: true,
 		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
 	),
 	'readings.listChannels': operation(
-		'List the width, area and speed of the water measured in a channel during field visits.',
-		z
-			.strictObject({
-				location_ids: locationId
-					.array()
-					.min(1)
-					.max(100)
-					.optional()
-					.describe(
-						'Stations, such as USGS-01646500. locations.search finds them.',
-					),
-				time: z
-					.string()
-					.trim()
-					.regex(
-						/^(?:P[\dYMWDTHS.]+|[\dT:.Z+-]+(?:\/(?:\.\.|[\dT:.Z+-]+))?|\.\.\/[\dT:.Z+-]+)$/,
-						'use 2024-05-01, 2024-05-01/2024-05-31, 2024-05-01/.. or P7D',
-					)
-					.optional()
-					.describe(
-						'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days.',
-					),
-				newest_first: z
-					.boolean()
-					.optional()
-					.describe(
-						'Newest first. Such a reply has one page only, so raise limit instead of using cursor.',
-					),
-				limit: z
-					.number()
-					.int()
-					.min(1)
-					.max(50000)
-					.optional()
-					.describe('Results a page, up to 50000. The default is 10.'),
-				cursor: words
-					.optional()
-					.describe(
-						'next_cursor of the page before. Give the same filters again.',
-					),
-			})
-			.refine(
-				(a) => !(a.newest_first && a.cursor),
-				'newest_first has one page only, so leave cursor out',
-			),
-		featuresOf(ChannelMeasurements),
+		'List the width, area and speed of the water measured in a channel during field visits, oldest first. Times are UTC.',
+		z.strictObject({
+			location_ids: locationId
+				.array()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Stations, such as USGS-01646500. locations.search finds them.',
+				),
+			time: moments
+				.optional()
+				.describe(
+					'When: a date such as 2024-05-01, a span such as 2024-05-01/2024-05-31 or 2024-05-01/.., or P7D for the last seven days. Days are whole days in UTC. A time is written as 2024-05-01T13:00:00Z.',
+				),
+			newest_first: z
+				.boolean()
+				.optional()
+				.describe('Newest first. The default is oldest first.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(50000)
+				.default(200)
+				.describe(
+					'Rows to return, up to 50000. The default is 200. There is no second page, and `cut` says when there may be more.',
+				),
+		}),
+		seriesOf(ChannelMeasurements),
 		(a) => ({
 			path: '/ogcapi/v1/collections/channel-measurements/items',
 			query: {
 				monitoring_location_id: a.location_ids?.join(','),
 				time: a.time,
 				limit: a.limit,
-				...pageAfter(a.cursor),
-				sortby: a.newest_first ? '-time' : undefined,
+				sortby: a.newest_first ? '-time' : 'time',
 				f: 'json',
 			},
+			sorted: true,
 		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
 	),
 	'series.list': operation(
 		'List what was measured at a station with sensors or as daily values, with the first and last date of each series.',
@@ -930,6 +937,9 @@ const operations = {
 				f: 'json',
 			},
 		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
 	),
 	'series.listField': operation(
 		'List what was measured by hand at a station, with the first and last date.',
@@ -976,6 +986,9 @@ const operations = {
 				f: 'json',
 			},
 		}),
+		explained(
+			'Nothing matches. A station that does not exist also gives an empty list. locations.search finds stations, and series.list shows what each measures and since when.',
+		),
 	),
 	'series.search': operation(
 		'Search all series together with the facts of their stations, such as every station in a county that measures nitrate.',
@@ -994,16 +1007,19 @@ const operations = {
 					'Stations, such as USGS-01646500. locations.search finds them.',
 				),
 			state: words
+				.transform(stateName)
 				.optional()
-				.describe('Full name of the state, such as Colorado.'),
+				.describe('Name or postal code of the state, such as Colorado or CO.'),
 			county: words
 				.optional()
-				.describe('Full name of the county, such as Boulder County.'),
+				.describe(
+					'Full name of the county, exactly as USGS writes it, such as Boulder County. Boulder alone finds nothing. reference.listCodes with counties has the names.',
+				),
 			site_type: words
 				.toUpperCase()
 				.optional()
 				.describe(
-					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. reference.listCodes with site-types has the rest.',
+					'Code of the kind of station: ST stream, LK lake, GW well, SP spring, ES estuary. ST leaves out canals (ST-CA), ditches (ST-DCH) and tidal streams (ST-TS). reference.listCodes with site-types has the rest.',
 				),
 			watershed: z
 				.string()
@@ -1034,10 +1050,10 @@ const operations = {
 				.describe(
 					'Which daily figure: 00003 mean, 00001 highest, 00002 lowest.',
 				),
-			data_type: words
+			data_type: exactly(dataTypes)
 				.optional()
 				.describe(
-					'Kind of data, such as Continuous values, Daily values or Field measurements.',
+					'Kind of data: Continuous values, Daily values, Field measurements or Peaks.',
 				),
 			limit: z
 				.number()
@@ -1071,12 +1087,16 @@ const operations = {
 				f: 'json',
 			},
 		}),
+		explained(
+			'Nothing matches. Names have to be exactly as USGS writes them, such as Boulder County, and a parameter needs its five digits.',
+		),
 	),
 	'parameters.search': operation(
 		'Search the codes for what is measured, such as nitrate or water temperature, with their units.',
 		z.strictObject({
 			text: words.optional().describe('Words from the name or description.'),
 			group: words
+				.toUpperCase()
 				.optional()
 				.describe('Only this group of parameters, such as PHY.'),
 			limit: z
@@ -1103,6 +1123,9 @@ const operations = {
 				f: 'json',
 			},
 		}),
+		explained(
+			'No code matches. Try fewer or other words. All of them have to match.',
+		),
 	),
 	'reference.listCodes': operation(
 		'List the meaning of the codes in the other replies, such as site types, statistics, aquifers or watersheds.',
@@ -1184,17 +1207,23 @@ const operations = {
 					.array()
 					.min(1)
 					.optional()
-					.describe('Names of what was measured, such as Phosphorus.'),
-				groups: words
+					.describe(
+						'Names of what was measured, such as Phosphorus. Capitals count: phosphorus finds nothing. quality.getSummary shows the names used at a station.',
+					),
+				groups: exactly(groups)
 					.array()
 					.min(1)
 					.optional()
-					.describe('Groups, such as Nutrient or Sediment.'),
-				media: words
+					.describe(
+						'Groups: Biological, Information, Microbiological, Nutrient, Physical, Population/Community, Radiochemical, Sediment, Stable Isotopes, Toxicity, or a longer name such as Organics, PFAS and Inorganics, Major, Metals.',
+					),
+				media: exactly(media)
 					.array()
 					.min(1)
 					.optional()
-					.describe('What was sampled, such as Water or Sediment.'),
+					.describe(
+						'What was sampled: Air, Biological tissue, Sediment, Soil, Water or Other.',
+					),
 				from: z.iso
 					.date()
 					.optional()
@@ -1222,11 +1251,13 @@ const operations = {
 				watersheds: z
 					.string()
 					.trim()
-					.regex(/^\d{2,12}\*?$/, 'use digits such as 04100005')
+					.regex(/^\d{2,12}$/, 'use digits such as 04100005')
 					.array()
 					.min(1)
 					.optional()
-					.describe('Hydrologic unit codes.'),
+					.describe(
+						'Hydrologic unit codes, such as 04100005. A short code includes everything below it.',
+					),
 				site_types: words
 					.array()
 					.min(1)
@@ -1245,12 +1276,13 @@ const operations = {
 					),
 				'name stations, a state, a county, a watershed or an area',
 			),
-		FileOutputSchema,
+		Table,
 		(a) => ({
 			path: `/samples-data/results/${a.detail}`,
 			query: { ...sampleFilters(a), mimeType: 'text/csv' },
 			file: 'results.csv',
 		}),
+		withRows,
 	),
 	'quality.getSamples': operation(
 		'Download the list of samples taken as a CSV file: when, where and how.',
@@ -1279,17 +1311,23 @@ const operations = {
 					.array()
 					.min(1)
 					.optional()
-					.describe('Names of what was measured, such as Phosphorus.'),
-				groups: words
+					.describe(
+						'Names of what was measured, such as Phosphorus. Capitals count: phosphorus finds nothing. quality.getSummary shows the names used at a station.',
+					),
+				groups: exactly(groups)
 					.array()
 					.min(1)
 					.optional()
-					.describe('Groups, such as Nutrient or Sediment.'),
-				media: words
+					.describe(
+						'Groups: Biological, Information, Microbiological, Nutrient, Physical, Population/Community, Radiochemical, Sediment, Stable Isotopes, Toxicity, or a longer name such as Organics, PFAS and Inorganics, Major, Metals.',
+					),
+				media: exactly(media)
 					.array()
 					.min(1)
 					.optional()
-					.describe('What was sampled, such as Water or Sediment.'),
+					.describe(
+						'What was sampled: Air, Biological tissue, Sediment, Soil, Water or Other.',
+					),
 				from: z.iso
 					.date()
 					.optional()
@@ -1317,11 +1355,13 @@ const operations = {
 				watersheds: z
 					.string()
 					.trim()
-					.regex(/^\d{2,12}\*?$/, 'use digits such as 04100005')
+					.regex(/^\d{2,12}$/, 'use digits such as 04100005')
 					.array()
 					.min(1)
 					.optional()
-					.describe('Hydrologic unit codes.'),
+					.describe(
+						'Hydrologic unit codes, such as 04100005. A short code includes everything below it.',
+					),
 				site_types: words
 					.array()
 					.min(1)
@@ -1340,12 +1380,13 @@ const operations = {
 					),
 				'name stations, a state, a county, a watershed or an area',
 			),
-		FileOutputSchema,
+		Table,
 		(a) => ({
 			path: `/samples-data/activities/${a.detail}`,
 			query: { ...sampleFilters(a), mimeType: 'text/csv' },
 			file: 'samples.csv',
 		}),
+		withRows,
 	),
 	'quality.getProjects': operation(
 		'Download the projects that took water samples as a CSV file.',
@@ -1374,17 +1415,23 @@ const operations = {
 					.array()
 					.min(1)
 					.optional()
-					.describe('Names of what was measured, such as Phosphorus.'),
-				groups: words
+					.describe(
+						'Names of what was measured, such as Phosphorus. Capitals count: phosphorus finds nothing. quality.getSummary shows the names used at a station.',
+					),
+				groups: exactly(groups)
 					.array()
 					.min(1)
 					.optional()
-					.describe('Groups, such as Nutrient or Sediment.'),
-				media: words
+					.describe(
+						'Groups: Biological, Information, Microbiological, Nutrient, Physical, Population/Community, Radiochemical, Sediment, Stable Isotopes, Toxicity, or a longer name such as Organics, PFAS and Inorganics, Major, Metals.',
+					),
+				media: exactly(media)
 					.array()
 					.min(1)
 					.optional()
-					.describe('What was sampled, such as Water or Sediment.'),
+					.describe(
+						'What was sampled: Air, Biological tissue, Sediment, Soil, Water or Other.',
+					),
 				from: z.iso
 					.date()
 					.optional()
@@ -1412,11 +1459,13 @@ const operations = {
 				watersheds: z
 					.string()
 					.trim()
-					.regex(/^\d{2,12}\*?$/, 'use digits such as 04100005')
+					.regex(/^\d{2,12}$/, 'use digits such as 04100005')
 					.array()
 					.min(1)
 					.optional()
-					.describe('Hydrologic unit codes.'),
+					.describe(
+						'Hydrologic unit codes, such as 04100005. A short code includes everything below it.',
+					),
 				site_types: words
 					.array()
 					.min(1)
@@ -1435,12 +1484,13 @@ const operations = {
 					),
 				'name stations, a state, a county, a watershed or an area',
 			),
-		FileOutputSchema,
+		Table,
 		(a) => ({
 			path: `/samples-data/projects/${a.detail}`,
 			query: { ...sampleFilters(a), mimeType: 'text/csv' },
 			file: 'projects.csv',
 		}),
+		withRows,
 	),
 	'quality.getSummary': operation(
 		'Download a table of everything that was ever sampled at one station, with the number of results and the first and last date, as a CSV file.',
@@ -1449,12 +1499,13 @@ const operations = {
 				'ID of the station, such as USGS-04183500.',
 			),
 		}),
-		FileOutputSchema,
+		Table,
 		({ location_id }) => ({
 			path: `/samples-data/summary/${segment(location_id)}`,
 			query: { mimeType: 'text/csv' },
 			file: `${location_id}-summary.csv`,
 		}),
+		withRows,
 	),
 	'quality.listLocations': operation(
 		'List stations with water samples and the parameter codes measured at each.',

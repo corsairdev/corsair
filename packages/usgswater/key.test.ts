@@ -60,10 +60,13 @@ it.each([
 	['cursor=MThi&limit=10', { cursor: 'MThi', offset: null }],
 	['offset=10&limit=10', { cursor: null, offset: '10' }],
 ])('reads the next page from a link with %s', async (link, expected) => {
-	const href = `https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?${link}`;
+	const href = `https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-daily/items?${link}`;
 	const sent = answer({ ...page, links: [{ rel: 'next', href }] });
-	const { next_cursor } = await sdk().readings.listDaily(station);
-	await sdk().readings.listDaily({ ...station, cursor: next_cursor ?? '' });
+	const { next_cursor } = await sdk().readings.listLatestDaily(station);
+	await sdk().readings.listLatestDaily({
+		...station,
+		cursor: next_cursor ?? '',
+	});
 	expect({
 		cursor: query(sent).get('cursor'),
 		offset: query(sent).get('offset'),
@@ -71,18 +74,9 @@ it.each([
 });
 it('says that the last page is the last', async () => {
 	answer(page);
-	await expect(sdk().readings.listDaily(station)).resolves.toMatchObject({
+	await expect(sdk().readings.listLatestDaily(station)).resolves.toMatchObject({
 		next_cursor: null,
 	});
-});
-it('takes newest first only without a cursor', async () => {
-	const sent = answer(page);
-	await expect(
-		sdk().readings.listDaily({ ...station, newest_first: true, cursor: 'a' }),
-	).rejects.toThrow('leave cursor out');
-	expect(sent).not.toHaveBeenCalled();
-	await sdk().readings.listDaily({ ...station, newest_first: true });
-	expect(query(sent).get('sortby')).toBe('-time');
 });
 it('sends lists and boxes in the form of each service', async () => {
 	const sent = answer(page);
@@ -115,13 +109,13 @@ it('explains an unknown station and a bad time without repeating them', async ()
 	);
 	await expect(
 		sdk().locations.get({ location_id: 'USGS-999' }),
-	).rejects.toThrow('no such station');
+	).rejects.toThrow('Nothing has this ID');
 	answer(
 		{ code: 'InvalidQuery', description: 'Invalid datetime format' },
 		{ status: 400 },
 	);
 	await expect(
-		sdk().readings.listDaily({ time: '2024-13-01' }),
+		sdk().readings.listDaily({ time: '2024-05-01' }),
 	).rejects.toThrow('cannot read the time');
 });
 it('does not repeat a 429 that gives no waiting time', async () => {
