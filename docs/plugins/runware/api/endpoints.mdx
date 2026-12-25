@@ -1,0 +1,120 @@
+---
+title: "Runware API: Endpoints"
+sidebarTitle: "Endpoints"
+description: "Runware API reference for Endpoints: 2 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`endpoints.get`
+
+Get an endpoint of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.endpoints.get({ appId: 'image-tagger', endpointId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `endpointId` | `string \| number` | Yes | — |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `appId` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `default` | `boolean \| number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runtime full type">
+
+```text
+{
+  status?: string | number | null,
+  requestsPerMinute?: number | string | null,
+  p95RequestDuration?: number | string | null,
+  p99RequestDuration?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`endpoints.list`
+
+List the endpoints of an app, with how fast they answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.endpoints.list({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `path` | `string` | No | Only the endpoint with this path. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  path?: string | number | null,
+  default?: boolean | number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  runtime?: {
+    status?: string | number | null,
+    requestsPerMinute?: number | string | null,
+    p95RequestDuration?: number | string | null,
+    p99RequestDuration?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
