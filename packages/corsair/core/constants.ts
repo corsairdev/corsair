@@ -761,6 +761,7 @@ export const BaseProviders = [
 	'ovhcloud',
 	'plugandpay',
 	'samcart',
+	'sierrainteractive',
 	'signoz',
 	'strapi',
 	'systemeio',
@@ -2574,6 +2575,7 @@ export const ProviderDisplayNames = {
 	ovhcloud: 'OVHcloud',
 	plugandpay: 'Plug&Pay',
 	samcart: 'SamCart',
+	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
@@ -4394,6 +4396,7 @@ export type AllProviders =
 	| 'ovhcloud'
 	| 'plugandpay'
 	| 'samcart'
+	| 'sierrainteractive'
 	| 'signoz'
 	| 'strapi'
 	| 'systemeio'
