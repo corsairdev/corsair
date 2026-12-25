@@ -1,0 +1,177 @@
+---
+title: "Double API: Closes"
+sidebarTitle: "Closes"
+description: "Double API reference for Closes: 4 `doublehq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Double API reference](/plugins/doublehq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`closes.count`
+
+Count month-end closes.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.closes.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | No | The ID of the client |
+| `fromYearMonth` | `string` | No | The yearMonth to start from, with format YYYYMM |
+| `toYearMonth` | `string` | No | The yearMonth to end at, with format YYYYMM |
+| `isLatest` | `true` | No | true gives only the latest close of each client. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`closes.create`
+
+Open a close for a client, for the month in monthDate.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.closes.create({ clientId: 311, monthDate: '05-2027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `monthDate` | `string` | Yes | The period to create the close for, in MM-YYYY format. Cannot be more than one month in the future for monthly clients, one quarter in the future for quarterly clients, or one year in the future for annual clients. Defaults to the next period based on the client's fiscal settings. For quarterly clients, must also fall on a valid quarter-end month. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `clientId` | `string \| number \| null` | No | — |
+| `monthDate` | `string \| number \| null` | No | — |
+| `yearMonth` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`closes.list`
+
+List month-end closes with their status, people, due date and progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.closes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | No | The ID of the client |
+| `fromYearMonth` | `string` | No | The yearMonth to start from, with format YYYYMM |
+| `toYearMonth` | `string` | No | The yearMonth to end at, with format YYYYMM |
+| `isLatest` | `true` | No | true gives only the latest close of each client. |
+| `limit` | `number` | No | The number of end closes to return |
+| `offset` | `number` | No | The number of end closes to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  yearMonth?: string | number | null,
+  preparer?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  reviewer?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  manager?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  dueDate?: string | number | null,
+  progress?: string | number | null,
+  clientId?: string | number | null,
+  clientName?: string | number | null,
+  periodStart?: string | number | null,
+  periodEnd?: string | number | null,
+  periodLabel?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForClient
+
+`closes.listForClient`
+
+List the closes of one client, or find one by year and month.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.closes.listForClient({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `year` | `string` | No | The year for filtering |
+| `month` | `string` | No | The month for filtering |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `year` | `string \| number \| null` | No | — |
+| `month` | `string \| number \| null` | No | — |
+
+
+
+---
+

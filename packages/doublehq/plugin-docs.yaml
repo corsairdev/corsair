@@ -1,0 +1,449 @@
+displayName: Double
+domain: doublehq.com
+description: 'Run a bookkeeping practice in Double (formerly Keeper): clients, month-end closes, tasks, client questions,
+  files, contacts, tax organizers, financial reports, metrics and time.'
+category: finance
+readmeAuthLine: 'In Double, open Practice Settings, then Practice Management, then General, and choose Create API
+  key. Only a super admin can do this. Copy the client ID and client secret at once: Double shows them only then.'
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+      placeholder: abc123
+    client_secret:
+      required: true
+      label: Client secret
+  instead_of_key:
+  - client_id
+  - client_secret
+  check:
+    op: clients.count
+overviewNote: 'In Double, open Practice Settings, then Practice Management, then General, and choose Create API
+  key. Only a super admin can do this. Copy the client ID and client secret at once: Double shows them only then.
+
+
+  The key works for the whole practice. Lists take limit and offset; the matching count operation says how many
+  there are.
+
+
+  Clients see some things at once: posts, published organizers, and files in a folder that shows in the client portal.
+  Creating a user sends an invitation by email.
+
+
+  Reports come from the ledger, QuickBooks or Xero, and each can be read once in 5 minutes for each client. Double
+  allows 250 calls a minute and 500 in 5 minutes. Tax organizers need the Tax Suite.
+
+
+  Double can call an address when something changes, but its reference describes neither a signature nor the content
+  of those calls. So this plugin manages webhooks and has no events of its own.
+
+
+  [Double API reference](https://api.doublehq.com/api-docs/swagger.json)'
+examples:
+  read:
+    path: clients.list
+    title: List clients
+    args:
+      limit: 50
+  write:
+    path: customTasks.create
+    title: Create a task for a client
+    args:
+      taskName: Collect the bank statements
+      clientId: 311
+      dueDate: '2027-06-01'
+apiExamples:
+  activity.list:
+    args: {}
+  activity.count:
+    args: {}
+  branches.list:
+    args: {}
+  clients.list:
+    args: {}
+  clients.create:
+    args:
+      name: Example Bakery
+      basis: ACCRUAL
+      closeFrequency: monthly
+      userIds:
+      - 12
+  clients.count:
+    args: {}
+  closes.listForClient:
+    args:
+      clientId: 311
+  closes.create:
+    args:
+      clientId: 311
+      monthDate: 05-2027
+  files.listWithLinks:
+    args:
+      clientId: 311
+  clients.get:
+    args:
+      clientId: 311
+  clients.getAssignments:
+    args:
+      clientId: 311
+  clients.listContacts:
+    args:
+      clientId: 311
+  clients.countSummaries:
+    args: {}
+  clients.listSummaries:
+    args: {}
+  clients.listAttachments:
+    args:
+      clientId: 311
+  clients.getDetails:
+    args:
+      clientId: 311
+  clients.replaceDetails:
+    args:
+      clientId: 311
+      details: <p>Pays on the 5th</p>
+  comments.list:
+    args: {}
+  comments.count:
+    args: {}
+  contacts.list:
+    args: {}
+  contacts.create:
+    args:
+      firstName: John
+      lastName: Doe
+      email: ana@example.com
+      phoneNumber: '+14155550100'
+  contacts.get:
+    args:
+      contactId: 733
+  contacts.rename:
+    args:
+      contactId: 733
+      firstName: Ana
+  contacts.setAccess:
+    args:
+      contactId: 733
+      clientIds:
+      - 311
+      - 312
+      hasFilesAccess: true
+  notes.get:
+    args:
+      digitalNoteId: 409
+  notes.create:
+    args: {}
+  emails.list:
+    args: {}
+  emails.count:
+    args: {}
+  closes.count:
+    args: {}
+  closes.list:
+    args: {}
+  files.list:
+    args:
+      clientId: 311
+  files.createFolder:
+    args:
+      clientId: 311
+      name: 2027 statements
+  files.upload:
+    args:
+      clientId: 311
+      file:
+        url: https://example.org/statement.pdf
+  files.count:
+    args:
+      clientId: 311
+  files.rename:
+    args:
+      clientId: 311
+      nodeId: 101
+      name: May statement.pdf
+  files.move:
+    args:
+      clientId: 311
+      nodeId: 101
+      parentId: 12
+  files.trash:
+    args:
+      clientId: 311
+      nodeId: 101
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      url: https://example.org/hooks/double
+      type: clientCreation
+  webhooks.count:
+    args: {}
+  webhooks.delete:
+    args:
+      hookId: 3
+  metrics.listTabs:
+    args:
+      clientId: 311
+  metrics.createTab:
+    args:
+      clientId: 311
+      type: CUSTOM
+      name: KPIs
+  metrics.renameTab:
+    args:
+      clientId: 311
+      tabId: tab1
+      name: Example
+  metrics.deleteTab:
+    args:
+      clientId: 311
+      tabId: tab1
+  metrics.listVariables:
+    args:
+      clientId: 311
+  metrics.createVariable:
+    args:
+      clientId: 311
+      tabId: tab1
+      name: Headcount
+      type: number
+      values:
+        2027-05: 12
+  metrics.updateVariable:
+    args:
+      clientId: 311
+      tabId: tab1
+      variableId: var1
+      name: Headcount
+  metrics.deleteVariable:
+    args:
+      clientId: 311
+      tabId: tab1
+      variableId: var1
+  metrics.listVisuals:
+    args:
+      clientId: 311
+  metrics.createVisual:
+    args:
+      clientId: 311
+      name: Example
+      visualType: areaChart
+      format: example
+      rounding: example
+      variables:
+      - variable: MyKPIs.Revenue
+        name: Example
+        color: blue
+        isIncreasePositive: true
+  metrics.arrangeVisuals:
+    args:
+      clientId: 311
+      positions:
+      - - v1
+        - v2
+      - - v3
+  metrics.updateVisual:
+    args:
+      clientId: 311
+      visualId: v1
+      name: Revenue by month
+  metrics.deleteVisual:
+    args:
+      clientId: 311
+      visualId: v1
+  organizers.list:
+    args: {}
+  organizers.create:
+    args:
+      clientId: 311
+  organizers.count:
+    args: {}
+  organizers.listTemplates:
+    args: {}
+  organizers.applyTemplate:
+    args:
+      templateId: 9
+      clientIds:
+      - 311
+  organizers.applyTemplateAndPublish:
+    args:
+      templateId: 9
+      clientIds:
+      - 311
+  organizers.get:
+    args:
+      organizerId: 88
+  organizers.rename:
+    args:
+      organizerId: 88
+      name: 2026 organizer
+  organizers.setVisibility:
+    args:
+      organizerId: 88
+      responsesVisibility: admins_only
+  organizers.replaceContent:
+    args:
+      organizerId: 88
+      slides:
+      - id: 41
+        type: yes_no
+        title: Did you move this year?
+      confirmDeletions: false
+  organizers.complete:
+    args:
+      organizerId: 88
+  organizers.getResponses:
+    args:
+      organizerId: 88
+  organizers.updateResponses:
+    args:
+      organizerId: 88
+      responses:
+      - slideId: 41
+        value: 'yes'
+  posts.list:
+    args: {}
+  posts.create:
+    args:
+      initialClientPortalMessage:
+        message: Can you send the receipt of 12 May?
+        type: question
+        sentByUserId: 12
+      clientId: 311
+      type: userToContactQuestion
+      subject: Missing receipt
+      assignedToContactIds:
+      - 733
+  posts.get:
+    args:
+      postId: 640
+  projects.count:
+    args: {}
+  projects.list:
+    args: {}
+  properties.listColumns:
+    args: {}
+  properties.countColumns:
+    args: {}
+  properties.listForColumn:
+    args:
+      propertyColumnId: 7
+  properties.countForColumn:
+    args:
+      propertyColumnId: 7
+  properties.listForClient:
+    args:
+      clientId: 311
+  properties.create:
+    args:
+      clientId: 311
+      propertyColumnId: 456
+      value: Net 30
+  properties.countForClient:
+    args:
+      clientId: 311
+  properties.update:
+    args:
+      clientId: 311
+      propertyId: 52
+      value: Net 30
+  properties.delete:
+    args:
+      clientId: 311
+      propertyId: 52
+  reports.getProfitAndLoss:
+    args:
+      clientId: 311
+  reports.getBalanceSheet:
+    args:
+      clientId: 311
+  reports.getCashFlow:
+    args:
+      clientId: 311
+  sections.list:
+    args: {}
+  taskTemplates.list:
+    args: {}
+  taskTemplates.apply:
+    args:
+      clientIds:
+      - 123
+      taskTemplateId: 123
+  tasks.get:
+    args:
+      taskId: 66
+  tasks.update:
+    args:
+      taskId: 66
+      assignedTo: 12
+  tasks.list:
+    args: {}
+  tasks.count:
+    args: {}
+  customTasks.get:
+    args:
+      taskId: 66
+  customTasks.update:
+    args:
+      taskId: 66
+      dueDate: '2027-06-08'
+  customTasks.list:
+    args: {}
+  customTasks.create:
+    args:
+      taskName: example
+  customTasks.count:
+    args: {}
+  timers.list:
+    args: {}
+  timers.count:
+    args: {}
+  users.list:
+    args: {}
+  users.invite:
+    args:
+      email: ana@example.com
+      name: Ana Ruiz
+      role: practiceEmployee
+      selectedAccounts:
+      - 311
+  users.count:
+    args: {}
+  users.get:
+    args:
+      userId: 12
+  users.rename:
+    args:
+      userId: 12
+      name: Ana Ruiz
+  users.setAccess:
+    args:
+      userId: 12
+      role: manager
+      selectedAccounts:
+      - 311
+  users.delete:
+    args:
+      userId: 12
+  users.listBranches:
+    args:
+      userId: 12
+  users.grantBranch:
+    args:
+      userId: 12
+      branchId: 4
+  users.revokeBranch:
+    args:
+      userId: 12
+      branchId: 4
+  users.setPersonalInbox:
+    args:
+      userId: 12
+      isPersonalInboxEnabled: true
+  users.setEmailAccess:
+    args:
+      userId: 12
+      isPracticeInboxEnabled: false

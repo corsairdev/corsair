@@ -1,0 +1,316 @@
+---
+title: "Double API: Custom Tasks"
+sidebarTitle: "Custom Tasks"
+description: "Double API reference for Custom Tasks: 5 `doublehq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Double API reference](/plugins/doublehq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`customTasks.count`
+
+Count tasks that belong to no close.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.customTasks.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | No | The ID of the client |
+| `assignedTo` | `number` | No | Filter tasks by the ID of the assigned user |
+| `type` | `CLIENT_TASKS \| FIRM_TASKS` | No | The type of the task |
+| `updatedFromTimestamp` | `string` | No | Filter tasks updated from this timestamp |
+| `updatedToTimestamp` | `string` | No | Filter tasks updated up to this timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`customTasks.create`
+
+Create a task for a client, or for the practice without clientId.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.customTasks.create({ taskName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number \| null` | No | Optional client ID. When provided, creates a custom (client) task. When omitted or null, creates a firm task associated with the practice. |
+| `taskName` | `string` | Yes | — |
+| `dueDate` | `string` | No | Day it is due, such as 2027-06-01. |
+| `priority` | `boolean` | No | — |
+| `emailId` | `string \| number` | No | — |
+| `assignedTo` | `number` | No | — |
+| `type` | `string` | No | The section type for this task. Must match the task category: - For custom tasks (when clientId is provided), type must belong to a 'nonclosing' category section - For firm tasks (when clientId is not provided), type must belong to a 'firm' category section - The type must exist in the practice's sections |
+| `tagId` | `string \| number` | No | — |
+| `status` | `string` | No | — |
+| `subText` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `subText` | `string \| number \| null` | No | — |
+| `subTasks` | `object[] \| null` | No | — |
+| `subTaskTypes` | `object[] \| null` | No | — |
+| `changeLog` | `Record<string, JsonValue>[] \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `priority` | `boolean \| number \| string \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `sortOrder` | `number \| string \| null` | No | — |
+| `assignedTo` | `number \| string \| null` | No | — |
+| `tagId` | `string \| number \| null` | No | — |
+| `metaData` | `Record<string, JsonValue> \| null` | No | — |
+| `recurrance` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `nonClosingTaskType` | `string \| number \| null` | No | — |
+| `emailId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+| `completedBy` | `number \| string \| null` | No | — |
+| `deletedAt` | `string \| number \| null` | No | — |
+| `clientId` | `string \| number \| null` | No | — |
+| `practiceId` | `string \| number \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subTasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subTaskTypes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customTasks.get`
+
+Get one task that belongs to no close.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.customTasks.get({ taskId: 66 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | The ID of the custom (former non-closing) task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `subText` | `string \| number \| null` | No | — |
+| `subTasks` | `object[] \| null` | No | — |
+| `subTaskTypes` | `object[] \| null` | No | — |
+| `changeLog` | `Record<string, JsonValue>[] \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `priority` | `boolean \| number \| string \| null` | No | — |
+| `dueDate` | `JsonValue \| null` | No | — |
+| `sortOrder` | `number \| string \| null` | No | — |
+| `assignedTo` | `number \| string \| null` | No | — |
+| `tagId` | `string \| number \| null` | No | — |
+| `metaData` | `JsonValue \| null` | No | — |
+| `recurrance` | `JsonValue \| null` | No | — |
+| `clientId` | `string \| number \| null` | No | — |
+| `practiceId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `emailId` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+| `completedBy` | `number \| string \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subTasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  index?: number | string | null,
+  typeId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subTaskTypes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customTasks.list`
+
+List tasks that belong to no close.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.customTasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | No | The ID of the client |
+| `assignedTo` | `number` | No | Filter tasks by the ID of the assigned user |
+| `type` | `CLIENT_TASKS \| FIRM_TASKS` | No | The type of the task |
+| `updatedFromTimestamp` | `string` | No | Filter tasks updated from this timestamp |
+| `updatedToTimestamp` | `string` | No | Filter tasks updated up to this timestamp |
+| `limit` | `number` | No | The number of tasks to return |
+| `offset` | `number` | No | The number of tasks to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  subText?: string | number | null,
+  subTasks?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  subTaskTypes?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  changeLog?: Record<string, JsonValue>[] | null,
+  status?: string | number | null,
+  priority?: boolean | number | string | null,
+  dueDate?: string | number | null,
+  sortOrder?: number | string | null,
+  assignedTo?: number | string | null,
+  tagId?: string | number | null,
+  metaData?: Record<string, JsonValue> | null,
+  recurrance?: string | number | null,
+  type?: string | number | null,
+  nonClosingTaskType?: string | number | null,
+  emailId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  completedAt?: string | number | null,
+  completedBy?: number | string | null,
+  deletedAt?: string | number | null,
+  clientId?: string | number | null,
+  practiceId?: string | number | null,
+  category?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customTasks.update`
+
+Assign a task, or change its due date or status. Completing a repeating task creates the next one.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.customTasks.update({ taskId: 66, dueDate: '2027-06-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | The ID of the custom (former non-closing) task |
+| `assignedTo` | `number` | No | The ID of the user to whom the task is assigned |
+| `dueDate` | `string` | No | The due date of the task (YYYY-MM-DD) |
+| `status` | `string` | No | The new status of the task, as a status ID or display name. Statuses can be customized per practice. Setting a completed status (such as "done") completes the task and, for a recurring task, creates its next instance. An unknown status returns 400 with the list of valid statuses, and the task is left unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `subText` | `string \| number \| null` | No | — |
+| `assignedTo` | `number \| string \| null` | No | — |
+
+
+
+---
+

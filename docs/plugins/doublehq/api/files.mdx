@@ -1,0 +1,361 @@
+---
+title: "Double API: Files"
+sidebarTitle: "Files"
+description: "Double API reference for Files: 8 `doublehq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Double API reference](/plugins/doublehq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`files.count`
+
+Count the files and folders in a folder of a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.files.count({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `parentId` | `string \| number` | No | ID of the folder to count within. Defaults to the client's root folder when omitted. |
+| `type` | `file \| folder` | No | Filter to only files or only folders. |
+| `search` | `string` | No | Case-insensitive substring match on the item name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## createFolder
+
+`files.createFolder`
+
+Create a folder for a client. Without parentId it goes in the main folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.files.createFolder({ clientId: 311, name: '2027 statements' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `name` | `string` | Yes | Name of the folder, without a slash. |
+| `parentId` | `string \| number` | No | Id of the folder it goes in. Default: the main folder of the client. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `clientId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `isVisibleInClientPortal` | `boolean \| number \| string \| null` | No | — |
+| `clientPortalVisibility` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List the files and folders in a folder of a client, or search them.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.files.list({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `parentId` | `string \| number` | No | ID of the folder to list. Defaults to the client's root folder when omitted. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `offset` | `number` | No | Number of items to skip. |
+| `type` | `file \| folder` | No | Filter to only files or only folders. |
+| `search` | `string` | No | Case-insensitive substring match on the item name (within this folder only). |
+| `sort` | `name \| createdAt` | No | Field to sort by (folders are always grouped before files). |
+| `order` | `asc \| desc` | No | Sort direction. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  parentId?: string | number | null,
+  clientId?: string | number | null,
+  createdAt?: string | number | null,
+  isVisibleInClientPortal?: boolean | number | string | null,
+  clientPortalVisibility?: string | number | null,
+  hasChildren?: boolean | number | string | null,
+  downloadUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWithLinks
+
+`files.listWithLinks`
+
+List the files of a client by folder, with addresses to download them.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.files.listWithLinks({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  folderId?: string | number | null,
+  folderName?: string | number | null,
+  files?: {
+    fileId?: string | number | null,
+    fileName?: string | number | null,
+    fileType?: string | number | null,
+    fileSize?: number | string | null,
+    createdAt?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`files.move`
+
+Move a file or folder to another folder. In a folder that shows in the client portal the client sees it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.files.move({ clientId: 311, nodeId: 101, parentId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `nodeId` | `string \| number` | Yes | The ID of the file or folder |
+| `parentId` | `string \| number` | Yes | ID of the destination folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `clientId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `isVisibleInClientPortal` | `boolean \| number \| string \| null` | No | — |
+| `clientPortalVisibility` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`files.rename`
+
+Rename a file or folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.files.rename({ clientId: 311, nodeId: 101, name: 'May statement.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `nodeId` | `string \| number` | Yes | The ID of the file or folder |
+| `name` | `string` | Yes | The new name. Must not contain / or \\. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `clientId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `isVisibleInClientPortal` | `boolean \| number \| string \| null` | No | — |
+| `clientPortalVisibility` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## trash
+
+`files.trash`
+
+Move a file, or a folder with everything in it, to the trash. It can be restored in Double.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.files.trash({ clientId: 311, nodeId: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `nodeId` | `string \| number` | Yes | The ID of the file or folder |
+
+
+
+**Output:** `null`
+
+
+---
+
+## upload
+
+`files.upload`
+
+Add a file, up to 100 MB, to a client. In a folder that shows in the client portal the client sees it: clientPortalVisibility in files.list tells. Double scans the file first, and failedFiles in the reply names one it refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.files.upload({
+	clientId: 311,
+	file: { url: 'https://example.org/statement.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `parentId` | `string \| number` | No | Id of the folder it goes in. Default: the main folder of the client. |
+| `file` | `string \| object` | Yes | The file. Its name must have an extension. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successfulFiles` | `object[] \| null` | No | — |
+| `failedFiles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="successfulFiles full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null,
+  parentId?: number | null,
+  isVisibleInClientPortal?: boolean | null,
+  clientPortalVisibility?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failedFiles full type">
+
+```text
+{
+  fileName?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
