@@ -59,7 +59,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/me/addresses',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change an address of your company. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -98,7 +98,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/me/contacts',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a contact person of your company. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -132,14 +132,6 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Add a customer.',
-	},
-	'customers.updateDetails': {
-		method: 'PUT',
-		path: '/customer',
-		query: [],
-		riskLevel: 'write',
-		description:
-			'Change the name, addresses, contacts, comments or tags of a customer. Addresses and contacts you send are added or changed.',
 	},
 	'customers.update': {
 		method: 'PUT',
@@ -198,14 +190,6 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a supplier.',
 	},
-	'suppliers.updateDetails': {
-		method: 'PUT',
-		path: '/supplier',
-		query: [],
-		riskLevel: 'write',
-		description:
-			'Change the name, addresses, contacts or comments of a supplier.',
-	},
 	'suppliers.update': {
 		method: 'PUT',
 		path: '/supplier',
@@ -249,14 +233,6 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Add a product.',
-	},
-	'products.updateDetails': {
-		method: 'PUT',
-		path: '/product',
-		query: [],
-		riskLevel: 'write',
-		description:
-			'Change the name, texts, category, brand, sizes, tags or attributes of a product.',
 	},
 	'products.update': {
 		method: 'PUT',
@@ -472,8 +448,7 @@ export const routes = {
 		path: '/ref/category',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Change a product category. Cin7 does not say whether fields you leave out stay, so read the record first.',
+		description: 'Change a product category.',
 	},
 	'categories.delete': {
 		method: 'DELETE',
@@ -501,8 +476,7 @@ export const routes = {
 		path: '/ref/brand',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Change a brand. Cin7 does not say whether fields you leave out stay, so read the record first.',
+		description: 'Change a brand.',
 	},
 	'brands.delete': {
 		method: 'DELETE',
@@ -530,8 +504,7 @@ export const routes = {
 		path: '/ref/unit',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Change a unit of measure. Cin7 does not say whether fields you leave out stay, so read the record first.',
+		description: 'Change a unit of measure.',
 	},
 	'units.delete': {
 		method: 'DELETE',
@@ -558,7 +531,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/ref/attributeset',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a set of extra product fields. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -588,7 +561,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/ref/location',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a location or a bin. Bins can be added and deleted, but not changed. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -617,7 +590,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/ref/carrier',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a carrier. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -646,7 +619,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/ref/paymentterm',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a payment term. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -868,7 +841,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a sale with everything in it. What it did to stock and accounts is taken back.',
+			'Void a sale with everything in it. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'sales.undo': {
 		method: 'DELETE',
@@ -876,7 +849,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a sale with everything in it, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a sale with everything in it. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'sales.getQuote': {
 		method: 'GET',
@@ -993,7 +966,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Void an invoice of an advanced sale. What it did to stock and accounts is taken back.',
+			'Void an invoice of an advanced sale. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'saleInvoices.undo': {
 		method: 'DELETE',
@@ -1001,7 +974,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo an invoice of an advanced sale, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo an invoice of an advanced sale. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'saleCreditNotes.void': {
 		method: 'DELETE',
@@ -1009,7 +982,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a credit note of a sale. What it did to stock and accounts is taken back.',
+			'Void a credit note of a sale. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'saleCreditNotes.undo': {
 		method: 'DELETE',
@@ -1017,7 +990,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a credit note of a sale, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a credit note of a sale. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'saleCreditNotes.list': {
 		method: 'GET',
@@ -1056,7 +1029,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a fulfilment of an advanced sale. What it did to stock and accounts is taken back.',
+			'Void a fulfilment of an advanced sale. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'fulfilments.undo': {
 		method: 'DELETE',
@@ -1064,7 +1037,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a fulfilment of an advanced sale, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a fulfilment of an advanced sale. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'fulfilments.getPick': {
 		method: 'GET',
@@ -1174,8 +1147,7 @@ export const routes = {
 		path: '/sale/payment',
 		query: [],
 		riskLevel: 'destructive',
-		description:
-			'Record a payment, refund or prepayment of a sale. No money moves.',
+		description: 'Record a payment, refund or prepayment of a sale.',
 	},
 	'salePayments.update': {
 		method: 'PUT',
@@ -1298,7 +1270,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a purchase with everything in it. What it did to stock and accounts is taken back.',
+			'Void a purchase with everything in it. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'purchases.undo': {
 		method: 'DELETE',
@@ -1306,7 +1278,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a purchase with everything in it, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a purchase with everything in it. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'purchases.getOrder': {
 		method: 'GET',
@@ -1416,8 +1388,7 @@ export const routes = {
 		path: '/purchase/payment',
 		query: [],
 		riskLevel: 'destructive',
-		description:
-			'Record a payment, refund or prepayment of a purchase. No money moves.',
+		description: 'Record a payment, refund or prepayment of a purchase.',
 	},
 	'purchasePayments.update': {
 		method: 'PUT',
@@ -1503,7 +1474,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void an advanced purchase with everything in it. What it did to stock and accounts is taken back.',
+			'Void an advanced purchase with everything in it. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'advancedPurchases.undo': {
 		method: 'DELETE',
@@ -1511,7 +1482,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo an advanced purchase with everything in it, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo an advanced purchase with everything in it. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'advancedPurchases.getReceipts': {
 		method: 'GET',
@@ -1599,7 +1570,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a receipt of an advanced purchase. What it did to stock and accounts is taken back.',
+			'Void a receipt of an advanced purchase. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'purchaseReceipts.undo': {
 		method: 'DELETE',
@@ -1607,7 +1578,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a receipt of an advanced purchase, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a receipt of an advanced purchase. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'purchaseInvoices.void': {
 		method: 'DELETE',
@@ -1615,7 +1586,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Void an invoice of an advanced purchase. What it did to stock and accounts is taken back.',
+			'Void an invoice of an advanced purchase. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'purchaseInvoices.undo': {
 		method: 'DELETE',
@@ -1623,7 +1594,7 @@ export const routes = {
 		query: ['TaskID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo an invoice of an advanced purchase, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo an invoice of an advanced purchase. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'purchaseCreditNotes.delete': {
 		method: 'DELETE',
@@ -1670,7 +1641,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Record a payment, refund or prepayment of an advanced purchase. No money moves.',
+			'Record a payment, refund or prepayment of an advanced purchase.',
 	},
 	'advancedPurchasePayments.update': {
 		method: 'PUT',
@@ -1738,8 +1709,7 @@ export const routes = {
 		path: '/stockadjustment',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Write a stock adjustment as a draft. Stock changes only when it is completed.',
+		description: 'Write a stock adjustment as a draft.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'stockAdjustments.create': {
@@ -1748,7 +1718,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write a stock adjustment. If its status is completed, stock changes at once.',
+			'Write a stock adjustment. With the status COMPLETED, stock changes.',
 	},
 	'stockAdjustments.update': {
 		method: 'PUT',
@@ -1756,7 +1726,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock adjustment, or complete it: stock changes then. Lines you send replace the lines it has.',
+			'Change a stock adjustment, or complete it, and then stock changes. Lines you send replace the lines it has.',
 	},
 	'stockAdjustments.void': {
 		method: 'DELETE',
@@ -1764,7 +1734,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a stock adjustment. What it did to stock and accounts is taken back.',
+			'Void a stock adjustment. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'stockAdjustments.undo': {
 		method: 'DELETE',
@@ -1772,7 +1742,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a stock adjustment, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a stock adjustment. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'stockTakes.list': {
 		method: 'GET',
@@ -1793,8 +1763,7 @@ export const routes = {
 		path: '/stocktake',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Write a stock take as a draft. Stock is set to what was counted only when it is completed.',
+		description: 'Write a stock take as a draft.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'stockTakes.create': {
@@ -1803,7 +1772,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write a stock take. If its status is completed, stock is set to what was counted at once.',
+			'Write a stock take. With the status COMPLETED, stock is set to what was counted.',
 	},
 	'stockTakes.update': {
 		method: 'PUT',
@@ -1811,7 +1780,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock take, or complete it: stock is set to what was counted then. Lines you send replace the lines it has.',
+			'Change a stock take, or complete it, and then stock is set to what was counted. Lines you send replace the lines it has.',
 	},
 	'stockTakes.void': {
 		method: 'DELETE',
@@ -1819,7 +1788,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a stock take. What it did to stock and accounts is taken back.',
+			'Void a stock take. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'stockTakes.undo': {
 		method: 'DELETE',
@@ -1827,7 +1796,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a stock take, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a stock take. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'stockTransfers.list': {
 		method: 'GET',
@@ -1848,8 +1817,7 @@ export const routes = {
 		path: '/stockTransfer',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Write a stock transfer between locations as a draft. The goods move only when it is completed.',
+		description: 'Write a stock transfer between locations as a draft.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'stockTransfers.create': {
@@ -1858,7 +1826,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write a stock transfer between locations. If its status is completed, the goods move at once.',
+			'Write a stock transfer between locations. With the status COMPLETED, the goods move.',
 	},
 	'stockTransfers.update': {
 		method: 'PUT',
@@ -1866,7 +1834,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock transfer between locations, or complete it: the goods move then. Lines you send replace the lines it has.',
+			'Change a stock transfer between locations, or complete it, and then the goods move. Lines you send replace the lines it has.',
 	},
 	'stockTransfers.void': {
 		method: 'DELETE',
@@ -1874,7 +1842,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a stock transfer between locations. What it did to stock and accounts is taken back.',
+			'Void a stock transfer between locations. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'stockTransfers.undo': {
 		method: 'DELETE',
@@ -1882,7 +1850,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a stock transfer between locations, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a stock transfer between locations. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'stockTransfers.getOrder': {
 		method: 'GET',
@@ -1927,8 +1895,7 @@ export const routes = {
 		path: '/inventoryWriteOff',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Write an inventory write-off as a draft. The goods leave stock only when it is completed.',
+		description: 'Write an inventory write-off as a draft.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'writeOffs.create': {
@@ -1937,7 +1904,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write an inventory write-off. If its status is completed, the goods leave stock at once.',
+			'Write an inventory write-off. With the status COMPLETED, the goods leave stock.',
 	},
 	'writeOffs.update': {
 		method: 'PUT',
@@ -1945,7 +1912,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an inventory write-off, or complete it: the goods leave stock then. Lines you send replace the lines it has.',
+			'Change an inventory write-off, or complete it, and then the goods leave stock. Lines you send replace the lines it has.',
 	},
 	'writeOffs.void': {
 		method: 'DELETE',
@@ -1953,7 +1920,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void an inventory write-off. What it did to stock and accounts is taken back.',
+			'Void an inventory write-off. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'writeOffs.undo': {
 		method: 'DELETE',
@@ -1961,7 +1928,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo an inventory write-off, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo an inventory write-off. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'assemblies.list': {
 		method: 'GET',
@@ -1982,8 +1949,7 @@ export const routes = {
 		path: '/finishedGoods',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Write an assembly of finished goods as a draft. Materials leave stock and the finished goods come in only when it is completed.',
+		description: 'Write an assembly of finished goods as a draft.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'assemblies.create': {
@@ -1992,7 +1958,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write an assembly of finished goods. If its status is completed, materials leave stock and the finished goods come in at once.',
+			'Write an assembly of finished goods. With the status COMPLETED, materials leave stock and the finished goods come in.',
 	},
 	'assemblies.update': {
 		method: 'PUT',
@@ -2000,7 +1966,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an assembly of finished goods, or complete it: materials leave stock and the finished goods come in then. Lines you send replace the lines it has.',
+			'Change an assembly of finished goods, or complete it, and then materials leave stock and the finished goods come in. Lines you send replace the lines it has.',
 	},
 	'assemblies.void': {
 		method: 'DELETE',
@@ -2008,7 +1974,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void an assembly of finished goods. What it did to stock and accounts is taken back.',
+			'Void an assembly of finished goods. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'assemblies.undo': {
 		method: 'DELETE',
@@ -2016,7 +1982,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo an assembly of finished goods, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo an assembly of finished goods. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'assemblies.getOrder': {
 		method: 'GET',
@@ -2077,8 +2043,7 @@ export const routes = {
 		path: '/disassembly',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Write a disassembly of a product into its parts as a draft. The product leaves stock and its parts come in only when it is completed.',
+		description: 'Write a disassembly of a product into its parts as a draft.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'disassemblies.create': {
@@ -2087,7 +2052,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write a disassembly of a product into its parts. If its status is completed, the product leaves stock and its parts come in at once.',
+			'Write a disassembly of a product into its parts. With the status COMPLETED, the product leaves stock and its parts come in.',
 	},
 	'disassemblies.void': {
 		method: 'DELETE',
@@ -2095,7 +2060,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a disassembly of a product into its parts. What it did to stock and accounts is taken back.',
+			'Void a disassembly of a product into its parts. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'disassemblies.undo': {
 		method: 'DELETE',
@@ -2103,7 +2068,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a disassembly of a product into its parts, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a disassembly of a product into its parts. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'disassemblies.getOrder': {
 		method: 'GET',
@@ -2156,7 +2121,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a journal. What it did to stock and accounts is taken back.',
+			'Void a journal. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'journals.undo': {
 		method: 'DELETE',
@@ -2164,7 +2129,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a journal, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a journal. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'moneyTasks.list': {
 		method: 'GET',
@@ -2194,7 +2159,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Record money spent or received. A completed record is booked. No money moves.',
+			'Record money spent or received. A completed record is booked.',
 	},
 	'moneyTasks.update': {
 		method: 'PUT',
@@ -2210,7 +2175,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a record of money spent or received. What it did to stock and accounts is taken back.',
+			'Void a record of money spent or received. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'moneyTasks.undo': {
 		method: 'DELETE',
@@ -2218,7 +2183,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a record of money spent or received, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a record of money spent or received. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'bankTransfers.get': {
 		method: 'GET',
@@ -2241,7 +2206,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Record a transfer between your bank accounts. A completed record is booked. No money moves.',
+			'Record a transfer between your bank accounts. A completed record is booked.',
 	},
 	'bankTransfers.update': {
 		method: 'PUT',
@@ -2257,7 +2222,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a record of a transfer between your bank accounts. What it did to stock and accounts is taken back.',
+			'Void a record of a transfer between your bank accounts. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'bankTransfers.undo': {
 		method: 'DELETE',
@@ -2265,7 +2230,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a record of a transfer between your bank accounts, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a record of a transfer between your bank accounts. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'factoryCalendars.get': {
 		method: 'GET',
@@ -2350,8 +2315,7 @@ export const routes = {
 		path: '/production/order',
 		query: ['recalculateDates'],
 		riskLevel: 'write',
-		description:
-			'Write a production order. Nothing is made until it is authorised and released.',
+		description: 'Write a production order.',
 	},
 	'productionOrders.update': {
 		method: 'PUT',
@@ -2380,7 +2344,7 @@ export const routes = {
 		path: '/production/order/undo',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Take a production order one step back.',
+		description: 'Undo a production order.',
 	},
 	'productionOrders.void': {
 		method: 'POST',
@@ -2443,21 +2407,21 @@ export const routes = {
 		path: '/production/order/run/complete',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Complete a run, which adds the products to stock.',
+		description: 'Complete a run.',
 	},
 	'productionRuns.undo': {
 		method: 'POST',
 		path: '/production/order/run/undo',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Undo a run. What it did to stock is taken back.',
+		description: 'Undo a run.',
 	},
 	'productionRuns.void': {
 		method: 'POST',
 		path: '/production/order/run/void',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Void a run. What it did to stock is taken back.',
+		description: 'Void a run.',
 	},
 	'productionRuns.saveJournals': {
 		method: 'PUT',
@@ -2471,7 +2435,8 @@ export const routes = {
 		path: '/production/order/run/operation/start',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Start an operation of a run. It uses up its materials.',
+		description:
+			'Start an operation of a run. InputProducts can name the quantities and batches it uses.',
 	},
 	'productionRuns.suspendOperation': {
 		method: 'PUT',
@@ -2548,7 +2513,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/production/workcenter',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a work center. Locations that are not there yet are added.',
 	},
@@ -2591,7 +2556,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/crm/lead',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a lead. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -2613,7 +2578,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/crm/opportunity',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a sales opportunity. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -2648,7 +2613,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/crm/task',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a CRM task. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -2670,7 +2635,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/crm/taskcategory',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a category of CRM tasks. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -2692,7 +2657,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/crm/workflow',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change a CRM workflow. Cin7 does not say whether fields you leave out stay, so read the record first.',
 	},
@@ -2702,7 +2667,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a sales opportunity. What it did to stock and accounts is taken back.',
+			'Void a sales opportunity. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'opportunities.undo': {
 		method: 'DELETE',
@@ -2710,7 +2675,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a sales opportunity, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.',
+			'Undo a sales opportunity. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
 	},
 	'crmTaskCategories.delete': {
 		method: 'DELETE',
@@ -2749,7 +2714,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a webhook. Send its password, token and headers again, because webhooks.list does not show them.',
+			'Change a webhook. Send its address, password, token and headers again, because webhooks.list does not show them.',
 	},
 	'webhooks.delete': {
 		method: 'DELETE',

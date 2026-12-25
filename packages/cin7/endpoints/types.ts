@@ -11,6 +11,8 @@ const segment = identifier.refine(
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
+// Below, z.json() and open records stand where the reference gives no fixed shape,
+// or where the keys are the customer's own.
 // 2026-02-30 would otherwise become March 2.
 const exists = (v: string) => {
 	const date = new Date(v.slice(0, 10) + 'T00:00:00Z');
@@ -32,6 +34,9 @@ const moment = z
 	);
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
 const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+const address = z
+	.string()
+	.refine((v) => !v.includes('***'), 'Send the real address');
 const inMeAddress = z.strictObject({
 	AddressID: z.string().nullable().optional().describe('Unique Address ID.'),
 	Line1: z.string().nullable().optional().describe('Address Line 1.'),
@@ -220,9 +225,6 @@ const outCustomer = z.looseObject({
 	Contacts: z.array(outSupplierContactModel).nullish(),
 	ChildCustomers: z.array(outChildCustomerModel).nullish(),
 });
-const outPriceTierModel = z.looseObject({
-	'Price Tier Name': numeric.nullish(),
-});
 const outProductSupplierOptionsIntervalModel = z.looseObject({
 	ID: z.string().nullish(),
 	DeliveryMethod: z.string().nullish(),
@@ -342,7 +344,7 @@ const outProduct = z.looseObject({
 	PriceTier8: numeric.nullish(),
 	PriceTier9: numeric.nullish(),
 	PriceTier10: numeric.nullish(),
-	PriceTiers: outPriceTierModel.nullish(),
+	PriceTiers: z.record(z.string(), numeric).nullish(),
 	AverageCost: numeric.nullish(),
 	ShortDescription: z.string().nullish(),
 	Description: z.string().nullish(),
@@ -388,15 +390,6 @@ const outProduct = z.looseObject({
 	Movements: z.array(outProductMovementModel).nullish(),
 	Attachments: z.array(outAttachmentLineModel).nullish(),
 	CustomPrices: z.array(outProductPriceModel).nullish(),
-});
-const inPriceTierModel = z.strictObject({
-	'Price Tier Name': z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Product Sale Price used when Price Tier is selected in Sale Task. Up to 4 decimal places.',
-		),
 });
 const inProductSupplierOptionsIntervalModel = z.strictObject({
 	ID: z
@@ -3486,33 +3479,6 @@ const customersCreateInput = z.strictObject({
 			.describe('Customers’s child records (available only in the responses)'),
 	}),
 });
-const customersUpdateDetailsInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().describe('Unique Customer ID.'),
-		Name: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Customer name. Must be unique.'),
-		DisplayName: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Preferred customer name. Unlike Name, multiple customers can use this DisplayName. It does not need to be unique.',
-			),
-		Comments: z.string().nullable().optional().describe('Comments.'),
-		Tags: z.string().nullable().optional().describe('Tags string.'),
-		Addresses: z
-			.array(inSupplierAddressModel)
-			.optional()
-			.describe('List of addresses.'),
-		Contacts: z
-			.array(inSupplierContactModel)
-			.optional()
-			.describe('List of contacts.'),
-	}),
-});
 const customersUpdateInput = z.strictObject({
 	body: z.strictObject({
 		ID: z.string().describe('Unique Customer ID.'),
@@ -3765,21 +3731,6 @@ const suppliersCreateInput = z.strictObject({
 			.describe('List of contacts.'),
 	}),
 });
-const suppliersUpdateDetailsInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().describe('Unique Supplier ID.'),
-		Name: z.string().nullable().optional().describe('Name of Supplier.'),
-		Comments: z.string().nullable().optional().describe('Comments.'),
-		Addresses: z
-			.array(inSupplierAddressModel)
-			.optional()
-			.describe('List of addresses.'),
-		Contacts: z
-			.array(inSupplierContactModel)
-			.optional()
-			.describe('List of contacts.'),
-	}),
-});
 const suppliersUpdateInput = z.strictObject({
 	body: z.strictObject({
 		ID: z.string().describe('Unique Supplier ID.'),
@@ -3808,7 +3759,11 @@ const suppliersUpdateInput = z.strictObject({
 			.optional()
 			.describe('Discount must be between 0% and 100%. 0% used as default.'),
 		Comments: z.string().nullable().optional().describe('Comments.'),
-		TaxNumber: z.number().int().nullable().optional().describe('TaxNumber.'),
+		TaxNumber: z
+			.union([z.number().int(), z.string()])
+			.nullable()
+			.optional()
+			.describe('TaxNumber.'),
 		AttributeSet: z
 			.string()
 			.nullable()
@@ -4100,7 +4055,8 @@ const productsCreateInput = z.strictObject({
 			.describe(
 				'Product Sale Price used when Price Tier 10 is selected in Sale Task. Up to 4 decimal places.',
 			),
-		PriceTiers: inPriceTierModel
+		PriceTiers: z
+			.record(z.string(), z.number())
 			.optional()
 			.describe(
 				"Object contains list with real price tier names and values for each listed price. This parameter is optional for specifying price. It's required if PriceTierN parameters are not specified.",
@@ -4340,188 +4296,6 @@ const productsCreateInput = z.strictObject({
 			.describe('Customer specific Product Prices.'),
 	}),
 });
-const productsUpdateDetailsInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().describe('Ignored by POST action. Required for PUT action'),
-		SKU: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Product SKU must be unique.'),
-		Name: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Product name. Quickbooks Online limitations: maximum length is 100 characters and must be unique',
-			),
-		Category: z.string().nullable().optional().describe('Category name'),
-		Brand: z.string().nullable().optional().describe('Brand name'),
-		Length: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Length dimension, Defaults to 0'),
-		Width: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Width dimension, Defaults to 0'),
-		Height: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Height dimension, Defaults to 0'),
-		Weight: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Product Weight (in kilograms) , Defaults to 0'),
-		CartonLength: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Carton Length dimension, Defaults to 0'),
-		CartonWidth: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Carton Width dimension, Defaults to 0'),
-		CartonHeight: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Carton Height dimension, Defaults to 0'),
-		CartonQuantity: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Carton Quantity, Defaults to 0'),
-		CartonInnerQuantity: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Carton Inner Quantity, Defaults to 0'),
-		WeightUnits: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unit of measure for unit weight. Available Values are values'),
-		DimensionsUnits: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Unit of measure for unit length/width/height. Available Values are values',
-			),
-		Barcode: z.string().nullable().optional().describe('Product barcode'),
-		ShortDescription: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Multiline short description of the product'),
-		Description: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Multiline description of the product'),
-		InternalNote: z.string().nullable().optional().describe('Internal Note'),
-		AdditionalAttribute1: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 1. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AdditionalAttribute2: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 2. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AdditionalAttribute3: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 3. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AdditionalAttribute4: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 4. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AdditionalAttribute5: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 5. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AdditionalAttribute6: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 6. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AdditionalAttribute7: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 7. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AdditionalAttribute8: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 8. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AdditionalAttribute9: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 9. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AdditionalAttribute10: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Value of the product’s additional attribute 10. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-			),
-		AttributeSet: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Name of the product’s additional attribute set.'),
-		Tags: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Comma delimited list of custom tags'),
-		HSCode: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Specifies the HS Code used in the process of product export. It is a numeric value of minimum 6 digits.',
-			),
-		CountryOfOrigin: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Specifies the country of manufacture, production, design, or brand origin where a product comes from.',
-			),
-	}),
-});
 const productsUpdateInput = z.strictObject({
 	body: z.strictObject({
 		ID: z.string().describe('Ignored by POST action. Required for PUT action'),
@@ -4709,7 +4483,8 @@ const productsUpdateInput = z.strictObject({
 			.describe(
 				'Product Sale Price used when Price Tier 10 is selected in Sale Task. Up to 4 decimal places.',
 			),
-		PriceTiers: inPriceTierModel
+		PriceTiers: z
+			.record(z.string(), z.number())
 			.optional()
 			.describe(
 				"Object contains list with real price tier names and values for each listed price. This parameter is optional for specifying price. It's required if PriceTierN parameters are not specified.",
@@ -8979,7 +8754,7 @@ const advancedPurchasesSaveInvoiceDraftInput = z.strictObject({
 		InvoiceDueDate: z.string().nullable().optional(),
 		InvoiceNumber: z.string().nullable().optional(),
 		Lines: z.array(z.record(z.string(), z.json())).optional(),
-		AdditionalCharges: z.array(z.record(z.string(), z.json())).optional(),
+		AdditionalCharges: z.json().optional(),
 		TotalBeforeTax: z.number().nullable().optional(),
 		Tax: z.number().nullable().optional(),
 		Total: z.number().nullable().optional(),
@@ -11521,10 +11296,10 @@ const productionResourcesUpdateInput = z.strictObject({
 		Tags: z.string().nullable().optional(),
 		ResourceType: z.string().nullable().optional(),
 		CycleDuration: z.number().nullable().optional(),
-		ResourceCapacities: z.array(z.record(z.string(), z.json())).optional(),
-		ResourceCosts: z.array(z.record(z.string(), z.json())).optional(),
-		ResourceRemarks: z.array(z.record(z.string(), z.json())).optional(),
-		ResourceAttachments: z.array(z.record(z.string(), z.json())).optional(),
+		ResourceCapacities: z.json().optional(),
+		ResourceCosts: z.json().optional(),
+		ResourceRemarks: z.json().optional(),
+		ResourceAttachments: z.json().optional(),
 	}),
 });
 const productionResourcesDeleteInput = z.strictObject({
@@ -12048,7 +11823,7 @@ const webhooksCreateInput = z.strictObject({
 			.optional()
 			.describe('Webhook Type. Available values are values'),
 		IsActive: z.boolean().nullable().optional().describe('Is webhook active.'),
-		ExternalURL: z.string().nullable().optional().describe('Callback url.'),
+		ExternalURL: address.nullable().optional().describe('Callback url.'),
 		ExternalAuthorizationType: z
 			.enum(['noauth', 'basicauth', 'bearerauth'])
 			.nullable()
@@ -12090,7 +11865,7 @@ const webhooksUpdateInput = z.strictObject({
 			.optional()
 			.describe('Webhook Type. Available values are values'),
 		IsActive: z.boolean().nullable().optional().describe('Is webhook active.'),
-		ExternalURL: z.string().nullable().optional().describe('Callback url.'),
+		ExternalURL: address.nullable().optional().describe('Callback url.'),
 		ExternalAuthorizationType: z
 			.enum(['noauth', 'basicauth', 'bearerauth'])
 			.nullable()
@@ -12138,7 +11913,6 @@ export const cin7EndpointInputSchemas: {
 	'companyContacts.delete': typeof companyContactsDeleteInput;
 	'customers.list': typeof customersListInput;
 	'customers.create': typeof customersCreateInput;
-	'customers.updateDetails': typeof customersUpdateDetailsInput;
 	'customers.update': typeof customersUpdateInput;
 	'customers.listCredits': typeof customersListCreditsInput;
 	'customers.listTemplates': typeof customersListTemplatesInput;
@@ -12146,12 +11920,10 @@ export const cin7EndpointInputSchemas: {
 	'customers.deleteTemplate': typeof customersDeleteTemplateInput;
 	'suppliers.list': typeof suppliersListInput;
 	'suppliers.create': typeof suppliersCreateInput;
-	'suppliers.updateDetails': typeof suppliersUpdateDetailsInput;
 	'suppliers.update': typeof suppliersUpdateInput;
 	'suppliers.listDeposits': typeof suppliersListDepositsInput;
 	'products.list': typeof productsListInput;
 	'products.create': typeof productsCreateInput;
-	'products.updateDetails': typeof productsUpdateDetailsInput;
 	'products.update': typeof productsUpdateInput;
 	'products.listAvailability': typeof productsListAvailabilityInput;
 	'products.listAttachments': typeof productsListAttachmentsInput;
@@ -12478,7 +12250,6 @@ export const cin7EndpointInputSchemas: {
 	'companyContacts.delete': companyContactsDeleteInput,
 	'customers.list': customersListInput,
 	'customers.create': customersCreateInput,
-	'customers.updateDetails': customersUpdateDetailsInput,
 	'customers.update': customersUpdateInput,
 	'customers.listCredits': customersListCreditsInput,
 	'customers.listTemplates': customersListTemplatesInput,
@@ -12486,12 +12257,10 @@ export const cin7EndpointInputSchemas: {
 	'customers.deleteTemplate': customersDeleteTemplateInput,
 	'suppliers.list': suppliersListInput,
 	'suppliers.create': suppliersCreateInput,
-	'suppliers.updateDetails': suppliersUpdateDetailsInput,
 	'suppliers.update': suppliersUpdateInput,
 	'suppliers.listDeposits': suppliersListDepositsInput,
 	'products.list': productsListInput,
 	'products.create': productsCreateInput,
-	'products.updateDetails': productsUpdateDetailsInput,
 	'products.update': productsUpdateInput,
 	'products.listAvailability': productsListAvailabilityInput,
 	'products.listAttachments': productsListAttachmentsInput,
@@ -13053,7 +12822,6 @@ const customersListOutput = z.looseObject({
 		.nullish(),
 });
 const customersCreateOutput = outCustomer;
-const customersUpdateDetailsOutput = outCustomer;
 const customersUpdateOutput = outCustomer;
 const customersListCreditsOutput = z.looseObject({
 	Page: numeric.nullish(),
@@ -13198,71 +12966,6 @@ const suppliersCreateOutput = z.looseObject({
 				LastModifiedOn: z.string().nullish(),
 				Addresses: z.array(z.json()).nullish(),
 				Contacts: z.array(z.json()).nullish(),
-			}),
-		)
-		.nullish(),
-});
-const suppliersUpdateDetailsOutput = z.looseObject({
-	Total: numeric.nullish(),
-	Page: numeric.nullish(),
-	SupplierList: z
-		.array(
-			z.looseObject({
-				ID: z.string().nullish(),
-				Name: z.string().nullish(),
-				Currency: z.string().nullish(),
-				PaymentTerm: z.string().nullish(),
-				TaxRule: z.string().nullish(),
-				Discount: numeric.nullish(),
-				Comments: z.string().nullish(),
-				AccountPayable: z.string().nullish(),
-				TaxNumber: z.string().nullish(),
-				AdditionalAttribute1: z.string().nullish(),
-				AdditionalAttribute2: z.string().nullish(),
-				AdditionalAttribute3: z.string().nullish(),
-				AdditionalAttribute4: z.string().nullish(),
-				AdditionalAttribute5: z.string().nullish(),
-				AdditionalAttribute6: z.string().nullish(),
-				AdditionalAttribute7: z.string().nullish(),
-				AdditionalAttribute8: z.string().nullish(),
-				AdditionalAttribute9: z.string().nullish(),
-				AdditionalAttribute10: z.string().nullish(),
-				AttributeSet: z.string().nullish(),
-				Status: z.string().nullish(),
-				LastModifiedOn: z.string().nullish(),
-				Addresses: z
-					.array(
-						z.looseObject({
-							ID: z.string().nullish(),
-							SupplierID: z.string().nullish(),
-							Line1: z.string().nullish(),
-							Line2: z.string().nullish(),
-							City: z.json().nullish(),
-							State: z.json().nullish(),
-							Postcode: z.json().nullish(),
-							Country: z.string().nullish(),
-							Type: z.string().nullish(),
-							DefaultForType: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-				Contacts: z
-					.array(
-						z.looseObject({
-							ID: z.string().nullish(),
-							SupplierID: z.string().nullish(),
-							Name: z.string().nullish(),
-							Phone: z.string().nullish(),
-							MobilePhone: z.string().nullish(),
-							Fax: z.string().nullish(),
-							Email: z.string().nullish(),
-							Website: z.string().nullish(),
-							Default: z.boolean().nullish(),
-							Comment: z.string().nullish(),
-							IncludeInEmail: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
 			}),
 		)
 		.nullish(),
@@ -13474,164 +13177,6 @@ const productsCreateOutput = z.looseObject({
 					.nullish(),
 				Movements: z.array(z.json()).nullish(),
 				Attachments: z.array(z.json()).nullish(),
-				CartonHeight: numeric.nullish(),
-				CartonWidth: numeric.nullish(),
-				CartonLength: numeric.nullish(),
-				CartonQuantity: numeric.nullish(),
-				CartonInnerQuantity: numeric.nullish(),
-				HSCode: z.string().nullish(),
-				CountryOfOrigin: z.string().nullish(),
-				CountryOfOriginCode: z.string().nullish(),
-			}),
-		)
-		.nullish(),
-});
-const productsUpdateDetailsOutput = z.looseObject({
-	Total: numeric.nullish(),
-	Page: numeric.nullish(),
-	Products: z
-		.array(
-			z.looseObject({
-				ID: z.string().nullish(),
-				SKU: z.string().nullish(),
-				Name: z.string().nullish(),
-				Category: z.string().nullish(),
-				Brand: z.json().nullish(),
-				Type: z.string().nullish(),
-				CostingMethod: z.string().nullish(),
-				DropShipMode: z.string().nullish(),
-				DefaultLocation: z.string().nullish(),
-				Length: numeric.nullish(),
-				Width: numeric.nullish(),
-				Height: numeric.nullish(),
-				Weight: numeric.nullish(),
-				UOM: z.string().nullish(),
-				Barcode: z.string().nullish(),
-				MinimumBeforeReorder: numeric.nullish(),
-				ReorderQuantity: numeric.nullish(),
-				PriceTier1: numeric.nullish(),
-				PriceTier2: numeric.nullish(),
-				PriceTier3: numeric.nullish(),
-				PriceTier4: numeric.nullish(),
-				PriceTier5: numeric.nullish(),
-				PriceTier6: numeric.nullish(),
-				PriceTier7: numeric.nullish(),
-				PriceTier8: numeric.nullish(),
-				PriceTier9: numeric.nullish(),
-				PriceTier10: numeric.nullish(),
-				PriceTiers: z.record(z.string(), z.json()).nullish(),
-				AverageCost: numeric.nullish(),
-				ShortDescription: z.string().nullish(),
-				Description: z.string().nullish(),
-				InternalNote: z.string().nullish(),
-				AdditionalAttribute1: z.string().nullish(),
-				AdditionalAttribute2: z.string().nullish(),
-				AdditionalAttribute3: z.string().nullish(),
-				AdditionalAttribute4: z.string().nullish(),
-				AdditionalAttribute5: z.string().nullish(),
-				AdditionalAttribute6: z.string().nullish(),
-				AdditionalAttribute7: z.string().nullish(),
-				AdditionalAttribute8: z.string().nullish(),
-				AdditionalAttribute9: z.string().nullish(),
-				AdditionalAttribute10: z.string().nullish(),
-				AttributeSet: z.json().nullish(),
-				DiscountRule: z.json().nullish(),
-				Tags: z.string().nullish(),
-				Status: z.string().nullish(),
-				StockLocator: z.string().nullish(),
-				COGSAccount: z.json().nullish(),
-				RevenueAccount: z.json().nullish(),
-				ExpenseAccount: z.json().nullish(),
-				InventoryAccount: z.json().nullish(),
-				PurchaseTaxRule: z.json().nullish(),
-				SaleTaxRule: z.json().nullish(),
-				LastModifiedOn: z.string().nullish(),
-				Sellable: z.boolean().nullish(),
-				PickZones: z.string().nullish(),
-				BillOfMaterial: z.boolean().nullish(),
-				AutoAssembly: z.boolean().nullish(),
-				AutoDisassembly: z.boolean().nullish(),
-				QuantityToProduce: numeric.nullish(),
-				AssemblyInstructionURL: z.string().nullish(),
-				AssemblyCostEstimationMethod: z.string().nullish(),
-				Suppliers: z
-					.array(
-						z.looseObject({
-							SupplierID: z.string().nullish(),
-							SupplierName: z.string().nullish(),
-							SupplierInventoryCode: z.string().nullish(),
-							SupplierProductName: z.string().nullish(),
-							Cost: numeric.nullish(),
-							FixedCost: numeric.nullish(),
-							Currency: z.string().nullish(),
-							DropShip: z.boolean().nullish(),
-							IncludeInPricing: z.boolean().nullish(),
-							URL: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-				ReorderLevels: z
-					.array(
-						z.looseObject({
-							LocationID: z.string().nullish(),
-							LocationName: z.string().nullish(),
-							MinimumBeforeReorder: numeric.nullish(),
-							ReorderQuantity: numeric.nullish(),
-							StockLocator: z.string().nullish(),
-							PickZones: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-				BillOfMaterialsProducts: z
-					.array(
-						z.looseObject({
-							ComponentProductID: z.string().nullish(),
-							ProductCode: z.string().nullish(),
-							Name: z.string().nullish(),
-							Quantity: numeric.nullish(),
-							WastagePercent: numeric.nullish(),
-							WastageQuantity: numeric.nullish(),
-							CostPercentage: numeric.nullish(),
-						}),
-					)
-					.nullish(),
-				BillOfMaterialsServices: z
-					.array(
-						z.looseObject({
-							ComponentProductID: z.string().nullish(),
-							Name: z.string().nullish(),
-							Quantity: numeric.nullish(),
-							ExpenseAccount: z.string().nullish(),
-							PriceTier: numeric.nullish(),
-						}),
-					)
-					.nullish(),
-				Movements: z
-					.array(
-						z.looseObject({
-							TaskID: z.string().nullish(),
-							Type: z.string().nullish(),
-							Date: z.string().nullish(),
-							Number: z.string().nullish(),
-							Quantity: numeric.nullish(),
-							Amount: numeric.nullish(),
-							Location: z.string().nullish(),
-							BatchSN: z.string().nullish(),
-							ExpiryDate: z.string().nullish(),
-							FromTo: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-				Attachments: z
-					.array(
-						z.looseObject({
-							ID: z.string().nullish(),
-							ContentType: z.string().nullish(),
-							FileName: z.string().nullish(),
-							DownloadUrl: z.string().nullish(),
-						}),
-					)
-					.nullish(),
 				CartonHeight: numeric.nullish(),
 				CartonWidth: numeric.nullish(),
 				CartonLength: numeric.nullish(),
@@ -28847,7 +28392,6 @@ export const cin7EndpointOutputSchemas: {
 	'companyContacts.delete': typeof companyContactsDeleteOutput;
 	'customers.list': typeof customersListOutput;
 	'customers.create': typeof customersCreateOutput;
-	'customers.updateDetails': typeof customersUpdateDetailsOutput;
 	'customers.update': typeof customersUpdateOutput;
 	'customers.listCredits': typeof customersListCreditsOutput;
 	'customers.listTemplates': typeof customersListTemplatesOutput;
@@ -28855,12 +28399,10 @@ export const cin7EndpointOutputSchemas: {
 	'customers.deleteTemplate': typeof customersDeleteTemplateOutput;
 	'suppliers.list': typeof suppliersListOutput;
 	'suppliers.create': typeof suppliersCreateOutput;
-	'suppliers.updateDetails': typeof suppliersUpdateDetailsOutput;
 	'suppliers.update': typeof suppliersUpdateOutput;
 	'suppliers.listDeposits': typeof suppliersListDepositsOutput;
 	'products.list': typeof productsListOutput;
 	'products.create': typeof productsCreateOutput;
-	'products.updateDetails': typeof productsUpdateDetailsOutput;
 	'products.update': typeof productsUpdateOutput;
 	'products.listAvailability': typeof productsListAvailabilityOutput;
 	'products.listAttachments': typeof productsListAttachmentsOutput;
@@ -29187,7 +28729,6 @@ export const cin7EndpointOutputSchemas: {
 	'companyContacts.delete': companyContactsDeleteOutput,
 	'customers.list': customersListOutput,
 	'customers.create': customersCreateOutput,
-	'customers.updateDetails': customersUpdateDetailsOutput,
 	'customers.update': customersUpdateOutput,
 	'customers.listCredits': customersListCreditsOutput,
 	'customers.listTemplates': customersListTemplatesOutput,
@@ -29195,12 +28736,10 @@ export const cin7EndpointOutputSchemas: {
 	'customers.deleteTemplate': customersDeleteTemplateOutput,
 	'suppliers.list': suppliersListOutput,
 	'suppliers.create': suppliersCreateOutput,
-	'suppliers.updateDetails': suppliersUpdateDetailsOutput,
 	'suppliers.update': suppliersUpdateOutput,
 	'suppliers.listDeposits': suppliersListDepositsOutput,
 	'products.list': productsListOutput,
 	'products.create': productsCreateOutput,
-	'products.updateDetails': productsUpdateDetailsOutput,
 	'products.update': productsUpdateOutput,
 	'products.listAvailability': productsListAvailabilityOutput,
 	'products.listAttachments': productsListAttachmentsOutput,

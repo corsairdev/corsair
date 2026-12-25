@@ -227,6 +227,7 @@ export async function sendAuthorized(
 function hideSecrets(value: Unchecked) {
 	if (Array.isArray(value)) value.forEach(hideSecrets);
 	else if (value && typeof value === 'object') {
+		hideAddress(value, 'ExternalURL');
 		Reflect.deleteProperty(value, 'ExternalPassword');
 		Reflect.deleteProperty(value, 'ExternalBearerToken');
 		if ('ExternalHeaders' in value && Array.isArray(value.ExternalHeaders))
@@ -235,4 +236,13 @@ function hideSecrets(value: Unchecked) {
 					Reflect.deleteProperty(header, 'Value');
 		if ('Webhooks' in value) hideSecrets(value.Webhooks);
 	}
+}
+
+// The path and the query of a saved address can hold a key, so replies show only
+// its host. Every input refuses that form.
+function hideAddress(record: object, field: string) {
+	const address: Unchecked = Reflect.get(record, field);
+	if (typeof address !== 'string' || !address) return;
+	const host = /^\w+:\/\/[^/?#@]+/.exec(address)?.[0] ?? '';
+	Reflect.set(record, field, host + '/***');
 }

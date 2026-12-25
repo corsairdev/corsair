@@ -246,9 +246,9 @@ it.each<[string, Json, string]>([
 	],
 	['stockAdjustments.createDraft', { body: { Status: 'COMPLETED' } }, 'body'],
 	[
-		'customers.updateDetails',
-		{ body: { ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a', Discount: 10 } },
-		'body',
+		'webhooks.create',
+		{ body: { ExternalURL: 'https://example.org/***' } },
+		'body.ExternalURL',
 	],
 	['customers.update', { body: { Name: 'A' } }, 'body.ID'],
 	[
@@ -333,6 +333,7 @@ it('leaves what a webhook signs in with out of every reply', async () => {
 	const hook = {
 		ID: id,
 		Type: 'Sale/Created',
+		ExternalURL: 'https://example.org/hook/private?key=private',
 		ExternalUserName: 'me',
 		ExternalPassword: 'private',
 		ExternalBearerToken: 'private',
@@ -351,6 +352,7 @@ it('leaves what a webhook signs in with out of every reply', async () => {
 	] as const) {
 		const text = JSON.stringify(await call(name, args));
 		expect(text).toContain('X-Key');
+		expect(text).toContain('https://example.org/***');
 		expect(text).not.toContain('private');
 	}
 });

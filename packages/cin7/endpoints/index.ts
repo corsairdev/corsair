@@ -124,7 +124,6 @@ const companyContacts = {
 const customers = {
 	list: operation('customers.list'),
 	create: operation('customers.create'),
-	updateDetails: operation('customers.updateDetails'),
 	update: operation('customers.update'),
 	listCredits: operation('customers.listCredits'),
 	listTemplates: operation('customers.listTemplates'),
@@ -134,14 +133,12 @@ const customers = {
 const suppliers = {
 	list: operation('suppliers.list'),
 	create: operation('suppliers.create'),
-	updateDetails: operation('suppliers.updateDetails'),
 	update: operation('suppliers.update'),
 	listDeposits: operation('suppliers.listDeposits'),
 };
 const products = {
 	list: operation('products.list'),
 	create: operation('products.create'),
-	updateDetails: operation('products.updateDetails'),
 	update: operation('products.update'),
 	listAvailability: operation('products.listAvailability'),
 	listAttachments: operation('products.listAttachments'),
