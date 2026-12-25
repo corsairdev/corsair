@@ -2,11 +2,19 @@ import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
 const identifier = z.union([z.string().min(1), z.number()]);
-const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
-);
+// An ID is a part of the address, so only the form the vendor uses gets through. It is encoded once, and never decoded.
+const segment = identifier.refine((value) => /^[\w-]+$/.test(String(value)));
+// Keys the customer chose, such as an email or a code. They may hold a space, but nothing that has a meaning in an address.
+const ownKey = identifier.refine((value) => {
+	const key = String(value);
+	return (
+		key === key.trim() &&
+		key !== '.' &&
+		key !== '..' &&
+		!/[/\\%?#\x00-\x1f\x7f]/.test(key) &&
+		!/[^\S ]/.test(key)
+	);
+});
 // Custom fields and metadata hold whatever the program set up, so their values are read as JSON.
 const custom = z.record(z.string(), z.json());
 const fieldValue = z.looseObject({
@@ -110,7 +118,7 @@ export const partnerstackEndpointInputSchemas = {
 			),
 	}),
 	'partnerships.get': z.strictObject({
-		unique_identifier: segment.describe(
+		unique_identifier: ownKey.describe(
 			'Unique identifier of partnership. Can be `partner_key`, `internal partnership_key` or `email`.',
 		),
 	}),
@@ -224,7 +232,7 @@ export const partnerstackEndpointInputSchemas = {
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
 	}),
 	'partnerships.addMember': z.strictObject({
-		partner_key: segment.describe(
+		partner_key: ownKey.describe(
 			'The Partner Key of the Partnership that the Partner Member will be added to',
 		),
 		body: z.strictObject({
@@ -268,7 +276,7 @@ export const partnerstackEndpointInputSchemas = {
 		team_key: segment.describe("Stack key of the partnership's team."),
 	}),
 	'links.list': z.strictObject({
-		identifier: segment.describe(
+		identifier: ownKey.describe(
 			'Either user email, partnership_key, or partner_key. Will be used to pull partnership using company auth',
 		),
 		limit: z
@@ -418,7 +426,7 @@ export const partnerstackEndpointInputSchemas = {
 			),
 	}),
 	'customers.get': z.strictObject({
-		customer_key: segment.describe(
+		customer_key: ownKey.describe(
 			'Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS.',
 		),
 	}),
@@ -457,7 +465,7 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'customers.update': z.strictObject({
-		customer_key: segment.describe(
+		customer_key: ownKey.describe(
 			'Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS.',
 		),
 		body: z
@@ -468,7 +476,7 @@ export const partnerstackEndpointInputSchemas = {
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
 	}),
 	'customers.setDetails': z.strictObject({
-		customer_key: segment.describe(
+		customer_key: ownKey.describe(
 			'Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS.',
 		),
 		body: z.strictObject({
@@ -478,7 +486,7 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'customers.relink': z.strictObject({
-		customer_key: segment.describe(
+		customer_key: ownKey.describe(
 			'Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS.',
 		),
 		body: z
@@ -505,7 +513,7 @@ export const partnerstackEndpointInputSchemas = {
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
 	}),
 	'customers.remove': z.strictObject({
-		customer_key: segment.describe(
+		customer_key: ownKey.describe(
 			'Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS.',
 		),
 	}),
@@ -579,7 +587,7 @@ export const partnerstackEndpointInputSchemas = {
 			),
 	}),
 	'leads.get': z.strictObject({
-		lead_key: segment.describe(
+		lead_key: ownKey.describe(
 			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
 		),
 	}),
@@ -659,7 +667,7 @@ export const partnerstackEndpointInputSchemas = {
 			}),
 	}),
 	'leads.update': z.strictObject({
-		lead_key: segment.describe(
+		lead_key: ownKey.describe(
 			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
 		),
 		body: z
@@ -682,7 +690,7 @@ export const partnerstackEndpointInputSchemas = {
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
 	}),
 	'leads.changeStatus': z.strictObject({
-		lead_key: segment.describe(
+		lead_key: ownKey.describe(
 			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
 		),
 		body: z
@@ -702,7 +710,7 @@ export const partnerstackEndpointInputSchemas = {
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
 	}),
 	'leads.setDetails': z.strictObject({
-		lead_key: segment.describe(
+		lead_key: ownKey.describe(
 			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
 		),
 		body: z.strictObject({
@@ -714,7 +722,7 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'leads.reassign': z.strictObject({
-		lead_key: segment.describe(
+		lead_key: ownKey.describe(
 			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
 		),
 		body: z.strictObject({
@@ -725,7 +733,7 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'leads.convert': z.strictObject({
-		lead_key: segment.describe(
+		lead_key: ownKey.describe(
 			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
 		),
 		body: z.strictObject({
@@ -745,7 +753,7 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'leads.archive': z.strictObject({
-		lead_key: segment.describe(
+		lead_key: ownKey.describe(
 			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
 		),
 	}),
@@ -823,7 +831,7 @@ export const partnerstackEndpointInputSchemas = {
 			),
 	}),
 	'deals.get': z.strictObject({
-		deal_key: segment.describe(
+		deal_key: ownKey.describe(
 			'Unique identifier of deal. Can be `external_key`, if one configured for deal.',
 		),
 	}),
@@ -834,10 +842,10 @@ export const partnerstackEndpointInputSchemas = {
 		deduplicate: z.boolean().optional(),
 	}),
 	'deals.listFiles': z.strictObject({
-		deal_key: segment.describe('Unique identifier of the deal'),
+		deal_key: ownKey.describe('Unique identifier of the deal'),
 	}),
 	'deals.getFile': z.strictObject({
-		deal_key: segment.describe('Unique identifier of the deal'),
+		deal_key: ownKey.describe('Unique identifier of the deal'),
 		file_key: segment.describe('Unique identifier of the file'),
 	}),
 	'deals.create': z.strictObject({
@@ -904,7 +912,7 @@ export const partnerstackEndpointInputSchemas = {
 			),
 	}),
 	'deals.update': z.strictObject({
-		deal_key: segment.describe(
+		deal_key: ownKey.describe(
 			'Unique identifier of deal. Can be `external_key`, if one configured for deal.',
 		),
 		body: z
@@ -939,7 +947,7 @@ export const partnerstackEndpointInputSchemas = {
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
 	}),
 	'deals.changeStage': z.strictObject({
-		deal_key: segment.describe(
+		deal_key: ownKey.describe(
 			'Unique identifier of deal. Can be `external_key`, if one configured for deal.',
 		),
 		body: z.strictObject({
@@ -955,7 +963,7 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'deals.setDetails': z.strictObject({
-		deal_key: segment.describe(
+		deal_key: ownKey.describe(
 			'Unique identifier of deal. Can be `external_key`, if one configured for deal.',
 		),
 		body: z.strictObject({
@@ -965,12 +973,12 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'deals.assign': z.strictObject({
-		deal_key: segment.describe('Unique identifier of the deal'),
+		deal_key: ownKey.describe('Unique identifier of the deal'),
 		partnership_key: segment.describe('Unique identifier of the partnership'),
 		stack_key: segment.describe('Personal stack key'),
 	}),
 	'deals.convert': z.strictObject({
-		deal_key: segment.describe('Unique identifier of deal.'),
+		deal_key: ownKey.describe('Unique identifier of deal.'),
 		body: z.strictObject({
 			email: z.email().describe('Email of the customer.'),
 			customer_key: z
@@ -982,7 +990,7 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'deals.archive': z.strictObject({
-		deal_key: segment.describe('Unique identifier of deal.'),
+		deal_key: ownKey.describe('Unique identifier of deal.'),
 	}),
 	'transactions.list': z.strictObject({
 		customer_key: z
@@ -1630,7 +1638,7 @@ export const partnerstackEndpointInputSchemas = {
 			),
 	}),
 	'productBooks.get': z.strictObject({
-		unique_identifier: segment.describe(
+		unique_identifier: ownKey.describe(
 			'Unique identifier of product book. Can be the internal PartnerStack key (e.g. pbook_abc123) or the external product key (e.g. Stripe/Chargebee product ID).',
 		),
 	}),
@@ -1646,7 +1654,7 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'productBooks.update': z.strictObject({
-		unique_identifier: segment.describe(
+		unique_identifier: ownKey.describe(
 			'Unique identifier of product book. Can be the internal PartnerStack key (e.g. pbook_abc123) or the external product key (e.g. Stripe/Chargebee product ID).',
 		),
 		body: z
@@ -1657,7 +1665,7 @@ export const partnerstackEndpointInputSchemas = {
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
 	}),
 	'productBooks.remove': z.strictObject({
-		unique_identifier: segment.describe(
+		unique_identifier: ownKey.describe(
 			'Unique identifier of product book. Can be the internal PartnerStack key (e.g. pbook_abc123) or the external product key (e.g. Stripe/Chargebee product ID).',
 		),
 	}),
@@ -1701,7 +1709,7 @@ export const partnerstackEndpointInputSchemas = {
 			),
 	}),
 	'products.get': z.strictObject({
-		unique_identifier: segment.describe(
+		unique_identifier: ownKey.describe(
 			'Unique identifier of Product. Can be the internal PartnerStack key (e.g. prod_abc123) or the external subscription key (e.g. Stripe/Chargebee product ID).',
 		),
 	}),
@@ -1754,7 +1762,7 @@ export const partnerstackEndpointInputSchemas = {
 		}),
 	}),
 	'products.update': z.strictObject({
-		unique_identifier: segment.describe(
+		unique_identifier: ownKey.describe(
 			'Unique identifier of Product. Can be the internal PartnerStack key (e.g. prod_abc123) or the external subscription key (e.g. Stripe/Chargebee product ID).',
 		),
 		body: z
@@ -1770,7 +1778,7 @@ export const partnerstackEndpointInputSchemas = {
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
 	}),
 	'products.remove': z.strictObject({
-		unique_identifier: segment.describe(
+		unique_identifier: ownKey.describe(
 			'Unique identifier of Product. Can be the internal PartnerStack key (e.g. prod_abc123) or the external subscription key (e.g. Stripe/Chargebee product ID).',
 		),
 	}),
