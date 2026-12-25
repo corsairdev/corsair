@@ -21,7 +21,7 @@ const local = z
 	.refine((value) => !value.endsWith('Z'), 'Leave out the time zone');
 
 const createRetainerFlatFeeContractInput = z.strictObject({
-	RateID: id.optional(),
+	RateID: id.optional().describe('Id of a product, from products.list'),
 	Quantity: z.number().nullable().optional(),
 	BillingPeriod: z
 		.enum([
@@ -37,8 +37,12 @@ const createRetainerFlatFeeContractInput = z.strictObject({
 		.optional(),
 });
 const createHourlyContractInput = z.strictObject({
-	HourlyRateID: id.optional(),
-	AdditionalRateIDs: z.array(id).nullable().optional(),
+	HourlyRateID: id.optional().describe('Id of a product, from products.list'),
+	AdditionalRateIDs: z
+		.array(id)
+		.nullable()
+		.optional()
+		.describe('Ids of products, from products.list'),
 	BillingPeriod: z
 		.enum([
 			'EndOfContractDuration',
@@ -67,11 +71,16 @@ const createBlockHoursContractInput = z.strictObject({
 		.optional(),
 	HoursIncluded: z.number().nullable().optional(),
 	CommitRollover: z.boolean().optional(),
-	HourlyRateID: id.optional(),
-	OverageRateID: id.nullable().optional(),
+	HourlyRateID: id.optional().describe('Id of a product, from products.list'),
+	OverageRateID: id
+		.nullable()
+		.optional()
+		.describe('Id of a product, from products.list'),
 });
 const createBlockMoneyContractInput = z.strictObject({
-	ContractAmountRateID: id.optional(),
+	ContractAmountRateID: id
+		.optional()
+		.describe('Id of a product, from products.list'),
 	BillingPeriod: z
 		.enum([
 			'EndOfContractDuration',
@@ -85,8 +94,11 @@ const createBlockMoneyContractInput = z.strictObject({
 		])
 		.optional(),
 	CommitRollover: z.boolean().optional(),
-	HourlyRateID: id.optional(),
-	OverageRateID: id.nullable().optional(),
+	HourlyRateID: id.optional().describe('Id of a product, from products.list'),
+	OverageRateID: id
+		.nullable()
+		.optional()
+		.describe('Id of a product, from products.list'),
 });
 const createRemoteMonitoringContractInput = z.strictObject({
 	CountBy: z
@@ -114,7 +126,9 @@ const createRemoteMonitoringContractInput = z.strictObject({
 			'OnDemand',
 		])
 		.optional(),
-	PerDeviceRateID: id.optional(),
+	PerDeviceRateID: id
+		.optional()
+		.describe('Id of a product, from products.list'),
 });
 const createOnlineBackupContractInput = z.strictObject({
 	CountBy: z
@@ -142,14 +156,22 @@ const createOnlineBackupContractInput = z.strictObject({
 			'OnDemand',
 		])
 		.optional(),
-	PerGBRateID: id.optional(),
+	PerGBRateID: id.optional().describe('Id of a product, from products.list'),
 });
 const createProjectOneTimeFeeContractInput = z.strictObject({
-	TotalAmountRateId: id.optional(),
+	TotalAmountRateId: id
+		.optional()
+		.describe('Id of a product, from products.list'),
 });
 const createProjectHourlyRateContractInput = z.strictObject({
-	TotalAmountRateId: id.optional(),
-	AdditionalRateIDs: z.array(id).nullable().optional(),
+	TotalAmountRateId: id
+		.optional()
+		.describe('Id of a product, from products.list'),
+	AdditionalRateIDs: z
+		.array(id)
+		.nullable()
+		.optional()
+		.describe('Ids of products, from products.list'),
 });
 const updateRetainerFlatFeeContractInput = z.strictObject({
 	Quantity: z.number().nullable().optional(),
@@ -267,7 +289,7 @@ const updateOnlineBackupContractInput = z.strictObject({
 });
 const portInput = z.strictObject({
 	PortNum: z.number().int().optional(),
-	Monitored: z.boolean().optional(),
+	Monitored: z.boolean().optional().describe('true starts to watch it at once'),
 });
 const accountInfoResponseReply = z.looseObject({
 	AccountID: text.nullish(),
@@ -950,8 +972,11 @@ export const ateraEndpointInputSchemas = {
 	}),
 	'agents.setRelations': z.strictObject({
 		agentId: segment.describe('Required - System agent ID'),
-		CustomerId: id,
-		FolderId: id.nullable().optional(),
+		CustomerId: id.describe('Customer id, from customers.list'),
+		FolderId: id
+			.nullable()
+			.optional()
+			.describe('Folder id, the FolderID of an agent or device in it'),
 	}),
 	'agents.listInstalledPatches': z.strictObject({
 		deviceGuid: segment.describe('Required - Device guid'),
@@ -981,9 +1006,12 @@ export const ateraEndpointInputSchemas = {
 		alertStatus: z.enum(['Open', 'Resolved', 'Snoozed']).optional(),
 	}),
 	'alerts.create': z.strictObject({
-		DeviceGuid: z.uuid(),
-		Title: z.string().nullable(),
-		CustomerID: id.nullable().optional(),
+		DeviceGuid: z.uuid().describe('DeviceGuid of an agent or device'),
+		Title: z.string(),
+		CustomerID: id
+			.nullable()
+			.optional()
+			.describe('Customer id, from customers.list'),
 		Code: z.number().int().nullable().optional(),
 		Severity: z.enum(['Information', 'Warning', 'Critical']).optional(),
 		ThresholdValue1: z.string().nullable().optional(),
@@ -1008,7 +1036,10 @@ export const ateraEndpointInputSchemas = {
 			.optional(),
 		TicketID: id.nullable().optional(),
 		MessageTemplate: z.string().nullable().optional(),
-		FolderID: id.nullable().optional(),
+		FolderID: id
+			.nullable()
+			.optional()
+			.describe('Folder id, the FolderID of an agent or device in it'),
 	}),
 	'alerts.get': z.strictObject({
 		alertId: segment.describe('Required - System alert ID'),
@@ -1072,16 +1103,31 @@ export const ateraEndpointInputSchemas = {
 	'contacts.create': z
 		.strictObject({
 			Email: z.string(),
-			CustomerID: id.nullable().optional(),
-			CustomerName: z.string().nullable().optional(),
+			CustomerID: id
+				.nullable()
+				.optional()
+				.describe('Customer id, from customers.list'),
+			CustomerName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Name of the customer, instead of the id'),
 			Firstname: z.string().nullable().optional(),
 			Lastname: z.string().nullable().optional(),
 			JobTitle: z.string().nullable().optional(),
 			Phone: z.string().nullable().optional(),
 			MobilePhone: z.string().nullable().optional(),
-			DepartmentID: id.nullable().optional(),
+			DepartmentID: id
+				.nullable()
+				.optional()
+				.describe('Department id, from departments.list'),
 			DepartmentName: z.string().nullable().optional(),
-			DefaultAgentId: id.nullable().optional(),
+			DefaultAgentId: id
+				.nullable()
+				.optional()
+				.describe(
+					'Id of the agent this contact usually works on, from agents.list',
+				),
 		})
 		.refine(
 			(value) => value.CustomerID !== undefined || value.CustomerName,
@@ -1098,25 +1144,54 @@ export const ateraEndpointInputSchemas = {
 			JobTitle: z.string().nullable().optional(),
 			Phone: z.string().nullable().optional(),
 			MobilePhone: z.string().nullable().optional(),
-			CustomerID: id.nullable().optional(),
-			CustomerName: z.string().nullable().optional(),
-			DepartmentID: id.nullable().optional(),
+			CustomerID: id
+				.nullable()
+				.optional()
+				.describe('Customer id, from customers.list'),
+			CustomerName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Name of the customer, instead of the id'),
+			DepartmentID: id
+				.nullable()
+				.optional()
+				.describe('Department id, from departments.list'),
 			DepartmentName: z.string().nullable().optional(),
-			DefaultAgentId: id.nullable().optional(),
+			DefaultAgentId: id
+				.nullable()
+				.optional()
+				.describe(
+					'Id of the agent this contact usually works on, from agents.list',
+				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'contacts.setAccess': z
 		.strictObject({
 			contactId: segment.describe('Required - System Contact ID'),
-			IsContactPerson: z.boolean().nullable().optional(),
-			InIgnoreMode: z.boolean().nullable().optional(),
-			Archived: z.boolean().nullable().optional(),
+			IsContactPerson: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true makes them a contact person of the customer'),
+			InIgnoreMode: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true ignores messages of this contact'),
+			Archived: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true archives it, false brings it back'),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'contacts.delete': z.strictObject({
@@ -1140,9 +1215,9 @@ export const ateraEndpointInputSchemas = {
 			.describe('Items per page, up to 50. Atera gives 20 when it is left out'),
 	}),
 	'contracts.create': z.strictObject({
-		ContractName: z.string().nullable(),
-		SLAId: id.optional(),
-		CustomerID: id,
+		ContractName: z.string(),
+		SLAId: id.optional().describe('SLA id, as in the contracts of the account'),
+		CustomerID: id.describe('Customer id, from customers.list'),
 		Default: z.boolean().optional(),
 		StartDate: z.iso
 			.datetime({ offset: true, local: true })
@@ -1201,7 +1276,8 @@ export const ateraEndpointInputSchemas = {
 			OnlineBackupContract: updateOnlineBackupContractInput.optional(),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'contracts.listForCustomer': z.strictObject({
@@ -1249,7 +1325,9 @@ export const ateraEndpointInputSchemas = {
 			.describe('Sort order. Default is by Creation (CustomerId).'),
 	}),
 	'customers.create': z.strictObject({
-		CustomerName: z.string().nullable(),
+		CustomerName: z
+			.string()
+			.describe('Name of the customer, instead of the id'),
 		BusinessNumber: z.string().nullable().optional(),
 		Domain: z.string().nullable().optional(),
 		Address: z.string().nullable().optional(),
@@ -1268,7 +1346,11 @@ export const ateraEndpointInputSchemas = {
 	'customers.update': z
 		.strictObject({
 			customerId: segment.describe('Required'),
-			CustomerName: z.string().nullable().optional(),
+			CustomerName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Name of the customer, instead of the id'),
 			BusinessNumber: z.string().nullable().optional(),
 			Domain: z.string().nullable().optional(),
 			Address: z.string().nullable().optional(),
@@ -1284,15 +1366,16 @@ export const ateraEndpointInputSchemas = {
 			ZipCodeStr: z.string().nullable().optional(),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'customers.delete': z.strictObject({
 		customerId: segment.describe('Required'),
 	}),
 	'customers.createFolder': z.strictObject({
-		Name: z.string().nullable(),
-		CustomerId: id,
+		Name: z.string(),
+		CustomerId: id.describe('Customer id, from customers.list'),
 		ThresholdId: id.nullable().optional(),
 	}),
 	'customers.addAttachment': z.strictObject({
@@ -1311,7 +1394,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForTicket': z.strictObject({
 		ticketId: segment.describe('Required - System Ticket id'),
 		fieldName: segment.describe('Required - System custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForTicket': z.strictObject({
 		ticketId: segment.describe('Required - System Ticket ID'),
@@ -1323,7 +1409,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForCustomer': z.strictObject({
 		customerId: segment.describe('Required - System Customer id'),
 		fieldName: segment.describe('Required - System custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForCustomer': z.strictObject({
 		customerId: segment.describe('Required - System Customer ID'),
@@ -1335,7 +1424,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForContact': z.strictObject({
 		contactId: segment.describe('Required - System Contact id'),
 		fieldName: segment.describe('Required - System custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForContact': z.strictObject({
 		contactId: segment.describe('Required - System Contact ID'),
@@ -1347,7 +1439,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForContract': z.strictObject({
 		contractId: segment.describe('Required - System contract id'),
 		fieldName: segment.describe('Required - System custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForContract': z.strictObject({
 		contractId: segment.describe('Required - System contract ID'),
@@ -1359,7 +1454,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForSla': z.strictObject({
 		slaId: segment.describe('Required - System SLA id'),
 		fieldName: segment.describe('Required - System Custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForSla': z.strictObject({
 		slaId: segment.describe('Required - System SLA ID'),
@@ -1371,7 +1469,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForAgent': z.strictObject({
 		agentId: segment.describe('Required - System Agent id'),
 		fieldName: segment.describe('Required - System Custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForAgent': z.strictObject({
 		agentId: segment.describe('Required - System Agent ID'),
@@ -1383,7 +1484,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForSnmpDevice': z.strictObject({
 		snmpDeviceId: segment.describe('Required - System SNMP id'),
 		fieldName: segment.describe('Required - System Custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForSnmpDevice': z.strictObject({
 		snmpDeviceId: segment.describe('Required - System SNMP ID'),
@@ -1395,7 +1499,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForTcpDevice': z.strictObject({
 		tcpDeviceId: segment.describe('Required - System TCP id'),
 		fieldName: segment.describe('Required - System Custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForTcpDevice': z.strictObject({
 		tcpDeviceId: segment.describe('Required - System TCP ID'),
@@ -1407,7 +1514,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForHttpDevice': z.strictObject({
 		httpDeviceId: segment.describe('Required - System HTTP id'),
 		fieldName: segment.describe('Required - System Custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForHttpDevice': z.strictObject({
 		httpDeviceId: segment.describe('Required - System HTTP ID'),
@@ -1419,7 +1529,10 @@ export const ateraEndpointInputSchemas = {
 	'customValues.setForGenericDevice': z.strictObject({
 		genericDeviceId: segment.describe('Required - System Generic id'),
 		fieldName: segment.describe('Required - System Custom field name'),
-		Value: z.string().nullable().optional(),
+		Value: z
+			.string()
+			.nullable()
+			.describe('New value. For a list, the text of the option.'),
 	}),
 	'customValues.listForGenericDevice': z.strictObject({
 		genericDeviceId: segment.describe('Required - System Generic ID'),
@@ -1443,7 +1556,7 @@ export const ateraEndpointInputSchemas = {
 			.describe('Items per page, up to 50. Atera gives 20 when it is left out'),
 	}),
 	'departments.create': z.strictObject({
-		Name: z.string().nullable(),
+		Name: z.string(),
 		Description: z.string().nullable().optional(),
 	}),
 	'departments.get': z.strictObject({
@@ -1456,7 +1569,8 @@ export const ateraEndpointInputSchemas = {
 			Description: z.string().nullable().optional(),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'departments.delete': z.strictObject({
@@ -1478,10 +1592,8 @@ export const ateraEndpointInputSchemas = {
 			.max(50)
 			.optional()
 			.describe('Items per page, up to 50. Atera gives 20 when it is left out'),
-		customerId: id.optional().describe('Customer ID (default is NULL)'),
-		monitoringAgentId: id
-			.optional()
-			.describe('Monitoring Agent ID (default is NULL)'),
+		customerId: id.optional().describe('Customer ID'),
+		monitoringAgentId: id.optional().describe('Monitoring Agent ID'),
 	}),
 	'devices.getGeneric': z.strictObject({
 		deviceId: segment.describe('Required - System Device ID'),
@@ -1490,12 +1602,20 @@ export const ateraEndpointInputSchemas = {
 		deviceId: segment.describe('Required - System Device ID'),
 	}),
 	'devices.createGeneric': z.strictObject({
-		Name: z.string().nullable(),
-		CustomerID: id,
-		FolderID: id.nullable().optional(),
-		MonitoringAgentID: id,
-		Monitored: z.boolean().optional(),
-		Hostname: z.string().nullable(),
+		Name: z.string(),
+		CustomerID: id.describe('Customer id, from customers.list'),
+		FolderID: id
+			.nullable()
+			.optional()
+			.describe('Folder id, the FolderID of an agent or device in it'),
+		MonitoringAgentID: id.describe(
+			'Id of the agent that watches it, from agents.list',
+		),
+		Monitored: z
+			.boolean()
+			.optional()
+			.describe('true starts to watch it at once'),
+		Hostname: z.string(),
 	}),
 	'devices.listTcp': z.strictObject({
 		page: z
@@ -1513,10 +1633,8 @@ export const ateraEndpointInputSchemas = {
 			.max(50)
 			.optional()
 			.describe('Items per page, up to 50. Atera gives 20 when it is left out'),
-		customerId: id.optional().describe('Customer ID (default is NULL)'),
-		monitoringAgentId: id
-			.optional()
-			.describe('Monitoring Agent ID (default is NULL)'),
+		customerId: id.optional().describe('Customer ID'),
+		monitoringAgentId: id.optional().describe('Monitoring Agent ID'),
 	}),
 	'devices.getTcp': z.strictObject({
 		deviceId: segment.describe('Required - System Device ID'),
@@ -1525,13 +1643,21 @@ export const ateraEndpointInputSchemas = {
 		deviceId: segment.describe('Required - System Device ID'),
 	}),
 	'devices.createTcp': z.strictObject({
-		Name: z.string().nullable(),
-		CustomerID: id,
-		FolderID: id.nullable().optional(),
-		MonitoringAgentID: id,
-		Monitored: z.boolean().optional(),
-		Hostname: z.string().nullable(),
-		Ports: z.array(portInput).nullable(),
+		Name: z.string(),
+		CustomerID: id.describe('Customer id, from customers.list'),
+		FolderID: id
+			.nullable()
+			.optional()
+			.describe('Folder id, the FolderID of an agent or device in it'),
+		MonitoringAgentID: id.describe(
+			'Id of the agent that watches it, from agents.list',
+		),
+		Monitored: z
+			.boolean()
+			.optional()
+			.describe('true starts to watch it at once'),
+		Hostname: z.string(),
+		Ports: z.array(portInput),
 	}),
 	'devices.listHttp': z.strictObject({
 		page: z
@@ -1549,10 +1675,8 @@ export const ateraEndpointInputSchemas = {
 			.max(50)
 			.optional()
 			.describe('Items per page, up to 50. Atera gives 20 when it is left out'),
-		customerId: id.optional().describe('Customer ID (default is NULL)'),
-		monitoringAgentId: id
-			.optional()
-			.describe('Monitoring Agent ID (default is NULL)'),
+		customerId: id.optional().describe('Customer ID'),
+		monitoringAgentId: id.optional().describe('Monitoring Agent ID'),
 	}),
 	'devices.getHttp': z.strictObject({
 		deviceId: segment.describe('Required - System Device ID'),
@@ -1561,12 +1685,20 @@ export const ateraEndpointInputSchemas = {
 		deviceId: segment.describe('Required - System Device ID'),
 	}),
 	'devices.createHttp': z.strictObject({
-		Name: z.string().nullable(),
-		CustomerID: id,
-		FolderID: id.nullable().optional(),
-		MonitoringAgentID: id,
-		Monitored: z.boolean().optional(),
-		URL: z.string().nullable(),
+		Name: z.string(),
+		CustomerID: id.describe('Customer id, from customers.list'),
+		FolderID: id
+			.nullable()
+			.optional()
+			.describe('Folder id, the FolderID of an agent or device in it'),
+		MonitoringAgentID: id.describe(
+			'Id of the agent that watches it, from agents.list',
+		),
+		Monitored: z
+			.boolean()
+			.optional()
+			.describe('true starts to watch it at once'),
+		URL: z.string(),
 		Pattern: z.string().nullable().optional(),
 	}),
 	'devices.listSnmp': z.strictObject({
@@ -1585,10 +1717,8 @@ export const ateraEndpointInputSchemas = {
 			.max(50)
 			.optional()
 			.describe('Items per page, up to 50. Atera gives 20 when it is left out'),
-		customerId: id.optional().describe('Customer ID (default is NULL)'),
-		monitoringAgentId: id
-			.optional()
-			.describe('Monitoring Agent ID (default is NULL)'),
+		customerId: id.optional().describe('Customer ID'),
+		monitoringAgentId: id.optional().describe('Monitoring Agent ID'),
 	}),
 	'devices.getSnmp': z.strictObject({
 		deviceId: segment.describe('Required - System Device ID'),
@@ -1600,24 +1730,44 @@ export const ateraEndpointInputSchemas = {
 		deviceGuid: segment.describe('Required - System Device GUID'),
 	}),
 	'devices.createSnmp': z.strictObject({
-		Name: z.string().nullable(),
-		CustomerID: id,
-		FolderID: id.nullable().optional(),
-		MonitoringAgentID: id,
-		Monitored: z.boolean().optional(),
-		Hostname: z.string().nullable(),
+		Name: z.string(),
+		CustomerID: id.describe('Customer id, from customers.list'),
+		FolderID: id
+			.nullable()
+			.optional()
+			.describe('Folder id, the FolderID of an agent or device in it'),
+		MonitoringAgentID: id.describe(
+			'Id of the agent that watches it, from agents.list',
+		),
+		Monitored: z
+			.boolean()
+			.optional()
+			.describe('true starts to watch it at once'),
+		Hostname: z.string(),
 		Port: z.number().int().optional(),
 		SNMPType: z.string().nullable().optional(),
-		Community: z.string().nullable().optional(),
+		Community: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Community name that opens the device'),
 		SNMPVersion: z.enum(['V1', 'V2']).optional(),
 	}),
 	'devices.createSnmpV3': z.strictObject({
-		Name: z.string().nullable(),
-		CustomerID: id,
-		FolderID: id.nullable().optional(),
-		MonitoringAgentID: id,
-		Monitored: z.boolean().optional(),
-		Hostname: z.string().nullable(),
+		Name: z.string(),
+		CustomerID: id.describe('Customer id, from customers.list'),
+		FolderID: id
+			.nullable()
+			.optional()
+			.describe('Folder id, the FolderID of an agent or device in it'),
+		MonitoringAgentID: id.describe(
+			'Id of the agent that watches it, from agents.list',
+		),
+		Monitored: z
+			.boolean()
+			.optional()
+			.describe('true starts to watch it at once'),
+		Hostname: z.string(),
 		Port: z.number().int().optional(),
 		SNMPType: z.string().nullable().optional(),
 		Username: z.string().nullable().optional(),
@@ -1664,7 +1814,7 @@ export const ateraEndpointInputSchemas = {
 			.describe('Items per page, up to 50. Atera gives 20 when it is left out'),
 	}),
 	'products.create': z.strictObject({
-		Description: z.string().nullable(),
+		Description: z.string(),
 		Amount: z.number().optional(),
 		SKU: z.string().nullable().optional(),
 		Category: z.string().nullable().optional(),
@@ -1678,11 +1828,16 @@ export const ateraEndpointInputSchemas = {
 			Description: z.string().nullable().optional(),
 			Amount: z.number().nullable().optional(),
 			SKU: z.string().nullable().optional(),
-			Archived: z.boolean().nullable().optional(),
+			Archived: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true archives it, false brings it back'),
 			Category: z.string().nullable().optional(),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'products.delete': z.strictObject({
@@ -1706,7 +1861,7 @@ export const ateraEndpointInputSchemas = {
 			.describe('Items per page, up to 50. Atera gives 20 when it is left out'),
 	}),
 	'expenses.create': z.strictObject({
-		Description: z.string().nullable(),
+		Description: z.string(),
 		Amount: z.number().optional(),
 		SKU: z.string().nullable().optional(),
 		Category: z.string().nullable().optional(),
@@ -1720,11 +1875,16 @@ export const ateraEndpointInputSchemas = {
 			Description: z.string().nullable().optional(),
 			Amount: z.number().nullable().optional(),
 			SKU: z.string().nullable().optional(),
-			Archived: z.boolean().nullable().optional(),
+			Archived: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true archives it, false brings it back'),
 			Category: z.string().nullable().optional(),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'expenses.delete': z.strictObject({
@@ -1758,8 +1918,8 @@ export const ateraEndpointInputSchemas = {
 	}),
 	'tickets.create': z
 		.strictObject({
-			TicketTitle: z.string().nullable(),
-			Description: z.string().nullable(),
+			TicketTitle: z.string(),
+			Description: z.string(),
 			TicketPriority: z.enum(['Low', 'Medium', 'High', 'Critical']).optional(),
 			TicketImpact: z
 				.enum([
@@ -1771,17 +1931,37 @@ export const ateraEndpointInputSchemas = {
 					'Crisis',
 				])
 				.optional(),
-			TicketStatus: z.string().nullable().optional(),
+			TicketStatus: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Name of a status, from tickets.listStatuses'),
 			TicketType: z
 				.enum(['Incident', 'Problem', 'Request', 'Change'])
 				.optional(),
-			EndUserID: id.nullable().optional(),
+			EndUserID: id
+				.nullable()
+				.optional()
+				.describe('Contact id, from contacts.list'),
 			EndUserFirstName: z.string().nullable().optional(),
 			EndUserLastName: z.string().nullable().optional(),
-			EndUserEmail: z.string().nullable().optional(),
+			EndUserEmail: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Email of a new contact, with first and last name'),
 			EndUserPhone: z.string().nullable().optional(),
-			TechnicianContactID: id.nullable().optional(),
-			TechnicianEmail: z.string().nullable().optional(),
+			TechnicianContactID: id
+				.nullable()
+				.optional()
+				.describe(
+					'Id of a technician, as in the tickets they work on. Or give TechnicianEmail',
+				),
+			TechnicianEmail: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Email of a technician, instead of the id'),
 		})
 		.refine(
 			(value) => value.EndUserID !== undefined || value.EndUserEmail,
@@ -1887,7 +2067,11 @@ export const ateraEndpointInputSchemas = {
 		.strictObject({
 			ticketId: segment.describe('Required - System Ticket ID'),
 			TicketTitle: z.string().nullable().optional(),
-			TicketStatus: z.string().nullable().optional(),
+			TicketStatus: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Name of a status, from tickets.listStatuses'),
 			TicketType: z
 				.enum(['Incident', 'Problem', 'Request', 'Change'])
 				.optional(),
@@ -1902,11 +2086,21 @@ export const ateraEndpointInputSchemas = {
 					'Crisis',
 				])
 				.optional(),
-			TechnicianContactID: id.nullable().optional(),
-			TechnicianEmail: z.string().nullable().optional(),
+			TechnicianContactID: id
+				.nullable()
+				.optional()
+				.describe(
+					'Id of a technician, as in the tickets they work on. Or give TechnicianEmail',
+				),
+			TechnicianEmail: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Email of a technician, instead of the id'),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		)
 		.refine(
@@ -2008,12 +2202,28 @@ export const ateraEndpointInputSchemas = {
 			ticketId: segment,
 			StartWorkHour: z.iso.datetime({ offset: true, local: true }),
 			EndWorkHour: z.iso.datetime({ offset: true, local: true }),
-			TechnicianContactID: id.nullable().optional(),
-			TechnicianEmail: z.string().nullable().optional(),
-			Billiable: z.boolean(),
-			OnCustomerSite: z.boolean(),
+			TechnicianContactID: id
+				.nullable()
+				.optional()
+				.describe(
+					'Id of a technician, as in the tickets they work on. Or give TechnicianEmail',
+				),
+			TechnicianEmail: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Email of a technician, instead of the id'),
+			Billiable: z
+				.boolean()
+				.describe(
+					'true counts the time towards what the customer is billed. Atera spells it this way',
+				),
+			OnCustomerSite: z.boolean().describe('true for work at the customer'),
 			Description: z.string().nullable().optional(),
-			RateID: id.nullable().optional(),
+			RateID: id
+				.nullable()
+				.optional()
+				.describe('Id of a product, from products.list'),
 		})
 		.refine(
 			(value) =>
@@ -2048,7 +2258,7 @@ export const ateraEndpointInputSchemas = {
 	}),
 	'tickets.addRelation': z.strictObject({
 		ticketId: segment.describe('Required - System Ticket ID'),
-		RelatedTicketId: id,
+		RelatedTicketId: id.describe('Id of the other ticket'),
 		RelationType: z.enum(['Parent', 'Child']),
 	}),
 	'tickets.removeRelation': z.strictObject({

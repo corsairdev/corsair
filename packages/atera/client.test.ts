@@ -103,6 +103,8 @@ test('leaves the community name out of every SNMP device', async () => {
 			deviceGuid: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
 		}),
 	).toEqual(shown);
+	reply([device]);
+	await expect(devices.getSnmp({ deviceId: 903 })).rejects.toThrow('shape');
 });
 
 test('refuses what Atera would take the wrong way, before anything is sent', async () => {
@@ -115,9 +117,10 @@ test('refuses what Atera would take the wrong way, before anything is sent', asy
 	await expect(
 		tickets.update({ ticketId: 1, TechnicianContactID: '-1' }),
 	).rejects.toThrow('Autopilot');
-	await expect(tickets.update({ ticketId: 1 })).rejects.toThrow(
-		'at least one value',
-	);
+	for (const nothing of [{}, { TicketStatus: undefined }])
+		await expect(tickets.update({ ticketId: 1, ...nothing })).rejects.toThrow(
+			'at least one value',
+		);
 	await expect(
 		tickets.listBillableDurations({ ticketIds: [] }),
 	).rejects.toThrow('ticketIds');

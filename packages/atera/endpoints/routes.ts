@@ -86,7 +86,8 @@ export const routes = {
 		path: '/api/v3/alerts',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create an alert for a device.',
+		description:
+			'Create an alert for a device. The alert settings of the account may notify people.',
 	},
 	'alerts.get': {
 		method: 'GET',
@@ -158,7 +159,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the name, job title, phone, customer or department of a contact. Atera names first name, last name, job title and phone as the fields that can be changed, so check the reply for the others.',
+			'Change the name, job title, phone, customer or department of a contact. Atera names first name, last name, job title and phone as the fields that can be changed, so read the contact with contacts.get afterwards when you change another one.',
 	},
 	'contacts.setAccess': {
 		method: 'PUT',
@@ -166,7 +167,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Archive a contact, ignore their messages, or make them a contact person. Check the reply, because Atera does not list Archived among the fields that can be changed.',
+			'Archive a contact, ignore their messages, or make them a contact person. Read the contact with contacts.get afterwards, because Atera does not list Archived among the fields that can be changed.',
 	},
 	'contacts.delete': {
 		method: 'DELETE',

@@ -22,7 +22,7 @@ pnpm add @corsair-dev/atera
 | `agents.listInstalledPatches` | `atera.api.agents.listInstalledPatches` | `read` | List the patches installed on an agent, by its DeviceGuid. |
 | `agents.listInstalledSoftware` | `atera.api.agents.listInstalledSoftware` | `read` | List the software on an agent, by its DeviceGuid. An empty list can also mean that there is no inventory. |
 | `agents.setRelations` | `atera.api.agents.setRelations` | `destructive` | Move an agent to a customer, and to a folder if you give one. Another customer unlinks all contacts that are linked to the agent. |
-| `alerts.create` | `atera.api.alerts.create` | `write` | Create an alert for a device. |
+| `alerts.create` | `atera.api.alerts.create` | `write` | Create an alert for a device. The alert settings of the account may notify people. |
 | `alerts.delete` | `atera.api.alerts.delete` | `destructive` | Delete an alert. |
 | `alerts.get` | `atera.api.alerts.get` | `read` | Get one alert. |
 | `alerts.list` | `atera.api.alerts.list` | `read` | List alerts, or only those with a status. |
@@ -31,8 +31,8 @@ pnpm add @corsair-dev/atera
 | `contacts.delete` | `atera.api.contacts.delete` | `destructive` | Delete a contact. |
 | `contacts.get` | `atera.api.contacts.get` | `read` | Get one contact. |
 | `contacts.list` | `atera.api.contacts.list` | `read` | List contacts, or search by part of an email or phone number. A part matches every contact that contains it, so compare the whole email yourself. |
-| `contacts.setAccess` | `atera.api.contacts.setAccess` | `destructive` | Archive a contact, ignore their messages, or make them a contact person. Check the reply, because Atera does not list Archived among the fields that can be changed. |
-| `contacts.update` | `atera.api.contacts.update` | `write` | Change the name, job title, phone, customer or department of a contact. Atera names first name, last name, job title and phone as the fields that can be changed, so check the reply for the others. |
+| `contacts.setAccess` | `atera.api.contacts.setAccess` | `destructive` | Archive a contact, ignore their messages, or make them a contact person. Read the contact with contacts.get afterwards, because Atera does not list Archived among the fields that can be changed. |
+| `contacts.update` | `atera.api.contacts.update` | `write` | Change the name, job title, phone, customer or department of a contact. Atera names first name, last name, job title and phone as the fields that can be changed, so read the contact with contacts.get afterwards when you change another one. |
 | `contracts.create` | `atera.api.contracts.create` | `destructive` | Create a contract that decides how a customer is billed. Give the block that belongs to ContractType, such as HourlyContract for Hourly. |
 | `contracts.get` | `atera.api.contracts.get` | `read` | Get one contract. |
 | `contracts.list` | `atera.api.contracts.list` | `read` | List contracts. |

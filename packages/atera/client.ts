@@ -63,7 +63,8 @@ async function prepare(id: Id, args: Loose): Promise<Loose> {
 /** Leaves out the community name, which opens a device to whoever has it. */
 // The reply has passed no schema yet.
 function withoutCommunity(device: unknown) {
-	if (typeof device !== 'object' || !device) return device;
+	if (typeof device !== 'object' || !device || Array.isArray(device))
+		return device;
 	const { Community: _, ...rest } = device as Loose;
 	return rest;
 }
