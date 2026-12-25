@@ -776,7 +776,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace an order to a supplier. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, and the text and subtotal lines too. The get does not show contactid or global_rebate.',
+			'Replace an order to a supplier. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get: a line takes unit_price_vat_exclude as unit_price, vat as vat_rate and total.rebate as rebate. A rebate is its percent as text, such as "10%", or else amount_vat_exclude. total.rebate is global_rebate, analytic.id is analyticid, supplier.contact.contactid is contactid. Send the text and subtotal lines too. Works until the goods are received, and only in euros.',
 	},
 	'supplierOrders.setTemplate': {
 		method: 'PATCH',
@@ -835,7 +835,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a goods receipt. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, and the text and subtotal lines too. The get does not show contactid or global_rebate.',
+			'Replace a goods receipt. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get: a line takes unit_price_vat_exclude as unit_price, vat as vat_rate and total.rebate as rebate. A rebate is its percent as text, such as "10%", or else amount_vat_exclude. total.rebate is global_rebate, analytic.id is analyticid, supplier.contact.contactid is contactid. Send the text and subtotal lines too. Works until it becomes a purchase, and only in euros.',
 	},
 	'receipts.setTemplate': {
 		method: 'PATCH',
@@ -873,7 +873,8 @@ export const routes = {
 		path: '/reports/turnover',
 		query: ['userid', 'clientid', 'analyticid', 'period', 'page'],
 		riskLevel: 'read',
-		description: 'Get the turnover, of one client if you like.',
+		description:
+			'Get the turnover, of one client if you like. Each row of data has the years, and in them the months 1 to 12.',
 	},
 	'journals.getTrialBalance': {
 		method: 'GET',
@@ -970,7 +971,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a draft invoice. Send every value you want to keep: what you send takes the place of the whole document, lines included. Another client also changes the electronic address. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show include_sale_general_conditions, contactid, delivery_addressid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. With electronic invoicing on, business_process has to be sent again.',
+			'Replace a draft invoice. Send every value you want to keep: what you send takes the place of the whole document, lines included. Another client also changes the electronic address. From the get: a line takes unit_price_vat_exclude as unit_price, with prices_include_vat false, vat as vat_rate and total.rebate as rebate. A rebate is its percent as text, such as "10%", or else amount_vat_exclude. total.rebate is global_rebate, analytic.id is analyticid, client.contact.contactid is contactid, client.delivery_address.delivery_addressid is delivery_addressid. The get does not show include_sale_general_conditions: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. business_process is its label. With electronic invoicing on, business_process has to be sent again. Send the text and subtotal lines too. For a progress invoice use invoices.updateProgress.',
 	},
 	'invoices.setTemplate': {
 		method: 'PATCH',
@@ -1068,7 +1069,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show include_sale_general_conditions, contactid, delivery_addressid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. With electronic invoicing on, business_process has to be sent again.',
+			'Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get: a line takes unit_price_vat_exclude as unit_price, with prices_include_vat false, vat as vat_rate and total.rebate as rebate. A rebate is its percent as text, such as "10%", or else amount_vat_exclude. total.rebate is global_rebate, analytic.id is analyticid, client.contact.contactid is contactid, client.delivery_address.delivery_addressid is delivery_addressid. The get does not show include_sale_general_conditions: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. business_process is its label. With electronic invoicing on, business_process has to be sent again. Amounts of a credit note come back below 0: send them above 0, Evoliz turns them around. Evoliz takes only article lines here, so replacing would drop text and subtotal lines: to keep them, make a new draft with credits.create and delete this one.',
 	},
 	'credits.setTemplate': {
 		method: 'PATCH',
@@ -1381,7 +1382,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a sale order. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is.',
+			'Replace a sale order. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get: a line takes unit_price_vat_exclude as unit_price, with prices_include_vat false, vat as vat_rate and total.rebate as rebate. A rebate is its percent as text, such as "10%", or else amount_vat_exclude. total.rebate is global_rebate, analytic.id is analyticid, client.contact.contactid is contactid. The get does not show prices_include_vat, business_process or include_sale_general_conditions: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is. Send the text and subtotal lines too.',
 	},
 	'saleOrders.setTemplate': {
 		method: 'PATCH',
@@ -1464,7 +1465,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a quote. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is.',
+			'Replace a quote. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get: a line takes unit_price_vat_exclude as unit_price, with prices_include_vat false, vat as vat_rate and total.rebate as rebate. A rebate is its percent as text, such as "10%", or else amount_vat_exclude. total.rebate is global_rebate, analytic.id is analyticid, client.contact.contactid is contactid. The get does not show prices_include_vat, business_process or include_sale_general_conditions: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is. Send the text and subtotal lines too.',
 	},
 	'quotes.setTemplate': {
 		method: 'PATCH',
@@ -1526,7 +1527,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a delivery note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid, delivery_addressid, number_packages or shipping_info: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is.',
+			'Replace a delivery note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get: a line takes unit_price_vat_exclude as unit_price, with prices_include_vat false. analytic.id is analyticid, client.contact.contactid is contactid, client.delivery_address.delivery_addressid is delivery_addressid, total.number_packages is number_packages, shipping is shipping_info. The get does not show prices_include_vat, business_process or include_sale_general_conditions: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is. Send the text lines too. Evoliz takes no subtotal lines here, so a note loses the ones it has.',
 	},
 	'deliveries.delete': {
 		method: 'DELETE',
@@ -1745,7 +1746,16 @@ export const routes = {
 		path: '/suppliers',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a supplier.',
+		description:
+			'Create a supplier. Bank details go in with suppliers.createWithBankDetails, and only then: Evoliz has no call to add them later.',
+	},
+	'suppliers.createWithBankDetails': {
+		method: 'POST',
+		path: '/suppliers',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Create a supplier with the bank details you pay to. Check them with the supplier first: Evoliz has no call to change them later.',
 	},
 	'suppliers.get': {
 		method: 'GET',
@@ -1861,7 +1871,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/invoices/{invoiceid}/routing-address',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Choose the electronic address an invoice goes to. invoices.transmit sends it.',
 	},
@@ -1869,7 +1879,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/credits/{creditid}/routing-address',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Choose the electronic address a credit note goes to. credits.transmit sends it.',
 	},
@@ -1877,7 +1887,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/advances/{advanceid}/routing-address',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Choose the electronic address an advance goes to. advances.transmit sends it.',
 	},
@@ -1887,7 +1897,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send a definitive invoice to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before.',
+			'Send a definitive invoice to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before. It goes to the electronic address under addressing in invoices.get, or else to the default one of the client.',
 	},
 	'credits.transmit': {
 		method: 'POST',
@@ -1895,7 +1905,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send a definitive credit note to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before.',
+			'Send a definitive credit note to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before. It goes to the electronic address under addressing in credits.get, or else to the default one of the client.',
 	},
 	'advances.transmit': {
 		method: 'POST',
@@ -1903,7 +1913,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send a definitive advance to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before.',
+			'Send a definitive advance to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before. It goes to the electronic address under addressing in advances.get, or else to the default one of the client.',
 	},
 	'credits.listElectronicAddresses': {
 		method: 'GET',

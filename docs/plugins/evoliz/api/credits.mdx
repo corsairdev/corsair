@@ -1612,7 +1612,7 @@ await corsair.evoliz.api.credits.listElectronicAddresses({ creditid: 24460 });
 
 `credits.replace`
 
-Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show include_sale_general_conditions, contactid, delivery_addressid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. With electronic invoicing on, business_process has to be sent again.
+Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get: a line takes unit_price_vat_exclude as unit_price, with prices_include_vat false, vat as vat_rate and total.rebate as rebate. A rebate is its percent as text, such as "10%", or else amount_vat_exclude. total.rebate is global_rebate, analytic.id is analyticid, client.contact.contactid is contactid, client.delivery_address.delivery_addressid is delivery_addressid. The get does not show include_sale_general_conditions: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. business_process is its label. With electronic invoicing on, business_process has to be sent again. Amounts of a credit note come back below 0: send them above 0, Evoliz turns them around. Evoliz takes only article lines here, so replacing would drop text and subtotal lines: to keep them, make a new draft with credits.create and delete this one.
 
 **Risk:** `destructive`
 
@@ -2134,7 +2134,7 @@ await corsair.evoliz.api.credits.sendByEmail({
 
 Choose the electronic address a credit note goes to. credits.transmit sends it.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.evoliz.api.credits.setElectronicAddress({ creditid: 24460, addressing_identifier: '0225:130025265_13002526500013_SERVICE-JURIDIQUE' });
@@ -2535,7 +2535,7 @@ await corsair.evoliz.api.credits.setTemplate({ creditid: 24460, templateid: 14 }
 
 `credits.transmit`
 
-Send a definitive credit note to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before.
+Send a definitive credit note to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before. It goes to the electronic address under addressing in credits.get, or else to the default one of the client.
 
 **Risk:** `destructive` · **Irreversible**
 

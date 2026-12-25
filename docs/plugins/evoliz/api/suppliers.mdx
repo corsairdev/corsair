@@ -1,7 +1,7 @@
 ---
 title: "Evoliz API: Suppliers"
 sidebarTitle: "Suppliers"
-description: "Evoliz API reference for Suppliers: 3 `evoliz.api.*` operations with input and output types."
+description: "Evoliz API reference for Suppliers: 4 `evoliz.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every opera
 
 `suppliers.create`
 
-Create a supplier.
+Create a supplier. Bank details go in with suppliers.createWithBankDetails, and only then: Evoliz has no call to add them later.
 
 **Risk:** `write`
 
@@ -31,7 +31,157 @@ await corsair.evoliz.api.suppliers.create({ name: 'Papeterie Martin' });
 | `activity_number` | `string` | No | Supplier activity number |
 | `business_number` | `string` | No | Supplier business Number (SIRET). |
 | `vat_number` | `string` | No | Supplier intra-community VAT number |
-| `bank_information` | `object` | No | Supplier bank information |
+| `address` | `object` | No | Supplier address information |
+| `phone` | `string` | No | Supplier phone number |
+| `mobile` | `string` | No | Supplier mobile number |
+| `fax` | `string` | No | Supplier fax number |
+| `website` | `string` | No | Supplier website URL |
+| `default_values` | `object` | No | Specific document conditions for the current supplier |
+| `comment` | `string` | No | Comments on this supplier |
+| `purchase_classifications` | `number[]` | No | Supplier default purchase classifications |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  addr?: string,
+  addr2?: string,
+  postcode?: string,
+  town?: string,
+  iso2?: string
+}
+```
+</Accordion>
+
+<Accordion title="default_values full type">
+
+```text
+{
+  paytermid?: number,
+  paytypeid?: number,
+  analyticid?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplierid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `legalform` | `string \| number \| null` | No | — |
+| `business_number` | `string \| number \| null` | No | — |
+| `activity_number` | `string \| number \| null` | No | — |
+| `vat_number` | `string \| number \| null` | No | — |
+| `bank_information` | `object \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `mobile` | `string \| number \| null` | No | — |
+| `fax` | `string \| number \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `default_values` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bank_information full type">
+
+```text
+{
+  bank_account_detail?: string | number | null,
+  iban?: string | number | null,
+  bank_identification_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  addr?: string | number | null,
+  addr2?: string | number | null,
+  postcode?: string | number | null,
+  town?: string | number | null,
+  country?: {
+    label?: string | number | null,
+    iso2?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  label?: string | number | null,
+  value?: JsonValue | null
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="default_values full type">
+
+```text
+{
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  analytic?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    label?: string | number | null,
+    enabled?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithBankDetails
+
+`suppliers.createWithBankDetails`
+
+Create a supplier with the bank details you pay to. Check them with the supplier first: Evoliz has no call to change them later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.suppliers.createWithBankDetails({
+	name: 'Papeterie Martin',
+	bank_information: { iban: 'FR7630006000011234567890189', bank_identification_code: 'AGRIFRPP' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Supplier name |
+| `code` | `string` | No | Supplier code, if not filled it will be automatically generated |
+| `legalform` | `string` | No | Supplier legal form |
+| `activity_number` | `string` | No | Supplier activity number |
+| `business_number` | `string` | No | Supplier business Number (SIRET). |
+| `vat_number` | `string` | No | Supplier intra-community VAT number |
+| `bank_information` | `object` | Yes | Supplier bank information |
 | `address` | `object` | No | Supplier address information |
 | `phone` | `string` | No | Supplier phone number |
 | `mobile` | `string` | No | Supplier mobile number |

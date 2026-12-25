@@ -235,9 +235,16 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
-			['{"status":"error"}', 'a shape this operation does not know'],
+			['{"status":"error"}', 'the answer reports an error'],
 			['{"message":"private"}', 'a shape this operation does not know'],
 		] as const) {
+			// Where a reply is documented as an open object, a message is one.
+			const schema: z.ZodType = evolizEndpointSchemas[c.id].output;
+			if (
+				body.includes('message') &&
+				schema.safeParse(JSON.parse(body)).success
+			)
+				continue;
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
 				() => new Error('no failure'),
@@ -247,6 +254,16 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			expect(error.message).toContain('Check the outcome before retrying.');
 			expect(error.message).not.toContain('private');
 		}
+		mock.mockResolvedValueOnce(Response.json({ id: 7, status: 'failed' }));
+		if (
+			!(evolizEndpointSchemas[c.id].output as z.ZodType).safeParse({
+				id: 7,
+				status: 'failed',
+			}).success
+		)
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
 	}
 });
 
@@ -303,6 +320,30 @@ it('takes no refusal inside a good status for a result', async () => {
 			expect(error.message).toContain('the answer reports an error');
 			expect(error.message).not.toContain('private');
 		}
+	}
+});
+
+it('tells a refused change from a record whose own status is "Failed"', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && c.accept === 'application/json',
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		for (const status of ['error', 'failed'])
+			for (const more of [{}, { request_id: 'r1' }, { id: null }]) {
+				mock.mockResolvedValueOnce(Response.json({ status, ...more }));
+				await expect(call(c.id, c.args)).rejects.toThrow(
+					'the answer reports an error',
+				);
+			}
+		mock.mockResolvedValueOnce(
+			Response.json({ invoiceid: 7, status: 'Failed' }),
+		);
+		const words = await call(c.id, c.args).then(
+			() => 'done',
+			(e: Error) => e.message,
+		);
+		expect(words).not.toContain('the answer reports an error');
 	}
 });
 

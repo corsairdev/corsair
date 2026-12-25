@@ -349,6 +349,7 @@ export const endpoints = {
 	suppliers: {
 		list: operation('suppliers.list'),
 		create: operation('suppliers.create'),
+		createWithBankDetails: operation('suppliers.createWithBankDetails'),
 		get: operation('suppliers.get'),
 	},
 	supplierContacts: {

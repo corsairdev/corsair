@@ -65,8 +65,34 @@ function hideLinks(value: unknown): unknown {
 	);
 }
 
+/** The size of an amount. Anything else, such as "10%", stays as it is. */
+// Values are looked up by name; the input schema has checked them.
+const size = (value: unknown) =>
+	typeof value === 'number' ? Math.abs(value) : value;
+
+/** Evoliz takes the amounts of a credit note above 0 and shows them below 0. One from a get means the same amount. */
+function credited(args: Loose): Loose {
+	const above = (row: Loose, names: readonly string[]) =>
+		Object.fromEntries(
+			Object.entries(row).map(([name, value]) => [
+				name,
+				names.includes(name) ? size(value) : value,
+			]),
+		);
+	return {
+		...above(args, ['global_rebate']),
+		// The input schema has checked that these are lines.
+		items: (args.items as Loose[]).map((line) =>
+			above(line, ['unit_price', 'purchase_unit_price_vat_exclude', 'rebate']),
+		),
+	};
+}
+
 /** Sends one operation, and once more with a new token when the token was refused. */
-export async function send(resolved: string, id: Id, args: Loose) {
+export async function send(resolved: string, id: Id, given: Loose) {
+	const args = ['credits.create', 'credits.replace'].includes(id)
+		? credited(given)
+		: given;
 	const { publicKey, secretKey, companyId }: Account = JSON.parse(resolved);
 	const credentials = { publicKey, secretKey };
 	// The list of companies stands above any one of them.

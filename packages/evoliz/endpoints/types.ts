@@ -37,6 +37,16 @@ const rebate = z.union([
 const vatRate = z
 	.number()
 	.positive('Leave vat_rate out for a line without VAT');
+/** An amount or a percentage on a credit note, where a get shows amounts below 0. */
+const creditRebate = z.union([
+	z.number(),
+	z
+		.string()
+		.regex(
+			/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)%$/,
+			'Give an amount as a number, or a percentage such as 10%',
+		),
+]);
 
 const textItemInput = z.strictObject({
 	type: z.enum(['text']).describe('Item type, must be "text"'),
@@ -1459,27 +1469,6 @@ const turnoverItemReply = z.looseObject({
 	payment: count.nullish(),
 	evolution_payment: text.nullish(),
 	forecast_goal: count.nullish(),
-});
-const turnoverReportReply = z.looseObject({
-	infos: z
-		.looseObject({
-			report_name: text.nullish(),
-			stampdate: text.nullish(),
-			currency: text.nullish(),
-			start_period: text.nullish(),
-			end_period: text.nullish(),
-		})
-		.nullish(),
-	data: z
-		.array(
-			z.looseObject({
-				year: z
-					.array(z.looseObject({ month: turnoverItemReply.nullish() }))
-					.nullish(),
-			}),
-		)
-		.nullish(),
-	total: turnoverItemReply.nullish(),
 });
 const balanceJournalResourceReply = z.looseObject({
 	account_number: text.nullish(),
@@ -5153,322 +5142,338 @@ export const evolizEndpointInputSchemas = {
 					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
-	'credits.create': z.strictObject({
-		clientid: z
-			.number()
-			.int()
-			.describe("The client's id to attach the credit to"),
-		contactid: z
-			.number()
-			.int()
-			.optional()
-			.describe("The client's contact id to address the credit to"),
-		delivery_addressid: z
-			.number()
-			.int()
-			.optional()
-			.describe("The client's delivery address id to attach the credit to"),
-		documentdate: day.describe('Document date'),
-		execdate: day.optional().describe('Execution date of payment terms'),
-		external_document_number: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('External Document number, must be unique'),
-		invoice_ref: z
-			.string()
-			.max(35)
-			.nullable()
-			.optional()
-			.describe(
-				'Previous invoice number reference. Required when creating a credit note manually (not derived from a source invoice or advance), and only when the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique). Only that obligation is conditional: pattern and maxLength are validated for every company on a value actually supplied.',
-			),
-		invoice_ref_date: day
-			.nullable()
-			.optional()
-			.describe(
-				"Previous invoice date reference. Required under the same conditions as invoice_ref. Cannot be later than the credit's document date.",
-			),
-		legal_commitment_code: z
-			.string()
-			.max(50)
-			.nullable()
-			.optional()
-			.describe(
-				'Legal commitment (engagement) number, carried by the Factur-X on BT-13. Never mandatory here, even when the recipient requires one: the routing address endpoints (PATCH /invoices/{invoiceid}/routing-address, PATCH /credits/{creditid}/routing-address) keep the stored number when their own legal_commitment_code is omitted, and only reject a document left without one for an address that requires it.',
-			),
-		buyer_reference: z
-			.string()
-			.max(100)
-			.nullable()
-			.optional()
-			.describe(
-				'Buyer reference: the reference the client asks for on its invoices (internal order number, service to charge), carried by the Factur-X on BT-10. The stored reference is returned as buyer_reference by the invoice, credit and advance endpoints.',
-			),
-		addressing_identifier: z
-			.string()
-			.max(255)
-			.nullable()
-			.optional()
-			.describe(
-				'Electronic address of the buyer (addressing line, BT-49), carried by the Factur-X generated at the save: the addressing_identifier of an active directory line of the client, as returned by the electronic-addresses endpoints or as default_addressing by the client endpoints. It is read again in the directory, which gives the routing code: an unknown or inactive line is rejected (422, invalid_addressing) and nothing is created or updated.',
-			),
-		object: z.string().nullable().optional().describe('object on the document'),
-		comment: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Comments on the credit with html'),
-		additional_information: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X',
-			),
-		term: z
-			.strictObject({
-				penalty: z
-					.number()
-					.optional()
-					.describe('Penalty rate, prohibited if nopenalty is true'),
-				nopenalty: z
-					.boolean()
-					.optional()
-					.describe(
-						'Define the display of legal mention about penalty rate on the created document (prohibited if a penalty is given)',
+	'credits.create': z
+		.strictObject({
+			clientid: z
+				.number()
+				.int()
+				.describe("The client's id to attach the credit to"),
+			contactid: z
+				.number()
+				.int()
+				.optional()
+				.describe("The client's contact id to address the credit to"),
+			delivery_addressid: z
+				.number()
+				.int()
+				.optional()
+				.describe("The client's delivery address id to attach the credit to"),
+			documentdate: day.describe('Document date'),
+			execdate: day.optional().describe('Execution date of payment terms'),
+			external_document_number: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('External Document number, must be unique'),
+			invoice_ref: z
+				.string()
+				.max(35)
+				.nullable()
+				.optional()
+				.describe(
+					'Previous invoice number reference. Required when creating a credit note manually (not derived from a source invoice or advance), and only when the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique). Only that obligation is conditional: pattern and maxLength are validated for every company on a value actually supplied.',
+				),
+			invoice_ref_date: day
+				.nullable()
+				.optional()
+				.describe(
+					"Previous invoice date reference. Required under the same conditions as invoice_ref. Cannot be later than the credit's document date.",
+				),
+			legal_commitment_code: z
+				.string()
+				.max(50)
+				.nullable()
+				.optional()
+				.describe(
+					'Legal commitment (engagement) number, carried by the Factur-X on BT-13. Never mandatory here, even when the recipient requires one: the routing address endpoints (PATCH /invoices/{invoiceid}/routing-address, PATCH /credits/{creditid}/routing-address) keep the stored number when their own legal_commitment_code is omitted, and only reject a document left without one for an address that requires it.',
+				),
+			buyer_reference: z
+				.string()
+				.max(100)
+				.nullable()
+				.optional()
+				.describe(
+					'Buyer reference: the reference the client asks for on its invoices (internal order number, service to charge), carried by the Factur-X on BT-10. The stored reference is returned as buyer_reference by the invoice, credit and advance endpoints.',
+				),
+			addressing_identifier: z
+				.string()
+				.max(255)
+				.nullable()
+				.optional()
+				.describe(
+					'Electronic address of the buyer (addressing line, BT-49), carried by the Factur-X generated at the save: the addressing_identifier of an active directory line of the client, as returned by the electronic-addresses endpoints or as default_addressing by the client endpoints. It is read again in the directory, which gives the routing code: an unknown or inactive line is rejected (422, invalid_addressing) and nothing is created or updated.',
+				),
+			object: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('object on the document'),
+			comment: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Comments on the credit with html'),
+			additional_information: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X',
+				),
+			term: z
+				.strictObject({
+					penalty: z
+						.number()
+						.optional()
+						.describe('Penalty rate, prohibited if nopenalty is true'),
+					nopenalty: z
+						.boolean()
+						.optional()
+						.describe(
+							'Define the display of legal mention about penalty rate on the created document (prohibited if a penalty is given)',
+						),
+					recovery_indemnity: z
+						.boolean()
+						.optional()
+						.describe('Use legal mention about recovery indemnity'),
+					discount_term: z
+						.number()
+						.optional()
+						.describe('Discount rate, prohibited if no_discount_term is true'),
+					no_discount_term: z
+						.boolean()
+						.optional()
+						.describe(
+							'Define the display of the no discount applicable legal mention (prohibited if a discount_term is given)',
+						),
+					paytermid: z.number().int().describe('Payment term identifier'),
+					duedate: day
+						.optional()
+						.describe(
+							'Payment due date, required if paytermid is 18 (Saisir une date), must be after or equal to documentdate',
+						),
+					paydelay: z
+						.number()
+						.int()
+						.min(0)
+						.optional()
+						.describe(
+							'Payment delay in days, required if paytermid is 16 (Autre condition)',
+						),
+					endmonth: z
+						.boolean()
+						.optional()
+						.describe(
+							'Payment is due at the end of the month, required if paytermid is 16 (Autre condition)',
+						),
+					payday: z
+						.number()
+						.int()
+						.min(0)
+						.max(31)
+						.optional()
+						.describe(
+							'Payment day, required if paytermid is 16 (Autre condition)',
+						),
+					paytypeid: z
+						.number()
+						.int()
+						.optional()
+						.describe('Payment type identifier'),
+					bankid: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Bank account whose IBAN and BIC are communicated to the buyer, printed on the PDF and carried by the Factur-X. Only taken into account on a bank transfer (paytypeid 2). Defaults to the company principal account when omitted. When the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique) the resulting account must carry an IBAN, otherwise the request is rejected (400).',
+						),
+				})
+				.describe('Credit condition information'),
+			vat_exoneration: z
+				.union([z.number().int(), z.string()])
+				.optional()
+				.describe(
+					"VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400.",
+				),
+			vat_exoneration_other_reason: z
+				.string()
+				.max(250)
+				.nullable()
+				.optional()
+				.describe(
+					'Custom vat exoneration reason, only accepted when vat_exoneration is other',
+				),
+			prices_include_vat: z
+				.boolean()
+				.optional()
+				.describe(
+					'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
+				),
+			global_rebate: creditRebate
+				.optional()
+				.describe(
+					'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
+				),
+			retention: z
+				.strictObject({
+					percent: z
+						.number()
+						.optional()
+						.describe(
+							'Retention percent, this field is accepted only when retention option is enabled, required if retention date is given',
+						),
+					date: day
+						.optional()
+						.describe(
+							'Retention date, this field is accepted only when retention option is enabled, required if retention percent is given',
+						),
+				})
+				.optional()
+				.describe('Credit retention information'),
+			analyticid: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'Analytic axis id, this field is accepted only when analytic option is enabled, required if credit is checked in analytic configuration. Multiple analytics are not supported yet from the API.',
+				),
+			business_process: z
+				.enum(['goods', 'services', 'mixed'])
+				.nullable()
+				.optional()
+				.describe(
+					'Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null.',
+				),
+			include_sale_general_conditions: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
+				),
+			templateid: z.number().int().optional().describe('Template ID'),
+			items: z
+				.array(
+					z.union([
+						z.strictObject({
+							type: z
+								.enum(['article'])
+								.optional()
+								.describe('Item type. Left out, Evoliz uses article.'),
+							reference: z
+								.string()
+								.optional()
+								.describe('Item reference with html'),
+							designation: z.string().describe('Item designation with html'),
+							quantity: z.number().describe('Item quantity'),
+							unit: z.string().optional().describe('Quantity unit'),
+							unit_price: z
+								.number()
+								.describe(
+									'Price of one. Without VAT, unless prices_include_vat is true. Give it above 0. One below 0, as credits.get shows it, is taken for the same amount.',
+								),
+							vat_rate: vatRate
+								.nullable()
+								.optional()
+								.describe(
+									'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+								),
+							rebate: creditRebate
+								.optional()
+								.describe(
+									'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+								),
+							sale_classificationid: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Item sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+								),
+							purchase_unit_price_vat_exclude: z
+								.number()
+								.nullable()
+								.optional()
+								.describe(
+									'Item purchase unit price vat excluded, must be less than unit price vat excluded.',
+								),
+						}),
+						z.strictObject({
+							type: z
+								.enum(['article'])
+								.optional()
+								.describe('Item type. Left out, Evoliz uses article.'),
+							articleid: z.number().int().describe('Article unique identifier'),
+							reference: z
+								.string()
+								.optional()
+								.describe('Override article reference with html'),
+							designation: z
+								.string()
+								.optional()
+								.describe('Override article designation with html'),
+							quantity: z
+								.number()
+								.optional()
+								.describe(
+									'Override article quantity, required when no articleid is given',
+								),
+							unit: z
+								.string()
+								.optional()
+								.describe('Override article quantity unit'),
+							unit_price: z
+								.number()
+								.optional()
+								.describe(
+									"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts. Give it above 0. One below 0, as credits.get shows it, is taken for the same amount.",
+								),
+							vat_rate: vatRate
+								.nullable()
+								.optional()
+								.describe(
+									"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+								),
+							rebate: creditRebate
+								.optional()
+								.describe(
+									'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+								),
+							sale_classificationid: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Override article sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+								),
+							purchase_unit_price_vat_exclude: z
+								.number()
+								.nullable()
+								.optional()
+								.describe(
+									'Override article purchase unit price, must be less than unit price vat excluded.',
+								),
+						}),
+						subTotalItemInput,
+						textItemInput,
+					]),
+				)
+				.describe('Credit items'),
+		})
+		.refine(
+			(value) =>
+				new Set(
+					value.items.flatMap((line) =>
+						'unit_price' in line && line.unit_price
+							? [line.unit_price > 0]
+							: [],
 					),
-				recovery_indemnity: z
-					.boolean()
-					.optional()
-					.describe('Use legal mention about recovery indemnity'),
-				discount_term: z
-					.number()
-					.optional()
-					.describe('Discount rate, prohibited if no_discount_term is true'),
-				no_discount_term: z
-					.boolean()
-					.optional()
-					.describe(
-						'Define the display of the no discount applicable legal mention (prohibited if a discount_term is given)',
-					),
-				paytermid: z.number().int().describe('Payment term identifier'),
-				duedate: day
-					.optional()
-					.describe(
-						'Payment due date, required if paytermid is 18 (Saisir une date), must be after or equal to documentdate',
-					),
-				paydelay: z
-					.number()
-					.int()
-					.min(0)
-					.optional()
-					.describe(
-						'Payment delay in days, required if paytermid is 16 (Autre condition)',
-					),
-				endmonth: z
-					.boolean()
-					.optional()
-					.describe(
-						'Payment is due at the end of the month, required if paytermid is 16 (Autre condition)',
-					),
-				payday: z
-					.number()
-					.int()
-					.min(0)
-					.max(31)
-					.optional()
-					.describe(
-						'Payment day, required if paytermid is 16 (Autre condition)',
-					),
-				paytypeid: z
-					.number()
-					.int()
-					.optional()
-					.describe('Payment type identifier'),
-				bankid: z
-					.number()
-					.int()
-					.optional()
-					.describe(
-						'Bank account whose IBAN and BIC are communicated to the buyer, printed on the PDF and carried by the Factur-X. Only taken into account on a bank transfer (paytypeid 2). Defaults to the company principal account when omitted. When the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique) the resulting account must carry an IBAN, otherwise the request is rejected (400).',
-					),
-			})
-			.describe('Credit condition information'),
-		vat_exoneration: z
-			.union([z.number().int(), z.string()])
-			.optional()
-			.describe(
-				"VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400.",
-			),
-		vat_exoneration_other_reason: z
-			.string()
-			.max(250)
-			.nullable()
-			.optional()
-			.describe(
-				'Custom vat exoneration reason, only accepted when vat_exoneration is other',
-			),
-		prices_include_vat: z
-			.boolean()
-			.optional()
-			.describe(
-				'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
-			),
-		global_rebate: rebate
-			.optional()
-			.describe(
-				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
-			),
-		retention: z
-			.strictObject({
-				percent: z
-					.number()
-					.optional()
-					.describe(
-						'Retention percent, this field is accepted only when retention option is enabled, required if retention date is given',
-					),
-				date: day
-					.optional()
-					.describe(
-						'Retention date, this field is accepted only when retention option is enabled, required if retention percent is given',
-					),
-			})
-			.optional()
-			.describe('Credit retention information'),
-		analyticid: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'Analytic axis id, this field is accepted only when analytic option is enabled, required if credit is checked in analytic configuration. Multiple analytics are not supported yet from the API.',
-			),
-		business_process: z
-			.enum(['goods', 'services', 'mixed'])
-			.nullable()
-			.optional()
-			.describe(
-				'Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null.',
-			),
-		include_sale_general_conditions: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
-			),
-		templateid: z.number().int().optional().describe('Template ID'),
-		items: z
-			.array(
-				z.union([
-					z.strictObject({
-						type: z
-							.enum(['article'])
-							.optional()
-							.describe('Item type. Left out, Evoliz uses article.'),
-						reference: z
-							.string()
-							.optional()
-							.describe('Item reference with html'),
-						designation: z.string().describe('Item designation with html'),
-						quantity: z.number().describe('Item quantity'),
-						unit: z.string().optional().describe('Quantity unit'),
-						unit_price: z
-							.number()
-							.min(0)
-							.describe(
-								'Price of one. Without VAT, unless prices_include_vat is true.',
-							),
-						vat_rate: vatRate
-							.nullable()
-							.optional()
-							.describe(
-								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
-							),
-						rebate: rebate
-							.optional()
-							.describe(
-								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
-							),
-						sale_classificationid: z
-							.number()
-							.int()
-							.optional()
-							.describe(
-								'Item sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
-							),
-						purchase_unit_price_vat_exclude: z
-							.number()
-							.min(0.0)
-							.nullable()
-							.optional()
-							.describe(
-								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
-							),
-					}),
-					z.strictObject({
-						type: z
-							.enum(['article'])
-							.optional()
-							.describe('Item type. Left out, Evoliz uses article.'),
-						articleid: z.number().int().describe('Article unique identifier'),
-						reference: z
-							.string()
-							.optional()
-							.describe('Override article reference with html'),
-						designation: z
-							.string()
-							.optional()
-							.describe('Override article designation with html'),
-						quantity: z
-							.number()
-							.optional()
-							.describe(
-								'Override article quantity, required when no articleid is given',
-							),
-						unit: z
-							.string()
-							.optional()
-							.describe('Override article quantity unit'),
-						unit_price: z
-							.number()
-							.min(0)
-							.optional()
-							.describe(
-								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
-							),
-						vat_rate: vatRate
-							.nullable()
-							.optional()
-							.describe(
-								"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
-							),
-						rebate: rebate
-							.optional()
-							.describe(
-								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
-							),
-						sale_classificationid: z
-							.number()
-							.int()
-							.optional()
-							.describe(
-								'Override article sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
-							),
-						purchase_unit_price_vat_exclude: z
-							.number()
-							.min(0.0)
-							.nullable()
-							.optional()
-							.describe(
-								'Override article purchase unit price, must be less than unit price vat excluded',
-							),
-					}),
-					subTotalItemInput,
-					textItemInput,
-				]),
-			)
-			.describe('Credit items'),
-	}),
+				).size < 2,
+			{
+				message:
+					'Give all prices above 0, or all below 0 as credits.get shows them',
+				path: ['items'],
+			},
+		),
 	'purchases.list': z
 		.strictObject({
 			per_page: z
@@ -6000,8 +6005,10 @@ export const evolizEndpointInputSchemas = {
 	'inbox.upload': z.strictObject({
 		files: z
 			.array(FileInputSchema)
+			.min(1)
+			.max(20)
 			.describe(
-				'Array of files that can contain multiple jpeg files or a pdf. Each file must not exceed 10MB, and a PDF must not exceed 20 pages.',
+				'Several JPEG pictures, or one PDF of up to 20 pages. Up to 20 files in one call, each up to 10 MB.',
 			),
 		document_type: z
 			.enum(['buy', 'expense_report'])
@@ -7734,7 +7741,18 @@ export const evolizEndpointInputSchemas = {
 			),
 	}),
 	'files.listLinked': z.strictObject({
-		doc_type: segment.describe('Type of document'),
+		doc_type: z
+			.enum([
+				'payment',
+				'invoice',
+				'advance',
+				'credit',
+				'quote',
+				'corder',
+				'delivery',
+				'cash-deposit',
+			])
+			.describe('Type of document'),
 		docid: segment.describe('Document id'),
 	}),
 	'invoices.addItems': z.strictObject({
@@ -8016,321 +8034,337 @@ export const evolizEndpointInputSchemas = {
 				'true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false.',
 			),
 	}),
-	'credits.replace': z.strictObject({
-		creditid: segment.describe('Credit id'),
-		clientid: z
-			.number()
-			.int()
-			.describe("The client's id to attach the credit to"),
-		contactid: z
-			.number()
-			.int()
-			.optional()
-			.describe("The client's contact id to address the credit to"),
-		delivery_addressid: z
-			.number()
-			.int()
-			.optional()
-			.describe("The client's delivery address id to attach the credit to"),
-		documentdate: day.describe('Document date'),
-		execdate: day.optional().describe('Execution date of payment terms'),
-		external_document_number: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('External Document number, must be unique'),
-		invoice_ref: z
-			.string()
-			.max(35)
-			.nullable()
-			.optional()
-			.describe(
-				'Previous invoice number reference. Cannot be modified when the credit is linked to an existing invoice or advance. pattern and maxLength are validated for every company.',
-			),
-		invoice_ref_date: day
-			.nullable()
-			.optional()
-			.describe(
-				"Previous invoice date reference. Cannot be modified when the credit is linked to an existing invoice or advance. Cannot be later than the credit's document date.",
-			),
-		legal_commitment_code: z
-			.string()
-			.max(50)
-			.nullable()
-			.optional()
-			.describe(
-				'Legal commitment (engagement) number, carried by the Factur-X on BT-13. Never mandatory here, even when the recipient requires one: the routing address endpoints (PATCH /invoices/{invoiceid}/routing-address, PATCH /credits/{creditid}/routing-address) keep the stored number when their own legal_commitment_code is omitted, and only reject a document left without one for an address that requires it.',
-			),
-		buyer_reference: z
-			.string()
-			.max(100)
-			.nullable()
-			.optional()
-			.describe(
-				'Buyer reference: the reference the client asks for on its invoices (internal order number, service to charge), carried by the Factur-X on BT-10. The stored reference is returned as buyer_reference by the invoice, credit and advance endpoints.',
-			),
-		addressing_identifier: z
-			.string()
-			.max(255)
-			.nullable()
-			.optional()
-			.describe(
-				'Electronic address of the buyer (addressing line, BT-49), carried by the Factur-X generated at the save: the addressing_identifier of an active directory line of the client, as returned by the electronic-addresses endpoints or as default_addressing by the client endpoints. It is read again in the directory, which gives the routing code: an unknown or inactive line is rejected (422, invalid_addressing) and nothing is created or updated.',
-			),
-		object: z.string().nullable().optional().describe('object on the document'),
-		comment: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Comments on the credit with html'),
-		additional_information: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X; omitting it clears the stored value',
-			),
-		term: z
-			.strictObject({
-				penalty: z
-					.number()
-					.optional()
-					.describe('Penalty rate, prohibited if nopenalty is true'),
-				nopenalty: z
-					.boolean()
-					.optional()
-					.describe(
-						'Define the display of legal mention about penalty rate on the created document (prohibited if a penalty is given)',
+	'credits.replace': z
+		.strictObject({
+			creditid: segment.describe('Credit id'),
+			clientid: z
+				.number()
+				.int()
+				.describe("The client's id to attach the credit to"),
+			contactid: z
+				.number()
+				.int()
+				.optional()
+				.describe("The client's contact id to address the credit to"),
+			delivery_addressid: z
+				.number()
+				.int()
+				.optional()
+				.describe("The client's delivery address id to attach the credit to"),
+			documentdate: day.describe('Document date'),
+			execdate: day.optional().describe('Execution date of payment terms'),
+			external_document_number: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('External Document number, must be unique'),
+			invoice_ref: z
+				.string()
+				.max(35)
+				.nullable()
+				.optional()
+				.describe(
+					'Previous invoice number reference. Cannot be modified when the credit is linked to an existing invoice or advance. pattern and maxLength are validated for every company.',
+				),
+			invoice_ref_date: day
+				.nullable()
+				.optional()
+				.describe(
+					"Previous invoice date reference. Cannot be modified when the credit is linked to an existing invoice or advance. Cannot be later than the credit's document date.",
+				),
+			legal_commitment_code: z
+				.string()
+				.max(50)
+				.nullable()
+				.optional()
+				.describe(
+					'Legal commitment (engagement) number, carried by the Factur-X on BT-13. Never mandatory here, even when the recipient requires one: the routing address endpoints (PATCH /invoices/{invoiceid}/routing-address, PATCH /credits/{creditid}/routing-address) keep the stored number when their own legal_commitment_code is omitted, and only reject a document left without one for an address that requires it.',
+				),
+			buyer_reference: z
+				.string()
+				.max(100)
+				.nullable()
+				.optional()
+				.describe(
+					'Buyer reference: the reference the client asks for on its invoices (internal order number, service to charge), carried by the Factur-X on BT-10. The stored reference is returned as buyer_reference by the invoice, credit and advance endpoints.',
+				),
+			addressing_identifier: z
+				.string()
+				.max(255)
+				.nullable()
+				.optional()
+				.describe(
+					'Electronic address of the buyer (addressing line, BT-49), carried by the Factur-X generated at the save: the addressing_identifier of an active directory line of the client, as returned by the electronic-addresses endpoints or as default_addressing by the client endpoints. It is read again in the directory, which gives the routing code: an unknown or inactive line is rejected (422, invalid_addressing) and nothing is created or updated.',
+				),
+			object: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('object on the document'),
+			comment: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Comments on the credit with html'),
+			additional_information: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X; omitting it clears the stored value',
+				),
+			term: z
+				.strictObject({
+					penalty: z
+						.number()
+						.optional()
+						.describe('Penalty rate, prohibited if nopenalty is true'),
+					nopenalty: z
+						.boolean()
+						.optional()
+						.describe(
+							'Define the display of legal mention about penalty rate on the created document (prohibited if a penalty is given)',
+						),
+					recovery_indemnity: z
+						.boolean()
+						.optional()
+						.describe('Use legal mention about recovery indemnity'),
+					discount_term: z
+						.number()
+						.optional()
+						.describe('Discount rate, prohibited if no_discount_term is true'),
+					no_discount_term: z
+						.boolean()
+						.optional()
+						.describe(
+							'Define the display of the no discount applicable legal mention (prohibited if a discount_term is given)',
+						),
+					paytermid: z.number().int().describe('Payment term identifier'),
+					duedate: day
+						.optional()
+						.describe(
+							'Payment due date, required if paytermid is 18 (Saisir une date), must be after or equal to documentdate',
+						),
+					paydelay: z
+						.number()
+						.int()
+						.min(0)
+						.optional()
+						.describe(
+							'Payment delay in days, required if paytermid is 16 (Autre condition)',
+						),
+					endmonth: z
+						.boolean()
+						.optional()
+						.describe(
+							'Payment is due at the end of the month, required if paytermid is 16 (Autre condition)',
+						),
+					payday: z
+						.number()
+						.int()
+						.min(0)
+						.max(31)
+						.optional()
+						.describe(
+							'Payment day, required if paytermid is 16 (Autre condition)',
+						),
+					paytypeid: z
+						.number()
+						.int()
+						.optional()
+						.describe('Payment type identifier'),
+					bankid: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Bank account whose IBAN and BIC are communicated to the buyer, printed on the PDF and carried by the Factur-X. Only taken into account on a bank transfer (paytypeid 2). Defaults to the company principal account when omitted. When the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique) the resulting account must carry an IBAN, otherwise the request is rejected (400).',
+						),
+				})
+				.describe('Credit condition information'),
+			vat_exoneration: z
+				.union([z.number().int(), z.string()])
+				.optional()
+				.describe(
+					"VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400.",
+				),
+			vat_exoneration_other_reason: z
+				.string()
+				.max(250)
+				.nullable()
+				.optional()
+				.describe(
+					'Custom vat exoneration reason, only accepted when vat_exoneration is other',
+				),
+			prices_include_vat: z
+				.boolean()
+				.optional()
+				.describe(
+					'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
+				),
+			global_rebate: creditRebate
+				.optional()
+				.describe(
+					'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
+				),
+			retention: z
+				.strictObject({
+					percent: z
+						.number()
+						.optional()
+						.describe(
+							'Retention percent, this field is accepted only when retention option is enabled, required if retention date is given',
+						),
+					date: day
+						.optional()
+						.describe(
+							'Retention date, this field is accepted only when retention option is enabled, required if retention percent is given',
+						),
+				})
+				.optional()
+				.describe('Credit retention information'),
+			analyticid: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'Analytic axis id, this field is accepted only when analytic option is enabled, required if credit is checked in analytic configuration. Multiple analytics are not supported yet from the API.',
+				),
+			business_process: z
+				.enum(['goods', 'services', 'mixed'])
+				.nullable()
+				.optional()
+				.describe(
+					'Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null.',
+				),
+			include_sale_general_conditions: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
+				),
+			templateid: z.number().int().optional().describe('Template ID'),
+			items: z
+				.array(
+					z.union([
+						z.strictObject({
+							type: z
+								.enum(['article'])
+								.optional()
+								.describe('Item type. Left out, Evoliz uses article.'),
+							reference: z
+								.string()
+								.optional()
+								.describe('Item reference with html'),
+							designation: z.string().describe('Item designation with html'),
+							quantity: z.number().describe('Item quantity'),
+							unit: z.string().optional().describe('Quantity unit'),
+							unit_price: z
+								.number()
+								.describe(
+									'Price of one. Without VAT, unless prices_include_vat is true. Give it above 0. One below 0, as credits.get shows it, is taken for the same amount.',
+								),
+							vat_rate: vatRate
+								.nullable()
+								.optional()
+								.describe(
+									'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+								),
+							rebate: creditRebate
+								.optional()
+								.describe(
+									'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+								),
+							sale_classificationid: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Item sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+								),
+							purchase_unit_price_vat_exclude: z
+								.number()
+								.nullable()
+								.optional()
+								.describe(
+									'Item purchase unit price vat excluded, must be less than unit price vat excluded.',
+								),
+						}),
+						z.strictObject({
+							type: z
+								.enum(['article'])
+								.optional()
+								.describe('Item type. Left out, Evoliz uses article.'),
+							articleid: z.number().int().describe('Article unique identifier'),
+							reference: z
+								.string()
+								.optional()
+								.describe('Override article reference with html'),
+							designation: z
+								.string()
+								.optional()
+								.describe('Override article designation with html'),
+							quantity: z
+								.number()
+								.optional()
+								.describe(
+									'Override article quantity, required when no articleid is given',
+								),
+							unit: z
+								.string()
+								.optional()
+								.describe('Override article quantity unit'),
+							unit_price: z
+								.number()
+								.optional()
+								.describe(
+									"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts. Give it above 0. One below 0, as credits.get shows it, is taken for the same amount.",
+								),
+							vat_rate: vatRate
+								.nullable()
+								.optional()
+								.describe(
+									"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+								),
+							rebate: creditRebate
+								.optional()
+								.describe(
+									'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+								),
+							sale_classificationid: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Override article sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+								),
+							purchase_unit_price_vat_exclude: z
+								.number()
+								.nullable()
+								.optional()
+								.describe(
+									'Item purchase unit price vat excluded, must be less than unit price vat excluded.',
+								),
+						}),
+					]),
+				)
+				.describe('Credit items'),
+		})
+		.refine(
+			(value) =>
+				new Set(
+					value.items.flatMap((line) =>
+						'unit_price' in line && line.unit_price
+							? [line.unit_price > 0]
+							: [],
 					),
-				recovery_indemnity: z
-					.boolean()
-					.optional()
-					.describe('Use legal mention about recovery indemnity'),
-				discount_term: z
-					.number()
-					.optional()
-					.describe('Discount rate, prohibited if no_discount_term is true'),
-				no_discount_term: z
-					.boolean()
-					.optional()
-					.describe(
-						'Define the display of the no discount applicable legal mention (prohibited if a discount_term is given)',
-					),
-				paytermid: z.number().int().describe('Payment term identifier'),
-				duedate: day
-					.optional()
-					.describe(
-						'Payment due date, required if paytermid is 18 (Saisir une date), must be after or equal to documentdate',
-					),
-				paydelay: z
-					.number()
-					.int()
-					.min(0)
-					.optional()
-					.describe(
-						'Payment delay in days, required if paytermid is 16 (Autre condition)',
-					),
-				endmonth: z
-					.boolean()
-					.optional()
-					.describe(
-						'Payment is due at the end of the month, required if paytermid is 16 (Autre condition)',
-					),
-				payday: z
-					.number()
-					.int()
-					.min(0)
-					.max(31)
-					.optional()
-					.describe(
-						'Payment day, required if paytermid is 16 (Autre condition)',
-					),
-				paytypeid: z
-					.number()
-					.int()
-					.optional()
-					.describe('Payment type identifier'),
-				bankid: z
-					.number()
-					.int()
-					.optional()
-					.describe(
-						'Bank account whose IBAN and BIC are communicated to the buyer, printed on the PDF and carried by the Factur-X. Only taken into account on a bank transfer (paytypeid 2). Defaults to the company principal account when omitted. When the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique) the resulting account must carry an IBAN, otherwise the request is rejected (400).',
-					),
-			})
-			.describe('Credit condition information'),
-		vat_exoneration: z
-			.union([z.number().int(), z.string()])
-			.optional()
-			.describe(
-				"VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400.",
-			),
-		vat_exoneration_other_reason: z
-			.string()
-			.max(250)
-			.nullable()
-			.optional()
-			.describe(
-				'Custom vat exoneration reason, only accepted when vat_exoneration is other',
-			),
-		prices_include_vat: z
-			.boolean()
-			.optional()
-			.describe(
-				'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
-			),
-		global_rebate: rebate
-			.optional()
-			.describe(
-				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
-			),
-		retention: z
-			.strictObject({
-				percent: z
-					.number()
-					.optional()
-					.describe(
-						'Retention percent, this field is accepted only when retention option is enabled, required if retention date is given',
-					),
-				date: day
-					.optional()
-					.describe(
-						'Retention date, this field is accepted only when retention option is enabled, required if retention percent is given',
-					),
-			})
-			.optional()
-			.describe('Credit retention information'),
-		analyticid: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'Analytic axis id, this field is accepted only when analytic option is enabled, required if credit is checked in analytic configuration. Multiple analytics are not supported yet from the API.',
-			),
-		business_process: z
-			.enum(['goods', 'services', 'mixed'])
-			.nullable()
-			.optional()
-			.describe(
-				'Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null.',
-			),
-		include_sale_general_conditions: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
-			),
-		templateid: z.number().int().optional().describe('Template ID'),
-		items: z
-			.array(
-				z.union([
-					z.strictObject({
-						type: z
-							.enum(['article'])
-							.optional()
-							.describe('Item type. Left out, Evoliz uses article.'),
-						reference: z
-							.string()
-							.optional()
-							.describe('Item reference with html'),
-						designation: z.string().describe('Item designation with html'),
-						quantity: z.number().describe('Item quantity'),
-						unit: z.string().optional().describe('Quantity unit'),
-						unit_price: z
-							.number()
-							.min(0)
-							.describe(
-								'Price of one. Without VAT, unless prices_include_vat is true.',
-							),
-						vat_rate: vatRate
-							.nullable()
-							.optional()
-							.describe(
-								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
-							),
-						rebate: rebate
-							.optional()
-							.describe(
-								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
-							),
-						sale_classificationid: z
-							.number()
-							.int()
-							.optional()
-							.describe(
-								'Item sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
-							),
-						purchase_unit_price_vat_exclude: z
-							.number()
-							.min(0.0)
-							.nullable()
-							.optional()
-							.describe(
-								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
-							),
-					}),
-					z.strictObject({
-						type: z
-							.enum(['article'])
-							.optional()
-							.describe('Item type. Left out, Evoliz uses article.'),
-						articleid: z.number().int().describe('Article unique identifier'),
-						reference: z
-							.string()
-							.optional()
-							.describe('Override article reference with html'),
-						designation: z
-							.string()
-							.optional()
-							.describe('Override article designation with html'),
-						quantity: z
-							.number()
-							.optional()
-							.describe(
-								'Override article quantity, required when no articleid is given',
-							),
-						unit: z
-							.string()
-							.optional()
-							.describe('Override article quantity unit'),
-						unit_price: z
-							.number()
-							.min(0)
-							.optional()
-							.describe(
-								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
-							),
-						vat_rate: vatRate
-							.nullable()
-							.optional()
-							.describe(
-								"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
-							),
-						rebate: rebate
-							.optional()
-							.describe(
-								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
-							),
-						sale_classificationid: z
-							.number()
-							.int()
-							.optional()
-							.describe(
-								'Override article sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
-							),
-						purchase_unit_price_vat_exclude: z
-							.number()
-							.min(0.0)
-							.nullable()
-							.optional()
-							.describe(
-								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
-							),
-					}),
-				]),
-			)
-			.describe('Credit items'),
-	}),
+				).size < 2,
+			{
+				message:
+					'Give all prices above 0, or all below 0 as credits.get shows them',
+				path: ['items'],
+			},
+		),
 	'credits.setTemplate': z.strictObject({
 		creditid: segment.describe('Credit id'),
 		templateid: z
@@ -8639,11 +8673,29 @@ export const evolizEndpointInputSchemas = {
 		locked: z.boolean().describe('Locked state'),
 	}),
 	'files.getDocument': z.strictObject({
-		doc_type: segment.describe('Document name'),
+		doc_type: z
+			.enum([
+				'buy',
+				'supplier-credit',
+				'cash-deposit',
+				'bank_item',
+				'book_entry',
+				'invoice',
+				'advance',
+				'credit',
+				'quote',
+				'corder',
+				'delivery',
+				'article',
+				'bintray',
+			])
+			.describe('Document name'),
 		docid: segment.describe('Document Id'),
 	}),
 	'files.listAttachments': z.strictObject({
-		doc_type: segment.describe('Document name'),
+		doc_type: z
+			.enum(['buys', 'quotes', 'invoices', 'clients'])
+			.describe('Document name'),
 		docid: segment.describe('Document Id'),
 		page: z
 			.number()
@@ -8655,14 +8707,18 @@ export const evolizEndpointInputSchemas = {
 			),
 	}),
 	'files.addAttachment': z.strictObject({
-		doc_type: segment.describe('Document name'),
+		doc_type: z
+			.enum(['buys', 'quotes', 'invoices', 'clients'])
+			.describe('Document name'),
 		docid: segment.describe('Document Id'),
 		file: FileInputSchema.describe(
 			'The file to upload. Maximum size is 10MB and minimum size is 56B. Accepted file extensions are : pdf, gif, jpeg, png, tiff, txt, zip, rar, ods, odt, odp, odg, xls, xlsm, xslx doc, csv, ppt, pptx, docx.',
 		),
 	}),
 	'files.getAttachment': z.strictObject({
-		doc_type: segment.describe('Document name'),
+		doc_type: z
+			.enum(['buys', 'quotes', 'invoices', 'clients'])
+			.describe('Document name'),
 		docid: segment.describe('Document Id'),
 		fileid: segment.describe('File Id'),
 	}),
@@ -11381,11 +11437,31 @@ export const evolizEndpointInputSchemas = {
 		),
 	'events.get': z.strictObject({ eventid: segment.describe('Event Id') }),
 	'settings.getDocumentNumbers': z.strictObject({
-		documentType: segment.describe('Document type'),
+		documentType: z
+			.enum([
+				'invoice',
+				'quote',
+				'credit',
+				'delivery',
+				'sale-order',
+				'buy',
+				'supplier-credit',
+			])
+			.describe('Document type'),
 	}),
 	'settings.setDocumentNumbers': z
 		.strictObject({
-			documentType: segment.describe('Document type'),
+			documentType: z
+				.enum([
+					'invoice',
+					'quote',
+					'credit',
+					'delivery',
+					'sale-order',
+					'buy',
+					'supplier-credit',
+				])
+				.describe('Document type'),
 			prefix: z
 				.string()
 				.max(3)
@@ -11524,9 +11600,6 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Supplier intra-community VAT number'),
-		bank_information: supplierBankInformationInput
-			.optional()
-			.describe('Supplier bank information'),
 		address: z
 			.strictObject({
 				addr: z.string().optional().describe('Address line 1'),
@@ -11574,6 +11647,82 @@ export const evolizEndpointInputSchemas = {
 			.optional()
 			.describe('Supplier default purchase classifications'),
 	}),
+	'suppliers.createWithBankDetails': z
+		.strictObject({
+			name: z.string().describe('Supplier name'),
+			code: z
+				.string()
+				.optional()
+				.describe(
+					'Supplier code, if not filled it will be automatically generated',
+				),
+			legalform: z.string().optional().describe('Supplier legal form'),
+			activity_number: z
+				.string()
+				.optional()
+				.describe('Supplier activity number'),
+			business_number: z
+				.string()
+				.optional()
+				.describe('Supplier business Number (SIRET).'),
+			vat_number: z
+				.string()
+				.optional()
+				.describe('Supplier intra-community VAT number'),
+			bank_information: supplierBankInformationInput.describe(
+				'Supplier bank information',
+			),
+			address: z
+				.strictObject({
+					addr: z.string().optional().describe('Address line 1'),
+					addr2: z.string().optional().describe('Address line 2'),
+					postcode: z.string().optional().describe('Postcode'),
+					town: z.string().optional().describe('Town'),
+					iso2: z
+						.string()
+						.min(2)
+						.max(2)
+						.optional()
+						.describe('Country (ISO2 format)'),
+				})
+				.optional()
+				.describe('Supplier address information'),
+			phone: z.string().optional().describe('Supplier phone number'),
+			mobile: z.string().optional().describe('Supplier mobile number'),
+			fax: z.string().optional().describe('Supplier fax number'),
+			website: z.string().optional().describe('Supplier website URL'),
+			default_values: z
+				.strictObject({
+					paytermid: z
+						.number()
+						.int()
+						.optional()
+						.describe('Payment term identifier'),
+					paytypeid: z
+						.number()
+						.int()
+						.optional()
+						.describe('Payment type identifier'),
+					analyticid: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Analytic axis id, this field is accepted only when analytic option is enabled',
+						),
+				})
+				.optional()
+				.describe('Specific document conditions for the current supplier'),
+			comment: z.string().optional().describe('Comments on this supplier'),
+			purchase_classifications: z
+				.array(z.number().int())
+				.optional()
+				.describe('Supplier default purchase classifications'),
+		})
+		.refine(
+			(value) => Object.values(value.bank_information).some((part) => part),
+			{ message: 'Give the bank details', path: ['bank_information'] },
+		),
 	'suppliers.get': z.strictObject({
 		supplierid: segment.describe('Supplier Id'),
 	}),
@@ -12889,7 +13038,21 @@ export const evolizEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'reports.getTurnover': turnoverReportReply,
+	'reports.getTurnover': z.looseObject({
+		infos: z
+			.looseObject({
+				report_name: text.nullish(),
+				stampdate: text.nullish(),
+				currency: text.nullish(),
+				start_period: text.nullish(),
+				end_period: text.nullish(),
+			})
+			.nullish(),
+		data: z
+			.array(z.record(z.string(), z.record(z.string(), turnoverItemReply)))
+			.nullish(),
+		total: turnoverItemReply.nullish(),
+	}),
 	'journals.getTrialBalance': z.looseObject({
 		data: z.array(balanceJournalResourceReply),
 	}),
@@ -13670,6 +13833,7 @@ export const evolizEndpointOutputSchemas = {
 		data: z.array(supplierReply),
 	}),
 	'suppliers.create': supplierReply,
+	'suppliers.createWithBankDetails': supplierReply,
 	'suppliers.get': supplierReply,
 	'supplierContacts.list': z.looseObject({
 		links: z

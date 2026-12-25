@@ -1,5 +1,10 @@
 import { createCorsair } from 'corsair/core';
-import { evoliz, evolizEndpointInputSchemas as inputs } from './index';
+import { endpointMeta } from './endpoints';
+import {
+	evoliz,
+	evolizEndpointInputSchemas as inputs,
+	evolizEndpointSchemas as schemas,
+} from './index';
 
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
@@ -468,4 +473,237 @@ test('an email needs someone to go to', () => {
 	expect(
 		inputs['invoices.sendByEmail'].safeParse({ invoiceid: 1, to: [] }).success,
 	).toBe(false);
+});
+
+test('keeps stored keys apart from the options', async () => {
+	const plugin = evoliz({
+		publicKey: 'old-public',
+		secretKey: 'old-secret',
+		companyId: '12345',
+	});
+	const build = async (stored: Record<string, string>) =>
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				authType: 'api_key',
+				hasExplicitAccount: false,
+				keys: Object.fromEntries(
+					['public_key', 'secret_key', 'company_id'].map((name) => [
+						`get_${name}`,
+						async () => stored[name] ?? null,
+					]),
+				),
+			} as never,
+			'endpoint',
+		);
+	expect(JSON.parse(String(await build({})))).toEqual({
+		publicKey: 'old-public',
+		secretKey: 'old-secret',
+		companyId: '12345',
+	});
+	const keys = { public_key: 'new-public', secret_key: 'new-secret' };
+	expect(
+		JSON.parse(String(await build({ ...keys, company_id: '678' }))),
+	).toEqual({
+		publicKey: 'new-public',
+		secretKey: 'new-secret',
+		companyId: '678',
+	});
+	await expect(build(keys)).rejects.toThrow('evoliz:company_id');
+	await expect(
+		build({ public_key: 'new-public', company_id: '678' }),
+	).rejects.toThrow('evoliz:secret_key');
+	await expect(build({ company_id: '678' })).rejects.toThrow(
+		'evoliz:public_key',
+	);
+});
+
+test('bank details of a supplier need approval', async () => {
+	const bank_information = { iban: 'FR7630006000011234567890189' };
+	expect(inputs['suppliers.create'].safeParse({ name: 'A' }).success).toBe(
+		true,
+	);
+	expect(
+		inputs['suppliers.create'].safeParse({ name: 'A', bank_information })
+			.success,
+	).toBe(false);
+	expect(endpointMeta['suppliers.createWithBankDetails'].riskLevel).toBe(
+		'destructive',
+	);
+	for (const bank of [undefined, {}, { iban: '' }])
+		expect(
+			inputs['suppliers.createWithBankDetails'].safeParse({
+				name: 'A',
+				bank_information: bank,
+			}).success,
+		).toBe(false);
+	serve(() => Response.json({ supplierid: 640 }));
+	await connect().suppliers.createWithBankDetails({
+		name: 'A',
+		bank_information,
+	});
+	expect(sent()).toEqual({ name: 'A', bank_information });
+});
+
+test('types every month of the turnover', () => {
+	// Any value goes in, to see what the schema refuses.
+	const read = (month: unknown) =>
+		schemas['reports.getTurnover'].output.safeParse({
+			data: [{ 2025: { 12: month } }],
+		}).success;
+	expect(read({ turnover_vat_exclude: 80, evolution_payment: '-150%' })).toBe(
+		true,
+	);
+	for (const wrong of [
+		'80',
+		{ turnover_vat_exclude: { amount: 80 } },
+		{ payment: true },
+	])
+		expect([wrong, read(wrong)]).toEqual([wrong, false]);
+});
+
+test('takes the amounts of a credit note as a get shows them, and sends them above 0', async () => {
+	serve(() => Response.json({ creditid: 1 }));
+	const api = connect();
+	const base = {
+		creditid: 1,
+		clientid: 1,
+		documentdate: '2027-06-01',
+		term: { paytermid: 1 },
+	};
+	const line = { designation: 'Banana Split', quantity: 12 };
+	await api.credits.replace({
+		...base,
+		global_rebate: -36,
+		items: [
+			{ ...line, unit_price: -30, rebate: -5 },
+			{ ...line, unit_price: -2, rebate: '10%' },
+		],
+	});
+	expect(sent()).toMatchObject({
+		global_rebate: 36,
+		items: [
+			{ quantity: 12, unit_price: 30, rebate: 5 },
+			{ unit_price: 2, rebate: '10%' },
+		],
+	});
+	const { creditid: _, ...draft } = base;
+	await api.credits.create({
+		...draft,
+		items: [
+			{ ...line, unit_price: 30 },
+			{ type: 'text', designation: 'Note' },
+		],
+	});
+	expect(sent().items).toEqual([
+		{ ...line, unit_price: 30 },
+		{ type: 'text', designation: 'Note' },
+	]);
+	const mixed = {
+		...base,
+		items: [
+			{ ...line, unit_price: -30 },
+			{ ...line, unit_price: 10 },
+		],
+	};
+	expect(inputs['credits.replace'].safeParse(mixed).success).toBe(false);
+	expect(
+		inputs['invoices.replace'].safeParse({
+			...base,
+			creditid: undefined,
+			invoiceid: 1,
+			items: [{ ...line, unit_price: -30 }],
+		}).success,
+	).toBe(false);
+});
+
+// How each replace says a document read with get goes back in.
+test('a document that was read goes back in as its replace describes', () => {
+	const contact = {
+		contact: { contactid: 45 },
+		delivery_address: { delivery_addressid: 12 },
+	};
+	const read = {
+		client: { clientid: 9876, ...contact },
+		supplier: { supplierid: 640, ...contact },
+		analytic: { id: 5 },
+		documentdate: '2027-06-01',
+		term: { payterm: { paytermid: 1 } },
+		total: { rebate: { amount_vat_exclude: 36, percent: 10 } },
+		items: [
+			{
+				type: 'item',
+				designation: 'Banana Split',
+				quantity: 12,
+				unit_price_vat_exclude: 30,
+				vat: 20,
+				total: { rebate: { percent: null, amount_vat_exclude: 5 } },
+			},
+			{ type: 'text', designation: 'Note' },
+			{ type: 'sub_total', designation: 'Sous-total HT' },
+		],
+	};
+	const rebate = { percent: `${read.total.rebate.percent}%` };
+	const groups = {
+		quotes: ['quoteid', ['text', 'sub_total']],
+		saleOrders: ['orderid', ['text', 'sub_total']],
+		invoices: ['invoiceid', ['text', 'sub_total']],
+		credits: ['creditid', []],
+		deliveries: ['deliveryid', ['text']],
+		supplierOrders: ['orderid', ['text', 'sub_total']],
+		receipts: ['receiptid', ['text', 'sub_total']],
+	} as const;
+	for (const [group, [id, kinds]] of Object.entries(groups)) {
+		const buys = ['supplierOrders', 'receipts'].includes(group);
+		const delivery = group === 'deliveries';
+		const [item, ...others] = read.items;
+		const ready = {
+			[id]: 1,
+			...(buys
+				? { supplierid: read.supplier.supplierid }
+				: { clientid: read.client.clientid, prices_include_vat: false }),
+			...(!delivery && { global_rebate: rebate.percent }),
+			...(['invoices', 'credits', 'deliveries'].includes(group) && {
+				delivery_addressid: read.client.delivery_address.delivery_addressid,
+			}),
+			contactid: read.client.contact.contactid,
+			analyticid: read.analytic.id,
+			documentdate: read.documentdate,
+			term: { paytermid: read.term.payterm.paytermid },
+		};
+		const line = {
+			type: 'article',
+			designation: item!.designation,
+			quantity: item!.quantity,
+			unit_price: item!.unit_price_vat_exclude,
+			...(!delivery && {
+				vat_rate: item!.vat,
+				rebate: item!.total!.rebate.amount_vat_exclude,
+			}),
+		};
+		const schema = inputs[`${group}.replace` as 'quotes.replace'];
+		const accepts = (more: object[]) =>
+			schema.safeParse({ ...ready, items: [line, ...more] }).success;
+		expect([group, accepts([])]).toEqual([group, true]);
+		// The text of each replace names the lines it takes.
+		for (const other of others)
+			expect([group, other.type, accepts([other])]).toEqual([
+				group,
+				other.type,
+				(kinds as readonly string[]).includes(other.type),
+			]);
+	}
+});
+
+test('puts at most 20 files in the reception box at once', () => {
+	const files = (count: number) =>
+		inputs['inbox.upload'].safeParse({
+			files: Array(count).fill({ url: 'https://example.org/a.pdf' }),
+		}).success;
+	expect([files(0), files(1), files(20), files(21)]).toEqual([
+		false,
+		true,
+		true,
+		false,
+	]);
 });

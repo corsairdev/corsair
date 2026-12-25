@@ -98,19 +98,21 @@ export function evoliz<const T extends EvolizPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const publicKey =
-				(await storedValue(() => ctx.keys?.get_public_key?.())) ??
-				(fallback ? options.publicKey : undefined);
+			const stored = {
+				publicKey: await storedValue(() => ctx.keys?.get_public_key?.()),
+				secretKey: await storedValue(() => ctx.keys?.get_secret_key?.()),
+				companyId: await storedValue(() => ctx.keys?.get_company_id?.()),
+			};
+			// Stored values and options are never mixed: options count only when nothing is stored.
+			const inline = fallback && Object.values(stored).every((value) => !value);
+			const { publicKey, secretKey, companyId } = inline ? options : stored;
+			// Without the number the keys would work on another company than the one set in the options, so it has to be stored with them.
+			if (!inline && fallback && !stored.companyId && options.companyId)
+				throw new AuthMissingError('evoliz', 'company_id');
 			if (!publicKey || /[^!-~]/.test(publicKey))
 				throw new AuthMissingError('evoliz', 'public_key');
-			const secretKey =
-				(await storedValue(() => ctx.keys?.get_secret_key?.())) ??
-				(fallback ? options.secretKey : undefined);
 			if (!secretKey || /[^!-~]/.test(secretKey))
 				throw new AuthMissingError('evoliz', 'secret_key');
-			const companyId =
-				(await storedValue(() => ctx.keys?.get_company_id?.())) ??
-				(fallback ? options.companyId : undefined);
 			if (companyId && /[^!-~]/.test(companyId))
 				throw new AuthMissingError('evoliz', 'company_id');
 			return JSON.stringify({ publicKey, secretKey, companyId });
