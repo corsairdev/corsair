@@ -770,6 +770,7 @@ export const BaseProviders = [
 	'heartbeat',
 	'helicone',
 	'helixdb',
+	'helloasso',
 	'helpdesk',
 	'helpscout',
 	'helpwise',
@@ -2677,6 +2678,7 @@ export const ProviderDisplayNames = {
 	heartbeat: 'Heartbeat',
 	helicone: 'Helicone',
 	helixdb: 'HelixDB',
+	helloasso: 'HelloAsso',
 	helpdesk: 'HelpDesk',
 	helpscout: 'Help Scout',
 	helpwise: 'Helpwise',
@@ -4591,6 +4593,7 @@ export type AllProviders =
 	| 'heartbeat'
 	| 'helicone'
 	| 'helixdb'
+	| 'helloasso'
 	| 'helpdesk'
 	| 'helpscout'
 	| 'helpwise'
