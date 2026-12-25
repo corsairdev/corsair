@@ -1,6 +1,6 @@
-import type { Route } from './transport';
+import type { Raw, Route } from './transport';
 
-const turns = new Map<string, Promise<unknown>>();
+const turns = new Map<string, Promise<void>>();
 
 /**
  * Runs changes to one record one after another. Many of them first read the record and
@@ -12,7 +12,7 @@ export async function inTurn<T>(
 	id: string,
 	{ path, riskLevel }: Route,
 	// Arguments are typed per operation; here they are looked up by name.
-	args: Record<string, unknown>,
+	args: Record<string, Raw>,
 	work: () => Promise<T>,
 	/** Set when calls on different records change the same thing. */
 	together?: string,

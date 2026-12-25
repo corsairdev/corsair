@@ -1,5 +1,5 @@
 import { routes } from './endpoints/routes';
-import type { Problem, Route, Target } from './transport';
+import type { Problem, Raw, Route, Target } from './transport';
 import { run } from './transport';
 import { inTurn } from './turns';
 
@@ -30,7 +30,7 @@ export function server(raw: string) {
 }
 
 // Arguments and replies differ per operation; both are checked by its schemas.
-type Loose = Record<string, unknown>;
+type Loose = Record<string, Raw>;
 
 // What the server says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
@@ -55,7 +55,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // The body of a failed reply can be anything.
-function problem(status: number, body: unknown): Problem {
+function problem(status: number, body: Raw): Problem {
 	const { title, detail, errors } = Object(body);
 	const texts = [body, title, detail].filter(
 		(value) => typeof value === 'string',
@@ -115,9 +115,9 @@ const FIELDS = [
 ] as const;
 
 /** The server takes an id with or without dashes, and answers without. */
-const plain = (id: unknown) => String(id).replaceAll('-', '').toLowerCase();
-const same = (a: unknown, b: unknown) => plain(a) === plain(b);
-const record = (value: unknown): value is Loose =>
+const plain = (id: Raw) => String(id).replaceAll('-', '').toLowerCase();
+const same = (a: Raw, b: Raw) => plain(a) === plain(b);
+const record = (value: Raw): value is Loose =>
 	Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const pick = (from: Loose, names: readonly string[]) =>
 	Object.fromEntries(
@@ -190,7 +190,7 @@ async function before(
 async function one(
 	id: string,
 	target: Target,
-	itemId: unknown,
+	itemId: Raw,
 	fields: readonly string[],
 ) {
 	const { Items } = await before(
@@ -222,9 +222,9 @@ async function libraries(id: string, target: Target) {
 		)
 	)
 		return stop(id, 'the libraries could not be read');
-	return found as { Name: string; Locations: unknown[] }[];
+	return found as { Name: string; Locations: Raw[] }[];
 }
-const named = (name: unknown) => {
+const named = (name: Raw) => {
 	const wanted = String(name).trim().toLowerCase();
 	return ({ Name }: { Name: string }) => Name.trim().toLowerCase() === wanted;
 };
@@ -239,7 +239,7 @@ const TOP = [
 	'UserRootFolder',
 	'UserView',
 ];
-const folder = (path: unknown) =>
+const folder = (path: Raw) =>
 	`${String(path).replaceAll('\\', '/').replace(/\/+$/, '')}/`;
 
 /**
@@ -249,7 +249,7 @@ const folder = (path: unknown) =>
 async function notLibrary(
 	id: string,
 	{ query: _, ...target }: Target,
-	itemId: unknown,
+	itemId: Raw,
 ) {
 	const found = await one(id, target, itemId, ['CanDelete', 'Path']);
 	const instead =
@@ -313,7 +313,7 @@ async function addUser(target: Target, args: Loose) {
 	const user = await run(id, routes[id], target, { Name, Password }, problem);
 	if (!wanted) return user;
 	const { Id: userId, Policy } = Object(user);
-	const partly = (error: unknown, what: string) => {
+	const partly = (error: Raw, what: string) => {
 		// The kind of the error stays, as it says when to go on.
 		if (error instanceof Error)
 			error.message = `Jellyfin ${id}: the user was added${typeof userId === 'string' ? ` with the id ${userId}` : ''}, ${what} Do not add them again. ${error.message}`;
@@ -374,7 +374,7 @@ async function onList(
 	const there = (Items as Loose[]).map(({ PlaylistItemId }) =>
 		plain(PlaylistItemId),
 	);
-	const wanted = (entryIds as unknown[]).map(plain);
+	const wanted = (entryIds as Raw[]).map(plain);
 	const missing = wanted.filter((entry) => !there.includes(entry));
 	if (missing.length)
 		stop(
@@ -634,7 +634,7 @@ export async function send(
 
 /** The list of devices carries the token each one signed in with. */
 // The reply is checked by the schema of its operation, after this.
-function withoutTokens(reply: unknown) {
+function withoutTokens(reply: Raw) {
 	if (!record(reply) || !Array.isArray(reply.Items)) return reply;
 	return {
 		...reply,

@@ -2,18 +2,19 @@ import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import { errorHandlers } from './error-handlers';
 import { jellyfinEndpointInputSchemas as inputs } from './index';
+import type { Raw } from './transport';
 
 const ORIGIN = 'https://jellyfin.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
 type Id = keyof typeof routes;
 // Each test checks its own body.
-let calls: { method?: string; url: string; body: unknown }[];
+let calls: { method?: string; url: string; body: Raw }[];
 let replies: Response[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const done = () => new Response(null, { status: 204 });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -27,7 +28,7 @@ beforeEach(() => {
 	replies = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
 		const { body } = init ?? {};
-		let read: unknown = body;
+		let read: Raw = body;
 		if (typeof body === 'string')
 			try {
 				read = JSON.parse(body);
@@ -350,7 +351,7 @@ const player = {
 	SupportsRemoteControl: true,
 	SupportedCommands: ['Mute', 'DisplayMessage'],
 };
-const remote: [Id, object, string, unknown][] = [
+const remote: [Id, object, string, Raw][] = [
 	[
 		'sessions.play',
 		{ playCommand: 'PlayNow', itemIds: [ID] },
