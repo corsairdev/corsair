@@ -1,0 +1,64 @@
+---
+title: "ClinicalTrials.gov plugin"
+sidebarTitle: "Overview"
+description: "Search clinical studies by condition, treatment, sponsor or place, and read their design, eligibility, sites, contacts and results."
+---
+
+Use **ClinicalTrials.gov** through Corsair: one client, typed API calls.
+
+[ClinicalTrials.gov](https://clinicaltrials.gov/) is the registry of clinical studies run by the U.S. National Library of Medicine. The plugin covers its [API v2](https://clinicaltrials.gov/data-api/api). No account or key is needed.
+
+Start with `studies.search`. `condition`, `intervention` and `location` take plain words. Use `status` for studies that take patients now, and `near` for sites close to a point. Name the parts you want in `fields`, because a full study is long. For one more page pass `nextPageToken` as `page_token` and keep the other inputs the same.
+
+For exact rules use `advanced` in the site's [search language](https://clinicaltrials.gov/find-studies/constructing-complex-search-queries), such as `AREA[Phase]PHASE3 AND AREA[StartDate]RANGE[2024-01-01,MAX]`. `model.fields` and `model.enums` list the field names and their values.
+
+The sponsor of a study writes its record. A study in the list has not been approved or recommended by the U.S. government. Talk to a doctor before joining one. The National Library of Medicine asks to be named as the source, to say when the data was last updated (`version.get`), and does not endorse Corsair. See the [terms](https://clinicaltrials.gov/about-site/terms-conditions).
+
+**What you get:**
+
+- 12 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/clinicaltrials
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { clinicaltrials } from '@corsair-dev/clinicaltrials';
+
+export const corsair = createCorsair({
+	plugins: [
+		clinicaltrials(),
+	],
+});
+```
+
+## Example API calls
+
+**Find studies on type 2 diabetes that take patients now**
+
+```ts
+await corsair.clinicaltrials.api.studies.search({
+	condition: 'type 2 diabetes',
+	status: ['RECRUITING'],
+	fields: ['NCTId', 'BriefTitle', 'OverallStatus'],
+	count_total: true,
+	page_size: 2,
+});
+```
+
+
+See the full list on the [API](/plugins/clinicaltrials/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/clinicaltrials/api">
+    Every `clinicaltrials.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

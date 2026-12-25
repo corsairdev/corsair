@@ -1,0 +1,1747 @@
+---
+title: "ClinicalTrials.gov API reference"
+sidebarTitle: "API"
+description: "API reference for ClinicalTrials.gov: every `clinicaltrials.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Model
+
+### enums
+
+`model.enums`
+
+List the fixed values of fields such as status, phase and study type.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.model.enums({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pieces?: string[] | null,
+  type?: string | null,
+  values?: {
+    exceptions?: Record<string, any> | null,
+    legacyValue?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### fields
+
+`model.fields`
+
+List every field a study can have, as a tree with name, piece name, type and description. The reply is large, so filter it in the script.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.model.fields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_indexed_only` | `boolean` | No | Also list fields that can be searched but are not returned. |
+| `include_historic_only` | `boolean` | No | Also list fields that only old records have. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  altPieceNames?: string[] | null,
+  children?: any[] | null,
+  dedLink?: {
+    label?: string | null,
+    url?: string | null
+  } | null,
+  description?: string | null,
+  historicOnly?: boolean | null,
+  indexedOnly?: boolean | null,
+  isEnum?: boolean | null,
+  maxChars?: number | null,
+  name?: string | null,
+  nested?: boolean | null,
+  piece: string,
+  rules?: string | null,
+  sourceType?: string | null,
+  synonyms?: boolean | null,
+  title?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### searchAreas
+
+`model.searchAreas`
+
+List the search areas and the fields each one looks in, with their weights.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.model.searchAreas({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  areas?: {
+    name?: string | null,
+    param?: string | null,
+    parts?: {
+      isEnum?: boolean | null,
+      isSynonyms?: boolean | null,
+      pieces?: string[] | null,
+      type?: string | null,
+      weight?: number | null
+    }[] | null,
+    uiLabel?: string | null
+  }[] | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Stats
+
+### fieldSizes
+
+`stats.fieldSizes`
+
+Count how many entries studies have in a list field, such as Condition or LocationCity.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.stats.fieldSizes({
+	fields: ['Phase'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | Yes | Names of list fields, such as Phase or Condition. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  field: string,
+  maxSize?: number | null,
+  minSize?: number | null,
+  piece: string,
+  topSizes?: {
+    size?: number | null,
+    studiesCount?: number | null
+  }[] | null,
+  uniqueSizesCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### fieldValues
+
+`stats.fieldValues`
+
+Count studies by the values of a field, such as Phase, OverallStatus or LocationCountry. The counts cover all studies, not a search.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.stats.fieldValues({
+	fields: ['Phase', 'OverallStatus'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | Yes | Field names, such as Phase or OverallStatus. |
+| `types` | `(ENUM \| STRING \| DATE \| INTEGER \| NUMBER \| BOOLEAN)[]` | No | Only fields of these types. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    field: string,
+    missingStudiesCount?: number | null,
+    piece: string,
+    topValues?: {
+      studiesCount?: number | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null,
+    uniqueValuesCount?: number | null
+  } | {
+    field: string,
+    longest?: {
+      length?: number | null,
+      nctId?: string | null,
+      value?: string | null
+    } | null,
+    missingStudiesCount?: number | null,
+    piece: string,
+    topValues?: {
+      studiesCount?: number | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null,
+    uniqueValuesCount?: number | null
+  } | {
+    field: string,
+    formats?: string[] | null,
+    max?: string | null,
+    min?: string | null,
+    missingStudiesCount?: number | null,
+    piece: string,
+    type?: string | null
+  } | {
+    avg?: number | null,
+    field: string,
+    max?: number | null,
+    min?: number | null,
+    missingStudiesCount?: number | null,
+    piece: string,
+    type?: string | null
+  } | {
+    falseCount?: number | null,
+    field: string,
+    missingStudiesCount?: number | null,
+    piece: string,
+    trueCount?: number | null,
+    type?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### sizes
+
+`stats.sizes`
+
+Read how many studies there are, their average size and the largest ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.stats.sizes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `averageSizeBytes` | `number \| null` | No | — |
+| `largestStudies` | `object[] \| null` | No | — |
+| `percentiles` | `Record<string, any> \| null` | No | — |
+| `ranges` | `object[] \| null` | No | — |
+| `totalStudies` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="largestStudies full type">
+
+```text
+{
+  id?: string | null,
+  sizeBytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ranges full type">
+
+```text
+{
+  sizeRange?: string | null,
+  studiesCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Studies
+
+### exportCitation
+
+`studies.exportCitation`
+
+Get a study as a citation in RIS format, for tools such as Zotero, EndNote or Mendeley.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.studies.exportCitation({ nct_id: 'NCT04512547' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too. |
+
+
+
+**Output:** `string`
+
+
+---
+
+### exportCsv
+
+`studies.exportCsv`
+
+Get a study as a CSV table with a header row and one row.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.studies.exportCsv({ nct_id: 'NCT04512547' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too. |
+
+
+
+**Output:** `string`
+
+
+---
+
+### get
+
+`studies.get`
+
+Read one study: design, arms, eligibility, sites, contacts, outcomes and, when posted, results and side effects.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.studies.get({ nct_id: 'NCT04512547' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too. |
+| `fields` | `string[]` | No | Return only these parts, such as EligibilityModule or ContactsLocationsModule. Studies with results can be large. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocolSection` | `object \| null` | No | — |
+| `resultsSection` | `object \| null` | No | — |
+| `annotationSection` | `object \| null` | No | — |
+| `documentSection` | `object \| null` | No | — |
+| `derivedSection` | `object \| null` | No | — |
+| `hasResults` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="protocolSection full type">
+
+```text
+{
+  identificationModule?: {
+    nctId?: string | null,
+    nctIdAliases?: string[] | null,
+    orgStudyIdInfo?: {
+      id?: string | null,
+      type?: string | null,
+      link?: string | null
+    } | null,
+    secondaryIdInfos?: {
+      id?: string | null,
+      type?: string | null,
+      domain?: string | null,
+      link?: string | null
+    }[] | null,
+    briefTitle?: string | null,
+    officialTitle?: string | null,
+    acronym?: string | null,
+    organization?: {
+      fullName?: string | null,
+      class?: string | null
+    } | null
+  } | null,
+  statusModule?: {
+    statusVerifiedDate?: string | null,
+    overallStatus?: string | null,
+    lastKnownStatus?: string | null,
+    delayedPosting?: boolean | null,
+    whyStopped?: string | null,
+    expandedAccessInfo?: {
+      hasExpandedAccess?: boolean | null,
+      nctId?: string | null,
+      statusForNctId?: string | null
+    } | null,
+    startDateStruct?: {
+      date?: string | null,
+      type?: string | null
+    } | null,
+    primaryCompletionDateStruct?: {
+      date?: string | null,
+      type?: string | null
+    } | null,
+    completionDateStruct?: {
+      date?: string | null,
+      type?: string | null
+    } | null,
+    studyFirstSubmitDate?: string | null,
+    studyFirstSubmitQcDate?: string | null,
+    studyFirstPostDateStruct?: {
+      date?: string | null,
+      type?: string | null
+    } | null,
+    resultsWaived?: boolean | null,
+    resultsFirstSubmitDate?: string | null,
+    resultsFirstSubmitQcDate?: string | null,
+    resultsFirstPostDateStruct?: {
+      date?: string | null,
+      type?: string | null
+    } | null,
+    dispFirstSubmitDate?: string | null,
+    dispFirstSubmitQcDate?: string | null,
+    dispFirstPostDateStruct?: {
+      date?: string | null,
+      type?: string | null
+    } | null,
+    lastUpdateSubmitDate?: string | null,
+    lastUpdatePostDateStruct?: {
+      date?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  sponsorCollaboratorsModule?: {
+    responsibleParty?: {
+      type?: string | null,
+      investigatorFullName?: string | null,
+      investigatorTitle?: string | null,
+      investigatorAffiliation?: string | null,
+      oldNameTitle?: string | null,
+      oldOrganization?: string | null
+    } | null,
+    leadSponsor?: {
+      name?: string | null,
+      class?: string | null
+    } | null,
+    collaborators?: {
+      name?: string | null,
+      class?: string | null
+    }[] | null
+  } | null,
+  oversightModule?: {
+    oversightHasDmc?: boolean | null,
+    isFdaRegulatedDrug?: boolean | null,
+    isFdaRegulatedDevice?: boolean | null,
+    isUnapprovedDevice?: boolean | null,
+    isPpsd?: boolean | null,
+    isUsExport?: boolean | null,
+    fdaaa801Violation?: boolean | null
+  } | null,
+  descriptionModule?: {
+    briefSummary?: string | null,
+    detailedDescription?: string | null
+  } | null,
+  conditionsModule?: {
+    conditions?: string[] | null,
+    keywords?: string[] | null
+  } | null,
+  designModule?: {
+    studyType?: string | null,
+    nPtrsToThisExpAccNctId?: number | null,
+    expandedAccessTypes?: {
+      individual?: boolean | null,
+      intermediate?: boolean | null,
+      treatment?: boolean | null
+    } | null,
+    patientRegistry?: boolean | null,
+    targetDuration?: string | null,
+    phases?: string[] | null,
+    designInfo?: {
+      allocation?: string | null,
+      interventionModel?: string | null,
+      interventionModelDescription?: string | null,
+      primaryPurpose?: string | null,
+      observationalModel?: string | null,
+      timePerspective?: string | null,
+      maskingInfo?: {
+        masking?: string | null,
+        maskingDescription?: string | null,
+        whoMasked?: string[] | null
+      } | null
+    } | null,
+    bioSpec?: {
+      retention?: string | null,
+      description?: string | null
+    } | null,
+    enrollmentInfo?: {
+      count?: number | null,
+      type?: string | null
+    } | null
+  } | null,
+  armsInterventionsModule?: {
+    armGroups?: {
+      label?: string | null,
+      type?: string | null,
+      description?: string | null,
+      interventionNames?: string[] | null
+    }[] | null,
+    interventions?: {
+      type?: string | null,
+      name?: string | null,
+      description?: string | null,
+      armGroupLabels?: string[] | null,
+      otherNames?: string[] | null
+    }[] | null
+  } | null,
+  outcomesModule?: {
+    primaryOutcomes?: {
+      measure?: string | null,
+      description?: string | null,
+      timeFrame?: string | null
+    }[] | null,
+    secondaryOutcomes?: {
+      measure?: string | null,
+      description?: string | null,
+      timeFrame?: string | null
+    }[] | null,
+    otherOutcomes?: {
+      measure?: string | null,
+      description?: string | null,
+      timeFrame?: string | null
+    }[] | null
+  } | null,
+  eligibilityModule?: {
+    eligibilityCriteria?: string | null,
+    healthyVolunteers?: boolean | null,
+    sex?: string | null,
+    genderBased?: boolean | null,
+    genderDescription?: string | null,
+    minimumAge?: string | null,
+    maximumAge?: string | null,
+    stdAges?: string[] | null,
+    studyPopulation?: string | null,
+    samplingMethod?: string | null
+  } | null,
+  contactsLocationsModule?: {
+    centralContacts?: {
+      name?: string | null,
+      role?: string | null,
+      phone?: string | null,
+      phoneExt?: string | null,
+      email?: string | null
+    }[] | null,
+    overallOfficials?: {
+      name?: string | null,
+      affiliation?: string | null,
+      role?: string | null
+    }[] | null,
+    locations?: {
+      facility?: string | null,
+      status?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      contacts?: {
+        name?: string | null,
+        role?: string | null,
+        phone?: string | null,
+        phoneExt?: string | null,
+        email?: string | null
+      }[] | null,
+      geoPoint?: {
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    }[] | null
+  } | null,
+  referencesModule?: {
+    references?: {
+      pmid?: string | null,
+      type?: string | null,
+      citation?: string | null,
+      retractions?: {
+        pmid?: string | null,
+        source?: string | null
+      }[] | null
+    }[] | null,
+    seeAlsoLinks?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    availIpds?: {
+      id?: string | null,
+      type?: string | null,
+      url?: string | null,
+      comment?: string | null
+    }[] | null
+  } | null,
+  ipdSharingStatementModule?: {
+    ipdSharing?: string | null,
+    description?: string | null,
+    infoTypes?: string[] | null,
+    timeFrame?: string | null,
+    accessCriteria?: string | null,
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resultsSection full type">
+
+```text
+{
+  participantFlowModule?: {
+    preAssignmentDetails?: string | null,
+    recruitmentDetails?: string | null,
+    typeUnitsAnalyzed?: string | null,
+    groups?: {
+      id?: string | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    periods?: {
+      title?: string | null,
+      milestones?: {
+        type?: string | null,
+        comment?: string | null,
+        achievements?: {
+          groupId?: string | null,
+          comment?: string | null,
+          numSubjects?: string | null,
+          numUnits?: string | null
+        }[] | null
+      }[] | null,
+      dropWithdraws?: {
+        type?: string | null,
+        comment?: string | null,
+        reasons?: {
+          groupId?: string | null,
+          comment?: string | null,
+          numSubjects?: string | null,
+          numUnits?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  baselineCharacteristicsModule?: {
+    populationDescription?: string | null,
+    typeUnitsAnalyzed?: string | null,
+    groups?: {
+      id?: string | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    denoms?: {
+      units?: string | null,
+      counts?: {
+        groupId?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    measures?: {
+      title?: string | null,
+      description?: string | null,
+      populationDescription?: string | null,
+      paramType?: string | null,
+      dispersionType?: string | null,
+      unitOfMeasure?: string | null,
+      calculatePct?: boolean | null,
+      denomUnitsSelected?: string | null,
+      denoms?: {
+        units?: string | null,
+        counts?: {
+          groupId?: string | null,
+          value?: string | null
+        }[] | null
+      }[] | null,
+      classes?: {
+        title?: string | null,
+        denoms?: {
+          units?: string | null,
+          counts?: {
+            groupId?: string | null,
+            value?: string | null
+          }[] | null
+        }[] | null,
+        categories?: {
+          title?: string | null,
+          measurements?: {
+            groupId?: string | null,
+            value?: string | null,
+            spread?: string | null,
+            lowerLimit?: string | null,
+            upperLimit?: string | null,
+            comment?: string | null
+          }[] | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  outcomeMeasuresModule?: {
+    outcomeMeasures?: {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null,
+      populationDescription?: string | null,
+      reportingStatus?: string | null,
+      anticipatedPostingDate?: string | null,
+      paramType?: string | null,
+      dispersionType?: string | null,
+      unitOfMeasure?: string | null,
+      calculatePct?: boolean | null,
+      timeFrame?: string | null,
+      typeUnitsAnalyzed?: string | null,
+      denomUnitsSelected?: string | null,
+      groups?: {
+        id?: string | null,
+        title?: string | null,
+        description?: string | null
+      }[] | null,
+      denoms?: {
+        units?: string | null,
+        counts?: {
+          groupId?: string | null,
+          value?: string | null
+        }[] | null
+      }[] | null,
+      classes?: {
+        title?: string | null,
+        denoms?: {
+          units?: string | null,
+          counts?: {
+            groupId?: string | null,
+            value?: string | null
+          }[] | null
+        }[] | null,
+        categories?: {
+          title?: string | null,
+          measurements?: {
+            groupId?: string | null,
+            value?: string | null,
+            spread?: string | null,
+            lowerLimit?: string | null,
+            upperLimit?: string | null,
+            comment?: string | null
+          }[] | null
+        }[] | null
+      }[] | null,
+      analyses?: {
+        paramType?: string | null,
+        paramValue?: string | null,
+        dispersionType?: string | null,
+        dispersionValue?: string | null,
+        statisticalMethod?: string | null,
+        statisticalComment?: string | null,
+        pValue?: string | null,
+        pValueComment?: string | null,
+        ciNumSides?: string | null,
+        ciPctValue?: string | null,
+        ciLowerLimit?: string | null,
+        ciUpperLimit?: string | null,
+        ciLowerLimitComment?: string | null,
+        ciUpperLimitComment?: string | null,
+        estimateComment?: string | null,
+        testedNonInferiority?: boolean | null,
+        nonInferiorityType?: string | null,
+        nonInferiorityComment?: string | null,
+        otherAnalysisDescription?: string | null,
+        groupDescription?: string | null,
+        groupIds?: string[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  adverseEventsModule?: {
+    frequencyThreshold?: string | null,
+    timeFrame?: string | null,
+    description?: string | null,
+    allCauseMortalityComment?: string | null,
+    eventGroups?: {
+      id?: string | null,
+      title?: string | null,
+      description?: string | null,
+      deathsNumAffected?: number | null,
+      deathsNumAtRisk?: number | null,
+      seriousNumAffected?: number | null,
+      seriousNumAtRisk?: number | null,
+      otherNumAffected?: number | null,
+      otherNumAtRisk?: number | null
+    }[] | null,
+    seriousEvents?: {
+      term?: string | null,
+      organSystem?: string | null,
+      sourceVocabulary?: string | null,
+      assessmentType?: string | null,
+      notes?: string | null,
+      stats?: {
+        groupId?: string | null,
+        numEvents?: number | null,
+        numAffected?: number | null,
+        numAtRisk?: number | null
+      }[] | null
+    }[] | null,
+    otherEvents?: {
+      term?: string | null,
+      organSystem?: string | null,
+      sourceVocabulary?: string | null,
+      assessmentType?: string | null,
+      notes?: string | null,
+      stats?: {
+        groupId?: string | null,
+        numEvents?: number | null,
+        numAffected?: number | null,
+        numAtRisk?: number | null
+      }[] | null
+    }[] | null
+  } | null,
+  moreInfoModule?: {
+    limitationsAndCaveats?: {
+      description?: string | null
+    } | null,
+    certainAgreement?: {
+      piSponsorEmployee?: boolean | null,
+      restrictionType?: string | null,
+      restrictiveAgreement?: boolean | null,
+      otherDetails?: string | null
+    } | null,
+    pointOfContact?: {
+      title?: string | null,
+      organization?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      phoneExt?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotationSection full type">
+
+```text
+{
+  annotationModule?: {
+    unpostedAnnotation?: {
+      unpostedResponsibleParty?: string | null,
+      unpostedEvents?: {
+        type?: string | null,
+        date?: string | null,
+        dateUnknown?: boolean | null
+      }[] | null
+    } | null,
+    violationAnnotation?: {
+      violationEvents?: {
+        type?: string | null,
+        description?: string | null,
+        creationDate?: string | null,
+        issuedDate?: string | null,
+        releaseDate?: string | null,
+        postedDate?: string | null
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="documentSection full type">
+
+```text
+{
+  largeDocumentModule?: {
+    noSap?: boolean | null,
+    largeDocs?: {
+      typeAbbrev?: string | null,
+      hasProtocol?: boolean | null,
+      hasSap?: boolean | null,
+      hasIcf?: boolean | null,
+      label?: string | null,
+      date?: string | null,
+      uploadDate?: string | null,
+      filename?: string | null,
+      size?: number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="derivedSection full type">
+
+```text
+{
+  miscInfoModule?: {
+    versionHolder?: string | null,
+    removedCountries?: string[] | null,
+    submissionTracking?: {
+      estimatedResultsFirstSubmitDate?: string | null,
+      firstMcpInfo?: {
+        postDateStruct?: {
+          date?: string | null,
+          type?: string | null
+        } | null
+      } | null,
+      submissionInfos?: {
+        releaseDate?: string | null,
+        unreleaseDate?: string | null,
+        unreleaseDateUnknown?: boolean | null,
+        resetDate?: string | null,
+        mcpReleaseN?: number | null
+      }[] | null
+    } | null
+  } | null,
+  conditionBrowseModule?: {
+    meshes?: {
+      id?: string | null,
+      term?: string | null
+    }[] | null,
+    ancestors?: {
+      id?: string | null,
+      term?: string | null
+    }[] | null,
+    browseLeaves?: {
+      id?: string | null,
+      name?: string | null,
+      asFound?: string | null,
+      relevance?: string | null
+    }[] | null,
+    browseBranches?: {
+      abbrev?: string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  interventionBrowseModule?: {
+    meshes?: {
+      id?: string | null,
+      term?: string | null
+    }[] | null,
+    ancestors?: {
+      id?: string | null,
+      term?: string | null
+    }[] | null,
+    browseLeaves?: {
+      id?: string | null,
+      name?: string | null,
+      asFound?: string | null,
+      relevance?: string | null
+    }[] | null,
+    browseBranches?: {
+      abbrev?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFhir
+
+`studies.getFhir`
+
+Get a study as a FHIR bundle, for health record systems.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.studies.getFhir({ nct_id: 'NCT04512547' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nct_id` | `string` | Yes | NCT number, such as NCT04512547. An old number of a merged study works too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `Bundle` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `entry` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  resource: {
+    resourceType: string,
+    id?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`studies.search`
+
+Search clinical studies by condition, treatment, sponsor, place, status or ID. Without inputs it pages through every study.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.studies.search({
+	condition: 'type 2 diabetes',
+	status: ['RECRUITING'],
+	fields: ['NCTId', 'BriefTitle', 'OverallStatus'],
+	count_total: true,
+	page_size: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `condition` | `string` | No | Condition or disease. Plain words work, and AND, OR, NOT, brackets and "exact phrases" too. |
+| `intervention` | `string` | No | Drug, device, procedure or other treatment. Plain words work, and AND, OR, NOT, brackets and "exact phrases" too. |
+| `term` | `string` | No | Any other words, searched in most fields. AREA[Field]value searches one field, such as AREA[LocationCity]Boston. |
+| `location` | `string` | No | City, state, country or name of a site. |
+| `title` | `string` | No | Words in the title or acronym. |
+| `outcome` | `string` | No | What the study measures. |
+| `sponsor` | `string` | No | Lead sponsor or collaborator. |
+| `lead_sponsor` | `string` | No | Lead sponsor only. |
+| `study_id` | `string` | No | NCT number, or an ID the sponsor or a funder gave it. |
+| `patient` | `string` | No | Words that describe a patient, matched with the fields a patient would look at. |
+| `status` | `(ACTIVE_NOT_RECRUITING \| COMPLETED \| ENROLLING_BY_INVITATION \| NOT_YET_RECRUITING \| RECRUITING \| SUSPENDED \| TERMINATED \| WITHDRAWN \| AVAILABLE \| NO_LONGER_AVAILABLE \| TEMPORARILY_NOT_AVAILABLE \| APPROVED_FOR_MARKETING \| WITHHELD \| UNKNOWN)[]` | No | Only studies with one of these recruitment statuses. |
+| `near` | `object` | No | Only studies with a site within this many miles of a point. |
+| `nct_ids` | `string[]` | No | Only these studies. |
+| `advanced` | `string` | No | A filter in the site's own search language, such as AREA[StartDate]RANGE[2024-01-01,MAX] or AREA[Phase]PHASE3. |
+| `agg_filters` | `string` | No | The filters of the website, such as phase:3,results:with or sex:f,ages:child. |
+| `fields` | `string[]` | No | Return only these parts, such as NCTId, BriefTitle, OverallStatus or a whole module such as EligibilityModule. A full study is about 17 KB on average. model.fields lists them all. |
+| `sort` | `string[]` | No | Order by date or number fields, such as LastUpdatePostDate:desc, or @relevance. |
+| `count_total` | `boolean` | No | Also return totalCount. It comes with the first page only. |
+| `page_size` | `number` | No | How many studies to return, up to 1000. The default is 10. |
+| `page_token` | `string` | No | The nextPageToken of the last reply. Keep every other input the same. |
+
+<AccordionGroup>
+<Accordion title="near full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  miles: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `studies` | `object[]` | Yes | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="studies full type">
+
+```text
+{
+  protocolSection?: {
+    identificationModule?: {
+      nctId?: string | null,
+      nctIdAliases?: string[] | null,
+      orgStudyIdInfo?: {
+        id?: string | null,
+        type?: string | null,
+        link?: string | null
+      } | null,
+      secondaryIdInfos?: {
+        id?: string | null,
+        type?: string | null,
+        domain?: string | null,
+        link?: string | null
+      }[] | null,
+      briefTitle?: string | null,
+      officialTitle?: string | null,
+      acronym?: string | null,
+      organization?: {
+        fullName?: string | null,
+        class?: string | null
+      } | null
+    } | null,
+    statusModule?: {
+      statusVerifiedDate?: string | null,
+      overallStatus?: string | null,
+      lastKnownStatus?: string | null,
+      delayedPosting?: boolean | null,
+      whyStopped?: string | null,
+      expandedAccessInfo?: {
+        hasExpandedAccess?: boolean | null,
+        nctId?: string | null,
+        statusForNctId?: string | null
+      } | null,
+      startDateStruct?: {
+        date?: string | null,
+        type?: string | null
+      } | null,
+      primaryCompletionDateStruct?: {
+        date?: string | null,
+        type?: string | null
+      } | null,
+      completionDateStruct?: {
+        date?: string | null,
+        type?: string | null
+      } | null,
+      studyFirstSubmitDate?: string | null,
+      studyFirstSubmitQcDate?: string | null,
+      studyFirstPostDateStruct?: {
+        date?: string | null,
+        type?: string | null
+      } | null,
+      resultsWaived?: boolean | null,
+      resultsFirstSubmitDate?: string | null,
+      resultsFirstSubmitQcDate?: string | null,
+      resultsFirstPostDateStruct?: {
+        date?: string | null,
+        type?: string | null
+      } | null,
+      dispFirstSubmitDate?: string | null,
+      dispFirstSubmitQcDate?: string | null,
+      dispFirstPostDateStruct?: {
+        date?: string | null,
+        type?: string | null
+      } | null,
+      lastUpdateSubmitDate?: string | null,
+      lastUpdatePostDateStruct?: {
+        date?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    sponsorCollaboratorsModule?: {
+      responsibleParty?: {
+        type?: string | null,
+        investigatorFullName?: string | null,
+        investigatorTitle?: string | null,
+        investigatorAffiliation?: string | null,
+        oldNameTitle?: string | null,
+        oldOrganization?: string | null
+      } | null,
+      leadSponsor?: {
+        name?: string | null,
+        class?: string | null
+      } | null,
+      collaborators?: {
+        name?: string | null,
+        class?: string | null
+      }[] | null
+    } | null,
+    oversightModule?: {
+      oversightHasDmc?: boolean | null,
+      isFdaRegulatedDrug?: boolean | null,
+      isFdaRegulatedDevice?: boolean | null,
+      isUnapprovedDevice?: boolean | null,
+      isPpsd?: boolean | null,
+      isUsExport?: boolean | null,
+      fdaaa801Violation?: boolean | null
+    } | null,
+    descriptionModule?: {
+      briefSummary?: string | null,
+      detailedDescription?: string | null
+    } | null,
+    conditionsModule?: {
+      conditions?: string[] | null,
+      keywords?: string[] | null
+    } | null,
+    designModule?: {
+      studyType?: string | null,
+      nPtrsToThisExpAccNctId?: number | null,
+      expandedAccessTypes?: {
+        individual?: boolean | null,
+        intermediate?: boolean | null,
+        treatment?: boolean | null
+      } | null,
+      patientRegistry?: boolean | null,
+      targetDuration?: string | null,
+      phases?: string[] | null,
+      designInfo?: {
+        allocation?: string | null,
+        interventionModel?: string | null,
+        interventionModelDescription?: string | null,
+        primaryPurpose?: string | null,
+        observationalModel?: string | null,
+        timePerspective?: string | null,
+        maskingInfo?: {
+          masking?: string | null,
+          maskingDescription?: string | null,
+          whoMasked?: string[] | null
+        } | null
+      } | null,
+      bioSpec?: {
+        retention?: string | null,
+        description?: string | null
+      } | null,
+      enrollmentInfo?: {
+        count?: number | null,
+        type?: string | null
+      } | null
+    } | null,
+    armsInterventionsModule?: {
+      armGroups?: {
+        label?: string | null,
+        type?: string | null,
+        description?: string | null,
+        interventionNames?: string[] | null
+      }[] | null,
+      interventions?: {
+        type?: string | null,
+        name?: string | null,
+        description?: string | null,
+        armGroupLabels?: string[] | null,
+        otherNames?: string[] | null
+      }[] | null
+    } | null,
+    outcomesModule?: {
+      primaryOutcomes?: {
+        measure?: string | null,
+        description?: string | null,
+        timeFrame?: string | null
+      }[] | null,
+      secondaryOutcomes?: {
+        measure?: string | null,
+        description?: string | null,
+        timeFrame?: string | null
+      }[] | null,
+      otherOutcomes?: {
+        measure?: string | null,
+        description?: string | null,
+        timeFrame?: string | null
+      }[] | null
+    } | null,
+    eligibilityModule?: {
+      eligibilityCriteria?: string | null,
+      healthyVolunteers?: boolean | null,
+      sex?: string | null,
+      genderBased?: boolean | null,
+      genderDescription?: string | null,
+      minimumAge?: string | null,
+      maximumAge?: string | null,
+      stdAges?: string[] | null,
+      studyPopulation?: string | null,
+      samplingMethod?: string | null
+    } | null,
+    contactsLocationsModule?: {
+      centralContacts?: {
+        name?: string | null,
+        role?: string | null,
+        phone?: string | null,
+        phoneExt?: string | null,
+        email?: string | null
+      }[] | null,
+      overallOfficials?: {
+        name?: string | null,
+        affiliation?: string | null,
+        role?: string | null
+      }[] | null,
+      locations?: {
+        facility?: string | null,
+        status?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip?: string | null,
+        country?: string | null,
+        contacts?: {
+          name?: string | null,
+          role?: string | null,
+          phone?: string | null,
+          phoneExt?: string | null,
+          email?: string | null
+        }[] | null,
+        geoPoint?: {
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      }[] | null
+    } | null,
+    referencesModule?: {
+      references?: {
+        pmid?: string | null,
+        type?: string | null,
+        citation?: string | null,
+        retractions?: {
+          pmid?: string | null,
+          source?: string | null
+        }[] | null
+      }[] | null,
+      seeAlsoLinks?: {
+        label?: string | null,
+        url?: string | null
+      }[] | null,
+      availIpds?: {
+        id?: string | null,
+        type?: string | null,
+        url?: string | null,
+        comment?: string | null
+      }[] | null
+    } | null,
+    ipdSharingStatementModule?: {
+      ipdSharing?: string | null,
+      description?: string | null,
+      infoTypes?: string[] | null,
+      timeFrame?: string | null,
+      accessCriteria?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  resultsSection?: {
+    participantFlowModule?: {
+      preAssignmentDetails?: string | null,
+      recruitmentDetails?: string | null,
+      typeUnitsAnalyzed?: string | null,
+      groups?: {
+        id?: string | null,
+        title?: string | null,
+        description?: string | null
+      }[] | null,
+      periods?: {
+        title?: string | null,
+        milestones?: {
+          type?: string | null,
+          comment?: string | null,
+          achievements?: {
+            groupId?: string | null,
+            comment?: string | null,
+            numSubjects?: string | null,
+            numUnits?: string | null
+          }[] | null
+        }[] | null,
+        dropWithdraws?: {
+          type?: string | null,
+          comment?: string | null,
+          reasons?: {
+            groupId?: string | null,
+            comment?: string | null,
+            numSubjects?: string | null,
+            numUnits?: string | null
+          }[] | null
+        }[] | null
+      }[] | null
+    } | null,
+    baselineCharacteristicsModule?: {
+      populationDescription?: string | null,
+      typeUnitsAnalyzed?: string | null,
+      groups?: {
+        id?: string | null,
+        title?: string | null,
+        description?: string | null
+      }[] | null,
+      denoms?: {
+        units?: string | null,
+        counts?: {
+          groupId?: string | null,
+          value?: string | null
+        }[] | null
+      }[] | null,
+      measures?: {
+        title?: string | null,
+        description?: string | null,
+        populationDescription?: string | null,
+        paramType?: string | null,
+        dispersionType?: string | null,
+        unitOfMeasure?: string | null,
+        calculatePct?: boolean | null,
+        denomUnitsSelected?: string | null,
+        denoms?: {
+          units?: string | null,
+          counts?: {
+            groupId?: string | null,
+            value?: string | null
+          }[] | null
+        }[] | null,
+        classes?: {
+          title?: string | null,
+          denoms?: {
+            units?: string | null,
+            counts?: {
+              groupId?: string | null,
+              value?: string | null
+            }[] | null
+          }[] | null,
+          categories?: {
+            title?: string | null,
+            measurements?: {
+              groupId?: string | null,
+              value?: string | null,
+              spread?: string | null,
+              lowerLimit?: string | null,
+              upperLimit?: string | null,
+              comment?: string | null
+            }[] | null
+          }[] | null
+        }[] | null
+      }[] | null
+    } | null,
+    outcomeMeasuresModule?: {
+      outcomeMeasures?: {
+        type?: string | null,
+        title?: string | null,
+        description?: string | null,
+        populationDescription?: string | null,
+        reportingStatus?: string | null,
+        anticipatedPostingDate?: string | null,
+        paramType?: string | null,
+        dispersionType?: string | null,
+        unitOfMeasure?: string | null,
+        calculatePct?: boolean | null,
+        timeFrame?: string | null,
+        typeUnitsAnalyzed?: string | null,
+        denomUnitsSelected?: string | null,
+        groups?: {
+          id?: string | null,
+          title?: string | null,
+          description?: string | null
+        }[] | null,
+        denoms?: {
+          units?: string | null,
+          counts?: {
+            groupId?: string | null,
+            value?: string | null
+          }[] | null
+        }[] | null,
+        classes?: {
+          title?: string | null,
+          denoms?: {
+            units?: string | null,
+            counts?: {
+              groupId?: string | null,
+              value?: string | null
+            }[] | null
+          }[] | null,
+          categories?: {
+            title?: string | null,
+            measurements?: {
+              groupId?: string | null,
+              value?: string | null,
+              spread?: string | null,
+              lowerLimit?: string | null,
+              upperLimit?: string | null,
+              comment?: string | null
+            }[] | null
+          }[] | null
+        }[] | null,
+        analyses?: {
+          paramType?: string | null,
+          paramValue?: string | null,
+          dispersionType?: string | null,
+          dispersionValue?: string | null,
+          statisticalMethod?: string | null,
+          statisticalComment?: string | null,
+          pValue?: string | null,
+          pValueComment?: string | null,
+          ciNumSides?: string | null,
+          ciPctValue?: string | null,
+          ciLowerLimit?: string | null,
+          ciUpperLimit?: string | null,
+          ciLowerLimitComment?: string | null,
+          ciUpperLimitComment?: string | null,
+          estimateComment?: string | null,
+          testedNonInferiority?: boolean | null,
+          nonInferiorityType?: string | null,
+          nonInferiorityComment?: string | null,
+          otherAnalysisDescription?: string | null,
+          groupDescription?: string | null,
+          groupIds?: string[] | null
+        }[] | null
+      }[] | null
+    } | null,
+    adverseEventsModule?: {
+      frequencyThreshold?: string | null,
+      timeFrame?: string | null,
+      description?: string | null,
+      allCauseMortalityComment?: string | null,
+      eventGroups?: {
+        id?: string | null,
+        title?: string | null,
+        description?: string | null,
+        deathsNumAffected?: number | null,
+        deathsNumAtRisk?: number | null,
+        seriousNumAffected?: number | null,
+        seriousNumAtRisk?: number | null,
+        otherNumAffected?: number | null,
+        otherNumAtRisk?: number | null
+      }[] | null,
+      seriousEvents?: {
+        term?: string | null,
+        organSystem?: string | null,
+        sourceVocabulary?: string | null,
+        assessmentType?: string | null,
+        notes?: string | null,
+        stats?: {
+          groupId?: string | null,
+          numEvents?: number | null,
+          numAffected?: number | null,
+          numAtRisk?: number | null
+        }[] | null
+      }[] | null,
+      otherEvents?: {
+        term?: string | null,
+        organSystem?: string | null,
+        sourceVocabulary?: string | null,
+        assessmentType?: string | null,
+        notes?: string | null,
+        stats?: {
+          groupId?: string | null,
+          numEvents?: number | null,
+          numAffected?: number | null,
+          numAtRisk?: number | null
+        }[] | null
+      }[] | null
+    } | null,
+    moreInfoModule?: {
+      limitationsAndCaveats?: {
+        description?: string | null
+      } | null,
+      certainAgreement?: {
+        piSponsorEmployee?: boolean | null,
+        restrictionType?: string | null,
+        restrictiveAgreement?: boolean | null,
+        otherDetails?: string | null
+      } | null,
+      pointOfContact?: {
+        title?: string | null,
+        organization?: string | null,
+        email?: string | null,
+        phone?: string | null,
+        phoneExt?: string | null
+      } | null
+    } | null
+  } | null,
+  annotationSection?: {
+    annotationModule?: {
+      unpostedAnnotation?: {
+        unpostedResponsibleParty?: string | null,
+        unpostedEvents?: {
+          type?: string | null,
+          date?: string | null,
+          dateUnknown?: boolean | null
+        }[] | null
+      } | null,
+      violationAnnotation?: {
+        violationEvents?: {
+          type?: string | null,
+          description?: string | null,
+          creationDate?: string | null,
+          issuedDate?: string | null,
+          releaseDate?: string | null,
+          postedDate?: string | null
+        }[] | null
+      } | null
+    } | null
+  } | null,
+  documentSection?: {
+    largeDocumentModule?: {
+      noSap?: boolean | null,
+      largeDocs?: {
+        typeAbbrev?: string | null,
+        hasProtocol?: boolean | null,
+        hasSap?: boolean | null,
+        hasIcf?: boolean | null,
+        label?: string | null,
+        date?: string | null,
+        uploadDate?: string | null,
+        filename?: string | null,
+        size?: number | null
+      }[] | null
+    } | null
+  } | null,
+  derivedSection?: {
+    miscInfoModule?: {
+      versionHolder?: string | null,
+      removedCountries?: string[] | null,
+      submissionTracking?: {
+        estimatedResultsFirstSubmitDate?: string | null,
+        firstMcpInfo?: {
+          postDateStruct?: {
+            date?: string | null,
+            type?: string | null
+          } | null
+        } | null,
+        submissionInfos?: {
+          releaseDate?: string | null,
+          unreleaseDate?: string | null,
+          unreleaseDateUnknown?: boolean | null,
+          resetDate?: string | null,
+          mcpReleaseN?: number | null
+        }[] | null
+      } | null
+    } | null,
+    conditionBrowseModule?: {
+      meshes?: {
+        id?: string | null,
+        term?: string | null
+      }[] | null,
+      ancestors?: {
+        id?: string | null,
+        term?: string | null
+      }[] | null,
+      browseLeaves?: {
+        id?: string | null,
+        name?: string | null,
+        asFound?: string | null,
+        relevance?: string | null
+      }[] | null,
+      browseBranches?: {
+        abbrev?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    interventionBrowseModule?: {
+      meshes?: {
+        id?: string | null,
+        term?: string | null
+      }[] | null,
+      ancestors?: {
+        id?: string | null,
+        term?: string | null
+      }[] | null,
+      browseLeaves?: {
+        id?: string | null,
+        name?: string | null,
+        asFound?: string | null,
+        relevance?: string | null
+      }[] | null,
+      browseBranches?: {
+        abbrev?: string | null,
+        name?: string | null
+      }[] | null
+    } | null
+  } | null,
+  hasResults?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Version
+
+### get
+
+`version.get`
+
+Read the API version and when the data was last updated.
+
+**Risk:** `read`
+
+```ts
+await corsair.clinicaltrials.api.version.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiVersion` | `string \| null` | No | — |
+| `dataTimestamp` | `string \| null` | No | — |
+
+
+
+---
+
