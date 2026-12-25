@@ -1,0 +1,256 @@
+---
+title: "LiteLLM API: Tags"
+sidebarTitle: "Tags"
+description: "LiteLLM API reference for Tags: 5 `litellm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Adds a tag that requests can carry, with an own budget.
+
+**Risk:** `write`
+
+```ts
+await corsair.litellm.api.tags.create({ name: 'blue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag, as your app sends it with its requests |
+| `description` | `string` | No | What it is for |
+| `models` | `string[]` | No | Ids of the deployments that take requests with this tag, from models.listDeployments |
+| `max_budget` | `number` | No | Most that requests with this tag can cost, in US dollars |
+| `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  models?: JsonValue[] | null,
+  model_info?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Deletes a tag with its budget. The spend that was logged stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.tags.delete({ name: 'blue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag, from tags.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Gives tags by name with their models and budget.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.tags.get({
+	names: ['blue'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | Tags by name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  name?: string | number | null,
+  description?: string | number | null,
+  models?: JsonValue[] | null,
+  model_info?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by?: string | number | null,
+  litellm_budget_table?: {
+    budget_id?: string | number | null,
+    max_budget?: number | string | null,
+    budget_duration?: string | number | null,
+    budget_reset_at?: string | number | null,
+    budget_reset_count?: number | string | null,
+    allowed_models?: JsonValue[] | null,
+    created_at?: string | number | null,
+    created_by?: string | number | null,
+    updated_at?: string | number | null,
+    updated_by?: string | number | null
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tags.list`
+
+Lists the tags that requests can carry, with their budget. Tags your apps made up on their own are there too.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day, in UTC |
+| `end_date` | `string` | No | Last day, in UTC |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  models?: JsonValue[] | null,
+  model_info?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by?: string | number | null,
+  litellm_budget_table?: {
+    budget_id?: string | number | null,
+    max_budget?: number | string | null,
+    budget_duration?: string | number | null,
+    budget_reset_at?: string | number | null,
+    budget_reset_count?: number | string | null,
+    allowed_models?: JsonValue[] | null,
+    created_at?: string | number | null,
+    created_by?: string | number | null,
+    updated_at?: string | number | null,
+    updated_by?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tags.update`
+
+Changes the description, deployments or budget of a tag. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.tags.update({ name: 'blue', description: 'Requests of the blue release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag, from tags.list |
+| `description` | `string` | No | What it is for |
+| `models` | `string[]` | No | Ids of the deployments that take requests with this tag. The whole new list |
+| `max_budget` | `number` | No | Most that requests with this tag can cost, in US dollars. 0 stops all spending |
+| `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  models?: JsonValue[] | null,
+  model_info?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

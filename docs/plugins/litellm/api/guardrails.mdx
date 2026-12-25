@@ -1,0 +1,495 @@
+---
+title: "LiteLLM API: Guardrails"
+sidebarTitle: "Guardrails"
+description: "LiteLLM API reference for Guardrails: 8 `litellm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFilter
+
+`guardrails.createFilter`
+
+Adds a guardrail that blocks or hides kinds of data and words in requests. It runs on the server itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.guardrails.createFilter({
+	guardrail_name: 'no-mail-addresses',
+	mode: 'pre_call',
+	default_on: false,
+	patterns: [{ pattern_type: 'prebuilt', pattern_name: 'email', action: 'BLOCK' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_name` | `string` | Yes | Name, which no other guardrail has |
+| `mode` | `pre_call \| post_call \| during_call \| logging_only` | Yes | pre_call checks the question before it goes to the model, post_call the answer, during_call the question while the model works, logging_only only what is logged |
+| `default_on` | `boolean` | Yes | true checks every request on the proxy, false only those that ask for this guardrail |
+| `patterns` | `object[]` | No | Kinds of data to look for |
+| `blocked_words` | `object[]` | No | Words to look for |
+
+<AccordionGroup>
+<Accordion title="patterns full type">
+
+```text
+{
+  pattern_type: prebuilt,
+  pattern_name: string,
+  action: BLOCK | MASK
+}[]
+```
+</Accordion>
+
+<Accordion title="blocked_words full type">
+
+```text
+{
+  keyword: string,
+  action: BLOCK | MASK,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_name` | `string \| number \| null` | No | — |
+| `litellm_params` | `object \| null` | No | — |
+| `guardrail_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_params full type">
+
+```text
+{
+  unreachable_fallback?: string | number | null,
+  fail_on_error?: boolean | number | string | null,
+  patterns?: {
+    pattern_type?: string | number | null,
+    pattern_name?: string | number | null,
+    action?: string | number | null
+  }[] | null,
+  blocked_words?: {
+    keyword?: string | number | null,
+    action?: string | number | null
+  }[] | null,
+  default_on?: boolean | number | string | null,
+  presidio_language?: string | number | null,
+  guardrail?: string | number | null,
+  mode?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`guardrails.delete`
+
+Deletes a guardrail. Requests are no longer checked by it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.guardrails.delete({ guardrail_id: '3e16a65b-3e1e-4b55-a4df-249c60dbb54d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `string \| number` | Yes | Guardrail, from guardrails.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`guardrails.get`
+
+Gives one guardrail.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.guardrails.get({ guardrail_id: '3e16a65b-3e1e-4b55-a4df-249c60dbb54d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `string \| number` | Yes | Guardrail, from guardrails.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `string \| number \| null` | No | — |
+| `guardrail_name` | `string \| number \| null` | No | — |
+| `litellm_params` | `object \| null` | No | — |
+| `guardrail_info` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `guardrail_definition_location` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_params full type">
+
+```text
+{
+  patterns?: JsonValue[] | null,
+  blocked_words?: {
+    keyword?: string | number | null,
+    action?: string | number | null
+  }[] | null,
+  default_on?: boolean | number | string | null,
+  fail_on_error?: boolean | number | string | null,
+  unreachable_fallback?: string | number | null,
+  mode?: JsonValue | null,
+  guardrail?: string | number | null,
+  presidio_language?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`guardrails.getUsage`
+
+Counts how often each guardrail ran and how often it stepped in.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.guardrails.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day, in UTC |
+| `end_date` | `string` | No | Last day, in UTC |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chart` | `object[] \| null` | No | — |
+| `passRate` | `number \| string \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `totalBlocked` | `number \| string \| null` | No | — |
+| `totalRequests` | `number \| string \| null` | No | — |
+| `totalUntrackedUsageUnits` | `Record<string, JsonValue> \| null` | No | — |
+| `totalUsageUnits` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chart full type">
+
+```text
+{
+  blocked?: number | string | null,
+  date?: string | number | null,
+  passed?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  failRate?: number | string | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  provider?: string | number | null,
+  requestsEvaluated?: number | string | null,
+  status?: string | number | null,
+  trend?: string | number | null,
+  type?: string | number | null,
+  untrackedUsageUnits?: Record<string, JsonValue> | null,
+  usageUnits?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`guardrails.list`
+
+Lists the guardrails with when they run and what they look for.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.guardrails.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="guardrails full type">
+
+```text
+{
+  created_at?: string | number | null,
+  guardrail_definition_location?: string | number | null,
+  guardrail_id?: string | number | null,
+  guardrail_info?: JsonValue | null,
+  guardrail_name?: string | number | null,
+  litellm_params?: {
+    blocked_words?: {
+      action?: string | number | null,
+      keyword?: string | number | null
+    }[] | null,
+    default_on?: boolean | number | string | null,
+    fail_on_error?: boolean | number | string | null,
+    patterns?: JsonValue[] | null,
+    unreachable_fallback?: string | number | null,
+    mode?: JsonValue | null,
+    guardrail?: string | number | null,
+    presidio_language?: string | number | null
+  } | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setFilterRules
+
+`guardrails.setFilterRules`
+
+Replaces what a guardrail from guardrails.createFilter looks for. Another kind of guardrail is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.guardrails.setFilterRules({
+	guardrail_id: '3e16a65b-3e1e-4b55-a4df-249c60dbb54d',
+	patterns: [{ pattern_type: 'prebuilt', pattern_name: 'email', action: 'MASK' }],
+	blocked_words: [{ keyword: 'secret project', action: 'BLOCK' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `string \| number` | Yes | Guardrail, from guardrails.list |
+| `patterns` | `object[]` | Yes | All kinds of data to look for. An empty list looks for none |
+| `blocked_words` | `object[]` | Yes | All words to look for. An empty list looks for none |
+
+<AccordionGroup>
+<Accordion title="patterns full type">
+
+```text
+{
+  pattern_type: prebuilt,
+  pattern_name: string,
+  action: BLOCK | MASK
+}[]
+```
+</Accordion>
+
+<Accordion title="blocked_words full type">
+
+```text
+{
+  keyword: string,
+  action: BLOCK | MASK,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `string \| number \| null` | No | — |
+| `guardrail_name` | `string \| number \| null` | No | — |
+| `litellm_params` | `object \| null` | No | — |
+| `guardrail_info` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_params full type">
+
+```text
+{
+  mode?: JsonValue | null,
+  patterns?: JsonValue[] | null,
+  guardrail?: string | number | null,
+  default_on?: boolean | number | string | null,
+  blocked_words?: {
+    action?: string | number | null,
+    keyword?: string | number | null
+  }[] | null,
+  fail_on_error?: boolean | number | string | null,
+  presidio_language?: string | number | null,
+  unreachable_fallback?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`guardrails.test`
+
+Runs a guardrail on a text and tells whether it blocks it or what it leaves. The text goes to the service behind the guardrail, which can charge for it.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.guardrails.test({ guardrail_name: 'no-mail-addresses', text: 'Write to kim@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_name` | `string` | Yes | Name of the guardrail, from guardrails.list |
+| `text` | `string` | Yes | Text to check |
+| `language` | `string` | No | Language of the text, for guardrails that need it |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  response_text?: string | number | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`guardrails.update`
+
+Changes the name of a guardrail, when it runs, and whether it checks every request. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.guardrails.update({ guardrail_id: '3e16a65b-3e1e-4b55-a4df-249c60dbb54d', guardrail_name: 'no-mail-addresses' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `string \| number` | Yes | Guardrail, from guardrails.list |
+| `guardrail_name` | `string` | No | New name. Requests and keys that ask for the old one no longer find it |
+| `mode` | `pre_call \| post_call \| during_call \| logging_only` | No | pre_call checks the question before it goes to the model, post_call the answer, during_call the question while the model works, logging_only only what is logged |
+| `default_on` | `boolean` | No | true checks every request on the proxy, false only those that ask for this guardrail |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `string \| number \| null` | No | — |
+| `guardrail_name` | `string \| number \| null` | No | — |
+| `litellm_params` | `object \| null` | No | — |
+| `guardrail_info` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_params full type">
+
+```text
+{
+  mode?: JsonValue | null,
+  patterns?: JsonValue[] | null,
+  guardrail?: string | number | null,
+  default_on?: boolean | number | string | null,
+  blocked_words?: {
+    action?: string | number | null,
+    keyword?: string | number | null
+  }[] | null,
+  fail_on_error?: boolean | number | string | null,
+  presidio_language?: string | number | null,
+  unreachable_fallback?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

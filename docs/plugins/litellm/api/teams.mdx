@@ -1,0 +1,983 @@
+---
+title: "LiteLLM API: Teams"
+sidebarTitle: "Teams"
+description: "LiteLLM API reference for Teams: 13 `litellm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`teams.addMembers`
+
+Adds people to a team as plain members. They can use its models and budget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.teams.addMembers({
+	team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378',
+	member: [{ user_id: 'u-kim' }],
+	max_budget_in_team: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team, from teams.list |
+| `member` | `object[]` | Yes | People to add |
+| `max_budget_in_team` | `number \| null` | Yes | Most each of them can spend in this team, in US dollars. null means only the limit of the team counts |
+| `budget_duration` | `string` | No | How often that budget starts again. Left out, it never does (24h, 7d or 1mo) |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  user_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_alias` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `admins` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `members_with_roles` | `object[] \| null` | No | — |
+| `team_member_permissions` | `JsonValue[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `access_group_ids` | `JsonValue[] \| null` | No | — |
+| `default_team_member_models` | `JsonValue[] \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `policies` | `JsonValue[] \| null` | No | — |
+| `allow_team_guardrail_config` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_users` | `object[] \| null` | No | — |
+| `updated_team_memberships` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_with_roles full type">
+
+```text
+{
+  user_id?: string | number | null,
+  role?: string | number | null,
+  user_email?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updated_users full type">
+
+```text
+{
+  user_id?: string | number | null,
+  user_alias?: string | number | null,
+  teams?: JsonValue[] | null,
+  user_role?: string | number | null,
+  spend?: number | string | null,
+  user_email?: string | number | null,
+  models?: (string | number)[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  allowed_cache_controls?: JsonValue[] | null,
+  policies?: JsonValue[] | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updated_team_memberships full type">
+
+```text
+{
+  user_id?: string | number | null,
+  team_id?: string | number | null,
+  budget_id?: string | number | null,
+  spend?: number | string | null,
+  total_spend?: number | string | null,
+  litellm_budget_table?: {
+    budget_id?: string | number | null,
+    max_budget?: number | string | null,
+    budget_duration?: string | number | null,
+    allowed_models?: JsonValue[] | null,
+    budget_reset_at?: string | number | null,
+    created_at?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addModels
+
+`teams.addModels`
+
+Lets a team use more models.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.teams.addModels({
+	team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378',
+	models: ['demo-chat'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team, from teams.list |
+| `models` | `string[]` | Yes | Models to add, from models.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| number \| null` | No | — |
+| `team_alias` | `string \| number \| null` | No | — |
+| `admins` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `members_with_roles` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `team_member_permissions` | `JsonValue[] \| null` | No | — |
+| `access_group_ids` | `JsonValue[] \| null` | No | — |
+| `policies` | `JsonValue[] \| null` | No | — |
+| `default_team_member_models` | `JsonValue[] \| null` | No | — |
+| `allow_team_guardrail_config` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_with_roles full type">
+
+```text
+{
+  role?: string | number | null,
+  user_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## block
+
+`teams.block`
+
+Blocks a team. Every request with one of its keys fails until teams.unblock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.teams.block({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team, from teams.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| number \| null` | No | — |
+| `team_alias` | `string \| number \| null` | No | — |
+| `admins` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `members_with_roles` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `team_member_permissions` | `JsonValue[] \| null` | No | — |
+| `access_group_ids` | `(string \| number)[] \| null` | No | — |
+| `policies` | `JsonValue[] \| null` | No | — |
+| `default_team_member_models` | `JsonValue[] \| null` | No | — |
+| `allow_team_guardrail_config` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_with_roles full type">
+
+```text
+{
+  role?: string | number | null,
+  user_id?: string | number | null,
+  user_email?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Adds a team. Nobody else can use it until it has members or keys. LiteLLM may make the person behind the connected key its first member.
+
+**Risk:** `write`
+
+```ts
+await corsair.litellm.api.teams.create({
+	team_alias: 'Docs',
+	models: ['demo-chat'],
+	max_budget: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_alias` | `string` | Yes | Name |
+| `team_id` | `string` | No | Your own id for it. Left out, the server makes one |
+| `models` | `string[]` | Yes | Names of the models the team can use, from models.list. all-proxy-models means every model |
+| `max_budget` | `number \| null` | Yes | Most the team can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
+| `rpm_limit` | `number \| null` | No | Requests a minute. null means no limit, 0 means none are let through |
+| `tpm_limit` | `number \| null` | No | Tokens a minute. null means no limit, 0 means none are let through |
+| `metadata` | `Record<string, JsonValue>` | No | Your own notes as names with values. No secrets, because the members can read them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_alias` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `admins` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `members_with_roles` | `object[] \| null` | No | — |
+| `team_member_permissions` | `JsonValue[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `access_group_ids` | `JsonValue[] \| null` | No | — |
+| `default_team_member_models` | `JsonValue[] \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `policies` | `JsonValue[] \| null` | No | — |
+| `allow_team_guardrail_config` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_with_roles full type">
+
+```text
+{
+  user_id?: string | number | null,
+  role?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Deletes teams for good, with every key that belongs to them. The people stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.teams.delete({
+	team_ids: ['cb20b53b-33c3-492b-a94b-c443bc441378'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_ids` | `string[]` | Yes | Teams, from teams.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_teams` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Gives one team with its members, their budgets and its keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.teams.get({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Only this team, from teams.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| number \| null` | No | — |
+| `team_info` | `object \| null` | No | — |
+| `keys` | `object[] \| null` | No | — |
+| `team_memberships` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="team_info full type">
+
+```text
+{
+  team_alias?: string | number | null,
+  team_id?: string | number | null,
+  admins?: JsonValue[] | null,
+  members?: JsonValue[] | null,
+  members_with_roles?: {
+    user_id?: string | number | null,
+    role?: string | number | null,
+    user_email?: string | number | null,
+    user_alias?: string | number | null
+  }[] | null,
+  team_member_permissions?: JsonValue[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  max_budget?: number | string | null,
+  budget_duration?: string | number | null,
+  models?: (string | number)[] | null,
+  blocked?: boolean | number | string | null,
+  router_settings?: JsonValue | null,
+  access_group_ids?: JsonValue[] | null,
+  default_team_member_models?: JsonValue[] | null,
+  spend?: number | string | null,
+  budget_reset_at?: string | number | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  policies?: JsonValue[] | null,
+  allow_team_guardrail_config?: boolean | number | string | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null,
+  model_max_budget_usage?: Record<string, JsonValue> | null,
+  caller_edit_access?: {
+    kind?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="keys full type">
+
+```text
+{
+  key_id?: string | number | null,
+  token?: string | number | null,
+  key_name?: string | number | null,
+  key_alias?: string | number | null,
+  soft_budget_cooldown?: boolean | number | string | null,
+  spend?: number | string | null,
+  total_spend?: number | string | null,
+  models?: (string | number)[] | null,
+  aliases?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  router_settings?: JsonValue | null,
+  team_id?: string | number | null,
+  permissions?: Record<string, JsonValue> | null,
+  metadata?: Record<string, JsonValue> | null,
+  allowed_cache_controls?: JsonValue[] | null,
+  allowed_routes?: JsonValue[] | null,
+  allowed_ips?: JsonValue[] | null,
+  key_type?: string | number | null,
+  policies?: JsonValue[] | null,
+  access_group_ids?: JsonValue[] | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  budget_fallbacks?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  updated_at?: string | number | null,
+  updated_by?: string | number | null,
+  rotation_count?: number | string | null,
+  auto_rotate?: boolean | number | string | null,
+  expires?: string | number | null,
+  user_id?: string | number | null,
+  blocked?: boolean | number | string | null,
+  rpm_limit?: number | string | null,
+  max_budget?: number | string | null,
+  budget_duration?: string | number | null,
+  budget_reset_at?: string | number | null,
+  settings_updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="team_memberships full type">
+
+```text
+{
+  user_id?: string | number | null,
+  team_id?: string | number | null,
+  spend?: number | string | null,
+  total_spend?: number | string | null,
+  budget_source?: string | number | null,
+  budget_id?: string | number | null,
+  litellm_budget_table?: {
+    budget_id?: string | number | null,
+    max_budget?: number | string | null,
+    budget_duration?: string | number | null,
+    allowed_models?: JsonValue[] | null,
+    budget_reset_at?: string | number | null,
+    created_at?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+Lists the teams with their models, limits and spend.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | Only this user, from users.list |
+| `team_id` | `string` | No | Only this team, from teams.list |
+| `team_alias` | `string` | No | Part of the team name |
+| `search` | `string` | No | Part of the name or id |
+| `page` | `number` | No | Page to give, from 1 |
+| `page_size` | `number` | No | Records on one page, up to 100. Left out, 10 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  team_alias?: string | number | null,
+  team_id?: string | number | null,
+  admins?: JsonValue[] | null,
+  members?: JsonValue[] | null,
+  members_with_roles?: {
+    user_id?: string | number | null,
+    role?: string | number | null,
+    user_email?: string | number | null
+  }[] | null,
+  team_member_permissions?: JsonValue[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  max_budget?: number | string | null,
+  budget_duration?: string | number | null,
+  models?: (string | number)[] | null,
+  blocked?: boolean | number | string | null,
+  router_settings?: JsonValue | null,
+  access_group_ids?: JsonValue[] | null,
+  default_team_member_models?: JsonValue[] | null,
+  spend?: number | string | null,
+  budget_reset_at?: string | number | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  policies?: JsonValue[] | null,
+  allow_team_guardrail_config?: boolean | number | string | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null,
+  members_count?: number | string | null,
+  keys_count?: number | string | null,
+  caller_membership?: {
+    spend?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`teams.listMembers`
+
+Lists the members of a team with their role, spend and budget there.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.teams.listMembers({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| number` | Yes | Team, from teams.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | number | null,
+  role?: string | number | null,
+  team_id?: string | number | null,
+  spend?: number | string | null,
+  total_spend?: number | string | null,
+  budget_source?: string | number | null,
+  user_email?: string | number | null,
+  user_alias?: string | number | null,
+  budget_id?: string | number | null,
+  litellm_budget_table?: {
+    budget_id?: string | number | null,
+    max_budget?: number | string | null,
+    budget_duration?: string | number | null,
+    allowed_models?: JsonValue[] | null,
+    budget_reset_at?: string | number | null,
+    created_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_count?: number | string | null,
+  page?: number | string | null,
+  page_size?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | number | null,
+  first?: string | number | null,
+  last?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`teams.removeMember`
+
+Takes a person out of a team and deletes the keys the person had there.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.teams.removeMember({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378', user_id: 'u-kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team, from teams.list |
+| `user_id` | `string` | Yes | Member, from teams.listMembers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_alias` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `admins` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `members_with_roles` | `object[] \| null` | No | — |
+| `team_member_permissions` | `JsonValue[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `access_group_ids` | `(string \| number)[] \| null` | No | — |
+| `default_team_member_models` | `JsonValue[] \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `policies` | `JsonValue[] \| null` | No | — |
+| `allow_team_guardrail_config` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_with_roles full type">
+
+```text
+{
+  user_id?: string | number | null,
+  role?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeModels
+
+`teams.removeModels`
+
+Takes models away from a team. The last one cannot be taken away, because LiteLLM reads an empty list as every model.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.teams.removeModels({
+	team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378',
+	models: ['demo-chat'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team, from teams.list |
+| `models` | `string[]` | Yes | Models to take away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| number \| null` | No | — |
+| `team_alias` | `string \| number \| null` | No | — |
+| `admins` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `members_with_roles` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `team_member_permissions` | `JsonValue[] \| null` | No | — |
+| `access_group_ids` | `JsonValue[] \| null` | No | — |
+| `policies` | `JsonValue[] \| null` | No | — |
+| `default_team_member_models` | `JsonValue[] \| null` | No | — |
+| `allow_team_guardrail_config` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_with_roles full type">
+
+```text
+{
+  role?: string | number | null,
+  user_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unblock
+
+`teams.unblock`
+
+Lets a blocked team work again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.teams.unblock({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team, from teams.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| number \| null` | No | — |
+| `team_alias` | `string \| number \| null` | No | — |
+| `admins` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `members_with_roles` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `team_member_permissions` | `JsonValue[] \| null` | No | — |
+| `access_group_ids` | `(string \| number)[] \| null` | No | — |
+| `policies` | `JsonValue[] \| null` | No | — |
+| `default_team_member_models` | `JsonValue[] \| null` | No | — |
+| `allow_team_guardrail_config` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_with_roles full type">
+
+```text
+{
+  role?: string | number | null,
+  user_id?: string | number | null,
+  user_email?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Changes the name, models or limits of a team, for all its members and keys. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.teams.update({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378', team_alias: 'Docs and support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team, from teams.list |
+| `team_alias` | `string` | No | New name |
+| `models` | `string[]` | No | Names of the models the team can use, from models.list. all-proxy-models means every model. The whole new list |
+| `max_budget` | `number \| null` | No | New limit for what the team can spend, in US dollars. null takes the limit away, 0 stops all spending |
+| `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
+| `rpm_limit` | `number \| null` | No | Requests a minute. null takes the limit away, 0 lets none through |
+| `tpm_limit` | `number \| null` | No | Tokens a minute. null takes the limit away, 0 lets none through |
+| `soft_budget` | `number \| null` | No | Amount that sets off an alert but stops nothing |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id?: string | number | null,
+  team_alias?: string | number | null,
+  admins?: JsonValue[] | null,
+  members?: JsonValue[] | null,
+  members_with_roles?: {
+    role?: string | number | null,
+    user_id?: string | number | null
+  }[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  max_budget?: number | string | null,
+  spend?: number | string | null,
+  models?: (string | number)[] | null,
+  budget_duration?: string | number | null,
+  budget_reset_at?: string | number | null,
+  blocked?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  router_settings?: JsonValue | null,
+  team_member_permissions?: JsonValue[] | null,
+  access_group_ids?: JsonValue[] | null,
+  policies?: JsonValue[] | null,
+  default_team_member_models?: JsonValue[] | null,
+  allow_team_guardrail_config?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMember
+
+`teams.updateMember`
+
+Changes the budget or limits of one person in a team. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.teams.updateMember({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378', user_id: 'u-kim', max_budget_in_team: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team, from teams.list |
+| `user_id` | `string` | Yes | Member, from teams.listMembers |
+| `max_budget_in_team` | `number` | No | Most the person can spend in this team, in US dollars. 0 stops all spending |
+| `budget_duration` | `string` | No | How often that budget starts again (24h, 7d or 1mo) |
+| `rpm_limit` | `number` | No | Requests a minute in this team |
+| `tpm_limit` | `number` | No | Tokens a minute in this team |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `max_budget_in_team` | `number \| string \| null` | No | — |
+
+
+
+---
+

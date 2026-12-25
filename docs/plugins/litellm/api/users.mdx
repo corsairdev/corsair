@@ -1,0 +1,318 @@
+---
+title: "LiteLLM API: Users"
+sidebarTitle: "Users"
+description: "LiteLLM API reference for Users: 6 `litellm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Adds a person with a role. No key is made and no mail is sent. The person signs in the way your proxy is set up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.users.create({
+	user_role: 'internal_user',
+	models: ['demo-chat'],
+	max_budget: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | Your own id for the person. Left out, the server makes one |
+| `user_email` | `string` | No | Email address, which no other user has |
+| `user_alias` | `string` | No | Name to show |
+| `user_role` | `internal_user \| internal_user_viewer \| proxy_admin \| proxy_admin_viewer` | Yes | internal_user makes and sees own keys, internal_user_viewer only looks, proxy_admin controls the whole proxy, proxy_admin_viewer sees everything |
+| `models` | `string[]` | Yes | Names of the models the person can use, from models.list. all-proxy-models means every model, and no-default-models none outside of teams |
+| `max_budget` | `number \| null` | Yes | Most the person can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
+| `rpm_limit` | `number \| null` | No | Requests a minute. null means no limit, 0 means none are let through |
+| `tpm_limit` | `number \| null` | No | Tokens a minute. null means no limit, 0 means none are let through |
+| `metadata` | `Record<string, JsonValue>` | No | Your own notes as names with values. No secrets, because the members can read them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `(string \| number)[] \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `allowed_cache_controls` | `JsonValue[] \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+| `aliases` | `Record<string, JsonValue> \| null` | No | — |
+| `key` | `string \| number \| null` | No | — |
+| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `user_email` | `string \| number \| null` | No | — |
+| `user_role` | `string \| number \| null` | No | — |
+| `user_alias` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Deletes people for good, with all their keys.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.users.delete({
+	user_ids: ['u-kim'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `string[]` | Yes | Users, from users.list |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## get
+
+`users.get`
+
+Gives one person with role, limits, spend and teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.users.get({ user_id: 'u-kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Only this user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number \| null` | No | — |
+| `user_email` | `string \| number \| null` | No | — |
+| `user_alias` | `string \| number \| null` | No | — |
+| `user_role` | `string \| number \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `teams` | `JsonValue[] \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget_usage` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the people on the proxy with their role, limits and spend.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `internal_user \| internal_user_viewer \| proxy_admin \| proxy_admin_viewer` | No | Only people with this role |
+| `user_ids` | `string[]` | No | Only these users |
+| `user_email` | `string` | No | Part of the email address |
+| `search` | `string` | No | Part of the name or id |
+| `team` | `string` | No | Only members of this team, by its id |
+| `page` | `number` | No | Page to give, from 1 |
+| `page_size` | `number` | No | Records on one page, up to 100. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string | number | null,
+  user_alias?: string | number | null,
+  teams?: (string | number)[] | null,
+  user_role?: string | number | null,
+  spend?: number | string | null,
+  user_email?: string | number | null,
+  models?: (string | number)[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  allowed_cache_controls?: JsonValue[] | null,
+  policies?: JsonValue[] | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  key_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRole
+
+`users.setRole`
+
+Changes what a person may do on the proxy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.users.setRole({ user_id: 'u-kim', user_role: 'internal_user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User, from users.list |
+| `user_role` | `internal_user \| internal_user_viewer \| proxy_admin \| proxy_admin_viewer` | Yes | internal_user makes and sees own keys, internal_user_viewer only looks, proxy_admin controls the whole proxy, proxy_admin_viewer sees everything |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | number | null,
+  user_alias?: string | number | null,
+  teams?: JsonValue[] | null,
+  user_role?: string | number | null,
+  spend?: number | string | null,
+  user_email?: string | number | null,
+  models?: (string | number)[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  allowed_cache_controls?: JsonValue[] | null,
+  policies?: JsonValue[] | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Changes the name, email, models or limits of a person. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.users.update({ user_id: 'u-kim', user_email: 'kim@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User, from users.list |
+| `user_email` | `string` | No | New email address |
+| `user_alias` | `string` | No | New name to show |
+| `models` | `string[]` | No | Names of the models the person can use, from models.list. all-proxy-models means every model, and no-default-models none outside of teams. The whole new list |
+| `max_budget` | `number \| null` | No | New limit for what the person can spend, in US dollars. null takes the limit away, 0 stops all spending |
+| `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
+| `rpm_limit` | `number \| null` | No | Requests a minute. null takes the limit away, 0 lets none through |
+| `tpm_limit` | `number \| null` | No | Tokens a minute. null takes the limit away, 0 lets none through |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | number | null,
+  user_alias?: string | number | null,
+  teams?: JsonValue[] | null,
+  user_role?: string | number | null,
+  spend?: number | string | null,
+  user_email?: string | number | null,
+  models?: (string | number)[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  allowed_cache_controls?: JsonValue[] | null,
+  policies?: JsonValue[] | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

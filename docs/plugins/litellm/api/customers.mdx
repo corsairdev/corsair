@@ -1,0 +1,363 @@
+---
+title: "LiteLLM API: Customers"
+sidebarTitle: "Customers"
+description: "LiteLLM API reference for Customers: 7 `litellm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## block
+
+`customers.block`
+
+Blocks customers. Requests your app sends for them fail. An id nobody has is added as a blocked customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.customers.block({
+	user_ids: ['customer-17'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `string[]` | Yes | Customers, from customers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocked_users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="blocked_users full type">
+
+```text
+{
+  user_id?: string | number | null,
+  blocked?: boolean | number | string | null,
+  alias?: string | number | null,
+  spend?: number | string | null,
+  models?: JsonValue[] | null,
+  budget_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`customers.create`
+
+Adds a customer of your app with an own limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.litellm.api.customers.create({ user_id: 'customer-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id your app sends in the user field of its requests |
+| `alias` | `string` | No | Name to show |
+| `max_budget` | `number` | No | Most the customer can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
+| `budget_id` | `string` | No | Budget to use in place of an own one, from budgets.list |
+| `default_model` | `string` | No | Model used for every request of this customer, whatever the app asks for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `alias` | `string \| number \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `models` | `JsonValue[] \| null` | No | — |
+| `budget_id` | `string \| number \| null` | No | — |
+| `litellm_budget_table` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_budget_table full type">
+
+```text
+{
+  budget_id?: string | number | null,
+  max_budget?: number | string | null,
+  budget_duration?: string | number | null,
+  allowed_models?: JsonValue[] | null,
+  budget_reset_at?: string | number | null,
+  created_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Deletes customers for good. The next request for one of them adds the customer again, without the old limit or block.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.customers.delete({
+	user_ids: ['customer-17'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `string[]` | Yes | Customers, from customers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_customers` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Gives one customer with budget and spend.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.customers.get({ end_user_id: 'customer-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_user_id` | `string` | Yes | Customer, from customers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `alias` | `string \| number \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `models` | `JsonValue[] \| null` | No | — |
+| `budget_id` | `string \| number \| null` | No | — |
+| `litellm_budget_table` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_budget_table full type">
+
+```text
+{
+  budget_id?: string | number | null,
+  max_budget?: number | string | null,
+  rpm_limit?: number | string | null,
+  budget_duration?: string | number | null,
+  allowed_models?: JsonValue[] | null,
+  budget_reset_at?: string | number | null,
+  created_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+Lists the customers of your apps, with their budget and spend. LiteLLM calls them end users.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to give, from 1 |
+| `page_size` | `number` | No | Records on one page, up to 100. Left out, 50 |
+| `search` | `string` | No | Part of the name or id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_id?: string | number | null,
+  blocked?: boolean | number | string | null,
+  spend?: number | string | null,
+  models?: JsonValue[] | null,
+  alias?: string | number | null,
+  budget_id?: string | number | null,
+  litellm_budget_table?: {
+    budget_id?: string | number | null,
+    max_budget?: number | string | null,
+    rpm_limit?: number | string | null,
+    budget_duration?: string | number | null,
+    allowed_models?: JsonValue[] | null,
+    budget_reset_at?: string | number | null,
+    created_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unblock
+
+`customers.unblock`
+
+Lets a blocked customer send requests again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.customers.unblock({ user_id: 'customer-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Customer, from customers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `alias` | `string \| number \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `models` | `JsonValue[] \| null` | No | — |
+| `budget_id` | `string \| number \| null` | No | — |
+| `litellm_budget_table` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_budget_table full type">
+
+```text
+{
+  budget_id?: string | number | null,
+  max_budget?: number | string | null,
+  rpm_limit?: number | string | null,
+  budget_duration?: string | number | null,
+  allowed_models?: JsonValue[] | null,
+  budget_reset_at?: string | number | null,
+  created_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Changes the name, budget or default model of a customer. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.customers.update({ user_id: 'customer-17', alias: 'Kim at Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Customer, from customers.list |
+| `alias` | `string` | No | New name to show |
+| `max_budget` | `number` | No | New limit for what the customer can spend, in US dollars. 0 stops all spending |
+| `budget_id` | `string` | No | Budget to use from now on, from budgets.list |
+| `default_model` | `string` | No | Model used for every request of this customer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `alias` | `string \| number \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `models` | `JsonValue[] \| null` | No | — |
+| `budget_id` | `string \| number \| null` | No | — |
+| `litellm_budget_table` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_budget_table full type">
+
+```text
+{
+  budget_id?: string | number | null,
+  max_budget?: number | string | null,
+  budget_duration?: string | number | null,
+  allowed_models?: JsonValue[] | null,
+  budget_reset_at?: string | number | null,
+  created_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

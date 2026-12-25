@@ -1,0 +1,343 @@
+---
+title: "LiteLLM API: Prompts"
+sidebarTitle: "Prompts"
+description: "LiteLLM API reference for Prompts: 6 `litellm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`prompts.create`
+
+Adds a prompt that apps can call by its id. An id that is there already is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.litellm.api.prompts.create({ prompt_id: 'greeting', dotprompt_content: '---\nmodel: demo-chat\n---\nUser: Say hello to {{name}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt_id` | `string` | Yes | Id your apps use, without a version at the end |
+| `dotprompt_content` | `string` | Yes | The prompt in the dotprompt format: a block between two lines of --- that names the model, then the text, with &#123;&#123;name&#125;&#125; for each value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt_id` | `string \| number \| null` | No | — |
+| `litellm_params` | `object \| null` | No | — |
+| `prompt_info` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `environment` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_params full type">
+
+```text
+{
+  prompt_id?: string | number | null,
+  prompt_integration?: string | number | null,
+  dotprompt_content?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt_info full type">
+
+```text
+{
+  prompt_type?: string | number | null,
+  environment?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`prompts.delete`
+
+Deletes a prompt with all its versions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.prompts.delete({ prompt_id: 'greeting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt_id` | `string \| number` | Yes | Id of the prompt, from prompts.list |
+| `environment` | `string` | No | Environment of the prompt, such as production. Left out, development |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`prompts.get`
+
+Gives a prompt in its newest version, or an older one with .v2 after the id.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.prompts.get({ prompt_id: 'greeting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt_id` | `string \| number` | Yes | Id of the prompt, from prompts.list |
+| `environment` | `string` | No | Environment of the prompt, such as production. Left out, development |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `(string \| number)[] \| null` | No | — |
+| `prompt_spec` | `object \| null` | No | — |
+| `raw_prompt_template` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prompt_spec full type">
+
+```text
+{
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  environment?: string | number | null,
+  litellm_params?: {
+    dotprompt_content?: string | number | null,
+    prompt_id?: string | number | null,
+    prompt_integration?: string | number | null
+  } | null,
+  prompt_id?: string | number | null,
+  prompt_info?: {
+    environment?: string | number | null,
+    prompt_type?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  version?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="raw_prompt_template full type">
+
+```text
+{
+  content?: string | number | null,
+  litellm_prompt_id?: string | number | null,
+  metadata?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`prompts.list`
+
+Lists the prompts, each in its newest version.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.prompts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Environment of the prompt, such as production. Left out, development |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="prompts full type">
+
+```text
+{
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  environment?: string | number | null,
+  litellm_params?: {
+    dotprompt_content?: string | number | null,
+    prompt_id?: string | number | null,
+    prompt_integration?: string | number | null
+  } | null,
+  prompt_id?: string | number | null,
+  prompt_info?: {
+    environment?: string | number | null,
+    prompt_type?: string | number | null
+  } | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`prompts.listVersions`
+
+Lists all versions of a prompt.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.prompts.listVersions({ prompt_id: 'greeting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt_id` | `string \| number` | Yes | Id of the prompt, from prompts.list |
+| `environment` | `string` | No | Environment of the prompt, such as production. Left out, development |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="prompts full type">
+
+```text
+{
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  environment?: string | number | null,
+  litellm_params?: {
+    dotprompt_content?: string | number | null,
+    prompt_id?: string | number | null,
+    prompt_integration?: string | number | null
+  } | null,
+  prompt_id?: string | number | null,
+  prompt_info?: {
+    environment?: string | number | null,
+    prompt_type?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  version?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`prompts.update`
+
+Saves a new version of a prompt. Apps that call it get the new version at once. The versions before stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.prompts.update({ prompt_id: 'greeting', dotprompt_content: '---\nmodel: demo-chat\n---\nUser: Say hello to {{name}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt_id` | `string \| number` | Yes | Id of the prompt, from prompts.list |
+| `dotprompt_content` | `string` | Yes | The prompt in the dotprompt format: a block between two lines of --- that names the model, then the text, with &#123;&#123;name&#125;&#125; for each value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt_id` | `string \| number \| null` | No | — |
+| `litellm_params` | `object \| null` | No | — |
+| `prompt_info` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `environment` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="litellm_params full type">
+
+```text
+{
+  prompt_id?: string | number | null,
+  prompt_integration?: string | number | null,
+  dotprompt_content?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt_info full type">
+
+```text
+{
+  prompt_type?: string | number | null,
+  environment?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

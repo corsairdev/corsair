@@ -1,0 +1,137 @@
+---
+title: "LiteLLM plugin"
+sidebarTitle: "Overview"
+description: "Run your own LiteLLM proxy: virtual keys, teams, users, customers, models, budgets, tags, access groups, fallbacks, guardrails and prompts, and see what is spent, by whom and on which model."
+---
+
+Use **LiteLLM** through Corsair: one client, typed API calls.
+
+Use the master key of your LiteLLM proxy, or a virtual key of a user with the role Proxy Admin. The server address is the one your apps call, such as https://llm.example.org. Corsair has to reach it over HTTPS from the internet.
+
+Tested with LiteLLM 1.115.1. The proxy needs a database for all of this, and STORE_MODEL_IN_DB for models, guardrails, prompts and fallbacks. A key without an admin role sees only its own data. Secrets never come back: a virtual key goes by its id, the hash that keys.list gives, and provider keys, passwords and headers are left out of every reply. Money is in US dollars. Limits left at null mean no limit, and an empty list of models means every model, so the operations here ask for both. Actions that need a LiteLLM Enterprise licence, such as organizations, projects, spend reports, audit logs and key rotation, are not covered.
+
+[LiteLLM API reference](https://docs.litellm.ai/docs/simple_proxy)
+
+**What you get:**
+
+- 89 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/litellm better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/litellm better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/litellm better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/litellm better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { litellm } from '@corsair-dev/litellm';
+
+export const corsair = createCorsair({
+	plugins: [
+		litellm({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the LiteLLM credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+litellm({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'litellm',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**See what was spent this week**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.litellm.api.spend.getDaily({ start_date: '2026-12-14', end_date: '2026-12-20' });
+```
+
+
+**Prepare a monthly budget**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.litellm.api.budgets.create({ budget_id: 'trial-customers', max_budget: 25, budget_duration: '30d' });
+```
+
+
+See the full list on the [API](/plugins/litellm/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/litellm/api">
+    Every `litellm.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,434 @@
+import { createHash } from 'node:crypto';
+import { send, server } from './client';
+import type { routes } from './endpoints/routes';
+import { litellmEndpointInputSchemas as inputs } from './index';
+
+const options = JSON.stringify({
+	baseUrl: 'https://litellm.example.org',
+	key: 'fixture',
+});
+type Id = keyof typeof routes;
+// Each test checks its own body.
+let calls: { method?: string; url: string; body: unknown }[];
+let replies: Response[];
+// Some replies are broken on purpose.
+const json = (body: unknown, status = 200) =>
+	new Response(JSON.stringify(body), { status });
+const missing = () =>
+	json({ detail: { error: 'Key not found in database' } }, 404);
+const failure = async (call: Promise<unknown>): Promise<Error> =>
+	call.then(
+		() => {
+			throw new Error('The call was expected to fail');
+		},
+		(error) => error,
+	);
+
+beforeEach(() => {
+	calls = [];
+	replies = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+		calls.push({
+			method: init?.method,
+			url: String(url).replace('https://litellm.example.org/', ''),
+			body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body,
+		});
+		return replies.shift() ?? json({});
+	});
+});
+afterEach(() => jest.restoreAllMocks());
+const paths = () => calls.map(({ method, url }) => `${method} ${url}`);
+
+test.each([
+	['https://litellm.example.org', 'https://litellm.example.org'],
+	['litellm.example.org/', 'https://litellm.example.org'],
+	[
+		'https://litellm.example.org/ui/?page=api-keys',
+		'https://litellm.example.org',
+	],
+	[
+		'https://litellm.example.org/ui/virtual-keys',
+		'https://litellm.example.org',
+	],
+	['https://litellm.example.org/v1', 'https://litellm.example.org'],
+	['https://example.org/llm/', 'https://example.org/llm'],
+	['http://localhost:4000', 'http://localhost:4000'],
+])('reads the server address %s', (raw, expected) => {
+	expect(server(raw)).toBe(expected);
+});
+
+test.each([
+	'http://litellm.example.org',
+	'https://user:pass@litellm.example.org',
+	'https://litellm.example.org\\@evil.example',
+	'ftp://litellm.example.org',
+	'https://',
+])('refuses the server address %s', (raw) => {
+	expect(() => server(raw)).toThrow('Invalid server URL');
+});
+
+test.each([
+	[
+		401,
+		{ error: { message: 'Authentication Error, private' } },
+		'credentials were not accepted',
+	],
+	[
+		401,
+		{ error: { message: 'Only proxy admin can be used to generate, private' } },
+		'a proxy admin has',
+	],
+	[
+		400,
+		{ error: { message: 'Tag private already exists' } },
+		'one with this name or id already',
+	],
+	[400, { detail: 'Prompt private not found' }, 'no such record'],
+	[
+		500,
+		{ error: { message: "404: {'error': 'Tag private not found'}" } },
+		'no such record',
+	],
+	[
+		403,
+		{ detail: { error: 'This is an Enterprise feature, private' } },
+		'Enterprise licence',
+	],
+	[
+		422,
+		{ detail: [{ loc: ['body', 'max_budget'], msg: 'private' }] },
+		'Check max_budget.',
+	],
+	[
+		400,
+		{ error: { message: 'private words' } },
+		'the request was not accepted',
+	],
+])('explains a %i', async (status, body, words) => {
+	replies = [json(body, status)];
+	const error = await failure(send(options, 'teams.get', { team_id: 't1' }));
+	expect(error).toMatchObject({ status });
+	expect(error.message).toContain(words);
+	expect(error.message).not.toContain('private');
+});
+
+const VALUE = 'sk-made-up-value-of-one-key-0001';
+const HASH = createHash('sha256').update(VALUE).digest('hex');
+const key = { key: VALUE, models: ['demo'], max_budget: 5 };
+
+test('makes a key only when no key has its value, and never shows it', async () => {
+	replies = [
+		missing(),
+		json({ key: VALUE, token: HASH, key_name: 'sk-...0001' }),
+	];
+	expect(await send(options, 'keys.create', key)).toEqual({
+		key: '[hidden]',
+		token: HASH,
+		key_name: 'sk-...0001',
+	});
+	expect(paths()).toEqual([`GET key/info?key=${HASH}`, 'POST key/generate']);
+	expect(calls[1]?.body).toMatchObject({ send_invite_email: false });
+
+	calls = [];
+	replies = [json({ key: HASH, info: {} })];
+	const error = await failure(send(options, 'keys.create', key));
+	expect(error.message).toContain('a key with this value already');
+	expect(calls).toHaveLength(1);
+});
+
+test('makes nothing when the check for an existing record fails', async () => {
+	for (const status of [401, 403, 500]) {
+		calls = [];
+		replies = [json({ detail: 'boom' }, status)];
+		await failure(send(options, 'keys.create', key));
+		expect(calls).toHaveLength(1);
+	}
+});
+
+test('a prompt that is there is not written over', async () => {
+	const args = { prompt_id: 'hi', dotprompt_content: 'User: hi' };
+	replies = [json({ prompt_spec: {} })];
+	const error = await failure(send(options, 'prompts.create', args));
+	expect(error.message).toContain('nothing was saved');
+	expect(calls).toHaveLength(1);
+
+	calls = [];
+	replies = [json({ detail: 'Prompt hi not found' }, 400)];
+	await send(options, 'prompts.create', args);
+	expect(calls[1]?.body).toEqual({
+		prompt_id: 'hi',
+		litellm_params: { ...args, prompt_integration: 'dotprompt' },
+		prompt_info: { prompt_type: 'db' },
+	});
+});
+
+test.each(['users.update', 'users.setRole'] as const)(
+	'%s changes nobody when the person is unknown',
+	async (id) => {
+		const args = { user_id: 'u1', user_role: 'internal_user' };
+		for (const reply of [
+			json({ detail: 'User not found' }, 404),
+			json({ user_id: null }),
+			json({ user_id: 'u2' }),
+		]) {
+			calls = [];
+			replies = [reply];
+			await failure(send(options, id, args));
+			expect(calls).toHaveLength(1);
+		}
+		calls = [];
+		replies = [json({ user_id: 'u1' })];
+		await send(options, id, args);
+		expect(paths()[1]).toBe('POST user/update');
+	},
+);
+
+test('a team keeps at least one model, an empty list would mean all', async () => {
+	const args = { team_id: 't1', models: ['demo'] };
+	for (const models of [['demo'], [], undefined]) {
+		calls = [];
+		replies = [json({ team_info: { models } })];
+		const error = await failure(send(options, 'teams.removeModels', args));
+		expect(error.message).toContain('Nothing was changed');
+		expect(calls).toHaveLength(1);
+	}
+	calls = [];
+	replies = [json({ team_info: { models: ['demo', 'other'] } })];
+	await send(options, 'teams.removeModels', args);
+	expect(paths()[1]).toBe('POST team/model/delete');
+});
+
+test('an unlimited key has to be asked for', () => {
+	const create = inputs['keys.create'];
+	const all = { ...key, key_alias: 'a', max_budget: null, duration: null };
+	expect(create.safeParse(all).success).toBe(true);
+	for (const left of ['key', 'key_alias', 'models', 'max_budget', 'duration'])
+		expect(create.safeParse({ ...all, [left]: undefined }).success).toBe(false);
+	expect(create.safeParse({ ...all, models: [] }).success).toBe(false);
+});
+
+test('a new person gets no key and no email', async () => {
+	await send(options, 'users.create', { user_id: 'u1' });
+	expect(calls[0]?.body).toMatchObject({
+		auto_create_key: false,
+		send_invite_email: false,
+	});
+});
+
+test('people join a team as plain members', async () => {
+	await send(options, 'teams.addMembers', {
+		team_id: 't1',
+		member: [{ user_id: 'u1' }],
+	});
+	expect(calls[0]?.body).toMatchObject({
+		member: [{ user_id: 'u1', role: 'user' }],
+	});
+});
+
+test('customers.unblock changes the block and nothing else', async () => {
+	await send(options, 'customers.unblock', { user_id: 'c1' });
+	expect(calls[0]).toMatchObject({
+		url: 'customer/update',
+		body: { user_id: 'c1', blocked: false },
+	});
+});
+
+test.each(['budgets.update', 'budgets.delete'] as const)(
+	'%s says so when there is no such budget',
+	async (id) => {
+		replies = [json(null)];
+		const error = await failure(send(options, id, { id: 'b', budget_id: 'b' }));
+		expect(error.message).toContain('no budget with this name');
+	},
+);
+
+test('filter rules go to a filter guardrail only', async () => {
+	const args = { guardrail_id: 'g1', patterns: [], blocked_words: [] };
+	replies = [json({ litellm_params: { guardrail: 'presidio' } })];
+	const error = await failure(send(options, 'guardrails.setFilterRules', args));
+	expect(error.message).toContain('nothing was changed');
+	expect(calls).toHaveLength(1);
+
+	calls = [];
+	replies = [json({ litellm_params: { guardrail: 'litellm_content_filter' } })];
+	await send(options, 'guardrails.setFilterRules', args);
+	expect(calls[1]?.body).toEqual({
+		litellm_params: { patterns: [], blocked_words: [] },
+	});
+});
+
+test('a text the guardrail stops is an answer, not a failure', async () => {
+	const args = { guardrail_name: 'g', text: 'x' };
+	replies = [
+		json({ error: { message: 'Content blocked: email private' } }, 403),
+	];
+	expect(await send(options, 'guardrails.test', args)).toEqual({
+		blocked: true,
+	});
+	replies = [json({ response_text: 'y' })];
+	expect(await send(options, 'guardrails.test', args)).toEqual({
+		blocked: false,
+		text: 'y',
+	});
+	replies = [json({ detail: 'Guardrail g not found' }, 404)];
+	await expect(
+		failure(send(options, 'guardrails.test', args)),
+	).resolves.toMatchObject({ status: 404 });
+});
+
+test('keeps secrets out of replies', async () => {
+	replies = [
+		json({
+			info: {
+				token: HASH,
+				key_name: 'sk-...0001',
+				metadata: {
+					app: 'a',
+					logging: [{ callback_vars: { key: 'private' } }],
+				},
+			},
+		}),
+	];
+	expect(await send(options, 'keys.get', { key: HASH })).toEqual({
+		info: {
+			token: HASH,
+			key_name: 'sk-...0001',
+			metadata: { app: 'a', logging: ['[hidden]'] },
+		},
+	});
+	replies = [
+		json({
+			data: [
+				{
+					model_name: 'demo',
+					litellm_params: {
+						model: 'openai/x',
+						api_base: 'https://sam:private@h.example',
+						api_key: 'private',
+						extra_headers: { a: 'private' },
+					},
+				},
+			],
+		}),
+	];
+	expect(await send(options, 'models.listDeployments', {})).toEqual({
+		data: [{ model_name: 'demo', litellm_params: { model: 'openai/x' } }],
+	});
+	replies = [
+		json({
+			credentials: [
+				{
+					credential_name: 'c',
+					credential_values: { api_key: 'pr****te' },
+					credential_info: { custom_llm_provider: 'openai', note: 'private' },
+				},
+			],
+		}),
+	];
+	expect(await send(options, 'credentials.list', {})).toEqual({
+		credentials: [
+			{
+				credential_name: 'c',
+				credential_info: { custom_llm_provider: 'openai' },
+			},
+		],
+	});
+	replies = [
+		json({ model_id: 'm1', litellm_params: { model: 'encrypted-private' } }),
+	];
+	expect(await send(options, 'models.create', { model_name: 'demo' })).toEqual({
+		model_id: 'm1',
+	});
+});
+
+test('a value that was hidden cannot be saved', async () => {
+	const error = await failure(
+		send(options, 'teams.update', { team_id: 't1', team_alias: '[hidden]' }),
+	);
+	expect(error.message).toContain('cannot be saved');
+	expect(calls).toHaveLength(0);
+});
+
+test('the request log leaves the texts out and reads the time in UTC', async () => {
+	replies = [
+		json({
+			total: 1,
+			data: [
+				{
+					request_id: 'r1',
+					messages: 'private',
+					response: 'private',
+					metadata: {
+						user_api_key_alias: 'reports',
+						error_information: { error_code: '429', error_message: 'private' },
+					},
+				},
+			],
+		}),
+	];
+	expect(
+		await send(options, 'spend.listRequests', {
+			start_date: '2026-12-01T02:00:00+02:00',
+			end_date: '2026-12-02T00:00:00Z',
+		}),
+	).toEqual({
+		total: 1,
+		data: [{ request_id: 'r1', key_alias: 'reports', error_code: '429' }],
+	});
+	const sent = new URLSearchParams(calls[0]?.url.split('?')[1]);
+	expect(sent.get('start_date')).toBe('2026-12-01 00:00:00');
+	expect(sent.get('end_date')).toBe('2026-12-02 00:00:00');
+});
+
+// The request bodies LiteLLM's own reference shows, where our operation takes the same fields.
+const theirs: [Id, object][] = [
+	['keys.update', { key: HASH, key_alias: 'my-key', max_budget: 100 }],
+	[
+		'teams.create',
+		{
+			team_alias: 'QA Prod Bot',
+			models: ['gpt-4'],
+			max_budget: 0.000000001,
+			budget_duration: '1d',
+		},
+	],
+	[
+		'teams.update',
+		{ team_id: '8d916b1c-510d-4894-a334-1c16a93344f5', tpm_limit: 100 },
+	],
+	[
+		'teams.update',
+		{ team_id: '8d916b1c-510d-4894-a334-1c16a93344f5', max_budget: 10 },
+	],
+	['teams.delete', { team_ids: ['8d916b1c-510d-4894-a334-1c16a93344f5'] }],
+	['teams.block', { team_id: 'team-1234' }],
+	['teams.unblock', { team_id: 'team-1234' }],
+	['teams.addModels', { team_id: 'team-1234', models: ['gpt-4', 'claude-2'] }],
+	['teams.removeModels', { team_id: 'team-1234', models: ['gpt-4'] }],
+	[
+		'teams.removeMember',
+		{
+			team_id: '45e3e396-ee08-4a61-a88e-16b3ce7e0849',
+			user_id: 'krrish@example.org',
+		},
+	],
+	[
+		'users.setRole',
+		{ user_id: 'test-litellm-user-4', user_role: 'proxy_admin_viewer' },
+	],
+	['users.delete', { user_ids: ['45e3e396-ee08-4a61-a88e-16b3ce7e0849'] }],
+	['customers.create', { user_id: 'ishaan-jaff-3', budget_id: 'free_tier' }],
+	[
+		'customers.update',
+		{ user_id: 'test-litellm-user-4', budget_id: 'paid_tier' },
+	],
+	['customers.delete', { user_ids: ['ishaan-jaff-5'] }],
+];
+test('takes the requests of the LiteLLM reference', () => {
+	expect(theirs.length).toBeGreaterThan(10);
+	for (const [id, body] of theirs)
+		expect([id, inputs[id].safeParse(body).error?.issues]).toEqual([
+			id,
+			undefined,
+		]);
+});

@@ -1,0 +1,116 @@
+---
+title: "LiteLLM API: Fallbacks"
+sidebarTitle: "Fallbacks"
+description: "LiteLLM API reference for Fallbacks: 3 `litellm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`fallbacks.delete`
+
+Takes away the models that step in when a model fails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.fallbacks.delete({ model: 'demo-chat', fallback_type: 'general' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| number` | Yes | Model name, from models.list |
+| `fallback_type` | `general \| context_window \| content_policy` | Yes | general counts for any failure, context_window for a question that is too long, content_policy for one the provider turned away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| number \| null` | No | — |
+| `fallback_type` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`fallbacks.get`
+
+Gives the models that step in when a model fails.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.fallbacks.get({ model: 'demo-chat', fallback_type: 'general' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| number` | Yes | Model name, from models.list |
+| `fallback_type` | `general \| context_window \| content_policy` | No | general counts for any failure, context_window for a question that is too long, content_policy for one the provider turned away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| number \| null` | No | — |
+| `fallback_models` | `(string \| number)[] \| null` | No | — |
+| `fallback_type` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## set
+
+`fallbacks.set`
+
+Sets which models step in when a model fails, in place of the ones before. Requests that move there cost what those models cost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.fallbacks.set({
+	model: 'demo-chat',
+	fallback_models: ['demo-small'],
+	fallback_type: 'general',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model that can fail, from models.list |
+| `fallback_models` | `string[]` | Yes | Models to try instead, in this order. The whole list |
+| `fallback_type` | `general \| context_window \| content_policy` | Yes | general counts for any failure, context_window for a question that is too long, content_policy for one the provider turned away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| number \| null` | No | — |
+| `fallback_models` | `(string \| number)[] \| null` | No | — |
+| `fallback_type` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

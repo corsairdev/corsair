@@ -1,0 +1,259 @@
+---
+title: "LiteLLM API: Budgets"
+sidebarTitle: "Budgets"
+description: "LiteLLM API reference for Budgets: 5 `litellm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`budgets.create`
+
+Adds a budget that keys, customers and teams can share. It counts for nobody until it is given to them.
+
+**Risk:** `write`
+
+```ts
+await corsair.litellm.api.budgets.create({ budget_id: 'trial-customers', max_budget: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `string` | Yes | Name for it, which no other budget has |
+| `max_budget` | `number \| null` | Yes | Most whoever has this budget can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
+| `rpm_limit` | `number \| null` | No | Requests a minute. null means no limit, 0 means none are let through |
+| `tpm_limit` | `number \| null` | No | Tokens a minute. null means no limit, 0 means none are let through |
+| `soft_budget` | `number \| null` | No | Amount that sets off an alert but stops nothing |
+| `max_parallel_requests` | `number \| null` | No | Requests at the same time. null means no limit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `string \| number \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `rpm_limit` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `budget_reset_count` | `number \| string \| null` | No | — |
+| `allowed_models` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`budgets.delete`
+
+Deletes a budget. Whoever had it is left without that limit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.budgets.delete({ id: 'trial-customers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Budget, from budgets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `string \| number \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `rpm_limit` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `budget_reset_count` | `number \| string \| null` | No | — |
+| `allowed_models` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`budgets.get`
+
+Gives budgets by name. One that does not exist is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.budgets.get({
+	budgets: ['trial-customers'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgets` | `string[]` | Yes | Budgets, from budgets.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  budget_id?: string | number | null,
+  max_budget?: number | string | null,
+  rpm_limit?: number | string | null,
+  budget_duration?: string | number | null,
+  budget_reset_at?: string | number | null,
+  budget_reset_count?: number | string | null,
+  allowed_models?: JsonValue[] | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  updated_at?: string | number | null,
+  updated_by?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`budgets.list`
+
+Lists the budgets, those the server made for one key, person or team among them.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.budgets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  budget_id?: string | number | null,
+  max_budget?: number | string | null,
+  rpm_limit?: number | string | null,
+  budget_duration?: string | number | null,
+  budget_reset_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  soft_budget?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_count?: number | string | null,
+  page?: number | string | null,
+  page_size?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | number | null,
+  first?: string | number | null,
+  last?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`budgets.update`
+
+Changes a budget for everyone who has it. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.budgets.update({ budget_id: 'trial-customers', max_budget: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `string` | Yes | Budget, from budgets.list |
+| `max_budget` | `number \| null` | No | New limit for what whoever has this budget can spend, in US dollars. null takes the limit away, 0 stops all spending |
+| `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
+| `rpm_limit` | `number \| null` | No | Requests a minute. null takes the limit away, 0 lets none through |
+| `tpm_limit` | `number \| null` | No | Tokens a minute. null takes the limit away, 0 lets none through |
+| `soft_budget` | `number \| null` | No | Amount that sets off an alert but stops nothing |
+| `max_parallel_requests` | `number \| null` | No | Requests at the same time. null means no limit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `string \| number \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `rpm_limit` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `budget_reset_count` | `number \| string \| null` | No | — |
+| `allowed_models` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,598 @@
+---
+title: "LiteLLM API: Keys"
+sidebarTitle: "Keys"
+description: "LiteLLM API reference for Keys: 9 `litellm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## block
+
+`keys.block`
+
+Blocks a virtual key. Apps that use it get an error until keys.unblock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.keys.block({ key: 'e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Id of the key: the hash that keys.list gives as token. Never the key itself |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| number \| null` | No | — |
+| `token` | `string \| number \| null` | No | — |
+| `key_name` | `string \| number \| null` | No | — |
+| `key_alias` | `string \| number \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `total_spend` | `number \| string \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `expires` | `string \| number \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `aliases` | `Record<string, JsonValue> \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `rpm_limit` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `allowed_cache_controls` | `JsonValue[] \| null` | No | — |
+| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_ips` | `JsonValue[] \| null` | No | — |
+| `key_type` | `string \| number \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `budget_fallbacks` | `Record<string, JsonValue> \| null` | No | — |
+| `soft_budget_cooldown` | `boolean \| number \| string \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `settings_updated_at` | `string \| number \| null` | No | — |
+| `access_group_ids` | `JsonValue[] \| null` | No | — |
+| `rotation_count` | `number \| string \| null` | No | — |
+| `auto_rotate` | `boolean \| number \| string \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## create
+
+`keys.create`
+
+Makes a virtual key from a value you choose. Whoever has it can spend money through the proxy, up to its budget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.keys.create({
+	key: 'sk-made-up-value-0123456789abcdef',
+	key_alias: 'reports',
+	models: ['demo-chat'],
+	max_budget: 50,
+	duration: '90d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The value of the new key, which you choose: sk- and at least 24 random letters and digits. Keep it, because no reply shows it again |
+| `key_alias` | `string` | Yes | Name, which no other key has |
+| `models` | `string[]` | Yes | Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team |
+| `max_budget` | `number \| null` | Yes | Most the key can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
+| `rpm_limit` | `number \| null` | No | Requests a minute. null means no limit, 0 means none are let through |
+| `tpm_limit` | `number \| null` | No | Tokens a minute. null means no limit, 0 means none are let through |
+| `duration` | `string \| null` | Yes | How long the key works. null means until someone deletes it (24h, 7d or 1mo) |
+| `max_parallel_requests` | `number \| null` | No | Requests at the same time. null means no limit |
+| `metadata` | `Record<string, JsonValue>` | No | Your own notes as names with values. No secrets, because the members can read them |
+| `user_id` | `string` | No | User the key belongs to, from users.list |
+| `team_id` | `string` | No | Team the key belongs to, from teams.list. The limits of the team count too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_alias` | `string \| number \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `rpm_limit` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `allowed_cache_controls` | `JsonValue[] \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `budget_fallbacks` | `Record<string, JsonValue> \| null` | No | — |
+| `aliases` | `Record<string, JsonValue> \| null` | No | — |
+| `key` | `string \| number \| null` | No | — |
+| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_ips` | `JsonValue[] \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `access_group_ids` | `JsonValue[] \| null` | No | — |
+| `key_name` | `string \| number \| null` | No | — |
+| `key_type` | `string \| number \| null` | No | — |
+| `expires` | `string \| number \| null` | No | — |
+| `token_id` | `string \| number \| null` | No | — |
+| `token` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createServiceAccount
+
+`keys.createServiceAccount`
+
+Makes a virtual key for a team that belongs to no person, from a value you choose. It keeps working when people leave.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.keys.createServiceAccount({
+	team_id: 'cb20b53b-33c3-492b-a94b-c443bc441378',
+	key: 'sk-made-up-value-0123456789abcdef',
+	key_alias: 'reports',
+	models: ['demo-chat'],
+	max_budget: 50,
+	duration: '90d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team the key belongs to, from teams.list |
+| `key` | `string` | Yes | The value of the new key, which you choose: sk- and at least 24 random letters and digits. Keep it, because no reply shows it again |
+| `key_alias` | `string` | Yes | Name, which no other key has |
+| `models` | `string[]` | Yes | Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team |
+| `max_budget` | `number \| null` | Yes | Most the key can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
+| `rpm_limit` | `number \| null` | No | Requests a minute. null means no limit, 0 means none are let through |
+| `tpm_limit` | `number \| null` | No | Tokens a minute. null means no limit, 0 means none are let through |
+| `duration` | `string \| null` | Yes | How long the key works. null means until someone deletes it (24h, 7d or 1mo) |
+| `max_parallel_requests` | `number \| null` | No | Requests at the same time. null means no limit |
+| `metadata` | `Record<string, JsonValue>` | No | Your own notes as names with values. No secrets, because the members can read them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_alias` | `string \| number \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `allowed_cache_controls` | `JsonValue[] \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `budget_fallbacks` | `Record<string, JsonValue> \| null` | No | — |
+| `aliases` | `Record<string, JsonValue> \| null` | No | — |
+| `key` | `string \| number \| null` | No | — |
+| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_ips` | `JsonValue[] \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `access_group_ids` | `JsonValue[] \| null` | No | — |
+| `key_name` | `string \| number \| null` | No | — |
+| `key_type` | `string \| number \| null` | No | — |
+| `token_id` | `string \| number \| null` | No | — |
+| `token` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`keys.delete`
+
+Deletes virtual keys for good. Apps that use them stop working at once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.keys.delete({
+	keys: ['e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `string[]` | Yes | Ids of the keys, from keys.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_keys` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## get
+
+`keys.get`
+
+Gives one virtual key with its limits, state and spend, a deleted one too. The key itself is not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.keys.get({ key: 'e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Id of the key: the hash that keys.list gives as token. Never the key itself |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  key_id?: string | number | null,
+  key_name?: string | number | null,
+  key_alias?: string | number | null,
+  soft_budget_cooldown?: boolean | number | string | null,
+  spend?: number | string | null,
+  total_spend?: number | string | null,
+  expires?: string | number | null,
+  models?: (string | number)[] | null,
+  aliases?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  router_settings?: JsonValue | null,
+  user_id?: string | number | null,
+  team_id?: string | number | null,
+  permissions?: Record<string, JsonValue> | null,
+  metadata?: Record<string, JsonValue> | null,
+  rpm_limit?: number | string | null,
+  max_budget?: number | string | null,
+  budget_duration?: string | number | null,
+  budget_reset_at?: string | number | null,
+  allowed_cache_controls?: JsonValue[] | null,
+  allowed_routes?: JsonValue[] | null,
+  allowed_ips?: JsonValue[] | null,
+  key_type?: string | number | null,
+  access_group_ids?: JsonValue[] | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  budget_fallbacks?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  updated_at?: string | number | null,
+  updated_by?: string | number | null,
+  settings_updated_at?: string | number | null,
+  rotation_count?: number | string | null,
+  auto_rotate?: boolean | number | string | null,
+  status?: string | number | null,
+  blocked?: boolean | number | string | null,
+  last_active?: string | number | null,
+  id?: string | number | null,
+  deleted_at?: string | number | null,
+  deleted_by?: string | number | null,
+  deleted_by_api_key?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`keys.list`
+
+Lists the virtual keys with their name, limits and spend. The keys themselves are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.keys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page, up to 100. Left out, 10 |
+| `user_id` | `string` | No | Only this user, from users.list |
+| `team_id` | `string` | No | Only this team, from teams.list |
+| `key_alias` | `string` | No | Only keys with this name |
+| `search` | `string` | No | Part of the name or id |
+| `status` | `active \| expired \| revoked \| deleted` | No | Only keys in this state. revoked gives the blocked ones. Left out, all but the deleted ones |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  key_id?: string | number | null,
+  token?: string | number | null,
+  key_name?: string | number | null,
+  key_alias?: string | number | null,
+  spend?: number | string | null,
+  total_spend?: number | string | null,
+  models?: (string | number)[] | null,
+  aliases?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  team_id?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  allowed_cache_controls?: JsonValue[] | null,
+  allowed_routes?: JsonValue[] | null,
+  allowed_ips?: JsonValue[] | null,
+  key_type?: string | number | null,
+  permissions?: Record<string, JsonValue> | null,
+  model_spend?: Record<string, JsonValue> | null,
+  model_max_budget?: Record<string, JsonValue> | null,
+  budget_fallbacks?: Record<string, JsonValue> | null,
+  soft_budget_cooldown?: boolean | number | string | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  updated_at?: string | number | null,
+  updated_by?: string | number | null,
+  access_group_ids?: JsonValue[] | null,
+  rotation_count?: number | string | null,
+  auto_rotate?: boolean | number | string | null,
+  router_settings?: JsonValue | null,
+  team_models?: JsonValue[] | null,
+  team_blocked?: boolean | number | string | null,
+  is_session_token?: boolean | number | string | null,
+  max_budget?: number | string | null,
+  expires?: string | number | null,
+  user_id?: string | number | null,
+  rpm_limit?: number | string | null,
+  budget_duration?: string | number | null,
+  budget_reset_at?: string | number | null,
+  blocked?: boolean | number | string | null,
+  settings_updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetSpend
+
+`keys.resetSpend`
+
+Lowers what counts as spent on a virtual key, so that it can spend again. The request log stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.litellm.api.keys.resetSpend({ key: 'e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4', reset_to: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Id of the key: the hash that keys.list gives as token. Never the key itself |
+| `reset_to` | `number` | Yes | Amount to put in as spent, in US dollars. It cannot be more than was spent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_hash` | `string \| number \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `previous_spend` | `number \| string \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## unblock
+
+`keys.unblock`
+
+Lets a blocked virtual key work again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.keys.unblock({ key: 'e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Id of the key: the hash that keys.list gives as token. Never the key itself |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| number \| null` | No | — |
+| `token` | `string \| number \| null` | No | — |
+| `key_name` | `string \| number \| null` | No | — |
+| `key_alias` | `string \| number \| null` | No | — |
+| `soft_budget_cooldown` | `boolean \| number \| string \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `total_spend` | `number \| string \| null` | No | — |
+| `expires` | `string \| number \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `aliases` | `Record<string, JsonValue> \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `rpm_limit` | `number \| string \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `allowed_cache_controls` | `JsonValue[] \| null` | No | — |
+| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_ips` | `JsonValue[] \| null` | No | — |
+| `key_type` | `string \| number \| null` | No | — |
+| `policies` | `JsonValue[] \| null` | No | — |
+| `access_group_ids` | `JsonValue[] \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `budget_fallbacks` | `Record<string, JsonValue> \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `settings_updated_at` | `string \| number \| null` | No | — |
+| `rotation_count` | `number \| string \| null` | No | — |
+| `auto_rotate` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`keys.update`
+
+Changes the name, models, limits or end of a virtual key. Fields left out stay. It counts for the next request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.litellm.api.keys.update({ key: 'e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4', key_alias: 'reports-2027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Id of the key: the hash that keys.list gives as token. Never the key itself |
+| `key_alias` | `string` | No | New name, which no other key has |
+| `models` | `string[]` | No | Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team. The whole new list |
+| `max_budget` | `number \| null` | No | New limit for what the key can spend, in US dollars. null takes the limit away, 0 stops all spending |
+| `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
+| `rpm_limit` | `number \| null` | No | Requests a minute. null takes the limit away, 0 lets none through |
+| `tpm_limit` | `number \| null` | No | Tokens a minute. null takes the limit away, 0 lets none through |
+| `duration` | `string` | No | How long the key works from now on (24h, 7d or 1mo) |
+| `max_parallel_requests` | `number \| null` | No | Requests at the same time. null takes the limit away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number \| null` | No | — |
+| `key_id` | `string \| number \| null` | No | — |
+| `token` | `string \| number \| null` | No | — |
+| `key_name` | `string \| number \| null` | No | — |
+| `key_alias` | `string \| number \| null` | No | — |
+| `soft_budget_cooldown` | `boolean \| number \| string \| null` | No | — |
+| `spend` | `number \| string \| null` | No | — |
+| `total_spend` | `number \| string \| null` | No | — |
+| `expires` | `string \| number \| null` | No | — |
+| `models` | `(string \| number)[] \| null` | No | — |
+| `aliases` | `Record<string, JsonValue> \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `router_settings` | `JsonValue \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `rpm_limit` | `number \| string \| null` | No | — |
+| `max_budget` | `number \| string \| null` | No | — |
+| `budget_duration` | `string \| number \| null` | No | — |
+| `budget_reset_at` | `string \| number \| null` | No | — |
+| `allowed_cache_controls` | `JsonValue[] \| null` | No | — |
+| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_ips` | `JsonValue[] \| null` | No | — |
+| `key_type` | `string \| number \| null` | No | — |
+| `policies` | `JsonValue[] \| null` | No | — |
+| `access_group_ids` | `JsonValue[] \| null` | No | — |
+| `model_spend` | `Record<string, JsonValue> \| null` | No | — |
+| `model_max_budget` | `Record<string, JsonValue> \| null` | No | — |
+| `budget_fallbacks` | `Record<string, JsonValue> \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `settings_updated_at` | `string \| number \| null` | No | — |
+| `rotation_count` | `number \| string \| null` | No | — |
+| `auto_rotate` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

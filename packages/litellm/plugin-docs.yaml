@@ -1,0 +1,401 @@
+displayName: LiteLLM
+domain: litellm.ai
+description: 'Run your own LiteLLM proxy: virtual keys, teams, users, customers, models, budgets, tags, access groups,
+  fallbacks, guardrails and prompts, and see what is spent, by whom and on which model.'
+category: ai
+readmeAuthLine: Use the master key of your LiteLLM proxy, or a virtual key of a user with the role Proxy Admin.
+  The server address is the one your apps call, such as https://llm.example.org. Corsair has to reach it over HTTPS
+  from the internet.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://llm.example.org
+    api_key:
+      required: true
+      label: Master key or admin key
+      placeholder: sk-..., the master key or the key of a proxy admin
+  check:
+    op: models.list
+overviewNote: 'Use the master key of your LiteLLM proxy, or a virtual key of a user with the role Proxy Admin. The
+  server address is the one your apps call, such as https://llm.example.org. Corsair has to reach it over HTTPS
+  from the internet.
+
+
+  Tested with LiteLLM 1.115.1. The proxy needs a database for all of this, and STORE_MODEL_IN_DB for models, guardrails,
+  prompts and fallbacks. A key without an admin role sees only its own data. Secrets never come back: a virtual
+  key goes by its id, the hash that keys.list gives, and provider keys, passwords and headers are left out of every
+  reply. Money is in US dollars. Limits left at null mean no limit, and an empty list of models means every model,
+  so the operations here ask for both. Actions that need a LiteLLM Enterprise licence, such as organizations, projects,
+  spend reports, audit logs and key rotation, are not covered.
+
+
+  [LiteLLM API reference](https://docs.litellm.ai/docs/simple_proxy)'
+examples:
+  read:
+    path: spend.getDaily
+    title: See what was spent this week
+    args:
+      start_date: '2026-12-14'
+      end_date: '2026-12-20'
+  write:
+    path: budgets.create
+    title: Prepare a monthly budget
+    args:
+      budget_id: trial-customers
+      max_budget: 25
+      budget_duration: 30d
+apiExamples:
+  models.list:
+    args: {}
+  models.listDeployments:
+    args: {}
+  models.listDeprecations:
+    args: {}
+  models.getGroups:
+    args: {}
+  credentials.list:
+    args: {}
+  credentials.delete:
+    args:
+      credential_name: openai-main
+  health.listChecks:
+    args: {}
+  health.listLatest:
+    args: {}
+  keys.create:
+    args:
+      key: sk-made-up-value-0123456789abcdef
+      key_alias: reports
+      models:
+      - demo-chat
+      max_budget: 50
+      duration: 90d
+  keys.createServiceAccount:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+      key: sk-made-up-value-0123456789abcdef
+      key_alias: reports
+      models:
+      - demo-chat
+      max_budget: 50
+      duration: 90d
+  keys.update:
+    args:
+      key: e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4
+      key_alias: reports-2027
+  keys.delete:
+    args:
+      keys:
+      - e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4
+  keys.get:
+    args:
+      key: e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4
+  keys.resetSpend:
+    args:
+      key: e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4
+      reset_to: 0
+  keys.list:
+    args: {}
+  keys.block:
+    args:
+      key: e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4
+  keys.unblock:
+    args:
+      key: e91a01e114c4ba7507581d76b356de62a55c6f469e123226fd5e1350198559e4
+  users.create:
+    args:
+      user_role: internal_user
+      models:
+      - demo-chat
+      max_budget: 50
+  users.get:
+    args:
+      user_id: u-kim
+  users.update:
+    args:
+      user_id: u-kim
+      user_email: kim@example.org
+  users.setRole:
+    args:
+      user_id: u-kim
+      user_role: internal_user
+  users.list:
+    args: {}
+  users.delete:
+    args:
+      user_ids:
+      - u-kim
+  spend.getDaily:
+    args:
+      start_date: '2026-12-14'
+      end_date: '2026-12-20'
+  spend.getTotal:
+    args:
+      start_date: '2026-12-14'
+      end_date: '2026-12-20'
+  teams.create:
+    args:
+      team_alias: Docs
+      models:
+      - demo-chat
+      max_budget: 50
+  teams.update:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+      team_alias: Docs and support
+  teams.addMembers:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+      member:
+      - user_id: u-kim
+      max_budget_in_team: 10
+  teams.removeMember:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+      user_id: u-kim
+  teams.updateMember:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+      user_id: u-kim
+      max_budget_in_team: 10
+  teams.delete:
+    args:
+      team_ids:
+      - cb20b53b-33c3-492b-a94b-c443bc441378
+  teams.get:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+  teams.block:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+  teams.unblock:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+  teams.list:
+    args: {}
+  teams.addModels:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+      models:
+      - demo-chat
+  teams.removeModels:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+      models:
+      - demo-chat
+  spend.getDailyByTeam:
+    args:
+      start_date: '2026-12-14'
+      end_date: '2026-12-20'
+  spend.getTeamByUser:
+    args:
+      team_ids:
+      - cb20b53b-33c3-492b-a94b-c443bc441378
+      start_date: '2026-12-14'
+      end_date: '2026-12-20'
+  customers.block:
+    args:
+      user_ids:
+      - customer-17
+  customers.create:
+    args:
+      user_id: customer-17
+  customers.get:
+    args:
+      end_user_id: customer-17
+  customers.update:
+    args:
+      user_id: customer-17
+      alias: Kim at Example
+  customers.unblock:
+    args:
+      user_id: customer-17
+  customers.delete:
+    args:
+      user_ids:
+      - customer-17
+  customers.list:
+    args: {}
+  spend.getDailyByCustomer:
+    args:
+      start_date: '2026-12-14'
+      end_date: '2026-12-20'
+  budgets.list:
+    args: {}
+  teams.listMembers:
+    args:
+      team_id: cb20b53b-33c3-492b-a94b-c443bc441378
+  spend.listRequests:
+    args:
+      start_date: '2026-12-14T00:00:00Z'
+      end_date: '2026-12-20T00:00:00Z'
+  budgets.create:
+    args:
+      budget_id: trial-customers
+      max_budget: 50
+  budgets.update:
+    args:
+      budget_id: trial-customers
+      max_budget: 50
+  budgets.get:
+    args:
+      budgets:
+      - trial-customers
+  budgets.delete:
+    args:
+      id: trial-customers
+  models.update:
+    args:
+      model_id: 287b28f5-8cc0-4d7c-8f67-093106c167b5
+      litellm_params:
+        rpm: 300
+  models.block:
+    args:
+      model_id: 287b28f5-8cc0-4d7c-8f67-093106c167b5
+  models.unblock:
+    args:
+      model_id: 287b28f5-8cc0-4d7c-8f67-093106c167b5
+  models.delete:
+    args:
+      id: 287b28f5-8cc0-4d7c-8f67-093106c167b5
+  models.create:
+    args:
+      model_name: demo-chat
+      litellm_params:
+        model: openai/gpt-4o
+        custom_llm_provider: openai
+        litellm_credential_name: openai-main
+        rpm: 500
+        tpm: 200000
+        input_cost_per_token: 2.5e-06
+        output_cost_per_token: 1.0e-05
+        timeout: 60
+  tags.create:
+    args:
+      name: blue
+  tags.update:
+    args:
+      name: blue
+      description: Requests of the blue release
+  tags.get:
+    args:
+      names:
+      - blue
+  tags.list:
+    args: {}
+  tags.delete:
+    args:
+      name: blue
+  spend.getDailyByTag:
+    args:
+      start_date: '2026-12-14'
+      end_date: '2026-12-20'
+  spend.estimate:
+    args:
+      model: gpt-4o
+      input_tokens: 1000
+      output_tokens: 500
+  fallbacks.set:
+    args:
+      model: demo-chat
+      fallback_models:
+      - demo-small
+      fallback_type: general
+  fallbacks.get:
+    args:
+      model: demo-chat
+      fallback_type: general
+  fallbacks.delete:
+    args:
+      model: demo-chat
+      fallback_type: general
+  guardrails.createFilter:
+    args:
+      guardrail_name: no-mail-addresses
+      mode: pre_call
+      default_on: false
+      patterns:
+      - pattern_type: prebuilt
+        pattern_name: email
+        action: BLOCK
+  guardrails.test:
+    args:
+      guardrail_name: no-mail-addresses
+      text: Write to kim@example.org
+  guardrails.getUsage:
+    args: {}
+  guardrails.get:
+    args:
+      guardrail_id: 3e16a65b-3e1e-4b55-a4df-249c60dbb54d
+  guardrails.update:
+    args:
+      guardrail_id: 3e16a65b-3e1e-4b55-a4df-249c60dbb54d
+      guardrail_name: no-mail-addresses
+  guardrails.setFilterRules:
+    args:
+      guardrail_id: 3e16a65b-3e1e-4b55-a4df-249c60dbb54d
+      patterns:
+      - pattern_type: prebuilt
+        pattern_name: email
+        action: MASK
+      blocked_words:
+      - keyword: secret project
+        action: BLOCK
+  guardrails.delete:
+    args:
+      guardrail_id: 3e16a65b-3e1e-4b55-a4df-249c60dbb54d
+  guardrails.list:
+    args: {}
+  policies.list:
+    args: {}
+  prompts.create:
+    args:
+      prompt_id: greeting
+      dotprompt_content: '---
+
+        model: demo-chat
+
+        ---
+
+        User: Say hello to {{name}}'
+  prompts.list:
+    args: {}
+  prompts.get:
+    args:
+      prompt_id: greeting
+  prompts.update:
+    args:
+      prompt_id: greeting
+      dotprompt_content: '---
+
+        model: demo-chat
+
+        ---
+
+        User: Say hello to {{name}}'
+  prompts.delete:
+    args:
+      prompt_id: greeting
+  prompts.listVersions:
+    args:
+      prompt_id: greeting
+  accessGroups.list:
+    args: {}
+  accessGroups.create:
+    args:
+      access_group_name: fast-models
+      access_model_names:
+      - demo-chat
+  accessGroups.get:
+    args:
+      access_group_id: 0d4d88b7-a602-4ff5-bfbe-95a7d1b8a678
+  accessGroups.update:
+    args:
+      access_group_id: 0d4d88b7-a602-4ff5-bfbe-95a7d1b8a678
+      access_group_name: fast-models
+  accessGroups.delete:
+    args:
+      access_group_id: 0d4d88b7-a602-4ff5-bfbe-95a7d1b8a678
