@@ -1,0 +1,1026 @@
+---
+title: "Windmill API: Jobs"
+sidebarTitle: "Jobs"
+description: "Windmill API reference for Jobs: 25 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`jobs.cancel`
+
+Stops a waiting or running run. What it has done already stays done. changed is false when it had finished before. Stopping a step makes its flow fail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.jobs.cancel({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+| `reason` | `string` | No | Why, shown with the run |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## cancelMany
+
+`jobs.cancelMany`
+
+Stops several waiting or running runs. cancelled holds the ids Windmill answered for; one that had finished before is among them. Runs a schedule started are never stopped here, and are named in left_out: use jobs.cancel for them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.jobs.cancelMany({
+	job_ids: ['01a2ac95-ca6f-a37a-2759-f193f5c0aca7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_ids` | `string[]` | Yes | Runs to stop, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cancelled` | `(string \| number)[] \| null` | No | — |
+| `left_out` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## countCompleted
+
+`jobs.countCompleted`
+
+Counts finished runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.countCompleted({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed_after_s_ago` | `number` | No | Only runs that finished in the last so many seconds |
+| `success` | `boolean` | No | Only runs that did or did not work |
+| `tags` | `string` | No | Worker tags, with commas between them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## countQueue
+
+`jobs.countQueue`
+
+Counts the runs that wait or are under way, and the suspended ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.countQueue({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_length` | `number \| string` | Yes | — |
+| `suspended` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## deleteContent
+
+`jobs.deleteContent`
+
+Deletes the arguments, result and logs of one finished run, for admins. The run itself stays in the list, the steps of a flow keep theirs, and log files on disk or in storage stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.jobs.deleteContent({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `started_at` | `string \| number \| null` | No | — |
+| `completed_at` | `string \| number \| null` | No | — |
+| `duration_ms` | `number \| string \| null` | No | — |
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `script_hash` | `string \| number \| null` | No | — |
+| `script_path` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string` | Yes | — |
+| `canceled` | `boolean \| number \| string \| null` | No | — |
+| `job_kind` | `string \| number \| null` | No | — |
+| `permissioned_as` | `string \| number \| null` | No | — |
+| `is_flow_step` | `boolean \| number \| string \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `is_skipped` | `boolean \| number \| string \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `visible_to_owner` | `boolean \| number \| string \| null` | No | — |
+| `mem_peak` | `number \| string \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `is_retry` | `boolean \| number \| string \| null` | No | — |
+| `resolved` | `boolean \| number \| string \| null` | No | — |
+| `resolved_at` | `string \| number \| null` | No | — |
+| `resolution_note` | `string \| number \| null` | No | — |
+| `resolved_automatically` | `boolean \| number \| string \| null` | No | — |
+| `trigger_kind` | `string \| number \| null` | No | — |
+| `worker` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## forceCancel
+
+`jobs.forceCancel`
+
+Ends a run that does not react to jobs.cancel. Its code can go on for a while on the worker. Windmill ends a whole flow this way, so a step of a flow that is still going is refused: give the flow run.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.jobs.forceCancel({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+| `reason` | `string` | No | Why, shown with the run |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Gives one run: status, arguments, result, who started it and, for a flow, where each step stands. Logs are in jobs.getLogs.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.get({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number \| null` | No | — |
+| `workspace_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `started_at` | `string \| number \| null` | No | — |
+| `completed_at` | `string \| number \| null` | No | — |
+| `duration_ms` | `number \| string \| null` | No | — |
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `script_path` | `string \| number \| null` | No | — |
+| `args` | `JsonValue \| null` | No | — |
+| `result` | `JsonValue \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `canceled` | `boolean \| number \| string \| null` | No | — |
+| `job_kind` | `string \| number \| null` | No | — |
+| `permissioned_as` | `string \| number \| null` | No | — |
+| `is_flow_step` | `boolean \| number \| string \| null` | No | — |
+| `is_skipped` | `boolean \| number \| string \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `visible_to_owner` | `boolean \| number \| string \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `is_retry` | `boolean \| number \| string \| null` | No | — |
+| `resolved` | `boolean \| number \| string \| null` | No | — |
+| `worker` | `string \| number \| null` | No | — |
+| `parent_job` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `mem_peak` | `number \| string \| null` | No | — |
+| `raw_code` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getArguments
+
+`jobs.getArguments`
+
+Gives the arguments of a run.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.getArguments({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `args` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getFlowLogs
+
+`jobs.getFlowLogs`
+
+Gives the logs of all steps of a flow run.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.getFlowLogs({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getFlowResults
+
+`jobs.getFlowResults`
+
+Gives the status of every step of a flow run, with the start of its result.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.getFlowResults({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+| `max_result_len` | `number` | No | Most characters of each result to give, up to 30000. Left out, 2000 |
+| `step` | `string` | No | Only this step, such as b, or b[12]/c for step c in the 12th round of loop b |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  job_id?: string | number | null,
+  label?: string | number | null,
+  kind?: string | number | null,
+  step_path?: string | number | null,
+  depth?: number | string | null,
+  sibling_index?: number | string | null,
+  sibling_count?: number | string | null,
+  status?: string | number | null,
+  success?: boolean | number | string | null,
+  duration_ms?: number | string | null,
+  started_at?: string | number | null,
+  result_prefix?: string | number | null,
+  result_length?: number | string | null,
+  flow_step_id?: string | number | null,
+  parent_module_type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`jobs.getLogs`
+
+Gives the log of a run. It holds what the code printed.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.getLogs({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getResult
+
+`jobs.getResult`
+
+Gives the whole result of a finished run.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.getResult({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+Lists runs, waiting and running ones first, then the newest, with steps of flows and installs of packages unless you filter. For the next page, give the created_at of the last one as created_before; that one then comes again.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_by` | `string` | No | Username of the person who made or started it |
+| `label` | `string` | No | Only items with this label |
+| `parent_job` | `string` | No | Only the steps of this flow run |
+| `script_path_exact` | `string` | No | Path of the script or flow |
+| `script_path_start` | `string` | No | Only scripts and flows whose path starts with this |
+| `schedule_path` | `string` | No | Path of the schedule that started it |
+| `created_before` | `string` | No | Only runs created before this time |
+| `created_after` | `string` | No | Only runs created after this time |
+| `running` | `boolean` | No | true for runs that are under way, false for those that wait |
+| `job_kinds` | `string` | No | Kinds of run, with commas between them: script, flow, preview, dependencies |
+| `suspended` | `boolean` | No | true for flow runs that wait for an approval |
+| `tag` | `string` | No | Worker tag |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `trigger_kind` | `string` | No | What started it, such as schedule, http or webhook |
+| `has_null_parent` | `boolean` | No | true leaves out the steps of flows |
+| `status` | `success \| failure \| canceled \| skipped` | No | How it ended |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | number | null,
+  workspace_id?: string | number | null,
+  id?: string | number | null,
+  created_by?: string | number | null,
+  created_at?: string | number | null,
+  started_at?: string | number | null,
+  canceled?: boolean | number | string | null,
+  job_kind?: string | number | null,
+  permissioned_as?: string | number | null,
+  is_flow_step?: boolean | number | string | null,
+  email?: string | number | null,
+  visible_to_owner?: boolean | number | string | null,
+  tag?: string | number | null,
+  priority?: number | string | null,
+  is_retry?: boolean | number | string | null,
+  trigger_kind?: string | number | null,
+  worker?: string | number | null,
+  script_path?: string | number | null,
+  script_hash?: string | number | null,
+  labels?: (string | number)[] | null,
+  completed_at?: string | number | null,
+  duration_ms?: number | string | null,
+  success?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  language?: string | number | null,
+  is_skipped?: boolean | number | string | null,
+  mem_peak?: number | string | null,
+  resolved?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listQueue
+
+`jobs.listQueue`
+
+Lists runs that wait, run or are planned for later, such as the next run of each schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.listQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_by` | `string` | No | Username of the person who made or started it |
+| `script_path_exact` | `string` | No | Path of the script or flow |
+| `script_path_start` | `string` | No | Only scripts and flows whose path starts with this |
+| `schedule_path` | `string` | No | Path of the schedule that started it |
+| `scheduled_for_before_now` | `boolean` | No | true leaves out runs planned for later |
+| `job_kinds` | `string` | No | Kinds of run, with commas between them: script, flow, preview, dependencies |
+| `suspended` | `boolean` | No | true for flow runs that wait for an approval |
+| `running` | `boolean` | No | true for runs that are under way, false for those that wait |
+| `tag` | `string` | No | Worker tag |
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  running?: boolean | number | string | null,
+  canceled?: boolean | number | string | null,
+  created_by?: string | number | null,
+  created_at?: string | number | null,
+  scheduled_for?: string | number | null,
+  job_kind?: string | number | null,
+  is_flow_step?: boolean | number | string | null,
+  email?: string | number | null,
+  suspend?: number | string | null,
+  tag?: string | number | null,
+  priority?: number | string | null,
+  workspace_id?: string | number | null,
+  started_at?: string | number | null,
+  script_hash?: string | number | null,
+  script_path?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecent
+
+`jobs.listRecent`
+
+Sums up the last 24 hours: each script and flow that ran, how often it failed, and its last runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.listRecent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string` | No | Only items in this folder |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `window_hours` | `number \| string \| null` | No | — |
+| `capped` | `boolean \| number \| string \| null` | No | — |
+| `total_runs` | `number \| string \| null` | No | — |
+| `failed_runs` | `number \| string \| null` | No | — |
+| `failing_items` | `number \| string \| null` | No | — |
+| `running_items` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `hidden_items` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  path?: string | number | null,
+  kind?: string | number | null,
+  summary?: string | number | null,
+  status?: string | number | null,
+  failed_runs?: number | string | null,
+  runs?: {
+    id?: string | number | null,
+    status?: string | number | null,
+    ran_at?: string | number | null,
+    duration_ms?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rerun
+
+`jobs.rerun`
+
+Starts finished runs again with the same arguments and the current version of their script or flow. Runs that wait or are under way, and runs of code that is not saved, are left out and named in left_out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.jobs.rerun({
+	job_ids: ['01a2ac95-ca6f-a37a-2759-f193f5c0aca7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_ids` | `string[]` | Yes | Finished runs of scripts and flows to start again, up to 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobIds` | `(string \| number)[] \| null` | No | — |
+| `left_out` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="left_out full type">
+
+```text
+{
+  id?: string | number | null,
+  reason?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`jobs.resolve`
+
+Marks failed or cancelled runs as dealt with.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.jobs.resolve({
+	job_ids: ['01a2ac95-ca6f-a37a-2759-f193f5c0aca7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_ids` | `string[]` | Yes | Failed or cancelled runs, up to 100 |
+| `note` | `string` | No | What was done about it. The Community Edition does not keep it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## runCode
+
+`jobs.runCode`
+
+Runs code that is not saved as a script, on a worker of the server and with your rights, and gives the id of the run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.jobs.runCode({ content: 'export async function main(order: number) {\n	return { order };\n}', language: 'bun' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | Yes | The code to run. It is not saved |
+| `language` | `bun \| python3 \| bunnative \| nativets \| deno \| go \| bash \| powershell \| postgresql \| mysql \| bigquery \| snowflake \| mssql \| oracledb \| duckdb \| graphql \| php \| rust \| csharp \| java \| ruby \| rlang \| nu` | Yes | Language. bun is TypeScript |
+| `args` | `Record<string, JsonValue>` | No | Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill |
+| `tag` | `string` | No | Worker tag to run it on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## runFlow
+
+`jobs.runFlow`
+
+Runs a flow and gives the id of the run, without waiting for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.jobs.runFlow({ path: 'f/shop/new_order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Flow, from flows.list |
+| `scheduled_for` | `string` | No | Run at this time instead of now |
+| `tag` | `string` | No | Worker tag |
+| `args` | `Record<string, JsonValue>` | No | Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## runFlowSteps
+
+`jobs.runFlowSteps`
+
+Runs a flow that is not saved, with your rights, and gives the id of the run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.jobs.runFlowSteps({
+	value: {
+		modules: [{
+			id: 'a',
+			summary: 'Send it',
+			value: {
+				type: 'script',
+				path: 'f/shop/send_invoice',
+				input_transforms: {
+					order: { type: 'javascript', expr: 'flow_input.order' },
+				},
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object` | Yes | The flow to run. It is not saved |
+| `args` | `Record<string, JsonValue>` | No | Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill |
+| `tag` | `string` | No | Worker tag to run it on |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  modules: {
+    id: string,
+    summary?: string,
+    value: {
+      type: script | rawscript | flow | identity | forloopflow | whileloopflow | branchone | branchall | trycatch | aiagent | aidecision
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## runScript
+
+`jobs.runScript`
+
+Runs a script and gives the id of the run, without waiting for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.jobs.runScript({ path: 'f/shop/send_invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Script, from scripts.list |
+| `scheduled_for` | `string` | No | Run at this time instead of now |
+| `tag` | `string` | No | Worker tag |
+| `args` | `Record<string, JsonValue>` | No | Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## runScriptVersion
+
+`jobs.runScriptVersion`
+
+Runs one version of a script and gives the id of the run, without waiting for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.jobs.runScriptVersion({ hash: 'b35be182dd19cbcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | Version, from scripts.listVersions |
+| `scheduled_for` | `string` | No | Run at this time instead of now |
+| `tag` | `string` | No | Worker tag |
+| `args` | `Record<string, JsonValue>` | No | Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## startNow
+
+`jobs.startNow`
+
+Starts a run that is planned for later now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.jobs.startNow({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## unresolve
+
+`jobs.unresolve`
+
+Marks failed or cancelled runs as open again.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.jobs.unresolve({
+	job_ids: ['01a2ac95-ca6f-a37a-2759-f193f5c0aca7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_ids` | `string[]` | Yes | Runs to mark as open again, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## waitForResult
+
+`jobs.waitForResult`
+
+Waits for a run to finish and gives its result. When it is still going after the wait, completed is false: call it again.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.jobs.waitForResult({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+| `wait_seconds` | `number` | No | How long to wait, up to 20. Left out, 10 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `result` | `JsonValue \| null` | No | — |
+| `started` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,137 @@
+---
+title: "Windmill API: Approvals"
+sidebarTitle: "Approvals"
+description: "Windmill API reference for Approvals: 3 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answer
+
+`approvals.answer`
+
+Approves or refuses a waiting flow run. It goes on once it has all the approvals it needs, see required_approvals in approvals.list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.approvals.answer({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7', approved: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+| `approved` | `boolean` | Yes | true gives this approval, false ends the flow |
+| `payload` | `Record<string, JsonValue>` | No | What to give to the next step, as the form of the approval asks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`approvals.get`
+
+Gives what a waiting flow run asks for, and who answered already.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.approvals.get({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Run, from jobs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | — |
+| `form_schema` | `object \| null` | No | — |
+| `can_approve` | `boolean \| number \| string \| null` | No | — |
+| `user_auth_required` | `boolean \| number \| string \| null` | No | — |
+| `hide_cancel` | `boolean \| number \| string \| null` | No | — |
+| `skin` | `string \| number \| null` | No | — |
+| `flow_summary` | `string \| number \| null` | No | — |
+| `required_events` | `number \| string \| null` | No | — |
+| `approvers` | `JsonValue[] \| null` | No | — |
+| `view_token` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_schema full type">
+
+```text
+{
+  schema?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`approvals.list`
+
+Lists up to 100 flow runs that wait for an approval this person can give.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.approvals.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvals` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approvals full type">
+
+```text
+{
+  job_id?: string | number | null,
+  flow_path?: string | number | null,
+  flow_summary?: string | number | null,
+  step_id?: string | number | null,
+  started_by?: string | number | null,
+  created_at?: string | number | null,
+  approvals?: number | string | null,
+  required_approvals?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

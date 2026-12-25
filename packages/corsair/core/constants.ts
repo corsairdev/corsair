@@ -1886,6 +1886,7 @@ export const BaseProviders = [
 	'wikidata',
 	'wikijs',
 	'wikipedia',
+	'windmill',
 	'winstonai',
 	'wise',
 	'wisprflow',
@@ -3845,6 +3846,7 @@ export const ProviderDisplayNames = {
 	wikidata: 'Wikidata',
 	wikijs: 'Wiki.js',
 	wikipedia: 'Wikipedia',
+	windmill: 'Windmill',
 	winstonai: 'Winston AI',
 	wise: 'Wise',
 	wisprflow: 'Wispr Flow',
@@ -5811,6 +5813,7 @@ export type AllProviders =
 	| 'wikidata'
 	| 'wikijs'
 	| 'wikipedia'
+	| 'windmill'
 	| 'winstonai'
 	| 'wise'
 	| 'wisprflow'

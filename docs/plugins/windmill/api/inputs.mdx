@@ -1,0 +1,230 @@
+---
+title: "Windmill API: Inputs"
+sidebarTitle: "Inputs"
+description: "Windmill API reference for Inputs: 6 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inputs.create`
+
+Saves arguments for a script or flow under a name.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.inputs.create({
+	runnable_id: 'f/shop/send_invoice',
+	runnable_type: 'ScriptPath',
+	name: 'January run',
+	args: { order: 1042 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runnable_id` | `string` | Yes | Path of the script or flow |
+| `runnable_type` | `ScriptPath \| FlowPath` | Yes | Kind of item |
+| `name` | `string` | Yes | Name |
+| `args` | `Record<string, JsonValue>` | Yes | Arguments by name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`inputs.delete`
+
+Deletes a saved input of yours for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.inputs.delete({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Saved input, from inputs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getArguments
+
+`inputs.getArguments`
+
+Gives the arguments of a saved input.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.inputs.getArguments({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Saved input, from inputs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `args` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## list
+
+`inputs.list`
+
+Lists saved inputs of a script or flow: arguments kept under a name.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.inputs.list({ runnable_id: 'f/shop/send_invoice', runnable_type: 'ScriptPath' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runnable_id` | `string` | Yes | Path of the script or flow |
+| `runnable_type` | `ScriptPath \| FlowPath` | Yes | Kind of item |
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  is_public?: boolean | number | string | null,
+  success?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsed
+
+`inputs.listUsed`
+
+Lists the last inputs a script or flow was run with.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.inputs.listUsed({ runnable_id: 'f/shop/send_invoice', runnable_type: 'ScriptPath' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runnable_id` | `string` | Yes | Path of the script or flow |
+| `runnable_type` | `ScriptPath \| FlowPath` | Yes | Kind of item |
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  is_public?: boolean | number | string | null,
+  success?: boolean | number | string | null,
+  resolved?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inputs.update`
+
+Renames a saved input of yours, or shows it to everyone who can see the script or flow, or to nobody else. One of someone else stays as it is.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.inputs.update({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7', name: 'January run', is_public: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Saved input, from inputs.list |
+| `name` | `string` | Yes | Name |
+| `is_public` | `boolean` | Yes | true shows it to everyone who can see the script or flow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

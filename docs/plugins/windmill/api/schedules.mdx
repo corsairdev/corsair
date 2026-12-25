@@ -1,0 +1,361 @@
+---
+title: "Windmill API: Schedules"
+sidebarTitle: "Schedules"
+description: "Windmill API reference for Schedules: 9 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Adds a schedule that runs a script or flow with your rights. In a folder with an identity of its own, an admin's schedule runs as that one: permissioned_as shows it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.schedules.create({
+	path: 'f/shop/weekly_report',
+	schedule: '0 0 9 * * MON-FRI',
+	timezone: 'Europe/Paris',
+	script_path: 'f/shop/send_invoice',
+	is_flow: false,
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to save it at |
+| `schedule` | `string` | Yes | When it runs, in six fields that start with seconds. Weekdays are written as MON to SUN |
+| `timezone` | `string` | Yes | Timezone the schedule is in |
+| `script_path` | `string` | Yes | Script or flow it runs |
+| `is_flow` | `boolean` | Yes | Whether script_path is a flow |
+| `enabled` | `boolean` | Yes | Start at once. false saves it switched off |
+| `args` | `Record<string, JsonValue>` | No | Arguments of every run. They replace all the arguments it had |
+| `summary` | `string` | No | Short title |
+| `description` | `string` | No | Longer description, in Markdown |
+| `no_flow_overlap` | `boolean` | No | Skip a run while the one before is still going |
+| `paused_until` | `string \| null` | No | Hold runs back until this time. null ends the pause |
+| `on_failure` | `string \| null` | No | What to run when a run fails, with script/ or flow/ before the path. null removes it |
+| `labels` | `string[]` | No | Labels. They replace the ones it had |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `permissioned_as` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`schedules.delete`
+
+Moves a schedule to the trash. The script or flow stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.schedules.delete({ path: 'f/shop/weekly_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Schedule, from schedules.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## exists
+
+`schedules.exists`
+
+Tells whether there is a schedule at a path.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.schedules.exists({ path: 'f/shop/weekly_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Schedule, from schedules.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`schedules.get`
+
+Gives one schedule with its arguments.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.schedules.get({ path: 'f/shop/weekly_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Schedule, from schedules.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `path` | `string \| number` | Yes | — |
+| `edited_by` | `string \| number \| null` | No | — |
+| `edited_at` | `string \| number \| null` | No | — |
+| `schedule` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `script_path` | `string \| number \| null` | No | — |
+| `is_flow` | `boolean \| number \| string \| null` | No | — |
+| `args` | `JsonValue \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `permissioned_as` | `string \| number \| null` | No | — |
+| `ws_error_handler_muted` | `boolean \| number \| string \| null` | No | — |
+| `no_flow_overlap` | `boolean \| number \| string \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `cron_version` | `string \| number \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `is_draft` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`schedules.list`
+
+Lists schedules.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `path` | `string` | No | Only schedules of this script or flow |
+| `is_flow` | `boolean` | No | true for those that run a flow, false for those that run a script |
+| `path_start` | `string` | No | Only paths that start with this, such as f/shop/ |
+| `broad_filter` | `string` | No | Text to find in any field |
+| `label` | `string` | No | Only items with this label |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  path?: string | number | null,
+  edited_by?: string | number | null,
+  edited_at?: string | number | null,
+  schedule?: string | number | null,
+  timezone?: string | number | null,
+  enabled?: boolean | number | string | null,
+  script_path?: string | number | null,
+  is_flow?: boolean | number | string | null,
+  summary?: string | number | null,
+  extra_perms?: JsonValue | null,
+  labels?: (string | number)[] | null,
+  is_draft?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWithRuns
+
+`schedules.listWithRuns`
+
+Lists schedules with their last 20 runs, to see which ones fail.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.schedules.listWithRuns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  path?: string | number | null,
+  jobs?: JsonValue[] | null,
+  late_run_streak?: number | string | null,
+  missed_occurrences?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`schedules.preview`
+
+Gives the next five times a schedule would run, in UTC. Nothing is saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.schedules.preview({ schedule: '0 0 9 * * MON-FRI', timezone: 'Europe/Paris' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `string` | Yes | When it runs, in six fields that start with seconds. Weekdays are written as MON to SUN |
+| `timezone` | `string` | Yes | Timezone the schedule is in |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## setEnabled
+
+`schedules.setEnabled`
+
+Switches a schedule on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.schedules.setEnabled({ path: 'f/shop/weekly_report', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Schedule, from schedules.list |
+| `enabled` | `boolean` | Yes | true switches it on, false off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`schedules.update`
+
+Changes a schedule. What you leave out stays as it is. A planned run is replaced by one at the new time. Who it runs as stays: when that is someone else, this needs an admin or a member of wm_deployers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.schedules.update({ path: 'f/shop/weekly_report', schedule: '0 0 9 * * MON-FRI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Schedule, from schedules.list |
+| `schedule` | `string` | No | When it runs, in six fields that start with seconds. Weekdays are written as MON to SUN |
+| `timezone` | `string` | No | Timezone the schedule is in |
+| `args` | `Record<string, JsonValue>` | No | Arguments of every run. They replace all the arguments it had |
+| `summary` | `string` | No | Short title |
+| `description` | `string` | No | Longer description, in Markdown |
+| `no_flow_overlap` | `boolean` | No | Skip a run while the one before is still going |
+| `paused_until` | `string \| null` | No | Hold runs back until this time. null ends the pause |
+| `on_failure` | `string \| null` | No | What to run when a run fails, with script/ or flow/ before the path. null removes it |
+| `labels` | `string[]` | No | Labels. They replace the ones it had |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

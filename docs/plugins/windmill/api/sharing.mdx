@@ -1,0 +1,107 @@
+---
+title: "Windmill API: Sharing"
+sidebarTitle: "Sharing"
+description: "Windmill API reference for Sharing: 3 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`sharing.add`
+
+Gives a person or group access to one item or folder, or changes the access they have.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.sharing.add({
+	path: 'f/shop/send_invoice',
+	kind: 'script',
+	owner: 'g/finance',
+	write: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| string` | Yes | Path of the item, or the name of the folder or group |
+| `kind` | `string \| number` | Yes | Kind of item. group_ is a group |
+| `owner` | `string` | Yes | Person or group |
+| `write` | `boolean` | Yes | true lets them change it, false only read or run it. For a group_, true makes them an admin of the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`sharing.get`
+
+Gives who has extra access to an item: true may change it, false may only read or run it.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.sharing.get({ path: 'f/shop/send_invoice', kind: 'script' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| string` | Yes | Path of the item, or the name of the folder or group |
+| `kind` | `string \| number` | Yes | Kind of item. group_ is a group |
+
+
+
+**Output:** `Record<string, boolean \| number \| string>`
+
+
+---
+
+## remove
+
+`sharing.remove`
+
+Takes away the extra access a person or group has to one item or folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.sharing.remove({ path: 'f/shop/send_invoice', kind: 'script', owner: 'g/finance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| string` | Yes | Path of the item, or the name of the folder or group |
+| `kind` | `string \| number` | Yes | Kind of item. group_ is a group |
+| `owner` | `string` | Yes | Person or group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
