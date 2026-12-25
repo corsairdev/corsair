@@ -20,19 +20,21 @@ overviewNote: 'In Virtuous CRM+, an administrator creates an API key with a perm
   A key works on the live data of one organization. Check which one with `organizations.getCurrent`.
 
 
-  Lists and queries take `skip` and `take` (at most 1,000) and return `total`. To build a query, read the `getQueryOptions`
-  operation of the same group first: it lists the parameters, operators and values you can filter by.
+  Queries and most lists take `skip` and `take` (at most 1,000) and return `total`. Short lists, such as types, come whole.
+  To build a query, read the `getQueryOptions` operation of the same group first: it lists the parameters, operators and values
+  you can filter by.
 
 
-  Reads show some dates and amounts as text, such as 9/15/2026. Send dates as 2026-09-15 and amounts as numbers.
+  Reads show some dates and amounts as text, such as 9/15/2026. Send dates as 2026-09-15.
 
 
   There are two ways to edit. `update` changes only what you send. `replace` writes the whole record and clears every field
   you leave out, so read the record first and send each value you want to keep.
 
 
-  Record a gift with `gifts.createTransaction`. Virtuous holds the transaction and matches it to a donor, a recurring gift
-  and a project, so the gift can take until the next day to appear.
+  Submit a gift with `gifts.createTransaction`. It is not a gift yet: Virtuous holds it until a nightly import creates it,
+  and someone may first have to review and run that import in Virtuous. Amounts of a transaction are text, such as "50.00".
+  Everywhere else they are numbers.
 
 
   Virtuous doesn''t document how its webhooks are signed, so events aren''t received here, but you can manage webhooks to
@@ -91,9 +93,6 @@ apiExamples:
   contacts.getByReference:
     args:
       referenceSource: Stripe
-      referenceId: cus_123
-  contacts.getByReferenceId:
-    args:
       referenceId: cus_123
   contacts.listByTag:
     args:
@@ -210,7 +209,7 @@ apiExamples:
   contacts.replaceCollection:
     args:
       contactId: 4821
-      customCollectionId: 4821
+      collectionInstanceId: 4821
       body:
         fields:
         - name: Bruce Wayne
@@ -218,7 +217,7 @@ apiExamples:
   contacts.removeCollection:
     args:
       contactId: 4821
-      customCollectionId: 4821
+      collectionInstanceId: 4821
   contacts.createTransaction:
     args:
       body:
@@ -305,18 +304,11 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        includeArchived: true
-        queryLocation:
-          topLatitude: 25.5
-          leftLongitude: 25.5
-          bottomLatitude: 25.5
-          rightLongitude: 25.5
         groups:
         - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
+          - parameter: Contact Type
+            operator: Is
+            value: Household
         sortBy: Id
         descending: true
   contacts.queryFull:
@@ -324,18 +316,11 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        includeArchived: true
-        queryLocation:
-          topLatitude: 25.5
-          leftLongitude: 25.5
-          bottomLatitude: 25.5
-          rightLongitude: 25.5
         groups:
         - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
+          - parameter: Contact Type
+            operator: Is
+            value: Household
         sortBy: Id
         descending: true
   contacts.listReceipts:
@@ -370,7 +355,7 @@ apiExamples:
         isDeceased: true
         deceasedDate: '2026-12-01T10:00:00'
         passion: Annual fund
-        avatarUrl: Annual fund
+        avatarUrl: https://example.org/bruce.jpg
         customFields:
         - name: Bruce Wayne
           value: Annual fund
@@ -410,7 +395,7 @@ apiExamples:
         isDeceased: true
         deceasedDate: '2026-12-01T10:00:00'
         passion: Annual fund
-        avatarUrl: Annual fund
+        avatarUrl: https://example.org/bruce.jpg
         customFields:
         - name: Bruce Wayne
           value: Annual fund
@@ -434,7 +419,7 @@ apiExamples:
   individuals.replaceCollection:
     args:
       contactIndividualId: 4821
-      customCollectionId: 4821
+      collectionInstanceId: 4821
       body:
         fields:
         - name: Bruce Wayne
@@ -453,12 +438,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   savedQueries.list:
@@ -614,12 +593,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   contactNotes.listTypes:
@@ -655,11 +628,11 @@ apiExamples:
       body:
         groups:
         - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
+          - parameter: Reference Source
+            operator: Is
+            value: Stripe
         sortBy: Id
+        descending: true
   tags.list:
     args:
       skip: 0
@@ -740,13 +713,8 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
+        descending: true
   tributes.create:
     args:
       body:
@@ -781,11 +749,6 @@ apiExamples:
     args:
       contactId: 4821
       descending: true
-      skip: 0
-      take: 25
-  gifts.listByReference:
-    args:
-      referenceId: cus_123
       skip: 0
       take: 25
   gifts.listPassthroughByContact:
@@ -998,7 +961,7 @@ apiExamples:
           stockTickerSymbol: Annual fund
           stockNumberOfShares: 1
           iraCustodian: Annual fund
-          submissionUrl: Annual fund
+          submissionUrl: https://example.org/bruce.jpg
           designations:
           - id: 1
             name: Bruce Wayne
@@ -1097,12 +1060,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   giftAsks.listByContact:
@@ -1163,12 +1120,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   plannedGifts.listByContact:
@@ -1185,7 +1136,7 @@ apiExamples:
       body:
         plannedGiftDate: '2026-12-01T10:00:00'
         plannedGiftType: Annual fund
-        frequency: Once|Monthly|Quarterly|Semiannually|Annually|Biennially
+        frequency: Monthly
         anticipatedAmount: 25.5
         anticipatedStartDate: '2026-12-01T10:00:00'
         numberOfOccurrences: 1
@@ -1208,7 +1159,7 @@ apiExamples:
         contactId: 1
         plannedGiftDate: '2026-12-01T10:00:00'
         plannedGiftType: Annual fund
-        frequency: Once|Monthly|Quarterly|Semiannually|Annually|Biennially
+        frequency: Monthly
         anticipatedAmount: 25.5
         anticipatedStartDate: '2026-12-01T10:00:00'
         numberOfOccurrences: 1
@@ -1231,12 +1182,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   pledges.listByContact:
@@ -1298,12 +1243,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   premiums.get:
@@ -1362,12 +1301,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   premiums.getQueryOptions:
@@ -1386,7 +1319,7 @@ apiExamples:
       recurringGiftId: 4821
       body:
         startDate: '2026-12-01T10:00:00'
-        frequency: Weekly|Bimonthly|Monthly|Quarterly|Semiannually|Annually|Biennially
+        frequency: Monthly
         amount: 25.5
         nextExpectedPaymentDate: '2026-12-01T10:00:00'
         anticipatedEndDate: '2026-12-01T10:00:00'
@@ -1407,7 +1340,7 @@ apiExamples:
       body:
         contactId: 1
         startDate: '2026-12-01T10:00:00'
-        frequency: Weekly|Bimonthly|Monthly|Quarterly|Semiannually|Annually|Biennially
+        frequency: Monthly
         amount: 25.5
         nextExpectedPaymentDate: '2026-12-01T10:00:00'
         anticipatedEndDate: '2026-12-01T10:00:00'
@@ -1438,12 +1371,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   recurringGifts.listPayments:
@@ -1495,12 +1422,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   communications.listByCampaign:
@@ -1535,6 +1456,9 @@ apiExamples:
     args:
       skip: 0
       take: 25
+      body:
+        sortBy: Id
+        descending: true
   communications.getQueryOptions:
     args: {}
   segments.listByContact:
@@ -1666,8 +1590,6 @@ apiExamples:
         onlineDisplayName: Annual fund
         description: Clean water for 200 homes
         financialNeedAmount: 25.5
-        beginningBalance: 25.5
-        currentBalance: 25.5
         type: Home Email
         startDate: '2026-12-01T10:00:00'
         endDate: '2026-12-01T10:00:00'
@@ -1694,12 +1616,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   projectExpenses.list:
@@ -1796,6 +1712,7 @@ apiExamples:
     args:
       skip: 0
       take: 25
+      descending: true
   events.list:
     args:
       skip: 0
@@ -1869,7 +1786,10 @@ apiExamples:
     args:
       filter: gala
   events.listTypes:
-    args: {}
+    args:
+      descending: true
+      skip: 0
+      take: 25
   events.listCustomFields:
     args: {}
   events.getQueryOptions:
@@ -1879,12 +1799,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   eventAttendees.list:
@@ -1934,12 +1848,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   eventOrganizers.list:
@@ -2043,12 +1951,6 @@ apiExamples:
       skip: 0
       take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
         descending: true
   volunteerOpportunities.list:
@@ -2120,15 +2022,11 @@ apiExamples:
     args: {}
   volunteerOpportunities.query:
     args:
+      skip: 0
+      take: 25
       body:
-        groups:
-        - conditions:
-          - parameter: Gift Date
-            operator: Between
-            value: '2024-01-01'
-            secondaryValue: '2024-12-31'
         sortBy: Id
-        descending: false
+        descending: true
   volunteers.list:
     args:
       volunteerOpportunityId: 4821
@@ -2154,7 +2052,12 @@ apiExamples:
   volunteers.getQueryOptions:
     args: {}
   volunteers.query:
-    args: {}
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
   volunteerAttendance.list:
     args:
       volunteerOpportunityId: 4821
@@ -2271,6 +2174,14 @@ apiExamples:
     args:
       skip: 0
       take: 25
+      body:
+        groups:
+        - conditions:
+          - parameter: Task Status
+            operator: Is
+            value: NotStarted
+        sortBy: Id
+        descending: true
   tasks.getQueryOptions:
     args: {}
   webhooks.get:

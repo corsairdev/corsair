@@ -102,7 +102,7 @@ await corsair.virtuous.api.references.get({ id: 4821 });
 
 `references.getQueryOptions`
 
-Returns the parameters and operators available for Contact Reference queries. Use these options when building conditions for Query Contact References. Filter parameters are Contact Id, Contact Individual Id, Reference Source, Reference Id, Create DateTime UTC, and Last Modified DateTime UTC. Id can be sorted but is not a filter. Do not assume an operator is supported unless it appears in this response.
+Returns the parameters and operators available for Contact Reference queries. Use these options when building conditions for references.query. Filter parameters are Contact Id, Contact Individual Id, Reference Source, Reference Id, Create DateTime UTC, and Last Modified DateTime UTC. Id can be sorted but is not a filter. Do not assume an operator is supported unless it appears in this response.
 
 **Risk:** `read`
 
@@ -157,7 +157,7 @@ await corsair.virtuous.api.references.getQueryOptions({});
 
 `references.query`
 
-Returns a paginated list of Contact References visible to the current user. Use Get Contact Reference Query Options to see supported filters and operators. Conditions in each group are combined with AND; groups are combined with OR. Id can be sorted but is not a filter. Sort by Id, Contact Id, Create DateTime UTC, or Last Modified DateTime UTC; an unsupported sortBy value falls back to Id. Archived contacts are excluded from results.
+Returns a paginated list of Contact References visible to the current user. Use references.getQueryOptions to see supported filters and operators. Conditions in each group are combined with AND; groups are combined with OR. Id can be sorted but is not a filter. Sort by Id, Contact Id, Create DateTime UTC, or Last Modified DateTime UTC; an unsupported sortBy value falls back to Id. Archived contacts are excluded from results.
 
 **Risk:** `read`
 
@@ -167,14 +167,10 @@ await corsair.virtuous.api.references.query({
 	take: 25,
 	body: {
 		groups: [{
-			conditions: [{
-				parameter: 'Gift Date',
-				operator: 'Between',
-				value: '2024-01-01',
-				secondaryValue: '2024-12-31',
-			}],
+			conditions: [{ parameter: 'Reference Source', operator: 'Is', value: 'Stripe' }],
 		}],
 		sortBy: 'Id',
+		descending: true,
 	},
 });
 ```

@@ -149,7 +149,42 @@ await corsair.virtuous.api.communications.getQueryOptions({});
 **Input:** _empty object_
 
 
-**Output:** `null`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | — |
+| `operatorOptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  parameter?: string | number | null,
+  type?: string | number | null,
+  operatorOptions?: {
+    operator?: string | number | null,
+    multipleValuesAllowed?: boolean | string | null,
+    valueRequired?: boolean | string | null
+  }[] | null,
+  valueOptions?: (string | number | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operatorOptions full type">
+
+```text
+{
+  operator?: string | number | null,
+  multipleValuesAllowed?: boolean | string | null,
+  valueRequired?: boolean | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -269,7 +304,11 @@ Query communications. communications.getQueryOptions lists what you can filter b
 **Risk:** `read`
 
 ```ts
-await corsair.virtuous.api.communications.query({ skip: 0, take: 25 });
+await corsair.virtuous.api.communications.query({
+	skip: 0,
+	take: 25,
+	body: { sortBy: 'Id', descending: true },
+});
 ```
 
 **Input**
@@ -278,10 +317,66 @@ await corsair.virtuous.api.communications.query({ skip: 0, take: 25 });
 |------|------|----------|-------------|
 | `skip` | `number` | No | How many records to skip. |
 | `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  groups?: {
+    conditions: {
+      parameter: string,
+      operator: string,
+      value?: string,
+      secondaryValue?: string,
+      values?: string[]
+    }[]
+  }[],
+  sortBy?: string,
+  descending?: boolean,
+  includeArchived?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `null`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  communicationId?: string | number | null,
+  name?: string | number | null,
+  campaignId?: string | number | null,
+  campaignName?: string | number | null,
+  channelType?: string | number | null,
+  communicationType?: string | number | null,
+  startDateTimeUtc?: string | number | null,
+  givingGoal?: number | string | number | null,
+  projectId?: string | number | null,
+  projectCode?: string | number | null,
+  projectName?: string | number | null,
+  description?: string | number | null,
+  dataSegmentDescription?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  lastModifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

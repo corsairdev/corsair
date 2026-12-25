@@ -9,6 +9,11 @@ const segment = identifier.refine(
 );
 // Custom fields and merge fields hold whatever the organization set up, so they are read as JSON.
 const custom = z.record(z.string(), z.json());
+// Virtuous names a few replies without describing them, so any JSON in them is passed on.
+const undocumented = z.union([
+	custom.refine((v) => Object.keys(v).length > 0),
+	z.array(z.json()),
+]);
 const stamp = z.union([
 	z.iso.date(),
 	z.iso.datetime({ offset: true, local: true }),
@@ -185,6 +190,11 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom collection instances to set on the record. Each entry supplies the collection name and the values for its fields.',
 				),
+			formalName: z.string().nullable().optional(),
+			alternateName: z.string().nullable().optional(),
+			preferredAddressee: z.number().int().nullable().optional(),
+			preferredSalutation: z.number().int().nullable().optional(),
+			nameFieldsLocked: z.boolean().nullable().optional(),
 		}),
 	}),
 	'contacts.update': z.strictObject({
@@ -290,9 +300,6 @@ export const virtuousEndpointInputSchemas = {
 	}),
 	'contacts.getByReference': z.strictObject({
 		referenceSource: segment.describe('The reference source.'),
-		referenceId: segment.describe('The reference identifier.'),
-	}),
-	'contacts.getByReferenceId': z.strictObject({
 		referenceId: segment.describe('The reference identifier.'),
 	}),
 	'contacts.listByTag': z.strictObject({
@@ -526,7 +533,7 @@ export const virtuousEndpointInputSchemas = {
 								z.strictObject({
 									type: z.string().optional(),
 									value: z.string().optional(),
-									isOptedIn: z.literal(false).optional(),
+									isOptedIn: z.literal(false).default(false),
 									isPrimary: z.boolean().optional(),
 								}),
 							)
@@ -715,7 +722,9 @@ export const virtuousEndpointInputSchemas = {
 	}),
 	'contacts.replaceCollection': z.strictObject({
 		contactId: segment.describe('The contact identifier.'),
-		customCollectionId: segment.describe('The custom collection identifier.'),
+		collectionInstanceId: segment.describe(
+			'Which entry of the collection to change: the collectionInstanceId that addCollection or the read returned. This is not the ID of the collection itself.',
+		),
 		body: z.strictObject({
 			fields: z
 				.array(
@@ -730,7 +739,9 @@ export const virtuousEndpointInputSchemas = {
 	}),
 	'contacts.removeCollection': z.strictObject({
 		contactId: segment.describe('The contact identifier.'),
-		customCollectionId: segment.describe('The custom collection identifier.'),
+		collectionInstanceId: segment.describe(
+			'Which entry of the collection to change: the collectionInstanceId that addCollection or the read returned. This is not the ID of the collection itself.',
+		),
 	}),
 	'contacts.createTransaction': z.strictObject({
 		body: z.strictObject({
@@ -1181,6 +1192,9 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom collection instances to set on the record. Each entry supplies the collection name and the values for its fields.',
 				),
+			prefix2: z.string().nullable().optional(),
+			preMarriageName: z.string().nullable().optional(),
+			nickname: z.string().nullable().optional(),
 		}),
 	}),
 	'individuals.remove': z.strictObject({
@@ -1207,7 +1221,7 @@ export const virtuousEndpointInputSchemas = {
 					z.strictObject({
 						type: z.string().optional(),
 						value: z.string().optional(),
-						isOptedIn: z.literal(false).optional(),
+						isOptedIn: z.literal(false).default(false),
 						isPrimary: z.boolean().optional(),
 					}),
 				)
@@ -1354,7 +1368,9 @@ export const virtuousEndpointInputSchemas = {
 	}),
 	'individuals.replaceCollection': z.strictObject({
 		contactIndividualId: segment.describe('The contact individual identifier.'),
-		customCollectionId: segment.describe('The custom collection identifier.'),
+		collectionInstanceId: segment.describe(
+			'Which entry of the collection to change: the collectionInstanceId that addCollection or the read returned. This is not the ID of the collection itself.',
+		),
 		body: z.strictObject({
 			fields: z
 				.array(
@@ -1698,7 +1714,7 @@ export const virtuousEndpointInputSchemas = {
 				.describe('The email address or phone number for the contact method.'),
 			isOptedIn: z
 				.literal(false)
-				.optional()
+				.default(false)
 				.describe(
 					'When true, the individual has opted in to being contacted at this contact method.',
 				),
@@ -1810,6 +1826,17 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'The number of minutes spent on the interaction the note records.',
 				),
+			customFields: z
+				.array(
+					z.strictObject({
+						dataType: z.string().nullable().optional(),
+						name: z.string().nullable().optional(),
+						value: z.string().nullable().optional(),
+						displayName: z.string().nullable().optional(),
+					}),
+				)
+				.nullable()
+				.optional(),
 		}),
 	}),
 	'contactNotes.remove': z.strictObject({
@@ -2291,26 +2318,6 @@ export const virtuousEndpointInputSchemas = {
 			.optional()
 			.describe('How many records to return, at most 1,000.'),
 	}),
-	'gifts.listByReference': z.strictObject({
-		referenceId: segment.describe('The contact identifier.'),
-		skip: z
-			.number()
-			.int()
-			.min(0)
-			.optional()
-			.describe('How many records to skip.'),
-		take: z
-			.number()
-			.int()
-			.min(1)
-			.max(1000)
-			.optional()
-			.describe('How many records to return, at most 1,000.'),
-		excludeReferenceOriginatedGifts: z
-			.boolean()
-			.optional()
-			.describe('if set to true [exclude reference originated gifts].'),
-	}),
 	'gifts.listPassthroughByContact': z.strictObject({
 		contactId: segment.describe('The contact identifier.'),
 		sortBy: z
@@ -2583,6 +2590,27 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom field values to set on the record. Field names must match custom fields configured for the organization.',
 				),
+			passthroughCreditType: z.number().int().nullable().optional(),
+			tribute: z.string().nullable().optional(),
+			isAcknowledgedGift: z.boolean().nullable().optional(),
+			acknowledgementDate: stamp.nullable().optional(),
+			acknowledgementNotes: z.string().nullable().optional(),
+			reversedGiftId: identifier.nullable().optional(),
+			giftPassthroughs: z
+				.array(
+					z.strictObject({
+						id: identifier.nullable().optional(),
+						contactId: identifier.nullable().optional(),
+						passthroughAmount: z.number().nullable().optional(),
+						giftId: identifier.nullable().optional(),
+						giftAskId: identifier.nullable().optional(),
+						giftAskDescription: z.string().nullable().optional(),
+						acknowledgementDateUtc: stamp.nullable().optional(),
+						state: z.number().int().nullable().optional(),
+					}),
+				)
+				.nullable()
+				.optional(),
 		}),
 	}),
 	'gifts.remove': z.strictObject({
@@ -2621,7 +2649,6 @@ export const virtuousEndpointInputSchemas = {
 							),
 						amount: z
 							.number()
-							.int()
 							.optional()
 							.describe('The amount designated to the project.'),
 					}),
@@ -3385,6 +3412,9 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom field values to set on the record. Field names must match custom fields configured for the organization.',
 				),
+			currencyCode: z.string().nullable().optional(),
+			giftAskType: z.number().int().nullable().optional(),
+			projectDesignationId: identifier.nullable().optional(),
 		}),
 	}),
 	'giftAsks.create': z.strictObject({
@@ -3595,6 +3625,7 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom field values to set on the record. Field names must match custom fields configured for the organization.',
 				),
+			currencyCode: z.string().nullable().optional(),
 		}),
 	}),
 	'plannedGifts.listGifts': z.strictObject({
@@ -3817,6 +3848,7 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom field values to set on the record. Field names must match custom fields configured for the organization.',
 				),
+			currencyCode: z.string().nullable().optional(),
 		}),
 	}),
 	'pledges.create': z.strictObject({
@@ -4252,6 +4284,10 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom field values to set on the record. Field names must match custom fields configured for the organization.',
 				),
+			recurringGiftDate: stamp.nullable().optional(),
+			currencyCode: z.string().nullable().optional(),
+			expectedFulfillmentDate: stamp.nullable().optional(),
+			projectId: identifier.nullable().optional(),
 		}),
 	}),
 	'recurringGifts.create': z.strictObject({
@@ -4622,6 +4658,12 @@ export const virtuousEndpointInputSchemas = {
 			.max(1000)
 			.optional()
 			.describe('How many records to return, at most 1,000.'),
+		body: z.strictObject({
+			groups: groups.optional(),
+			sortBy: z.string().optional(),
+			descending: z.boolean().optional(),
+			includeArchived: z.boolean().optional(),
+		}),
 	}),
 	'communications.getQueryOptions': z.strictObject({}),
 	'segments.listByContact': z.strictObject({
@@ -5106,16 +5148,6 @@ export const virtuousEndpointInputSchemas = {
 						.number()
 						.optional()
 						.describe('The funding goal for the project.'),
-					beginningBalance: z
-						.number()
-						.optional()
-						.describe(
-							'The project balance at the start of the reporting period.',
-						),
-					currentBalance: z
-						.number()
-						.optional()
-						.describe('The current project balance.'),
 					type: z
 						.string()
 						.optional()
@@ -5406,6 +5438,8 @@ export const virtuousEndpointInputSchemas = {
 			.max(1000)
 			.optional()
 			.describe('How many records to return, at most 1,000.'),
+		sortBy: z.string().optional(),
+		descending: z.boolean().optional(),
 	}),
 	'events.list': z.strictObject({
 		skip: z
@@ -5575,13 +5609,30 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom field values to set on the record. Field names must match custom fields configured for the organization.',
 				),
+			generosityEventTypeId: identifier.nullable().optional(),
 		}),
 	}),
 	'events.remove': z.strictObject({
 		eventId: segment.describe('The event identifier.'),
 	}),
 	'events.find': z.strictObject({ filter: z.string().describe('The filter.') }),
-	'events.listTypes': z.strictObject({}),
+	'events.listTypes': z.strictObject({
+		sortBy: z.string().optional(),
+		descending: z.boolean().optional(),
+		skip: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many records to skip.'),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(1000)
+			.optional()
+			.describe('How many records to return, at most 1,000.'),
+	}),
 	'events.listCustomFields': z.strictObject({}),
 	'events.getQueryOptions': z.strictObject({}),
 	'events.query': z.strictObject({
@@ -5862,6 +5913,11 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom field values to set on the record. Field names must match custom fields configured for the organization.',
 				),
+			projectDesignationId: identifier.nullable().optional(),
+			dueDateUtc: stamp.nullable().optional(),
+			submissionDateUtc: stamp.nullable().optional(),
+			anticipatedAwardDateUtc: stamp.nullable().optional(),
+			awardedDateUtc: stamp.nullable().optional(),
 		}),
 	}),
 	'grants.remove': z.strictObject({
@@ -6143,6 +6199,9 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'Custom field values to set on the record. Field names must match custom fields configured for the organization.',
 				),
+			url: z.string().nullable().optional(),
+			anytime: z.boolean().nullable().optional(),
+			anywhere: z.boolean().nullable().optional(),
 		}),
 	}),
 	'volunteerOpportunities.remove': z.strictObject({
@@ -6153,6 +6212,19 @@ export const virtuousEndpointInputSchemas = {
 	'volunteerOpportunities.listCustomFields': z.strictObject({}),
 	'volunteerOpportunities.getQueryOptions': z.strictObject({}),
 	'volunteerOpportunities.query': z.strictObject({
+		skip: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many records to skip.'),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(1000)
+			.optional()
+			.describe('How many records to return, at most 1,000.'),
 		body: z.strictObject({
 			groups: groups.optional(),
 			sortBy: z
@@ -6237,7 +6309,27 @@ export const virtuousEndpointInputSchemas = {
 			.describe('How many records to return, at most 1,000.'),
 	}),
 	'volunteers.getQueryOptions': z.strictObject({}),
-	'volunteers.query': z.strictObject({}),
+	'volunteers.query': z.strictObject({
+		skip: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many records to skip.'),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(1000)
+			.optional()
+			.describe('How many records to return, at most 1,000.'),
+		body: z.strictObject({
+			groups: groups.optional(),
+			sortBy: z.string().optional(),
+			descending: z.boolean().optional(),
+			includeArchived: z.boolean().optional(),
+		}),
+	}),
 	'volunteerAttendance.list': z.strictObject({
 		volunteerOpportunityId: segment.describe(
 			'The volunteer opportunity identifier.',
@@ -6475,6 +6567,12 @@ export const virtuousEndpointInputSchemas = {
 			.max(1000)
 			.optional()
 			.describe('How many records to return, at most 1,000.'),
+		body: z.strictObject({
+			groups: groups.optional(),
+			sortBy: z.string().optional(),
+			descending: z.boolean().optional(),
+			includeArchived: z.boolean().optional(),
+		}),
 	}),
 	'tasks.getQueryOptions': z.strictObject({}),
 	'webhooks.get': z.strictObject({
@@ -7038,76 +7136,6 @@ export const virtuousEndpointOutputSchemas = {
 						.nullish(),
 				}),
 			)
-			.nullish(),
-	}),
-	'contacts.getByReferenceId': z.looseObject({
-		id: identifier,
-		contactType: text.nullish(),
-		isPrivate: flag.nullish(),
-		name: text.nullish(),
-		informalName: text.nullish(),
-		description: text.nullish(),
-		website: z.json().nullish(),
-		maritalStatus: text.nullish(),
-		anniversaryMonth: z.json().nullish(),
-		anniversaryDay: z.json().nullish(),
-		anniversaryYear: z.json().nullish(),
-		giftAskAmount: text.nullish(),
-		giftAskType: text.nullish(),
-		lifeToDateGiving: text.nullish(),
-		yearToDateGiving: text.nullish(),
-		lastGiftAmount: text.nullish(),
-		lastGiftDate: text.nullish(),
-		contactIndividuals: z
-			.array(
-				z.looseObject({
-					id: identifier.nullish(),
-					prefix: text.nullish(),
-					firstName: text.nullish(),
-					middleName: text.nullish(),
-					lastName: text.nullish(),
-					suffix: z.json().nullish(),
-					gender: text.nullish(),
-					isPrimary: flag.nullish(),
-					isSecondary: flag.nullish(),
-					birthMonth: z.union([z.number(), text]).nullish(),
-					birthDay: z.union([z.number(), text]).nullish(),
-					birthYear: z.union([z.number(), text]).nullish(),
-					birthDate: text.nullish(),
-					approximateAge: z.union([z.number(), text]).nullish(),
-					isDeceased: flag.nullish(),
-					passion: text.nullish(),
-					contactMethods: z
-						.array(
-							z.looseObject({
-								id: identifier.nullish(),
-								type: text.nullish(),
-								value: text.nullish(),
-								isOptedIn: flag.nullish(),
-								isPrimary: flag.nullish(),
-								isArchived: flag.nullish(),
-							}),
-						)
-						.nullish(),
-				}),
-			)
-			.nullish(),
-		address: z
-			.looseObject({
-				id: identifier.nullish(),
-				label: text.nullish(),
-				address1: text.nullish(),
-				address2: z.json().nullish(),
-				city: text.nullish(),
-				state: text.nullish(),
-				postal: text.nullish(),
-				country: text.nullish(),
-				isPrimary: flag.nullish(),
-				startMonth: z.json().nullish(),
-				startDay: z.json().nullish(),
-				endMonth: z.json().nullish(),
-				endDay: z.json().nullish(),
-			})
 			.nullish(),
 	}),
 	'contacts.listByTag': z.looseObject({
@@ -7737,8 +7765,8 @@ export const virtuousEndpointOutputSchemas = {
 		),
 		total: z.union([z.number(), text]).nullish(),
 	}),
-	'contacts.listReceipts': z.null(),
-	'contacts.getReceipt': z.null(),
+	'contacts.listReceipts': undocumented,
+	'contacts.getReceipt': undocumented,
 	'individuals.listByContact': z.array(
 		z.looseObject({
 			id: identifier.nullish(),
@@ -9128,45 +9156,6 @@ export const virtuousEndpointOutputSchemas = {
 		),
 		total: z.union([z.number(), text]).nullish(),
 	}),
-	'gifts.listByReference': z.looseObject({
-		list: z.array(
-			z.looseObject({
-				giftDesignations: z
-					.array(
-						z.looseObject({
-							id: identifier.nullish(),
-							projectId: identifier.nullish(),
-							project: text.nullish(),
-							projectCode: text.nullish(),
-							externalAccountingCode: text.nullish(),
-							projectType: text.nullish(),
-							projectLocation: text.nullish(),
-							projectUrl: text.nullish(),
-							amountDesignated: z.union([z.number(), text]).nullish(),
-							display: text.nullish(),
-						}),
-					)
-					.nullish(),
-				id: identifier.nullish(),
-				contactId: identifier.nullish(),
-				contactIndividualId: identifier.nullish(),
-				giftType: text.nullish(),
-				giftDate: text.nullish(),
-				amount: text.nullish(),
-				segment: text.nullish(),
-				batch: text.nullish(),
-				batchId: identifier.nullish(),
-				importId: identifier.nullish(),
-				giftUrl: text.nullish(),
-				culture: text.nullish(),
-				exchangeRate: z.union([z.number(), text]).nullish(),
-				tributeId: identifier.nullish(),
-				tributeType: text.nullish(),
-				acknowledgeeIndividualId: identifier.nullish(),
-			}),
-		),
-		total: z.union([z.number(), text]).nullish(),
-	}),
 	'gifts.listPassthroughByContact': z.looseObject({
 		list: z.array(
 			z.looseObject({
@@ -9903,7 +9892,48 @@ export const virtuousEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'giftDesignations.query': text,
+	'giftDesignations.query': z.looseObject({
+		list: z.array(
+			z.looseObject({
+				id: identifier.nullish(),
+				createDate: text.nullish(),
+				amountDesignated: z.union([z.number(), text]).nullish(),
+				giftId: identifier.nullish(),
+				giftDate: text.nullish(),
+				giftType: text.nullish(),
+				giftIsPrivate: flag.nullish(),
+				giftCustomFields: custom.nullish(),
+				giftUrl: text.nullish(),
+				contactId: identifier.nullish(),
+				contactName: text.nullish(),
+				contactType: text.nullish(),
+				contactUrl: text.nullish(),
+				projectId: identifier.nullish(),
+				project: text.nullish(),
+				projectCode: text.nullish(),
+				projectExternalAccountingCode: text.nullish(),
+				projectType: text.nullish(),
+				projectLocation: text.nullish(),
+				projectCustomFields: custom.nullish(),
+				projectUrl: text.nullish(),
+				parentProjectId: identifier.nullish(),
+				parentProject: text.nullish(),
+				parentProjectCode: text.nullish(),
+				parentProjectExternalAccountingCode: text.nullish(),
+				parentProjectType: text.nullish(),
+				parentProjectLocation: text.nullish(),
+				parentProjectCustomFields: custom.nullish(),
+				parentProjectUrl: text.nullish(),
+				batch: text.nullish(),
+				segmentName: text.nullish(),
+				segmentCode: text.nullish(),
+				currencyCode: text.nullish(),
+				exchangeRate: z.union([z.number(), text]).nullish(),
+				baseCurrencyCode: text.nullish(),
+			}),
+		),
+		total: z.union([z.number(), text]).nullish(),
+	}),
 	'giftAsks.listByContact': z.looseObject({
 		list: z.array(
 			z.looseObject({
@@ -11668,8 +11698,59 @@ export const virtuousEndpointOutputSchemas = {
 		modifiedDateTimeUtc: text.nullish(),
 		modifiedByUser: text.nullish(),
 	}),
-	'communications.query': z.null(),
-	'communications.getQueryOptions': z.null(),
+	'communications.query': z.looseObject({
+		list: z.array(
+			z.looseObject({
+				communicationId: identifier.nullish(),
+				name: text.nullish(),
+				campaignId: identifier.nullish(),
+				campaignName: text.nullish(),
+				channelType: text.nullish(),
+				communicationType: text.nullish(),
+				startDateTimeUtc: text.nullish(),
+				givingGoal: z.union([z.number(), text]).nullish(),
+				projectId: identifier.nullish(),
+				projectCode: text.nullish(),
+				projectName: text.nullish(),
+				description: text.nullish(),
+				dataSegmentDescription: text.nullish(),
+				createDateTimeUtc: text.nullish(),
+				createdByUser: text.nullish(),
+				lastModifiedDateTimeUtc: text.nullish(),
+				modifiedByUser: text.nullish(),
+			}),
+		),
+		total: z.union([z.number(), text]).nullish(),
+	}),
+	'communications.getQueryOptions': z.looseObject({
+		options: z
+			.array(
+				z.looseObject({
+					parameter: text.nullish(),
+					type: text.nullish(),
+					operatorOptions: z
+						.array(
+							z.looseObject({
+								operator: text.nullish(),
+								multipleValuesAllowed: flag.nullish(),
+								valueRequired: flag.nullish(),
+							}),
+						)
+						.nullish(),
+					valueOptions: z.array(text.nullable()).nullish(),
+				}),
+			)
+			.nullish(),
+		operatorOptions: z
+			.array(
+				z.looseObject({
+					operator: text.nullish(),
+					multipleValuesAllowed: flag.nullish(),
+					valueRequired: flag.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'segments.listByContact': z.looseObject({
 		list: z.array(
 			z.looseObject({
@@ -12695,7 +12776,16 @@ export const virtuousEndpointOutputSchemas = {
 			modifiedByUser: text.nullish(),
 		}),
 	),
-	'events.listTypes': z.null(),
+	'events.listTypes': z.looseObject({
+		list: z.array(
+			z.looseObject({
+				id: identifier.nullish(),
+				name: text.nullish(),
+				isEnabled: flag.nullish(),
+			}),
+		),
+		total: z.union([z.number(), text]).nullish(),
+	}),
 	'events.listCustomFields': z.array(
 		z.looseObject({
 			dataType: text.nullish(),
@@ -14154,7 +14244,112 @@ export const virtuousEndpointOutputSchemas = {
 		total: z.union([z.number(), text]).nullish(),
 	}),
 	'emailLists.addIndividuals': custom,
-	'search.all': z.null(),
+	'search.all': z.looseObject({
+		contacts: z
+			.looseObject({
+				hits: z
+					.array(
+						z.looseObject({
+							document: z
+								.looseObject({
+									contactId: identifier.nullish(),
+									contactType: text.nullish(),
+									contactSubtype: text.nullish(),
+									contactName: text.nullish(),
+									informalName: text.nullish(),
+									formalName: text.nullish(),
+									alternateName: text.nullish(),
+									individualId: identifier.nullish(),
+									individualName: text.nullish(),
+									isPrimary: flag.nullish(),
+									address: text.nullish(),
+									email: text.nullish(),
+									phoneNumber: text.nullish(),
+									isArchived: flag.nullish(),
+								})
+								.nullish(),
+							highlights: z
+								.array(
+									z.looseObject({
+										field: text.nullish(),
+										snippet: text.nullish(),
+									}),
+								)
+								.nullish(),
+						}),
+					)
+					.nullish(),
+				total: z.union([z.number(), text]).nullish(),
+			})
+			.nullish(),
+		individuals: z
+			.looseObject({
+				hits: z
+					.array(
+						z.looseObject({
+							document: z
+								.looseObject({
+									contactId: identifier.nullish(),
+									contactType: text.nullish(),
+									contactSubtype: text.nullish(),
+									contactName: text.nullish(),
+									informalName: text.nullish(),
+									formalName: text.nullish(),
+									alternateName: text.nullish(),
+									individualId: identifier.nullish(),
+									individualName: text.nullish(),
+									isPrimary: flag.nullish(),
+									address: text.nullish(),
+									email: text.nullish(),
+									phoneNumber: text.nullish(),
+									isArchived: flag.nullish(),
+								})
+								.nullish(),
+							highlights: z
+								.array(
+									z.looseObject({
+										field: text.nullish(),
+										snippet: text.nullish(),
+									}),
+								)
+								.nullish(),
+						}),
+					)
+					.nullish(),
+				total: z.union([z.number(), text]).nullish(),
+			})
+			.nullish(),
+		entities: z
+			.looseObject({
+				hits: z
+					.array(
+						z.looseObject({
+							document: z
+								.looseObject({
+									entityId: identifier.nullish(),
+									entityType: text.nullish(),
+									title: text.nullish(),
+									code: text.nullish(),
+									description: text.nullish(),
+									metadata: text.nullish(),
+									total: z.union([z.number(), text]).nullish(),
+								})
+								.nullish(),
+							highlights: z
+								.array(
+									z.looseObject({
+										field: text.nullish(),
+										snippet: text.nullish(),
+									}),
+								)
+								.nullish(),
+						}),
+					)
+					.nullish(),
+				total: z.union([z.number(), text]).nullish(),
+			})
+			.nullish(),
+	}),
 	'tasks.create': z.looseObject({
 		id: identifier,
 		taskType: text.nullish(),

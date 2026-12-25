@@ -111,7 +111,7 @@ await corsair.virtuous.api.individuals.create({
 		isDeceased: true,
 		deceasedDate: '2026-12-01T10:00:00',
 		passion: 'Annual fund',
-		avatarUrl: 'Annual fund',
+		avatarUrl: 'https://example.org/bruce.jpg',
 		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
 		customCollections: [{
 			name: 'Bruce Wayne',
@@ -138,7 +138,7 @@ await corsair.virtuous.api.individuals.create({
   contactMethods?: {
     type?: string,
     value?: string,
-    isOptedIn?: false,
+    isOptedIn: false,
     isPrimary?: boolean
   }[],
   prefix?: string,
@@ -596,7 +596,7 @@ await corsair.virtuous.api.individuals.listByContact({ contactId: 4821 });
 
 `individuals.listCustomCollections`
 
-Returns the custom collections available for the Contact Individual object, including the fields defined on each one. Use the collection identifier from this response when creating, updating, or deleting a collection instance.
+List the custom collections individuals can have, with their fields. individuals.addCollection takes the ID of a collection. To change or remove an entry, use the collectionInstanceId of that entry instead.
 
 **Risk:** `read`
 
@@ -739,18 +739,7 @@ Returns the individuals that match the conditions in body. To see which options 
 await corsair.virtuous.api.individuals.query({
 	skip: 0,
 	take: 25,
-	body: {
-		groups: [{
-			conditions: [{
-				parameter: 'Gift Date',
-				operator: 'Between',
-				value: '2024-01-01',
-				secondaryValue: '2024-12-31',
-			}],
-		}],
-		sortBy: 'Id',
-		descending: true,
-	},
+	body: { sortBy: 'Id', descending: true },
 });
 ```
 
@@ -933,7 +922,7 @@ await corsair.virtuous.api.individuals.replace({
 		isDeceased: true,
 		deceasedDate: '2026-12-01T10:00:00',
 		passion: 'Annual fund',
-		avatarUrl: 'Annual fund',
+		avatarUrl: 'https://example.org/bruce.jpg',
 		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
 		customCollections: [{
 			name: 'Bruce Wayne',
@@ -982,7 +971,10 @@ await corsair.virtuous.api.individuals.replace({
       name?: string | null,
       value?: string | null
     }[] | null
-  }[] | null
+  }[] | null,
+  prefix2?: string | null,
+  preMarriageName?: string | null,
+  nickname?: string | null
 }
 ```
 </Accordion>
@@ -1082,7 +1074,7 @@ Replaces the field values on an existing instance of the custom collection on th
 ```ts
 await corsair.virtuous.api.individuals.replaceCollection({
 	contactIndividualId: 4821,
-	customCollectionId: 4821,
+	collectionInstanceId: 4821,
 	body: {
 		fields: [{ name: 'Bruce Wayne', value: 'Annual fund' }],
 	},
@@ -1094,7 +1086,7 @@ await corsair.virtuous.api.individuals.replaceCollection({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `contactIndividualId` | `string \| number` | Yes | The contact individual identifier. |
-| `customCollectionId` | `string \| number` | Yes | The custom collection identifier. |
+| `collectionInstanceId` | `string \| number` | Yes | Which entry of the collection to change: the collectionInstanceId that addCollection or the read returned. This is not the ID of the collection itself. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

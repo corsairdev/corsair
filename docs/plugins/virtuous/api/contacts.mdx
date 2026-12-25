@@ -1,7 +1,7 @@
 ---
 title: "Virtuous API: Contacts"
 sidebarTitle: "Contacts"
-description: "Virtuous API reference for Contacts: 30 `virtuous.api.*` operations with input and output types."
+description: "Virtuous API reference for Contacts: 29 `virtuous.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -240,7 +240,7 @@ await corsair.virtuous.api.contacts.create({
     contactMethods?: {
       type?: string,
       value?: string,
-      isOptedIn?: false,
+      isOptedIn: false,
       isPrimary?: boolean
     }[],
     customFields?: Record<string, JsonValue>
@@ -537,7 +537,7 @@ await corsair.virtuous.api.contacts.createImport({
 
 `contacts.createTransaction`
 
-Submit a contact from another system. Virtuous matches it to an existing contact, or creates one, so it can take until the next day to appear. The organization's automations may message the contact.
+Submit a contact from another system. Virtuous holds it, and a nightly import matches it to an existing contact or creates one. Someone may first have to review and run the import in Virtuous. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -1193,109 +1193,6 @@ await corsair.virtuous.api.contacts.getByReference({ referenceSource: 'Stripe', 
 
 ---
 
-## getByReferenceId
-
-`contacts.getByReferenceId`
-
-Returns the contact carrying the given reference id from an external system, without needing to know the reference source. HMAC Auth only.
-
-**Risk:** `read`
-
-```ts
-await corsair.virtuous.api.contacts.getByReferenceId({ referenceId: 'cus_123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `referenceId` | `string \| number` | Yes | The reference identifier. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| number` | Yes | — |
-| `contactType` | `string \| number \| null` | No | — |
-| `isPrivate` | `boolean \| string \| null` | No | — |
-| `name` | `string \| number \| null` | No | — |
-| `informalName` | `string \| number \| null` | No | — |
-| `description` | `string \| number \| null` | No | — |
-| `website` | `JsonValue \| null` | No | — |
-| `maritalStatus` | `string \| number \| null` | No | — |
-| `anniversaryMonth` | `JsonValue \| null` | No | — |
-| `anniversaryDay` | `JsonValue \| null` | No | — |
-| `anniversaryYear` | `JsonValue \| null` | No | — |
-| `giftAskAmount` | `string \| number \| null` | No | — |
-| `giftAskType` | `string \| number \| null` | No | — |
-| `lifeToDateGiving` | `string \| number \| null` | No | — |
-| `yearToDateGiving` | `string \| number \| null` | No | — |
-| `lastGiftAmount` | `string \| number \| null` | No | — |
-| `lastGiftDate` | `string \| number \| null` | No | — |
-| `contactIndividuals` | `object[] \| null` | No | — |
-| `address` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="contactIndividuals full type">
-
-```text
-{
-  id?: string | number | null,
-  prefix?: string | number | null,
-  firstName?: string | number | null,
-  middleName?: string | number | null,
-  lastName?: string | number | null,
-  suffix?: JsonValue | null,
-  gender?: string | number | null,
-  isPrimary?: boolean | string | null,
-  isSecondary?: boolean | string | null,
-  birthMonth?: number | string | number | null,
-  birthDay?: number | string | number | null,
-  birthYear?: number | string | number | null,
-  birthDate?: string | number | null,
-  approximateAge?: number | string | number | null,
-  isDeceased?: boolean | string | null,
-  passion?: string | number | null,
-  contactMethods?: {
-    id?: string | number | null,
-    type?: string | number | null,
-    value?: string | number | null,
-    isOptedIn?: boolean | string | null,
-    isPrimary?: boolean | string | null,
-    isArchived?: boolean | string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="address full type">
-
-```text
-{
-  id?: string | number | null,
-  label?: string | number | null,
-  address1?: string | number | null,
-  address2?: JsonValue | null,
-  city?: string | number | null,
-  state?: string | number | null,
-  postal?: string | number | null,
-  country?: string | number | null,
-  isPrimary?: boolean | string | null,
-  startMonth?: JsonValue | null,
-  startDay?: JsonValue | null,
-  endMonth?: JsonValue | null,
-  endDay?: JsonValue | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## getQueryOptions
 
 `contacts.getQueryOptions`
@@ -1371,7 +1268,7 @@ await corsair.virtuous.api.contacts.getReceipt({ receiptId: 4821 });
 
 
 
-**Output:** `null`
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
 
 
 ---
@@ -1439,7 +1336,7 @@ await corsair.virtuous.api.contacts.listByTag({
 
 `contacts.listCustomCollections`
 
-Returns the custom collections available for the Contact object, including the fields defined on each one. Use the collection identifier from this response when creating, updating, or deleting a collection instance.
+List the custom collections contacts can have, with their fields. contacts.addCollection takes the ID of a collection. To change or remove an entry, use the collectionInstanceId of that entry instead.
 
 **Risk:** `read`
 
@@ -1716,7 +1613,7 @@ await corsair.virtuous.api.contacts.listReceipts({ skip: 0, take: 25 });
 
 
 
-**Output:** `null`
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
 
 
 ---
@@ -1766,20 +1663,8 @@ await corsair.virtuous.api.contacts.query({
 	skip: 0,
 	take: 25,
 	body: {
-		includeArchived: true,
-		queryLocation: {
-			topLatitude: 25.5,
-			leftLongitude: 25.5,
-			bottomLatitude: 25.5,
-			rightLongitude: 25.5,
-		},
 		groups: [{
-			conditions: [{
-				parameter: 'Gift Date',
-				operator: 'Between',
-				value: '2024-01-01',
-				secondaryValue: '2024-12-31',
-			}],
+			conditions: [{ parameter: 'Contact Type', operator: 'Is', value: 'Household' }],
 		}],
 		sortBy: 'Id',
 		descending: true,
@@ -1867,20 +1752,8 @@ await corsair.virtuous.api.contacts.queryFull({
 	skip: 0,
 	take: 25,
 	body: {
-		includeArchived: true,
-		queryLocation: {
-			topLatitude: 25.5,
-			leftLongitude: 25.5,
-			bottomLatitude: 25.5,
-			rightLongitude: 25.5,
-		},
 		groups: [{
-			conditions: [{
-				parameter: 'Gift Date',
-				operator: 'Between',
-				value: '2024-01-01',
-				secondaryValue: '2024-12-31',
-			}],
+			conditions: [{ parameter: 'Contact Type', operator: 'Is', value: 'Household' }],
 		}],
 		sortBy: 'Id',
 		descending: true,
@@ -2070,7 +1943,7 @@ Removes an instance of the custom collection from the contact. The collection de
 **Risk:** `destructive`
 
 ```ts
-await corsair.virtuous.api.contacts.removeCollection({ contactId: 4821, customCollectionId: 4821 });
+await corsair.virtuous.api.contacts.removeCollection({ contactId: 4821, collectionInstanceId: 4821 });
 ```
 
 **Input**
@@ -2078,7 +1951,7 @@ await corsair.virtuous.api.contacts.removeCollection({ contactId: 4821, customCo
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `contactId` | `string \| number` | Yes | The contact identifier. |
-| `customCollectionId` | `string \| number` | Yes | The custom collection identifier. |
+| `collectionInstanceId` | `string \| number` | Yes | Which entry of the collection to change: the collectionInstanceId that addCollection or the read returned. This is not the ID of the collection itself. |
 
 
 
@@ -2153,7 +2026,12 @@ await corsair.virtuous.api.contacts.replace({
       name?: string | null,
       value?: string | null
     }[] | null
-  }[] | null
+  }[] | null,
+  formalName?: string | null,
+  alternateName?: string | null,
+  preferredAddressee?: number | null,
+  preferredSalutation?: number | null,
+  nameFieldsLocked?: boolean | null
 }
 ```
 </Accordion>
@@ -2336,7 +2214,7 @@ Replaces the field values on an existing instance of the custom collection on th
 ```ts
 await corsair.virtuous.api.contacts.replaceCollection({
 	contactId: 4821,
-	customCollectionId: 4821,
+	collectionInstanceId: 4821,
 	body: {
 		fields: [{ name: 'Bruce Wayne', value: 'Annual fund' }],
 	},
@@ -2348,7 +2226,7 @@ await corsair.virtuous.api.contacts.replaceCollection({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `contactId` | `string \| number` | Yes | The contact identifier. |
-| `customCollectionId` | `string \| number` | Yes | The custom collection identifier. |
+| `collectionInstanceId` | `string \| number` | Yes | Which entry of the collection to change: the collectionInstanceId that addCollection or the read returned. This is not the ID of the collection itself. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2513,7 +2391,7 @@ await corsair.virtuous.api.contacts.unarchive({ contactId: 4821 });
 
 `contacts.update`
 
-Updates only the fields you send. Fields you leave out keep their current values. Sending null or an empty value for a regular field leaves the stored value in place, so use contacts.replace to clear one. `customFields` is the exception: a key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use contacts.addCollection to add an instance and `PUT /api/Contact/{contactId}/Collection/{collectionInstanceId}` to update one. Returns the full updated contact, in the same shape as contacts.get. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.
+Change only the fields you send. Fields you leave out stay as they are. To clear a field, use contacts.replace. A customFields key with an empty value removes that value. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -2573,7 +2451,7 @@ await corsair.virtuous.api.contacts.update({
 
 `contacts.updateMany`
 
-Updates up to 1,000 contacts in one request. Each item carries the contact `id` and only the fields to change for that contact. Fields follow the same rules as contacts.update: null or empty values on regular fields are ignored, and a `customFields` key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use this endpoint when you update more than one contact. The response body is empty. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.
+Change up to 1,000 contacts at once. Each item needs the contact ID and only the fields to change. Fields you leave out stay as they are. A customFields key with an empty value removes that value. The organization's automations may message the contact.
 
 **Risk:** `write`
 

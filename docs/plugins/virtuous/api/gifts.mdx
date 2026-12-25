@@ -1,7 +1,7 @@
 ---
 title: "Virtuous API: Gifts"
 sidebarTitle: "Gifts"
-description: "Virtuous API reference for Gifts: 17 `virtuous.api.*` operations with input and output types."
+description: "Virtuous API reference for Gifts: 16 `virtuous.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -190,7 +190,7 @@ await corsair.virtuous.api.gifts.createReversal({
 
 `gifts.createTransaction`
 
-Record a gift. This is the way Virtuous recommends: it matches the transaction to an existing donor, recurring gift and project, and creates a contact if none fits. A transaction with the same source and ID is not counted twice. The organization's automations may message the contact.
+Submit a gift. This is the way Virtuous recommends. Virtuous holds the transaction, and a nightly import matches it to a donor, recurring gift and project and then creates the gift. Someone may first have to review and run the import in Virtuous. The reply has no gift ID. Sending the same source and ID again does not make a second gift. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -379,7 +379,7 @@ await corsair.virtuous.api.gifts.createTransaction({
 
 `gifts.createTransactions`
 
-Record several gifts at once. Each one is matched to a donor, recurring gift and project like gifts.createTransaction does. The organization's automations may message the contact.
+Submit several gifts at once. Virtuous holds them until an import creates them, like gifts.createTransaction. With createImport they are grouped into an import to review in Virtuous. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -465,7 +465,7 @@ await corsair.virtuous.api.gifts.createTransactions({
 			stockTickerSymbol: 'Annual fund',
 			stockNumberOfShares: 1,
 			iraCustodian: 'Annual fund',
-			submissionUrl: 'Annual fund',
+			submissionUrl: 'https://example.org/bruce.jpg',
 			designations: [{
 				id: 1,
 				name: 'Bruce Wayne',
@@ -1144,78 +1144,6 @@ await corsair.virtuous.api.gifts.listByContact({
 
 ---
 
-## listByReference
-
-`gifts.listByReference`
-
-Returns the gifts recorded against the given reference id from an external system, so you can reconcile what has already been imported. HMAC Auth only. Use skip and take to page through the results.
-
-**Risk:** `read`
-
-```ts
-await corsair.virtuous.api.gifts.listByReference({ referenceId: 'cus_123', skip: 0, take: 25 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `referenceId` | `string \| number` | Yes | The contact identifier. |
-| `skip` | `number` | No | How many records to skip. |
-| `take` | `number` | No | How many records to return, at most 1,000. |
-| `excludeReferenceOriginatedGifts` | `boolean` | No | if set to true [exclude reference originated gifts]. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `list` | `object[]` | Yes | — |
-| `total` | `number \| string \| number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="list full type">
-
-```text
-{
-  giftDesignations?: {
-    id?: string | number | null,
-    projectId?: string | number | null,
-    project?: string | number | null,
-    projectCode?: string | number | null,
-    externalAccountingCode?: string | number | null,
-    projectType?: string | number | null,
-    projectLocation?: string | number | null,
-    projectUrl?: string | number | null,
-    amountDesignated?: number | string | number | null,
-    display?: string | number | null
-  }[] | null,
-  id?: string | number | null,
-  contactId?: string | number | null,
-  contactIndividualId?: string | number | null,
-  giftType?: string | number | null,
-  giftDate?: string | number | null,
-  amount?: string | number | null,
-  segment?: string | number | null,
-  batch?: string | number | null,
-  batchId?: string | number | null,
-  importId?: string | number | null,
-  giftUrl?: string | number | null,
-  culture?: string | number | null,
-  exchangeRate?: number | string | number | null,
-  tributeId?: string | number | null,
-  tributeType?: string | number | null,
-  acknowledgeeIndividualId?: string | number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## listCustomFields
 
 `gifts.listCustomFields`
@@ -1811,6 +1739,22 @@ await corsair.virtuous.api.gifts.replace({
     name?: string | null,
     value?: string | null,
     displayName?: string | null
+  }[] | null,
+  passthroughCreditType?: number | null,
+  tribute?: string | null,
+  isAcknowledgedGift?: boolean | null,
+  acknowledgementDate?: string | string | null,
+  acknowledgementNotes?: string | null,
+  reversedGiftId?: string | number | null,
+  giftPassthroughs?: {
+    id?: string | number | null,
+    contactId?: string | number | null,
+    passthroughAmount?: number | null,
+    giftId?: string | number | null,
+    giftAskId?: string | number | null,
+    giftAskDescription?: string | null,
+    acknowledgementDateUtc?: string | string | null,
+    state?: number | null
   }[] | null
 }
 ```
@@ -1965,7 +1909,7 @@ await corsair.virtuous.api.gifts.replace({
 
 `gifts.update`
 
-Updates only the fields you send. Fields you leave out keep their current values. Sending null or an empty value for a regular field leaves the stored value in place, so use gifts.replace to clear one. Custom fields can't be cleared here either: a `customFields` key with a null or empty value is ignored. Tributes can't be set here; use gifts.replace with the full gift model. Returns the full updated gift, in the same shape as gifts.get. The organization's automations may message the contact.
+Change only the fields you send. Fields you leave out stay as they are. To clear a field, use gifts.replace. Tributes and custom fields can't be cleared here. The organization's automations may message the contact.
 
 **Risk:** `write`
 

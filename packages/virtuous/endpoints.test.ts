@@ -11,11 +11,12 @@ type Sample = {
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
+	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
+	expected?: unknown;
 	url: string;
 	method: string;
 	status: number;
 	risk: string;
-	expected?: unknown;
 	sent?: string;
 	type?: string | null;
 	accept?: string;
@@ -223,9 +224,7 @@ it('masks secrets in webhook addresses and refuses to save the mask', async () =
 		Response.json({ id: 1, payloadUrl, active: true }),
 	);
 	const hook = await call('webhooks.get', { webhookId: 1 });
-	expect(hook).toMatchObject({
-		payloadUrl: 'https://me:***@example.com/hook?token=***',
-	});
+	expect(hook).toMatchObject({ payloadUrl: 'https://example.com/***' });
 	await expect(
 		call('webhooks.replace', { webhookId: 1, body: hook as object }),
 	).rejects.toThrow('payloadUrl');
@@ -313,6 +312,40 @@ it('refuses designations in the shape of the read, so no amount gets lost', asyn
 		}),
 	).rejects.toThrow('body.giftDesignations');
 });
+it('returns what every read found', () => {
+	for (const t of wire.filter((t) => t.risk === 'read'))
+		expect(schemas[t.id].output.safeParse(null).success).toBe(false);
+});
+it('takes amounts with cents, and sends no consent for a new contact method', async () => {
+	const mock = intercept();
+	const put = wire.find((t) => t.id === 'gifts.replace')!;
+	mock.mockResolvedValueOnce(Response.json(put.response));
+	await call('gifts.replace', {
+		...put.args,
+		body: {
+			...(put.args.body as object),
+			amount: 12.5,
+			giftDesignations: [{ projectId: 1, amount: 12.5 }],
+		},
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).giftDesignations,
+	).toEqual([{ projectId: 1, amount: 12.5 }]);
+	mock.mockResolvedValueOnce(Response.json({ id: 1 }));
+	await call('contactMethods.create', {
+		body: {
+			contactIndividualId: 1,
+			type: 'Home Email',
+			value: 'a@example.com',
+		},
+	});
+	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).isOptedIn).toBe(
+		false,
+	);
+	await expect(
+		call('projects.updateMany', { body: [{ id: 1, currentBalance: 0 }] }),
+	).rejects.toThrow('Invalid Virtuous');
+});
 it('keeps custom fields whole, whatever they are called', async () => {
 	const customFields = [{ name: 'secret', value: 's', displayName: 'Token' }];
 	const mock = intercept();
@@ -370,8 +403,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 				'contacts.removeCollection',
 				'contacts.createTransaction',
 				'contacts.createImport',
-				'contacts.listReceipts',
-				'contacts.getReceipt',
 				'individuals.remove',
 				'individuals.removeCollection',
 				'addresses.remove',
@@ -388,14 +419,11 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 				'gifts.remove',
 				'gifts.createTransaction',
 				'gifts.createTransactions',
-				'communications.query',
-				'communications.getQueryOptions',
 				'projects.holdStatus',
 				'projectExpenses.createMany',
 				'projectNotes.remove',
 				'projectRoles.remove',
 				'events.remove',
-				'events.listTypes',
 				'eventAttendees.remove',
 				'eventOrganizers.remove',
 				'grants.remove',
@@ -403,7 +431,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 				'volunteers.remove',
 				'volunteerAttendance.remove',
 				'volunteerOrganizers.remove',
-				'search.all',
 			].includes(t.id),
 	))
 		await expect(reply(t, '[[]]')).rejects.toThrow(

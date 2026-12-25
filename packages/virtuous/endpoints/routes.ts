@@ -49,7 +49,7 @@ export const routes = {
 		path: '/api/Contact/{contactId}',
 		query: [],
 		description:
-			"Updates only the fields you send. Fields you leave out keep their current values. Sending null or an empty value for a regular field leaves the stored value in place, so use contacts.replace to clear one. `customFields` is the exception: a key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use contacts.addCollection to add an instance and `PUT /api/Contact/{contactId}/Collection/{collectionInstanceId}` to update one. Returns the full updated contact, in the same shape as contacts.get. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.",
+			"Change only the fields you send. Fields you leave out stay as they are. To clear a field, use contacts.replace. A customFields key with an empty value removes that value. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -59,15 +59,6 @@ export const routes = {
 		query: [],
 		description:
 			'Returns the contact carrying the given reference from an external system, for example the donor record in the platform you sync from. References are set when the contact is created or imported, or through references.create.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'contacts.getByReferenceId': {
-		method: 'GET',
-		path: '/api/Contact/ByReference/{referenceId}',
-		query: [],
-		description:
-			'Returns the contact carrying the given reference id from an external system, without needing to know the reference source. HMAC Auth only.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -139,7 +130,7 @@ export const routes = {
 		path: '/api/Contact',
 		query: [],
 		description:
-			"Updates up to 1,000 contacts in one request. Each item carries the contact `id` and only the fields to change for that contact. Fields follow the same rules as contacts.update: null or empty values on regular fields are ignored, and a `customFields` key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use this endpoint when you update more than one contact. The response body is empty. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.",
+			"Change up to 1,000 contacts at once. Each item needs the contact ID and only the fields to change. Fields you leave out stay as they are. A customFields key with an empty value removes that value. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -178,7 +169,7 @@ export const routes = {
 		path: '/api/Contact/CustomCollections',
 		query: [],
 		description:
-			'Returns the custom collections available for the Contact object, including the fields defined on each one. Use the collection identifier from this response when creating, updating, or deleting a collection instance.',
+			'List the custom collections contacts can have, with their fields. contacts.addCollection takes the ID of a collection. To change or remove an entry, use the collectionInstanceId of that entry instead.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -193,7 +184,7 @@ export const routes = {
 	},
 	'contacts.replaceCollection': {
 		method: 'PUT',
-		path: '/api/Contact/{contactId}/Collection/{customCollectionId}',
+		path: '/api/Contact/{contactId}/Collection/{collectionInstanceId}',
 		query: [],
 		description:
 			'Replaces the field values on an existing instance of the custom collection on the contact. Fields left out of the request are cleared, so send the full set of values you want to keep.',
@@ -202,7 +193,7 @@ export const routes = {
 	},
 	'contacts.removeCollection': {
 		method: 'DELETE',
-		path: '/api/Contact/{contactId}/Collection/{customCollectionId}',
+		path: '/api/Contact/{contactId}/Collection/{collectionInstanceId}',
 		query: [],
 		description:
 			'Removes an instance of the custom collection from the contact. The collection definition itself is not affected.',
@@ -215,7 +206,7 @@ export const routes = {
 		path: '/api/Contact/Transaction',
 		query: [],
 		description:
-			"Submit a contact from another system. Virtuous matches it to an existing contact, or creates one, so it can take until the next day to appear. The organization's automations may message the contact.",
+			"Submit a contact from another system. Virtuous holds it, and a nightly import matches it to an existing contact or creates one. Someone may first have to review and run the import in Virtuous. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -291,8 +282,7 @@ export const routes = {
 		description:
 			'Returns the receipts issued to the contact with the given email address. Use skip and take to page through the results.',
 		riskLevel: 'read',
-		empty: true,
-		noReply: true,
+		empty: false,
 	},
 	'contacts.getReceipt': {
 		method: 'GET',
@@ -301,8 +291,7 @@ export const routes = {
 		description:
 			'Returns a single receipt, including the gifts it covers and the contact it was issued to.',
 		riskLevel: 'read',
-		empty: true,
-		noReply: true,
+		empty: false,
 	},
 	'individuals.listByContact': {
 		method: 'GET',
@@ -364,7 +353,7 @@ export const routes = {
 		path: '/api/ContactIndividual/CustomCollections',
 		query: [],
 		description:
-			'Returns the custom collections available for the Contact Individual object, including the fields defined on each one. Use the collection identifier from this response when creating, updating, or deleting a collection instance.',
+			'List the custom collections individuals can have, with their fields. individuals.addCollection takes the ID of a collection. To change or remove an entry, use the collectionInstanceId of that entry instead.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -379,7 +368,7 @@ export const routes = {
 	},
 	'individuals.replaceCollection': {
 		method: 'PUT',
-		path: '/api/ContactIndividual/{contactIndividualId}/Collection/{customCollectionId}',
+		path: '/api/ContactIndividual/{contactIndividualId}/Collection/{collectionInstanceId}',
 		query: [],
 		description:
 			'Replaces the field values on an existing instance of the custom collection on the individual. Fields left out of the request are cleared, so send the full set of values you want to keep.',
@@ -730,7 +719,7 @@ export const routes = {
 		path: '/api/ContactReference/QueryOptions',
 		query: [],
 		description:
-			'Returns the parameters and operators available for Contact Reference queries. Use these options when building conditions for Query Contact References. Filter parameters are Contact Id, Contact Individual Id, Reference Source, Reference Id, Create DateTime UTC, and Last Modified DateTime UTC. Id can be sorted but is not a filter. Do not assume an operator is supported unless it appears in this response.',
+			'Returns the parameters and operators available for Contact Reference queries. Use these options when building conditions for references.query. Filter parameters are Contact Id, Contact Individual Id, Reference Source, Reference Id, Create DateTime UTC, and Last Modified DateTime UTC. Id can be sorted but is not a filter. Do not assume an operator is supported unless it appears in this response.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -739,7 +728,7 @@ export const routes = {
 		path: '/api/ContactReference/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns a paginated list of Contact References visible to the current user. Use Get Contact Reference Query Options to see supported filters and operators. Conditions in each group are combined with AND; groups are combined with OR. Id can be sorted but is not a filter. Sort by Id, Contact Id, Create DateTime UTC, or Last Modified DateTime UTC; an unsupported sortBy value falls back to Id. Archived contacts are excluded from results.',
+			'Returns a paginated list of Contact References visible to the current user. Use references.getQueryOptions to see supported filters and operators. Conditions in each group are combined with AND; groups are combined with OR. Id can be sorted but is not a filter. Sort by Id, Contact Id, Create DateTime UTC, or Last Modified DateTime UTC; an unsupported sortBy value falls back to Id. Archived contacts are excluded from results.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -903,7 +892,7 @@ export const routes = {
 		path: '/api/Tribute/QueryOptions',
 		query: [],
 		description:
-			"Returns the parameters and operators available for a tribute query. Use each option's parameter and operatorOptions when building conditions for Query Tributes. Tribute Id supports the Is operator for exact matches.",
+			"Returns the parameters and operators available for a tribute query. Use each option's parameter and operatorOptions when building conditions for tributes.query. Tribute Id supports the Is operator for exact matches.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -912,7 +901,7 @@ export const routes = {
 		path: '/api/Tribute/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns a paginated list of tributes matching the request conditions. Use Is with Tribute Id for an exact id match, or Is with First Name for an exact name match. Retrieve other available parameters and operators from Get Tribute Query Options. Unlike Search Tributes, name matching with Is does not match prefixes.',
+			'Returns a paginated list of tributes matching the request conditions. Use Is with Tribute Id for an exact id match, or Is with First Name for an exact name match. Retrieve other available parameters and operators from tributes.getQueryOptions. Unlike tributes.search, name matching with Is does not match prefixes.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -949,15 +938,6 @@ export const routes = {
 		query: ['sortBy', 'descending', 'skip', 'take'],
 		description:
 			'Returns the gifts credited to the contact. You can sort by Id, Amount, GiftDate, ReceiptDate and Batch. Use skip and take to page through the results.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'gifts.listByReference': {
-		method: 'GET',
-		path: '/api/Gift/ByReference/{referenceId}',
-		query: ['skip', 'take', 'excludeReferenceOriginatedGifts'],
-		description:
-			'Returns the gifts recorded against the given reference id from an external system, so you can reconcile what has already been imported. HMAC Auth only. Use skip and take to page through the results.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1003,7 +983,7 @@ export const routes = {
 		path: '/api/Gift/{giftId}',
 		query: [],
 		description:
-			"Updates only the fields you send. Fields you leave out keep their current values. Sending null or an empty value for a regular field leaves the stored value in place, so use gifts.replace to clear one. Custom fields can't be cleared here either: a `customFields` key with a null or empty value is ignored. Tributes can't be set here; use gifts.replace with the full gift model. Returns the full updated gift, in the same shape as gifts.get. The organization's automations may message the contact.",
+			"Change only the fields you send. Fields you leave out stay as they are. To clear a field, use gifts.replace. Tributes and custom fields can't be cleared here. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1039,7 +1019,7 @@ export const routes = {
 		path: '/api/v2/Gift/Transaction',
 		query: [],
 		description:
-			"Record a gift. This is the way Virtuous recommends: it matches the transaction to an existing donor, recurring gift and project, and creates a contact if none fits. A transaction with the same source and ID is not counted twice. The organization's automations may message the contact.",
+			"Submit a gift. This is the way Virtuous recommends. Virtuous holds the transaction, and a nightly import matches it to a donor, recurring gift and project and then creates the gift. Someone may first have to review and run the import in Virtuous. The reply has no gift ID. Sending the same source and ID again does not make a second gift. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -1049,7 +1029,7 @@ export const routes = {
 		path: '/api/v2/Gift/Transactions',
 		query: [],
 		description:
-			"Record several gifts at once. Each one is matched to a donor, recurring gift and project like gifts.createTransaction does. The organization's automations may message the contact.",
+			"Submit several gifts at once. Virtuous holds them until an import creates them, like gifts.createTransaction. With createImport they are grouped into an import to review in Virtuous. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -1212,7 +1192,7 @@ export const routes = {
 		path: '/api/PlannedGift/{plannedGiftId}',
 		query: [],
 		description:
-			'Write a whole planned gift. Every field you leave out is cleared, so read it first and send each value you want to keep. Send amounts as numbers and dates as 2026-12-01, not as the text the read shows.',
+			'Write a whole planned gift. Every field you leave out is cleared, so read it first and send each value you want to keep. Send amounts as numbers and dates as 2026-12-01, not as the text the read shows. frequency is Once, Monthly, Quarterly, Semiannually, Annually or Biennially.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1374,7 +1354,7 @@ export const routes = {
 		path: '/api/Premium',
 		query: [],
 		description:
-			'Creates a premium that can be sent to donors. code must be unique, price is what a donor pays, and fairMarketValue is the amount that reduces the tax-deductible portion of a gift. Set inventoryCount to the quantity on hand, then adjust it with the Increment and premiums.removeStock.',
+			'Create a premium that can be sent to donors. The code must be unique. price is what a donor pays, and fairMarketValue lowers the tax-deductible part of a gift. Set inventoryCount to the stock you have, then change it with premiums.addStock and premiums.removeStock.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1610,8 +1590,7 @@ export const routes = {
 		description:
 			'Query communications. communications.getQueryOptions lists what you can filter by.',
 		riskLevel: 'read',
-		empty: true,
-		noReply: true,
+		empty: false,
 	},
 	'communications.getQueryOptions': {
 		method: 'GET',
@@ -1620,8 +1599,7 @@ export const routes = {
 		description:
 			'Returns the fields, operators, and values you can use when building a communication query. Use it to build the groups and conditions you send to communications.query.',
 		riskLevel: 'read',
-		empty: true,
-		noReply: true,
+		empty: false,
 	},
 	'segments.listByContact': {
 		method: 'GET',
@@ -1728,7 +1706,7 @@ export const routes = {
 		path: '/api/Project',
 		query: [],
 		description:
-			'Change several projects at once. Each item needs the project ID and only the fields to change.',
+			'Change several projects at once. Each item needs the project ID and only the fields to change. Balances are set with projects.setBalance.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1944,7 +1922,7 @@ export const routes = {
 	'projectRoles.listTypes': {
 		method: 'GET',
 		path: '/api/ProjectRole/Types',
-		query: ['skip', 'take'],
+		query: ['skip', 'take', 'sortBy', 'descending'],
 		description:
 			'Returns the role types that can be assigned on a project. Configurable via CRM. Use skip and take to page through the results.',
 		riskLevel: 'read',
@@ -2008,12 +1986,11 @@ export const routes = {
 	'events.listTypes': {
 		method: 'GET',
 		path: '/api/Event/Types',
-		query: [],
+		query: ['sortBy', 'descending', 'skip', 'take'],
 		description:
 			'Returns the event types that can be set on an event, such as Gala, Golf Tournament, and Open House. Configurable via CRM.',
 		riskLevel: 'read',
-		empty: true,
-		noReply: true,
+		empty: false,
 	},
 	'events.listCustomFields': {
 		method: 'GET',
@@ -2310,7 +2287,7 @@ export const routes = {
 	'volunteerOpportunities.query': {
 		method: 'POST',
 		path: '/api/VolunteerOpportunity/Query',
-		query: [],
+		query: ['skip', 'take'],
 		description:
 			'Returns the volunteer opportunities that match the conditions in body. To see which options can be sent, use volunteerOpportunities.getQueryOptions.',
 		riskLevel: 'read',
@@ -2382,7 +2359,7 @@ export const routes = {
 	'volunteers.query': {
 		method: 'POST',
 		path: '/api/Volunteer/Query',
-		query: [],
+		query: ['skip', 'take'],
 		description:
 			'Returns the volunteers that match the conditions in body. To see which options can be sent, use volunteers.getQueryOptions.',
 		riskLevel: 'read',
@@ -2514,8 +2491,7 @@ export const routes = {
 		description:
 			'Search contacts, individuals, campaigns, projects, segments and tags at once, grouped by type. filterTypes narrows it down.',
 		riskLevel: 'read',
-		empty: true,
-		noReply: true,
+		empty: false,
 	},
 	'tasks.create': {
 		method: 'POST',
@@ -2540,7 +2516,7 @@ export const routes = {
 		path: '/api/Task/{id}',
 		query: [],
 		description:
-			"Write a whole task. Every field you leave out is cleared, so read it first and send each value you want to keep. Replaces a task's type, title, description, due date, contact, and contact individual with the values you send, and returns the task in its resulting state. This is a full update: `description`, `contactId`, and `contactIndividualId` are cleared when you leave them out. The one exception is a task whose contact you can't view. If you send no `contactId` for that task, its contact and contact individual are kept. This call doesn't change the status or owner. Use Change a Task's Status to change the status.",
+			"Write a whole task. Every field you leave out is cleared, so read it first and send each value you want to keep. Replaces a task's type, title, description, due date, contact, and contact individual with the values you send, and returns the task in its resulting state. This is a full update: `description`, `contactId`, and `contactIndividualId` are cleared when you leave them out. The one exception is a task whose contact you can't view. If you send no `contactId` for that task, its contact and contact individual are kept. This call doesn't change the status or owner. Use tasks.setStatus to change the status.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2549,7 +2525,7 @@ export const routes = {
 		path: '/api/Task/{id}/Status',
 		query: [],
 		description:
-			'Completes, dismisses, or reopens a task, and returns the task in its resulting state. Send the new status as `status`. The value is not case sensitive and can be the status name (`NotStarted`, `InProgress`, `Blocked`, `Completed`, `Dismissed`), its display name (for example `In Progress`), its number (0 to 4), or one of the aliases `Upcoming`, `In-progress`, `Complete`, `Done`, and `Finished`. Completing or dismissing a task sets `resolutionDateTimeUtc`. Moving it back to Not Started, In Progress, or Blocked clears it. Sending the status the task already has changes nothing and returns `200`.',
+			'Complete, dismiss, block or reopen a task. status is NotStarted, InProgress, Blocked, Completed or Dismissed, or its number from 0 to 4 as text, such as "3".',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -2593,7 +2569,7 @@ export const routes = {
 		path: '/api/Webhook/{webhookId}',
 		query: [],
 		description:
-			"Write a whole webhook. Every field you leave out is cleared, so read it first and send each value you want to keep. Updates the webhook's payload URL, signing secret, and event subscriptions. Omit secret or send null to keep the stored signing secret; send a new value to replace it or an empty string to clear it. The signing secret is not returned in the response. Include the payload URL and all event selections you want to retain. To pause delivery without changing the subscription, use webhooks.setActive.",
+			"Write a whole webhook. Every field you leave out is cleared, so read it first and send each value you want to keep. Updates the webhook's payload URL, signing secret, and event subscriptions. Omit secret or send null to keep the stored signing secret; send a new value to replace it or an empty string to clear it. The signing secret is not returned in the response. Include the payload URL and all event selections you want to retain. To pause delivery without changing the subscription, use webhooks.setActive. Send the full address again: the read masks its secret parts, and the mask is refused. Leave out secret to keep the stored one.",
 		riskLevel: 'destructive',
 		empty: false,
 	},

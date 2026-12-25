@@ -75,7 +75,6 @@ export const endpoints = {
 		replace: operation('contacts.replace'),
 		update: operation('contacts.update'),
 		getByReference: operation('contacts.getByReference'),
-		getByReferenceId: operation('contacts.getByReferenceId'),
 		listByTag: operation('contacts.listByTag'),
 		find: operation('contacts.find'),
 		search: operation('contacts.search'),
@@ -193,7 +192,6 @@ export const endpoints = {
 	},
 	gifts: {
 		listByContact: operation('gifts.listByContact'),
-		listByReference: operation('gifts.listByReference'),
 		listPassthroughByContact: operation('gifts.listPassthroughByContact'),
 		get: operation('gifts.get'),
 		replace: operation('gifts.replace'),

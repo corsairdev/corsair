@@ -184,10 +184,15 @@ function errorInfo(data: unknown) {
 function maskHook(data: unknown) {
 	const hook = data as { payloadUrl?: string };
 	if (typeof hook?.payloadUrl === 'string') {
-		const [front = '', query] = hook.payloadUrl.split('?', 2);
-		hook.payloadUrl =
-			front.replace(/^([a-z]+:\/\/[^/:@]*):[^/@]*@/i, '$1:***@') +
-			(query ? '?' + query.replace(/=[^&#]*/g, '=***') : '');
+		// A password, a query value or a part of the path can be a secret, so only the host is shown.
+		const host = /^https?:\/\/(?:[^/@]*@)?([^/?#]+)(.*)$/i.exec(
+			hook.payloadUrl,
+		);
+		hook.payloadUrl = host
+			? 'https://' +
+				host[1] +
+				(host[2] || hook.payloadUrl.includes('@') ? '/***' : '')
+			: '***';
 	}
 	return data;
 }
