@@ -1,6 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { endpointMeta } from './endpoints';
+import { endpointMeta, endpointSchemas } from './endpoints';
 import { fergus } from './index';
 
 const mock = jest.spyOn(globalThis, 'fetch');
@@ -67,12 +67,21 @@ test('downloads a file from its signed address without the token', async () => {
 
 test('explains a refused or broken download without its address', async () => {
 	const refusal = () => Response.json({ error: 'not_found' }, { status: 404 });
-	mock.mockResolvedValueOnce(refusal()).mockResolvedValueOnce(refusal());
+	mock.mockResolvedValueOnce(refusal());
 	const missing = await api.attachments
 		.download({ id: '9' })
 		.catch((e: Error) => e);
 	expect(missing).toBeInstanceOf(ApiError);
 	expect(missing).toMatchObject({ status: 404 });
+	expect(mock).toHaveBeenCalledTimes(1);
+	mock.mockResolvedValueOnce(
+		new Response('{}', { status: 429, headers: { 'Retry-After': '120' } }),
+	);
+	await expect(api.attachments.download({ id: '9' })).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 120_000,
+	});
+	expect(mock).toHaveBeenCalledTimes(2);
 	mock
 		.mockResolvedValueOnce(
 			new Response(null, {
@@ -86,6 +95,46 @@ test('explains a refused or broken download without its address', async () => {
 		.catch((e: Error) => e);
 	expect(String(broken)).toContain('could not be read');
 	expect(String(broken)).not.toContain('private');
+});
+
+test('names a record that exists already', async () => {
+	mock.mockResolvedValueOnce(
+		new Response('{}', {
+			status: 303,
+			headers: { Location: 'https://api.fergus.com/customers/311' },
+		}),
+	);
+	await expect(
+		api.customers.create({
+			customerFullName: 'Ana Ruiz',
+			mainContact: { firstName: 'Ana' },
+		}),
+	).rejects.toThrow('this customer exists already, with id 311');
+	expect(mock.mock.calls[0]![1]?.redirect).toBe('manual');
+});
+
+test('takes a variation, an empty custom field and no empty list of people', async () => {
+	mock.mockResolvedValue(Response.json({ data: { id: 1 } }));
+	await api.jobs.create({ jobType: 'Charge Up', parentJobId: 1042 });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		jobType: 'Charge Up',
+		parentJobId: 1042,
+	});
+	await expect(
+		api.calendarEvents.update({
+			calendarEventId: 805,
+			startTime: '2027-06-01T08:00:00Z',
+			endTime: '2027-06-01T10:00:00Z',
+			eventTitle: 'Fit the cylinder',
+			linkedUserIds: [],
+		}),
+	).rejects.toThrow('nobody has the event');
+	expect(
+		endpointSchemas['customFieldValues.setMany'].input.safeParse({
+			entityType: 'job',
+			records: [{ entityId: 1042, values: { colour: null } }],
+		}).success,
+	).toBe(true);
 });
 
 test('an event keeps its people, and stock is one kind or the other', async () => {

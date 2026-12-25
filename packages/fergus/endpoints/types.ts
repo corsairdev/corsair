@@ -147,7 +147,10 @@ const customFieldValidationRequestInput = z.strictObject({
 const customFieldRecordValuesRequestInput = z.strictObject({
 	entityId: id.describe("The record's id."),
 	values: z
-		.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+		.record(
+			z.string(),
+			z.union([z.string(), z.number(), z.boolean()]).nullable(),
+		)
 		.describe(
 			"Values by field key, each typed as SetCustomFieldValueRequest.value is. null removes the field's value. 1 to 100 fields.",
 		),
@@ -1102,15 +1105,16 @@ export const fergusEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.isDraft === true
+				value.parentJobId !== undefined ||
+				(value.isDraft === true
 					? value.title !== undefined
 					: [
 							value.title,
 							value.description,
 							value.customerId,
 							value.siteId,
-						].every((part) => part !== undefined),
-			'A job needs title, description, customerId and siteId, and a draft needs title',
+						].every((part) => part !== undefined)),
+			'A job needs title, description, customerId and siteId, a draft needs title, and a variation needs parentJobId',
 		),
 	'jobs.get': z.strictObject({ jobId: segment }),
 	'jobs.updateDraft': z
@@ -1904,7 +1908,7 @@ export const fergusEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.userId !== undefined || value.linkedUserIds !== undefined,
+				value.userId !== undefined || Boolean(value.linkedUserIds?.length),
 			'Give userId or linkedUserIds, or nobody has the event any more',
 		),
 	'calendarEvents.delete': z.strictObject({

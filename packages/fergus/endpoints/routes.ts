@@ -51,7 +51,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create a job. It gets a number at once and needs a title, description, customerId and siteId. With isDraft true a type and title are enough, and jobs.finalise makes it a real job later.',
+			'Create a job. It gets a number at once and needs a title, description, customerId and siteId. With isDraft true a type and title are enough, and jobs.finalise makes it a real job later. With parentJobId it is a variation of that job and takes what you leave out from it.',
 	},
 	'jobs.get': {
 		method: 'GET',
@@ -308,6 +308,7 @@ export const routes = {
 		method: 'POST',
 		path: '/customers',
 		body: 'json',
+		exists: 'customer',
 		riskLevel: 'write',
 		description: 'Create a customer with a main contact.',
 	},
@@ -353,6 +354,7 @@ export const routes = {
 		method: 'POST',
 		path: '/sites',
 		body: 'json',
+		exists: 'site',
 		riskLevel: 'write',
 		description: 'Create a site with a contact and an address.',
 	},
@@ -366,6 +368,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/sites/{siteId}',
 		body: 'json',
+		exists: 'site',
 		riskLevel: 'write',
 		description:
 			'Change the name or address of a site. siteAddress is always needed.',

@@ -119,7 +119,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 	expect(url.origin + url.pathname).toBe(`https://api.fergus.com${c.path}`);
 	expect([...url.searchParams].sort()).toEqual([...[], ...c.query].sort());
 	expect(init?.method).toBe(c.method);
-	expect(init?.redirect).toBe('error');
+	expect(init?.redirect).toBe('exists' in routes[c.id] ? 'manual' : 'error');
 	const headers = new Headers(init?.headers);
 	for (const [name, value] of Object.entries({
 		Authorization: 'Bearer fixture-token',

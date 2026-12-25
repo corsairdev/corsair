@@ -11,6 +11,8 @@ export type Route = {
 	/** The `body` argument is the whole request body. */
 	whole?: boolean;
 	files?: readonly string[];
+	/** What can exist already. Fergus then answers 303 with its address. */
+	exists?: string;
 	/** Path fields the body carries as well. */
 	repeat?: readonly string[];
 	contentType?: string;
@@ -29,6 +31,8 @@ export type Target = {
 	base: string;
 	headers: Record<string, string>;
 	query?: Record<string, string>;
+	/** The answer, when the request was sent already. */
+	answer?: Response;
 	/** Never repeated in an error. */
 	secrets: readonly string[];
 };
@@ -232,18 +236,29 @@ export async function run(
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
 	let response: Response;
 	try {
-		response = await fetch(url, {
-			method: route.method,
-			headers,
-			body,
-			redirect: 'error',
-			signal: AbortSignal.timeout(60_000),
-		});
+		response =
+			target.answer ??
+			(await fetch(url, {
+				method: route.method,
+				headers,
+				body,
+				redirect: route.exists ? 'manual' : 'error',
+				signal: AbortSignal.timeout(60_000),
+			}));
 	} catch {
 		// The cause can hold the address and headers, so it is not passed on.
 		throw new Error(`Fergus ${id}: no answer from the server.${warning}`);
 	}
 	const { status } = response;
+	if (route.exists && status >= 300 && status < 400) {
+		await response.body?.cancel();
+		const found = /\/(\d+)\/?$/.exec(
+			response.headers.get('Location') ?? '',
+		)?.[1];
+		throw new Error(
+			`Fergus ${id}: this ${route.exists} exists already${found ? `, with id ${found}` : ''}. Nothing was changed.`,
+		);
+	}
 	// The body has passed no schema; only its code and field names are repeated.
 	const explain = (body: unknown) => {
 		const found = problem(status, body, id);

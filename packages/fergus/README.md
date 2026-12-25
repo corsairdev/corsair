@@ -50,7 +50,7 @@ pnpm add @corsair-dev/fergus
 | `invoices.get` | `fergus.api.invoices.get` | `read` | Get one customer invoice with its sections. |
 | `invoices.list` | `fergus.api.invoices.list` | `read` | List customer invoices. |
 | `jobs.archive` | `fergus.api.jobs.archive` | `destructive` | Archive a job. Its past and future calendar entries are removed. |
-| `jobs.create` | `fergus.api.jobs.create` | `write` | Create a job. It gets a number at once and needs a title, description, customerId and siteId. With isDraft true a type and title are enough, and jobs.finalise makes it a real job later. |
+| `jobs.create` | `fergus.api.jobs.create` | `write` | Create a job. It gets a number at once and needs a title, description, customerId and siteId. With isDraft true a type and title are enough, and jobs.finalise makes it a real job later. With parentJobId it is a variation of that job and takes what you leave out from it. |
 | `jobs.finalise` | `fergus.api.jobs.finalise` | `destructive` | Turn a draft into an active job. It gets its number and shows up in the job list. It cannot become a draft again. |
 | `jobs.get` | `fergus.api.jobs.get` | `read` | Get one job. |
 | `jobs.getFinancialSummary` | `fergus.api.jobs.getFinancialSummary` | `read` | Get the costs, charges and margin of a job. |

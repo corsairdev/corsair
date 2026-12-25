@@ -31,7 +31,8 @@ async function download(id: Id, target: Target, args: Loose) {
 	const address = response.headers.get('Location');
 	// A refusal is read and explained like that of any other operation.
 	if (response.status !== 302 || !address)
-		return run(id, routes[id], target, args, problem);
+		return run(id, routes[id], { ...target, answer: response }, args, problem);
+	await response.body?.cancel();
 	if (!address.startsWith('https://'))
 		throw new Error(`Fergus ${id}: the address of the file is not secure.`);
 	return run(
