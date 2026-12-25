@@ -787,6 +787,7 @@ export const BaseProviders = [
 	'planday',
 	'plugandpay',
 	'productive',
+	'publer',
 	'rezdy',
 	'rocketchat',
 	'sakari',
@@ -2648,6 +2649,7 @@ export const ProviderDisplayNames = {
 	planday: 'Planday',
 	plugandpay: 'Plug&Pay',
 	productive: 'Productive',
+	publer: 'Publer',
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
 	sakari: 'Sakari',
@@ -4516,6 +4518,7 @@ export type AllProviders =
 	| 'planday'
 	| 'plugandpay'
 	| 'productive'
+	| 'publer'
 	| 'rezdy'
 	| 'rocketchat'
 	| 'sakari'
