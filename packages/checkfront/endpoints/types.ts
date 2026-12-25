@@ -1432,23 +1432,26 @@ export const checkfrontEndpointOutputSchemas = {
 			})
 			.nullish(),
 		query: z
-			.looseObject({
-				start_date: text.nullish(),
-				end_date: text.nullish(),
-				param: z
-					.looseObject({
-						qty: text.nullish(),
-						rooms: text.nullish(),
-						adults: text.nullish(),
-						children: text.nullish(),
-						guests: text.nullish(),
-						familyticket2ad: text.nullish(),
-						familyticket: text.nullish(),
-					})
-					.nullish(),
-				local_end_date: text.nullish(),
-				local_start_date: text.nullish(),
-			})
+			.union([
+				z.looseObject({
+					start_date: text.nullish(),
+					end_date: text.nullish(),
+					param: z
+						.looseObject({
+							qty: text.nullish(),
+							rooms: text.nullish(),
+							adults: text.nullish(),
+							children: text.nullish(),
+							guests: text.nullish(),
+							familyticket2ad: text.nullish(),
+							familyticket: text.nullish(),
+						})
+						.nullish(),
+					local_end_date: text.nullish(),
+					local_start_date: text.nullish(),
+				}),
+				z.array(open),
+			])
 			.nullish(),
 		item: z.looseObject({
 			unit: text.nullish(),
@@ -1462,12 +1465,15 @@ export const checkfrontEndpointOutputSchemas = {
 			summary: text.nullish(),
 			details: text.nullish(),
 			meta: z
-				.looseObject({
-					display_mode: text.nullish(),
-					item_package_rate: text.nullish(),
-					delay: count.nullish(),
-					default_len: count.nullish(),
-				})
+				.union([
+					z.looseObject({
+						display_mode: text.nullish(),
+						item_package_rate: text.nullish(),
+						delay: count.nullish(),
+						default_len: count.nullish(),
+					}),
+					text,
+				])
 				.nullish(),
 			stock: count.nullish(),
 			unlimited: count.nullish(),
