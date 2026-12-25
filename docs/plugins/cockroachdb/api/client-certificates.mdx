@@ -1,0 +1,166 @@
+---
+title: "CockroachDB API: Client Certificates"
+sidebarTitle: "Client Certificates"
+description: "CockroachDB API reference for Client Certificates: 4 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`clientCertificates.get`
+
+Read the certificate authority a cluster trusts for client certificates.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.clientCertificates.get({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `x509_pem_cert` | `string \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`clientCertificates.remove`
+
+Remove the trusted certificate authority. Clients that sign in with certificates fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.clientCertificates.remove({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `x509_pem_cert` | `string \| null` | No | — |
+
+
+
+---
+
+## set
+
+`clientCertificates.set`
+
+Set the certificate authority a cluster trusts for client certificates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.clientCertificates.set({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { x509_pem_cert: '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  x509_pem_cert: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `x509_pem_cert` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`clientCertificates.update`
+
+Replace the trusted certificate authority, or add one with update_mode APPEND. Clients with certificates of a replaced one can't sign in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.clientCertificates.update({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { x509_pem_cert: '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----', update_mode: 'APPEND' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID of the cluster whose client CA cert is being updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  update_mode?: REPLACE | APPEND,
+  x509_pem_cert?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `x509_pem_cert` | `string \| null` | No | — |
+
+
+
+---
+

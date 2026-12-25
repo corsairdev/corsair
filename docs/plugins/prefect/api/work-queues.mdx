@@ -1,0 +1,536 @@
+---
+title: "Prefect API: Work Queues"
+sidebarTitle: "Work Queues"
+description: "Prefect API reference for Work Queues: 6 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workQueues.create`
+
+Add a queue to a work pool, with its priority and concurrency limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workQueues.create({
+	work_pool_name: 'my-pool',
+	body: { name: 'high', priority: 1, concurrency_limit: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_pool_name` | `string \| number` | Yes | The work pool name |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  is_paused?: boolean,
+  concurrency_limit?: number | null,
+  priority?: number | null,
+  filter?: {
+    tags?: string[] | null,
+    deployment_ids?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `work_pool_id` | `string \| number \| null \| null` | No | — |
+| `filter` | `object \| null` | No | — |
+| `last_polled` | `string \| null \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `work_pool` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `active_slots` | `number \| string \| null \| null` | No | — |
+| `work_pool_name` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  tags?: (string | null)[] | null,
+  deployment_ids?: (string | null)[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="work_pool full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  type?: string | null,
+  base_job_template?: Record<string, JsonValue> | null,
+  pending_claim?: {
+    mode?: string | null | null,
+    timeout?: number | string | null | null,
+    max_timeouts?: number | string | null | null
+  } | null | null,
+  is_paused?: boolean | null,
+  concurrency_limit?: number | string | null | null,
+  is_push_pool?: boolean | null,
+  is_mex_pool?: boolean | null,
+  status?: string | null | null,
+  default_queue_id?: string | number | null,
+  storage_configuration?: {
+    bundle_upload_step?: Record<string, JsonValue> | null | null,
+    bundle_execution_step?: Record<string, JsonValue> | null | null,
+    default_result_storage_block_id?: string | number | null | null
+  } | null,
+  last_polled?: string | null | null,
+  created_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null,
+  updated_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workQueues.get`
+
+Get one queue of a work pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workQueues.get({ work_pool_name: 'my-pool', name: 'high' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_pool_name` | `string \| number` | Yes | The work pool name |
+| `name` | `string \| number` | Yes | The work pool queue name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `work_pool_id` | `string \| number \| null \| null` | No | — |
+| `filter` | `object \| null` | No | — |
+| `last_polled` | `string \| null \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `work_pool` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `active_slots` | `number \| string \| null \| null` | No | — |
+| `work_pool_name` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  tags?: (string | null)[] | null,
+  deployment_ids?: (string | null)[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="work_pool full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  type?: string | null,
+  base_job_template?: Record<string, JsonValue> | null,
+  pending_claim?: {
+    mode?: string | null | null,
+    timeout?: number | string | null | null,
+    max_timeouts?: number | string | null | null
+  } | null | null,
+  is_paused?: boolean | null,
+  concurrency_limit?: number | string | null | null,
+  is_push_pool?: boolean | null,
+  is_mex_pool?: boolean | null,
+  status?: string | null | null,
+  default_queue_id?: string | number | null,
+  storage_configuration?: {
+    bundle_upload_step?: Record<string, JsonValue> | null | null,
+    bundle_execution_step?: Record<string, JsonValue> | null | null,
+    default_result_storage_block_id?: string | number | null | null
+  } | null,
+  last_polled?: string | null | null,
+  created_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null,
+  updated_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`workQueues.getStatus`
+
+See whether a queue is healthy, when it was last polled and how many runs are late.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workQueues.getStatus({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The work queue id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `healthy` | `boolean \| null` | No | — |
+| `late_runs_count` | `number \| string \| null` | No | — |
+| `last_polled` | `string \| null \| null` | No | — |
+| `health_check_policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="health_check_policy full type">
+
+```text
+{
+  maximum_late_runs?: number | string | null | null,
+  maximum_seconds_since_last_polled?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workQueues.list`
+
+List the queues of a work pool. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workQueues.list({
+	work_pool_name: 'my-pool',
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_pool_name` | `string \| number` | Yes | The work pool name |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  work_queues?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      startswith_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  is_paused?: boolean | null,
+  concurrency_limit?: number | string | null | null,
+  priority?: number | string | null,
+  work_pool_id?: string | number | null | null,
+  filter?: {
+    tags?: (string | null)[] | null,
+    deployment_ids?: (string | null)[] | null
+  } | null | null,
+  last_polled?: string | null | null,
+  status?: string | null | null,
+  work_pool?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    type?: string | null,
+    base_job_template?: Record<string, JsonValue> | null,
+    pending_claim?: {
+      mode?: string | null | null,
+      timeout?: number | string | null | null,
+      max_timeouts?: number | string | null | null
+    } | null | null,
+    is_paused?: boolean | null,
+    concurrency_limit?: number | string | null | null,
+    is_push_pool?: boolean | null,
+    is_mex_pool?: boolean | null,
+    status?: string | null | null,
+    default_queue_id?: string | number | null,
+    storage_configuration?: {
+      bundle_upload_step?: Record<string, JsonValue> | null | null,
+      bundle_execution_step?: Record<string, JsonValue> | null | null,
+      default_result_storage_block_id?: string | number | null | null
+    } | null,
+    last_polled?: string | null | null,
+    created_by?: {
+      id?: string | number | null | null,
+      type?: string | null | null,
+      display_value?: string | null | null
+    } | null | null,
+    updated_by?: {
+      id?: string | number | null | null,
+      type?: string | null | null,
+      display_value?: string | null | null
+    } | null | null
+  } | null | null,
+  created_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null,
+  updated_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null,
+  active_slots?: number | string | null | null,
+  work_pool_name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`workQueues.remove`
+
+Delete a queue of a work pool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workQueues.remove({ work_pool_name: 'my-pool', name: 'high' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_pool_name` | `string \| number` | Yes | The work pool name |
+| `name` | `string \| number` | Yes | The work pool queue name |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`workQueues.update`
+
+Change a queue: pause it, or set its priority or concurrency limit. Pausing stops new runs from starting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workQueues.update({
+	work_pool_name: 'my-pool',
+	name: 'high',
+	body: { is_paused: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_pool_name` | `string \| number` | Yes | The work pool name |
+| `name` | `string \| number` | Yes | The work pool queue name |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  is_paused?: boolean,
+  concurrency_limit?: number | null,
+  priority?: number | null,
+  filter?: {
+    tags?: string[] | null,
+    deployment_ids?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

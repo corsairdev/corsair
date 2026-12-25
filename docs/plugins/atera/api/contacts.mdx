@@ -1,0 +1,268 @@
+---
+title: "Atera API: Contacts"
+sidebarTitle: "Contacts"
+description: "Atera API reference for Contacts: 6 `atera.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Atera API reference](/plugins/atera/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add a contact to a customer. Look with contacts.list first, so that nobody is added twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.contacts.create({
+	Email: 'ann@example.com',
+	CustomerID: 312,
+	Firstname: 'Ann',
+	Lastname: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Email` | `string` | Yes | — |
+| `CustomerID` | `string \| number \| null` | No | Customer id, from customers.list |
+| `CustomerName` | `string \| null` | No | Name of the customer, instead of the id |
+| `Firstname` | `string \| null` | No | — |
+| `Lastname` | `string \| null` | No | — |
+| `JobTitle` | `string \| null` | No | — |
+| `Phone` | `string \| null` | No | — |
+| `MobilePhone` | `string \| null` | No | — |
+| `DepartmentID` | `string \| number \| null` | No | Department id, from departments.list |
+| `DepartmentName` | `string \| null` | No | — |
+| `DefaultAgentId` | `string \| number \| null` | No | Id of the agent this contact usually works on, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.atera.api.contacts.delete({ contactId: 5520 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | Required - System Contact ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.contacts.get({ contactId: 5520 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | Required - System Contact ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndUserID` | `string \| number \| null` | No | — |
+| `CustomerID` | `string \| number \| null` | No | — |
+| `CustomerName` | `string \| number \| null` | No | — |
+| `Firstname` | `string \| number \| null` | No | — |
+| `Lastname` | `string \| number \| null` | No | — |
+| `JobTitle` | `string \| number \| null` | No | — |
+| `Email` | `string \| number \| null` | No | — |
+| `Phone` | `string \| number \| null` | No | — |
+| `MobilePhone` | `string \| number \| null` | No | — |
+| `IsContactPerson` | `boolean \| number \| string \| null` | No | — |
+| `InIgnoreMode` | `boolean \| number \| string \| null` | No | — |
+| `CreatedOn` | `string \| number \| null` | No | — |
+| `LastModified` | `string \| number \| null` | No | — |
+| `Archived` | `boolean \| number \| string \| null` | No | — |
+| `DepartmentID` | `string \| number \| null` | No | — |
+| `DepartmentName` | `string \| number \| null` | No | — |
+| `DefaultAgentId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts, or search by part of an email or phone number. A part matches every contact that contains it, so compare the whole email yourself.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+| `Email` | `string` | No | — |
+| `Phone` | `string` | No | — |
+| `FromLastModifiedDate` | `string \| string` | No | Only what changed since this day or time, in the time zone of the account. Such as 2027-01-15 or 2027-01-15T08:30:00 |
+| `SortBy` | `Creation \| LastModified` | No | Sort order. Default is by Creation (EndUserId). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  EndUserID?: string | number | null,
+  CustomerID?: string | number | null,
+  CustomerName?: string | number | null,
+  Firstname?: string | number | null,
+  Lastname?: string | number | null,
+  JobTitle?: string | number | null,
+  Email?: string | number | null,
+  Phone?: string | number | null,
+  MobilePhone?: string | number | null,
+  IsContactPerson?: boolean | number | string | null,
+  InIgnoreMode?: boolean | number | string | null,
+  CreatedOn?: string | number | null,
+  LastModified?: string | number | null,
+  Archived?: boolean | number | string | null,
+  DepartmentID?: string | number | null,
+  DepartmentName?: string | number | null,
+  DefaultAgentId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAccess
+
+`contacts.setAccess`
+
+Archive a contact, ignore their messages, move them to another customer, or make them a contact person, who sees all tickets of the customer in the portal. Read the contact with contacts.get afterwards, because Atera does not list Archived and the customer among the fields that can be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.atera.api.contacts.setAccess({ contactId: 5520, Archived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | Required - System Contact ID |
+| `IsContactPerson` | `boolean \| null` | No | true makes them a contact person, who sees all tickets of the customer in the customer portal |
+| `InIgnoreMode` | `boolean \| null` | No | true ignores messages of this contact |
+| `Archived` | `boolean \| null` | No | true archives it, false brings it back |
+| `CustomerID` | `string \| number \| null` | No | Customer id, from customers.list |
+| `CustomerName` | `string \| null` | No | Name of the customer, instead of the id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change the name, job title, phone or department of a contact. Atera names first name, last name, job title and phone as the fields that can be changed, so read the contact with contacts.get afterwards when you change another one.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.contacts.update({ contactId: 5520, JobTitle: 'Office manager' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | Required - System Contact ID |
+| `Firstname` | `string \| null` | No | — |
+| `Lastname` | `string \| null` | No | — |
+| `JobTitle` | `string \| null` | No | — |
+| `Phone` | `string \| null` | No | — |
+| `MobilePhone` | `string \| null` | No | — |
+| `DepartmentID` | `string \| number \| null` | No | Department id, from departments.list |
+| `DepartmentName` | `string \| null` | No | — |
+| `DefaultAgentId` | `string \| number \| null` | No | Id of the agent this contact usually works on, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+

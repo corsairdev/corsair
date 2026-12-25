@@ -1,0 +1,416 @@
+displayName: Typesense
+domain: typesense.org
+description: Search Typesense collections, add and edit documents, and manage schemas, synonyms, curations and search keys.
+category: databases
+readmeAuthLine: On Typesense Cloud, open your cluster, click Generate API Keys and copy the admin key. The server address
+  is the cluster host, such as `https://xyz.a1.typesense.net`. For your own server, use its HTTPS address and the key it started
+  with. Version 30 or later.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+    base_url:
+      label: Server address
+      required: true
+      example: https://xyz.a1.typesense.net
+  check:
+    op: collections.list
+overviewNote: 'On Typesense Cloud, open your cluster, click Generate API Keys and copy the admin key. The server address is
+  the cluster host, such as `https://xyz.a1.typesense.net`. For your own server, use its HTTPS address and the key it started
+  with. Version 30 or later.
+
+
+  Start with collections.list to see the fields of each collection. Then search with documents.search: `q` is the text, `query_by`
+  the fields to look in, and `*` matches everything. `filter_by` looks like `price:<50 && in_stock:true`.
+
+
+  A search returns 10 hits unless you set `per_page` (at most 250), and `found` counts them all. A mistyped field is refused,
+  but a mistyped value finds nothing without an error.
+
+
+  documents.create adds one document and documents.import adds many. documents.import returns one result per document, so
+  check `success` on each.
+
+
+  A key only allows the actions and collections it was made for. Connecting needs `collections:list`. A search-only key is
+  refused with 401, and so is any action the key does not allow.
+
+
+  This connects one cluster. Creating or resizing Typesense Cloud clusters needs a different key and is not included.
+
+
+  [API reference](https://typesense.org/docs/latest/api/)'
+examples:
+  read:
+    path: collections.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  collections.list:
+    args:
+      limit: 20
+      offset: 0
+  collections.get:
+    args:
+      collectionName: products
+  collections.create:
+    args:
+      body:
+        name: products
+        fields:
+        - name: name
+          type: string
+        - name: price
+          type: float
+          sort: true
+        - name: in_stock
+          type: bool
+          facet: true
+        default_sorting_field: price
+  collections.update:
+    args:
+      collectionName: products
+      body:
+        fields:
+        - name: brand
+          type: string
+          facet: true
+          optional: true
+        - name: in_stock
+          drop: true
+  collections.remove:
+    args:
+      collectionName: products
+  collections.listSchemaChanges:
+    args: {}
+  documents.search:
+    args:
+      collectionName: products
+      q: jacket
+      query_by: name
+      filter_by: price:<100 && in_stock:true
+      sort_by: price:asc
+      page: 1
+      per_page: 20
+  documents.searchMany:
+    args:
+      body:
+        searches:
+        - collection: products
+          q: jacket
+          query_by: name
+        - collection: brands
+          q: north
+          query_by: name
+  documents.get:
+    args:
+      collectionName: products
+      documentId: '124'
+  documents.export:
+    args:
+      collectionName: products
+      filter_by: in_stock:true
+  documents.create:
+    args:
+      collectionName: products
+      body:
+        id: '124'
+        name: Rain jacket
+        price: 79.9
+        in_stock: true
+  documents.update:
+    args:
+      collectionName: products
+      documentId: '124'
+      body:
+        price: 69.9
+  documents.import:
+    args:
+      collectionName: products
+      action: emplace
+      body:
+      - id: '124'
+        name: Rain jacket
+        price: 79.9
+        in_stock: true
+      - id: '125'
+        name: Rain jacket
+        price: 79.9
+        in_stock: true
+  documents.updateMany:
+    args:
+      collectionName: products
+      filter_by: price:<10
+      body:
+        in_stock: false
+  documents.remove:
+    args:
+      collectionName: products
+      documentId: '124'
+  documents.removeMany:
+    args:
+      collectionName: products
+      filter_by: in_stock:false
+  aliases.list:
+    args: {}
+  aliases.get:
+    args:
+      aliasName: live
+  aliases.save:
+    args:
+      aliasName: live
+      body:
+        collection_name: products_2027
+  aliases.remove:
+    args:
+      aliasName: live
+  synonyms.list:
+    args: {}
+  synonyms.get:
+    args:
+      synonymSetName: clothes
+  synonyms.save:
+    args:
+      synonymSetName: clothes
+      body:
+        items:
+        - id: coats
+          synonyms:
+          - jacket
+          - coat
+          - parka
+  synonyms.remove:
+    args:
+      synonymSetName: clothes
+  synonyms.listItems:
+    args:
+      synonymSetName: clothes
+  synonyms.getItem:
+    args:
+      synonymSetName: clothes
+      itemId: coats
+  synonyms.saveItem:
+    args:
+      synonymSetName: clothes
+      itemId: coats
+      body:
+        synonyms:
+        - jacket
+        - coat
+        - anorak
+  synonyms.removeItem:
+    args:
+      synonymSetName: clothes
+      itemId: coats
+  curations.list:
+    args: {}
+  curations.get:
+    args:
+      curationSetName: homepage
+  curations.save:
+    args:
+      curationSetName: homepage
+      body:
+        items:
+        - id: coats
+          rule:
+            query: jacket
+            match: exact
+          includes:
+          - id: '124'
+            position: 1
+  curations.remove:
+    args:
+      curationSetName: homepage
+  curations.listItems:
+    args:
+      curationSetName: homepage
+  curations.getItem:
+    args:
+      curationSetName: homepage
+      itemId: coats
+  curations.saveItem:
+    args:
+      curationSetName: homepage
+      itemId: coats
+      body:
+        rule:
+          query: jacket
+          match: exact
+        includes:
+        - id: '124'
+          position: 1
+  curations.removeItem:
+    args:
+      curationSetName: homepage
+      itemId: coats
+  stopwords.list:
+    args: {}
+  stopwords.get:
+    args:
+      setId: common
+  stopwords.save:
+    args:
+      setId: common
+      body:
+        stopwords:
+        - a
+        - the
+        - of
+        locale: en
+  stopwords.remove:
+    args:
+      setId: common
+  presets.list:
+    args: {}
+  presets.get:
+    args:
+      presetId: listing
+  presets.save:
+    args:
+      presetId: listing
+      body:
+        value:
+          query_by: name
+          sort_by: price:asc
+  presets.remove:
+    args:
+      presetId: listing
+  stemming.list:
+    args: {}
+  stemming.get:
+    args:
+      dictionaryId: english
+  stemming.import:
+    args:
+      id: english
+      body:
+      - word: jackets
+        root: jacket
+  keys.list:
+    args: {}
+  keys.get:
+    args:
+      keyId: 1
+  keys.create:
+    args:
+      body:
+        description: Shop search
+        actions:
+        - documents:search
+        collections:
+        - products
+        expires_at: 1830297600
+  keys.remove:
+    args:
+      keyId: 1
+  analytics.listRules:
+    args: {}
+  analytics.getRule:
+    args:
+      ruleName: popular-searches
+  analytics.createRules:
+    args:
+      body:
+        name: popular-searches
+        type: popular_queries
+        collection: products
+        event_type: search
+        params:
+          destination_collection: popular
+          limit: 1000
+  analytics.saveRule:
+    args:
+      ruleName: popular-searches
+      body:
+        type: popular_queries
+        collection: products
+        event_type: search
+        params:
+          destination_collection: popular
+          limit: 1000
+  analytics.removeRule:
+    args:
+      ruleName: popular-searches
+  analytics.createEvent:
+    args:
+      body:
+        name: product-clicks
+        event_type: click
+        data:
+          user_id: u1
+          doc_id: '124'
+  analytics.listEvents:
+    args:
+      user_id: u1
+      name: product-clicks
+      n: 10
+  analytics.getStatus:
+    args: {}
+  analytics.flush:
+    args: {}
+  conversationModels.list:
+    args: {}
+  conversationModels.get:
+    args:
+      modelId: assistant
+  conversationModels.create:
+    args:
+      body:
+        id: assistant
+        model_name: openai/gpt-4o
+        api_key: provider-key
+        history_collection: chats
+        system_prompt: Answer from the catalogue.
+        max_bytes: 16384
+  conversationModels.update:
+    args:
+      modelId: assistant
+      body:
+        system_prompt: Answer in one sentence.
+  conversationModels.remove:
+    args:
+      modelId: assistant
+  searchModels.list:
+    args: {}
+  searchModels.get:
+    args:
+      modelId: assistant
+  searchModels.create:
+    args:
+      body:
+        id: assistant
+        model_name: openai/gpt-4o
+        api_key: provider-key
+        max_bytes: 16000
+  searchModels.update:
+    args:
+      modelId: assistant
+      body:
+        temperature: 0
+  searchModels.remove:
+    args:
+      modelId: assistant
+  server.getHealth:
+    args: {}
+  server.getMetrics:
+    args: {}
+  server.getStats:
+    args: {}
+  server.getInfo:
+    args: {}
+  server.clearCache:
+    args: {}
+  server.compact:
+    args: {}
+  server.createSnapshot:
+    args:
+      snapshot_path: /tmp/typesense-backup
+  server.startElection:
+    args: {}
+  server.setSlowLog:
+    args:
+      body:
+        log-slow-requests-time-ms: 2000

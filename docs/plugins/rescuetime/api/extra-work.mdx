@@ -1,0 +1,186 @@
+---
+title: "RescueTime API: Extra Work"
+sidebarTitle: "Extra Work"
+description: "RescueTime API reference for Extra Work: 4 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`extraWork.create`
+
+Log time on top of what the computer logged at that moment. For time that should replace it, use offlineTime.add. An entry with the same start and name is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.extraWork.create({
+	body: {
+		labeled_time_extra_work: { name: 'Team Standup', start_time: '2026-04-15T09:00:00-07:00', duration: 1800 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  labeled_time_extra_work: {
+    name: string,
+    start_time: string | number,
+    duration: number,
+    extra?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`extraWork.list`
+
+List extra work: time counted on top of what the computer logged. Today if you name no period.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.extraWork.list({ date: '2026-04-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | One whole day in your time zone, such as 2026-04-15. |
+| `start_time` | `string \| number` | No | Start of the period. Today if you name no period. |
+| `end_time` | `string \| number` | No | End of the period. The end of the start day if you leave it out. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  start_time?: string | number | null,
+  duration?: number | null,
+  extra?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`extraWork.remove`
+
+Delete an extra work entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.extraWork.remove({ id: '1700000000.0,Client Meeting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`extraWork.update`
+
+Change the length or details of extra work. Details you send replace all the old ones, so read the entry first and send what should stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.extraWork.update({
+	id: '1700000000.0,Client Meeting',
+	body: {
+		labeled_time_extra_work: { duration: 2700 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  labeled_time_extra_work: {
+    duration?: number,
+    extra?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,993 @@
+---
+title: "Birdeye API: Competitors"
+sidebarTitle: "Competitors"
+description: "Birdeye API reference for Competitors: 13 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBrand
+
+`competitors.addBrand`
+
+Start following a competitor. The API can't remove one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.competitors.addBrand({
+	businessNumber: 169744180007807,
+	body: {
+		businessName: 'Location_compca',
+		userEmailId: 'ron@test.com',
+		countryCode: 'CA',
+		phone: '408-234-5272',
+		zip: '95035',
+		competitorId: 100037693,
+		type: 'Product',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessName?: string,
+  userEmailId?: string,
+  countryCode?: string,
+  phone?: string,
+  zip?: string,
+  competitorId?: string | number,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number \| null` | No | — |
+| `templateid` | `string \| number \| null` | No | — |
+| `isAggregationRequired` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `businessNumber` | `string \| number \| null` | No | — |
+| `businessAlreadyPresent` | `boolean \| null` | No | — |
+
+
+
+---
+
+## addLocation
+
+`competitors.addLocation`
+
+Add a location to a competitor you follow. The API can't remove one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.competitors.addLocation({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Account Business Number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number \| null` | No | — |
+| `templateid` | `string \| number \| null` | No | — |
+| `isAggregationRequired` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `businessNumber` | `string \| number \| null` | No | — |
+| `businessAlreadyPresent` | `boolean \| null` | No | — |
+| `compAccountId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## addReviewSource
+
+`competitors.addReviewSource`
+
+Add a review page to a competitor location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.competitors.addReviewSource({
+	businessNumber: 169744180007807,
+	compAccountId: '234567',
+	body: { sourceAlias: 'citysearch', url: 'http://www.citysearch.com/biz/maria-da-vittorio-san-francisco' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `compAccountId` | `string \| number` | Yes | Competitor Account Id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceAlias: string,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `sourceAlias` | `string \| null` | No | — |
+| `sourceName` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `sourceId` | `string \| number \| null` | No | — |
+| `compAccountId` | `string \| number \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+
+
+
+---
+
+## getCategoryScores
+
+`competitors.getCategoryScores`
+
+Compare how customers feel about you and your competitors by category.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.getCategoryScores({
+	businessNumber: 169744180007807,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceType?: string,
+  sources?: string[],
+  timePeriodSelected?: string,
+  startDate?: string,
+  endDate?: string,
+  competitors?: {
+    competitorId?: string | number,
+    compAccountIds?: (string | number)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cats` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cats full type">
+
+```text
+{
+  catId?: string | number | null,
+  catName?: string | null,
+  catStats?: {
+    entId?: string | number | null,
+    entName?: string | null,
+    competitor?: boolean | null,
+    grade?: string | null,
+    colorCode?: string | null,
+    avgScr?: number | string | null,
+    ct?: number | string | null
+  }[] | null,
+  subCats?: {
+    catId?: string | number | null,
+    catName?: string | null,
+    catStats?: {
+      entId?: string | number | null,
+      entName?: string | null,
+      competitor?: boolean | null,
+      grade?: string | null,
+      colorCode?: string | null,
+      avgScr?: number | string | null,
+      ct?: number | string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKeywords
+
+`competitors.getKeywords`
+
+Get the words people use in competitor reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.getKeywords({
+	businessNumber: 169744180007807,
+	body: {
+		sourceType: 'review',
+		sources: ['google', 'citysearch'],
+		startDate: '11/02/2020',
+		endDate: '01/06/2021',
+		competitors: [{
+			competitorId: 530846,
+			compAccountIds: [162426, 144352],
+		}, {
+			competitorId: 720708,
+			compAccountIds: [165432],
+		}],
+		topKW: 25,
+		topAd: 10,
+		orderBy: 'ztoa',
+		sentiment: -1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceType?: string,
+  sources?: string[],
+  timePeriodSelected?: string,
+  startDate?: string,
+  endDate?: string,
+  competitors?: {
+    competitorId?: string | number,
+    compAccountIds?: (string | number)[]
+  }[],
+  topKW?: number,
+  topAd?: number,
+  orderBy?: string,
+  sentiment?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `keywords` | `(string \| null)[] \| null` | No | — |
+| `ct` | `number \| string \| null` | No | — |
+| `avgScr` | `number \| string \| null` | No | — |
+| `keywordStats` | `object[] \| null` | No | — |
+| `negKWAdjectives` | `object[] \| null` | No | — |
+| `competitors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywordStats full type">
+
+```text
+{
+  keyword?: string | null,
+  occurences?: number | string | null,
+  score?: number | string | null,
+  scr?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="negKWAdjectives full type">
+
+```text
+{
+  adjective?: string | null,
+  occurences?: number | string | null,
+  prcnt?: number | string | null,
+  avgScore?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  keywords?: (string | null)[] | null,
+  ct?: number | string | null,
+  avgScr?: number | string | null,
+  keywordStats?: {
+    keyword?: string | null,
+    occurences?: number | string | null,
+    score?: number | string | null,
+    scr?: number | string | null
+  }[] | null,
+  negKWAdjectives?: {
+    adjective?: string | null,
+    occurences?: number | string | null,
+    prcnt?: number | string | null,
+    avgScore?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRanking
+
+`competitors.getRanking`
+
+Compare your rating and rank with competitors in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.getRanking({
+	businessId: 12345678,
+	body: {
+		startDate: '10/08/2019',
+		endDate: '01/15/2020',
+		reviewSites: ['2', '110'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  reviewSites?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positiveCount` | `number \| string \| null` | No | — |
+| `neutralCount` | `number \| string \| null` | No | — |
+| `negativeCount` | `number \| string \| null` | No | — |
+| `positivePercent` | `number \| string \| null` | No | — |
+| `neutralPercent` | `number \| string \| null` | No | — |
+| `negativePercent` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `competitors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="competitors full type">
+
+```text
+{
+  positiveCount?: number | string | null,
+  neutralCount?: number | string | null,
+  negativeCount?: number | string | null,
+  positivePercent?: number | string | null,
+  neutralPercent?: number | string | null,
+  negativePercent?: number | string | null,
+  name?: string | null,
+  count?: number | string | null,
+  rating?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReviewMetrics
+
+`competitors.getReviewMetrics`
+
+Get the average rating and number of reviews of each competitor location.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.getReviewMetrics({
+	body: {
+		businessNumbers: [],
+		fromDate: '04/01/2024',
+		toDate: '08/03/2025',
+		sources: [],
+		brandIds: [],
+		competitorLocationIds: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `startIndex` | `number` | No | The starting index for pagination (0-based). Default is 0. |
+| `pageSize` | `number` | No | Number of records to return per page (max recommended: 100). Default is 25. |
+| `sortOrder` | `number` | No | Sort order: 0 = Ascending, 1 = Descending order of review date. Default is 0. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers?: (string | number)[],
+  fromDate?: string,
+  toDate?: string,
+  sources?: string[],
+  brandIds?: (string | number)[],
+  competitorLocationIds?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  businessLocations?: {
+    businessId?: string | number | null,
+    name?: string | null,
+    alias?: string | null,
+    businessNumber?: string | number | null,
+    phone?: string | null,
+    address?: string | null
+  }[] | null,
+  competitorLocation?: string | null,
+  competitorBrand?: string | null,
+  source?: string | null,
+  overallRating?: number | string | null,
+  reviewCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getThemes
+
+`competitors.getThemes`
+
+Get the topics people mention in competitor reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.getThemes({
+	businessNumber: 169744180007807,
+	body: {
+		sourceType: 'review',
+		sources: ['google', 'citysearch'],
+		startDate: '11/02/2020',
+		endDate: '01/06/2021',
+		competitors: [{
+			competitorId: 530846,
+			compAccountIds: [162426, 144352],
+		}, {
+			competitorId: 720708,
+			compAccountIds: [165432],
+		}],
+		topThm: 25,
+		orderBy: 'occurrence',
+		sentiment: -1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceType?: string,
+  sources?: string[],
+  timePeriodSelected?: string,
+  startDate?: string,
+  endDate?: string,
+  competitors?: {
+    competitorId?: string | number,
+    compAccountIds?: (string | number)[]
+  }[],
+  topThm?: number,
+  orderBy?: string,
+  sentiment?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `themes` | `(string \| null)[] \| null` | No | — |
+| `occr` | `number \| string \| null` | No | — |
+| `avgScore` | `number \| string \| null` | No | — |
+| `pPrct` | `number \| string \| null` | No | — |
+| `nPrct` | `number \| string \| null` | No | — |
+| `prct` | `number \| string \| null` | No | — |
+| `pCt` | `number \| string \| null` | No | — |
+| `nCt` | `number \| string \| null` | No | — |
+| `ct` | `number \| string \| null` | No | — |
+| `themeStats` | `object[] \| null` | No | — |
+| `competitors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="themeStats full type">
+
+```text
+{
+  theme?: string | null,
+  adj?: string | null,
+  kw?: string | null,
+  pCt?: number | string | null,
+  nCt?: number | string | null,
+  ct?: number | string | null,
+  score?: number | string | null,
+  scr?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  themes?: (string | null)[] | null,
+  occr?: number | string | null,
+  avgScore?: number | string | null,
+  pPrct?: number | string | null,
+  nPrct?: number | string | null,
+  prct?: number | string | null,
+  pCt?: number | string | null,
+  nCt?: number | string | null,
+  ct?: number | string | null,
+  themeStats?: {
+    theme?: string | null,
+    adj?: string | null,
+    kw?: string | null,
+    pCt?: number | string | null,
+    nCt?: number | string | null,
+    ct?: number | string | null,
+    score?: number | string | null,
+    scr?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBrandReviews
+
+`competitors.listBrandReviews`
+
+List the reviews of one competitor brand by its business ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.listBrandReviews({
+	startIndex: 10,
+	count: 30,
+	businessId: 12345678,
+	body: {
+		fromDate: '04/01/2013',
+		toDate: '05/3/2015',
+		updateFromDate: '04/01/2013',
+		updateToDate: '05/3/2015',
+		sources: ['google', 'citysearch'],
+		ratings: [1, 2, 3, 4, 5, 0],
+		searchStr: 'test string',
+		subBusinessIds: [145308764185002, 145308769721320, 145308702026610],
+		statuses: ['published', 'parked'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startIndex` | `number` | Yes | Start index of the reviews. |
+| `count` | `number` | Yes | Number of reviews to query. |
+| `businessId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate?: string,
+  toDate?: string,
+  updateFromDate?: string,
+  updateToDate?: string,
+  sources?: string[],
+  ratings?: number[],
+  searchStr?: string,
+  subBusinessIds?: (string | number)[],
+  statuses?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reviewId?: string | number | null,
+  rating?: number | string | null,
+  comments?: string | null,
+  reviewer?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    nickName?: string | null,
+    thumbnailUrl?: string | null,
+    emailId?: JsonValue | null,
+    facebookId?: JsonValue | null,
+    city?: string | null,
+    state?: string | null
+  } | null,
+  sourceType?: string | null,
+  reviewURL?: string | null,
+  reviewDate?: string | null,
+  response?: string | null,
+  responseDate?: string | null,
+  enableReply?: boolean | null,
+  customerId?: string | number | null,
+  extraParams?: Record<string, JsonValue> | null,
+  title?: JsonValue | null,
+  reviewUrl?: string | null,
+  featured?: number | string | null,
+  businessId?: string | number | null,
+  uniqueReviewUrl?: string | null,
+  businessName?: string | null,
+  businessType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBrands
+
+`competitors.listBrands`
+
+List the competitor brands an account follows.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.listBrands({ businessNumber: 169744180007807 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  competitorId?: string | number | null,
+  alias?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByLocation
+
+`competitors.listByLocation`
+
+List the competitors of each location.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.listByLocation({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Account Business Number. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enterpriseId?: string | number | null,
+  enterpriseName?: string | null,
+  businessCompetitors?: {
+    businessId?: string | number | null,
+    name?: string | null,
+    location?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      zip?: string | null,
+      countryName?: string | null,
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLocations
+
+`competitors.listLocations`
+
+List the locations of a competitor brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.listLocations({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  alias?: number | string | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    countryCode?: string | null,
+    zip?: string | null,
+    countryName?: string | null
+  } | null,
+  phone?: string | null,
+  type?: string | null,
+  status?: string | null,
+  createdOn?: string | null,
+  compAccountId?: string | number | null,
+  childCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReviews
+
+`competitors.listReviews`
+
+List competitor reviews by location, brand and date.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.competitors.listReviews({
+	body: {
+		businessNumbers: [],
+		fromDate: '04/01/2024',
+		toDate: '08/03/2025',
+		sources: [],
+		brandIds: [],
+		competitorLocationIds: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `startIndex` | `number` | No | The starting index for pagination (0-based). Default is 0. |
+| `pageSize` | `number` | No | Number of records to return per page (max recommended: 100). Default is 25. |
+| `sortOrder` | `number` | No | Sort order: 0 = Ascending, 1 = Descending order of review date. Default is 1. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers?: (string | number)[],
+  fromDate?: string,
+  toDate?: string,
+  sources?: string[],
+  brandIds?: (string | number)[],
+  competitorLocationIds?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  businessLocations?: {
+    businessId?: string | number | null,
+    name?: string | null,
+    alias?: string | null,
+    businessNumber?: string | number | null,
+    phone?: string | null,
+    address?: string | null
+  }[] | null,
+  competitorLocation?: string | null,
+  competitorBrand?: string | null,
+  source?: string | null,
+  rating?: number | string | null,
+  reviewComment?: string | null,
+  reviewerName?: string | null,
+  reviewDate?: string | null,
+  reply?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

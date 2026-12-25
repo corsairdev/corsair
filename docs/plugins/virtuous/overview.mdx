@@ -1,0 +1,147 @@
+---
+title: "Virtuous plugin"
+sidebarTitle: "Overview"
+description: "Look up donors, gifts, pledges and projects in Virtuous CRM+, log gifts and notes, and plan tasks, events and grants."
+---
+
+Use **Virtuous** through Corsair: one client, typed API calls.
+
+In Virtuous CRM+, an administrator creates an API key with a permission group under Settings → Connectivity. A key belongs to one organization and may expire after 30, 60 or 90 days.
+
+A key works on the live data of one organization. Check which one with `organizations.getCurrent`.
+
+Queries and most lists take `skip` and `take` (at most 1,000) and return `total`. Most short lists, such as types, come whole. If a list returns `total` and you got fewer records, ask for the next page with `skip`. To build a query, read the `getQueryOptions` operation of the same group first: it lists the parameters, operators and values you can filter by.
+
+Reads show some dates and amounts as text, such as 9/15/2026. Send dates as 2026-09-15.
+
+There are two ways to edit. `update` changes only what you send. `replace` writes the whole record and clears every field you leave out, so read the record first and send each value you want to keep.
+
+Submit a gift with `gifts.createTransaction`. It is not a gift yet: Virtuous holds it until a nightly import creates it, and someone may first have to review and run that import in Virtuous. Amounts of a transaction are text, such as "50.00". Everywhere else they are numbers.
+
+Virtuous doesn't document how its webhooks are signed, so events aren't received here, but you can manage webhooks to your own address.
+
+[API reference](https://docs.virtuous.org/crm/overview)
+
+**What you get:**
+
+- 287 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/virtuous better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/virtuous better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/virtuous better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/virtuous better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { virtuous } from '@corsair-dev/virtuous';
+
+export const corsair = createCorsair({
+	plugins: [
+		virtuous({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Virtuous credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+virtuous({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'virtuous',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.virtuous.api.organizations.getCurrent({});
+```
+
+
+**`addresses.archive`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.virtuous.api.addresses.archive({ contactAddressId: 4821 });
+```
+
+
+See the full list on the [API](/plugins/virtuous/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/virtuous/api">
+    Every `virtuous.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

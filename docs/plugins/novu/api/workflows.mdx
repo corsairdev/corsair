@@ -1,0 +1,5229 @@
+---
+title: "Novu API: Workflows"
+sidebarTitle: "Workflows"
+description: "Novu API reference for Workflows: 10 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Create a workflow with its steps and content. Nothing is sent until events.trigger uses it.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.workflows.create({
+	body: {
+		name: 'Order shipped',
+		workflowId: 'order-shipped',
+		description: 'Tells a customer their order left',
+		tags: ['orders'],
+		active: true,
+		steps: [{
+			name: 'Email',
+			type: 'email',
+			controlValues: { subject: 'Order {{payload.orderId}} is on its way', body: '<p>It left today.</p>' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  tags?: string[],
+  active: boolean,
+  validatePayload?: boolean,
+  payloadSchema?: Record<string, JsonValue> | null,
+  isTranslationEnabled?: boolean,
+  agent?: {
+    identifier: string,
+    providers?: Record<string, {
+      replyTo?: string
+    }>
+  } | null,
+  workflowId: string | number,
+  steps: (
+    {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        skip?: Record<string, JsonValue>,
+        body?: string,
+        subject?: string,
+        avatar?: string,
+        primaryAction?: {
+          label?: string,
+          redirect?: {
+            url: string,
+            target?: _self | _blank | _parent | _top | _unfencedTop
+          }
+        },
+        secondaryAction?: {
+          label?: string,
+          redirect?: {
+            url: string,
+            target?: _self | _blank | _parent | _top | _unfencedTop
+          }
+        },
+        redirect?: {
+          url: string,
+          target?: _self | _blank | _parent | _top | _unfencedTop
+        },
+        disableOutputSanitization?: boolean,
+        data?: Record<string, JsonValue>
+      } | Record<string, JsonValue>
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        skip?: Record<string, JsonValue>,
+        subject: string,
+        body: string,
+        editorType?: block | html,
+        disableOutputSanitization?: boolean,
+        layoutId?: string | number | null,
+        from?: {
+          email?: string,
+          name?: string
+        },
+        useProviderDefaults?: boolean,
+        replyTo?: string,
+        preheader?: string
+      } | Record<string, JsonValue>
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        skip?: Record<string, JsonValue>,
+        body?: string
+      } | Record<string, JsonValue>
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        skip?: Record<string, JsonValue>,
+        subject?: string,
+        body?: string
+      } | Record<string, JsonValue>
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        skip?: Record<string, JsonValue>,
+        body?: string,
+        editorType?: block | text
+      } | Record<string, JsonValue>,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        skip?: Record<string, JsonValue>,
+        type: regular | timed,
+        amount?: number,
+        unit?: seconds | minutes | hours | days | weeks | months,
+        cron?: string
+      } | Record<string, JsonValue>
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        skip?: Record<string, JsonValue>,
+        type?: regular | timed,
+        amount?: number,
+        unit?: seconds | minutes | hours | days | weeks | months,
+        lookBackWindow?: {
+          amount: number,
+          unit: seconds | minutes | hours | days | weeks | months
+        },
+        cron?: string,
+        digestKey?: string
+      } | Record<string, JsonValue>
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        skip?: Record<string, JsonValue>,
+        type: fixed | dynamic,
+        amount?: number,
+        unit?: minutes | hours | days,
+        dynamicKey?: string,
+        threshold?: number,
+        throttleKey?: string
+      } | Record<string, JsonValue>
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        skip?: Record<string, JsonValue>,
+        body?: string
+      } | Record<string, JsonValue>,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        custom?: Record<string, JsonValue>
+      } | Record<string, JsonValue>
+    } | {
+      _id?: string | number,
+      stepId?: string | number,
+      name: string,
+      type: in_app | email | sms | chat | push | tool | digest | trigger | delay | throttle | custom | http_request,
+      controlValues?: {
+        method: GET | POST | PUT | DELETE | PATCH,
+        url: string,
+        headers?: {
+          key: string,
+          value: string
+        }[],
+        body?: string | {
+          key: string,
+          value: string
+        }[],
+        responseBodySchema?: Record<string, JsonValue>,
+        enforceSchemaValidation?: boolean,
+        continueOnFailure?: boolean
+      } | Record<string, JsonValue>
+    }
+  )[],
+  __source?: template_store | editor | notification_directory | onboarding_digest_demo | onboarding_in_app | empty_state | dropdown | onboarding_get_started | bridge | dashboard | ai,
+  preferences?: {
+    user?: {
+      all: {
+        enabled: boolean,
+        readOnly: boolean,
+        condition?: Record<string, JsonValue>
+      },
+      channels: Record<string, {
+        enabled: boolean
+      }>
+    } | null,
+    workflow?: {
+      all: {
+        enabled: boolean,
+        readOnly: boolean,
+        condition?: Record<string, JsonValue>
+      },
+      channels: Record<string, {
+        enabled: boolean
+      }>
+    } | null
+  },
+  severity?: high | medium | low | none
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: (string | null)[] | null,
+  active?: boolean | null,
+  validatePayload?: boolean | null,
+  payloadSchema?: Record<string, JsonValue> | null,
+  isTranslationEnabled?: boolean | null,
+  agent?: {
+    identifier?: string | null,
+    providers?: Record<string, {
+      replyTo?: string | null
+    }> | null
+  } | null,
+  _id?: string | number | null,
+  workflowId?: string | number | null,
+  slug?: string | null,
+  updatedAt?: string | null,
+  createdAt?: string | null,
+  updatedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  lastPublishedAt?: string | null,
+  lastPublishedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  steps?: (
+    {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          subject?: string | null,
+          avatar?: string | null,
+          primaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          secondaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null,
+          disableOutputSanitization?: boolean | null,
+          data?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        subject?: string | null,
+        avatar?: string | null,
+        primaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        secondaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        redirect?: {
+          url?: string | null,
+          target?: string | null
+        } | null,
+        disableOutputSanitization?: boolean | null,
+        data?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null,
+          editorType?: string | null,
+          disableOutputSanitization?: boolean | null,
+          layoutId?: string | number | null,
+          from?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          useProviderDefaults?: boolean | null,
+          replyTo?: string | null,
+          preheader?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null,
+        editorType?: string | null,
+        disableOutputSanitization?: boolean | null,
+        layoutId?: string | number | null,
+        from?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        useProviderDefaults?: boolean | null,
+        replyTo?: string | null,
+        preheader?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          editorType?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        editorType?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          cron?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        cron?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          lookBackWindow?: {
+            amount?: number | string | null,
+            unit?: string | null
+          } | null,
+          cron?: string | null,
+          digestKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        lookBackWindow?: {
+          amount?: number | string | null,
+          unit?: string | null
+        } | null,
+        cron?: string | null,
+        digestKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          custom?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        custom?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          dynamicKey?: string | null,
+          threshold?: number | string | null,
+          throttleKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        dynamicKey?: string | null,
+        threshold?: number | string | null,
+        throttleKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          method?: string | null,
+          url?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          body?: string | {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          responseBodySchema?: Record<string, JsonValue> | null,
+          enforceSchemaValidation?: boolean | null,
+          continueOnFailure?: boolean | null
+        } | null
+      } | null,
+      controlValues?: {
+        method?: string | null,
+        url?: string | null,
+        headers?: {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        body?: string | {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        responseBodySchema?: Record<string, JsonValue> | null,
+        enforceSchemaValidation?: boolean | null,
+        continueOnFailure?: boolean | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    }
+  )[] | null,
+  origin?: string | null,
+  preferences?: {
+    user?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null,
+    default?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null
+  } | null,
+  status?: string | null,
+  issues?: Record<string, {
+    issueType?: string | null,
+    variableName?: string | null,
+    message?: string | null
+  }[]> | null,
+  lastTriggeredAt?: string | null,
+  payloadExample?: Record<string, JsonValue> | null,
+  severity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get one workflow with its steps, content and the payload it expects. An HTTP request step shows its headers as stored, so keep tokens there in a secret variable.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.workflows.get({ workflowId: 'order-shipped' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | — |
+| `environmentId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: (string | null)[] | null,
+  active?: boolean | null,
+  validatePayload?: boolean | null,
+  payloadSchema?: Record<string, JsonValue> | null,
+  isTranslationEnabled?: boolean | null,
+  agent?: {
+    identifier?: string | null,
+    providers?: Record<string, {
+      replyTo?: string | null
+    }> | null
+  } | null,
+  _id?: string | number | null,
+  workflowId?: string | number | null,
+  slug?: string | null,
+  updatedAt?: string | null,
+  createdAt?: string | null,
+  updatedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  lastPublishedAt?: string | null,
+  lastPublishedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  steps?: (
+    {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          subject?: string | null,
+          avatar?: string | null,
+          primaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          secondaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null,
+          disableOutputSanitization?: boolean | null,
+          data?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        subject?: string | null,
+        avatar?: string | null,
+        primaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        secondaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        redirect?: {
+          url?: string | null,
+          target?: string | null
+        } | null,
+        disableOutputSanitization?: boolean | null,
+        data?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null,
+          editorType?: string | null,
+          disableOutputSanitization?: boolean | null,
+          layoutId?: string | number | null,
+          from?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          useProviderDefaults?: boolean | null,
+          replyTo?: string | null,
+          preheader?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null,
+        editorType?: string | null,
+        disableOutputSanitization?: boolean | null,
+        layoutId?: string | number | null,
+        from?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        useProviderDefaults?: boolean | null,
+        replyTo?: string | null,
+        preheader?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          editorType?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        editorType?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          cron?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        cron?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          lookBackWindow?: {
+            amount?: number | string | null,
+            unit?: string | null
+          } | null,
+          cron?: string | null,
+          digestKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        lookBackWindow?: {
+          amount?: number | string | null,
+          unit?: string | null
+        } | null,
+        cron?: string | null,
+        digestKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          custom?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        custom?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          dynamicKey?: string | null,
+          threshold?: number | string | null,
+          throttleKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        dynamicKey?: string | null,
+        threshold?: number | string | null,
+        throttleKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          method?: string | null,
+          url?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          body?: string | {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          responseBodySchema?: Record<string, JsonValue> | null,
+          enforceSchemaValidation?: boolean | null,
+          continueOnFailure?: boolean | null
+        } | null
+      } | null,
+      controlValues?: {
+        method?: string | null,
+        url?: string | null,
+        headers?: {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        body?: string | {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        responseBodySchema?: Record<string, JsonValue> | null,
+        enforceSchemaValidation?: boolean | null,
+        continueOnFailure?: boolean | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    }
+  )[] | null,
+  origin?: string | null,
+  preferences?: {
+    user?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null,
+    default?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null
+  } | null,
+  status?: string | null,
+  issues?: Record<string, {
+    issueType?: string | null,
+    variableName?: string | null,
+    message?: string | null
+  }[]> | null,
+  lastTriggeredAt?: string | null,
+  payloadExample?: Record<string, JsonValue> | null,
+  severity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStep
+
+`workflows.getStep`
+
+Get one step of a workflow with the variables it can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.workflows.getStep({ workflowId: 'order-shipped', stepId: 'email-step' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | — |
+| `stepId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  controls?: {
+    dataSchema?: Record<string, JsonValue> | null,
+    uiSchema?: {
+      group?: string | null,
+      properties?: Record<string, {
+        placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+        component?: string | null,
+        properties?: Record<string, JsonValue> | null
+      }> | null
+    } | null,
+    values?: Record<string, JsonValue> | null
+  } | null,
+  controlValues?: Record<string, JsonValue> | null,
+  providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+  integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+  variables?: Record<string, JsonValue> | null,
+  stepId?: string | number | null,
+  _id?: string | number | null,
+  name?: string | null,
+  slug?: string | null,
+  type?: string | null,
+  origin?: string | null,
+  workflowId?: string | number | null,
+  workflowDatabaseId?: string | number | null,
+  issues?: {
+    controls?: Record<string, {
+      issueType?: string | null,
+      variableName?: string | null,
+      message?: string | null,
+      severity?: string | null
+    }[]> | null,
+    integration?: Record<string, {
+      issueType?: string | null,
+      variableName?: string | null,
+      message?: string | null,
+      severity?: string | null
+    }[]> | null
+  } | null,
+  stepResolverHash?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List workflows, with a search by name and filters for tags and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.workflows.list({ limit: 20, offset: 0, query: 'order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to return per page. Default 50. |
+| `offset` | `number` | No | Number of items to skip before starting to return results |
+| `orderDirection` | `ASC \| DESC` | No | Direction of sorting |
+| `orderBy` | `createdAt \| updatedAt \| name \| lastTriggeredAt` | No | Field to sort the results by |
+| `query` | `string` | No | Search query to filter workflows |
+| `tags` | `string[]` | No | Filter workflows by tags |
+| `status` | `(ACTIVE \| INACTIVE \| ERROR)[]` | No | Filter workflows by status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workflows?: {
+    name?: string | null,
+    tags?: (string | null)[] | null,
+    updatedAt?: string | null,
+    createdAt?: string | null,
+    updatedBy?: {
+      _id?: string | number | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      externalId?: string | number | null
+    } | null,
+    lastPublishedAt?: string | null,
+    lastPublishedBy?: {
+      _id?: string | number | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      externalId?: string | number | null
+    } | null,
+    _id?: string | number | null,
+    workflowId?: string | number | null,
+    slug?: string | null,
+    status?: string | null,
+    origin?: string | null,
+    lastTriggeredAt?: string | null,
+    stepTypeOverviews?: (string | null)[] | null,
+    isTranslationEnabled?: boolean | null,
+    steps?: {
+      slug?: string | null,
+      type?: string | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null
+    }[] | null
+  }[] | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewStep
+
+`workflows.previewStep`
+
+Preview what a step would send, with sample data. Nothing is sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.workflows.previewStep({
+	workflowId: 'order-shipped',
+	stepId: 'email-step',
+	body: {
+		previewPayload: {
+			payload: { orderId: '1001' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | — |
+| `stepId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  controlValues?: Record<string, JsonValue>,
+  previewPayload?: {
+    subscriber?: {
+      _id?: string | number,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      avatar?: string | null,
+      locale?: string | null,
+      channels?: {
+        providerId: slack | discord | google-chat | msteams | webex-messaging | mattermost | ryver | zulip | grafana-on-call | getstream | rocket-chat | whatsapp-business | line | chat-webhook | novu-slack | telegram | sendblue | photon-imessage | novu-web-chat | fcm | apns | expo | one-signal | pushpad | push-webhook | pusher-beams | appio,
+        integrationIdentifier?: string,
+        credentials: {
+          webhookUrl?: string,
+          channel?: string,
+          deviceTokens?: string[],
+          alertUid?: string | number,
+          title?: string,
+          imageUrl?: string,
+          state?: string,
+          externalUrl?: string
+        },
+        _integrationId: string | number
+      }[],
+      topics?: string[],
+      isOnline?: boolean | null,
+      lastOnlineAt?: string | null,
+      __v?: number,
+      data?: Record<string, JsonValue> | null,
+      timezone?: string | null
+    },
+    actor?: {
+      _id?: string | number,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      avatar?: string | null,
+      locale?: string | null,
+      channels?: {
+        providerId: slack | discord | google-chat | msteams | webex-messaging | mattermost | ryver | zulip | grafana-on-call | getstream | rocket-chat | whatsapp-business | line | chat-webhook | novu-slack | telegram | sendblue | photon-imessage | novu-web-chat | fcm | apns | expo | one-signal | pushpad | push-webhook | pusher-beams | appio,
+        integrationIdentifier?: string,
+        credentials: {
+          webhookUrl?: string,
+          channel?: string,
+          deviceTokens?: string[],
+          alertUid?: string | number,
+          title?: string,
+          imageUrl?: string,
+          state?: string,
+          externalUrl?: string
+        },
+        _integrationId: string | number
+      }[],
+      topics?: string[],
+      isOnline?: boolean | null,
+      lastOnlineAt?: string | null,
+      __v?: number,
+      data?: Record<string, JsonValue> | null,
+      timezone?: string | null
+    },
+    payload?: Record<string, JsonValue>,
+    steps?: Record<string, JsonValue>,
+    context?: Record<string, string | {
+      id: string | number,
+      data?: Record<string, JsonValue>
+    }>,
+    env?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  previewPayloadExample?: {
+    subscriber?: {
+      _id?: string | number | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      avatar?: string | null,
+      locale?: string | null,
+      channels?: {
+        providerId?: string | number | null,
+        integrationIdentifier?: string | null,
+        credentials?: {
+          webhookUrl?: string | null,
+          channel?: string | null,
+          deviceTokens?: (string | null)[] | null,
+          alertUid?: string | number | null,
+          title?: string | null,
+          imageUrl?: string | null,
+          state?: string | null,
+          externalUrl?: string | null
+        } | null,
+        _integrationId?: string | number | null
+      }[] | null,
+      topics?: (string | null)[] | null,
+      isOnline?: boolean | null,
+      lastOnlineAt?: string | null,
+      __v?: number | string | null,
+      data?: Record<string, JsonValue> | null,
+      timezone?: string | null
+    } | null,
+    actor?: {
+      _id?: string | number | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      avatar?: string | null,
+      locale?: string | null,
+      channels?: {
+        providerId?: string | number | null,
+        integrationIdentifier?: string | null,
+        credentials?: {
+          webhookUrl?: string | null,
+          channel?: string | null,
+          deviceTokens?: (string | null)[] | null,
+          alertUid?: string | number | null,
+          title?: string | null,
+          imageUrl?: string | null,
+          state?: string | null,
+          externalUrl?: string | null
+        } | null,
+        _integrationId?: string | number | null
+      }[] | null,
+      topics?: (string | null)[] | null,
+      isOnline?: boolean | null,
+      lastOnlineAt?: string | null,
+      __v?: number | string | null,
+      data?: Record<string, JsonValue> | null,
+      timezone?: string | null
+    } | null,
+    payload?: Record<string, JsonValue> | null,
+    steps?: Record<string, JsonValue> | null,
+    context?: Record<string, string | {
+      id?: string | number | null,
+      data?: Record<string, JsonValue> | null
+    }> | null,
+    env?: Record<string, JsonValue> | null
+  } | null,
+  schema?: Record<string, JsonValue> | null,
+  novuSignature?: string | null,
+  result?: Record<string, JsonValue> | {
+    type?: JsonValue | null,
+    preview?: {
+      subject?: string | null,
+      body?: string | null
+    } | null,
+    error?: {
+      title?: string | null,
+      message?: string | null,
+      hint?: string | null
+    } | null
+  } | {
+    type?: JsonValue | null,
+    preview?: {
+      subject?: string | null,
+      body?: string | null,
+      avatar?: string | null,
+      primaryAction?: {
+        label?: string | null,
+        redirect?: {
+          url?: string | null,
+          target?: string | null
+        } | null
+      } | null,
+      secondaryAction?: {
+        label?: string | null,
+        redirect?: {
+          url?: string | null,
+          target?: string | null
+        } | null
+      } | null,
+      data?: Record<string, JsonValue> | null,
+      redirect?: {
+        url?: string | null,
+        target?: string | null
+      } | null
+    } | null,
+    error?: {
+      title?: string | null,
+      message?: string | null,
+      hint?: string | null
+    } | null
+  } | {
+    type?: JsonValue | null,
+    preview?: {
+      body?: string | null
+    } | null,
+    error?: {
+      title?: string | null,
+      message?: string | null,
+      hint?: string | null
+    } | null
+  } | {
+    type?: JsonValue | null,
+    preview?: {
+      subject?: string | null,
+      body?: string | null
+    } | null,
+    error?: {
+      title?: string | null,
+      message?: string | null,
+      hint?: string | null
+    } | null
+  } | {
+    type?: JsonValue | null,
+    preview?: {
+      body?: string | null,
+      card?: Record<string, JsonValue> | null
+    } | null,
+    error?: {
+      title?: string | null,
+      message?: string | null,
+      hint?: string | null
+    } | null
+  } | {
+    type?: JsonValue | null,
+    preview?: Record<string, JsonValue> | null,
+    error?: {
+      title?: string | null,
+      message?: string | null,
+      hint?: string | null
+    } | null
+  } | {
+    type?: JsonValue | null,
+    preview?: {
+      amount?: number | string | null,
+      unit?: string | null,
+      digestKey?: string | null,
+      lookBackWindow?: Record<string, JsonValue> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`workflows.remove`
+
+Delete a workflow. Triggers for it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.workflows.remove({ workflowId: 'order-shipped' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`workflows.replace`
+
+Replace a workflow. Steps you leave out are deleted, and tags, severity, payloadSchema, validatePayload and preferences you leave out are reset. So read it with workflows.get, change that record and send it back whole. The next trigger uses the new content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.workflows.replace({
+	workflowId: 'order-shipped',
+	body: {
+		name: 'Order shipped',
+		workflowId: 'order-shipped',
+		description: 'Tells a customer their order left',
+		tags: ['orders'],
+		active: true,
+		steps: [{
+			name: 'Email',
+			type: 'email',
+			controlValues: { subject: 'Order {{payload.orderId}} is on its way', body: '<p>It left today.</p>' },
+			_id: '507f1f77bcf86cd799439011',
+			stepId: 'email-step',
+			slug: 'email-step_st_1',
+		}],
+		_id: '507f1f77bcf86cd799439011',
+		slug: 'order-shipped_wf_1',
+		preferences: {
+			user: null,
+			default: {
+				all: { enabled: true, readOnly: false },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | The whole record from workflows.get, with your changes. Keep _id and stepId on the steps that stay. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  steps: {
+    name: string,
+    type: string
+  }[],
+  active: boolean,
+  description?: string | null,
+  tags?: string[],
+  severity?: string,
+  validatePayload?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: (string | null)[] | null,
+  active?: boolean | null,
+  validatePayload?: boolean | null,
+  payloadSchema?: Record<string, JsonValue> | null,
+  isTranslationEnabled?: boolean | null,
+  agent?: {
+    identifier?: string | null,
+    providers?: Record<string, {
+      replyTo?: string | null
+    }> | null
+  } | null,
+  _id?: string | number | null,
+  workflowId?: string | number | null,
+  slug?: string | null,
+  updatedAt?: string | null,
+  createdAt?: string | null,
+  updatedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  lastPublishedAt?: string | null,
+  lastPublishedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  steps?: (
+    {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          subject?: string | null,
+          avatar?: string | null,
+          primaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          secondaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null,
+          disableOutputSanitization?: boolean | null,
+          data?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        subject?: string | null,
+        avatar?: string | null,
+        primaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        secondaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        redirect?: {
+          url?: string | null,
+          target?: string | null
+        } | null,
+        disableOutputSanitization?: boolean | null,
+        data?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null,
+          editorType?: string | null,
+          disableOutputSanitization?: boolean | null,
+          layoutId?: string | number | null,
+          from?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          useProviderDefaults?: boolean | null,
+          replyTo?: string | null,
+          preheader?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null,
+        editorType?: string | null,
+        disableOutputSanitization?: boolean | null,
+        layoutId?: string | number | null,
+        from?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        useProviderDefaults?: boolean | null,
+        replyTo?: string | null,
+        preheader?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          editorType?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        editorType?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          cron?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        cron?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          lookBackWindow?: {
+            amount?: number | string | null,
+            unit?: string | null
+          } | null,
+          cron?: string | null,
+          digestKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        lookBackWindow?: {
+          amount?: number | string | null,
+          unit?: string | null
+        } | null,
+        cron?: string | null,
+        digestKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          custom?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        custom?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          dynamicKey?: string | null,
+          threshold?: number | string | null,
+          throttleKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        dynamicKey?: string | null,
+        threshold?: number | string | null,
+        throttleKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          method?: string | null,
+          url?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          body?: string | {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          responseBodySchema?: Record<string, JsonValue> | null,
+          enforceSchemaValidation?: boolean | null,
+          continueOnFailure?: boolean | null
+        } | null
+      } | null,
+      controlValues?: {
+        method?: string | null,
+        url?: string | null,
+        headers?: {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        body?: string | {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        responseBodySchema?: Record<string, JsonValue> | null,
+        enforceSchemaValidation?: boolean | null,
+        continueOnFailure?: boolean | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    }
+  )[] | null,
+  origin?: string | null,
+  preferences?: {
+    user?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null,
+    default?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null
+  } | null,
+  status?: string | null,
+  issues?: Record<string, {
+    issueType?: string | null,
+    variableName?: string | null,
+    message?: string | null
+  }[]> | null,
+  lastTriggeredAt?: string | null,
+  payloadExample?: Record<string, JsonValue> | null,
+  severity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`workflows.sync`
+
+Copy a workflow to another environment and replace the one there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.workflows.sync({
+	workflowId: 'order-shipped',
+	body: { targetEnvironmentId: '507f1f77bcf86cd799439011' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  targetEnvironmentId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: (string | null)[] | null,
+  active?: boolean | null,
+  validatePayload?: boolean | null,
+  payloadSchema?: Record<string, JsonValue> | null,
+  isTranslationEnabled?: boolean | null,
+  agent?: {
+    identifier?: string | null,
+    providers?: Record<string, {
+      replyTo?: string | null
+    }> | null
+  } | null,
+  _id?: string | number | null,
+  workflowId?: string | number | null,
+  slug?: string | null,
+  updatedAt?: string | null,
+  createdAt?: string | null,
+  updatedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  lastPublishedAt?: string | null,
+  lastPublishedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  steps?: (
+    {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          subject?: string | null,
+          avatar?: string | null,
+          primaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          secondaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null,
+          disableOutputSanitization?: boolean | null,
+          data?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        subject?: string | null,
+        avatar?: string | null,
+        primaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        secondaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        redirect?: {
+          url?: string | null,
+          target?: string | null
+        } | null,
+        disableOutputSanitization?: boolean | null,
+        data?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null,
+          editorType?: string | null,
+          disableOutputSanitization?: boolean | null,
+          layoutId?: string | number | null,
+          from?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          useProviderDefaults?: boolean | null,
+          replyTo?: string | null,
+          preheader?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null,
+        editorType?: string | null,
+        disableOutputSanitization?: boolean | null,
+        layoutId?: string | number | null,
+        from?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        useProviderDefaults?: boolean | null,
+        replyTo?: string | null,
+        preheader?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          editorType?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        editorType?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          cron?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        cron?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          lookBackWindow?: {
+            amount?: number | string | null,
+            unit?: string | null
+          } | null,
+          cron?: string | null,
+          digestKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        lookBackWindow?: {
+          amount?: number | string | null,
+          unit?: string | null
+        } | null,
+        cron?: string | null,
+        digestKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          custom?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        custom?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          dynamicKey?: string | null,
+          threshold?: number | string | null,
+          throttleKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        dynamicKey?: string | null,
+        threshold?: number | string | null,
+        throttleKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          method?: string | null,
+          url?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          body?: string | {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          responseBodySchema?: Record<string, JsonValue> | null,
+          enforceSchemaValidation?: boolean | null,
+          continueOnFailure?: boolean | null
+        } | null
+      } | null,
+      controlValues?: {
+        method?: string | null,
+        url?: string | null,
+        headers?: {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        body?: string | {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        responseBodySchema?: Record<string, JsonValue> | null,
+        enforceSchemaValidation?: boolean | null,
+        continueOnFailure?: boolean | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    }
+  )[] | null,
+  origin?: string | null,
+  preferences?: {
+    user?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null,
+    default?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null
+  } | null,
+  status?: string | null,
+  issues?: Record<string, {
+    issueType?: string | null,
+    variableName?: string | null,
+    message?: string | null
+  }[]> | null,
+  lastTriggeredAt?: string | null,
+  payloadExample?: Record<string, JsonValue> | null,
+  severity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Change a workflow's status, payload schema or translation setting. Turning active off stops its messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.workflows.update({
+	workflowId: 'order-shipped',
+	body: { active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean,
+  payloadSchema?: Record<string, JsonValue> | null,
+  validatePayload?: boolean,
+  isTranslationEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: (string | null)[] | null,
+  active?: boolean | null,
+  validatePayload?: boolean | null,
+  payloadSchema?: Record<string, JsonValue> | null,
+  isTranslationEnabled?: boolean | null,
+  agent?: {
+    identifier?: string | null,
+    providers?: Record<string, {
+      replyTo?: string | null
+    }> | null
+  } | null,
+  _id?: string | number | null,
+  workflowId?: string | number | null,
+  slug?: string | null,
+  updatedAt?: string | null,
+  createdAt?: string | null,
+  updatedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  lastPublishedAt?: string | null,
+  lastPublishedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  steps?: (
+    {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          subject?: string | null,
+          avatar?: string | null,
+          primaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          secondaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null,
+          disableOutputSanitization?: boolean | null,
+          data?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        subject?: string | null,
+        avatar?: string | null,
+        primaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        secondaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        redirect?: {
+          url?: string | null,
+          target?: string | null
+        } | null,
+        disableOutputSanitization?: boolean | null,
+        data?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null,
+          editorType?: string | null,
+          disableOutputSanitization?: boolean | null,
+          layoutId?: string | number | null,
+          from?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          useProviderDefaults?: boolean | null,
+          replyTo?: string | null,
+          preheader?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null,
+        editorType?: string | null,
+        disableOutputSanitization?: boolean | null,
+        layoutId?: string | number | null,
+        from?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        useProviderDefaults?: boolean | null,
+        replyTo?: string | null,
+        preheader?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          editorType?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        editorType?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          cron?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        cron?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          lookBackWindow?: {
+            amount?: number | string | null,
+            unit?: string | null
+          } | null,
+          cron?: string | null,
+          digestKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        lookBackWindow?: {
+          amount?: number | string | null,
+          unit?: string | null
+        } | null,
+        cron?: string | null,
+        digestKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          custom?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        custom?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          dynamicKey?: string | null,
+          threshold?: number | string | null,
+          throttleKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        dynamicKey?: string | null,
+        threshold?: number | string | null,
+        throttleKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          method?: string | null,
+          url?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          body?: string | {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          responseBodySchema?: Record<string, JsonValue> | null,
+          enforceSchemaValidation?: boolean | null,
+          continueOnFailure?: boolean | null
+        } | null
+      } | null,
+      controlValues?: {
+        method?: string | null,
+        url?: string | null,
+        headers?: {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        body?: string | {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        responseBodySchema?: Record<string, JsonValue> | null,
+        enforceSchemaValidation?: boolean | null,
+        continueOnFailure?: boolean | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    }
+  )[] | null,
+  origin?: string | null,
+  preferences?: {
+    user?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null,
+    default?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null
+  } | null,
+  status?: string | null,
+  issues?: Record<string, {
+    issueType?: string | null,
+    variableName?: string | null,
+    message?: string | null
+  }[]> | null,
+  lastTriggeredAt?: string | null,
+  payloadExample?: Record<string, JsonValue> | null,
+  severity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDetails
+
+`workflows.updateDetails`
+
+Change a workflow's name, description or tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.workflows.updateDetails({
+	workflowId: 'order-shipped',
+	body: { description: 'Sent when the parcel leaves' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: (string | null)[] | null,
+  active?: boolean | null,
+  validatePayload?: boolean | null,
+  payloadSchema?: Record<string, JsonValue> | null,
+  isTranslationEnabled?: boolean | null,
+  agent?: {
+    identifier?: string | null,
+    providers?: Record<string, {
+      replyTo?: string | null
+    }> | null
+  } | null,
+  _id?: string | number | null,
+  workflowId?: string | number | null,
+  slug?: string | null,
+  updatedAt?: string | null,
+  createdAt?: string | null,
+  updatedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  lastPublishedAt?: string | null,
+  lastPublishedBy?: {
+    _id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    externalId?: string | number | null
+  } | null,
+  steps?: (
+    {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          subject?: string | null,
+          avatar?: string | null,
+          primaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          secondaryAction?: {
+            label?: string | null,
+            redirect?: {
+              url?: string | null,
+              target?: string | null
+            } | null
+          } | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null,
+          disableOutputSanitization?: boolean | null,
+          data?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        subject?: string | null,
+        avatar?: string | null,
+        primaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        secondaryAction?: {
+          label?: string | null,
+          redirect?: {
+            url?: string | null,
+            target?: string | null
+          } | null
+        } | null,
+        redirect?: {
+          url?: string | null,
+          target?: string | null
+        } | null,
+        disableOutputSanitization?: boolean | null,
+        data?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null,
+          editorType?: string | null,
+          disableOutputSanitization?: boolean | null,
+          layoutId?: string | number | null,
+          from?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          useProviderDefaults?: boolean | null,
+          replyTo?: string | null,
+          preheader?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null,
+        editorType?: string | null,
+        disableOutputSanitization?: boolean | null,
+        layoutId?: string | number | null,
+        from?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        useProviderDefaults?: boolean | null,
+        replyTo?: string | null,
+        preheader?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          subject?: string | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        subject?: string | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null,
+          editorType?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null,
+        editorType?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          cron?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        cron?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          lookBackWindow?: {
+            amount?: number | string | null,
+            unit?: string | null
+          } | null,
+          cron?: string | null,
+          digestKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        lookBackWindow?: {
+          amount?: number | string | null,
+          unit?: string | null
+        } | null,
+        cron?: string | null,
+        digestKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          custom?: Record<string, JsonValue> | null
+        } | null
+      } | null,
+      controlValues?: {
+        custom?: Record<string, JsonValue> | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          type?: string | null,
+          amount?: number | string | null,
+          unit?: string | null,
+          dynamicKey?: string | null,
+          threshold?: number | string | null,
+          throttleKey?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        type?: string | null,
+        amount?: number | string | null,
+        unit?: string | null,
+        dynamicKey?: string | null,
+        threshold?: number | string | null,
+        throttleKey?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          method?: string | null,
+          url?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          body?: string | {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          responseBodySchema?: Record<string, JsonValue> | null,
+          enforceSchemaValidation?: boolean | null,
+          continueOnFailure?: boolean | null
+        } | null
+      } | null,
+      controlValues?: {
+        method?: string | null,
+        url?: string | null,
+        headers?: {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        body?: string | {
+          key?: string | null,
+          value?: string | null
+        }[] | null,
+        responseBodySchema?: Record<string, JsonValue> | null,
+        enforceSchemaValidation?: boolean | null,
+        continueOnFailure?: boolean | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    } | {
+      controls?: {
+        dataSchema?: Record<string, JsonValue> | null,
+        uiSchema?: {
+          group?: string | null,
+          properties?: Record<string, {
+            placeholder?: string | number | string | boolean | Record<string, JsonValue> | (string | number | string | boolean | Record<string, JsonValue>)[] | null,
+            component?: string | null,
+            properties?: Record<string, JsonValue> | null
+          }> | null
+        } | null,
+        values?: {
+          skip?: Record<string, JsonValue> | null,
+          body?: string | null
+        } | null
+      } | null,
+      controlValues?: {
+        skip?: Record<string, JsonValue> | null,
+        body?: string | null
+      } | null,
+      providerOverrides?: Record<string, Record<string, JsonValue>> | null,
+      integrationOverrides?: Record<string, Record<string, Record<string, JsonValue>>> | null,
+      variables?: Record<string, JsonValue> | null,
+      stepId?: string | number | null,
+      _id?: string | number | null,
+      name?: string | null,
+      slug?: string | null,
+      type?: string | null,
+      origin?: string | null,
+      workflowId?: string | number | null,
+      workflowDatabaseId?: string | number | null,
+      issues?: {
+        controls?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null,
+        integration?: Record<string, {
+          issueType?: string | null,
+          variableName?: string | null,
+          message?: string | null,
+          severity?: string | null
+        }[]> | null
+      } | null,
+      stepResolverHash?: string | null
+    }
+  )[] | null,
+  origin?: string | null,
+  preferences?: {
+    user?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null,
+    default?: {
+      all?: {
+        enabled?: boolean | null,
+        readOnly?: boolean | null,
+        condition?: Record<string, JsonValue> | null
+      } | null,
+      channels?: Record<string, {
+        enabled?: boolean | null
+      }> | null
+    } | null
+  } | null,
+  status?: string | null,
+  issues?: Record<string, {
+    issueType?: string | null,
+    variableName?: string | null,
+    message?: string | null
+  }[]> | null,
+  lastTriggeredAt?: string | null,
+  payloadExample?: Record<string, JsonValue> | null,
+  severity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

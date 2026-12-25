@@ -1,0 +1,432 @@
+---
+title: "Cin7 Core API: Ship Zones"
+sidebarTitle: "Ship Zones"
+description: "Cin7 Core API reference for Ship Zones: 6 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shipZones.create`
+
+Add a shipping zone.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.shipZones.create({
+	body: {
+		Name: 'Shipping Zone test',
+		IsRestZone: false,
+		PricesInclTax: false,
+		Negative: false,
+		TaxRuleID: 'cd3b41ce-e4ba-4fc4-a615-18ca17e7a4c7',
+		AppliesTo: [{
+			Country2: 'DZ',
+			StateID: null,
+			StateName: null,
+			PostCodeFrom: '',
+			PostCodeTo: '',
+			PostCodesList: '',
+			ShippingRate: 7000,
+		}, {
+			ID: '4820bb61-bc4b-47d8-9dc1-c8222408919f',
+			Country2: 'AF',
+			StateID: null,
+			StateName: null,
+			PostCodeFrom: '',
+			PostCodeTo: '',
+			PostCodesList: '',
+			ShippingRate: 8000,
+		}],
+		Conditions: [{
+			MinValue: 700,
+			MaxValue: 0,
+			ShippingCost: 0,
+			ConditionType: 'Price',
+			ConditionDescription: 'New Rule pb111',
+		}, {
+			ZoneConditionID: '5f948569-8917-4293-8eb7-7e428e3a6cee',
+			MinValue: 800,
+			MaxValue: 0,
+			ShippingCost: 0,
+			ConditionType: 'Weight',
+			ConditionDescription: 'New Rule v2',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ZoneID?: string | null,
+  Name: string | null,
+  IsRestZone: boolean | null,
+  PricesInclTax: boolean | null,
+  Negative: boolean | null,
+  DefaultShippingCost?: number | null,
+  TaxRuleID: string,
+  TaxRuleName?: string | null,
+  AppliesTo?: {
+    ID?: string | null,
+    Country2?: string | null,
+    StateID?: number | null,
+    StateName?: string | null,
+    PostCodeFrom?: string | null,
+    PostCodeTo?: string | null,
+    PostCodesList?: string | null,
+    ShippingRate?: number | null
+  }[],
+  Conditions?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShipZones` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ShipZones full type">
+
+```text
+{
+  ZoneID?: string | null,
+  Name?: string | null,
+  IsRestZone?: boolean | null,
+  PricesInclTax?: boolean | null,
+  Negative?: boolean | null,
+  DefaultShippingCost?: number | string | null,
+  ShortDesc?: JsonValue | null,
+  TaxRuleID?: string | null,
+  TaxRuleName?: JsonValue | null,
+  AppliesTo?: {
+    ID?: string | null,
+    Country2?: string | null,
+    StateID?: JsonValue | null,
+    StateName?: JsonValue | null,
+    PostCodeFrom?: string | null,
+    PostCodeTo?: string | null,
+    PostCodesList?: string | null,
+    ShippingRate?: number | string | null
+  }[] | null,
+  Conditions?: {
+    ZoneConditionID?: string | null,
+    MinValue?: number | string | null,
+    MaxValue?: number | string | null,
+    ShippingCost?: number | string | null,
+    ConditionType?: string | null,
+    ConditionDescription?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shipZones.delete`
+
+Delete a shipping zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.shipZones.delete({ shipZoneID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipZoneID` | `string` | Yes | ID of Ship Zone to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## isEnabled
+
+`shipZones.isEnabled`
+
+Read whether shipping zones are switched on.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.shipZones.isEnabled({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IsEnabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`shipZones.list`
+
+List shipping zones.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.shipZones.list({ page: 1, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | Returns detailed info of a particular Shipping zone |
+| `page` | `number` | No | Page (Default: 1) |
+| `limit` | `number` | No | Specifies the page size for pagination. Default page size is 25 (Default: 25) |
+| `search` | `string` | No | Only return Shipping Zones that have the provided text in Name (Default: not set) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShipZones` | `object[] \| null` | No | — |
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ShipZones full type">
+
+```text
+{
+  ZoneID?: string | null,
+  Name?: string | null,
+  IsRestZone?: boolean | null,
+  PricesInclTax?: boolean | null,
+  Negative?: boolean | null,
+  DefaultShippingCost?: number | string | null,
+  ShortDesc?: string | null,
+  TaxRuleID?: string | null,
+  TaxRuleName?: JsonValue | null,
+  AppliesTo?: {
+    ID?: string | null,
+    Country2?: string | null,
+    StateID?: JsonValue | null,
+    StateName?: JsonValue | null,
+    PostCodeFrom?: string | null,
+    PostCodeTo?: string | null,
+    PostCodesList?: string | null,
+    ShippingRate?: number | string | null
+  }[] | null,
+  Conditions?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnabled
+
+`shipZones.setEnabled`
+
+Switch shipping zones on or off for all sales.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.shipZones.setEnabled({
+	body: { IsEnabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  IsEnabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IsEnabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`shipZones.update`
+
+Change a shipping zone. Cin7 does not say whether fields you leave out stay, so read the record first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.shipZones.update({
+	body: {
+		ZoneID: 'b25830a0-3db8-4ea2-a6c3-25efe6381649',
+		Name: 'Shipping Zone test v2',
+		Conditions: [{
+			ZoneConditionID: '20c6ecc4-10c6-4170-b3f1-a2d3255ff1c3',
+			MinValue: 7,
+			MaxValue: 0,
+			ShippingCost: 7,
+			ConditionType: 'Price',
+			ConditionDescription: 'Rule 1',
+		}, {
+			ZoneConditionID: '5f948569-8917-4293-8eb7-7e428e3a6cee',
+			MinValue: 8,
+			MaxValue: 0,
+			ShippingCost: 8,
+			ConditionType: 'Weight',
+			ConditionDescription: 'Rule v',
+		}, {
+			MinValue: 1000,
+			MaxValue: 0,
+			ShippingCost: 100,
+			ConditionType: 'Weight',
+			ConditionDescription: 'Rule v',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ZoneID: string,
+  Name: string | null,
+  IsRestZone?: boolean | null,
+  PricesInclTax?: boolean | null,
+  Negative?: boolean | null,
+  DefaultShippingCost?: number | null,
+  TaxRuleID?: string | null,
+  TaxRuleName?: string | null,
+  AppliesTo?: {
+    ID?: string | null,
+    Country2?: string | null,
+    StateID?: number | null,
+    StateName?: string | null,
+    PostCodeFrom?: string | null,
+    PostCodeTo?: string | null,
+    PostCodesList?: string | null,
+    ShippingRate?: number | null
+  }[],
+  Conditions?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShipZones` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ShipZones full type">
+
+```text
+{
+  ZoneID?: string | null,
+  Name?: string | null,
+  IsRestZone?: boolean | null,
+  PricesInclTax?: boolean | null,
+  Negative?: boolean | null,
+  DefaultShippingCost?: number | string | null,
+  ShortDesc?: string | null,
+  TaxRuleID?: string | null,
+  TaxRuleName?: JsonValue | null,
+  AppliesTo?: {
+    ID?: string | null,
+    Country2?: string | null,
+    StateID?: JsonValue | null,
+    StateName?: JsonValue | null,
+    PostCodeFrom?: string | null,
+    PostCodeTo?: string | null,
+    PostCodesList?: string | null,
+    ShippingRate?: number | string | null
+  }[] | null,
+  Conditions?: {
+    ZoneConditionID?: string | null,
+    MinValue?: number | string | null,
+    MaxValue?: number | string | null,
+    ShippingCost?: number | string | null,
+    ConditionType?: string | null,
+    ConditionDescription?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
