@@ -1418,7 +1418,7 @@ export const routes = {
 		path: '/online_notifications?expand=true',
 		riskLevel: 'read',
 		description:
-			'List the newest 200 notifications of the user of this token. Zammad has no way to read older ones.',
+			'List the newest 200 notifications of the user of this token. This list does not go further back.',
 	},
 	'notifications.get': {
 		method: 'GET',

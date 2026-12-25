@@ -1108,7 +1108,6 @@ export const zammadEndpointInputSchemas = {
 			.number()
 			.int()
 			.min(1)
-			.max(5000)
 			.optional()
 			.describe(
 				'10 without it. There are no pages, so ask for more when you get as many as this',
@@ -2886,7 +2885,9 @@ export const zammadEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('100 without it, 100 at most'),
+			.describe(
+				'100 without it, 100 at most. Zammad looks at 99 times as many hits of each kind, so a small limit can miss some',
+			),
 	}),
 	'knowledgeBase.update': z
 		.strictObject({
