@@ -105,9 +105,13 @@ async function onLightTile(bytes: Buffer): Promise<Buffer> {
  * inside the mark stays.
  */
 const PLUGIN_ICON_CLEAR_EDGE_WHITE = new Set([
+	'ensembl',
 	'freshsales',
+	'glpi',
 	'griptape',
 	'openalex',
+	'paperlessngx',
+	'plunk',
 	'recallai',
 	'taggun',
 ]);
@@ -150,6 +154,12 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// The logo service gave a house. This is the project's own picture on GitHub.
+	ensembl: 'https://avatars.githubusercontent.com/u/5832463?s=256&v=4',
+	// Mindee got a picture of a plug, the other two are 32 and 48 px.
+	mindee: 'https://avatars.githubusercontent.com/u/68231970?s=256&v=4',
+	karakeep: 'https://avatars.githubusercontent.com/u/202258986?s=256&v=4',
+	paperlessngx: 'https://avatars.githubusercontent.com/u/99562962?s=256&v=4',
 	// Their favicons are 32 px.
 	langflow: 'https://media.brand.dev/c204b826-e06d-44d2-ac77-278eee9c761e.png',
 	smallestai:
