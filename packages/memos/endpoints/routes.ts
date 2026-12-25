@@ -85,7 +85,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Writes a memo, a private one unless visibility says otherwise. People it mentions are told if they can read it.',
+			'Writes a memo, a private one unless visibility says otherwise. A text that mentions someone is refused.',
+	},
+	'memos.createWithMention': {
+		method: 'POST',
+		path: '/api/memos',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Writes a memo that can mention people with @ and their username. People it mentions are told if they can read it.',
 	},
 	'memos.createPublic': {
 		method: 'POST',
@@ -130,7 +138,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a memo of yours. Fields left out stay. A public memo is refused. People with a share link see the change.',
+			'Changes a memo of yours. Fields left out stay. A public memo is refused, and so is a text that mentions someone. People with a share link see the change.',
 	},
 	'memos.updatePublic': {
 		method: 'PATCH',
@@ -138,7 +146,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a memo of yours, also a public one, where anyone sees the change. Fields left out stay.',
+			'Changes a memo of yours, also a public one, where anyone sees the change. Fields left out stay. People it mentions for the first time are told if they can read it.',
 	},
 	'memos.setVisibility': {
 		method: 'PATCH',

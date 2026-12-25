@@ -135,6 +135,11 @@ export async function send(
 			problem,
 		);
 	};
+	const quiet = id === 'memos.create' || id === 'memos.update';
+	if (quiet && MENTION.test(String(args.content ?? '')))
+		throw new Error(
+			`This text mentions someone with @, and Memos would tell them, so nothing was sent. Use ${id === 'memos.create' ? 'memos.createWithMention' : 'memos.updatePublic'} if they should be told, or write the name without @.`,
+		);
 	const guarded = id === 'memos.update' || id === 'attachments.upload';
 	if (guarded && args.memo !== undefined) {
 		const memo = Object(await call('memos.get', { memo: args.memo }));
@@ -161,6 +166,10 @@ export async function send(
 	const route = id === 'comments.list' ? 'memos.list' : id;
 	return finish(await call(route, await prepare(id, args), id));
 }
+
+/** What Memos can take for a mention. It leaves out the ones in code, and this does not. */
+// https://github.com/usememos/memos/blob/v26.11.3/markdown/parser/mention.go
+const MENTION = /(?:^|[^A-Za-z0-9-])@[A-Za-z0-9]/;
 
 /** A share link opens a memo with these. The server itself refuses SPACE for a memo with links. */
 const CLOSED = new Set<unknown>(['PRIVATE', 'PROTECTED']);
@@ -206,6 +215,7 @@ function created({ attachments, relatedMemos, ...rest }: Loose) {
 async function prepare(id: string, args: Loose): Promise<Loose> {
 	switch (id) {
 		case 'memos.create':
+		case 'memos.createWithMention':
 			return { ...created(args), visibility: args.visibility ?? 'PRIVATE' };
 		case 'memos.createPublic':
 			return { ...created(args), visibility: 'PUBLIC' };

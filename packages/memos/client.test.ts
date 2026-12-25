@@ -244,3 +244,53 @@ test('asks for the end of a link, and for one icon', () => {
 		inputs['spaces.create'].safeParse({ title: 'A', icon: {} }).success,
 	).toBe(false);
 });
+
+test('tells nobody about a memo without being asked to', async () => {
+	const create = (content: string) =>
+		send(options, 'memos.create', { content });
+	for (const content of [
+		'@sam',
+		'Hi @sam!',
+		'Hi\n@sam',
+		'(@sam)',
+		'_@sam',
+		'ü@7',
+	]) {
+		await expect(create(content)).rejects.toThrow(
+			'Use memos.createWithMention',
+		);
+		await expect(
+			send(options, 'memos.update', { memo: 'memos/a', content }),
+		).rejects.toThrow('Use memos.updatePublic');
+	}
+	expect(calls).toEqual([]);
+	for (const content of ['sam@example.org', 'at 5 @ the office', '@', 'a-@sam'])
+		await create(content);
+	expect(calls).toHaveLength(4);
+	await send(options, 'memos.createWithMention', {
+		content: '@sam',
+		visibility: 'PROTECTED',
+	});
+	expect(calls[4]!.body).toEqual({ content: '@sam', visibility: 'PROTECTED' });
+});
+
+test.each([
+	['attachment; filename="report;draft.json"', 'report;draft.json'],
+	['attachment; filename="a \\"b\\".txt"; size=3', 'a "b".txt'],
+	['attachment; filename=plain.txt; size=3', 'plain.txt'],
+	[
+		Buffer.from('attachment; filename="grün;x.txt"').toString('latin1'),
+		'grün;x.txt',
+	],
+	['attachment; filename="gr\xfcn.txt"', 'grün.txt'],
+	['attachment; filename="..\\\\x.txt"', undefined],
+])('keeps the whole name of a file: %s', async (header, filename) => {
+	replies = [
+		new Response('hello', { headers: { 'Content-Disposition': header } }),
+	];
+	const file = await send(options, 'attachments.download', {
+		attachment: 'attachments/a',
+		filename: 'x',
+	});
+	expect(Object(file).filename).toBe(filename);
+});

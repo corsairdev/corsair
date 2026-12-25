@@ -416,7 +416,7 @@ export const memosEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.describe(
-					'The text, in Markdown. A word with # is a tag, and @ with a username mentions that person',
+					'The text, in Markdown. A word with # is a tag. @ with a username is refused here, because it tells that person',
 				),
 			space: named('spaces')
 				.optional()
@@ -458,12 +458,59 @@ export const memosEndpointInputSchemas = {
 			(value) => value.visibility !== 'SPACE' || value.space !== undefined,
 			'SPACE needs a space',
 		),
+	'memos.createWithMention': z
+		.strictObject({
+			content: z
+				.string()
+				.min(1)
+				.describe(
+					'The text, in Markdown. A word with # is a tag, and @ with a username tells that person, by email as well where the server is set up for it',
+				),
+			space: named('spaces')
+				.optional()
+				.describe('Space it goes into, from spaces.list'),
+			attachments: z
+				.array(named('attachments'))
+				.min(1)
+				.optional()
+				.describe('Files from attachments.upload. A file belongs to one memo'),
+			relatedMemos: z
+				.array(named('memos'))
+				.min(1)
+				.optional()
+				.describe('Memos it refers to'),
+			location: z
+				.strictObject({
+					latitude: z.number().min(-90).max(90).describe('Latitude'),
+					longitude: z.number().min(-180).max(180).describe('Longitude'),
+					placeholder: z
+						.string()
+						.min(1)
+						.optional()
+						.describe('Name of the place'),
+				})
+				.optional()
+				.describe('Where it was written'),
+			createTime: z.iso
+				.datetime({ offset: true })
+				.optional()
+				.describe('When it was written. Left out, now'),
+			visibility: z
+				.enum(['PROTECTED', 'SPACE', 'PRIVATE'])
+				.describe(
+					'Who can read it. A person it mentions is only told if they can. PRIVATE is only for you and the administrators, SPACE for the members of its space, PROTECTED for everyone with an account on the server',
+				),
+		})
+		.refine(
+			(value) => value.visibility !== 'SPACE' || value.space !== undefined,
+			'SPACE needs a space',
+		),
 	'memos.createPublic': z.strictObject({
 		content: z
 			.string()
 			.min(1)
 			.describe(
-				'The text, in Markdown. A word with # is a tag, and @ with a username mentions that person',
+				'The text, in Markdown. A word with # is a tag, and @ with a username tells that person, by email as well where the server is set up for it',
 			),
 		space: named('spaces')
 			.optional()
@@ -499,7 +546,7 @@ export const memosEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.describe(
-					'The text, in Markdown. A word with # is a tag, and @ with a username mentions that person',
+					'The text, in Markdown. A word with # is a tag, and @ with a username tells that person, by email as well where the server is set up for it',
 				),
 			space: named('spaces')
 				.optional()
@@ -560,7 +607,9 @@ export const memosEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.optional()
-				.describe('The whole new text, in Markdown'),
+				.describe(
+					'The whole new text, in Markdown. @ with a username is refused here, because it tells that person',
+				),
 			pinned: z.boolean().optional().describe('true pins it to the top'),
 			state: z
 				.enum(['ARCHIVED', 'NORMAL'])
@@ -598,7 +647,9 @@ export const memosEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.optional()
-				.describe('The whole new text, in Markdown'),
+				.describe(
+					'The whole new text, in Markdown, and @ with a username tells that person, by email as well where the server is set up for it',
+				),
 			pinned: z.boolean().optional().describe('true pins it to the top'),
 			state: z
 				.enum(['ARCHIVED', 'NORMAL'])
@@ -1057,6 +1108,26 @@ export const memosEndpointOutputSchemas = {
 		nextPageToken: text.nullish(),
 	}),
 	'memos.create': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		space: text.nullish(),
+		content: text.nullish(),
+		location: locationReply.nullish(),
+		visibility: text.nullish(),
+		state: text.nullish(),
+		pinned: flag.nullish(),
+		attachments: z.array(attachmentReply).nullish(),
+		relations: z.array(memoRelationReply).nullish(),
+		reactions: z.array(reactionReply).nullish(),
+		parent: text.nullish(),
+		tags: z.array(text).nullish(),
+		property: memoPropertyReply.nullish(),
+		snippet: text.nullish(),
+		createTime: text.nullish(),
+		updateTime: text.nullish(),
+		commentCount: count.nullish(),
+	}),
+	'memos.createWithMention': z.looseObject({
 		name: text,
 		creator: text.nullish(),
 		space: text.nullish(),

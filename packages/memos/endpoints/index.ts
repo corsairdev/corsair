@@ -89,6 +89,7 @@ export const endpoints = {
 	memos: {
 		list: operation('memos.list'),
 		create: operation('memos.create'),
+		createWithMention: operation('memos.createWithMention'),
 		createPublic: operation('memos.createPublic'),
 		get: operation('memos.get'),
 		update: operation('memos.update'),
