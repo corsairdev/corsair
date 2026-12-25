@@ -763,6 +763,7 @@ export const BaseProviders = [
 	'samcart',
 	'sierrainteractive',
 	'signoz',
+	'slicktext',
 	'strapi',
 	'systemeio',
 	'tawkto',
@@ -2577,6 +2578,7 @@ export const ProviderDisplayNames = {
 	samcart: 'SamCart',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
+	slicktext: 'SlickText',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
@@ -4398,6 +4400,7 @@ export type AllProviders =
 	| 'samcart'
 	| 'sierrainteractive'
 	| 'signoz'
+	| 'slicktext'
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'

@@ -1,0 +1,660 @@
+---
+title: "SlickText API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "SlickText API reference for Campaigns: 10 `slicktext.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SlickText API reference](/plugins/slicktext/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAndSchedule
+
+`campaigns.createAndSchedule`
+
+Create a campaign that texts everyone in the lists and segments at a set time and uses credits. campaigns.moveToDraft stops it before then.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slicktext.api.campaigns.createAndSchedule({
+	name: 'Send From API',
+	body: 'Welcome to ACME',
+	scheduled: '2027-01-15 10:00:00',
+	contact_list_ids: ['21'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `name` | `string` | Yes | Name of the campaign, for your team |
+| `body` | `string` | Yes | Text of the message |
+| `media_url` | `string` | No | Address of a picture or other media to send along |
+| `scheduled` | `string` | Yes | Date and time such as 2027-01-15 10:00:00. SlickText does not document the time zone, so compare it with the dashboard |
+| `contact_list_ids` | `(string \| number)[]` | No | Lists to text, from lists.list |
+| `segment_ids` | `(string \| number)[]` | No | Segments to text, from segments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_created_by_user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `media_url` | `string \| number \| null` | No | — |
+| `audience_size` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_detail` | `string \| number \| null` | No | — |
+| `status_date` | `string \| number \| null` | No | — |
+| `completion_percentage` | `number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `scheduled` | `string \| number \| null` | No | — |
+| `started` | `string \| number \| null` | No | — |
+| `finished` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `audience` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  campaign_audience_id?: string | number | null,
+  _campaign_id?: string | number | null,
+  all_contacts?: string | number | null,
+  _contact_list_id?: string | number | null,
+  _segment_id?: string | number | null,
+  size?: number | string | null,
+  created?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndSend
+
+`campaigns.createAndSend`
+
+Text everyone in the lists and segments right away. This uses credits and cannot be stopped or taken back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.slicktext.api.campaigns.createAndSend({
+	name: 'Send From API',
+	body: 'Welcome to ACME',
+	contact_list_ids: ['21'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `name` | `string` | Yes | Name of the campaign, for your team |
+| `body` | `string` | Yes | Text of the message |
+| `media_url` | `string` | No | Address of a picture or other media to send along |
+| `contact_list_ids` | `(string \| number)[]` | No | Lists to text, from lists.list |
+| `segment_ids` | `(string \| number)[]` | No | Segments to text, from segments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_created_by_user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `media_url` | `string \| number \| null` | No | — |
+| `audience_size` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_detail` | `string \| number \| null` | No | — |
+| `status_date` | `string \| number \| null` | No | — |
+| `completion_percentage` | `number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `scheduled` | `string \| number \| null` | No | — |
+| `started` | `string \| number \| null` | No | — |
+| `finished` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `audience` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  campaign_audience_id?: string | number | null,
+  _campaign_id?: string | number | null,
+  all_contacts?: string | number | null,
+  _contact_list_id?: string | number | null,
+  _segment_id?: string | number | null,
+  size?: number | string | null,
+  created?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`campaigns.createDraft`
+
+Save a campaign as a draft. Nothing is sent until campaigns.send or campaigns.schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.slicktext.api.campaigns.createDraft({ name: 'Send From API', body: 'Welcome to ACME' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `name` | `string` | Yes | Name of the campaign, for your team |
+| `body` | `string` | Yes | Text of the message |
+| `media_url` | `string` | No | Address of a picture or other media to send along |
+| `contact_list_ids` | `(string \| number)[]` | No | Lists to text, from lists.list |
+| `segment_ids` | `(string \| number)[]` | No | Segments to text, from segments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_created_by_user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `media_url` | `string \| number \| null` | No | — |
+| `audience_size` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_detail` | `string \| number \| null` | No | — |
+| `status_date` | `string \| number \| null` | No | — |
+| `completion_percentage` | `number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `scheduled` | `string \| number \| null` | No | — |
+| `started` | `string \| number \| null` | No | — |
+| `finished` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `audience` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  campaign_audience_id?: string | number | null,
+  _campaign_id?: string | number | null,
+  all_contacts?: string | number | null,
+  _contact_list_id?: string | number | null,
+  _segment_id?: string | number | null,
+  size?: number | string | null,
+  created?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete a scheduled or draft campaign. One that was sent cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.slicktext.api.campaigns.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get one campaign with its audience and how far it is.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.campaigns.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number \| null` | No | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_created_by_user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `media_url` | `string \| number \| null` | No | — |
+| `audience_size` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_detail` | `string \| number \| null` | No | — |
+| `status_date` | `string \| number \| null` | No | — |
+| `completion_percentage` | `number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `scheduled` | `string \| number \| null` | No | — |
+| `started` | `string \| number \| null` | No | — |
+| `finished` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `audience` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  campaign_audience_id?: string | number | null,
+  _campaign_id?: string | number | null,
+  all_contacts?: string | number | null,
+  _contact_list_id?: string | number | null,
+  _segment_id?: string | number | null,
+  size?: number | string | null,
+  created?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List campaigns, sent and unsent, with their status and audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `status` | `string` | No | Exact match, capitals count, such as sent, scheduled or draft |
+| `name` | `string` | No | Exact match, capitals count |
+| `limit` | `number` | No | 50 without it |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagingData.hasMore is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagingData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: string | number | null,
+  _brand_id?: string | number | null,
+  _created_by_user_id?: string | number | null,
+  name?: string | number | null,
+  body?: string | number | null,
+  media_url?: string | number | null,
+  audience_size?: number | string | null,
+  status?: string | number | null,
+  status_detail?: string | number | null,
+  status_date?: string | number | null,
+  completion_percentage?: number | string | null,
+  created?: string | number | null,
+  scheduled?: string | number | null,
+  started?: string | number | null,
+  finished?: string | number | null,
+  last_updated?: string | number | null,
+  audience?: {
+    campaign_audience_id?: string | number | null,
+    _campaign_id?: string | number | null,
+    all_contacts?: string | number | null,
+    _contact_list_id?: string | number | null,
+    _segment_id?: string | number | null,
+    size?: number | string | null,
+    created?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingData full type">
+
+```text
+{
+  prevPage?: string | number | null,
+  currentPage?: string | number | null,
+  nextPage?: string | number | null,
+  currentPageString?: string | number | null,
+  hasMore?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveToDraft
+
+`campaigns.moveToDraft`
+
+Turn a scheduled campaign back into a draft, so it is not sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.slicktext.api.campaigns.moveToDraft({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_created_by_user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `media_url` | `string \| number \| null` | No | — |
+| `audience_size` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_detail` | `string \| number \| null` | No | — |
+| `status_date` | `string \| number \| null` | No | — |
+| `completion_percentage` | `number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `scheduled` | `string \| number \| null` | No | — |
+| `started` | `string \| number \| null` | No | — |
+| `finished` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `audience` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  campaign_audience_id?: string | number | null,
+  _campaign_id?: string | number | null,
+  all_contacts?: string | number | null,
+  _contact_list_id?: string | number | null,
+  _segment_id?: string | number | null,
+  size?: number | string | null,
+  created?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`campaigns.schedule`
+
+Set the time an unsent campaign goes out to its audience. This uses credits then. campaigns.moveToDraft stops it before that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slicktext.api.campaigns.schedule({ id: '5', scheduled: '2027-01-15 10:00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `scheduled` | `string` | Yes | Date and time such as 2027-01-15 10:00:00. SlickText does not document the time zone, so compare it with the dashboard |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_created_by_user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `media_url` | `string \| number \| null` | No | — |
+| `audience_size` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_detail` | `string \| number \| null` | No | — |
+| `status_date` | `string \| number \| null` | No | — |
+| `completion_percentage` | `number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `scheduled` | `string \| number \| null` | No | — |
+| `started` | `string \| number \| null` | No | — |
+| `finished` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `audience` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  campaign_audience_id?: string | number | null,
+  _campaign_id?: string | number | null,
+  all_contacts?: string | number | null,
+  _contact_list_id?: string | number | null,
+  _segment_id?: string | number | null,
+  size?: number | string | null,
+  created?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`campaigns.send`
+
+Send an unsent campaign to its whole audience right away. This uses credits and cannot be stopped or taken back. Check it with campaigns.get first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.slicktext.api.campaigns.send({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_created_by_user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `media_url` | `string \| number \| null` | No | — |
+| `audience_size` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_detail` | `string \| number \| null` | No | — |
+| `status_date` | `string \| number \| null` | No | — |
+| `completion_percentage` | `number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `scheduled` | `string \| number \| null` | No | — |
+| `started` | `string \| number \| null` | No | — |
+| `finished` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `audience` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  campaign_audience_id?: string | number | null,
+  _campaign_id?: string | number | null,
+  all_contacts?: string | number | null,
+  _contact_list_id?: string | number | null,
+  _segment_id?: string | number | null,
+  size?: number | string | null,
+  created?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Change an unsent campaign. A scheduled one goes out with the new text to the new audience. Lists and segments given here replace the ones it had.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slicktext.api.campaigns.update({ id: '5', name: 'Send From API' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `name` | `string` | No | Name of the campaign, for your team |
+| `body` | `string` | No | Text of the message |
+| `media_url` | `string` | No | Address of a picture or other media to send along |
+| `contact_list_ids` | `(string \| number)[]` | No | Lists to text, from lists.list |
+| `segment_ids` | `(string \| number)[]` | No | Segments to text, from segments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_created_by_user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `media_url` | `string \| number \| null` | No | — |
+| `audience_size` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_detail` | `string \| number \| null` | No | — |
+| `status_date` | `string \| number \| null` | No | — |
+| `completion_percentage` | `number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `scheduled` | `string \| number \| null` | No | — |
+| `started` | `string \| number \| null` | No | — |
+| `finished` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `audience` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  campaign_audience_id?: string | number | null,
+  _campaign_id?: string | number | null,
+  all_contacts?: string | number | null,
+  _contact_list_id?: string | number | null,
+  _segment_id?: string | number | null,
+  size?: number | string | null,
+  created?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
