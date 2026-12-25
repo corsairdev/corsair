@@ -62,7 +62,10 @@ function retryAfter({ headers }: Response) {
 		headers.get('Retry-After') ??
 		headers.get('X-FiveMinCreditLimit-ResetsIn') ??
 		headers.get('x-five-min-limit-resets-in');
-	const ms = Number(header ?? undefined) * 1000;
+	const seconds = Number(header ?? undefined);
+	const ms = Number.isFinite(seconds)
+		? seconds * 1000
+		: Date.parse(header ?? '') - Date.now();
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
@@ -317,6 +320,8 @@ export async function run(
 	const text = bytes.toString('utf8');
 	if (route.reply === 'text') {
 		checked(parse(text));
+		if (!text.trim())
+			throw new Error(`Beds24 ${id}: the answer is empty.${warning}`);
 		return text;
 	}
 	if (route.empty && !text.trim()) return null;

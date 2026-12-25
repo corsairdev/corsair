@@ -59,7 +59,9 @@ function enter(saved: string, id: string) {
 				return token;
 			},
 			(error) => {
-				if (!refused(error)) throw error;
+				// The reference gives 400 for a refused trade, the server answers 401.
+				if (!(error instanceof ApiError && [400, 401].includes(error.status)))
+					throw error;
 				entry.minted = false;
 				return saved;
 			},
@@ -149,6 +151,12 @@ async function prepare(id: Id, args: Loose): Promise<Loose> {
 	};
 }
 
+// The reply has passed no schema yet.
+const filled = (value: unknown) =>
+	typeof value === 'object'
+		? Object.keys(value ?? {}).length > 0
+		: Boolean(value);
+
 /** Refuses a reply in which nothing worked. When a part did, the reply says which. */
 // The reply has passed no schema yet.
 function settled(id: Id, reply: unknown) {
@@ -156,19 +164,19 @@ function settled(id: Id, reply: unknown) {
 	const entries = reply.map(Object);
 	// The reference: success false "does not necessarily mean that nothing has changed".
 	const done = entries.some(
-		(entry) => entry.success !== false || entry.new || entry.modified,
+		(entry) =>
+			entry.success !== false || filled(entry.new) || filled(entry.modified),
 	);
 	if (done) return;
-	const fields = entries
-		.flatMap(({ errors }) => (Array.isArray(errors) ? errors.map(Object) : []))
-		.map(({ field }) => String(field))
-		.filter((field) => /^[a-z][\w.[\]]{0,63}$/i.test(field));
+	// Which value of which record. The messages can hold data of guests.
+	const places = entries.slice(0, 12).map(({ errors }, place) => {
+		const fields = (Array.isArray(errors) ? errors.map(Object) : [])
+			.map(({ field }) => String(field))
+			.filter((field) => /^[a-z][\w.[\]]{0,63}$/i.test(field));
+		return `record ${place + 1}${fields.length ? ` (${[...new Set(fields)].join(', ')})` : ''}`;
+	});
 	throw new Error(
-		`Beds24 ${id}: the answer reports an error, and nothing that was created or modified.${
-			fields.length
-				? ` Check ${[...new Set(fields)].slice(0, 12).join(', ')}.`
-				: ''
-		} Check the outcome before retrying.`,
+		`Beds24 ${id}: the answer reports an error for ${places.join(', ')}, and nothing that was created or modified. A part can still have changed. Check the outcome before retrying.`,
 	);
 }
 

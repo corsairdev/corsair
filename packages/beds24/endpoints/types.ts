@@ -2210,7 +2210,12 @@ export const beds24EndpointInputSchemas = {
 				.describe('Bookings to change'),
 		})
 		.refine(
-			(value) => value.bookings.every((item) => Object.keys(item).length > 1),
+			(value) =>
+				value.bookings.every(
+					(item) =>
+						Object.values(item).filter((field) => field !== undefined).length >
+						1,
+				),
 			'Give at least one value to change for each id',
 		)
 		.refine(
@@ -2284,7 +2289,12 @@ export const beds24EndpointInputSchemas = {
 				.describe('Bookings to change'),
 		})
 		.refine(
-			(value) => value.bookings.every((item) => Object.keys(item).length > 1),
+			(value) =>
+				value.bookings.every(
+					(item) =>
+						Object.values(item).filter((field) => field !== undefined).length >
+						1,
+				),
 			'Give at least one value to change for each id',
 		),
 	'bookings.deleteInfoItem': z.strictObject({
@@ -2564,7 +2574,10 @@ export const beds24EndpointInputSchemas = {
 			(value) =>
 				value.rooms.every(({ calendar }) =>
 					calendar.every(
-						(range) => range.from <= range.to && Object.keys(range).length > 2,
+						(range) =>
+							range.from <= range.to &&
+							Object.values(range).filter((field) => field !== undefined)
+								.length > 2,
 					),
 				),
 			'Each range needs a last day on or after the first, and at least one value',
@@ -2887,7 +2900,11 @@ export const beds24EndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.fixedPrices.every((item) => Object.keys(item).length > 1),
+				value.fixedPrices.every(
+					(item) =>
+						Object.values(item).filter((field) => field !== undefined).length >
+						1,
+				),
 			'Give at least one value to change for each id',
 		),
 	'accounts.list': z.strictObject({
@@ -2982,7 +2999,12 @@ export const beds24EndpointInputSchemas = {
 				.describe('Accounts to change'),
 		})
 		.refine(
-			(value) => value.accounts.every((item) => Object.keys(item).length > 1),
+			(value) =>
+				value.accounts.every(
+					(item) =>
+						Object.values(item).filter((field) => field !== undefined).length >
+						1,
+				),
 			'Give at least one value to change for each id',
 		),
 	'properties.list': z.strictObject({
@@ -5793,7 +5815,12 @@ export const beds24EndpointInputSchemas = {
 				.describe('Properties to change'),
 		})
 		.refine(
-			(value) => value.properties.every((item) => Object.keys(item).length > 1),
+			(value) =>
+				value.properties.every(
+					(item) =>
+						Object.values(item).filter((field) => field !== undefined).length >
+						1,
+				),
 			'Give at least one value to change for each id',
 		),
 	'channels.getSettings': z.strictObject({

@@ -36,8 +36,13 @@ function operation<K extends Id>(
 				`Invalid Beds24 ${id} input at ${place(issue, 'request')}: ${reason(issue)}`,
 			);
 		}
-		// Every input schema is an object. The transport reads only the keys the route names.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		// Every input schema is an object. An argument given as undefined counts as left out.
+		const given = Object.fromEntries(
+			Object.entries(input.data as Record<string, unknown>).filter(
+				([, value]) => value !== undefined,
+			),
+		);
+		const raw = await send(ctx.key, id, given);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
 		// Nothing has to come back from this change, so any readable answer that reports no error means that it is done.

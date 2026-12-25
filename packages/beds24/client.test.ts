@@ -62,18 +62,21 @@ test('gets one token for calls at the same time and renews a refused one once', 
 	expect(mock).toHaveBeenCalledTimes(9);
 });
 
-test('uses a long life token as it is', async () => {
-	const { accounts } = app();
-	mock
-		.mockResolvedValueOnce(wrong())
-		.mockResolvedValueOnce(json(data))
-		.mockResolvedValueOnce(json(data));
-	await accounts.list({});
-	await accounts.list({});
-	expect(header(0, 'refreshToken')).toMatch(/^refresh-/);
-	expect(header(1)).toBe(header(0, 'refreshToken'));
-	expect(mock).toHaveBeenCalledTimes(3);
-});
+test.each([400, 401])(
+	'uses a long life token as it is, after %i',
+	async (status) => {
+		const { accounts } = app();
+		mock
+			.mockResolvedValueOnce(json({ success: false, code: status }, status))
+			.mockResolvedValueOnce(json(data))
+			.mockResolvedValueOnce(json(data));
+		await accounts.list({});
+		await accounts.list({});
+		expect(header(0, 'refreshToken')).toMatch(/^refresh-/);
+		expect(header(1)).toBe(header(0, 'refreshToken'));
+		expect(mock).toHaveBeenCalledTimes(3);
+	},
+);
 
 test('refuses a wrong key with status 401, though Beds24 answers 200', async () => {
 	mock
@@ -118,8 +121,15 @@ test('returns what worked, and refuses a change in which nothing did', async () 
 	]);
 	mock.mockResolvedValueOnce(json([failed, failed], 201));
 	const refused = bookings.update(change);
-	await expect(refused).rejects.toThrow('Check notes. Check the outcome');
+	await expect(refused).rejects.toThrow(
+		'record 1 (notes), record 2 (notes), and nothing',
+	);
+	await expect(refused).rejects.toThrow('Check the outcome before retrying.');
 	await expect(refused).rejects.not.toThrow(/Ann|ann@/);
+	mock.mockResolvedValueOnce(
+		json([{ ...failed, new: {}, modified: {} }, failed], 201),
+	);
+	await expect(bookings.update(change)).rejects.toThrow('reports an error');
 	// A new booking with a bad info item: the booking is there all the same.
 	mock.mockResolvedValueOnce(json([{ ...failed, new: { id: 9 } }], 201));
 	await expect(
@@ -246,8 +256,26 @@ test('refuses what would do more than asked, before anything is sent', async () 
 			],
 		}),
 	).rejects.toThrow('from');
-	await expect(properties.update({ properties: [{ id: 1 }] })).rejects.toThrow(
-		'at least one value',
-	);
+	for (const nothing of [{}, { name: undefined }])
+		await expect(
+			properties.update({ properties: [{ id: 1, ...nothing }] }),
+		).rejects.toThrow('at least one value');
 	expect(mock).not.toHaveBeenCalled();
+});
+
+test('reads a wait that is given as a date', async () => {
+	mock.mockResolvedValueOnce(granted('one')).mockResolvedValueOnce(
+		new Response(null, {
+			status: 429,
+			headers: { 'Retry-After': new Date(Date.now() + 30_000).toUTCString() },
+		}),
+	);
+	const error = await app()
+		.bookings.delete({ id: [1] })
+		.then(
+			() => undefined,
+			(e: { retryAfter?: number }) => e,
+		);
+	expect(error?.retryAfter).toBeGreaterThan(27_000);
+	expect(error?.retryAfter).toBeLessThanOrEqual(30_000);
 });
