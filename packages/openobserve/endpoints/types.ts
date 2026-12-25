@@ -208,11 +208,15 @@ export const openobserveEndpointInputSchemas = {
 						.optional()
 						.describe('The query. It names its columns, SELECT is refused'),
 					promql: z.string().min(1).optional().describe('Query in PromQL'),
-					promql_condition: map
+					promql_condition: z
+						.strictObject({
+							operator: z.enum(['=', '!=', '>', '>=', '<', '<=']),
+							value: z.number(),
+						})
 						.optional()
 						.describe('When the value of the metric counts, for type promql'),
 					conditions: z
-						.array(map)
+						.array(condition)
 						.min(1)
 						.max(20)
 						.optional()
@@ -274,7 +278,8 @@ export const openobserveEndpointInputSchemas = {
 				.optional()
 				.describe('Text for each row, with fields in braces'),
 			tags: z.array(z.string()).min(1).max(20).optional().describe('Tags'),
-			context_attributes: map
+			context_attributes: z
+				.record(z.string(), z.string())
 				.optional()
 				.describe('More text values for the template'),
 		})
@@ -318,7 +323,7 @@ export const openobserveEndpointInputSchemas = {
 			.enum(['logs', 'metrics', 'traces'])
 			.describe('Kind of stream'),
 		conditions: z
-			.array(map)
+			.array(condition)
 			.min(1)
 			.max(20)
 			.describe(
@@ -386,11 +391,15 @@ export const openobserveEndpointInputSchemas = {
 						.optional()
 						.describe('The query. It names its columns, SELECT is refused'),
 					promql: z.string().min(1).optional().describe('Query in PromQL'),
-					promql_condition: map
+					promql_condition: z
+						.strictObject({
+							operator: z.enum(['=', '!=', '>', '>=', '<', '<=']),
+							value: z.number(),
+						})
 						.optional()
 						.describe('When the value of the metric counts, for type promql'),
 					conditions: z
-						.array(map)
+						.array(condition)
 						.min(1)
 						.max(20)
 						.optional()
@@ -461,10 +470,12 @@ export const openobserveEndpointInputSchemas = {
 				.optional()
 				.describe('Text for each row, with fields in braces'),
 			tags: z
-				.array(open)
+				.array(z.string().min(1).max(100))
+				.max(20)
 				.optional()
 				.describe('Tags. They replace the ones it had'),
-			context_attributes: map
+			context_attributes: z
+				.record(z.string(), z.string())
 				.optional()
 				.describe('More text values for the template'),
 		})
@@ -580,7 +591,24 @@ export const openobserveEndpointInputSchemas = {
 			title: z.string().min(1).describe('Subject of the mail'),
 			message: z.string().optional().describe('Text of the mail'),
 			description: z.string().optional().describe('More about it, for people'),
-			dashboards: z.array(map).min(1).max(1).describe('The dashboard to send'),
+			dashboards: z
+				.array(
+					z.strictObject({
+						dashboard: numberId.describe('Dashboard, from dashboards.list'),
+						folder: folderId.describe('Folder id of the dashboard'),
+						tabs: z
+							.array(z.string().min(1))
+							.length(1)
+							.describe('The tab to show, by its tabId'),
+						period: z
+							.string()
+							.regex(/^\d+[smhdwM]$/, 'Such as 1h or 7d')
+							.describe('How far back it looks, such as 24h or 7d'),
+					}),
+				)
+				.min(1)
+				.max(1)
+				.describe('The dashboard to send'),
 			emails: z.array(email).min(1).max(100).describe('People to mail'),
 			frequency: z
 				.strictObject({
@@ -662,7 +690,20 @@ export const openobserveEndpointInputSchemas = {
 			message: z.string().optional().describe('Text of the mail'),
 			description: z.string().optional().describe('More about it, for people'),
 			dashboards: z
-				.array(map)
+				.array(
+					z.strictObject({
+						dashboard: numberId.describe('Dashboard, from dashboards.list'),
+						folder: folderId.describe('Folder id of the dashboard'),
+						tabs: z
+							.array(z.string().min(1))
+							.length(1)
+							.describe('The tab to show, by its tabId'),
+						period: z
+							.string()
+							.regex(/^\d+[smhdwM]$/, 'Such as 1h or 7d')
+							.describe('How far back it looks, such as 24h or 7d'),
+					}),
+				)
 				.min(1)
 				.max(1)
 				.optional()
@@ -769,7 +810,8 @@ export const openobserveEndpointInputSchemas = {
 				.enum(['post', 'put', 'get'])
 				.optional()
 				.describe('HTTP method. Left out, post'),
-			headers: map
+			headers: z
+				.record(z.string().min(1), z.string())
 				.optional()
 				.describe('Headers to send along. Their values are never shown again'),
 			emails: z
@@ -812,7 +854,8 @@ export const openobserveEndpointInputSchemas = {
 				.enum(['post', 'put', 'get'])
 				.optional()
 				.describe('HTTP method. Left out, post'),
-			headers: map
+			headers: z
+				.record(z.string().min(1), z.string())
 				.optional()
 				.describe('Headers to send along. Their values are never shown again'),
 			emails: z
@@ -969,7 +1012,24 @@ export const openobserveEndpointInputSchemas = {
 	}),
 	'dashboards.addAnnotations': z.strictObject({
 		dashboard_id: numberId.describe('Dashboard, from dashboards.list'),
-		annotations: z.array(open).describe('Notes on the time axis'),
+		annotations: z
+			.array(
+				z.strictObject({
+					title: z.string().min(1),
+					text: z.string().optional(),
+					start_time: moment,
+					end_time: moment.optional(),
+					tags: z.array(z.string().min(1)).max(20).optional(),
+					panels: z
+						.array(folderId)
+						.min(1)
+						.max(100)
+						.describe('Panels to show it on, by id'),
+				}),
+			)
+			.min(1)
+			.max(50)
+			.describe('Notes on the time axis'),
 	}),
 	'dashboards.deleteAnnotations': z.strictObject({
 		dashboard_id: numberId.describe('Dashboard, from dashboards.list'),
@@ -1004,7 +1064,7 @@ export const openobserveEndpointInputSchemas = {
 				.optional()
 				.describe('Tab to put it on, by its tabId. Left out, the first'),
 			queries: z
-				.array(map)
+				.array(panelQuery)
 				.min(1)
 				.max(10)
 				.optional()
@@ -1057,7 +1117,7 @@ export const openobserveEndpointInputSchemas = {
 				.optional()
 				.describe('Kind of panel'),
 			queries: z
-				.array(map)
+				.array(panelQuery)
 				.min(1)
 				.max(10)
 				.optional()
@@ -1065,7 +1125,7 @@ export const openobserveEndpointInputSchemas = {
 			query_type: z
 				.enum(['sql', 'promql'])
 				.optional()
-				.describe('Language of the queries. Left out, sql'),
+				.describe('Language of the queries. Left out, it stays as it is'),
 			description: z.string().optional().describe('More about it'),
 			markdown: z
 				.string()
@@ -1123,7 +1183,7 @@ export const openobserveEndpointInputSchemas = {
 			.describe(
 				'Code in VRL. The record is ., and what the last line gives is stored',
 			),
-		events: z.array(open).describe('Records to try it on'),
+		events: z.array(record).min(1).max(100).describe('Records to try it on'),
 	}),
 	'functions.listPipelines': z.strictObject({
 		name: itemName.describe('Function, from functions.list'),
@@ -1141,7 +1201,24 @@ export const openobserveEndpointInputSchemas = {
 		name: itemName.describe('Function, from functions.list'),
 	}),
 	'metrics.add': z.strictObject({
-		points: z.array(open).describe('The values'),
+		points: z
+			.array(
+				z.strictObject({
+					name: z
+						.string()
+						.regex(/^[A-Za-z_:][A-Za-z0-9_:]*$/)
+						.describe('Name of the metric'),
+					type: z.enum(['counter', 'gauge', 'histogram', 'summary']),
+					value: z.number(),
+					time: moment.describe('Left out, now').optional(),
+					labels: z
+						.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), z.string())
+						.optional(),
+				}),
+			)
+			.min(1)
+			.max(1000)
+			.describe('The values'),
 	}),
 	'keyValues.list': z.strictObject({
 		prefix: z
@@ -1174,34 +1251,44 @@ export const openobserveEndpointInputSchemas = {
 	'pipelines.create': z.strictObject({
 		name: z.string().min(1).describe('Name'),
 		description: z.string().optional().describe('More about it'),
-		source: map.describe(
+		source: pipelineSource.describe(
 			'Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query',
 		),
 		nodes: z
-			.array(open)
+			.array(pipelineNode)
+			.min(2)
+			.max(200)
 			.describe(
 				'All the nodes. To keep the data in the source stream as well, one output has to be that stream',
 			),
-		edges: z.array(open).describe('How data flows from node to node'),
+		edges: z
+			.array(pipelineEdge)
+			.min(1)
+			.max(500)
+			.describe('How data flows from node to node'),
 	}),
 	'pipelines.update': z
 		.strictObject({
 			pipeline_id: numberId.describe('Pipeline, from pipelines.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			description: z.string().optional().describe('More about it'),
-			source: map
+			source: pipelineSource
 				.optional()
 				.describe(
 					'Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query',
 				),
 			nodes: z
-				.array(open)
+				.array(pipelineNode)
+				.min(2)
+				.max(200)
 				.optional()
 				.describe(
 					'All the nodes. To keep the data in the source stream as well, one output has to be that stream',
 				),
 			edges: z
-				.array(open)
+				.array(pipelineEdge)
+				.min(1)
+				.max(500)
 				.optional()
 				.describe('How data flows from node to node'),
 		})
@@ -1420,7 +1507,14 @@ export const openobserveEndpointInputSchemas = {
 			.optional()
 			.describe('Kind of stream. Left out, logs'),
 		fields: z
-			.array(open)
+			.array(
+				z.strictObject({
+					name: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/),
+					type: z.enum(['Utf8', 'Int64', 'UInt64', 'Float64', 'Boolean']),
+				}),
+			)
+			.min(1)
+			.max(1000)
 			.describe('Fields it starts with. _timestamp comes on its own'),
 		data_retention: z
 			.number()
@@ -1681,7 +1775,9 @@ export const openobserveEndpointInputSchemas = {
 			'Stream to add to. A new name makes a new stream',
 		),
 		records: z
-			.array(open)
+			.array(record)
+			.min(1)
+			.max(1000)
 			.describe(
 				'The records. _timestamp in microseconds may be left out, then it is now',
 			),
@@ -1829,13 +1925,6 @@ export const openobserveEndpointOutputSchemas = {
 				last_triggered_at: count.nullish(),
 				is_real_time: flag.nullish(),
 				referenced_by_composite_count: count.nullish(),
-				last_satisfied_at: count.nullish(),
-				last_outcome: text.nullish(),
-				last_outcome_at: count.nullish(),
-				last_outcome_since: count.nullish(),
-				level: text.nullish(),
-				level_since: count.nullish(),
-				firing_started_at: count.nullish(),
 				tags: z.array(text).nullish(),
 			}),
 		),
@@ -2149,7 +2238,7 @@ export const openobserveEndpointOutputSchemas = {
 			method: text.nullish(),
 			skip_tls_verify: flag.nullish(),
 			template: text.nullish(),
-			emails: z.array(text).nullish(),
+			emails: z.array(open).nullish(),
 			type: text.nullish(),
 			url: text.nullish(),
 			headers: map.nullish(),
@@ -2412,7 +2501,6 @@ export const openobserveEndpointOutputSchemas = {
 				append_data: flag.nullish(),
 				last_byte_position: count.nullish(),
 				supports_range: flag.nullish(),
-				error_message: text.nullish(),
 			}),
 		),
 	),
@@ -2439,12 +2527,7 @@ export const openobserveEndpointOutputSchemas = {
 	}),
 	'functions.test': z.looseObject({
 		results: z.array(
-			z.looseObject({
-				message: text.nullish(),
-				event: z
-					.looseObject({ a: count.nullish(), b: count.nullish() })
-					.nullish(),
-			}),
+			z.looseObject({ message: text.nullish(), event: open.nullish() }),
 		),
 	}),
 	'functions.listPipelines': z.looseObject({
@@ -2463,34 +2546,7 @@ export const openobserveEndpointOutputSchemas = {
 	'keyValues.get': z.looseObject({ value: text }),
 	'keyValues.set': z.looseObject({ message: text }),
 	'keyValues.delete': z.looseObject({ message: text }),
-	'metrics.getUsage': z.looseObject({
-		metrics: z.looseObject({
-			orders_my2uz0x5: z
-				.looseObject({
-					dashboards: count.nullish(),
-					alerts: count.nullish(),
-					slos: count.nullish(),
-					pipelines: count.nullish(),
-				})
-				.nullish(),
-			orders_my2uzlgz: z
-				.looseObject({
-					dashboards: count.nullish(),
-					alerts: count.nullish(),
-					slos: count.nullish(),
-					pipelines: count.nullish(),
-				})
-				.nullish(),
-			orders_my2v2qlr: z
-				.looseObject({
-					dashboards: count.nullish(),
-					alerts: count.nullish(),
-					slos: count.nullish(),
-					pipelines: count.nullish(),
-				})
-				.nullish(),
-		}),
-	}),
+	'metrics.getUsage': z.looseObject({ metrics: map }),
 	'organizations.getOverview': z.looseObject({
 		streams: z
 			.looseObject({ status: text.nullish(), data: open.nullish() })
@@ -2711,7 +2767,7 @@ export const openobserveEndpointOutputSchemas = {
 				settings: z
 					.looseObject({
 						partition_keys: map.nullish(),
-						full_text_search_keys: z.array(text).nullish(),
+						full_text_search_keys: z.array(open).nullish(),
 						index_fields: z.array(text).nullish(),
 						bloom_filter_fields: z.array(text).nullish(),
 						distinct_value_fields: z.array(open).nullish(),
@@ -2730,9 +2786,6 @@ export const openobserveEndpointOutputSchemas = {
 						enable_log_patterns_extraction: flag.nullish(),
 						is_llm_stream: flag.nullish(),
 						storage_type: text.nullish(),
-						index_fields_updated_at: z
-							.looseObject({ message: count.nullish() })
-							.nullish(),
 					})
 					.nullish(),
 				total_fields: count.nullish(),
@@ -2744,8 +2797,6 @@ export const openobserveEndpointOutputSchemas = {
 						unit: text.nullish(),
 					})
 					.nullish(),
-				is_derived: flag.nullish(),
-				is_internal: flag.nullish(),
 			}),
 		),
 		total: count.nullish(),

@@ -270,7 +270,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes a destination and keeps what is left out. Alerts that use it send to the new one at once.',
+			'Changes a destination and keeps what is left out. A change someone else makes at the same moment can be lost. Alerts that use it send to the new one at once.',
 	},
 	'alertDestinations.delete': {
 		method: 'DELETE',
@@ -603,7 +603,8 @@ export const routes = {
 		path: '/{org_id}/pipelines/{pipeline_id}',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a pipeline for good. Data it wrote stays.',
+		description:
+			'Deletes a pipeline for good. Data it wrote stays, and new data goes to the source stream as it is, with nothing filtered or masked any more.',
 	},
 	'pipelines.setEnabled': {
 		method: 'PUT',
@@ -611,7 +612,7 @@ export const routes = {
 		query: ['enabled'],
 		riskLevel: 'destructive',
 		description:
-			'Switches a pipeline on or off. While it is off, new data goes to the source stream as it is.',
+			'Switches a pipeline on or off. While it is off, new data goes to the source stream as it is, with nothing filtered or masked.',
 	},
 	'metrics.listLabelValues': {
 		method: 'GET',

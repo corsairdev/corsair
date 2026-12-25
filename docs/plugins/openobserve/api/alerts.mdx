@@ -138,7 +138,7 @@ await corsair.openobserve.api.alerts.create({
 | `template` | `string` | No | Template for all destinations, from alertTemplates.list. Left out, the one of each destination |
 | `row_template` | `string` | No | Text for each row, with fields in braces |
 | `tags` | `string[]` | No | Tags |
-| `context_attributes` | `Record<string, JsonValue>` | No | More text values for the template |
+| `context_attributes` | `Record<string, string>` | No | More text values for the template |
 
 <AccordionGroup>
 <Accordion title="query_condition full type">
@@ -148,9 +148,15 @@ await corsair.openobserve.api.alerts.create({
   type: sql | promql | custom,
   sql?: string,
   promql?: string,
-  promql_condition?: Record<string, JsonValue>,
-  conditions?: Record<string, JsonValue>[]
-}
+  promql_condition?: {
+    operator: = | != |
+  > |
+>= | < | <=, value: number}, conditions?: (
+  {
+    column: string,
+    operator: = | != |
+  > |
+>= | < | <= | contains | not_contains, value: string | number | boolean})[]}
 ```
 </Accordion>
 
@@ -375,13 +381,6 @@ await corsair.openobserve.api.alerts.list({});
   last_triggered_at?: number | string | null,
   is_real_time?: boolean | number | string | null,
   referenced_by_composite_count?: number | string | null,
-  last_satisfied_at?: number | string | null,
-  last_outcome?: string | number | null,
-  last_outcome_at?: number | string | null,
-  last_outcome_since?: number | string | null,
-  level?: string | number | null,
-  level_since?: number | string | null,
-  firing_started_at?: number | string | null,
   tags?: (string | number)[] | null
 }[]
 ```
@@ -564,7 +563,21 @@ await corsair.openobserve.api.alerts.previewSql({
 |------|------|----------|-------------|
 | `stream_name` | `string` | Yes | Stream, from streams.list |
 | `stream_type` | `logs \| metrics \| traces` | Yes | Kind of stream |
-| `conditions` | `Record<string, JsonValue>[]` | Yes | Simple conditions that all have to hold, for type custom. They replace the ones it had |
+| `conditions` | `object \| < \| <= \| contains \| not_contains, value: string \| number \| boolean })[]` | Yes | Simple conditions that all have to hold, for type custom. They replace the ones it had |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    column: string,
+    operator: = | != |
+  > |
+>= | < | <= | contains | not_contains, value: string | number | boolean})[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -714,8 +727,8 @@ await corsair.openobserve.api.alerts.update({
 | `destinations` | `string[]` | No | Names of the destinations to tell, from alertDestinations.list |
 | `template` | `string` | No | Template for all destinations, from alertTemplates.list. Left out, the one of each destination |
 | `row_template` | `string` | No | Text for each row, with fields in braces |
-| `tags` | `JsonValue[]` | No | Tags. They replace the ones it had |
-| `context_attributes` | `Record<string, JsonValue>` | No | More text values for the template |
+| `tags` | `string[]` | No | Tags. They replace the ones it had |
+| `context_attributes` | `Record<string, string>` | No | More text values for the template |
 
 <AccordionGroup>
 <Accordion title="query_condition full type">
@@ -725,9 +738,15 @@ await corsair.openobserve.api.alerts.update({
   type?: sql | promql | custom,
   sql?: string,
   promql?: string,
-  promql_condition?: Record<string, JsonValue>,
-  conditions?: Record<string, JsonValue>[]
-}
+  promql_condition?: {
+    operator: = | != |
+  > |
+>= | < | <=, value: number}, conditions?: (
+  {
+    column: string,
+    operator: = | != |
+  > |
+>= | < | <= | contains | not_contains, value: string | number | boolean})[]}
 ```
 </Accordion>
 

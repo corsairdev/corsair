@@ -339,7 +339,113 @@ function show(id: Id, reply: unknown): unknown {
 	return reply;
 }
 
-const micro = (time: unknown) => Date.parse(String(time)) * 1000;
+// What the server says when a change is done. It sends some refusals with a good status.
+const SAID: Partial<Record<Id, string>> = {
+	'alerts.create': 'Alert saved',
+	'alerts.move': 'Alert moved',
+	'alerts.update': 'Alert Updated',
+	'alerts.delete': 'Alert deleted',
+	'alerts.sendNow': 'Alert triggered',
+	'folders.update': 'Folder updated',
+	'folders.delete': 'Folder deleted',
+	'reports.create': 'Report saved',
+	'reports.move': 'Report moved',
+	'reports.update': 'Report updated',
+	'reports.delete': 'Report deleted',
+	'reports.sendNow': 'Report triggered',
+	'alertDestinations.create': 'Destination saved',
+	'alertDestinations.update': 'Destination updated',
+	'alertDestinations.delete': 'Alert destination deleted',
+	'alertTemplates.create': 'Template saved',
+	'alertTemplates.update': 'Template updated',
+	'alertTemplates.delete': 'Template deleted',
+	'dashboards.move': 'Dashboard moved',
+	'dashboards.delete': 'Dashboard deleted',
+	'enrichmentTables.importFromUrl': 'Enrichment table job created successfully',
+	'functions.create': 'Function saved successfully',
+	'functions.update': 'Function saved successfully',
+	'functions.delete': 'Function deleted',
+	'pipelines.create': 'Pipeline created successfully',
+	'pipelines.update': 'Pipeline updated successfully',
+	'pipelines.delete': 'Pipeline deleted successfully',
+	'serviceAccounts.delete': 'User removed from organization',
+	'streams.create': 'stream created',
+	'streams.delete': 'stream deleted',
+	'streams.deleteFields': 'fields deleted',
+	'streams.updateSettings': '',
+	'users.create': 'User saved successfully',
+	'users.addExisting': 'User added to organization successfully',
+	'users.update': 'User updated successfully',
+	'users.remove': 'User removed from organization',
+};
+
+// The reply has passed no schema yet.
+function done(id: Id, args: Loose, reply: unknown): boolean {
+	const said = SAID[id];
+	const answer = Object(reply) as Loose;
+	if (said !== undefined) return answer.message === said;
+	switch (id) {
+		case 'alerts.setEnabled':
+		case 'reports.setEnabled':
+			return answer.enabled === args.enabled;
+		case 'pipelines.setEnabled':
+			return (
+				answer.message ===
+				`Pipeline successfully ${args.enabled ? 'enabled' : 'disabled'}`
+			);
+		case 'keyValues.set':
+		case 'keyValues.delete':
+		case 'dashboards.deleteAnnotations':
+			return (
+				reply === null || reply === undefined || reply === '' || reply === 'OK'
+			);
+		case 'dashboards.addAnnotations':
+			return (
+				Array.isArray(reply) &&
+				reply.length === (args.annotations as unknown[]).length
+			);
+		case 'dashboards.addPanel':
+			return typeof Object(answer.panel).id === 'string';
+		case 'dashboards.updatePanel':
+			return Object(answer.panel).id === args.panel_id;
+		case 'dashboards.deletePanel':
+			return answer.panelId === args.panel_id;
+		case 'alertDestinations.sendTest':
+			return answer.success === true;
+		// Without a change it was already so.
+		case 'alerts.acknowledge':
+		case 'alerts.unacknowledge':
+			return typeof answer.changed === 'boolean';
+		case 'alerts.copy':
+		case 'streams.deleteData':
+			return Boolean(answer.id) && typeof answer.id === 'string';
+		case 'folders.create':
+			return typeof answer.folderId === 'string' && answer.name === args.name;
+		case 'organizations.rename':
+			return answer.name === args.new_name;
+		case 'dashboards.create':
+			return typeof content(reply).dashboardId === 'string';
+		case 'dashboards.update':
+			return content(reply).dashboardId === args.dashboard_id;
+		case 'logs.add':
+		case 'metrics.add':
+			// show() counts what was taken.
+			return Array.isArray(answer.status);
+		case 'organizations.updateSettings':
+			return answer.successful === 'true' || answer.successful === true;
+	}
+	return false;
+}
+
+/** Microseconds, with all six digits when the time has them. */
+const micro = (time: unknown) => {
+	const digits = /\.(\d+)/.exec(String(time))?.[1] ?? '';
+	if (/[1-9]/.test(digits.slice(6)))
+		throw new Error('OpenObserve keeps six digits of a second, and no more.');
+	return (
+		Date.parse(String(time)) * 1000 + Number(digits.slice(3, 6).padEnd(3, '0'))
+	);
+};
 const TIMES = ['start_time', 'end_time', 'start', 'end', 'ran_from', 'ran_to'];
 const MORE: Partial<Record<Id, Loose>> = {
 	'search.listValues': { size: 10 },
@@ -512,7 +618,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			(value) => typeof value === 'string',
 		),
 	};
-	const call = (
+	const call = async (
 		name: Id,
 		sent: Loose,
 		headers: Record<string, string> = {},
@@ -529,7 +635,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				all[field] = micro(all[field]);
 		for (const [mine, its] of Object.entries(renamed))
 			all[its.replace('[]', '')] = all[mine];
-		return run(
+		const reply = await run(
 			id,
 			{
 				...route,
@@ -553,6 +659,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			all,
 			problem,
 		);
+		if (name === id && table[id].riskLevel !== 'read' && !done(id, args, reply))
+			throw new Error(
+				`OpenObserve ${id}: the server did not say that it is done. Check the outcome before retrying.`,
+			);
+		return reply;
 	};
 	const finish = async (sent: Loose, headers?: Record<string, string>) =>
 		show(id, await call(id, sent, headers));

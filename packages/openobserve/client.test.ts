@@ -3,6 +3,7 @@ import type { routes } from './endpoints/routes';
 import {
 	openobserveEndpointInputSchemas as inputs,
 	openobserve,
+	openobserveEndpointOutputSchemas,
 } from './index';
 
 const options = JSON.stringify({
@@ -227,7 +228,7 @@ test('says how many records were refused', async () => {
 	replies = [json({ code: 200 })];
 	await expect(
 		send(options, 'logs.add', { stream_name: 'shop', records: [{ a: 1 }] }),
-	).rejects.toThrow('could not be read');
+	).rejects.toThrow('did not say that it is done');
 });
 
 test('hides the secrets of a destination', async () => {
@@ -279,7 +280,7 @@ const web = {
 };
 
 test('keeps the rest of a destination, and does not send its headers to another server', async () => {
-	replies = [json(web), json({ code: 200, message: 'Destination saved' })];
+	replies = [json(web), json({ code: 200, message: 'Destination updated' })];
 	await send(options, 'alertDestinations.update', {
 		destination_name: 'web',
 		url: 'https://hooks.example.org/b',
@@ -292,7 +293,7 @@ test('keeps the rest of a destination, and does not send its headers to another 
 			url: 'https://evil.example/b',
 		}),
 	).rejects.toThrow('Give headers as well');
-	replies = [json(web), json({ code: 200 })];
+	replies = [json(web), json({ code: 200, message: 'Destination updated' })];
 	await send(options, 'alertDestinations.update', {
 		destination_name: 'web',
 		url: 'https://new.example.org/b',
@@ -358,7 +359,7 @@ test('changes only what is given of an alert, and only the version it read', asy
 });
 
 test('another kind of query leaves nothing of the old one behind', async () => {
-	replies = [json(alert), json({ code: 200 })];
+	replies = [json(alert), json({ code: 200, message: 'Alert Updated' })];
 	await send(options, 'alerts.update', {
 		alert_id: ALERT,
 		query_condition: {
@@ -486,7 +487,11 @@ test('changes a dashboard in its folder, and only the version it read', async ()
 });
 
 test('changes a panel on its own tab and keeps its look', async () => {
-	replies = [json(board), json(boards), json({ hash: '1' })];
+	replies = [
+		json(board),
+		json(boards),
+		json({ hash: '1', tabId: 'b', panel: { id: '9' } }),
+	];
 	await send(options, 'dashboards.updatePanel', {
 		dashboard_id: '75',
 		panel_id: '9',
@@ -499,7 +504,7 @@ test('changes a panel on its own tab and keeps its look', async () => {
 		tabId: 'b',
 		panel: { ...board.v8.tabs[1]?.panels[0], title: 'New' },
 	});
-	replies = [json(board), json(boards), json({ hash: '1' })];
+	replies = [json(board), json(boards), json({ hash: '1', panelId: '9' })];
 	await send(options, 'dashboards.deletePanel', {
 		dashboard_id: '75',
 		panel_id: '9',
@@ -575,7 +580,7 @@ test('keeps the attachments of a report when its dashboard stays', async () => {
 		enabled: true,
 	};
 	const next = { dashboard: '75', folder: 'sales', tabs: ['b'], period: '1d' };
-	replies = [json(report), json({ code: 200 })];
+	replies = [json(report), json({ code: 200, message: 'Report updated' })];
 	await send(options, 'reports.update', {
 		report_id: ALERT,
 		dashboards: [next],
@@ -591,7 +596,7 @@ test('keeps the attachments of a report when its dashboard stays', async () => {
 			},
 		],
 	});
-	replies = [json(report), json({ code: 200 })];
+	replies = [json(report), json({ code: 200, message: 'Report updated' })];
 	await send(options, 'reports.update', {
 		report_id: ALERT,
 		dashboards: [{ ...next, dashboard: '76' }],
@@ -605,21 +610,32 @@ test('keeps the attachments of a report when its dashboard stays', async () => {
 const panels = [
 	{ dashboard: '75', folder: 'sales', tabs: ['default'], period: '7d' },
 ];
-const ok = { code: 200, message: 'Saved' };
+const says = (message: string) => ({ code: 200, message });
 test.each<[Id, Record<string, unknown>, unknown[], string, unknown]>([
 	[
 		'alerts.create',
 		{
 			folder: 'a',
 			name: 'x',
+			stream_name: 'up',
+			stream_type: 'metrics',
+			is_real_time: false,
+			enabled: true,
+			destinations: ['web'],
 			query_condition: {
 				type: 'promql',
 				promql: 'up',
 				promql_condition: { operator: '<', value: 1 },
 			},
-			trigger_condition: { period: 5, frequency: 1 },
+			trigger_condition: {
+				period: 5,
+				frequency: 1,
+				operator: '>=',
+				threshold: 1,
+				silence: 60,
+			},
 		},
-		[{ ...ok, id: ALERT }],
+		[{ ...says('Alert saved'), id: ALERT }],
 		'POST v2/shop/alerts?folder=a',
 		{
 			name: 'x',
@@ -667,14 +683,17 @@ test.each<[Id, Record<string, unknown>, unknown[], string, unknown]>([
 			url: 'https://hooks.example.org/a',
 			template: 'plain',
 		},
-		[ok],
+		[{ ...says('Destination saved'), id: ALERT, name: 'x' }],
 		'POST shop/alerts/destinations',
 		{ name: 'x', method: 'post', skip_tls_verify: false },
 	],
 	[
 		'alertTemplates.update',
 		{ template_name: 'plain', body: 'new' },
-		[{ name: 'plain', type: 'http', body: 'old', title: '' }, ok],
+		[
+			{ name: 'plain', type: 'http', body: 'old', title: '' },
+			says('Template updated'),
+		],
 		'PUT shop/alerts/templates/plain',
 		{ name: 'plain', type: 'http', body: 'new', title: '' },
 	],
@@ -695,7 +714,10 @@ test.each<[Id, Record<string, unknown>, unknown[], string, unknown]>([
 	[
 		'folders.update',
 		{ folder_type: 'alerts', folder_id: '1', description: '' },
-		[{ folderId: '1', name: 'Sales', description: 'x' }, ok],
+		[
+			{ folderId: '1', name: 'Sales', description: 'x' },
+			says('Folder updated'),
+		],
 		'PUT v2/shop/folders/alerts/1',
 		{ name: 'Sales', description: '' },
 	],
@@ -711,7 +733,7 @@ test.each<[Id, Record<string, unknown>, unknown[], string, unknown]>([
 			timezone: 'UTC',
 			enabled: false,
 		},
-		[ok],
+		[says('Report saved')],
 		'POST v2/shop/reports',
 		{
 			orgId: 'shop',
@@ -726,7 +748,7 @@ test.each<[Id, Record<string, unknown>, unknown[], string, unknown]>([
 		{ pipeline_id: '1', name: 'new' },
 		[
 			{ pipeline_id: '1', name: 'old', version: 3, nodes: [], enabled: true },
-			ok,
+			says('Pipeline updated successfully'),
 		],
 		'PUT shop/pipelines',
 		{ pipeline_id: '1', name: 'new', version: 3, enabled: true },
@@ -734,7 +756,10 @@ test.each<[Id, Record<string, unknown>, unknown[], string, unknown]>([
 	[
 		'functions.update',
 		{ name: 'f', function: '.' },
-		[{ list: [{ name: 'f', function: 'x', params: 'row', transType: 0 }] }, ok],
+		[
+			{ list: [{ name: 'f', function: 'x', params: 'row', transType: 0 }] },
+			says('Function saved successfully'),
+		],
 		'PUT shop/functions/f',
 		{ name: 'f', function: '.', params: 'row', transType: 0 },
 	],
@@ -747,9 +772,9 @@ test.each<[Id, Record<string, unknown>, unknown[], string, unknown]>([
 	],
 	[
 		'streams.deleteFields',
-		{ stream_name: 'shop', fields: ['a'] },
-		[{ name: 'shop', schema: [{ name: 'a' }] }, ok],
-		'PUT shop/streams/shop/delete_fields',
+		{ stream_name: 'shop', type: 'logs', fields: ['a'] },
+		[{ name: 'shop', schema: [{ name: 'a' }] }, says('fields deleted')],
+		'PUT shop/streams/shop/delete_fields?type=logs',
 		{ fields: ['a'] },
 	],
 	[
@@ -798,7 +823,9 @@ test('a pipeline stays in the organization of the connection', async () => {
 			stream_type: 'logs',
 		},
 	});
-	replies = [json({ code: 200, id: '1' })];
+	replies = [
+		json({ ...says('Pipeline created successfully'), id: '1', name: 'x' }),
+	];
 	await send(options, 'pipelines.create', {
 		name: 'x',
 		source: {
@@ -808,13 +835,18 @@ test('a pipeline stays in the organization of the connection', async () => {
 			stream_type: 'logs',
 		},
 		nodes: [node('a', 'input'), node('b', 'output')],
-		edges: [],
+		edges: [{ id: 'e', source: 'a', target: 'b' }],
 	});
 	expect(JSON.stringify(calls[0]?.body)).not.toContain('other');
 	expect(sent().nodes[1].data.org_id).toBe('shop');
 });
 
 test('a function in use is not taken out of its pipelines', async () => {
+	replies = [json(says('Function deleted'))];
+	expect(await send(options, 'functions.delete', { name: 'x' })).toMatchObject({
+		message: 'Function deleted',
+	});
+	calls = [];
 	replies = [
 		json(
 			{
@@ -861,6 +893,11 @@ test('refuses fields, notes and keys that are not there', async () => {
 });
 
 test('sends a text as it is', async () => {
+	replies = [text('')];
+	expect(
+		await send(options, 'keyValues.set', { key: 'theme', value: 'blue' }),
+	).toEqual({ message: 'Saved' });
+	calls = [];
 	replies = [text('OK')];
 	expect(
 		await send(options, 'keyValues.set', { key: 'theme', value: 'blue "x"' }),
@@ -1079,5 +1116,73 @@ test.each(examples)(
 			success: true,
 			data: request,
 		});
+	},
+);
+
+test('keeps all six digits of a time, and refuses more', async () => {
+	const ask = (start_time: string) =>
+		send(options, 'search.run', {
+			sql: 'SELECT * FROM shop',
+			start_time,
+			end_time: TO,
+		});
+	replies = [json({ hits: [], total: 0 }), json({ hits: [], total: 0 })];
+	await ask('2026-12-24T08:00:00.123456Z');
+	expect(sent().query.start_time).toBe(FROM_US + 123456);
+	await ask('2026-12-24T09:00:00.1204+01:00');
+	expect(sent().query.start_time).toBe(FROM_US + 120400);
+	await expect(ask('2026-12-24T08:00:00.1234567Z')).rejects.toThrow(
+		'six digits',
+	);
+	expect(calls).toHaveLength(2);
+});
+
+test('gives the outcome of VRL code with any fields', async () => {
+	const schema = openobserveEndpointOutputSchemas['functions.test'];
+	const reply = {
+		results: [{ message: '', event: { a: true, tags: ['x'], b: { c: null } } }],
+	};
+	expect(schema.parse(reply)).toEqual(reply);
+});
+
+test.each([
+	['alerts.setEnabled', { alert_id: ALERT, enabled: false }, { enabled: true }],
+	[
+		'reports.setEnabled',
+		{ report_id: ALERT, enabled: true },
+		{ enabled: false },
+	],
+	[
+		'pipelines.setEnabled',
+		{ pipeline_id: '7542179661380321280', enabled: false },
+		{ message: 'Pipeline successfully enabled' },
+	],
+	[
+		'organizations.rename',
+		{ new_name: 'Shop' },
+		{ identifier: 'shop', name: 'Old' },
+	],
+	[
+		'organizations.updateSettings',
+		{ scrape_interval: 15 },
+		{ successful: 'false' },
+	],
+	[
+		'alertDestinations.delete',
+		{ destination_name: 'hook' },
+		{ message: 'Not deleted' },
+	],
+	[
+		'streams.updateSettings',
+		{ stream_name: 'shop', type: 'logs', data_retention: 3 },
+		{ code: 200, message: 'Not saved' },
+	],
+] as [Id, Record<string, unknown>, unknown][])(
+	'%s is not done when the reply says something else',
+	async (id, args, reply) => {
+		replies = [json(reply)];
+		await expect(send(options, id, args)).rejects.toThrow(
+			'did not say that it is done',
+		);
 	},
 );

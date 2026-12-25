@@ -42,9 +42,50 @@ await corsair.openobserve.api.pipelines.create({
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Name |
 | `description` | `string` | No | More about it |
-| `source` | `Record<string, JsonValue>` | Yes | Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query |
-| `nodes` | `JsonValue[]` | Yes | All the nodes. To keep the data in the source stream as well, one output has to be that stream |
-| `edges` | `JsonValue[]` | Yes | How data flows from node to node |
+| `source` | `object` | Yes | Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query |
+| `nodes` | `object[]` | Yes | All the nodes. To keep the data in the source stream as well, one output has to be that stream |
+| `edges` | `object[]` | Yes | How data flows from node to node |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  source_type: realtime | scheduled
+}
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  io_type: input | output | default,
+  type?: input | output | default,
+  position: {
+    x: number,
+    y: number
+  },
+  data: {
+    node_type: stream | query | function | condition
+  },
+  is_disabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id: string,
+  source: string,
+  target: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -65,7 +106,7 @@ await corsair.openobserve.api.pipelines.create({
 
 `pipelines.delete`
 
-Deletes a pipeline for good. Data it wrote stays.
+Deletes a pipeline for good. Data it wrote stays, and new data goes to the source stream as it is, with nothing filtered or masked any more.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -313,7 +354,7 @@ await corsair.openobserve.api.pipelines.listStreams({});
 
 `pipelines.setEnabled`
 
-Switches a pipeline on or off. While it is off, new data goes to the source stream as it is.
+Switches a pipeline on or off. While it is off, new data goes to the source stream as it is, with nothing filtered or masked.
 
 **Risk:** `destructive`
 
@@ -360,9 +401,50 @@ await corsair.openobserve.api.pipelines.update({ pipeline_id: '75421738953657548
 | `pipeline_id` | `string` | Yes | Pipeline, from pipelines.list |
 | `name` | `string` | No | Name |
 | `description` | `string` | No | More about it |
-| `source` | `Record<string, JsonValue>` | No | Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query |
-| `nodes` | `JsonValue[]` | No | All the nodes. To keep the data in the source stream as well, one output has to be that stream |
-| `edges` | `JsonValue[]` | No | How data flows from node to node |
+| `source` | `object` | No | Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query |
+| `nodes` | `object[]` | No | All the nodes. To keep the data in the source stream as well, one output has to be that stream |
+| `edges` | `object[]` | No | How data flows from node to node |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  source_type: realtime | scheduled
+}
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  io_type: input | output | default,
+  type?: input | output | default,
+  position: {
+    x: number,
+    y: number
+  },
+  data: {
+    node_type: stream | query | function | condition
+  },
+  is_disabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id: string,
+  source: string,
+  target: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 

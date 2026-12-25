@@ -12,25 +12,7 @@
     "response": {
       "data": [
         {
-          "id": 4,
-          "identifier": "default",
-          "name": "Shop",
-          "user_email": "kim@example.org",
-          "ingest_threshold": 9383939382,
-          "search_threshold": 9383939382,
-          "type": "default",
-          "UserObj": {
-            "first_name": "",
-            "last_name": "",
-            "email": "kim@example.org"
-          },
-          "plan": 0,
-          "owner_email": "",
-          "owner_first_name": "",
-          "created_at": 1798195051951815
-        },
-        {
-          "id": 5,
+          "id": 2,
           "identifier": "_meta",
           "name": "_meta",
           "user_email": "kim@example.org",
@@ -45,16 +27,16 @@
           "plan": 0,
           "owner_email": "",
           "owner_first_name": "",
-          "created_at": 1798195050700840
+          "created_at": 1798207142723564
         },
         {
-          "id": 3,
-          "identifier": "3NxihTrnoJI02e7JQVnafTlnPTO",
-          "name": "second",
+          "id": 1,
+          "identifier": "default",
+          "name": "default",
           "user_email": "kim@example.org",
           "ingest_threshold": 9383939382,
           "search_threshold": 9383939382,
-          "type": "custom",
+          "type": "default",
           "UserObj": {
             "first_name": "",
             "last_name": "",
@@ -63,11 +45,12 @@
           "plan": 0,
           "owner_email": "",
           "owner_first_name": "",
-          "created_at": 1798195237623402
+          "created_at": 1798207144279417
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/organizations"
   },
   {
     "id": "alerts.list",
@@ -104,14 +87,14 @@
     "response": {
       "list": [
         {
-          "alert_id": "3NxiZeid88d5lhCZoQjYycpRWJo",
+          "alert_id": "3Ny6vivwXu0luVdj3x90Q9gKxj6",
           "folder_id": "default",
           "folder_name": "default",
-          "name": "cron_my2uz0x5",
+          "name": "cron_my324lcf",
           "owner": "kim@example.org",
           "description": "cron",
           "alert_type": "scheduled",
-          "stream_name": "shopmy2uz0x5",
+          "stream_name": "shopmy324lcf",
           "stream_type": "logs",
           "condition": {
             "type": "custom",
@@ -144,103 +127,78 @@
             "align_time": true
           },
           "enabled": false,
-          "last_triggered_at": 1798195182066173,
+          "last_triggered_at": 0,
           "is_real_time": false,
           "referenced_by_composite_count": 0
         },
         {
-          "alert_id": "3NxicqVEUjk3T2MHsg20wvonkgb",
+          "alert_id": "3Ny6vmOfycrhNttvvqSdaqWsOja",
           "folder_id": "default",
           "folder_name": "default",
-          "name": "cron_my2uzlgz",
+          "name": "errors_my324lcf",
           "owner": "kim@example.org",
-          "description": "cron",
+          "description": "sql",
           "alert_type": "scheduled",
-          "stream_name": "shopmy2uzlgz",
+          "stream_name": "shopmy324lcf",
           "stream_type": "logs",
           "condition": {
-            "type": "custom",
-            "conditions": {
-              "version": 2,
-              "conditions": {
-                "filterType": "group",
-                "logicalOperator": "AND",
-                "conditions": [
-                  {
-                    "filterType": "condition",
-                    "column": "level",
-                    "operator": "=",
-                    "value": "info",
-                    "logicalOperator": "AND"
-                  }
-                ]
-              }
-            }
+            "type": "sql",
+            "sql": "SELECT count(*) AS n FROM shopmy324lcf WHERE level = 'error'"
           },
           "trigger_condition": {
-            "period": 60,
-            "operator": ">",
-            "threshold": 5,
-            "frequency": 5,
+            "period": 30,
+            "operator": ">=",
+            "threshold": 1,
+            "frequency": 1,
             "cron": "",
             "frequency_type": "minutes",
-            "silence": 10,
-            "timezone": "Europe/Paris",
+            "silence": 0,
             "align_time": true
           },
-          "enabled": false,
-          "last_triggered_at": 1798195202066539,
+          "enabled": true,
+          "last_triggered_at": 0,
           "is_real_time": false,
           "referenced_by_composite_count": 0
         },
         {
-          "alert_id": "3NxivNYTRMUTiSne1ZAjOhB7jlw",
+          "alert_id": "3Ny6vkgCGp9fTjWQ0YVbSnkuyD9",
           "folder_id": "default",
           "folder_name": "default",
-          "name": "cron_my2v2qlr",
+          "name": "prom_my324lcf",
           "owner": "kim@example.org",
-          "description": "cron",
+          "description": "prom",
           "alert_type": "scheduled",
-          "stream_name": "shopmy2v2qlr",
-          "stream_type": "logs",
+          "stream_name": "orders_my324lcf",
+          "stream_type": "metrics",
           "condition": {
-            "type": "custom",
-            "conditions": {
-              "version": 2,
-              "conditions": {
-                "filterType": "group",
-                "logicalOperator": "AND",
-                "conditions": [
-                  {
-                    "filterType": "condition",
-                    "column": "level",
-                    "operator": "=",
-                    "value": "info",
-                    "logicalOperator": "AND"
-                  }
-                ]
-              }
+            "type": "promql",
+            "promql": "sum(orders_my324lcf)",
+            "promql_condition": {
+              "column": "value",
+              "operator": "<",
+              "value": 1,
+              "ignore_case": false
             }
           },
           "trigger_condition": {
-            "period": 60,
-            "operator": ">",
-            "threshold": 5,
-            "frequency": 5,
+            "period": 30,
+            "operator": ">=",
+            "threshold": 1,
+            "frequency": 1,
             "cron": "",
             "frequency_type": "minutes",
-            "silence": 10,
-            "timezone": "Europe/Paris",
+            "silence": 0,
             "align_time": true
           },
           "enabled": false,
-          "last_triggered_at": 1798195352066119,
+          "last_triggered_at": 0,
           "is_real_time": false,
           "referenced_by_composite_count": 0
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts?folder=default&stream_type=logs&stream_name=shop&alert_name_substring=card&owner=kim%40example.org&enabled=true&alert_type=all&tags=prod&page_idx=0&page_size=20"
   },
   {
     "id": "alerts.listHistory",
@@ -267,76 +225,59 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "total": 41,
+      "total": 5,
       "from": 0,
       "size": 100,
       "hits": [
         {
-          "timestamp": 1798195682080233,
-          "alert_name": "errors_my2v2qlr",
-          "alert_id": "3NxivMO4OuYZREjmcxmpUejj5DZ",
+          "timestamp": 1798207199130999,
+          "alert_name": "errors_my324lcf",
+          "alert_id": "3Ny6vmOfycrhNttvvqSdaqWsOja",
           "org": "default",
-          "status": "firing",
+          "status": "ack_event",
           "is_realtime": false,
           "is_silenced": false,
-          "start_time": 1798193880000000,
-          "end_time": 1798195680000000,
+          "start_time": 0,
+          "end_time": 0,
           "retries": 0,
-          "success_response": "destination hook-my2v2qlr sent status: 200 OK, body: {\"code\":200,\"message\":\"ok\"};",
-          "delay_in_secs": 2,
-          "evaluation_took_in_secs": 0.017446504,
-          "source_node": "da53edb20b75",
-          "query_took": 14,
-          "level": "critical",
-          "actual_value": 1,
-          "threshold_value": 1,
-          "threshold_operator": ">="
+          "acked_by": "kim@example.org",
+          "ack_action": "unack",
+          "ack_source": "api"
         },
         {
-          "timestamp": 1798195682066339,
-          "alert_name": "errors_my2uzlgz",
-          "alert_id": "3NxicwDUtL9weDYQs0njsbOHPK6",
+          "timestamp": 1798207199125880,
+          "alert_name": "errors_my324lcf",
+          "alert_id": "3Ny6vmOfycrhNttvvqSdaqWsOja",
           "org": "default",
-          "status": "firing",
+          "status": "ack_event",
           "is_realtime": false,
           "is_silenced": false,
-          "start_time": 1798193880000000,
-          "end_time": 1798195680000000,
+          "start_time": 0,
+          "end_time": 0,
           "retries": 0,
-          "success_response": "destination hook-my2uzlgz sent status: 200 OK, body: {\"code\":200,\"message\":\"ok\"};",
-          "delay_in_secs": 2,
-          "evaluation_took_in_secs": 0.030227997,
-          "source_node": "da53edb20b75",
-          "query_took": 13,
-          "level": "critical",
-          "actual_value": 1,
-          "threshold_value": 1,
-          "threshold_operator": ">="
+          "acked_by": "kim@example.org",
+          "ack_action": "ack",
+          "ack_source": "api"
         },
         {
-          "timestamp": 1798195682066297,
-          "alert_name": "errors_my2uz0x5",
-          "alert_id": "3NxiZSMFHWgP95JiT1dSen8TNub",
+          "timestamp": 1798207199124159,
+          "alert_name": "errors_my324lcf",
+          "alert_id": "3Ny6vmOfycrhNttvvqSdaqWsOja",
           "org": "default",
-          "status": "firing",
+          "status": "ack_event",
           "is_realtime": false,
           "is_silenced": false,
-          "start_time": 1798193880000000,
-          "end_time": 1798195680000000,
+          "start_time": 0,
+          "end_time": 0,
           "retries": 0,
-          "success_response": "destination hook-my2uz0x5 sent status: 200 OK, body: {\"code\":200,\"message\":\"ok\"};",
-          "delay_in_secs": 2,
-          "evaluation_took_in_secs": 0.029953322,
-          "source_node": "da53edb20b75",
-          "query_took": 14,
-          "level": "critical",
-          "actual_value": 1,
-          "threshold_value": 1,
-          "threshold_operator": ">="
+          "acked_by": "kim@example.org",
+          "ack_action": "unack",
+          "ack_source": "api"
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/history?alert_id=3Nxgy7qfQJuMf4my95CMldFUQPb&start_time=1798099200000000&end_time=1798102800000000&from=0&size=20&sort_order=desc"
   },
   {
     "id": "alerts.move",
@@ -355,7 +296,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Alert moved" },
-    "risk": "write"
+    "risk": "write",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/move"
   },
   {
     "id": "alerts.listTags",
@@ -367,8 +309,9 @@
     "encode": "",
     "accept": "application/json",
     "status": 200,
-    "response": [{ "tag": "prod", "count": 4 }],
-    "risk": "read"
+    "response": [{ "tag": "prod", "count": 1 }],
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/tags"
   },
   {
     "id": "alerts.get",
@@ -381,15 +324,15 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "id": "3Nxjkp35x3MaVQdk04vSNZPrsb7",
-      "name": "errors_my2vbilb",
+      "id": "3Ny6vmOfycrhNttvvqSdaqWsOja",
+      "name": "errors_my324lcf",
       "org_id": "default",
       "stream_type": "logs",
-      "stream_name": "shopmy2vbilb",
+      "stream_name": "shopmy324lcf",
       "is_real_time": false,
       "query_condition": {
         "type": "sql",
-        "sql": "SELECT count(*) AS n FROM shopmy2vbilb WHERE level = 'error'"
+        "sql": "SELECT count(*) AS n FROM shopmy324lcf WHERE level = 'error'"
       },
       "trigger_condition": {
         "period": 30,
@@ -401,7 +344,7 @@
         "silence": 0,
         "align_time": true
       },
-      "destinations": ["hook-my2vbilb"],
+      "destinations": ["hook-my324lcf"],
       "row_template": "",
       "row_template_type": "String",
       "description": "",
@@ -418,21 +361,21 @@
       "warning_destinations": [],
       "keep_firing_for": 0,
       "suppress_repeats": false,
-      "version": 1798195757957896,
+      "version": 1798207192435758,
       "folder_id": "default",
       "folder_name": "default"
     },
     "risk": "read",
     "expected": {
-      "alert_id": "3Nxjkp35x3MaVQdk04vSNZPrsb7",
-      "name": "errors_my2vbilb",
+      "alert_id": "3Ny6vmOfycrhNttvvqSdaqWsOja",
+      "name": "errors_my324lcf",
       "org_id": "default",
       "stream_type": "logs",
-      "stream_name": "shopmy2vbilb",
+      "stream_name": "shopmy324lcf",
       "is_real_time": false,
       "query_condition": {
         "type": "sql",
-        "sql": "SELECT count(*) AS n FROM shopmy2vbilb WHERE level = 'error'"
+        "sql": "SELECT count(*) AS n FROM shopmy324lcf WHERE level = 'error'"
       },
       "trigger_condition": {
         "period": 30,
@@ -444,7 +387,7 @@
         "silence": 0,
         "align_time": true
       },
-      "destinations": ["hook-my2vbilb"],
+      "destinations": ["hook-my324lcf"],
       "row_template": "",
       "row_template_type": "String",
       "description": "",
@@ -461,10 +404,11 @@
       "warning_destinations": [],
       "keep_firing_for": 0,
       "suppress_repeats": false,
-      "version": 1798195757957896,
+      "version": 1798207192435758,
       "folder_id": "default",
       "folder_name": "default"
-    }
+    },
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/3Nxgy7qfQJuMf4my95CMldFUQPb"
   },
   {
     "id": "alerts.delete",
@@ -477,7 +421,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Alert deleted" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/3Nxgy7qfQJuMf4my95CMldFUQPb"
   },
   {
     "id": "alerts.acknowledge",
@@ -498,15 +443,16 @@
       "acks": [
         {
           "group_key": "",
-          "firing_started_at": 1798195762076088,
+          "firing_started_at": 1798207194437310,
           "acked_by": "kim@example.org",
-          "acked_at": 1798195764634027,
+          "acked_at": 1798207199125720,
           "ack_source": "api"
         }
       ],
       "other_groups_unacked": 0
     },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/3Nxgy7qfQJuMf4my95CMldFUQPb/ack"
   },
   {
     "id": "alerts.listAcknowledgements",
@@ -522,14 +468,15 @@
       "acks": [
         {
           "group_key": "",
-          "firing_started_at": 1798195762076088,
+          "firing_started_at": 1798207194437310,
           "acked_by": "kim@example.org",
-          "acked_at": 1798195764634027,
+          "acked_at": 1798207199125720,
           "ack_source": "api"
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/3Nxgy7qfQJuMf4my95CMldFUQPb/acks"
   },
   {
     "id": "alerts.setEnabled",
@@ -542,7 +489,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "enabled": false },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/3Nxgy7qfQJuMf4my95CMldFUQPb/enable?value=false"
   },
   {
     "id": "alerts.sendNow",
@@ -555,7 +503,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Alert triggered" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/3Nxgy7qfQJuMf4my95CMldFUQPb/trigger"
   },
   {
     "id": "folders.list",
@@ -571,18 +520,14 @@
       "list": [
         { "folderId": "default", "name": "default", "description": "default" },
         {
-          "folderId": "7542177328105783296",
-          "name": "R my2uzlgz",
-          "description": ""
-        },
-        {
-          "folderId": "7542177429364670464",
-          "name": "R my2v041x",
+          "folderId": "7542227620818059264",
+          "name": "Sales my324lcf",
           "description": ""
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/v2/shop/folders/dashboards"
   },
   {
     "id": "folders.create",
@@ -599,11 +544,13 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "folderId": "7542179661036388352",
-      "name": "Sales my2vbilb",
-      "description": ""
+      "folderId": "7542173895365754880",
+      "name": "Sales",
+      "description": "",
+      "icon": null
     },
-    "risk": "write"
+    "risk": "write",
+    "url": "https://openobserve.example.org/api/v2/shop/folders/dashboards"
   },
   {
     "id": "folders.get",
@@ -616,11 +563,12 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "folderId": "7542179661036388352",
-      "name": "Sales my2vbilb",
+      "folderId": "7542227620750950400",
+      "name": "Sales my324lcf",
       "description": "Team"
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/v2/shop/folders/dashboards/default"
   },
   {
     "id": "folders.delete",
@@ -633,7 +581,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Folder deleted" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/v2/shop/folders/dashboards/default"
   },
   {
     "id": "reports.list",
@@ -655,16 +604,16 @@
     "status": 200,
     "response": [
       {
-        "report_id": "3NxictrsyqDUldCJkV7VCg3sYOW",
-        "folder_id": "7542177328105783296",
-        "folder_name": "R my2uzlgz",
-        "name": "weekly_my2uzlgz",
+        "report_id": "3Ny6voiOm3Y4jE1G7E5ORygqHqc",
+        "folder_id": "7542227621803720704",
+        "folder_name": "R my324lcf",
+        "name": "weekly_my324lcf",
         "owner": "kim@example.org",
-        "created_at": 1798195201863991,
+        "created_at": 1798207192805177,
         "dashboards": [
           {
-            "dashboard": "7542177327539552256",
-            "folder": "7542177328105783296",
+            "dashboard": "7542227621082300416",
+            "folder": "7542227621803720704",
             "tabs": ["default"],
             "timerange": {
               "type": "relative",
@@ -684,78 +633,13 @@
         "org_id": "default",
         "is_cached": false,
         "last_triggered_at": 0,
-        "last_run_at": 1798195201898030,
+        "last_run_at": 1798207192847732,
         "last_run_status": "succeeded",
         "next_run_at": 1798441200000000
-      },
-      {
-        "report_id": "3NxivQ79GK74ffTpl39NZTcqNZg",
-        "folder_id": "7542177943242407936",
-        "folder_name": "R my2v2qlr",
-        "name": "weekly_my2v2qlr",
-        "owner": "kim@example.org",
-        "created_at": 1798195348518945,
-        "dashboards": [
-          {
-            "dashboard": "7542177942646816768",
-            "folder": "7542177943242407936",
-            "tabs": ["default"],
-            "timerange": {
-              "type": "relative",
-              "period": "7d",
-              "from": 0,
-              "to": 0
-            }
-          }
-        ],
-        "frequency": {
-          "interval": 0,
-          "cron": "0 0 8 * * MON",
-          "type": "cron",
-          "align_time": true
-        },
-        "enabled": false,
-        "org_id": "default",
-        "is_cached": false,
-        "last_triggered_at": 0,
-        "last_run_at": 1798195348556085,
-        "last_run_status": "succeeded",
-        "next_run_at": 1798441200000000
-      },
-      {
-        "report_id": "3NxjkrUmqOtecbjx4fFKKBsnNcn",
-        "folder_id": "default",
-        "folder_name": "default",
-        "name": "weekly_my2vbilb",
-        "owner": "kim@example.org",
-        "created_at": 1798195758299968,
-        "dashboards": [
-          {
-            "dashboard": "7542179661380321280",
-            "folder": "default",
-            "tabs": ["default"],
-            "timerange": {
-              "type": "relative",
-              "period": "7d",
-              "from": 0,
-              "to": 0
-            }
-          }
-        ],
-        "frequency": {
-          "interval": 1,
-          "cron": "",
-          "type": "weeks",
-          "align_time": true
-        },
-        "enabled": false,
-        "org_id": "default",
-        "is_cached": false,
-        "last_triggered_at": 0,
-        "next_run_at": 1798282147295000
       }
     ],
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/v2/shop/reports?folder=default&dashboard_id=7542173895365754880&report_name_substring=week"
   },
   {
     "id": "reports.listHistory",
@@ -782,74 +666,39 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "total": 5,
+      "total": 1,
       "from": 0,
-      "size": 5,
+      "size": 100,
       "counts": {
-        "succeeded": 5,
+        "succeeded": 1,
         "cached": 0,
         "error": 0,
         "skipped": 0,
-        "total": 5
+        "total": 1
       },
       "hits": [
         {
-          "timestamp": 1798195374559784,
-          "report_id": "3Nxiya8dSzi6uirMTLorGbsWMSz",
-          "report_name": "weekly_my2v3anq",
+          "timestamp": 1798207192844633,
+          "report_id": "3Ny6voiOm3Y4jE1G7E5ORygqHqc",
+          "report_name": "weekly_my324lcf",
           "status": "succeeded",
           "is_cached": false,
           "trigger_source": "manual",
           "triggered_by": "kim@example.org",
-          "finished_at": 1798195374561891,
-          "duration_ms": 2,
+          "finished_at": 1798207192847732,
+          "duration_ms": 3,
           "is_partial": false,
           "retries": 0,
           "recipient_count": 2,
           "delivery_attempted": true,
           "attachment_type": "pdf",
           "dashboard_count": 1,
-          "source_node": "da53edb20b75"
-        },
-        {
-          "timestamp": 1798195348553837,
-          "report_id": "3NxivQ79GK74ffTpl39NZTcqNZg",
-          "report_name": "weekly_my2v2qlr",
-          "status": "succeeded",
-          "is_cached": false,
-          "trigger_source": "manual",
-          "triggered_by": "kim@example.org",
-          "finished_at": 1798195348556085,
-          "duration_ms": 2,
-          "is_partial": false,
-          "retries": 0,
-          "recipient_count": 2,
-          "delivery_attempted": true,
-          "attachment_type": "pdf",
-          "dashboard_count": 1,
-          "source_node": "da53edb20b75"
-        },
-        {
-          "timestamp": 1798195270207374,
-          "report_id": "3NxilbxsDntUthzxMnyzb1tUbyv",
-          "report_name": "weekly_my2v1242",
-          "status": "succeeded",
-          "is_cached": false,
-          "trigger_source": "manual",
-          "triggered_by": "kim@example.org",
-          "finished_at": 1798195270209977,
-          "duration_ms": 2,
-          "is_partial": false,
-          "retries": 0,
-          "recipient_count": 2,
-          "delivery_attempted": true,
-          "attachment_type": "pdf",
-          "dashboard_count": 1,
-          "source_node": "da53edb20b75"
+          "source_node": "5ac4689361af"
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/v2/shop/reports/history?report_id=3Nxgy7qfQJuMf4my95CMldFUQPb&start_time=1798099200000000&end_time=1798102800000000&status=succeeded&from=0&size=20"
   },
   {
     "id": "reports.move",
@@ -868,7 +717,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Report moved" },
-    "risk": "write"
+    "risk": "write",
+    "url": "https://openobserve.example.org/api/v2/shop/reports/move"
   },
   {
     "id": "reports.get",
@@ -881,7 +731,7 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "name": "weekly_my2vbilb",
+      "name": "weekly_my324lcf",
       "title": "Weekly",
       "orgId": "default",
       "frequency": {
@@ -890,10 +740,10 @@
         "type": "cron",
         "align_time": true
       },
-      "start": 1798282147295000,
+      "start": 1798293581583000,
       "dashboards": [
         {
-          "dashboard": "7542179661380321280",
+          "dashboard": "7542227621082300416",
           "folder": "default",
           "tabs": ["default"],
           "variables": [],
@@ -917,13 +767,14 @@
       "imagePreview": false,
       "timezone": "Europe/Paris",
       "timezoneOffset": 0,
-      "createdAt": "2026-12-25T10:49:18.299968Z",
-      "updatedAt": "2026-12-25T10:49:18.323427Z",
+      "createdAt": "2026-12-25T13:59:52.805177Z",
+      "updatedAt": "2026-12-25T13:59:52.830568Z",
       "owner": "kim@example.org",
       "lastEditedBy": "kim@example.org",
       "next_run_at": 1798441200000000
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/v2/shop/reports/3Nxgy7qfQJuMf4my95CMldFUQPb"
   },
   {
     "id": "reports.delete",
@@ -936,7 +787,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Report deleted" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/v2/shop/reports/3Nxgy7qfQJuMf4my95CMldFUQPb"
   },
   {
     "id": "reports.setEnabled",
@@ -949,7 +801,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "enabled": false },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/v2/shop/reports/3Nxgy7qfQJuMf4my95CMldFUQPb/enable?value=false"
   },
   {
     "id": "reports.sendNow",
@@ -965,25 +818,26 @@
       "code": 200,
       "message": "Report triggered",
       "run": {
-        "timestamp": 1798195758338429,
-        "report_id": "3NxjkrUmqOtecbjx4fFKKBsnNcn",
-        "report_name": "weekly_my2vbilb",
+        "timestamp": 1798207192844633,
+        "report_id": "3Ny6voiOm3Y4jE1G7E5ORygqHqc",
+        "report_name": "weekly_my324lcf",
         "status": "succeeded",
         "is_cached": false,
         "trigger_source": "manual",
         "triggered_by": "kim@example.org",
-        "finished_at": 1798195758340701,
-        "duration_ms": 2,
+        "finished_at": 1798207192847732,
+        "duration_ms": 3,
         "is_partial": false,
         "retries": 0,
         "recipient_count": 2,
         "delivery_attempted": true,
         "attachment_type": "pdf",
         "dashboard_count": 1,
-        "source_node": "da53edb20b75"
+        "source_node": "5ac4689361af"
       }
     },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/v2/shop/reports/3Nxgy7qfQJuMf4my95CMldFUQPb/trigger"
   },
   {
     "id": "search.run",
@@ -1013,32 +867,32 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "took": 32,
+      "took": 99,
       "took_detail": {
-        "total": 32,
-        "cache_took": 6,
-        "file_list_took": 0,
+        "total": 99,
+        "cache_took": 13,
+        "file_list_took": 2,
         "wait_in_queue": 0,
         "idx_took": 0,
-        "search_took": 18
+        "search_took": 72
       },
       "hits": [
         {
-          "_timestamp": 1798195687295000,
+          "_timestamp": 1798207121583000,
           "level": "error",
           "message": "Card 1 refused",
           "order": 1043,
           "service": "checkout"
         },
         {
-          "_timestamp": 1798195627295000,
+          "_timestamp": 1798207061583000,
           "level": "info",
           "message": "Card 2 refused",
           "order": 1044,
           "service": "checkout"
         },
         {
-          "_timestamp": 1798195567295000,
+          "_timestamp": 1798207001583000,
           "level": "error",
           "message": "Card 3 refused",
           "order": 1045,
@@ -1052,7 +906,7 @@
       "scan_size": 0,
       "idx_scan_size": 0,
       "scan_records": 4,
-      "trace_id": "01a2acd1a65877a1bc071871592aaf62",
+      "trace_id": "01a2ad801fc47041b2f3d0c072f0e768",
       "is_partial": false,
       "result_cache_ratio": 0,
       "order_by": "desc",
@@ -1062,24 +916,24 @@
     },
     "risk": "read",
     "expected": {
-      "took": 32,
+      "took": 99,
       "hits": [
         {
-          "_timestamp": 1798195687295000,
+          "_timestamp": 1798207121583000,
           "level": "error",
           "message": "Card 1 refused",
           "order": 1043,
           "service": "checkout"
         },
         {
-          "_timestamp": 1798195627295000,
+          "_timestamp": 1798207061583000,
           "level": "info",
           "message": "Card 2 refused",
           "order": 1044,
           "service": "checkout"
         },
         {
-          "_timestamp": 1798195567295000,
+          "_timestamp": 1798207001583000,
           "level": "error",
           "message": "Card 3 refused",
           "order": 1045,
@@ -1091,7 +945,8 @@
       "size": 100,
       "scan_records": 4,
       "is_partial": false
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/_search?type=logs"
   },
   {
     "id": "alertDestinations.list",
@@ -1105,34 +960,12 @@
     "status": 200,
     "response": [
       {
-        "name": "hook-my2uz0x5",
+        "name": "hook-my324lcf",
         "url": "https://hooks.example.org/T0/pathsecret1?key=querysecret1",
         "method": "post",
         "skip_tls_verify": false,
         "headers": { "Authorization": "Bearer headsecret1" },
-        "template": "plain-my2uz0x5",
-        "emails": [],
-        "type": "http",
-        "metadata": {}
-      },
-      {
-        "name": "hook-my2uzlgz",
-        "url": "https://hooks.example.org/T0/pathsecret1?key=querysecret1",
-        "method": "post",
-        "skip_tls_verify": false,
-        "headers": { "Authorization": "Bearer headsecret1" },
-        "template": "plain-my2uzlgz",
-        "emails": [],
-        "type": "http",
-        "metadata": {}
-      },
-      {
-        "name": "hook-my2v2qlr",
-        "url": "https://hooks.example.org/T0/pathsecret1?key=querysecret1",
-        "method": "post",
-        "skip_tls_verify": false,
-        "headers": { "Authorization": "Bearer headsecret1" },
-        "template": "plain-my2v2qlr",
+        "template": "plain-my324lcf",
         "emails": [],
         "type": "http",
         "metadata": {}
@@ -1141,39 +974,18 @@
     "risk": "read",
     "expected": [
       {
-        "name": "hook-my2uz0x5",
+        "name": "hook-my324lcf",
         "method": "post",
         "skip_tls_verify": false,
-        "template": "plain-my2uz0x5",
-        "emails": [],
-        "type": "http",
-        "url": "https://hooks.example.org/[hidden]",
-        "headers": { "Authorization": "[hidden]" },
-        "metadata": {}
-      },
-      {
-        "name": "hook-my2uzlgz",
-        "method": "post",
-        "skip_tls_verify": false,
-        "template": "plain-my2uzlgz",
-        "emails": [],
-        "type": "http",
-        "url": "https://hooks.example.org/[hidden]",
-        "headers": { "Authorization": "[hidden]" },
-        "metadata": {}
-      },
-      {
-        "name": "hook-my2v2qlr",
-        "method": "post",
-        "skip_tls_verify": false,
-        "template": "plain-my2v2qlr",
+        "template": "plain-my324lcf",
         "emails": [],
         "type": "http",
         "url": "https://hooks.example.org/[hidden]",
         "headers": { "Authorization": "[hidden]" },
         "metadata": {}
       }
-    ]
+    ],
+    "url": "https://openobserve.example.org/api/shop/alerts/destinations"
   },
   {
     "id": "alertDestinations.get",
@@ -1186,28 +998,29 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "name": "hook-my2vbilb",
+      "name": "hook-my324lcf",
       "url": "https://hooks.example.org/T0/pathsecret1?key=querysecret1",
       "method": "post",
       "skip_tls_verify": false,
       "headers": { "Authorization": "Bearer headsecret1" },
-      "template": "plain-my2vbilb",
+      "template": "plain-my324lcf",
       "emails": [],
       "type": "http",
       "metadata": {}
     },
     "risk": "read",
     "expected": {
-      "name": "hook-my2vbilb",
+      "name": "hook-my324lcf",
       "method": "post",
       "skip_tls_verify": false,
-      "template": "plain-my2vbilb",
+      "template": "plain-my324lcf",
       "emails": [],
       "type": "http",
       "url": "https://hooks.example.org/[hidden]",
       "headers": { "Authorization": "[hidden]" },
       "metadata": {}
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/alerts/destinations/shop-webhook"
   },
   {
     "id": "alertDestinations.delete",
@@ -1220,7 +1033,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Alert destination deleted" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/alerts/destinations/shop-webhook"
   },
   {
     "id": "alertDestinations.sendTest",
@@ -1239,7 +1053,8 @@
       "success": true,
       "message": "sent status: 200 OK, body: {\"code\":200,\"message\":\"ok\"}"
     },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/alerts/destinations/shop-webhook/test_send"
   },
   {
     "id": "alertTemplates.list",
@@ -1253,7 +1068,7 @@
     "status": 200,
     "response": [
       {
-        "name": "mailt-my2uz0x5",
+        "name": "mailt-my324lcf",
         "body": "Hello",
         "isPrebuilt": false,
         "type": "email",
@@ -1262,25 +1077,26 @@
         "applies_to": []
       },
       {
-        "name": "mailt-my2uzlgz",
-        "body": "Hello",
+        "name": "plain-my324lcf",
+        "body": "{\"text\":\"{alert_name}: {alert_count}\"}",
         "isPrebuilt": false,
-        "type": "email",
-        "title": "{alert_name}",
+        "type": "http",
+        "title": "",
         "kind": "custom",
         "applies_to": []
       },
       {
-        "name": "mailt-my2v2qlr",
-        "body": "Hello",
-        "isPrebuilt": false,
-        "type": "email",
-        "title": "{alert_name}",
-        "kind": "custom",
+        "name": "prebuilt_default",
+        "body": "{\"title\":\"{status_dot} {alert_name} {alert_status}\",\"title_overrides\":{\"slack\":\"{alert_name} {alert_status}\"},\"body\":\"{alert_description}\",\"fields\":[{\"label\":\"Level\",\"value\":\"{alert_level_label}\",\"show_when\":null},{\"label\":\"Event\",\"value\":\"{notification_event_label}\",\"show_when\":null},{\"label\":\"Stream\",\"value\":\"{stream_name}\",\"show_when\":null},{\"label\":\"Threshold\",\"value\":\"{alert_operator} {alert_",
+        "isPrebuilt": true,
+        "type": "http",
+        "title": "",
+        "kind": "content",
         "applies_to": []
       }
     ],
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/alerts/templates"
   },
   {
     "id": "alertTemplates.create",
@@ -1305,10 +1121,11 @@
     "response": {
       "code": 200,
       "message": "Template saved",
-      "id": "3NxjkkDp2AmhhbA1bGIXz3Xmmxy",
-      "name": "plain-my2vbilb"
+      "id": "3Ny6vj2VNg5m1T1rcFxyAYGiNpx",
+      "name": "plain-my324lcf"
     },
-    "risk": "write"
+    "risk": "write",
+    "url": "https://openobserve.example.org/api/shop/alerts/templates"
   },
   {
     "id": "alertTemplates.get",
@@ -1321,7 +1138,7 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "name": "plain-my2vbilb",
+      "name": "plain-my324lcf",
       "body": "{\"text\":\"{alert_name}: {alert_count}\"}",
       "isPrebuilt": false,
       "type": "http",
@@ -1337,7 +1154,8 @@
         "composites": 0
       }
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/alerts/templates/plain"
   },
   {
     "id": "alertTemplates.delete",
@@ -1350,7 +1168,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Template deleted" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/alerts/templates/plain"
   },
   {
     "id": "organizations.getServerConfig",
@@ -1503,18 +1322,18 @@
       "workflow_hooks_enabled": false,
       "cipher_keys_enabled": false,
       "features": {
-        "oncall": "locked",
-        "ai_assistant": "locked",
         "ai_observability": "locked",
-        "workflows": "locked",
-        "incidents": "locked"
+        "ai_assistant": "locked",
+        "incidents": "locked",
+        "oncall": "locked",
+        "workflows": "locked"
       },
       "feature_names": {
-        "oncall": "On-Call",
-        "ai_assistant": "AI Assistant",
         "ai_observability": "AI Observability",
         "incidents": "Incidents",
-        "workflows": "Workflows"
+        "oncall": "On-Call",
+        "workflows": "Workflows",
+        "ai_assistant": "AI Assistant"
       }
     },
     "risk": "read",
@@ -1544,7 +1363,8 @@
       "min_auto_refresh_interval": 5,
       "max_query_range": 0,
       "smtp_enabled": true
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/config"
   },
   {
     "id": "dashboards.list",
@@ -1561,19 +1381,49 @@
         {
           "v8": {
             "version": 8,
-            "dashboardId": "7542177327539552256",
-            "title": "Shop my2uzlgz",
+            "dashboardId": "7542227621082300416",
+            "title": "Shop my324lcf",
             "description": "All",
             "role": "",
             "owner": "kim@example.org",
-            "created": "2026-12-25T10:40:01.764409341Z",
+            "created": "2026-12-25T13:59:52.679316911Z",
             "tabs": [
               {
                 "tabId": "default",
                 "name": "Orders",
                 "panels": [
                   {
-                    "id": "7542177327619244032",
+                    "id": "7542227621115854848",
+                    "type": "bar",
+                    "title": "Per hour, all",
+                    "description": "",
+                    "config": { "show_legends": true },
+                    "queryType": "sql",
+                    "queries": [
+                      {
+                        "query": "SELECT histogram(_timestamp) AS t, count(*) AS n FROM shopmy324lcf GROUP BY t",
+                        "vrlFunctionQuery": "",
+                        "customQuery": true,
+                        "fields": {
+                          "stream": "shopmy324lcf",
+                          "stream_type": "logs",
+                          "x": [{ "label": "t", "alias": "t", "column": "t" }],
+                          "y": [{ "label": "n", "alias": "n", "column": "n" }],
+                          "z": [],
+                          "breakdown": [],
+                          "filter": {
+                            "filterType": "group",
+                            "logicalOperator": "AND",
+                            "conditions": []
+                          }
+                        },
+                        "config": { "promql_legend": "" }
+                      }
+                    ],
+                    "layout": { "x": 0, "y": 0, "w": 96, "h": 18, "i": 1 }
+                  },
+                  {
+                    "id": "7542227621182963712",
                     "type": "line",
                     "title": "Prom",
                     "description": "",
@@ -1581,11 +1431,11 @@
                     "queryType": "promql",
                     "queries": [
                       {
-                        "query": "sum(orders_my2uzlgz)",
+                        "query": "sum(orders_my324lcf)",
                         "vrlFunctionQuery": "",
                         "customQuery": true,
                         "fields": {
-                          "stream": "orders_my2uzlgz",
+                          "stream": "orders_my324lcf",
                           "stream_type": "metrics",
                           "x": [],
                           "y": [],
@@ -1609,7 +1459,7 @@
                 "name": "Errors",
                 "panels": [
                   {
-                    "id": "7542177327594078208",
+                    "id": "7542227621153603584",
                     "type": "markdown",
                     "title": "Text",
                     "description": "",
@@ -1625,94 +1475,16 @@
             "defaultRefreshInterval": 60
           },
           "version": 8,
-          "hash": "5053310643167186597",
-          "folder_id": "default",
-          "folder_name": "default",
-          "dashboard_id": "7542177327539552256",
-          "title": "Shop my2uzlgz",
+          "hash": "5617832930592626469",
+          "folder_id": "7542227620750950400",
+          "folder_name": "Sales my324lcf",
+          "dashboard_id": "7542227621082300416",
+          "title": "Shop my324lcf",
           "description": "All",
           "role": "",
           "owner": "kim@example.org",
-          "created": "2026-12-25T10:40:01.764409341Z",
-          "updatedAt": 1798195201855779
-        },
-        {
-          "v8": {
-            "version": 8,
-            "dashboardId": "7542177942646816768",
-            "title": "Shop my2v2qlr",
-            "description": "All",
-            "role": "",
-            "owner": "kim@example.org",
-            "created": "2026-12-25T10:42:28.417129038Z",
-            "tabs": [
-              {
-                "tabId": "default",
-                "name": "Orders",
-                "panels": [
-                  {
-                    "id": "7542177942730702848",
-                    "type": "line",
-                    "title": "Prom",
-                    "description": "",
-                    "config": { "show_legends": true },
-                    "queryType": "promql",
-                    "queries": [
-                      {
-                        "query": "sum(orders_my2v2qlr)",
-                        "vrlFunctionQuery": "",
-                        "customQuery": true,
-                        "fields": {
-                          "stream": "orders_my2v2qlr",
-                          "stream_type": "metrics",
-                          "x": [],
-                          "y": [],
-                          "z": [],
-                          "breakdown": [],
-                          "filter": {
-                            "filterType": "group",
-                            "logicalOperator": "AND",
-                            "conditions": []
-                          }
-                        },
-                        "config": { "promql_legend": "all" }
-                      }
-                    ],
-                    "layout": { "x": 96, "y": 0, "w": 96, "h": 18, "i": 2 }
-                  }
-                ]
-              },
-              {
-                "tabId": "tab_2",
-                "name": "Errors",
-                "panels": [
-                  {
-                    "id": "7542177942701342720",
-                    "type": "markdown",
-                    "title": "Text",
-                    "description": "",
-                    "config": { "show_legends": true },
-                    "queryType": "sql",
-                    "queries": [],
-                    "layout": { "x": 0, "y": 0, "w": 96, "h": 18, "i": 1 },
-                    "markdownContent": "# Hi"
-                  }
-                ]
-              }
-            ],
-            "defaultRefreshInterval": 60
-          },
-          "version": 8,
-          "hash": "187498702912045299",
-          "folder_id": "default",
-          "folder_name": "default",
-          "dashboard_id": "7542177942646816768",
-          "title": "Shop my2v2qlr",
-          "description": "All",
-          "role": "",
-          "owner": "kim@example.org",
-          "created": "2026-12-25T10:42:28.417129038Z",
-          "updatedAt": 1798195348510765
+          "created": "2026-12-25T13:59:52.679316911Z",
+          "updatedAt": 1798207192736015
         }
       ]
     },
@@ -1720,19 +1492,24 @@
     "expected": {
       "dashboards": [
         {
-          "dashboard_id": "7542177327539552256",
-          "folder_id": "default",
-          "folder_name": "default",
-          "title": "Shop my2uzlgz",
+          "dashboard_id": "7542227621082300416",
+          "folder_id": "7542227620750950400",
+          "folder_name": "Sales my324lcf",
+          "title": "Shop my324lcf",
           "description": "All",
           "owner": "kim@example.org",
-          "created": "2026-12-25T10:40:01.764409341Z",
+          "created": "2026-12-25T13:59:52.679316911Z",
           "tabs": [
             {
               "tabId": "default",
               "name": "Orders",
               "panels": [
-                { "id": "7542177327619244032", "type": "line", "title": "Prom" }
+                {
+                  "id": "7542227621115854848",
+                  "type": "bar",
+                  "title": "Per hour, all"
+                },
+                { "id": "7542227621182963712", "type": "line", "title": "Prom" }
               ]
             },
             {
@@ -1740,36 +1517,7 @@
               "name": "Errors",
               "panels": [
                 {
-                  "id": "7542177327594078208",
-                  "type": "markdown",
-                  "title": "Text"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "dashboard_id": "7542177942646816768",
-          "folder_id": "default",
-          "folder_name": "default",
-          "title": "Shop my2v2qlr",
-          "description": "All",
-          "owner": "kim@example.org",
-          "created": "2026-12-25T10:42:28.417129038Z",
-          "tabs": [
-            {
-              "tabId": "default",
-              "name": "Orders",
-              "panels": [
-                { "id": "7542177942730702848", "type": "line", "title": "Prom" }
-              ]
-            },
-            {
-              "tabId": "tab_2",
-              "name": "Errors",
-              "panels": [
-                {
-                  "id": "7542177942701342720",
+                  "id": "7542227621153603584",
                   "type": "markdown",
                   "title": "Text"
                 }
@@ -1778,7 +1526,8 @@
           ]
         }
       ]
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/dashboards?folder=default&title=shop&pageSize=20"
   },
   {
     "id": "dashboards.move",
@@ -1797,7 +1546,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Dashboard moved" },
-    "risk": "write"
+    "risk": "write",
+    "url": "https://openobserve.example.org/api/shop/dashboards/move"
   },
   {
     "id": "dashboards.get",
@@ -1812,19 +1562,19 @@
     "response": {
       "v8": {
         "version": 8,
-        "dashboardId": "7542179661380321280",
-        "title": "Shop my2vbilb",
+        "dashboardId": "7542227621082300416",
+        "title": "Shop my324lcf",
         "description": "All",
         "role": "",
         "owner": "kim@example.org",
-        "created": "2026-12-25T10:49:18.195278820Z",
+        "created": "2026-12-25T13:59:52.679316911Z",
         "tabs": [
           {
             "tabId": "default",
             "name": "Orders",
             "panels": [
               {
-                "id": "7542179661409681408",
+                "id": "7542227621115854848",
                 "type": "bar",
                 "title": "Per hour, all",
                 "description": "",
@@ -1832,11 +1582,11 @@
                 "queryType": "sql",
                 "queries": [
                   {
-                    "query": "SELECT histogram(_timestamp) AS t, count(*) AS n FROM shopmy2vbilb GROUP BY t",
+                    "query": "SELECT histogram(_timestamp) AS t, count(*) AS n FROM shopmy324lcf GROUP BY t",
                     "vrlFunctionQuery": "",
                     "customQuery": true,
                     "fields": {
-                      "stream": "shopmy2vbilb",
+                      "stream": "shopmy324lcf",
                       "stream_type": "logs",
                       "x": [{ "label": "t", "alias": "t", "column": "t" }],
                       "y": [{ "label": "n", "alias": "n", "column": "n" }],
@@ -1854,7 +1604,7 @@
                 "layout": { "x": 0, "y": 0, "w": 96, "h": 18, "i": 1 }
               },
               {
-                "id": "7542179661464207360",
+                "id": "7542227621182963712",
                 "type": "line",
                 "title": "Prom",
                 "description": "",
@@ -1862,11 +1612,11 @@
                 "queryType": "promql",
                 "queries": [
                   {
-                    "query": "sum(orders_my2vbilb)",
+                    "query": "sum(orders_my324lcf)",
                     "vrlFunctionQuery": "",
                     "customQuery": true,
                     "fields": {
-                      "stream": "orders_my2vbilb",
+                      "stream": "orders_my324lcf",
                       "stream_type": "metrics",
                       "x": [],
                       "y": [],
@@ -1890,7 +1640,7 @@
             "name": "Errors",
             "panels": [
               {
-                "id": "7542179661439041536",
+                "id": "7542227621153603584",
                 "type": "markdown",
                 "title": "Text",
                 "description": "",
@@ -1906,18 +1656,18 @@
         "defaultRefreshInterval": 60
       },
       "version": 8,
-      "hash": "344145455032503798",
-      "updatedAt": 1798195758249555
+      "hash": "5617832930592626469",
+      "updatedAt": 1798207192736015
     },
     "risk": "read",
     "expected": {
-      "dashboard_id": "7542179661380321280",
+      "dashboard_id": "7542227621082300416",
       "version": 8,
-      "title": "Shop my2vbilb",
+      "title": "Shop my324lcf",
       "description": "All",
       "role": "",
       "owner": "kim@example.org",
-      "created": "2026-12-25T10:49:18.195278820Z",
+      "created": "2026-12-25T13:59:52.679316911Z",
       "defaultRefreshInterval": 60,
       "tabs": [
         {
@@ -1925,7 +1675,7 @@
           "name": "Orders",
           "panels": [
             {
-              "id": "7542179661409681408",
+              "id": "7542227621115854848",
               "type": "bar",
               "title": "Per hour, all",
               "description": "",
@@ -1933,11 +1683,11 @@
               "queryType": "sql",
               "queries": [
                 {
-                  "query": "SELECT histogram(_timestamp) AS t, count(*) AS n FROM shopmy2vbilb GROUP BY t",
+                  "query": "SELECT histogram(_timestamp) AS t, count(*) AS n FROM shopmy324lcf GROUP BY t",
                   "vrlFunctionQuery": "",
                   "customQuery": true,
                   "fields": {
-                    "stream": "shopmy2vbilb",
+                    "stream": "shopmy324lcf",
                     "stream_type": "logs",
                     "x": [{ "label": "t", "alias": "t", "column": "t" }],
                     "y": [{ "label": "n", "alias": "n", "column": "n" }],
@@ -1955,7 +1705,7 @@
               "layout": { "x": 0, "y": 0, "w": 96, "h": 18, "i": 1 }
             },
             {
-              "id": "7542179661464207360",
+              "id": "7542227621182963712",
               "type": "line",
               "title": "Prom",
               "description": "",
@@ -1963,11 +1713,11 @@
               "queryType": "promql",
               "queries": [
                 {
-                  "query": "sum(orders_my2vbilb)",
+                  "query": "sum(orders_my324lcf)",
                   "vrlFunctionQuery": "",
                   "customQuery": true,
                   "fields": {
-                    "stream": "orders_my2vbilb",
+                    "stream": "orders_my324lcf",
                     "stream_type": "metrics",
                     "x": [],
                     "y": [],
@@ -1991,7 +1741,7 @@
           "name": "Errors",
           "panels": [
             {
-              "id": "7542179661439041536",
+              "id": "7542227621153603584",
               "type": "markdown",
               "title": "Text",
               "description": "",
@@ -2004,7 +1754,8 @@
           ]
         }
       ]
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/dashboards/7542173895365754880"
   },
   {
     "id": "dashboards.delete",
@@ -2017,7 +1768,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Dashboard deleted" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/dashboards/7542173895365754880"
   },
   {
     "id": "dashboards.listAnnotations",
@@ -2040,23 +1792,24 @@
     "status": 200,
     "response": [
       {
-        "annotation_id": "3Nxjkq1o1HgcsbNWa7D6n4tXmDp",
-        "start_time": 1798195147295000,
-        "end_time": 1798195747295000,
+        "annotation_id": "3Ny6vkQBBca2KJmxqjN5gMp0HaL",
+        "start_time": 1798206581583000,
+        "title": "Release",
+        "tags": [],
+        "panels": ["7542227621115854848"]
+      },
+      {
+        "annotation_id": "3Ny6vpFf6KSQ2y1Q2HQh16nJ0B4",
+        "start_time": 1798206581583000,
+        "end_time": 1798207181583000,
         "title": "Sale",
         "text": "x",
         "tags": ["a"],
-        "panels": ["7542179661409681408"]
-      },
-      {
-        "annotation_id": "3NxjkvZhd6EQE5caZtbNYYdhOI0",
-        "start_time": 1798195147295000,
-        "title": "Release",
-        "tags": [],
-        "panels": ["7542179661409681408"]
+        "panels": ["7542227621115854848"]
       }
     ],
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/dashboards/7542173895365754880/annotations?start_time=1798099200000000&end_time=1798102800000000&panels=7542174101121531904"
   },
   {
     "id": "dashboards.addAnnotations",
@@ -2088,23 +1841,17 @@
     "status": 200,
     "response": [
       {
-        "annotation_id": "3NxjkvZhd6EQE5caZtbNYYdhOI0",
-        "start_time": 1798195147295000,
-        "title": "Release",
+        "annotation_id": "3Ny6vkQBBca2KJmxqjN5gMp0HaL",
+        "start_time": 1798206581583000,
+        "end_time": null,
+        "title": "Release 42",
+        "text": null,
         "tags": [],
-        "panels": ["7542179661409681408"]
-      },
-      {
-        "annotation_id": "3Nxjkq1o1HgcsbNWa7D6n4tXmDp",
-        "start_time": 1798195147295000,
-        "end_time": 1798195747295000,
-        "title": "Sale",
-        "text": "x",
-        "tags": ["a"],
-        "panels": ["7542179661409681408"]
+        "panels": ["7542227621115854848"]
       }
     ],
-    "risk": "write"
+    "risk": "write",
+    "url": "https://openobserve.example.org/api/shop/dashboards/7542173895365754880/annotations"
   },
   {
     "id": "enrichmentTables.listImports",
@@ -2117,33 +1864,15 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "tmy2v1242": [
+      "shopsmy324lcf": [
         {
-          "id": "3NxilwB0Pa66TGlr6XgbjBzWyEp",
+          "id": "3Ny6w5kBfXln78DpB38vHVPOxqE",
           "org_id": "default",
-          "table_name": "tmy2v1242",
-          "url": "https://files.invalid/shops.csv",
-          "status": "failed",
-          "error_message": "Failed after 3 retries: error sending request for url (https://files.invalid/shops.csv)",
-          "created_at": 1798195273324880,
-          "updated_at": 1798195278336659,
-          "total_bytes_fetched": 0,
-          "total_records_processed": 0,
-          "retry_count": 3,
-          "append_data": true,
-          "last_byte_position": 0,
-          "supports_range": false
-        }
-      ],
-      "shopsmy2v1242": [
-        {
-          "id": "3Nxilv3R8afgtgrES7BkQm1ifmu",
-          "org_id": "default",
-          "table_name": "shopsmy2v1242",
+          "table_name": "shopsmy324lcf",
           "url": "https://hooks.example.org/table.csv",
           "status": "completed",
-          "created_at": 1798195273320255,
-          "updated_at": 1798195273328092,
+          "created_at": 1798207195960648,
+          "updated_at": 1798207196005411,
           "total_bytes_fetched": 25,
           "total_records_processed": 2,
           "retry_count": 0,
@@ -2152,86 +1881,16 @@
           "supports_range": false
         }
       ],
-      "tmy2v3anq": [
+      "tmy324lcf": [
         {
-          "id": "3NxiyxSj9FJ4M2hNX4UvpCjTSNq",
+          "id": "3Ny6wK8KtKIAuFMPsx5RSsBiQxL",
           "org_id": "default",
-          "table_name": "tmy2v3anq",
-          "url": "https://files.invalid/shops.csv",
-          "status": "failed",
-          "error_message": "Failed after 3 retries: error sending request for url (https://files.invalid/shops.csv)",
-          "created_at": 1798195377688713,
-          "updated_at": 1798195382698971,
-          "total_bytes_fetched": 0,
-          "total_records_processed": 0,
-          "retry_count": 3,
-          "append_data": true,
-          "last_byte_position": 0,
-          "supports_range": false
-        }
-      ],
-      "shopsmy2v3anq": [
-        {
-          "id": "3NxiyyGhr2Nj0aFP4r8ut7ego3r",
-          "org_id": "default",
-          "table_name": "shopsmy2v3anq",
-          "url": "https://hooks.example.org/table.csv",
-          "status": "completed",
-          "created_at": 1798195377684660,
-          "updated_at": 1798195377691888,
-          "total_bytes_fetched": 25,
-          "total_records_processed": 2,
-          "retry_count": 0,
-          "append_data": false,
-          "last_byte_position": 25,
-          "supports_range": false
-        }
-      ],
-      "shopsmy2v041x": [
-        {
-          "id": "3NxigSB4ehBrao3FYWFHY8n8GZ2",
-          "org_id": "default",
-          "table_name": "shopsmy2v041x",
-          "url": "https://hooks.example.org/table.csv",
-          "status": "completed",
-          "created_at": 1798195229140453,
-          "updated_at": 1798195229152950,
-          "total_bytes_fetched": 25,
-          "total_records_processed": 2,
-          "retry_count": 0,
-          "append_data": false,
-          "last_byte_position": 25,
-          "supports_range": false
-        }
-      ],
-      "tmy2v041x": [
-        {
-          "id": "3NxigNBmDZjSN8KmJNCd0MZCw7c",
-          "org_id": "default",
-          "table_name": "tmy2v041x",
-          "url": "https://files.invalid/shops.csv",
-          "status": "failed",
-          "error_message": "Failed after 3 retries: error sending request for url (https://files.invalid/shops.csv)",
-          "created_at": 1798195229146442,
-          "updated_at": 1798195234160168,
-          "total_bytes_fetched": 0,
-          "total_records_processed": 0,
-          "retry_count": 3,
-          "append_data": true,
-          "last_byte_position": 0,
-          "supports_range": false
-        }
-      ],
-      "tmy2vbilb": [
-        {
-          "id": "3NxjlKhvGJikdVFItZ4mMBy6emV",
-          "org_id": "default",
-          "table_name": "tmy2vbilb",
+          "table_name": "tmy324lcf",
           "url": "https://files.invalid/shops.csv",
           "status": "pending",
           "error_message": "Retry 1/3: error sending request for url (https://files.invalid/shops.csv)",
-          "created_at": 1798195761508250,
-          "updated_at": 1798195761524438,
+          "created_at": 1798207196000205,
+          "updated_at": 1798207196006219,
           "total_bytes_fetched": 0,
           "total_records_processed": 0,
           "retry_count": 2,
@@ -2239,54 +1898,19 @@
           "last_byte_position": 0,
           "supports_range": false
         }
-      ],
-      "shopsmy2vbilb": [
-        {
-          "id": "3NxjlJzltks92qxMNzSWJomBdJz",
-          "org_id": "default",
-          "table_name": "shopsmy2vbilb",
-          "url": "https://hooks.example.org/table.csv",
-          "status": "completed",
-          "created_at": 1798195761497637,
-          "updated_at": 1798195761516044,
-          "total_bytes_fetched": 25,
-          "total_records_processed": 2,
-          "retry_count": 0,
-          "append_data": false,
-          "last_byte_position": 25,
-          "supports_range": false
-        }
       ]
     },
     "risk": "read",
     "expected": {
-      "tmy2v1242": [
+      "shopsmy324lcf": [
         {
-          "id": "3NxilwB0Pa66TGlr6XgbjBzWyEp",
+          "id": "3Ny6w5kBfXln78DpB38vHVPOxqE",
           "org_id": "default",
-          "table_name": "tmy2v1242",
-          "url": "https://files.invalid/[hidden]",
-          "status": "failed",
-          "created_at": 1798195273324880,
-          "updated_at": 1798195278336659,
-          "total_bytes_fetched": 0,
-          "total_records_processed": 0,
-          "retry_count": 3,
-          "append_data": true,
-          "last_byte_position": 0,
-          "supports_range": false,
-          "error_message": "Failed after 3 retries: error sending request for url (https://files.invalid/shops.csv)"
-        }
-      ],
-      "shopsmy2v1242": [
-        {
-          "id": "3Nxilv3R8afgtgrES7BkQm1ifmu",
-          "org_id": "default",
-          "table_name": "shopsmy2v1242",
+          "table_name": "shopsmy324lcf",
           "url": "https://hooks.example.org/[hidden]",
           "status": "completed",
-          "created_at": 1798195273320255,
-          "updated_at": 1798195273328092,
+          "created_at": 1798207195960648,
+          "updated_at": 1798207196005411,
           "total_bytes_fetched": 25,
           "total_records_processed": 2,
           "retry_count": 0,
@@ -2295,85 +1919,15 @@
           "supports_range": false
         }
       ],
-      "tmy2v3anq": [
+      "tmy324lcf": [
         {
-          "id": "3NxiyxSj9FJ4M2hNX4UvpCjTSNq",
+          "id": "3Ny6wK8KtKIAuFMPsx5RSsBiQxL",
           "org_id": "default",
-          "table_name": "tmy2v3anq",
-          "url": "https://files.invalid/[hidden]",
-          "status": "failed",
-          "created_at": 1798195377688713,
-          "updated_at": 1798195382698971,
-          "total_bytes_fetched": 0,
-          "total_records_processed": 0,
-          "retry_count": 3,
-          "append_data": true,
-          "last_byte_position": 0,
-          "supports_range": false,
-          "error_message": "Failed after 3 retries: error sending request for url (https://files.invalid/shops.csv)"
-        }
-      ],
-      "shopsmy2v3anq": [
-        {
-          "id": "3NxiyyGhr2Nj0aFP4r8ut7ego3r",
-          "org_id": "default",
-          "table_name": "shopsmy2v3anq",
-          "url": "https://hooks.example.org/[hidden]",
-          "status": "completed",
-          "created_at": 1798195377684660,
-          "updated_at": 1798195377691888,
-          "total_bytes_fetched": 25,
-          "total_records_processed": 2,
-          "retry_count": 0,
-          "append_data": false,
-          "last_byte_position": 25,
-          "supports_range": false
-        }
-      ],
-      "shopsmy2v041x": [
-        {
-          "id": "3NxigSB4ehBrao3FYWFHY8n8GZ2",
-          "org_id": "default",
-          "table_name": "shopsmy2v041x",
-          "url": "https://hooks.example.org/[hidden]",
-          "status": "completed",
-          "created_at": 1798195229140453,
-          "updated_at": 1798195229152950,
-          "total_bytes_fetched": 25,
-          "total_records_processed": 2,
-          "retry_count": 0,
-          "append_data": false,
-          "last_byte_position": 25,
-          "supports_range": false
-        }
-      ],
-      "tmy2v041x": [
-        {
-          "id": "3NxigNBmDZjSN8KmJNCd0MZCw7c",
-          "org_id": "default",
-          "table_name": "tmy2v041x",
-          "url": "https://files.invalid/[hidden]",
-          "status": "failed",
-          "created_at": 1798195229146442,
-          "updated_at": 1798195234160168,
-          "total_bytes_fetched": 0,
-          "total_records_processed": 0,
-          "retry_count": 3,
-          "append_data": true,
-          "last_byte_position": 0,
-          "supports_range": false,
-          "error_message": "Failed after 3 retries: error sending request for url (https://files.invalid/shops.csv)"
-        }
-      ],
-      "tmy2vbilb": [
-        {
-          "id": "3NxjlKhvGJikdVFItZ4mMBy6emV",
-          "org_id": "default",
-          "table_name": "tmy2vbilb",
+          "table_name": "tmy324lcf",
           "url": "https://files.invalid/[hidden]",
           "status": "pending",
-          "created_at": 1798195761508250,
-          "updated_at": 1798195761524438,
+          "created_at": 1798207196000205,
+          "updated_at": 1798207196006219,
           "total_bytes_fetched": 0,
           "total_records_processed": 0,
           "retry_count": 2,
@@ -2382,25 +1936,9 @@
           "supports_range": false,
           "error_message": "Retry 1/3: error sending request for url (https://files.invalid/shops.csv)"
         }
-      ],
-      "shopsmy2vbilb": [
-        {
-          "id": "3NxjlJzltks92qxMNzSWJomBdJz",
-          "org_id": "default",
-          "table_name": "shopsmy2vbilb",
-          "url": "https://hooks.example.org/[hidden]",
-          "status": "completed",
-          "created_at": 1798195761497637,
-          "updated_at": 1798195761516044,
-          "total_bytes_fetched": 25,
-          "total_records_processed": 2,
-          "retry_count": 0,
-          "append_data": false,
-          "last_byte_position": 25,
-          "supports_range": false
-        }
       ]
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/enrichment_tables/status"
   },
   {
     "id": "enrichmentTables.importFromUrl",
@@ -2419,10 +1957,11 @@
     "response": {
       "message": "Enrichment table job created successfully",
       "org_id": "default",
-      "table_name": "tmy2vbilb",
+      "table_name": "tmy324lcf",
       "status": "pending"
     },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/enrichment_tables/shops/url?append=true"
   },
   {
     "id": "functions.list",
@@ -2438,21 +1977,15 @@
       "list": [
         {
           "function": ".level = downcase!(.level)\n.",
-          "name": "upper_my2uzlgz",
-          "params": "row",
-          "numArgs": 1,
-          "transType": 0
-        },
-        {
-          "function": ".level = downcase!(.level)\n.",
-          "name": "upper_my2vbilb",
+          "name": "upper_my324lcf",
           "params": "row",
           "numArgs": 1,
           "transType": 0
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/functions"
   },
   {
     "id": "functions.create",
@@ -2473,7 +2006,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Function saved successfully" },
-    "risk": "write"
+    "risk": "write",
+    "url": "https://openobserve.example.org/api/shop/functions"
   },
   {
     "id": "functions.test",
@@ -2493,7 +2027,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "results": [{ "message": "", "event": { "a": 1, "b": 2 } }] },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/functions/test"
   },
   {
     "id": "metrics.add",
@@ -2523,10 +2058,11 @@
     "status": 200,
     "response": {
       "code": 200,
-      "status": [{ "name": "orders_my2vbilb", "successful": 2, "failed": 0 }]
+      "status": [{ "name": "orders_my324lcf", "successful": 2, "failed": 0 }]
     },
     "risk": "destructive",
-    "expected": { "successful": 2 }
+    "expected": { "successful": 2 },
+    "url": "https://openobserve.example.org/api/shop/ingest/metrics/_json"
   },
   {
     "id": "keyValues.list",
@@ -2538,8 +2074,9 @@
     "encode": "",
     "accept": "application/json",
     "status": 200,
-    "response": ["thememy2vbilb"],
-    "risk": "read"
+    "response": ["thememy324lcf"],
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/kv?prefix=theme"
   },
   {
     "id": "keyValues.get",
@@ -2554,7 +2091,8 @@
     "response": "blue",
     "risk": "read",
     "unconfirmed": true,
-    "expected": { "value": "blue" }
+    "expected": { "value": "blue" },
+    "url": "https://openobserve.example.org/api/shop/kv/theme"
   },
   {
     "id": "metrics.getUsage",
@@ -2566,29 +2104,9 @@
     "encode": "",
     "accept": "application/json",
     "status": 200,
-    "response": {
-      "metrics": {
-        "orders_my2uz0x5": {
-          "dashboards": 1,
-          "alerts": 1,
-          "slos": 0,
-          "pipelines": 0
-        },
-        "orders_my2uzlgz": {
-          "dashboards": 1,
-          "alerts": 1,
-          "slos": 0,
-          "pipelines": 0
-        },
-        "orders_my2v2qlr": {
-          "dashboards": 1,
-          "alerts": 1,
-          "slos": 0,
-          "pipelines": 0
-        }
-      }
-    },
-    "risk": "read"
+    "response": { "metrics": {} },
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/metrics/usage"
   },
   {
     "id": "organizations.getOverview",
@@ -2604,77 +2122,49 @@
       "streams": {
         "status": "ok",
         "data": {
-          "total_streams": 28,
-          "total_storage_size_mb": 0.00032329559326171875,
+          "total_streams": 0,
+          "total_storage_size_mb": 0,
           "by_type": [
             {
               "stream_type": "logs",
-              "count": 17,
+              "count": 0,
               "doc_num": 0,
               "storage_size_mb": 0,
               "compressed_size_mb": 0,
-              "top": [
-                {
-                  "name": "ordersmy2uy8s3",
-                  "doc_num": 0,
-                  "storage_size_mb": 0
-                },
-                {
-                  "name": "ordersmy2uz0x5",
-                  "doc_num": 0,
-                  "storage_size_mb": 0
-                },
-                { "name": "ordersmy2uzlgz", "doc_num": 0, "storage_size_mb": 0 }
-              ]
+              "top": []
             },
             {
               "stream_type": "metrics",
-              "count": 7,
+              "count": 0,
               "doc_num": 0,
               "storage_size_mb": 0,
               "compressed_size_mb": 0,
-              "top": [
-                {
-                  "name": "orders_my2uy8s3",
-                  "doc_num": 0,
-                  "storage_size_mb": 0
-                },
-                {
-                  "name": "orders_my2uz0x5",
-                  "doc_num": 0,
-                  "storage_size_mb": 0
-                },
-                {
-                  "name": "orders_my2uzlgz",
-                  "doc_num": 0,
-                  "storage_size_mb": 0
-                }
-              ]
+              "top": []
             },
             {
               "stream_type": "traces",
-              "count": 1,
+              "count": 0,
               "doc_num": 0,
               "storage_size_mb": 0,
               "compressed_size_mb": 0,
-              "top": [{ "name": "default", "doc_num": 0, "storage_size_mb": 0 }]
+              "top": []
             }
           ],
           "quiet_count": 0,
-          "schema_changes_24h": 7,
+          "schema_changes_24h": 0,
           "compaction_pending": 0
         }
       },
       "alerts": {
         "status": "ok",
         "data": {
-          "total": 12,
-          "enabled": 6,
-          "disabled": 6,
+          "total": 0,
+          "enabled": 0,
+          "disabled": 0,
           "by_state": {
             "error": 0,
-            "firing": 3,
-            "never_evaluated": 3,
+            "firing": 0,
+            "never_evaluated": 0,
             "normal": 0,
             "notify_failed": 0,
             "pending": 0,
@@ -2683,35 +2173,16 @@
             "suppressed": 0
           },
           "by_level": {
-            "critical": 3,
+            "critical": 0,
             "no_data": 0,
             "ok": 0,
-            "unclassified": 3,
+            "unclassified": 0,
             "warning": 0
           },
           "failed_evaluation": 0,
-          "firing": [
-            {
-              "name": "errors_my2uz0x5",
-              "stream": "shopmy2uz0x5",
-              "level": "critical",
-              "since": 1798195182076158
-            },
-            {
-              "name": "errors_my2uzlgz",
-              "stream": "shopmy2uzlgz",
-              "level": "critical",
-              "since": 1798195202076985
-            },
-            {
-              "name": "errors_my2v2qlr",
-              "stream": "shopmy2v2qlr",
-              "level": "critical",
-              "since": 1798195352075135
-            }
-          ],
+          "firing": [],
           "firing_by_level": {
-            "critical": 3,
+            "critical": 0,
             "no_data": 0,
             "ok": 0,
             "unclassified": 0,
@@ -2721,16 +2192,17 @@
       },
       "pipelines": {
         "status": "ok",
-        "data": { "total": 1, "enabled": 1, "disabled": 0, "errored": 0 }
+        "data": { "total": 0, "enabled": 0, "disabled": 0, "errored": 0 }
       },
       "limits": {
         "status": "locked",
         "reason": "not available in this edition"
       },
-      "generated_at": 1798195747428581,
+      "generated_at": 1798207181697908,
       "cached": false
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/overview?top=5"
   },
   {
     "id": "pipelines.list",
@@ -2745,16 +2217,16 @@
     "response": {
       "list": [
         {
-          "pipeline_id": "7542177328319692800",
+          "pipeline_id": "7542227621942132736",
           "version": 0,
           "enabled": true,
           "org": "default",
-          "name": "low my2uzlgz",
+          "name": "low my324lcf",
           "description": "",
           "source": {
             "source_type": "realtime",
             "org_id": "default",
-            "stream_name": "shopmy2uzlgz",
+            "stream_name": "shopmy324lcf",
             "stream_type": "logs"
           },
           "nodes": [
@@ -2763,7 +2235,7 @@
               "data": {
                 "node_type": "stream",
                 "org_id": "default",
-                "stream_name": "shopmy2uzlgz",
+                "stream_name": "shopmy324lcf",
                 "stream_type": "logs"
               },
               "position": { "x": 0, "y": 0 },
@@ -2774,7 +2246,7 @@
               "id": "fn",
               "data": {
                 "node_type": "function",
-                "name": "upper_my2uzlgz",
+                "name": "upper_my324lcf",
                 "after_flatten": true,
                 "num_args": 0
               },
@@ -2787,63 +2259,7 @@
               "data": {
                 "node_type": "stream",
                 "org_id": "default",
-                "stream_name": "shopmy2uzlgz_low",
-                "stream_type": "logs"
-              },
-              "position": { "x": 0, "y": 200 },
-              "io_type": "output",
-              "is_disabled": false
-            }
-          ],
-          "edges": [
-            { "id": "e1", "source": "in", "target": "fn" },
-            { "id": "e2", "source": "fn", "target": "out" }
-          ]
-        },
-        {
-          "pipeline_id": "7542179662168850432",
-          "version": 0,
-          "enabled": true,
-          "org": "default",
-          "name": "low my2vbilb",
-          "description": "",
-          "source": {
-            "source_type": "realtime",
-            "org_id": "default",
-            "stream_name": "shopmy2vbilb",
-            "stream_type": "logs"
-          },
-          "nodes": [
-            {
-              "id": "in",
-              "data": {
-                "node_type": "stream",
-                "org_id": "default",
-                "stream_name": "shopmy2vbilb",
-                "stream_type": "logs"
-              },
-              "position": { "x": 0, "y": 0 },
-              "io_type": "input",
-              "is_disabled": false
-            },
-            {
-              "id": "fn",
-              "data": {
-                "node_type": "function",
-                "name": "upper_my2vbilb",
-                "after_flatten": true,
-                "num_args": 0
-              },
-              "position": { "x": 0, "y": 100 },
-              "io_type": "default",
-              "is_disabled": false
-            },
-            {
-              "id": "out",
-              "data": {
-                "node_type": "stream",
-                "org_id": "default",
-                "stream_name": "shopmy2vbilb_low",
+                "stream_name": "shopmy324lcf_low",
                 "stream_type": "logs"
               },
               "position": { "x": 0, "y": 200 },
@@ -2858,7 +2274,8 @@
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/pipelines"
   },
   {
     "id": "pipelines.listHistory",
@@ -2884,27 +2301,9 @@
     "encode": "",
     "accept": "application/json",
     "status": 200,
-    "response": {
-      "total": 1,
-      "from": 0,
-      "size": 100,
-      "hits": [
-        {
-          "timestamp": 1798195382067319,
-          "pipeline_name": "sums_my2v3anq",
-          "org": "default",
-          "status": "firing",
-          "is_realtime": false,
-          "is_silenced": false,
-          "start_time": 1798189200000000,
-          "end_time": 1798192800000000,
-          "retries": 0,
-          "source_node": "da53edb20b75",
-          "query_took": 5
-        }
-      ]
-    },
-    "risk": "read"
+    "response": { "total": 0, "from": 0, "size": 100, "hits": [] },
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/pipelines/history?pipeline_id=7542173895365754880&start_time=1798099200000000&end_time=1798102800000000&from=0&size=20&sort_order=desc"
   },
   {
     "id": "pipelines.listStreams",
@@ -2920,17 +2319,13 @@
       "list": [
         {
           "org_id": "default",
-          "stream_name": "shopmy2uzlgz",
-          "stream_type": "logs"
-        },
-        {
-          "org_id": "default",
-          "stream_name": "shopmy2vbilb",
+          "stream_name": "shopmy324lcf",
           "stream_type": "logs"
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/pipelines/streams"
   },
   {
     "id": "pipelines.get",
@@ -2943,16 +2338,16 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "pipeline_id": "7542179662168850432",
+      "pipeline_id": "7542227621942132736",
       "version": 1,
       "enabled": true,
       "org": "default",
-      "name": "low my2vbilb",
+      "name": "low my324lcf",
       "description": "Lower",
       "source": {
         "source_type": "realtime",
         "org_id": "default",
-        "stream_name": "shopmy2vbilb",
+        "stream_name": "shopmy324lcf",
         "stream_type": "logs"
       },
       "nodes": [
@@ -2961,7 +2356,7 @@
           "data": {
             "node_type": "stream",
             "org_id": "default",
-            "stream_name": "shopmy2vbilb",
+            "stream_name": "shopmy324lcf",
             "stream_type": "logs"
           },
           "position": { "x": 0, "y": 0 },
@@ -2972,7 +2367,7 @@
           "id": "fn",
           "data": {
             "node_type": "function",
-            "name": "upper_my2vbilb",
+            "name": "upper_my324lcf",
             "after_flatten": true,
             "num_args": 0
           },
@@ -2985,7 +2380,7 @@
           "data": {
             "node_type": "stream",
             "org_id": "default",
-            "stream_name": "shopmy2vbilb_low",
+            "stream_name": "shopmy324lcf_low",
             "stream_type": "logs"
           },
           "position": { "x": 0, "y": 200 },
@@ -2998,7 +2393,8 @@
         { "id": "e2", "source": "fn", "target": "out" }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/pipelines/7542173895365754880"
   },
   {
     "id": "pipelines.delete",
@@ -3011,7 +2407,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Pipeline deleted successfully" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/pipelines/7542173895365754880"
   },
   {
     "id": "pipelines.setEnabled",
@@ -3024,7 +2421,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "Pipeline successfully disabled" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/pipelines/7542173895365754880/enable?value=false"
   },
   {
     "id": "metrics.listLabelValues",
@@ -3046,7 +2444,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "status": "success", "data": ["lyon", "paris"] },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/prometheus/api/v1/label/shop/values?match%5B%5D=orders_total%7Bshop%3D%22paris%22%7D&start=2026-12-24T08%3A00%3A00Z&end=2026-12-24T09%3A00%3A00Z"
   },
   {
     "id": "metrics.listLabels",
@@ -3067,7 +2466,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "status": "success", "data": ["__name__", "shop"] },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/prometheus/api/v1/labels?match%5B%5D=orders_total%7Bshop%3D%22paris%22%7D&start=2026-12-24T08%3A00%3A00Z&end=2026-12-24T09%3A00%3A00Z"
   },
   {
     "id": "metrics.list",
@@ -3082,33 +2482,13 @@
     "response": {
       "status": "success",
       "data": {
-        "orders_my2v2qlr": [
-          { "type": "counter", "help": "orders my2v2qlr", "unit": "" }
-        ],
-        "orders_my2v041x": [
-          { "type": "counter", "help": "orders my2v041x", "unit": "" }
-        ],
-        "orders_my2vbilb": [
-          { "type": "counter", "help": "orders my2vbilb", "unit": "" }
-        ],
-        "orders_my2uzlgz": [
-          { "type": "counter", "help": "orders my2uzlgz", "unit": "" }
-        ],
-        "orders_my2v1242": [
-          { "type": "counter", "help": "orders my2v1242", "unit": "" }
-        ],
-        "orders_my2v3anq": [
-          { "type": "counter", "help": "orders my2v3anq", "unit": "" }
-        ],
-        "orders_my2uz0x5": [
-          { "type": "counter", "help": "orders my2uz0x5", "unit": "" }
-        ],
-        "orders_my2uy8s3": [
-          { "type": "counter", "help": "orders my2uy8s3", "unit": "" }
+        "orders_my324lcf": [
+          { "type": "counter", "help": "orders my324lcf", "unit": "" }
         ]
       }
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/prometheus/api/v1/metadata?metric=orders_total&limit=20"
   },
   {
     "id": "metrics.query",
@@ -3132,14 +2512,15 @@
         "resultType": "vector",
         "result": [
           {
-            "metric": { "__name__": "orders_my2vbilb", "shop": "lyon" },
-            "value": [1798195717, "7.5"]
+            "metric": { "__name__": "orders_my324lcf", "shop": "lyon" },
+            "value": [1798207151, "7.5"]
           }
         ]
       },
-      "trace_id": "01a2acd1b2b5723290f63c274e663b11"
+      "trace_id": "01a2ad802c577d93baa80d56188738f9"
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/prometheus/api/v1/query?query=sum%28rate%28orders_total%5B5m%5D%29%29+by+%28shop%29&time=2026-12-24T08%3A00%3A00Z"
   },
   {
     "id": "metrics.queryRange",
@@ -3167,22 +2548,23 @@
         "resultType": "matrix",
         "result": [
           {
-            "metric": { "__name__": "orders_my2vbilb", "shop": "lyon" },
+            "metric": { "__name__": "orders_my324lcf", "shop": "lyon" },
             "values": [
-              [1798195710, "7.5"],
-              [1798195740, "7.5"],
-              [1798195770, "7.5"]
+              [1798207140, "7.5"],
+              [1798207170, "7.5"],
+              [1798207200, "7.5"]
             ]
           },
           {
-            "metric": { "__name__": "orders_my2vbilb", "shop": "paris" },
-            "values": [[1798195770, "12"], [1798195800, "12"]]
+            "metric": { "__name__": "orders_my324lcf", "shop": "paris" },
+            "values": [[1798207200, "12"], [1798207230, "12"]]
           }
         ]
       },
-      "trace_id": "01a2acd1b2c17711b7abb95438e0f588"
+      "trace_id": "01a2ad802c617b918cf65288cbce5ef2"
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/prometheus/api/v1/query_range?query=sum%28rate%28orders_total%5B5m%5D%29%29+by+%28shop%29&start=2026-12-24T08%3A00%3A00Z&end=2026-12-24T09%3A00%3A00Z&step=5m"
   },
   {
     "id": "metrics.listSeries",
@@ -3205,11 +2587,12 @@
     "response": {
       "status": "success",
       "data": [
-        { "shop": "paris", "__name__": "orders_my2vbilb" },
-        { "shop": "lyon", "__name__": "orders_my2vbilb" }
+        { "shop": "lyon", "__name__": "orders_my324lcf" },
+        { "shop": "paris", "__name__": "orders_my324lcf" }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/prometheus/api/v1/series?match%5B%5D=orders_total%7Bshop%3D%22paris%22%7D&start=2026-12-24T08%3A00%3A00Z&end=2026-12-24T09%3A00%3A00Z"
   },
   {
     "id": "search.listFunctions",
@@ -3246,7 +2629,8 @@
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/query_functions"
   },
   {
     "id": "search.listHistory",
@@ -3279,7 +2663,8 @@
     "accept": "application/json",
     "status": 200,
     "response": [],
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/query_history?source=logs&status=ok&stream=shop&q=refused&starred=true&ran_from=1798099200000000&ran_to=1798102800000000&limit=20&offset=0"
   },
   {
     "id": "organizations.rename",
@@ -3296,7 +2681,8 @@
       "name": "Shop",
       "org_type": "default"
     },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/rename"
   },
   {
     "id": "search.describe",
@@ -3321,12 +2707,13 @@
     "status": 200,
     "response": {
       "projections": ["t", "service", "n"],
-      "group_by": ["service", "t"],
+      "group_by": ["t", "service"],
       "timeseries_field": "t",
       "where_clause": "",
       "where_by_stream": {}
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/result_schema?type=logs"
   },
   {
     "id": "serviceAccounts.list",
@@ -3341,13 +2728,13 @@
     "response": {
       "data": [
         {
-          "email": "botmy2vbilb@example.org",
+          "email": "botmy324lcf@example.org",
           "first_name": "Bot",
           "last_name": "",
           "role": "service_account",
           "is_external": false,
-          "created_at": 1798195764604447,
-          "token": "QMwT********"
+          "created_at": 1798207199097268,
+          "token": "IemY********"
         }
       ]
     },
@@ -3355,15 +2742,16 @@
     "expected": {
       "data": [
         {
-          "email": "botmy2vbilb@example.org",
+          "email": "botmy324lcf@example.org",
           "first_name": "Bot",
           "last_name": "",
           "role": "service_account",
           "is_external": false,
-          "created_at": 1798195764604447
+          "created_at": 1798207199097268
         }
       ]
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/service_accounts"
   },
   {
     "id": "serviceAccounts.delete",
@@ -3376,7 +2764,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "User removed from organization" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/service_accounts/bot%40example.org"
   },
   {
     "id": "organizations.getSettings",
@@ -3430,7 +2819,8 @@
         "traces": 3650,
         "profiles": 3650
       }
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/settings"
   },
   {
     "id": "organizations.updateSettings",
@@ -3455,7 +2845,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "successful": "true" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/settings"
   },
   {
     "id": "streams.list",
@@ -3486,7 +2877,7 @@
           "storage_type": "disk",
           "stream_type": "traces",
           "stats": {
-            "created_at": 1798195098051000,
+            "created_at": 1798207151583000,
             "doc_time_min": 0,
             "doc_time_max": 0,
             "doc_num": 0,
@@ -3520,11 +2911,11 @@
           "total_fields": 0
         },
         {
-          "name": "orders_my2uy8s3",
+          "name": "orders_my324lcf",
           "storage_type": "disk",
           "stream_type": "metrics",
           "stats": {
-            "created_at": 1798195131379792,
+            "created_at": 1798207185028532,
             "doc_time_min": 0,
             "doc_time_max": 0,
             "doc_num": 0,
@@ -3557,18 +2948,18 @@
           },
           "metrics_meta": {
             "metric_type": "Counter",
-            "metric_family_name": "orders_my2uy8s3",
-            "help": "orders my2uy8s3",
+            "metric_family_name": "orders_my324lcf",
+            "help": "orders my324lcf",
             "unit": ""
           },
           "total_fields": 0
         },
         {
-          "name": "orders_my2uz0x5",
+          "name": "ordersmy324lcf",
           "storage_type": "disk",
-          "stream_type": "metrics",
+          "stream_type": "logs",
           "stats": {
-            "created_at": 1798195167698956,
+            "created_at": 1798207192191643,
             "doc_time_min": 0,
             "doc_time_max": 0,
             "doc_num": 0,
@@ -3585,7 +2976,7 @@
             "index_fields": [],
             "bloom_filter_fields": [],
             "distinct_value_fields": [],
-            "data_retention": 0,
+            "data_retention": 30,
             "max_query_range": 0,
             "store_original_data": false,
             "approx_partition": false,
@@ -3594,23 +2985,18 @@
             "extended_retention_days": [],
             "index_original_data": false,
             "index_all_values": false,
-            "enable_distinct_fields": true,
+            "enable_distinct_fields": false,
             "enable_log_patterns_extraction": false,
             "is_llm_stream": false,
             "storage_type": "normal"
-          },
-          "metrics_meta": {
-            "metric_type": "Counter",
-            "metric_family_name": "orders_my2uz0x5",
-            "help": "orders my2uz0x5",
-            "unit": ""
           },
           "total_fields": 0
         }
       ],
-      "total": 32
+      "total": 5
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/streams?type=logs&keyword=sho&offset=0&limit=20&sort=name"
   },
   {
     "id": "streams.create",
@@ -3637,7 +3023,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "stream created" },
-    "risk": "write"
+    "risk": "write",
+    "url": "https://openobserve.example.org/api/shop/streams/orders?type=logs"
   },
   {
     "id": "streams.delete",
@@ -3650,7 +3037,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "stream deleted" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/streams/shop?type=logs&delete_all=false"
   },
   {
     "id": "streams.getDeletion",
@@ -3663,19 +3051,20 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "id": "3NxjknIuAVh33E7pmqN0O1kDzNk",
+      "id": "3Ny6vq0zIrq8ldZOq1SIS3ct5hj",
       "status": "Pending",
       "metadata": [
         {
-          "id": "3NxjknIuAVh33E7pmqN0O1kDzNk",
-          "key": "default/logs/shopmy2vbilb/2026-12-25T08:00:00Z,2026-12-25T09:00:00Z",
-          "created_at": 1798195757859490,
+          "id": "3Ny6vq0zIrq8ldZOq1SIS3ct5hj",
+          "key": "default/logs/shopmy324lcf/2026-12-25T11:00:00Z,2026-12-25T12:00:00Z",
+          "created_at": 1798207192231774,
           "ended_at": 0,
           "status": "Pending"
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/streams/shop/data_by_time_range/status/3Nxgy7qfQJuMf4my95CMldFUQPb"
   },
   {
     "id": "streams.get",
@@ -3699,11 +3088,11 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "name": "shopmy2vbilb",
+      "name": "shopmy324lcf",
       "storage_type": "disk",
       "stream_type": "logs",
       "stats": {
-        "created_at": 1798189747295000,
+        "created_at": 1798201181583000,
         "doc_time_min": 0,
         "doc_time_max": 0,
         "doc_num": 0,
@@ -3730,7 +3119,7 @@
         "approx_partition": false,
         "partition_time_level": { "dynamic": false },
         "index_updated_at": 0,
-        "index_fields_updated_at": { "message": 1798195757839862 },
+        "index_fields_updated_at": { "message": 1798207192210103 },
         "extended_retention_days": [],
         "index_original_data": false,
         "index_all_values": false,
@@ -3742,7 +3131,8 @@
       "total_fields": 6,
       "inherited_retention_days": 3650
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/streams/shop/schema?type=logs&keyword=level&offset=0&limit=20"
   },
   {
     "id": "streams.updateSettings",
@@ -3775,7 +3165,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/streams/shop/settings?type=logs"
   },
   {
     "id": "organizations.getSummary",
@@ -3789,28 +3180,29 @@
     "status": 200,
     "response": {
       "streams": {
-        "num_streams": 28,
-        "num_user_streams": 24,
-        "total_records": 6,
-        "total_storage_size": 0.00032329559326171875,
-        "total_compressed_size": 0.0037822723388671875,
+        "num_streams": 0,
+        "num_user_streams": 0,
+        "total_records": 0,
+        "total_storage_size": 0,
+        "total_compressed_size": 0,
         "total_index_size": 0,
         "total_mindex_size": 0
       },
       "pipelines": {
-        "num_realtime": 1,
+        "num_realtime": 0,
         "num_scheduled": 0,
-        "trigger_status": { "healthy": 1, "failed": 0, "warning": 0 }
+        "trigger_status": { "healthy": 0, "failed": 0, "warning": 0 }
       },
       "alerts": {
-        "num_realtime": 3,
-        "num_scheduled": 9,
-        "trigger_status": { "healthy": 6, "failed": 0, "warning": 0 }
+        "num_realtime": 0,
+        "num_scheduled": 0,
+        "trigger_status": { "healthy": 0, "failed": 0, "warning": 0 }
       },
-      "total_functions": 1,
-      "total_dashboards": 3
+      "total_functions": 0,
+      "total_dashboards": 0
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/summary"
   },
   {
     "id": "users.list",
@@ -3825,12 +3217,12 @@
     "response": {
       "data": [
         {
-          "email": "leemy2vbilb@example.org",
+          "email": "leemy324lcf@example.org",
           "first_name": "Lee",
           "last_name": "Ma",
           "role": "admin",
           "is_external": false,
-          "created_at": 1798195764547905
+          "created_at": 1798207199030582
         },
         {
           "email": "kim@example.org",
@@ -3838,11 +3230,12 @@
           "last_name": "",
           "role": "root",
           "is_external": false,
-          "created_at": 1798195051961180
+          "created_at": 1798207144289987
         }
       ]
     },
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/users"
   },
   {
     "id": "users.create",
@@ -3867,7 +3260,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "User saved successfully" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/users"
   },
   {
     "id": "users.listRoles",
@@ -3880,7 +3274,8 @@
     "accept": "application/json",
     "status": 200,
     "response": [{ "label": "Admin", "value": "admin" }],
-    "risk": "read"
+    "risk": "read",
+    "url": "https://openobserve.example.org/api/shop/users/roles"
   },
   {
     "id": "users.addExisting",
@@ -3896,7 +3291,8 @@
       "code": 200,
       "message": "User added to organization successfully"
     },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/users/lee%40example.org"
   },
   {
     "id": "users.update",
@@ -3914,7 +3310,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "User updated successfully" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/users/lee%40example.org"
   },
   {
     "id": "users.remove",
@@ -3927,7 +3324,8 @@
     "accept": "application/json",
     "status": 200,
     "response": { "code": 200, "message": "User removed from organization" },
-    "risk": "destructive"
+    "risk": "destructive",
+    "url": "https://openobserve.example.org/api/shop/users/lee%40example.org"
   },
   {
     "id": "search.around",
@@ -3956,14 +3354,14 @@
       },
       "hits": [
         {
-          "_timestamp": 1798195627295000,
+          "_timestamp": 1798207061583000,
           "level": "info",
           "message": "Card 2 refused",
           "order": 1044,
           "service": "checkout"
         },
         {
-          "_timestamp": 1798195567295000,
+          "_timestamp": 1798207001583000,
           "level": "error",
           "message": "Card 3 refused",
           "order": 1045,
@@ -3985,14 +3383,14 @@
       "took": 4,
       "hits": [
         {
-          "_timestamp": 1798195627295000,
+          "_timestamp": 1798207061583000,
           "level": "info",
           "message": "Card 2 refused",
           "order": 1044,
           "service": "checkout"
         },
         {
-          "_timestamp": 1798195567295000,
+          "_timestamp": 1798207001583000,
           "level": "error",
           "message": "Card 3 refused",
           "order": 1045,
@@ -4004,7 +3402,8 @@
       "size": 2,
       "scan_records": 0,
       "is_partial": false
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/shop/_around?key=1798194369881754&size=20&type=logs"
   },
   {
     "id": "logs.add",
@@ -4023,10 +3422,11 @@
     "status": 200,
     "response": {
       "code": 200,
-      "status": [{ "name": "shopmy2vbilb", "successful": 4, "failed": 0 }]
+      "status": [{ "name": "shopmy324lcf", "successful": 4, "failed": 0 }]
     },
     "risk": "destructive",
-    "expected": { "successful": 4 }
+    "expected": { "successful": 4 },
+    "url": "https://openobserve.example.org/api/shop/shop/_json"
   },
   {
     "id": "search.listValues",
@@ -4058,14 +3458,14 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "took": 12,
+      "took": 9,
       "took_detail": {
-        "total": 12,
+        "total": 9,
         "cache_took": 0,
         "file_list_took": 0,
         "wait_in_queue": 0,
         "idx_took": 0,
-        "search_took": 10
+        "search_took": 8
       },
       "hits": [
         {
@@ -4096,7 +3496,7 @@
     },
     "risk": "read",
     "expected": {
-      "took": 12,
+      "took": 9,
       "hits": [
         {
           "field": "level",
@@ -4118,7 +3518,8 @@
       "size": 10,
       "scan_records": 4,
       "is_partial": false
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/shop/_values?fields=level%2Cservice&start_time=1798099200000000&end_time=1798102800000000&type=logs&keyword=err&filter=level%3Derror&from=0&size=20"
   },
   {
     "id": "traces.list",
@@ -4148,57 +3549,15 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "took": 25,
-      "total": 7,
+      "took": 23,
+      "total": 1,
       "from": 0,
       "size": 20,
       "hits": [
         {
-          "trace_id": "5b8efff798038103d269798195747295",
-          "start_time": 1798195717295000000,
-          "end_time": 1798195717795000000,
-          "duration": 500000,
-          "spans": [2, 2],
-          "service_name": [
-            { "service_name": "checkout", "count": 2, "duration": 500000 }
-          ],
-          "first_event": {
-            "service_name": "checkout",
-            "operation_name": "pay0"
-          },
-          "gen_ai_usage_input_tokens": 0,
-          "gen_ai_usage_output_tokens": 0,
-          "gen_ai_usage_total_tokens": 0,
-          "gen_ai_usage_cost": 0,
-          "models": [],
-          "gen_ai_unpriced_tokens": 0,
-          "gen_ai_unpriced_models": []
-        },
-        {
-          "trace_id": "5b8efff798038103d269798195363766",
-          "start_time": 1798195333766000000,
-          "end_time": 1798195334266000100,
-          "duration": 500000,
-          "spans": [2, 2],
-          "service_name": [
-            { "service_name": "checkout", "count": 2, "duration": 500000 }
-          ],
-          "first_event": {
-            "service_name": "checkout",
-            "operation_name": "pay0"
-          },
-          "gen_ai_usage_input_tokens": 0,
-          "gen_ai_usage_output_tokens": 0,
-          "gen_ai_usage_total_tokens": 0,
-          "gen_ai_usage_cost": 0,
-          "models": [],
-          "gen_ai_unpriced_tokens": 0,
-          "gen_ai_unpriced_models": []
-        },
-        {
-          "trace_id": "5b8efff798038103d269798195337775",
-          "start_time": 1798195307775000000,
-          "end_time": 1798195308275000000,
+          "trace_id": "5b8efff798038103d269798207181583",
+          "start_time": 1798207151583000000,
+          "end_time": 1798207152083000000,
           "duration": 500000,
           "spans": [2, 2],
           "service_name": [
@@ -4217,61 +3576,19 @@
           "gen_ai_unpriced_models": []
         }
       ],
-      "trace_id": "01a2acd1c28c7971a206422bdc6a17aa"
+      "trace_id": "01a2ad803c2b7ab1949b768c70336715"
     },
     "risk": "read",
     "expected": {
-      "took": 25,
-      "total": 7,
+      "took": 23,
+      "total": 1,
       "from": 0,
       "size": 20,
       "hits": [
         {
-          "trace_id": "5b8efff798038103d269798195747295",
-          "start_time": "1798195717295000000",
-          "end_time": "1798195717795000000",
-          "duration": 500000,
-          "spans": [2, 2],
-          "service_name": [
-            { "service_name": "checkout", "count": 2, "duration": 500000 }
-          ],
-          "first_event": {
-            "service_name": "checkout",
-            "operation_name": "pay0"
-          },
-          "gen_ai_usage_input_tokens": 0,
-          "gen_ai_usage_output_tokens": 0,
-          "gen_ai_usage_total_tokens": 0,
-          "gen_ai_usage_cost": 0,
-          "models": [],
-          "gen_ai_unpriced_tokens": 0,
-          "gen_ai_unpriced_models": []
-        },
-        {
-          "trace_id": "5b8efff798038103d269798195363766",
-          "start_time": "1798195333766000000",
-          "end_time": "1798195334266000100",
-          "duration": 500000,
-          "spans": [2, 2],
-          "service_name": [
-            { "service_name": "checkout", "count": 2, "duration": 500000 }
-          ],
-          "first_event": {
-            "service_name": "checkout",
-            "operation_name": "pay0"
-          },
-          "gen_ai_usage_input_tokens": 0,
-          "gen_ai_usage_output_tokens": 0,
-          "gen_ai_usage_total_tokens": 0,
-          "gen_ai_usage_cost": 0,
-          "models": [],
-          "gen_ai_unpriced_tokens": 0,
-          "gen_ai_unpriced_models": []
-        },
-        {
-          "trace_id": "5b8efff798038103d269798195337775",
-          "start_time": "1798195307775000000",
-          "end_time": "1798195308275000000",
+          "trace_id": "5b8efff798038103d269798207181583",
+          "start_time": "1798207151583000000",
+          "end_time": "1798207152083000000",
           "duration": 500000,
           "spans": [2, 2],
           "service_name": [
@@ -4290,7 +3607,8 @@
           "gen_ai_unpriced_models": []
         }
       ]
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/shop/traces/latest?start_time=1798099200000000&end_time=1798102800000000&filter=service_name%3D%27checkout%27&from=0&size=20&sort_by=start_time&sort_order=desc"
   },
   {
     "id": "traces.get",
@@ -4317,21 +3635,21 @@
     "accept": "application/json",
     "status": 200,
     "response": {
-      "took": 5,
+      "took": 4,
       "took_detail": {
-        "total": 5,
+        "total": 4,
         "cache_took": 0,
         "file_list_took": 0,
         "wait_in_queue": 0,
         "idx_took": 0,
-        "search_took": 4
+        "search_took": 3
       },
       "hits": [
         {
-          "_o2_ingest_ts": 1798195753699061,
-          "_timestamp": 1798195717295000,
+          "_o2_ingest_ts": 1798207188094298,
+          "_timestamp": 1798207151583000,
           "duration": 500000,
-          "end_time": 1798195717795000000,
+          "end_time": 1798207152083000000,
           "events": "[]",
           "flags": 1,
           "links": "[]",
@@ -4340,31 +3658,31 @@
           "span_id": "eee19b7ec3c1b174",
           "span_kind": "2",
           "span_status": "ERROR",
-          "start_time": 1798195717295000000,
+          "start_time": 1798207151583000000,
           "status_code": 2,
           "status_message": "",
-          "trace_id": "5b8efff798038103d269798195747295"
+          "trace_id": "5b8efff798038103d269798207181583"
         },
         {
-          "_o2_ingest_ts": 1798195753699099,
-          "_timestamp": 1798195717295001,
+          "_o2_ingest_ts": 1798207188094905,
+          "_timestamp": 1798207151583001,
           "duration": 499998,
-          "end_time": 1798195717795000000,
+          "end_time": 1798207152083000000,
           "events": "[]",
           "flags": 1,
           "links": "[]",
           "operation_name": "pay1",
           "reference_parent_span_id": "eee19b7ec3c1b174",
-          "reference_parent_trace_id": "5b8efff798038103d269798195747295",
+          "reference_parent_trace_id": "5b8efff798038103d269798207181583",
           "reference_ref_type": "ChildOf",
           "service_name": "checkout",
           "span_id": "eee19b7ec3c1b175",
           "span_kind": "2",
           "span_status": "ERROR",
-          "start_time": 1798195717295001000,
+          "start_time": 1798207151583001000,
           "status_code": 2,
           "status_message": "",
-          "trace_id": "5b8efff798038103d269798195747295"
+          "trace_id": "5b8efff798038103d269798207181583"
         }
       ],
       "total": 2,
@@ -4373,11 +3691,11 @@
       "cached_ratio": 0,
       "scan_size": 0,
       "idx_scan_size": 0,
-      "scan_records": 16,
-      "trace_id": "01a2acd1c2ce72d28b76a0e9413466f8",
+      "scan_records": 2,
+      "trace_id": "01a2ad803c6070a388dd16e2f969d6a0",
       "is_partial": false,
-      "new_start_time": 1798184947295000,
-      "new_end_time": 1798195807295000,
+      "new_start_time": 1798196381583000,
+      "new_end_time": 1798207241583000,
       "result_cache_ratio": 0,
       "order_by": "asc",
       "order_by_metadata": [["start_time", "asc"], ["span_id", "asc"]],
@@ -4387,13 +3705,13 @@
     },
     "risk": "read",
     "expected": {
-      "took": 5,
+      "took": 4,
       "hits": [
         {
-          "_o2_ingest_ts": 1798195753699061,
-          "_timestamp": 1798195717295000,
+          "_o2_ingest_ts": 1798207188094298,
+          "_timestamp": 1798207151583000,
           "duration": 500000,
-          "end_time": "1798195717795000000",
+          "end_time": "1798207152083000000",
           "events": "[]",
           "flags": 1,
           "links": "[]",
@@ -4402,41 +3720,1194 @@
           "span_id": "eee19b7ec3c1b174",
           "span_kind": "2",
           "span_status": "ERROR",
-          "start_time": "1798195717295000000",
+          "start_time": "1798207151583000000",
           "status_code": 2,
           "status_message": "",
-          "trace_id": "5b8efff798038103d269798195747295"
+          "trace_id": "5b8efff798038103d269798207181583"
         },
         {
-          "_o2_ingest_ts": 1798195753699099,
-          "_timestamp": 1798195717295001,
+          "_o2_ingest_ts": 1798207188094905,
+          "_timestamp": 1798207151583001,
           "duration": 499998,
-          "end_time": "1798195717795000000",
+          "end_time": "1798207152083000000",
           "events": "[]",
           "flags": 1,
           "links": "[]",
           "operation_name": "pay1",
           "reference_parent_span_id": "eee19b7ec3c1b174",
-          "reference_parent_trace_id": "5b8efff798038103d269798195747295",
+          "reference_parent_trace_id": "5b8efff798038103d269798207181583",
           "reference_ref_type": "ChildOf",
           "service_name": "checkout",
           "span_id": "eee19b7ec3c1b175",
           "span_kind": "2",
           "span_status": "ERROR",
-          "start_time": "1798195717295001000",
+          "start_time": "1798207151583001000",
           "status_code": 2,
           "status_message": "",
-          "trace_id": "5b8efff798038103d269798195747295"
+          "trace_id": "5b8efff798038103d269798207181583"
         }
       ],
       "total": 2,
       "from": 0,
       "size": 2,
-      "scan_records": 16,
+      "scan_records": 2,
       "is_partial": false,
-      "new_start_time": 1798184947295000,
-      "new_end_time": 1798195807295000,
+      "new_start_time": 1798196381583000,
+      "new_end_time": 1798207241583000,
       "has_more": false
-    }
+    },
+    "url": "https://openobserve.example.org/api/shop/shop/traces/5b8efff798038103d269b633813fc60c/details?start_time=1798099200000000&end_time=1798102800000000&size=20&after_start_time=1798194243000000000&after_span_id=eee19b7ec3c1b174"
+  },
+  {
+    "id": "alerts.create",
+    "args": {
+      "folder": "a",
+      "name": "x",
+      "stream_name": "up",
+      "stream_type": "metrics",
+      "is_real_time": false,
+      "enabled": true,
+      "destinations": ["web"],
+      "query_condition": {
+        "type": "promql",
+        "promql": "up",
+        "promql_condition": { "operator": "<", "value": 1 }
+      },
+      "trigger_condition": {
+        "period": 5,
+        "frequency": 1,
+        "operator": ">=",
+        "threshold": 1,
+        "silence": 60
+      }
+    },
+    "looks": [
+      {
+        "json": {
+          "code": 200,
+          "message": "Alert saved",
+          "id": "3Nxgy7qfQJuMf4my95CMldFUQPb"
+        }
+      }
+    ],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts?folder=a",
+    "body": {
+      "name": "x",
+      "stream_name": "up",
+      "stream_type": "metrics",
+      "is_real_time": false,
+      "enabled": true,
+      "destinations": ["web"],
+      "query_condition": {
+        "type": "promql",
+        "promql": "up",
+        "sql": null,
+        "promql_condition": {
+          "column": "value",
+          "ignore_case": false,
+          "operator": "<",
+          "value": 1
+        },
+        "conditions": null,
+        "aggregation": null,
+        "vrl_function": null,
+        "multi_time_range": null
+      },
+      "trigger_condition": {
+        "period": 5,
+        "frequency": 1,
+        "operator": ">=",
+        "threshold": 1,
+        "silence": 60,
+        "frequency_type": "minutes",
+        "cron": ""
+      }
+    },
+    "risk": "destructive",
+    "at": 0
+  },
+  {
+    "id": "alerts.previewSql",
+    "args": {
+      "stream_name": "shop",
+      "stream_type": "logs",
+      "conditions": [{ "column": "a", "operator": "=", "value": 1 }]
+    },
+    "looks": [{ "json": { "sql": "SELECT 1" } }],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/generate_sql",
+    "body": {
+      "stream_name": "shop",
+      "stream_type": "logs",
+      "query_condition": {
+        "type": "custom",
+        "conditions": {
+          "version": 2,
+          "conditions": {
+            "filterType": "group",
+            "logicalOperator": "AND",
+            "conditions": [
+              {
+                "filterType": "condition",
+                "column": "a",
+                "operator": "=",
+                "value": 1,
+                "logicalOperator": "AND"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "risk": "read",
+    "at": 0
+  },
+  {
+    "id": "alerts.update",
+    "args": {
+      "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb",
+      "query_condition": {
+        "type": "custom",
+        "conditions": [{ "column": "level", "operator": "=", "value": "error" }]
+      },
+      "trigger_condition": {
+        "cron": "0 0 9 * * MON",
+        "timezone": "Europe/Paris"
+      }
+    },
+    "looks": [
+      {
+        "json": {
+          "id": "3Nxgy7qfQJuMf4my95CMldFUQPb",
+          "name": "card_errors",
+          "stream_type": "logs",
+          "stream_name": "shop",
+          "is_real_time": false,
+          "version": 1765000000123456,
+          "query_condition": {
+            "type": "sql",
+            "sql": "SELECT count(*) AS n FROM shop",
+            "conditions": null,
+            "vrl_function": "x"
+          },
+          "trigger_condition": {
+            "period": 10,
+            "frequency": 5,
+            "frequency_type": "minutes",
+            "cron": "",
+            "operator": ">=",
+            "threshold": 1,
+            "silence": 60
+          },
+          "destinations": ["web"],
+          "enabled": true,
+          "owner": "kim@example.org"
+        }
+      },
+      { "json": { "code": 200, "message": "Alert Updated" } }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/3Nxgy7qfQJuMf4my95CMldFUQPb",
+    "body": {
+      "id": "3Nxgy7qfQJuMf4my95CMldFUQPb",
+      "name": "card_errors",
+      "stream_type": "logs",
+      "stream_name": "shop",
+      "is_real_time": false,
+      "version": 1765000000123456,
+      "query_condition": {
+        "type": "custom",
+        "sql": null,
+        "conditions": {
+          "version": 2,
+          "conditions": {
+            "filterType": "group",
+            "logicalOperator": "AND",
+            "conditions": [
+              {
+                "filterType": "condition",
+                "column": "level",
+                "operator": "=",
+                "value": "error",
+                "logicalOperator": "AND"
+              }
+            ]
+          }
+        },
+        "vrl_function": null,
+        "promql": null,
+        "promql_condition": null,
+        "aggregation": null,
+        "multi_time_range": null
+      },
+      "trigger_condition": {
+        "period": 10,
+        "frequency": 5,
+        "frequency_type": "cron",
+        "cron": "0 0 9 * * MON",
+        "operator": ">=",
+        "threshold": 1,
+        "silence": 60,
+        "timezone": "Europe/Paris"
+      },
+      "destinations": ["web"],
+      "enabled": true,
+      "owner": "kim@example.org"
+    },
+    "risk": "destructive",
+    "at": 1
+  },
+  {
+    "id": "alerts.copy",
+    "args": { "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb", "name": "y" },
+    "looks": [{ "json": { "id": "z", "name": "y" } }],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/3Nxgy7qfQJuMf4my95CMldFUQPb/clone",
+    "body": { "name": "y" },
+    "risk": "destructive",
+    "at": 0
+  },
+  {
+    "id": "alerts.unacknowledge",
+    "args": { "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb" },
+    "looks": [{ "json": { "changed": true } }],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/v2/shop/alerts/3Nxgy7qfQJuMf4my95CMldFUQPb/unack",
+    "body": {},
+    "risk": "destructive",
+    "at": 0
+  },
+  {
+    "id": "folders.update",
+    "args": { "folder_type": "alerts", "folder_id": "1", "description": "" },
+    "looks": [
+      { "json": { "folderId": "1", "name": "Sales", "description": "x" } },
+      { "json": { "code": 200, "message": "Folder updated" } }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/v2/shop/folders/alerts/1",
+    "body": { "name": "Sales", "description": "" },
+    "risk": "write",
+    "at": 1
+  },
+  {
+    "id": "reports.create",
+    "args": {
+      "name": "x",
+      "title": "X",
+      "dashboards": [
+        {
+          "dashboard": "75",
+          "folder": "sales",
+          "tabs": ["default"],
+          "period": "7d"
+        }
+      ],
+      "emails": ["kim@example.org"],
+      "frequency": { "type": "days" },
+      "start": "2026-12-24T08:00:00Z",
+      "timezone": "UTC",
+      "enabled": false
+    },
+    "looks": [{ "json": { "code": 200, "message": "Report saved" } }],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/v2/shop/reports",
+    "body": {
+      "message": "",
+      "description": "",
+      "name": "x",
+      "title": "X",
+      "timezone": "UTC",
+      "enabled": false,
+      "dashboards": [
+        {
+          "dashboard": "75",
+          "folder": "sales",
+          "tabs": ["default"],
+          "variables": [],
+          "timerange": {
+            "type": "relative",
+            "period": "7d",
+            "from": 0,
+            "to": 0
+          }
+        }
+      ],
+      "destinations": [{ "email": "kim@example.org" }],
+      "frequency": {
+        "type": "days",
+        "interval": 1,
+        "cron": "",
+        "align_time": true
+      },
+      "start": 1798099200000000,
+      "orgId": "shop",
+      "timezoneOffset": 0
+    },
+    "risk": "destructive",
+    "at": 0
+  },
+  {
+    "id": "reports.update",
+    "args": {
+      "report_id": "3Nxgy7qfQJuMf4my95CMldFUQPb",
+      "dashboards": [
+        { "dashboard": "75", "folder": "sales", "tabs": ["b"], "period": "1d" }
+      ]
+    },
+    "looks": [
+      {
+        "json": {
+          "name": "weekly",
+          "title": "Weekly",
+          "orgId": "shop",
+          "dashboards": [
+            {
+              "dashboard": "75",
+              "folder": "sales",
+              "tabs": ["default"],
+              "variables": [{ "key": "a", "value": "b" }],
+              "timerange": { "period": "7d" },
+              "report_type": "csv"
+            }
+          ],
+          "destinations": [{ "email": "kim@example.org" }],
+          "enabled": true
+        }
+      },
+      { "json": { "code": 200, "message": "Report updated" } }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/v2/shop/reports/3Nxgy7qfQJuMf4my95CMldFUQPb",
+    "body": {
+      "name": "weekly",
+      "title": "Weekly",
+      "orgId": "shop",
+      "dashboards": [
+        {
+          "dashboard": "75",
+          "folder": "sales",
+          "tabs": ["b"],
+          "variables": [{ "key": "a", "value": "b" }],
+          "timerange": {
+            "type": "relative",
+            "period": "1d",
+            "from": 0,
+            "to": 0
+          },
+          "report_type": "csv"
+        }
+      ],
+      "destinations": [{ "email": "kim@example.org" }],
+      "enabled": true
+    },
+    "risk": "destructive",
+    "at": 1
+  },
+  {
+    "id": "alertDestinations.create",
+    "args": {
+      "name": "x",
+      "type": "http",
+      "url": "https://hooks.example.org/a",
+      "template": "plain"
+    },
+    "looks": [
+      {
+        "json": {
+          "code": 200,
+          "message": "Destination saved",
+          "id": "3Nxgy7qfQJuMf4my95CMldFUQPb",
+          "name": "x"
+        }
+      }
+    ],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/shop/alerts/destinations",
+    "body": {
+      "method": "post",
+      "name": "x",
+      "type": "http",
+      "url": "https://hooks.example.org/a",
+      "template": "plain",
+      "skip_tls_verify": false
+    },
+    "risk": "destructive",
+    "at": 0
+  },
+  {
+    "id": "alertDestinations.update",
+    "args": {
+      "destination_name": "web",
+      "url": "https://new.example.org/b",
+      "headers": {}
+    },
+    "looks": [
+      {
+        "json": {
+          "name": "web",
+          "type": "http",
+          "method": "post",
+          "url": "https://hooks.example.org/a",
+          "headers": { "Authorization": "Bearer headsecret" },
+          "template": "plain",
+          "skip_tls_verify": false,
+          "emails": []
+        }
+      },
+      { "json": { "code": 200, "message": "Destination updated" } }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/shop/alerts/destinations/web",
+    "body": {
+      "name": "web",
+      "type": "http",
+      "method": "post",
+      "url": "https://new.example.org/b",
+      "headers": {},
+      "template": "plain",
+      "skip_tls_verify": false,
+      "emails": []
+    },
+    "risk": "destructive",
+    "at": 1
+  },
+  {
+    "id": "alertTemplates.update",
+    "args": { "template_name": "plain", "body": "new" },
+    "looks": [
+      {
+        "json": { "name": "plain", "type": "http", "body": "old", "title": "" }
+      },
+      { "json": { "code": 200, "message": "Template updated" } }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/shop/alerts/templates/plain",
+    "body": { "name": "plain", "type": "http", "body": "new", "title": "" },
+    "risk": "destructive",
+    "at": 1
+  },
+  {
+    "id": "dashboards.create",
+    "args": { "title": "x", "tabs": ["A", "B"] },
+    "looks": [
+      {
+        "json": {
+          "v1": null,
+          "v8": {
+            "version": 8,
+            "dashboardId": "75",
+            "title": "Shop",
+            "description": "All",
+            "variables": { "list": [] },
+            "tabs": [
+              { "tabId": "default", "name": "Orders", "panels": [] },
+              {
+                "tabId": "b",
+                "name": "More",
+                "panels": [
+                  {
+                    "id": "9",
+                    "type": "bar",
+                    "title": "Old",
+                    "description": "",
+                    "queryType": "sql",
+                    "queries": [{ "query": "SELECT 1" }],
+                    "config": { "unit": "eur" },
+                    "layout": { "x": 0 }
+                  }
+                ]
+              }
+            ]
+          },
+          "version": 8,
+          "hash": "2081711312328191317"
+        }
+      }
+    ],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/shop/dashboards?folder=default",
+    "body": {
+      "version": 8,
+      "title": "x",
+      "description": "",
+      "tabs": [
+        { "tabId": "default", "name": "A", "panels": [] },
+        { "tabId": "tab_2", "name": "B", "panels": [] }
+      ]
+    },
+    "risk": "write",
+    "at": 0
+  },
+  {
+    "id": "dashboards.update",
+    "args": { "dashboard_id": "75", "description": "" },
+    "looks": [
+      {
+        "json": {
+          "v1": null,
+          "v8": {
+            "version": 8,
+            "dashboardId": "75",
+            "title": "Shop",
+            "description": "All",
+            "variables": { "list": [] },
+            "tabs": [
+              { "tabId": "default", "name": "Orders", "panels": [] },
+              {
+                "tabId": "b",
+                "name": "More",
+                "panels": [
+                  {
+                    "id": "9",
+                    "type": "bar",
+                    "title": "Old",
+                    "description": "",
+                    "queryType": "sql",
+                    "queries": [{ "query": "SELECT 1" }],
+                    "config": { "unit": "eur" },
+                    "layout": { "x": 0 }
+                  }
+                ]
+              }
+            ]
+          },
+          "version": 8,
+          "hash": "2081711312328191317"
+        }
+      },
+      {
+        "json": {
+          "dashboards": [
+            {
+              "v1": null,
+              "v8": {
+                "version": 8,
+                "dashboardId": "75",
+                "title": "Shop",
+                "description": "All",
+                "variables": { "list": [] },
+                "tabs": [
+                  { "tabId": "default", "name": "Orders", "panels": [] },
+                  {
+                    "tabId": "b",
+                    "name": "More",
+                    "panels": [
+                      {
+                        "id": "9",
+                        "type": "bar",
+                        "title": "Old",
+                        "description": "",
+                        "queryType": "sql",
+                        "queries": [{ "query": "SELECT 1" }],
+                        "config": { "unit": "eur" },
+                        "layout": { "x": 0 }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "version": 8,
+              "hash": "2081711312328191317",
+              "folder_id": "sales",
+              "folder_name": "Sales"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "v1": null,
+          "v8": {
+            "version": 8,
+            "dashboardId": "75",
+            "title": "Shop",
+            "description": "All",
+            "variables": { "list": [] },
+            "tabs": [
+              { "tabId": "default", "name": "Orders", "panels": [] },
+              {
+                "tabId": "b",
+                "name": "More",
+                "panels": [
+                  {
+                    "id": "9",
+                    "type": "bar",
+                    "title": "Old",
+                    "description": "",
+                    "queryType": "sql",
+                    "queries": [{ "query": "SELECT 1" }],
+                    "config": { "unit": "eur" },
+                    "layout": { "x": 0 }
+                  }
+                ]
+              }
+            ]
+          },
+          "version": 8,
+          "hash": "2081711312328191317"
+        }
+      }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/shop/dashboards/75?hash=2081711312328191317&folder=sales",
+    "body": {
+      "version": 8,
+      "dashboardId": "75",
+      "title": "Shop",
+      "description": "",
+      "variables": { "list": [] },
+      "tabs": [
+        { "tabId": "default", "name": "Orders", "panels": [] },
+        {
+          "tabId": "b",
+          "name": "More",
+          "panels": [
+            {
+              "id": "9",
+              "type": "bar",
+              "title": "Old",
+              "description": "",
+              "queryType": "sql",
+              "queries": [{ "query": "SELECT 1" }],
+              "config": { "unit": "eur" },
+              "layout": { "x": 0 }
+            }
+          ]
+        }
+      ]
+    },
+    "risk": "write",
+    "at": 2
+  },
+  {
+    "id": "dashboards.deleteAnnotations",
+    "args": { "dashboard_id": "75", "annotation_ids": ["a"] },
+    "looks": [{ "json": [{ "annotation_id": "a" }] }, {}],
+    "method": "DELETE",
+    "url": "https://openobserve.example.org/api/shop/dashboards/75/annotations",
+    "body": { "annotation_ids": ["a"] },
+    "risk": "destructive",
+    "at": 1
+  },
+  {
+    "id": "dashboards.addPanel",
+    "args": {
+      "dashboard_id": "75",
+      "tab_id": "b",
+      "title": "Orders",
+      "type": "bar",
+      "queries": [
+        { "query": "SELECT 1", "stream": "shop", "x": ["t"], "y": ["n"] }
+      ]
+    },
+    "looks": [
+      {
+        "json": {
+          "v1": null,
+          "v8": {
+            "version": 8,
+            "dashboardId": "75",
+            "title": "Shop",
+            "description": "All",
+            "variables": { "list": [] },
+            "tabs": [
+              { "tabId": "default", "name": "Orders", "panels": [] },
+              {
+                "tabId": "b",
+                "name": "More",
+                "panels": [
+                  {
+                    "id": "9",
+                    "type": "bar",
+                    "title": "Old",
+                    "description": "",
+                    "queryType": "sql",
+                    "queries": [{ "query": "SELECT 1" }],
+                    "config": { "unit": "eur" },
+                    "layout": { "x": 0 }
+                  }
+                ]
+              }
+            ]
+          },
+          "version": 8,
+          "hash": "2081711312328191317"
+        }
+      },
+      {
+        "json": {
+          "dashboards": [
+            {
+              "v1": null,
+              "v8": {
+                "version": 8,
+                "dashboardId": "75",
+                "title": "Shop",
+                "description": "All",
+                "variables": { "list": [] },
+                "tabs": [
+                  { "tabId": "default", "name": "Orders", "panels": [] },
+                  {
+                    "tabId": "b",
+                    "name": "More",
+                    "panels": [
+                      {
+                        "id": "9",
+                        "type": "bar",
+                        "title": "Old",
+                        "description": "",
+                        "queryType": "sql",
+                        "queries": [{ "query": "SELECT 1" }],
+                        "config": { "unit": "eur" },
+                        "layout": { "x": 0 }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "version": 8,
+              "hash": "2081711312328191317",
+              "folder_id": "sales",
+              "folder_name": "Sales"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "panel": { "id": "10", "title": "Orders", "type": "bar" },
+          "tabId": "b",
+          "hash": "1"
+        }
+      }
+    ],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/shop/dashboards/75/panels?hash=2081711312328191317&folder=sales",
+    "body": {
+      "tabId": "b",
+      "panel": {
+        "id": "",
+        "description": "",
+        "queryType": "sql",
+        "queries": [
+          {
+            "query": "SELECT 1",
+            "vrlFunctionQuery": "",
+            "customQuery": true,
+            "fields": {
+              "stream": "shop",
+              "stream_type": "logs",
+              "x": [
+                { "label": "t", "alias": "t", "column": "t", "color": null }
+              ],
+              "y": [
+                { "label": "n", "alias": "n", "column": "n", "color": null }
+              ],
+              "z": [],
+              "breakdown": [],
+              "filter": {
+                "filterType": "group",
+                "logicalOperator": "AND",
+                "conditions": []
+              }
+            },
+            "config": { "promql_legend": "" }
+          }
+        ],
+        "config": { "show_legends": true },
+        "title": "Orders",
+        "type": "bar"
+      }
+    },
+    "risk": "write",
+    "at": 2
+  },
+  {
+    "id": "dashboards.updatePanel",
+    "args": { "dashboard_id": "75", "panel_id": "9", "title": "New" },
+    "looks": [
+      {
+        "json": {
+          "v1": null,
+          "v8": {
+            "version": 8,
+            "dashboardId": "75",
+            "title": "Shop",
+            "description": "All",
+            "variables": { "list": [] },
+            "tabs": [
+              { "tabId": "default", "name": "Orders", "panels": [] },
+              {
+                "tabId": "b",
+                "name": "More",
+                "panels": [
+                  {
+                    "id": "9",
+                    "type": "bar",
+                    "title": "Old",
+                    "description": "",
+                    "queryType": "sql",
+                    "queries": [{ "query": "SELECT 1" }],
+                    "config": { "unit": "eur" },
+                    "layout": { "x": 0 }
+                  }
+                ]
+              }
+            ]
+          },
+          "version": 8,
+          "hash": "2081711312328191317"
+        }
+      },
+      {
+        "json": {
+          "dashboards": [
+            {
+              "v1": null,
+              "v8": {
+                "version": 8,
+                "dashboardId": "75",
+                "title": "Shop",
+                "description": "All",
+                "variables": { "list": [] },
+                "tabs": [
+                  { "tabId": "default", "name": "Orders", "panels": [] },
+                  {
+                    "tabId": "b",
+                    "name": "More",
+                    "panels": [
+                      {
+                        "id": "9",
+                        "type": "bar",
+                        "title": "Old",
+                        "description": "",
+                        "queryType": "sql",
+                        "queries": [{ "query": "SELECT 1" }],
+                        "config": { "unit": "eur" },
+                        "layout": { "x": 0 }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "version": 8,
+              "hash": "2081711312328191317",
+              "folder_id": "sales",
+              "folder_name": "Sales"
+            }
+          ]
+        }
+      },
+      { "json": { "hash": "1", "tabId": "b", "panel": { "id": "9" } } }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/shop/dashboards/75/panels/9?hash=2081711312328191317&folder=sales",
+    "body": {
+      "tabId": "b",
+      "panel": {
+        "id": "9",
+        "type": "bar",
+        "title": "New",
+        "description": "",
+        "queryType": "sql",
+        "queries": [{ "query": "SELECT 1" }],
+        "config": { "unit": "eur" },
+        "layout": { "x": 0 }
+      }
+    },
+    "risk": "destructive",
+    "at": 2
+  },
+  {
+    "id": "dashboards.deletePanel",
+    "args": { "dashboard_id": "75", "panel_id": "9" },
+    "looks": [
+      {
+        "json": {
+          "v1": null,
+          "v8": {
+            "version": 8,
+            "dashboardId": "75",
+            "title": "Shop",
+            "description": "All",
+            "variables": { "list": [] },
+            "tabs": [
+              { "tabId": "default", "name": "Orders", "panels": [] },
+              {
+                "tabId": "b",
+                "name": "More",
+                "panels": [
+                  {
+                    "id": "9",
+                    "type": "bar",
+                    "title": "Old",
+                    "description": "",
+                    "queryType": "sql",
+                    "queries": [{ "query": "SELECT 1" }],
+                    "config": { "unit": "eur" },
+                    "layout": { "x": 0 }
+                  }
+                ]
+              }
+            ]
+          },
+          "version": 8,
+          "hash": "2081711312328191317"
+        }
+      },
+      {
+        "json": {
+          "dashboards": [
+            {
+              "v1": null,
+              "v8": {
+                "version": 8,
+                "dashboardId": "75",
+                "title": "Shop",
+                "description": "All",
+                "variables": { "list": [] },
+                "tabs": [
+                  { "tabId": "default", "name": "Orders", "panels": [] },
+                  {
+                    "tabId": "b",
+                    "name": "More",
+                    "panels": [
+                      {
+                        "id": "9",
+                        "type": "bar",
+                        "title": "Old",
+                        "description": "",
+                        "queryType": "sql",
+                        "queries": [{ "query": "SELECT 1" }],
+                        "config": { "unit": "eur" },
+                        "layout": { "x": 0 }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "version": 8,
+              "hash": "2081711312328191317",
+              "folder_id": "sales",
+              "folder_name": "Sales"
+            }
+          ]
+        }
+      },
+      { "json": { "hash": "1", "panelId": "9" } }
+    ],
+    "method": "DELETE",
+    "url": "https://openobserve.example.org/api/shop/dashboards/75/panels/9?hash=2081711312328191317&folder=sales&tabId=b",
+    "body": null,
+    "risk": "destructive",
+    "at": 2
+  },
+  {
+    "id": "functions.listPipelines",
+    "args": { "name": "f" },
+    "looks": [
+      { "json": { "list": [{ "name": "f" }] } },
+      { "json": { "list": [] } }
+    ],
+    "method": "GET",
+    "url": "https://openobserve.example.org/api/shop/functions/f",
+    "body": null,
+    "risk": "read",
+    "at": 1
+  },
+  {
+    "id": "functions.update",
+    "args": { "name": "f", "function": "." },
+    "looks": [
+      {
+        "json": {
+          "list": [
+            { "name": "f", "function": "x", "params": "row", "transType": 0 }
+          ]
+        }
+      },
+      { "json": { "code": 200, "message": "Function saved successfully" } }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/shop/functions/f",
+    "body": { "name": "f", "function": ".", "params": "row", "transType": 0 },
+    "risk": "destructive",
+    "at": 1
+  },
+  {
+    "id": "functions.delete",
+    "args": { "name": "x" },
+    "looks": [{ "json": { "code": 200, "message": "Function deleted" } }],
+    "method": "DELETE",
+    "url": "https://openobserve.example.org/api/shop/functions/x?force=false",
+    "body": null,
+    "risk": "destructive",
+    "at": 0
+  },
+  {
+    "id": "keyValues.set",
+    "args": { "key": "theme", "value": "blue \"x\"" },
+    "looks": [{ "text": "OK" }],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/shop/kv/theme",
+    "body": "blue \"x\"",
+    "risk": "destructive",
+    "at": 0
+  },
+  {
+    "id": "keyValues.delete",
+    "args": { "key": "a" },
+    "looks": [{ "text": "x" }, { "text": "OK" }],
+    "method": "DELETE",
+    "url": "https://openobserve.example.org/api/shop/kv/a",
+    "body": null,
+    "risk": "destructive",
+    "at": 1
+  },
+  {
+    "id": "pipelines.create",
+    "args": {
+      "name": "x",
+      "source": {
+        "source_type": "realtime",
+        "org_id": "other",
+        "stream_name": "shop",
+        "stream_type": "logs"
+      },
+      "nodes": [
+        {
+          "id": "a",
+          "io_type": "input",
+          "position": { "x": 0, "y": 0 },
+          "data": {
+            "node_type": "stream",
+            "org_id": "other",
+            "stream_name": "shop",
+            "stream_type": "logs"
+          }
+        },
+        {
+          "id": "b",
+          "io_type": "output",
+          "position": { "x": 0, "y": 0 },
+          "data": {
+            "node_type": "stream",
+            "org_id": "other",
+            "stream_name": "shop",
+            "stream_type": "logs"
+          }
+        }
+      ],
+      "edges": [{ "id": "e", "source": "a", "target": "b" }]
+    },
+    "looks": [
+      {
+        "json": {
+          "code": 200,
+          "message": "Pipeline created successfully",
+          "id": "1",
+          "name": "x"
+        }
+      }
+    ],
+    "method": "POST",
+    "url": "https://openobserve.example.org/api/shop/pipelines",
+    "body": {
+      "description": "",
+      "name": "x",
+      "edges": [{ "id": "e", "source": "a", "target": "b" }],
+      "source": {
+        "source_type": "realtime",
+        "org_id": "shop",
+        "stream_name": "shop",
+        "stream_type": "logs"
+      },
+      "nodes": [
+        {
+          "id": "a",
+          "io_type": "input",
+          "position": { "x": 0, "y": 0 },
+          "data": {
+            "node_type": "stream",
+            "org_id": "shop",
+            "stream_name": "shop",
+            "stream_type": "logs"
+          }
+        },
+        {
+          "id": "b",
+          "io_type": "output",
+          "position": { "x": 0, "y": 0 },
+          "data": {
+            "node_type": "stream",
+            "org_id": "shop",
+            "stream_name": "shop",
+            "stream_type": "logs"
+          }
+        }
+      ]
+    },
+    "risk": "destructive",
+    "at": 0
+  },
+  {
+    "id": "pipelines.update",
+    "args": { "pipeline_id": "1", "name": "new" },
+    "looks": [
+      {
+        "json": {
+          "pipeline_id": "1",
+          "name": "old",
+          "version": 3,
+          "nodes": [],
+          "enabled": true
+        }
+      },
+      { "json": { "code": 200, "message": "Pipeline updated successfully" } }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/shop/pipelines",
+    "body": {
+      "pipeline_id": "1",
+      "name": "new",
+      "version": 3,
+      "nodes": [],
+      "enabled": true
+    },
+    "risk": "destructive",
+    "at": 1
+  },
+  {
+    "id": "streams.deleteData",
+    "args": {
+      "stream_name": "shop",
+      "type": "logs",
+      "start": "2026-12-24T08:00:00Z",
+      "end": "2026-12-24T09:00:00Z"
+    },
+    "looks": [
+      { "json": { "name": "shop", "schema": [] } },
+      { "json": { "id": "a" } }
+    ],
+    "method": "DELETE",
+    "url": "https://openobserve.example.org/api/shop/streams/shop/data_by_time_range?type=logs&start=1798099200000000&end=1798102800000000",
+    "body": null,
+    "risk": "destructive",
+    "at": 1
+  },
+  {
+    "id": "streams.deleteFields",
+    "args": { "stream_name": "shop", "type": "logs", "fields": ["a"] },
+    "looks": [
+      { "json": { "name": "shop", "schema": [{ "name": "a" }] } },
+      { "json": { "code": 200, "message": "fields deleted" } }
+    ],
+    "method": "PUT",
+    "url": "https://openobserve.example.org/api/shop/streams/shop/delete_fields?type=logs",
+    "body": { "fields": ["a"] },
+    "risk": "destructive",
+    "at": 1
   }
 ]
