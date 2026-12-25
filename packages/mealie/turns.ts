@@ -1,43 +1,26 @@
-import type { Route } from './transport';
-
-const turns = new Map<string, Promise<unknown>>();
+const turns = new Map<string, Promise<void>>();
 
 /**
  * Runs changes to one record one after another. Many of them first read the record and
- * send it back whole, so two at the same time would undo each other. This holds for the
- * calls of this process only.
+ * send it back whole, so two at the same time would undo each other. A change of several
+ * records waits for all of them. This holds for the calls of this process only.
  */
 export async function inTurn<T>(
-	server: string,
-	id: string,
-	{ path, riskLevel }: Route,
-	// Arguments are typed per operation; here they are looked up by name.
-	args: Record<string, unknown>,
+	records: readonly string[],
 	work: () => Promise<T>,
-	/** Set when calls on different records change the same thing. */
-	together?: string,
 ) {
-	const record = [...path.matchAll(/\{(\w+)\}/g)].map(([, name]) =>
-		// One id can be written with and without capitals and dashes.
-		String(args[name!])
-			.toLowerCase()
-			.replaceAll('-', ''),
-	);
-	if (riskLevel === 'read' || !(together || record.length)) return work();
-	const name = JSON.stringify([
-		server,
-		...(together ? [together] : [id.split('.')[0], ...record]),
-	]);
-	const mine = (turns.get(name) ?? Promise.resolve()).then(work);
+	// All places are taken at once, so two changes can never wait for each other.
+	const mine = Promise.all(records.map((name) => turns.get(name))).then(work);
 	// The next one waits for the end, good or bad.
 	const over = mine.then(
 		() => undefined,
 		() => undefined,
 	);
-	turns.set(name, over);
+	for (const name of records) turns.set(name, over);
 	try {
 		return await mine;
 	} finally {
-		if (turns.get(name) === over) turns.delete(name);
+		for (const name of records)
+			if (turns.get(name) === over) turns.delete(name);
 	}
 }

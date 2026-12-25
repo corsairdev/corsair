@@ -2,7 +2,7 @@ import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { record, shape } from './shapes';
-import type { Problem, Route, Target } from './transport';
+import type { Problem, Raw, Route, Target } from './transport';
 import { run } from './transport';
 import { inTurn } from './turns';
 
@@ -37,7 +37,7 @@ export function server(raw: string) {
 
 type Id = keyof typeof routes;
 // Arguments and replies differ per operation; both are checked by its schemas.
-type Loose = Record<string, unknown>;
+type Loose = Record<string, Raw>;
 
 // What the server says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
@@ -86,7 +86,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // The body of a failed reply can be anything.
-function problem(status: number, body: unknown, id: string): Problem {
+function problem(status: number, body: Raw, id: string): Problem {
 	const { detail } = Object(body);
 	const list = Array.isArray(detail) ? detail.map(record) : [];
 	const texts = [
@@ -116,19 +116,21 @@ const given = (args: Loose) =>
 	Object.fromEntries(
 		Object.entries(args).filter(([, value]) => value !== undefined),
 	);
-const list = (value: unknown) =>
-	Array.isArray(value) ? value.map(record) : [];
-const strings = (value: unknown) => (value ?? []) as string[];
-const quoted = (id: unknown) => JSON.stringify(id);
+const list = (value: Raw) => (Array.isArray(value) ? value.map(record) : []);
+const strings = (value: Raw) => (value ?? []) as string[];
+const quoted = (id: Raw) => JSON.stringify(id);
 // The server reads an id without its dashes too.
 const UUID = /^[0-9a-f]{8}(-?[0-9a-f]{4}){3}-?[0-9a-f]{12}$/i;
-const plain = (value: unknown) => {
+const plain = (value: Raw) => {
 	const text = String(value).toLowerCase();
 	return UUID.test(text) ? text.replaceAll('-', '') : text;
 };
 const MB = 1024 * 1024;
 
-/** The server puts its default in the place of a field that is left out, so these updates send the whole record. */
+/**
+ * The server puts its default in the place of a field that is left out, so these updates send the whole record.
+ * One that is missing in what was read stops the change.
+ */
 const WHOLE: Partial<Record<Id, [get: Id, key: string, fields: string]>> = {
 	'foods.update': [
 		'foods.get',
@@ -162,8 +164,18 @@ const WHOLE: Partial<Record<Id, [get: Id, key: string, fields: string]>> = {
 		'ruleId',
 		'day entryType queryFilterString',
 	],
-	'timeline.update': ['timeline.get', 'eventId', 'subject'],
+	'timeline.update': ['timeline.get', 'eventId', 'subject eventMessage image'],
 };
+// The same for records that are sent back as they came.
+const LIST = 'name extras groupId userId listItems';
+const ITEM =
+	'shoppingListId checked position quantity note foodId unitId labelId extras recipeReferences';
+const SETTINGS =
+	'public showNutrition showAssets landscapeView disableComments locked';
+const PREFERENCES =
+	'privateHousehold lockRecipeEditsFromOtherHouseholds firstDayOfWeek recipePublic recipeShowNutrition recipeShowAssets recipeLandscapeView recipeDisableComments';
+const complete = (old: Loose, fields: string) =>
+	fields.split(' ').every((name) => old[name] !== undefined);
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
@@ -179,21 +191,20 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const stop = (why: string): never => {
 		throw new Error(`Mealie ${id}: ${why}. Nothing was changed.`);
 	};
-	/** Reads a record that a change depends on, and makes sure that it is the right one. */
-	const before = async (from: Id, sent: Loose, want: unknown, name = 'id') => {
+	/** Reads a record that a change depends on, and makes sure that it is the right one and all of it. */
+	const before = async (from: Id, sent: Loose, want: Raw, fields = 'id') => {
 		const found = record(await read(from, sent));
 		// The server answers in small letters, however the id was written.
-		if (plain(found[name]) !== plain(want))
+		if (plain(found.id) !== plain(want) || !complete(found, fields))
 			stop('the current values could not be read');
 		return found;
 	};
+	const tools = { call, before, read, stop };
+	const names =
+		routes[id].riskLevel === 'read' ? [] : await about(id, args, tools);
 	const reply = await inTurn(
-		target.base,
-		id,
-		routes[id],
-		args,
-		() => perform(id, args, { call, before, read, stop }),
-		together(id),
+		names.map((name) => JSON.stringify([target.base, name])),
+		() => perform(id, args, tools),
 	);
 	return shape(
 		id,
@@ -203,19 +214,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	);
 }
 
-/** What has to wait for each other although the ids differ. */
-function together(id: Id) {
-	// The server empties a list that is sent back without items, so a new item has to wait for a rename.
-	if (/^shopping(Lists|Items)\./.test(id)) return 'shopping';
-	// A recipe goes by its slug and by its id, and only the server knows which are the same.
-	const { path } = routes[id];
-	if (path.includes('{recipe}') || path.startsWith('/recipes/bulk-actions/'))
-		return 'recipes';
-	return id === 'household.updatePreferences' ? 'household' : undefined;
-}
-
 /** After a change without a result the server sends a message that is no error, or the record it was about. */
-function quiet(args: Loose, reply: unknown) {
+function quiet(args: Loose, reply: Raw) {
 	const { error, message, id, slug } = record(reply);
 	const about = Object.values(args).map(plain);
 	return (error === false && typeof message === 'string') ||
@@ -228,17 +228,79 @@ function quiet(args: Loose, reply: unknown) {
 
 type Tools = {
 	// The replies are checked by the output schema after `send`.
-	call: (sent: Loose, route?: Partial<Route>) => Promise<unknown>;
-	before: (
-		from: Id,
-		sent: Loose,
-		want: unknown,
-		name?: string,
-	) => Promise<Loose>;
+	call: (sent: Loose, route?: Partial<Route>) => Promise<Raw>;
+	before: (from: Id, sent: Loose, want: Raw, fields?: string) => Promise<Loose>;
 	// As above.
-	read: (from: Id, sent: Loose, route?: Partial<Route>) => Promise<unknown>;
+	read: (from: Id, sent: Loose, route?: Partial<Route>) => Promise<Raw>;
 	stop: (why: string) => never;
 };
+
+/**
+ * The records a change is about. Changes of the same one wait for each other, whoever asks for them, and no others do.
+ * An item belongs to its list: the server empties a list that is sent back without its items, so a new item has to
+ * wait for a rename.
+ */
+async function about(id: Id, args: Loose, { read, stop }: Tools) {
+	const [kind = ''] = id.split('.');
+	const named = (what: string, ids: Raw[]) => [
+		...new Set(ids.map((one) => `${what} ${plain(one)}`)),
+	];
+	/** The id behind each of these. One that is gone keeps its name, and the change itself then says so. */
+	const behind = async (from: Id, key: string, ids: Raw[], field: string) => {
+		const one = async (sent: Raw) => {
+			try {
+				const found = record(await read(from, { [key]: sent }))[field];
+				return typeof found === 'string'
+					? found
+					: stop('the current values could not be read');
+			} catch (error) {
+				if (error instanceof ApiError && error.status === 404) return sent;
+				throw error;
+			}
+		};
+		const open = [...new Map(ids.map((sent) => [plain(sent), sent])).values()];
+		const found: Raw[] = [];
+		while (open.length)
+			found.push(...(await Promise.all(open.splice(0, 8).map(one))));
+		return found;
+	};
+	if (args.shoppingListId !== undefined)
+		return named('shoppingLists', [args.shoppingListId]);
+	if (kind === 'shoppingItems')
+		return named(
+			'shoppingLists',
+			await behind(
+				'shoppingItems.get',
+				'itemId',
+				args.ids === undefined ? [args.itemId] : strings(args.ids),
+				'shoppingListId',
+			),
+		);
+	if (args.recipe !== undefined || args.recipes !== undefined) {
+		// A recipe goes by its slug and by its id.
+		const all =
+			args.recipe === undefined ? strings(args.recipes) : [args.recipe];
+		const slugs = all.filter((one) => !UUID.test(String(one)));
+		return named('recipes', [
+			...all.filter((one) => !slugs.includes(one)),
+			...(await behind('recipes.get', 'recipe', slugs, 'id')),
+		]);
+	}
+	if (id === 'household.updatePreferences') {
+		const { id: household } = record(
+			await read('household.getPreferences', {}),
+		);
+		return typeof household === 'string'
+			? named(kind, [household])
+			: stop('the current values could not be read');
+	}
+	if (id.endsWith('.merge')) return named(kind, Object.values(args));
+	if (id === 'mealPlans.reorder') return named(kind, strings(args.entryIds));
+	return named(
+		kind,
+		[...routes[id].path.matchAll(/\{(\w+)\}/g)].map(([, name]) => args[name!]),
+	);
+}
 
 /** An entry is for one day, or for a week that the server wants to end six days later. */
 const week = ({ wholeWeek, ...entry }: Loose): Loose => ({
@@ -250,8 +312,8 @@ const week = ({ wholeWeek, ...entry }: Loose): Loose => ({
 		: null,
 });
 const ALL = { query: ['perPage'] };
-const names = (value: unknown) => strings(value).map((name) => ({ name }));
-const references = (value: unknown) =>
+const names = (value: Raw) => strings(value).map((name) => ({ name }));
+const references = (value: Raw) =>
 	strings(value).map((referenceId) => ({ referenceId }));
 
 /** Reads a recipe by slug or id. */
@@ -263,13 +325,13 @@ async function recipeOf(args: Loose, { read, stop }: Tools) {
 }
 
 /** Some routes take only the slug. */
-const slugOf = async (recipe: unknown, tools: Tools) =>
+const slugOf = async (recipe: Raw, tools: Tools) =>
 	UUID.test(String(recipe)) ? (await recipeOf({ recipe }, tools)).slug : recipe;
 
 /** The server saves whatever it is sent as a tag, and makes a new one of an id it does not know. So the real records go. */
 async function organizers(
 	from: 'categories.list' | 'tags.list' | 'tools.list',
-	ids: unknown,
+	ids: Raw,
 	{ read, stop }: Tools,
 ) {
 	if (!strings(ids).length) return [];
@@ -288,12 +350,13 @@ async function organizers(
 async function each(
 	from: Id,
 	key: string,
-	ids: unknown[],
+	ids: Raw[],
 	{ before, stop }: Tools,
+	fields?: string,
 ) {
-	const one = async (id: unknown) => {
+	const one = async (id: Raw) => {
 		try {
-			return await before(from, { [key]: id }, id);
+			return await before(from, { [key]: id }, id, fields);
 		} catch (error) {
 			if (error instanceof ApiError && error.status === 404)
 				return stop(
@@ -314,18 +377,18 @@ async function each(
 		for (const record of await Promise.all(open.splice(0, 8).map(one)))
 			found.set(plain(record.id), record);
 	return {
-		of: (id: unknown) => found.get(plain(id)) ?? null,
+		of: (id: Raw) => found.get(plain(id)) ?? null,
 		all: () => [...found.values()],
 	};
 }
 
-async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
+async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	const { call, before, read, stop } = tools;
 	const { recipe } = args;
 	const whole = WHOLE[id];
 	if (whole) {
 		const [get, key, fields] = whole;
-		const old = await before(get, { [key]: args[key] }, args[key]);
+		const old = await before(get, { [key]: args[key] }, args[key], fields);
 		const { aliases, wholeWeek, ...changes } = given(args);
 		if (id === 'mealPlans.update')
 			Object.assign(
@@ -353,6 +416,9 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 					changes[name in changes ? `${name}Seconds` : name] = null;
 			if (nutrition === undefined) return call(changes);
 			const old = await recipeOf(args, tools);
+			// A recipe without any has null here.
+			if (old.nutrition === undefined)
+				stop('the current values could not be read');
 			return call({
 				...changes,
 				nutrition: { ...record(old.nutrition), ...given(record(nutrition)) },
@@ -360,7 +426,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 		}
 		case 'recipes.setSettings': {
 			const { settings } = await recipeOf(args, tools);
-			if (typeof record(settings).public !== 'boolean')
+			if (!complete(record(settings), SETTINGS))
 				stop('the current settings could not be read');
 			const changes = given({ ...args, recipe: undefined });
 			const reply = await call({
@@ -504,8 +570,12 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 				'shoppingLists.get',
 				{ shoppingListId },
 				shoppingListId,
+				LIST,
 			);
-			if (!Array.isArray(old.listItems))
+			if (
+				!Array.isArray(old.listItems) ||
+				!list(old.listItems).every((item) => complete(item, ITEM))
+			)
 				stop('the items of the list could not be read');
 			return call({ shoppingListId, ...old, name });
 		}
@@ -539,7 +609,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 		}
 		case 'shoppingItems.update': {
 			const { itemId, ...changes } = given(args);
-			const old = await before('shoppingItems.get', { itemId }, itemId);
+			const old = await before('shoppingItems.get', { itemId }, itemId, ITEM);
 			await linked([changes], tools);
 			return call({ itemId, ...old, ...changes, ...unlinked(changes) });
 		}
@@ -550,6 +620,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 				'itemId',
 				strings(ids),
 				tools,
+				ITEM,
 			);
 			return call(
 				{ body: old.all().map((item) => ({ ...item, checked })) },
@@ -558,7 +629,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 		}
 		case 'household.updatePreferences': {
 			const old = record(await read('household.getPreferences', {}));
-			if (typeof old.privateHousehold !== 'boolean')
+			if (!complete(old, PREFERENCES))
 				stop('the current values could not be read');
 			const reply = await call({ ...old, ...given(args) });
 			kept(id, given(args), reply);
@@ -569,7 +640,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 }
 
 /** Who can see something must not be reported as changed when the answer does not show it. */
-function kept(id: Id, asked: Loose, now: unknown) {
+function kept(id: Id, asked: Loose, now: Raw) {
 	const wrong = Object.keys(asked).filter(
 		(name) => record(now)[name] !== asked[name],
 	);
@@ -580,7 +651,7 @@ function kept(id: Id, asked: Loose, now: unknown) {
 }
 
 /** A filter the server cannot read is kept as one that finds everything, so that is said. */
-function filtered(id: Id, args: Loose, reply: unknown) {
+function filtered(id: Id, args: Loose, reply: Raw) {
 	const { queryFilter, id: made } = record(reply);
 	const { parts } = record(queryFilter);
 	if (

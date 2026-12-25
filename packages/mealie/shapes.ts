@@ -1,6 +1,8 @@
+import type { Raw } from './transport';
+
 // What the server sends has passed no schema yet; it is checked by the output schema after this.
-type Loose = Record<string, unknown>;
-export const record = (value: unknown): Loose =>
+type Loose = Record<string, Raw>;
+export const record = (value: Raw): Loose =>
 	value && typeof value === 'object' && !Array.isArray(value)
 		? (value as Loose)
 		: {};
@@ -46,7 +48,7 @@ const NAMED: Record<string, string> = {
 const PREFERENCES =
 	'privateGroup privateHousehold lockRecipeEditsFromOtherHouseholds firstDayOfWeek recipePublic recipeShowNutrition recipeShowAssets recipeLandscapeView recipeDisableComments';
 
-const take = (value: unknown, names: string): Loose =>
+const take = (value: Raw, names: string): Loose =>
 	Object.fromEntries(
 		names
 			.split(' ')
@@ -55,12 +57,12 @@ const take = (value: unknown, names: string): Loose =>
 	);
 
 /** Only a record is cut down. Anything else goes on, and the output schema refuses it. */
-const part = (value: unknown, cut: (item: Loose) => Loose) =>
+const part = (value: Raw, cut: (item: Loose) => Loose) =>
 	value && typeof value === 'object' && !Array.isArray(value)
 		? cut(value as Loose)
 		: value;
 
-function tidy(value: unknown): unknown {
+function tidy(value: Raw): Raw {
 	if (Array.isArray(value)) return value.map(tidy);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
@@ -80,7 +82,7 @@ function tidy(value: unknown): unknown {
 	);
 }
 
-function named(value: unknown, names: string) {
+function named(value: Raw, names: string) {
 	const { preferences, users, ...rest } = take(value, names);
 	return {
 		...rest,
@@ -94,7 +96,7 @@ function named(value: unknown, names: string) {
 }
 
 /** Gives a reply the form an agent can use. */
-export function shape(id: string, reply: unknown): unknown {
+export function shape(id: string, reply: Raw): Raw {
 	// The server answers these with the slug alone. Any other text is no slug, and the output schema refuses it.
 	if (
 		/^recipes\.create/.test(id) &&

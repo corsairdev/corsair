@@ -37,10 +37,16 @@ export type Target = {
 export type Problem = {
 	text?: string;
 	// Read from an untrusted reply and checked before use.
-	code?: unknown;
+	code?: Raw;
 	// Read from an untrusted reply and checked before use.
-	fields?: unknown;
+	fields?: Raw;
 };
+
+/**
+ * A part of a reply that has passed no schema yet, or an argument that is looked up by name. It can be
+ * anything, so no narrower type would be true. It is checked where it is used.
+ */
+export type Raw = unknown;
 
 const MB = 1024 * 1024;
 const WORDS: Record<number, string> = {
@@ -98,7 +104,7 @@ function parse(text: string) {
 
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
-function refused(route: Route, data: unknown) {
+function refused(route: Route, data: Raw) {
 	const { error, errors, success, ok } = Object(data);
 	return (
 		success === false ||
@@ -109,7 +115,7 @@ function refused(route: Route, data: unknown) {
 
 /** One path part. A value that would leave its place in the path is refused. */
 // Arguments are typed per operation; here they are looked up by name.
-function segment(name: string, value: unknown) {
+function segment(name: string, value: Raw) {
 	const text = String(value ?? '');
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
@@ -127,7 +133,7 @@ function filename(response: Response) {
 }
 
 // Form values may be nested; bracket names are how form bodies carry that.
-function* pairs(name: string, value: unknown): Generator<[string, string]> {
+function* pairs(name: string, value: Raw): Generator<[string, string]> {
 	if (value === undefined || value === null) return;
 	if (Array.isArray(value))
 		for (const item of value) yield* pairs(`${name}[]`, item);
@@ -140,7 +146,7 @@ function* pairs(name: string, value: unknown): Generator<[string, string]> {
 async function encode(
 	route: Route,
 	// Arguments are typed per operation; here they are looked up by name.
-	args: Record<string, unknown>,
+	args: Record<string, Raw>,
 	used: ReadonlySet<string>,
 	headers: Record<string, string>,
 ): Promise<RequestInit['body']> {
@@ -195,10 +201,10 @@ export async function run(
 	route: Route,
 	target: Target,
 	// Arguments are typed per operation; here they are looked up by name.
-	args: Record<string, unknown>,
+	args: Record<string, Raw>,
 	// The reply is checked by the operation's output schema after this returns.
-	problem: (status: number, body: unknown, id: string) => Problem,
-): Promise<unknown> {
+	problem: (status: number, body: Raw, id: string) => Problem,
+): Promise<Raw> {
 	const used = new Set<string>();
 	const path = route.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
 		used.add(name);
@@ -243,7 +249,7 @@ export async function run(
 	}
 	const { status } = response;
 	// The body has passed no schema; only its code and field names are repeated.
-	const explain = (body: unknown) => {
+	const explain = (body: Raw) => {
 		const found = problem(status, body, id);
 		const safe = (value: string) =>
 			/^[A-Za-z0-9_.:[\]-]{1,96}$/.test(value) &&
@@ -294,7 +300,7 @@ export async function run(
 	}
 	const type = response.headers.get('Content-Type')?.split(';')[0]?.trim();
 	// Any reply: a refusal can come with a good status.
-	const checked = (data: unknown) => {
+	const checked = (data: Raw) => {
 		if (!refused(route, data)) return data;
 		const { code, fields, text } = explain(data);
 		throw new Error(
