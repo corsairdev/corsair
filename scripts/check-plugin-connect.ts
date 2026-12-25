@@ -6,7 +6,8 @@
  *   - an app's ID and secret sign in with the key left empty, and nothing says whether a person has a key at all;
  *   - nothing says how a pasted key is tried, or why it can't be;
  *   - the check says nothing about the key: it sends no request, or the same one whatever the key is;
- *   - it says reads run with nothing stored (`without_key`), and too few of them do.
+ *   - it says it runs with nothing stored (`without_key`), and too few reads do, or `needs_key` isn't exactly the
+ *     operations that don't.
  *
  * The plugin runs against an in-memory database with made-up values, and no request leaves: the first one it tries to
  * send ends the call and shows that it got past its own checks.
@@ -36,6 +37,7 @@ import {
 import type { ConnectField, PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
+	needsKey,
 	offeredAuthTypes,
 	readRecommendedAuth,
 } from './plugin-connect.ts';
@@ -227,8 +229,10 @@ export type Run = {
 	blockProblems: string[];
 	/** Why the declared check can't run, if it can't. */
 	checkProblem?: string;
-	/** Of the reads tried with nothing stored, how many sent a request, and what the plugin said for one that didn't. */
-	bare?: { tried: number; reached: number; said: string };
+	/** Beside `bare`: which operations are reads. */
+	reads?: string[];
+	/** With nothing stored: the operations that sent a request, and what the plugin said for those that didn't. */
+	bare?: { runs: string[]; refused: Record<string, string> };
 };
 
 /** What a plugin that takes a key can't run without, or null when it takes none. */
@@ -379,13 +383,13 @@ export async function runPlugin(id: string): Promise<Run | null> {
 		}
 	}
 	if (connect?.without_key) {
-		run.bare = { tried: 0, reached: 0, said: '' };
-		for (const op of ops) {
+		run.bare = { runs: [], refused: {} };
+		for (const op of Object.keys(plugin.endpointMeta ?? {})) {
 			const tried = await call(make, id, authType, {}, op, argsOf(op));
-			run.bare.tried++;
-			if (tried.reached) run.bare.reached++;
-			else run.bare.said ||= tried.said;
+			if (tried.reached) run.bare.runs.push(op);
+			else run.bare.refused[op] = tried.said;
 		}
+		run.reads = reads;
 	}
 	if (fields.length === 0) return run;
 
@@ -488,16 +492,26 @@ export async function problemsWith(id: string): Promise<string[]> {
 			problems.push(
 				`no read runs with ${field} empty ("${words}"): mark connect.fields.${field} as required, or say what it is needed_for`,
 			);
-	// Half for an app added with no form, and a quarter where the form still asks for the key.
-	const share = run.connect?.without_key === 'ready' ? 2 : 4;
-	if (run.bare?.tried === 0)
-		problems.push(
-			'connect.without_key: no read could be tried with nothing stored: give one an example under apiExamples',
-		);
-	if (run.bare && run.bare.reached * share < run.bare.tried)
-		problems.push(
-			`connect.without_key: only ${run.bare.reached} of ${run.bare.tried} reads run with nothing stored ("${run.bare.said.slice(0, 100)}")`,
-		);
+	if (run.bare) {
+		for (const op of run.bare.runs)
+			if (needsKey(run.connect, op))
+				problems.push(
+					`connect.needs_key: ${op} sends its request with nothing stored: leave it out`,
+				);
+		for (const [op, words] of Object.entries(run.bare.refused))
+			if (!needsKey(run.connect, op))
+				problems.push(
+					`${op} sends nothing without a key ("${words.slice(0, 100)}"): add it to connect.needs_key, or give it an example under apiExamples if its input was refused`,
+				);
+		const reads = run.reads ?? [];
+		const open = reads.filter((op) => run.bare?.runs.includes(op)).length;
+		// Half for an app added with no form, and a quarter where the form still asks for the key.
+		const share = run.connect?.without_key === 'ready' ? 2 : 4;
+		if (open === 0 || open * share < reads.length)
+			problems.push(
+				`connect.without_key: only ${open} of ${reads.length} reads run with nothing stored`,
+			);
+	}
 	const key = declared[run.authType];
 	if (
 		run.insteadOfKey.length > 0 &&

@@ -114,6 +114,8 @@ export type PluginConnect = {
 	instead_of_key?: string[];
 	/** Reads run with nothing stored. `ready`: add the app as it is. `choice`: show the form, with a way past it. */
 	without_key?: 'ready' | 'choice';
+	/** Beside `without_key`: the operations that need the key, by name or by group (`editing.*`). All others run without. */
+	needs_key?: string[];
 	/** A read that needs the key, or `none`: why a key can't be tried. */
 	check?:
 		| {

@@ -3,6 +3,7 @@ import { it } from 'node:test';
 import {
 	changesConnect,
 	connectProblems,
+	needsKey,
 	offeredAuthTypes,
 	readConnect,
 	readRecommendedAuth,
@@ -92,6 +93,34 @@ it('takes without_key only beside what the key is for', () => {
 	assert.match(said('yes', { needed_for: 'editing' })[0]!, /ready or choice/);
 	assert.match(said('ready')[0]!, /what the key is needed_for/);
 	assert.match(said('ready', { required: true })[0]!, /needed_for/);
+});
+
+it('takes needs_key only for operations there are, beside without_key', () => {
+	const fields = { api_key: { needed_for: 'editing' } };
+	const said = (needs_key: string[], without_key?: string) =>
+		problems({ fields, needs_key, ...(without_key ? { without_key } : {}) });
+	assert.deepEqual(said(['items.*', 'me.get'], 'ready'), []);
+	assert.match(
+		said(['items.nope'], 'ready')[0]!,
+		/no operation is called items.nope/,
+	);
+	assert.match(said([], 'ready')[0]!, /must list operations/);
+	assert.match(said(['me.get'])[0]!, /goes beside without_key/);
+});
+
+it('knows which operations need the key', () => {
+	const connect = {
+		without_key: 'ready',
+		needs_key: ['me.get', 'edit.*'],
+	} as const;
+	const needs = (op: string) =>
+		needsKey({ ...connect, needs_key: [...connect.needs_key] }, op);
+	assert.deepEqual(
+		['me.get', 'edit.undo', 'editing.undo', 'pages.get'].map(needs),
+		[true, true, false, false],
+	);
+	assert.equal(needsKey({ without_key: 'ready' }, 'pages.get'), false);
+	assert.equal(needsKey(undefined, 'pages.get'), true);
 });
 
 it('refuses a check that would change something, or that can not run', () => {

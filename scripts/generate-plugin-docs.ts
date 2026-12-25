@@ -69,6 +69,7 @@ import {
 } from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
 import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
+import { needsKey } from './plugin-connect.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 import { readShutDownOn } from './shut-down-date.mjs';
 
@@ -100,6 +101,7 @@ type PluginDocsFile = {
 		>;
 		instead_of_key?: string[];
 		without_key?: 'ready' | 'choice';
+		needs_key?: string[];
 	};
 	displayName?: string;
 	/** Category id (scripts/plugin-categories.json); wins over that file's map. */
@@ -1256,7 +1258,18 @@ export function buildMainMdx(opts: {
 
 	const bullets: string[] = [];
 	if (data.api.length > 0) {
-		bullets.push(`${data.api.length} typed API operations`);
+		const free = data.api.filter(
+			(ep) => !needsKey(docsConfig.connect, ep.shortPath),
+		).length;
+		bullets.push(
+			`${data.api.length} typed API operations${
+				free === 0
+					? ''
+					: free === data.api.length
+						? ', all of them without a key'
+						: `, ${free} of them without a key`
+			}`,
+		);
 	}
 	if (data.db.length > 0) {
 		const names = data.db.map((e) => `\`${e.entityName}\``).slice(0, 6);
@@ -1819,11 +1832,16 @@ function renderApiEndpoint(
 	apiExamples: PluginDocsFile['apiExamples'],
 	apiNotes: PluginDocsFile['apiNotes'],
 	headingLevel: '##' | '###',
+	connect: PluginDocsFile['connect'],
 ): string {
 	const method = methodKey(ep.shortPath);
 	const risk =
 		ep.riskLevel !== undefined
-			? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}`
+			? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}${
+					connect?.without_key
+						? ` · **Key:** ${needsKey(connect, ep.shortPath) ? 'needed' : 'not needed'}`
+						: ''
+				}`
 			: '';
 	const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
 	const [, ...pathParts] = ep.path.split('.');
@@ -1868,6 +1886,7 @@ export function buildApiMdx(
 	apiNotes?: PluginDocsFile['apiNotes'],
 	limits: ApiPageLimits = API_PAGE_LIMITS,
 	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
+	connect?: PluginDocsFile['connect'],
 ): SplitDocsOutput {
 	const byGroup = new Map<string, typeof data.api>();
 	for (const ep of data.api) {
@@ -1892,7 +1911,7 @@ export function buildApiMdx(
 		sections.push('');
 		for (const ep of byGroup.get(g)!) {
 			sections.push(
-				renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '###'),
+				renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '###', connect),
 			);
 		}
 	}
@@ -1925,7 +1944,14 @@ ${sections.join('\n')}
 				return {
 					group: g,
 					method: methodKey(ep.shortPath),
-					text: renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '##'),
+					text: renderApiEndpoint(
+						pluginId,
+						ep,
+						apiExamples,
+						apiNotes,
+						'##',
+						connect,
+					),
 				};
 			}),
 		),
@@ -2862,6 +2888,9 @@ export async function generatePluginDocsForEntry(
 		docData,
 		docsConfig.apiExamples,
 		docsConfig.apiNotes,
+		undefined,
+		undefined,
+		docsConfig.connect,
 	);
 	writeFileSync(join(outDir, 'api.mdx'), apiDocs.index, 'utf8');
 	writeSubpages(join(outDir, 'api'), apiDocs.pages);
