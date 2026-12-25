@@ -28,6 +28,7 @@ export function server(raw: string) {
 type Loose = Record<string, unknown>;
 type Id = keyof typeof routes;
 
+// Lists come from replies and settings that have passed no schema.
 const list = (value: unknown) =>
 	(Array.isArray(value) ? value : []).map((one) => Object(one) as Loose);
 
@@ -181,6 +182,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			refuse(
 				`the form also runs ${busy.map(({ name }) => (name === 'save' ? 'a copy into another resource' : name)).join(', ')}. Use ${other}.`,
 			);
+		// The value of a field can be anything until the server has checked it.
 		const check = (values: unknown, known: Fields, inside: string) => {
 			for (const [key, value] of Object.entries(Object(values))) {
 				if (!known.has(key))
@@ -188,7 +190,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 						`${inside || 'the form'} has no field ${/^[\w.-]{1,64}$/.test(key) ? JSON.stringify(key) : 'of a name that was given'}. Its fields are ${[...known.keys()].join(', ')}.`,
 					);
 				const own = known.get(key);
-				if (!own) continue;
+				if (!own || own === PLAIN) continue;
 				for (const one of Array.isArray(value) ? value : [value])
 					check(one, own, key);
 			}
@@ -338,6 +340,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 						(one) =>
 							one.name === 'save' &&
 							one.form === name &&
+							// With a resource it stores a copy there, and nothing in this form.
+							!Object(one.settings).resource &&
 							// The server reads a missing list as an empty one, and then never runs it.
 							[one.method]
 								.flat()
@@ -347,7 +351,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 			if (bare.length && withoutSaving !== true)
 				refuse(
-					`${bare.map((name) => (/^[\w./-]{1,64}$/.test(name) ? name : 'a form')).join(', ')} would no longer store entries, as actions has no Save Submission for it with create in method and before in handler. Add one, or set withoutSaving to true if that is meant.`,
+					`${bare.map((name) => (/^[\w./-]{1,64}$/.test(name) ? name : 'a form')).join(', ')} would no longer store entries, as actions has no Save Submission for it with create in method, before in handler and no resource in settings. Add one, or set withoutSaving to true if that is meant.`,
 				);
 			return call({ template });
 		}
@@ -432,6 +436,24 @@ type Fields = Map<string, Fields | undefined>;
 /** The fields of a grid, which has a list of rows. */
 const ROWS = new WeakSet<Fields>();
 const NESTED = new Set(['container', 'datagrid', 'editgrid']);
+/** These hold one text, number or yes, so there is nothing inside them. */
+const SINGLE = new Set([
+	'textfield',
+	'textarea',
+	'number',
+	'currency',
+	'password',
+	'checkbox',
+	'email',
+	'url',
+	'phoneNumber',
+	'datetime',
+	'day',
+	'time',
+	'signature',
+]);
+const PLAIN: Fields = new Map();
+// Components come from the server and have passed no schema, so each is read as open.
 function fields(components: unknown[]) {
 	const keys: Fields = new Map();
 	let password = false;
@@ -445,25 +467,30 @@ function fields(components: unknown[]) {
 		const known = to.get(first);
 		if (more.length) {
 			// This name can hold anything already.
-			if (to.has(first) && !known) return nested;
+			if (to.has(first) && (!known || known === PLAIN)) {
+				to.set(first, undefined);
+				return nested;
+			}
 			const inner: Fields = known ?? new Map();
 			to.set(first, inner);
 			return place(inner, more, nested);
 		}
-		if (!to.has(first)) to.set(first, nested);
-		return known ?? nested;
+		if (known && known !== PLAIN) return known;
+		if (!to.has(first) || known) to.set(first, nested);
+		return nested;
 	};
 	// `to` is where the names go. Nothing is known about what other holders take.
 	const walk = (some: unknown, to?: Fields) => {
-		for (const {
-			key,
-			type,
-			reference,
-			components: own,
-			columns,
-			rows,
-			valueComponent,
-		} of list(some)) {
+		for (const one of list(some)) {
+			const {
+				key,
+				type,
+				reference,
+				components: own,
+				columns,
+				rows,
+				valueComponent,
+			} = one;
 			if (type === 'password') password = true;
 			// Without a reference it is stored in this entry and runs nothing.
 			if (type === 'form' && (reference === undefined || reference))
@@ -471,11 +498,22 @@ function fields(components: unknown[]) {
 			let nested: Fields | undefined = NESTED.has(String(type))
 				? new Map()
 				: undefined;
-			if (nested && type !== 'container') ROWS.add(nested);
 			if (to && typeof key === 'string' && key) {
-				const inner = place(to, key.split('.'), nested);
+				// Several values, a mask with a name and JSON are more than one text.
+				const plain =
+					SINGLE.has(String(type)) &&
+					!one.multiple &&
+					!one.allowMultipleMasks &&
+					one.as !== 'json';
+				const inner = place(
+					to,
+					key.split('.'),
+					nested ?? (plain ? PLAIN : undefined),
+				);
 				if (nested) nested = inner;
 			}
+			// After the lines above, as a name with a dot can have made the map of this grid before.
+			if (nested && type !== 'container') ROWS.add(nested);
 			const held = nested ?? (HOLDERS.has(String(type)) ? undefined : to);
 			walk(own, held);
 			walk(valueComponent ? [valueComponent] : [], undefined);
@@ -488,6 +526,7 @@ function fields(components: unknown[]) {
 	return { keys, password, child };
 }
 
+// A pipeline is open JSON of any depth.
 function writes(value: unknown): boolean {
 	return (
 		typeof value === 'object' &&

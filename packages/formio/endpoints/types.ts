@@ -559,7 +559,7 @@ export const formioEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Has to be true when a form in the template has no Save Submission action, so that it stores nothing.',
+				'Has to be true when a form in the template has no Save Submission action of its own, so that it stores nothing.',
 			),
 	}),
 	'tokens.create': z.strictObject({

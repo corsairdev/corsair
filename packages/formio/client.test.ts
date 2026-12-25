@@ -4,6 +4,7 @@ import { formio } from './index';
 
 const origin = 'https://forms.example.org';
 const options = JSON.stringify({ baseUrl: origin, key: 'long-key' });
+// Mock replies have different shapes, so no single stricter body type fits them all.
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const text = (body: string, status: number) => new Response(body, { status });
 const formId = '6b2e05fb0dc20655197b1bb8';
@@ -441,6 +442,7 @@ test('changes only the values that are given', async () => {
 });
 
 test('keeps the values beside the one that changes in a container', async () => {
+	// What is stored can be an entry, or no entry at all.
 	const update = async (stored: unknown, data: object) => {
 		calls = [];
 		replies = {
@@ -557,6 +559,10 @@ test('finds nothing by a name the form does not have, and says so', async () => 
 			'data.address.zip',
 			'data.items.0.cuont',
 			'data.box.x.y__exists',
+			'data.name.typo__ne',
+			'data.address.city.typo__ne',
+			'data.items.0.count.typo',
+			'data.user.first.typo',
 		]) {
 			replies = {
 				[`GET ${F}`]: json({
@@ -627,6 +633,7 @@ test('imports no form that would lose its entries unless that is said', async ()
 			{ method: undefined },
 			{ handler: ['after'] },
 			{ handler: undefined },
+			{ settings: { resource: 'user' } },
 		].map((odd) => ({
 			a: saved('feedback'),
 			b: { ...saved('two/b'), ...odd },
@@ -635,7 +642,7 @@ test('imports no form that would lose its entries unless that is said', async ()
 		await expect(
 			send(options, 'project.import', { template: { ...template, actions } }),
 		).rejects.toThrow(
-			'two/b would no longer store entries, as actions has no Save Submission for it with create in method and before in handler',
+			'two/b would no longer store entries, as actions has no Save Submission for it with create in method, before in handler and no resource in settings',
 		);
 		await expect(
 			send(options, 'project.import', {
@@ -1091,3 +1098,174 @@ test('validates arguments before any call', async () => {
 		api.submissions.submit({ formId, data: { name: 'Ana' } }),
 	).resolves.toEqual({ data: { name: 'Ana' } });
 });
+
+test('takes a name inside a field that can hold more than one text', async () => {
+	const two = [
+		{ type: 'textfield', key: 'both' },
+		{ type: 'select', key: 'both' },
+	];
+	const dotted = [
+		{ type: 'textfield', key: 'both' },
+		{ type: 'textfield', key: 'both.x' },
+	];
+	const box = [
+		{ type: 'textfield', key: 'both' },
+		{
+			type: 'container',
+			key: 'both',
+			components: [{ type: 'textfield', key: 'x' }],
+		},
+	];
+	for (const components of [
+		[{ type: 'select', key: 'both' }],
+		[{ type: 'textarea', key: 'both', as: 'json' }],
+		[{ type: 'phoneNumber', key: 'both', allowMultipleMasks: true }],
+		[{ type: 'textfield', key: 'both', multiple: true }],
+		...[two, dotted, box].flatMap((some) => [some, [...some].reverse()]),
+	]) {
+		const at = `GET ${S}?data.both.x=a`;
+		replies = {
+			[`GET ${F}`]: json({ ...form, components }),
+			[at]: json([row]),
+		};
+		await expect(
+			send(options, 'submissions.list', {
+				formId,
+				filter: { 'data.both.x': 'a' },
+			}),
+		).resolves.toEqual([row]);
+	}
+	// The next form starts from nothing again.
+	replies = {
+		[`GET ${F}`]: json({
+			...form,
+			components: [{ type: 'email', key: 'mail' }],
+		}),
+	};
+	await expect(
+		send(options, 'submissions.list', {
+			formId,
+			filter: { 'data.mail.x': 'a' },
+		}),
+	).rejects.toThrow('the form has no field mail.x. Its fields are mail.');
+});
+
+test('a value of any shape in a plain field is left to the server', async () => {
+	replies = {
+		[`GET ${F}`]: json(form),
+		[`GET ${F}/action`]: json([store]),
+		[`POST ${S}`]: json(row, 201),
+	};
+	const data = { name: { first: 'Ana' }, age: 3 };
+	await expect(
+		send(options, 'submissions.create', { formId, data }),
+	).resolves.toEqual(row);
+	expect(body(`POST ${S}`)).toEqual({ data });
+});
+
+test('takes a row number of a grid that shares its name with a dotted field', async () => {
+	const grid = {
+		type: 'datagrid',
+		key: 'items',
+		components: [{ type: 'number', key: 'count' }],
+	};
+	const extra = { type: 'textfield', key: 'items.extra' };
+	for (const components of [
+		[grid, extra],
+		[extra, grid],
+	]) {
+		const at = `GET ${S}?data.items.0.count=1`;
+		replies = {
+			[`GET ${F}`]: json({ ...form, components }),
+			[at]: json([row]),
+		};
+		await expect(
+			send(options, 'submissions.list', {
+				formId,
+				filter: { 'data.items.0.count': 1 },
+			}),
+		).resolves.toEqual([row]);
+	}
+});
+
+// As the server gave them: https://github.com/formio/formio
+const listed = {
+	...form,
+	title: 'Contact',
+	name: 'contact',
+	path: 'contact',
+	type: 'form',
+};
+const role = { _id: actionId, title: 'Editor', admin: false, default: false };
+test.each([
+	[
+		'forms.list',
+		{ filter: { type: 'form' }, limit: 5 },
+		'/form?type=form&limit=5',
+		[listed],
+	],
+	['forms.get', { formId }, F, listed],
+	['forms.getFields', { formId }, `${F}/components`, form.components],
+	['forms.listVersions', { formId }, `${F}/v`, [{ ...listed, _vid: 1 }]],
+	[
+		'forms.getVersion',
+		{ formId, version: 2 },
+		`${F}/v/2`,
+		{ ...listed, _vid: 2 },
+	],
+	['submissions.get', { formId, submissionId }, `${S}/${submissionId}`, row],
+	[
+		'submissions.listVersions',
+		{ formId, submissionId },
+		`${S}/${submissionId}/v`,
+		[row],
+	],
+	[
+		'actions.listTypes',
+		{ formId },
+		`${F}/actions`,
+		[{ name: 'email', title: 'Email' }],
+	],
+	[
+		'actions.getType',
+		{ formId, name: 'email' },
+		`${F}/actions/email`,
+		{ name: 'email', title: 'Email', settingsForm: { components: [] } },
+	],
+	['access.get', {}, '/access', { roles: { editor: role }, forms: {} }],
+	['roles.list', {}, '/role', [role]],
+] as const)(
+	'%s asks for the right address and gives the reply back',
+	async (id, args, path, reply) => {
+		replies = {
+			[`GET ${path}`]: json(reply),
+			'GET /role': json([role]),
+			[`GET ${F}/actions/email`]: json({
+				name: 'email',
+				title: 'Email',
+				settingsForm: { components: [] },
+			}),
+		};
+		const { api } = createCorsair({
+			plugins: [
+				formio({
+					baseUrl: origin,
+					key: 'long-key',
+					permissions: { mode: 'open' },
+				}),
+			],
+		}).formio;
+		const [group, name] = id.split('.') as [keyof typeof api, string];
+		// Each operation takes its own arguments, so the call is not typed here.
+		const run = (
+			api[group] as unknown as Record<string, (args: object) => Promise<object>>
+		)[name];
+		await expect(run?.(args)).resolves.toEqual(reply);
+		expect(seen().at(-1)).toBe(`GET ${path}`);
+		expect(
+			calls.every(
+				({ init }) => new Headers(init.headers).get('x-token') === 'long-key',
+			),
+		).toBe(true);
+	},
+);

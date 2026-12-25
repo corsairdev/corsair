@@ -323,7 +323,7 @@ export const routes = {
 		done: ['ok'],
 		riskLevel: 'destructive',
 		description:
-			'Put forms, resources, actions and roles from a template on the server. Those with the same name or path are overwritten, with their fields and access. Each form in the template loses all actions it has on the server, and only those in actions come back: emails, webhooks, and Save Submission, without which a form takes entries and stores nothing. A webhook needs its real address, which project.export hides.',
+			'Put forms, resources, actions and roles from a template on the server. Those with the same name or path are overwritten, with their fields and access. Each form in the template loses all actions it has on the server, and only those in actions come back: emails, webhooks, and Save Submission, without which a form takes entries and stores nothing. One with a resource in its settings stores a copy there and nothing in the form. A webhook needs its real address, which project.export hides.',
 	},
 	'tokens.create': {
 		method: 'GET',

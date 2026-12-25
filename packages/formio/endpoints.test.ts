@@ -139,9 +139,11 @@ it.each(wire)('$id sends $method $path', async (c) => {
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
 		Object.keys(formioEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
+			.filter((id) => !(id in OWN_TEST))
 			.sort(),
 	);
+	const tests = readFileSync(join(__dirname, 'client.test.ts'), 'utf8');
+	for (const name of Object.values(OWN_TEST)) expect(tests).toContain(name);
 });
 
 it('accepts every example in the API reference', () => {
@@ -342,39 +344,45 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 };
 // Names in a path, which can have a space or a sign in them.
 const NAMES: Partial<Record<Id, readonly string[]>> = {};
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'forms.list',
-	'forms.get',
-	'forms.getFields',
-	'forms.delete',
-	'forms.getDraft',
-	'forms.listVersions',
-	'forms.getVersion',
-	'submissions.list',
-	'submissions.get',
-	'submissions.export',
-	'submissions.check',
-	'submissions.create',
-	'submissions.createMany',
-	'submissions.submit',
-	'submissions.update',
-	'submissions.replace',
-	'submissions.replaceMany',
-	'submissions.delete',
-	'submissions.deleteAll',
-	'submissions.listVersions',
-	'actions.listTypes',
-	'actions.getType',
-	'actions.list',
-	'actions.create',
-	'actions.update',
-	'actions.delete',
-	'roles.list',
-	'roles.delete',
-	'access.get',
-	'project.export',
-	'project.import',
-	'tokens.create',
-	'reports.run',
-];
+// These send more than one request, or change what they send. The test of each in client.test.ts:
+const OWN_TEST: Partial<Record<Id, string>> = {
+	'forms.list': '%s asks for the right address and gives the reply back',
+	'forms.get': '%s asks for the right address and gives the reply back',
+	'forms.getFields': '%s asks for the right address and gives the reply back',
+	'forms.delete': 'takes only the OK of the server for a deletion or an import',
+	'forms.getDraft': '%s explains a refusal',
+	'forms.listVersions':
+		'%s asks for the right address and gives the reply back',
+	'forms.getVersion': '%s asks for the right address and gives the reply back',
+	'submissions.list': 'lists entries with filters and paging',
+	'submissions.get': '%s asks for the right address and gives the reply back',
+	'submissions.export': 'exports a file',
+	'submissions.check': 'checks values without saving them',
+	'submissions.create': 'adds an entry after reading the form and its actions',
+	'submissions.createMany':
+		'sends many entries as a list and gives back what failed',
+	'submissions.submit': 'sends an entry with all its actions',
+	'submissions.update': 'changes only the values that are given',
+	'submissions.replace': 'sends an entry with all its actions',
+	'submissions.replaceMany':
+		'does not call a bulk change done when the server lost count',
+	'submissions.delete': 'deletes',
+	'submissions.deleteAll': 'deletes',
+	'submissions.listVersions':
+		'%s asks for the right address and gives the reply back',
+	'actions.listTypes': '%s asks for the right address and gives the reply back',
+	'actions.getType': '%s asks for the right address and gives the reply back',
+	'actions.list': 'keeps the password and the address of a webhook to itself',
+	'actions.create': 'keeps the password and the address of a webhook to itself',
+	'actions.update': 'keeps the password and the address of a webhook to itself',
+	'actions.delete':
+		'takes only the OK of the server for a deletion or an import',
+	'roles.list': '%s asks for the right address and gives the reply back',
+	'roles.delete': 'takes only the OK of the server for a deletion or an import',
+	'access.get': '%s asks for the right address and gives the reply back',
+	'project.export': 'keeps the password and the address of a webhook to itself',
+	'project.import':
+		'imports no form that would lose its entries unless that is said',
+	'tokens.create': 'creates a token for exact paths',
+	'reports.run': 'runs a report that only reads',
+};
