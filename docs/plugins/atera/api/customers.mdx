@@ -1,0 +1,320 @@
+---
+title: "Atera API: Customers"
+sidebarTitle: "Customers"
+description: "Atera API reference for Customers: 7 `atera.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Atera API reference](/plugins/atera/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachment
+
+`customers.addAttachment`
+
+Attach a file to a customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.customers.addAttachment({
+	CustomerId: 312,
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomerId` | `string \| number` | Yes | Customer id |
+| `file` | `string \| object` | Yes | The file, up to 20 MB. Its name needs the extension |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## create
+
+`customers.create`
+
+Add a customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.customers.create({ CustomerName: 'Harbour Dental' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomerName` | `string` | Yes | Name of the customer |
+| `BusinessNumber` | `string \| null` | No | — |
+| `Domain` | `string \| null` | No | — |
+| `Address` | `string \| null` | No | — |
+| `City` | `string \| null` | No | — |
+| `State` | `string \| null` | No | — |
+| `Country` | `string \| null` | No | — |
+| `Phone` | `string \| null` | No | — |
+| `Fax` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `Links` | `string \| null` | No | — |
+| `Longitude` | `number \| null` | No | — |
+| `Latitude` | `number \| null` | No | — |
+| `ZipCodeStr` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## createFolder
+
+`customers.createFolder`
+
+Create a folder for the devices of a customer. Without ThresholdId it takes the threshold profile of the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.customers.createFolder({ Name: 'Front desk', CustomerId: 312 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | — |
+| `CustomerId` | `string \| number` | Yes | Customer id, from customers.list |
+| `ThresholdId` | `string \| number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.atera.api.customers.delete({ customerId: 312 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string \| number` | Yes | Required |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`customers.get`
+
+Get one customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.customers.get({ customerId: 312 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string \| number` | Yes | Required |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomerID` | `string \| number \| null` | No | — |
+| `CustomerName` | `string \| number \| null` | No | — |
+| `CreatedOn` | `string \| number \| null` | No | — |
+| `LastModified` | `string \| number \| null` | No | — |
+| `BusinessNumber` | `string \| number \| null` | No | — |
+| `Domain` | `string \| number \| null` | No | — |
+| `Address` | `string \| number \| null` | No | — |
+| `City` | `string \| number \| null` | No | — |
+| `State` | `string \| number \| null` | No | — |
+| `Country` | `string \| number \| null` | No | — |
+| `Phone` | `string \| number \| null` | No | — |
+| `Fax` | `string \| number \| null` | No | — |
+| `Notes` | `string \| number \| null` | No | — |
+| `Logo` | `string \| number \| null` | No | — |
+| `Links` | `string \| number \| null` | No | — |
+| `Longitude` | `number \| string \| null` | No | — |
+| `Latitude` | `number \| string \| null` | No | — |
+| `ZipCodeStr` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List customers, or those that changed since a day.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+| `FromLastModifiedDate` | `string \| string` | No | Only what changed since this day or time, in the time zone of the account. Such as 2027-01-15 or 2027-01-15T08:30:00 |
+| `SortBy` | `Creation \| LastModified` | No | Sort order. Default is by Creation (CustomerId). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  CustomerID?: string | number | null,
+  CustomerName?: string | number | null,
+  CreatedOn?: string | number | null,
+  LastModified?: string | number | null,
+  BusinessNumber?: string | number | null,
+  Domain?: string | number | null,
+  Address?: string | number | null,
+  City?: string | number | null,
+  State?: string | number | null,
+  Country?: string | number | null,
+  Phone?: string | number | null,
+  Fax?: string | number | null,
+  Notes?: string | number | null,
+  Logo?: string | number | null,
+  Links?: string | number | null,
+  Longitude?: number | string | null,
+  Latitude?: number | string | null,
+  ZipCodeStr?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Change the name, address, phone, domain or notes of a customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.customers.update({ customerId: 312, Phone: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string \| number` | Yes | Required |
+| `CustomerName` | `string \| null` | No | Name of the customer |
+| `BusinessNumber` | `string \| null` | No | — |
+| `Domain` | `string \| null` | No | — |
+| `Address` | `string \| null` | No | — |
+| `City` | `string \| null` | No | — |
+| `State` | `string \| null` | No | — |
+| `Country` | `string \| null` | No | — |
+| `Phone` | `string \| null` | No | — |
+| `Fax` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `Links` | `string \| null` | No | — |
+| `Longitude` | `number \| null` | No | — |
+| `Latitude` | `number \| null` | No | — |
+| `ZipCodeStr` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+

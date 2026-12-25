@@ -1,0 +1,160 @@
+---
+title: "Zammad plugin"
+sidebarTitle: "Overview"
+description: "Work on support tickets in Zammad: search, create, answer and merge them, and manage customers, organizations, time, checklists, automations and the knowledge base."
+---
+
+Use **Zammad** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Zammad, open your profile (bottom left), then Token Access, then Create. Choose the permissions the token may use, such as ticket.agent, and copy it. An administrator may first have to turn on Token Access under System &gt; API. The server address is the one you open Zammad at, such as https://example.zammad.com.
+
+Made for Zammad 7.3 and later. A token acts as the person who made it, within the permissions chosen for it. A ticket has an id and a number, and nearly every operation wants the id. Entries added with articles.addNote stay internal, articles.addPublic shows them to the customer, and articles.sendEmail and tickets.createWithEmail send email. Triggers of the account can still email the customer after any change. Your own fields go into custom_fields by their internal name, which objects.list shows. To receive events, create a webhook with a signature token under Manage &gt; Webhook, use it in a trigger, and enter the same token as webhook_signature. Your own Zammad server can also sign people in with OAuth: add an application under System &gt; API and set authType to oauth_2, with the address of that server as baseUrl.
+
+[Zammad API reference](https://docs.zammad.org/en/latest/api/intro.html)
+
+**What you get:**
+
+- 239 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zammad better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zammad better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zammad better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zammad better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zammad } from '@corsair-dev/zammad';
+
+export const corsair = createCorsair({
+	plugins: [
+		zammad({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Zammad credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+zammad({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+On your Zammad server, add an application under System &gt; API with the redirect URL shown here, and copy its application ID and secret. The app belongs to that one server, so also pass its address to the plugin: `zammad({ authType: "oauth_2", baseUrl: "https://example.zammad.com" })`.
+
+```ts
+zammad({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zammad',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find open tickets**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zammad.api.tickets.search({ query: 'state.name:open', per_page: 20 });
+```
+
+
+**Leave a note for the team**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zammad.api.articles.addNote({ ticket_id: '5', body: 'Sam called, the address is right.' });
+```
+
+
+See the full list on the [API](/plugins/zammad/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zammad/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zammad/api">
+    Every `zammad.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zammad/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

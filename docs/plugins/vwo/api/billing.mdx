@@ -1,0 +1,130 @@
+---
+title: "VWO API: Billing"
+sidebarTitle: "Billing"
+description: "VWO API reference for Billing: 3 `vwo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VWO API reference](/plugins/vwo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`billing.get`
+
+Get the payment method and billing address of the VWO account.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.billing.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  paymentProcessor?: string | number | null,
+  customerName?: string | number | null,
+  billingAddress?: string | number | null,
+  paymentMethod?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoice
+
+`billing.getInvoice`
+
+Download the invoice of one billing period as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.billing.getInvoice({ 'billing-cycle': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing-cycle` | `number` | Yes | Billing period ID, from billing.listCycles |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## listCycles
+
+`billing.listCycles`
+
+List the billing periods with plan, visitors allowed and visitors used.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.billing.listCycles({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  visitorsAllowed?: number | string | null,
+  visitorsUsed?: number | string | null,
+  plan?: JsonValue | null,
+  isCurrent?: boolean | number | string | null,
+  usages?: JsonValue | null,
+  invoice?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

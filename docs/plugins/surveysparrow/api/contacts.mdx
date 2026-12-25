@@ -1,0 +1,480 @@
+---
+title: "SurveySparrow API: Contacts"
+sidebarTitle: "Contacts"
+description: "SurveySparrow API reference for Contacts: 9 `surveysparrow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a contact. The account's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.contacts.create({
+	body: { full_name: 'Jane Doe', email: 'jane@example.com', mobile: '+16534527830' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  full_name?: string,
+  email?: string,
+  phone?: string,
+  mobile?: string,
+  job_title?: string,
+  contact_type?: contact | employee,
+  referenceId?: string | number,
+  unique_id?: string | number,
+  unsubscribed?: true,
+  unsubscribe_text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  full_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  job_title?: string | null,
+  contact_type?: string | null,
+  referenceId?: string | number | null,
+  unique_id?: string | number | null,
+  unsubscribed?: boolean | null,
+  unsubscribe_text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`contacts.createMany`
+
+Create several contacts at once and add them to lists. If a recurring share uses such a list, they can get its survey. Runs in the background: check contacts.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed. The account's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.contacts.createMany({
+	body: [{
+		full_name: 'Jane Doe',
+		email: 'jane@example.com',
+		mobile: '+16534527830',
+		contact_list_ids: [12],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  full_name?: string,
+  email?: string,
+  phone?: string,
+  mobile?: string,
+  job_title?: string,
+  contact_type?: contact | employee,
+  contact_list_ids?: number[],
+  referenceId?: string | number,
+  unique_id?: string | number,
+  unsubscribed?: true,
+  unsubscribe_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `token` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.contacts.get({ id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | contact id of a particular contact |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## getBatch
+
+`contacts.getBatch`
+
+See how a batch of new contacts went.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.contacts.getBatch({ token: '9f8b7c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| number` | Yes | Token to get the batch contact creation status |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts. Search all their properties, or filter by list, status or date. For more, raise page while has_next_page is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.contacts.list({
+	type: 'active',
+	search: 'jane',
+	limit: 50,
+	'created_date.gte': '2026-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string \| number` | No | Contact List Id |
+| `type` | `unsubscribed \| active \| bounced` | No | Filters type of contact |
+| `search` | `string` | No | Search string which will search all the properties of a contact for a matching value |
+| `limit` | `number` | No | Number of records you would like in a request |
+| `page` | `number` | No | Page of results |
+| `contact_type` | `contact \| employee` | No | Type of contact |
+| `created_date.gte` | `string \| string` | No | Filter contacts created after the given date |
+| `created_date.lte` | `string \| string` | No | Filter contacts created before the given date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_next_page` | `boolean \| null` | No | — |
+| `data` | `(string \| null)[]` | Yes | — |
+
+
+
+---
+
+## listRecentlySurveyed
+
+`contacts.listRecentlySurveyed`
+
+Find out which people were sent a survey in the last days, before you send another one.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.contacts.listRecentlySurveyed({
+	body: {
+		days: 30,
+		contacts: [{ email: 'jane@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  days: number,
+  survey_id?: string | number,
+  channel_id?: string | number,
+  contacts: {
+    email?: string,
+    mobile?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  mobile?: string | null,
+  last_shared_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  email?: string | null,
+  mobile?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`contacts.remove`
+
+Delete a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.contacts.remove({ id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the contact to be deleted |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setSubscription
+
+`contacts.setSubscription`
+
+Unsubscribe a contact from emails, or subscribe them again. Only subscribe someone who agreed to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.contacts.setSubscription({
+	id: 1001,
+	body: { unsubscribed: true, unsubscribe_text: 'Asked by phone' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the contact to be updated |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  unsubscribed: boolean,
+  unsubscribe_text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  active?: boolean | null,
+  unsubscribed?: boolean | null,
+  unsubscribed_at?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  jobTitle?: string | null,
+  contactLists?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change the details of a contact. To unsubscribe or subscribe them, use contacts.setSubscription. SurveySparrow doesn't say what happens to fields you leave out, so read the contact first and check it afterwards.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.contacts.update({
+	id: 1001,
+	body: { job_title: 'Manager' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the contact to be updated |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  full_name?: string,
+  email?: string,
+  phone?: string,
+  mobile?: string,
+  job_title?: string,
+  referenceId?: string | number,
+  unique_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  active?: boolean | null,
+  unsubscribed?: boolean | null,
+  unsubscribed_at?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  jobTitle?: string | null,
+  contactLists?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,303 @@
+displayName: SlickText
+domain: slicktext.com
+description: 'Run text message marketing with SlickText: contacts, lists, campaigns, keywords, links, workflows
+  and the shared inbox.'
+category: chat
+readmeAuthLine: In SlickText, click the dots beside your name at the bottom left, then Settings > API & Webhooks
+  > API Keys > Create API Key. SlickText shows the key only once, so copy it right away.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: From Settings > API & Webhooks > API Keys
+  check:
+    op: brand.get
+overviewNote: 'In SlickText, click the dots beside your name at the bottom left, then Settings > API & Webhooks
+  > API Keys > Create API Key. SlickText shows the key only once, so copy it right away.
+
+
+  A key belongs to one brand, and brand_id can be left out: the plugin then looks it up with one more request. Accounts
+  at www.slicktext.com/dashboard use the old API and do not work here. Lists give 50 entries at a time; go on with
+  offset while pagingData.hasMore is true or, when a reply has no pagingData, until a page is empty. Filters match
+  exactly. Contacts have one of four opt-in statuses, and only subscribed ones get campaigns, so subscribing has
+  operations of its own. A campaign goes to lists and segments. campaigns.createDraft only saves it, and campaigns.send
+  texts everyone at once. Values of your own contact fields go into custom_fields by internal_name. To receive events,
+  create a webhook under Settings > API & Webhooks > Webhooks, choose the events, and enter the secret of that webhook
+  as webhook_signature.
+
+
+  [SlickText API reference](https://api.slicktext.com/docs/v2/overview)'
+examples:
+  read:
+    path: contacts.list
+    title: Find subscribed contacts
+    args:
+      opt_in_status: subscribed
+      limit: 50
+  write:
+    path: campaigns.createDraft
+    title: Save a campaign as a draft
+    args:
+      name: Sale
+      body: This weekend only, 20% off everything in store.
+      contact_list_ids:
+      - '21'
+apiExamples:
+  brand.get:
+    args: {}
+  brand.getUsage:
+    args: {}
+  campaigns.list:
+    args: {}
+  campaigns.createDraft:
+    args:
+      name: Send From API
+      body: Welcome to ACME
+  campaigns.createAndSchedule:
+    args:
+      name: Send From API
+      body: Welcome to ACME
+      scheduled: '2027-01-15 10:00:00'
+      contact_list_ids:
+      - '21'
+  campaigns.createAndSend:
+    args:
+      name: Send From API
+      body: Welcome to ACME
+      contact_list_ids:
+      - '21'
+  campaigns.get:
+    args:
+      id: '5'
+  campaigns.update:
+    args:
+      id: '5'
+      name: Send From API
+  campaigns.schedule:
+    args:
+      id: '5'
+      scheduled: '2027-01-15 10:00:00'
+  campaigns.send:
+    args:
+      id: '5'
+  campaigns.moveToDraft:
+    args:
+      id: '5'
+  campaigns.delete:
+    args:
+      id: '5'
+  contacts.list:
+    args: {}
+  contacts.create:
+    args:
+      mobile_number: '+16155553338'
+  contacts.createWithOptInText:
+    args:
+      mobile_number: '+16155553338'
+  contacts.createSubscribed:
+    args:
+      mobile_number: '+16155553338'
+  contacts.get:
+    args:
+      id: '5320593'
+  contacts.update:
+    args:
+      id: '5320593'
+      first_name: Marty
+  contacts.setMobileNumber:
+    args:
+      id: '5320593'
+      mobile_number: '+16155553338'
+  contacts.setOptInStatus:
+    args:
+      id: '5320593'
+      opt_in_status: unsubscribed
+  contacts.delete:
+    args:
+      id: '5'
+  customFields.list:
+    args: {}
+  customFields.create:
+    args:
+      name: New Custom Field Name
+      data_type: string
+  customFields.get:
+    args:
+      id: '5'
+  customFields.update:
+    args:
+      id: '5'
+      name: New Custom Field Name
+  customFields.delete:
+    args:
+      id: '5'
+  keywords.list:
+    args: {}
+  keywords.get:
+    args:
+      id: '5'
+  keywords.delete:
+    args:
+      id: '5'
+  lists.list:
+    args: {}
+  lists.create:
+    args:
+      name: Join
+  lists.get:
+    args:
+      id: '5'
+  lists.update:
+    args:
+      id: '5'
+      name: Join
+  lists.delete:
+    args:
+      id: '5'
+  lists.countContacts:
+    args:
+      id: '5'
+  lists.listContacts:
+    args:
+      id: '5'
+  lists.addContacts:
+    args:
+      contacts:
+      - contact_id: '1111'
+        lists:
+        - '1000'
+      - contact_id: '2222'
+        lists:
+        - '1000'
+        - '1001'
+  lists.removeContacts:
+    args:
+      contacts:
+      - contact_id: '1111'
+        lists:
+        - '1000'
+      - contact_id: '2222'
+        lists:
+        - '1000'
+        - '1001'
+  segments.list:
+    args: {}
+  segments.get:
+    args:
+      id: '5'
+  segments.update:
+    args:
+      id: '5'
+      name: New Contacts
+  segments.delete:
+    args:
+      id: '5'
+  segments.countContacts:
+    args:
+      id: '5'
+  segments.listContacts:
+    args:
+      id: '5'
+  messages.list:
+    args: {}
+  links.list:
+    args: {}
+  links.create:
+    args:
+      name: SlickText
+      url: https://example.org/sale
+  links.get:
+    args:
+      id: '5'
+  links.update:
+    args:
+      id: '5'
+      name: SlickText
+  links.delete:
+    args:
+      id: '5'
+  popups.list:
+    args: {}
+  popups.get:
+    args:
+      id: '5'
+  popups.update:
+    args:
+      id: '5'
+      name: Updated Popup
+  popups.setActive:
+    args:
+      id: '5'
+      active: 1
+  popups.delete:
+    args:
+      id: '5'
+  workflows.list:
+    args: {}
+  workflows.get:
+    args:
+      id: '5'
+  workflows.update:
+    args:
+      id: '5'
+      name: Welcome Series
+  workflows.setEntryRule:
+    args:
+      id: '5'
+      entry_rule: onceInTime
+      entry_rule_time_value: 30
+      entry_rule_time_unit: day
+  workflows.setActive:
+    args:
+      id: '5'
+      active: 1
+  workflows.delete:
+    args:
+      id: '5'
+  conversations.list:
+    args: {}
+  conversations.get:
+    args:
+      id: 6744a2ba587c8f2cf4028786
+  conversations.update:
+    args:
+      id: 6744a2ba587c8f2cf4028786
+      _assigned_to_user_id: '3333'
+  inboxTags.list:
+    args: {}
+  inboxTags.get:
+    args:
+      id: '5'
+  inboxTags.update:
+    args:
+      id: '5'
+      name: Nashville
+  inboxTags.delete:
+    args:
+      id: '5'
+  analytics.countContacts:
+    args: {}
+  analytics.getContactGrowth:
+    args: {}
+  analytics.getContactChanges:
+    args: {}
+  analytics.getOptInChanges:
+    args: {}
+  analytics.getCampaigns:
+    args: {}
+  analytics.getCampaign:
+    args:
+      campaign_id: '123'
+  analytics.getMessages:
+    args: {}
+  analytics.getCredits:
+    args: {}
+  analytics.getInboxUsers:
+    args: {}
+  analytics.getInboxTags:
+    args: {}
+  analytics.getWorkflow:
+    args:
+      id: '5'

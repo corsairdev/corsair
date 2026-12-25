@@ -1,0 +1,4524 @@
+{
+  "id": "rescuetime",
+  "displayName": "RescueTime",
+  "description": "Read how you spend your time in RescueTime, start focus sessions, log offline time and keep timesheets, goals and alerts.",
+  "npmPackageName": "@corsair-dev/rescuetime",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 139,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "analytics",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "users.me"
+    }
+  },
+  "api": [
+    {
+      "path": "rescuetime.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Get the account settings on what RescueTime records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, window_titles_enabled?: boolean | null, global_ignore_entity_kind_adult?: boolean | null }[] | { id: string | number, window_titles_enabled?: boolean | null, global_ignore_entity_kind_adult?: boolean | null }"
+      }
+    },
+    {
+      "path": "rescuetime.api.accounts.setBeta",
+      "shortPath": "accounts.setBeta",
+      "description": "Join or leave the beta features.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ opt: in | out }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "window_titles_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "global_ignore_entity_kind_adult",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.accounts.startRecording",
+      "shortPath": "accounts.startRecording",
+      "description": "Record more private activity from now on: the title of every window, which can hold names of documents, emails and chats, or the time on adult sites.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Account ID, from accounts.get."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ account: { window_titles_enabled?: true, global_ignore_entity_kind_adult?: false } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "window_titles_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "global_ignore_entity_kind_adult",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.accounts.update",
+      "shortPath": "accounts.update",
+      "description": "Stop recording window titles, or leave adult content out of the log. To record more, use accounts.startRecording.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Account ID, from accounts.get."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ account: { window_titles_enabled?: false, global_ignore_entity_kind_adult?: true } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "window_titles_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "global_ignore_entity_kind_adult",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.alerts.create",
+      "shortPath": "alerts.create",
+      "description": "Create an alert that tells you in the RescueTime app when you spent a set time on something. It blocks nothing and sends no email: use alerts.createBlocking for that.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alert: { taxonomy_id: number, taxon_id: number, amount: number, schedule_id?: number, is_blocking: 0, via_client?: boolean, via_email: false, message?: string, display_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.alerts.createBlocking",
+      "shortPath": "alerts.createBlocking",
+      "description": "Create an alert that blocks distracting apps and sites, or emails you, each time you reach the limit. RescueTime documents no call that ends such a block early.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alert: { taxonomy_id: number, taxon_id: number, amount: number, schedule_id?: number, is_blocking?: number, via_client?: boolean, via_email?: boolean, message?: string, display_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "List your alerts. Alerts that belong to a goal are not included.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.alerts.listTriggered",
+      "shortPath": "alerts.listTriggered",
+      "description": "List the alerts that went off lately, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": true,
+            "type": "number",
+            "description": "Only this alert."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.alerts.remove",
+      "shortPath": "alerts.remove",
+      "description": "Delete an alert.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Alert ID, from alerts.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.alerts.update",
+      "shortPath": "alerts.update",
+      "description": "Change an alert, or switch its blocking or email off. If the alert blocks or sends email, a new limit, target or schedule needs alerts.updateBlocking: this call checks the alert first and refuses.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Alert ID, from alerts.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alert: { taxonomy_id?: number, taxon_id?: number, amount?: number, schedule_id?: number, is_blocking?: 0, via_client?: boolean, via_email?: false, message?: string, display_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.alerts.updateBlocking",
+      "shortPath": "alerts.updateBlocking",
+      "description": "Change an alert so that it blocks distracting apps and sites, or emails you, each time you reach the limit. RescueTime documents no call that ends such a block early.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Alert ID, from alerts.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alert: { taxonomy_id?: number, taxon_id?: number, amount?: number, schedule_id?: number, is_blocking?: number, via_client?: boolean, via_email?: boolean, message?: string, display_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.calendar.getEvent",
+      "shortPath": "calendar.getEvent",
+      "description": "Get one calendar event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event ID, from calendar.listEvents."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.calendar.listEvents",
+      "shortPath": "calendar.listEvents",
+      "description": "List events from the calendars connected to RescueTime. Today if you name no period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "One whole day in your time zone."
+          },
+          {
+            "key": "dt_start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dt_end",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.calendar.listMeetings",
+      "shortPath": "calendar.listMeetings",
+      "description": "List only the calendar events that are meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "One whole day in your time zone."
+          },
+          {
+            "key": "dt_start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dt_end",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.categories.get",
+      "shortPath": "categories.get",
+      "description": "Get one of the categories of activities, such as Software Development, with their productivity score.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID, from categories.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "List the categories of activities, such as Software Development, with their productivity score.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.archive",
+      "shortPath": "clients.archive",
+      "description": "Hide a client and keep its history. In an organization it is hidden for everyone who uses it. Undo it with clients.restore.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Client ID, from clients.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.assignTeams",
+      "shortPath": "clients.assignTeams",
+      "description": "Set which teams can use an organization client. The list replaces the old one, and an empty list takes everyone off. For managers and administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Client ID, from clients.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ team_ids: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.assignUsers",
+      "shortPath": "clients.assignUsers",
+      "description": "Set which users can use an organization client. The list replaces the old one, and an empty list takes everyone off. For managers and administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Client ID, from clients.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_ids: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.create",
+      "shortPath": "clients.create",
+      "description": "Create a client. In an organization it belongs to the organization unless personal is true.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timesheets_client: { name: string, billable?: boolean, rate?: number, currency?: string, target_seconds?: number, target_start_time?: string, target_end_time?: string, details?: { notes?: string } }, personal?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.get",
+      "shortPath": "clients.get",
+      "description": "Get one client.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Client ID, from clients.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.linkProject",
+      "shortPath": "clients.linkProject",
+      "description": "Put a personal project under a personal client.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Client ID, from clients.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "List clients. Only your personal ones unless you ask for include_teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_teams",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also include those of your organization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.remove",
+      "shortPath": "clients.remove",
+      "description": "Permanently delete a client. clients.archive hides it and keeps the history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Client ID, from clients.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.restore",
+      "shortPath": "clients.restore",
+      "description": "Bring back an archived client.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Client ID, from clients.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.clients.update",
+      "shortPath": "clients.update",
+      "description": "Change the name, rate or other details of a client. In an organization it changes for everyone who uses it. RescueTime doesn't say whether time already logged gets a new rate. details may be replaced whole, so read the client first and send all of it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Client ID, from clients.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timesheets_client: { name?: string, billable?: boolean, rate?: number, currency?: string, target_seconds?: number, target_start_time?: string, target_end_time?: string, details?: { notes?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.dailySummaries.list",
+      "shortPath": "dailySummaries.list",
+      "description": "Get one summary for each day of a period, with productive and distracting time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "verbose",
+            "optional": true,
+            "type": "boolean",
+            "description": "Get every number of the day."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.dailySummaries.listFeed",
+      "shortPath": "dailySummaries.listFeed",
+      "description": "Get the last two weeks day by day, with the productivity pulse and hours and percentages per category. Today is not included.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, date: string, productivity_pulse?: number | null, total_hours?: number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.data.query",
+      "shortPath": "data.query",
+      "description": "Ask how time was spent, by category, app, site, document or productivity, for any period. rows holds the numbers, and row_headers names their columns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "perspective",
+            "optional": true,
+            "type": "rank | interval",
+            "description": "rank sorts by time spent, interval goes along the calendar."
+          },
+          {
+            "key": "resolution_time",
+            "optional": true,
+            "type": "month | week | day | hour | minute",
+            "description": "Size of each step with interval. minute means five minutes."
+          },
+          {
+            "key": "restrict_begin",
+            "optional": true,
+            "type": "string",
+            "description": "First day."
+          },
+          {
+            "key": "restrict_end",
+            "optional": true,
+            "type": "string",
+            "description": "Last day."
+          },
+          {
+            "key": "restrict_kind",
+            "optional": true,
+            "type": "overview | category | activity | productivity | efficiency | document",
+            "description": "What to group by: top-level groups, categories, apps and sites, productivity, or single documents and pages. efficiency only works with interval."
+          },
+          {
+            "key": "restrict_thing",
+            "optional": true,
+            "type": "string",
+            "description": "Only this group, category, app or site, by its exact name. A site goes without www."
+          },
+          {
+            "key": "restrict_thingy",
+            "optional": true,
+            "type": "string",
+            "description": "Only this document or page inside restrict_thing."
+          },
+          {
+            "key": "restrict_source_type",
+            "optional": true,
+            "type": "computers | mobile | offline"
+          },
+          {
+            "key": "restrict_schedule_id",
+            "optional": true,
+            "type": "number",
+            "description": "Only time inside this schedule, from schedules.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "row_headers",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "JsonValue[][]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.devices.get",
+      "shortPath": "devices.get",
+      "description": "Get one device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Device ID, from devices.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List the devices that logged time in the last 90 days, or all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "all",
+            "optional": true,
+            "type": "boolean",
+            "description": "Every device ever connected."
+          },
+          {
+            "key": "active_since",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.deviceTypes.list",
+      "shortPath": "deviceTypes.list",
+      "description": "List the kinds of devices RescueTime runs on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.events.create",
+      "shortPath": "events.create",
+      "description": "Log your own event next to your time, such as a milestone.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_client_event: { event_description: string, start_time?: string | number, duration?: number, details?: Record<string, JsonValue> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get one event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event ID, from events.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.events.list",
+      "shortPath": "events.list",
+      "description": "List events that apps logged today, such as focus_session_started.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_description",
+            "optional": true,
+            "type": "string",
+            "description": "Only this kind of event."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.events.update",
+      "shortPath": "events.update",
+      "description": "Change the details or length of an event. Details you send replace all the old ones, so read the event first and send what should stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event ID, from events.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_client_event: { details?: Record<string, JsonValue>, duration?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.extraWork.create",
+      "shortPath": "extraWork.create",
+      "description": "Log time on top of what the computer logged at that moment. For time that should replace it, use offlineTime.add. An entry with the same start and name is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ labeled_time_extra_work: { name: string, start_time: string | number, duration: number, extra?: Record<string, JsonValue> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.extraWork.list",
+      "shortPath": "extraWork.list",
+      "description": "List extra work: time counted on top of what the computer logged. Today if you name no period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "One whole day in your time zone, such as 2026-04-15."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number",
+            "description": "Start of the period. Today if you name no period."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number",
+            "description": "End of the period. The end of the start day if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, start_time?: string | number | null, duration?: number | null, extra?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.extraWork.remove",
+      "shortPath": "extraWork.remove",
+      "description": "Delete an extra work entry.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.extraWork.update",
+      "shortPath": "extraWork.update",
+      "description": "Change the length or details of extra work. Details you send replace all the old ones, so read the entry first and send what should stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ labeled_time_extra_work: { duration?: number, extra?: Record<string, JsonValue> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.finalizedDays.list",
+      "shortPath": "finalizedDays.list",
+      "description": "List the days whose timesheet is final.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.finalizedDays.listRange",
+      "shortPath": "finalizedDays.listRange",
+      "description": "List the final days in a period, for yourself or for someone you manage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "number",
+            "description": "User you manage, from organizations.listManagedUsers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.finalizedDays.set",
+      "shortPath": "finalizedDays.set",
+      "description": "Finalize the timesheet of a day, which locks its project time, or open it again.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ date: string, finalized: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focus.clear",
+      "shortPath": "focus.clear",
+      "description": "Reset a focus state that got stuck, whatever is running.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focus.countBuddies",
+      "shortPath": "focus.countBuddies",
+      "description": "Count how many RescueTime users are focusing right now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "focus_buddy_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "zone_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "session_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focus.extendSession",
+      "shortPath": "focus.extendSession",
+      "description": "Make the running session longer. A strict session keeps blocking for the longer time, with nothing you can unblock. Send the new total length, not the extra time. The most is 8 hours.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ new_duration: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focus.getState",
+      "shortPath": "focus.getState",
+      "description": "See whether a focus session or zone is running now. An empty list means neither.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.focus.startSession",
+      "shortPath": "focus.startSession",
+      "description": "Start a focus session on your devices now. Distracting apps and sites are blocked unless you say no, and you can still end it early. It can't start while another session runs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ duration?: number, is_timer?: boolean, label_name?: string, location_name?: string, block_apps_sites?: boolean, block_comms?: boolean, v2_project_id?: number, task_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focus.startStrictSession",
+      "shortPath": "focus.startStrictSession",
+      "description": "Start a focus session that allows no unblocking. RescueTime doesn't say whether it can be ended early. The most is 8 hours.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ duration: number, label_name?: string, location_name?: string, block_apps_sites?: boolean, block_comms?: boolean, v2_project_id?: number, task_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focus.startZone",
+      "shortPath": "focus.startZone",
+      "description": "Start a focus zone, a light do-not-disturb time. It can't start while a session runs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ duration?: number, block_apps_sites?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focus.stopSession",
+      "shortPath": "focus.stopSession",
+      "description": "Stop the running session. One stopped very early is thrown away, others are kept with their real length. RescueTime also cleans up project time linked to the session, which can change a timesheet. It doesn't say whether a strict session can be stopped.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "focus_session",
+            "optional": true,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focusSessions.complete",
+      "shortPath": "focusSessions.complete",
+      "description": "Mark a session as completed or not.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string | number, completed?: boolean, mobile_distractions?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focusSessions.create",
+      "shortPath": "focusSessions.create",
+      "description": "Add a focus session to your history. This starts nothing: use focus.startSession for that.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ labeled_time_focus_session: { start_time: string | number, duration: number, name?: string, extra?: Record<string, JsonValue> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focusSessions.list",
+      "shortPath": "focusSessions.list",
+      "description": "List focus sessions. Today if you name no period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "One whole day in your time zone, such as 2026-04-15."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number",
+            "description": "Start of the period. Today if you name no period."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number",
+            "description": "End of the period. The end of the start day if you leave it out."
+          },
+          {
+            "key": "timer_completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send false to include timers that still run."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, start_time?: string | number | null, duration?: number | null, extra?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.focusSessions.listEnded",
+      "shortPath": "focusSessions.listEnded",
+      "description": "List focus sessions that ended lately, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.focusSessions.listStarted",
+      "shortPath": "focusSessions.listStarted",
+      "description": "List focus sessions that started lately, newest first, with their planned minutes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.focusSessions.remove",
+      "shortPath": "focusSessions.remove",
+      "description": "Delete a focus session from your history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Start time of the session, as the list returned it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.focusSessions.setDistractions",
+      "shortPath": "focusSessions.setDistractions",
+      "description": "Record how often the phone distracted you in a session.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string | number, mobile_distractions: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focusSessions.setLocation",
+      "shortPath": "focusSessions.setLocation",
+      "description": "Set where a session took place.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string | number, location_name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.focusSessions.update",
+      "shortPath": "focusSessions.update",
+      "description": "Change the length or details of a past session. Details you send replace all the old ones, its project and task included, so read the session first and send what should stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Start time of the session, as the list returned it."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ labeled_time_focus_session: { duration?: number, extra?: Record<string, JsonValue> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.goals.create",
+      "shortPath": "goals.create",
+      "description": "Set a goal to spend more or less time on something. Free accounts can have only a few.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ goal: { taxonomy_id: number, taxon_id: number, is_more: boolean, amount_seconds: number, schedule_id?: number, is_dynamic?: boolean, description?: string, alert_params?: { taxonomy_id?: number, taxon_id?: number, amount?: number, schedule_id?: number, is_blocking: 0, via_client?: boolean, via_email: false, message?: string, display_name?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.goals.list",
+      "shortPath": "goals.list",
+      "description": "List your goals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.goals.remove",
+      "shortPath": "goals.remove",
+      "description": "Delete a goal.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Goal ID, from goals.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.goals.update",
+      "shortPath": "goals.update",
+      "description": "Change a goal. If the goal has an alert that blocks, it may block sooner.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Goal ID, from goals.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ goal: { taxonomy_id?: number, taxon_id?: number, is_more?: boolean, amount_seconds?: number, schedule_id?: number, is_dynamic?: boolean, description?: string, alert_params?: { taxonomy_id?: number, taxon_id?: number, amount?: number, schedule_id?: number, is_blocking: 0, via_client?: boolean, via_email: false, message?: string, display_name?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.highlights.create",
+      "shortPath": "highlights.create",
+      "description": "Add a daily highlight, a line on what you got done. The API has no call to delete it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "highlight_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Label that groups highlights, such as check-in."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.highlights.list",
+      "shortPath": "highlights.list",
+      "description": "List the daily highlights you wrote lately.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.notifications.count",
+      "shortPath": "notifications.count",
+      "description": "Count your read and unread notifications.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "read",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "unread",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.notifications.create",
+      "shortPath": "notifications.create",
+      "description": "Put a notification for yourself in RescueTime.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ web_notification: { content: { subject: string, body?: string, cta_url?: string, cta_text?: string, tags?: string[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.notifications.get",
+      "shortPath": "notifications.get",
+      "description": "Get one notification.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Notification ID, from notifications.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "List your current notifications, or only the read or unread ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "read | unread"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.notifications.mark",
+      "shortPath": "notifications.mark",
+      "description": "Mark a notification as read, unread or dismissed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Notification ID, from notifications.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ web_notification: { read_at?: string | null, dismissed_at?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.notifications.remove",
+      "shortPath": "notifications.remove",
+      "description": "Permanently delete a notification. notifications.mark can dismiss it instead.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Notification ID, from notifications.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.offlineTime.add",
+      "shortPath": "offlineTime.add",
+      "description": "Log time away from the computer. It replaces what the computer logged at that moment. If the day already has an entry with this name, the time is added to it, so don't send it twice.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "focus | meeting | other",
+            "description": "What the time was: focused work, a meeting or anything else."
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Start with a time zone, such as 2026-04-15T14:00:00-07:00."
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number",
+            "description": "Length in seconds."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the entry, such as Client Review."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.offlineTime.get",
+      "shortPath": "offlineTime.get",
+      "description": "Get one entry of offline time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "focus | meeting | other",
+            "description": "What the time was: focused work, a meeting or anything else."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.offlineTime.list",
+      "shortPath": "offlineTime.list",
+      "description": "List time logged away from the computer. Today if you name no period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "focus | meeting | other",
+            "description": "What the time was: focused work, a meeting or anything else."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "One whole day in your time zone, such as 2026-04-15."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number",
+            "description": "Start of the period. Today if you name no period."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number",
+            "description": "End of the period. The end of the start day if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, start_time?: string | number | null, duration?: number | null, extra?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.offlineTime.remove",
+      "shortPath": "offlineTime.remove",
+      "description": "Delete an offline time entry.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "focus | meeting | other",
+            "description": "What the time was: focused work, a meeting or anything else."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.offlineTime.update",
+      "shortPath": "offlineTime.update",
+      "description": "Change the length or details of an offline time entry. Details you send replace all the old ones, so read the entry first and send what should stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "focus | meeting | other",
+            "description": "What the time was: focused work, a meeting or anything else."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get your organization, its plan and your role in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.organizations.listManagedTeams",
+      "shortPath": "organizations.listManagedTeams",
+      "description": "List the teams you manage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.organizations.listManagedUsers",
+      "shortPath": "organizations.listManagedUsers",
+      "description": "List the people in the teams you manage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.organizations.listTeamMembers",
+      "shortPath": "organizations.listTeamMembers",
+      "description": "List the members of a team you manage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Team ID, from organizations.listManagedTeams."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.organizations.listTeams",
+      "shortPath": "organizations.listTeams",
+      "description": "List the teams you are in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.overrides.get",
+      "shortPath": "overrides.get",
+      "description": "Get one of your changed apps or sites.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Override ID, from overrides.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.overrides.list",
+      "shortPath": "overrides.list",
+      "description": "List the apps and sites whose category or score you changed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.overrides.remove",
+      "shortPath": "overrides.remove",
+      "description": "Drop an override, so the app or site gets its usual category and score again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Override ID, from overrides.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.overrides.set",
+      "shortPath": "overrides.set",
+      "description": "Give an app or site your own category or productivity score. An override it already has is changed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ profile_entity: { entity_id: number, sub_entity_id?: number, category_id?: number | null, score?: number | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.overrides.update",
+      "shortPath": "overrides.update",
+      "description": "Change the category or score of an override.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Override ID, from overrides.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ profile_entity: { category_id?: number | null, score?: number | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.overviews.get",
+      "shortPath": "overviews.get",
+      "description": "Get one of the top-level groups of categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID, from overviews.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.overviews.list",
+      "shortPath": "overviews.list",
+      "description": "List the top-level groups of categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.productivities.list",
+      "shortPath": "productivities.list",
+      "description": "List the five productivity levels, from very productive to very distracting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.addTask",
+      "shortPath": "projects.addTask",
+      "description": "Make an existing task available on a project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ task_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.archive",
+      "shortPath": "projects.archive",
+      "description": "Hide a project and keep its history. In an organization it is hidden for everyone who uses it. Undo it with projects.restore.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.assignTeams",
+      "shortPath": "projects.assignTeams",
+      "description": "Set which teams can use an organization project. The list replaces the old one, and an empty list takes everyone off. For managers and administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ team_ids: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.assignUsers",
+      "shortPath": "projects.assignUsers",
+      "description": "Set which users can use an organization project. The list replaces the old one, and an empty list takes everyone off. For managers and administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_ids: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a project. In an organization it belongs to the organization unless personal is true.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ v2_project: { name: string, timesheets_client_id?: number | null, billable?: boolean, rate?: number, currency?: string, target_seconds?: number, target_start_time?: string, target_end_time?: string, details?: { notes?: string[], color?: string } }, personal?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.createTask",
+      "shortPath": "projects.createTask",
+      "description": "Create a new task on a project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ task: { name: string, details?: Record<string, JsonValue> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get one project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects. Only your personal ones unless you ask for include_teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_teams",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also include those of your organization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.remove",
+      "shortPath": "projects.remove",
+      "description": "Permanently delete a project. projects.archive hides it and keeps the history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.removeClient",
+      "shortPath": "projects.removeClient",
+      "description": "Take a project off its client. Both stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.removeTask",
+      "shortPath": "projects.removeTask",
+      "description": "Take a task off a project. The task itself stays.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ task_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.restore",
+      "shortPath": "projects.restore",
+      "description": "Bring back an archived project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Change the name, rate or other details of a project. In an organization it changes for everyone who uses it. RescueTime doesn't say whether time already logged gets a new rate. details may be replaced whole, so read the project first and send all of it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project ID, from projects.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ v2_project: { name?: string, timesheets_client_id?: number | null, billable?: boolean, rate?: number, currency?: string, target_seconds?: number, target_start_time?: string, target_end_time?: string, details?: { notes?: string[], color?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projectTimes.create",
+      "shortPath": "projectTimes.create",
+      "description": "Log time on a project. An entry with the same start and project is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project_id: number, task_id?: number, start_time: string, end_time: string, extra?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projectTimes.list",
+      "shortPath": "projectTimes.list",
+      "description": "List the time on projects. Today if you name no period. If the day has no timesheet yet, RescueTime first writes suggestions for it as drafts: while is_complete is false, ask again with the returned job_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "One whole day in your time zone."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "From the earlier reply."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_complete",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "project_times",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, start_time?: string | number | null, duration?: number | null, extra?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projectTimes.listUnreviewedDays",
+      "shortPath": "projectTimes.listUnreviewedDays",
+      "description": "List the days with project time you have not reviewed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unreviewed_days",
+            "optional": false,
+            "type": "{}[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projectTimes.merge",
+      "shortPath": "projectTimes.merge",
+      "description": "Join two entries that follow each other on the same project. Both are deleted and one new entry takes their place.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project_id: number, task_id?: number, start_time: string, merge_start_time: string, merge_end_time: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projectTimes.remove",
+      "shortPath": "projectTimes.remove",
+      "description": "Delete time from a project. Days that are finalized are refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.projectTimes.removeDrafts",
+      "shortPath": "projectTimes.removeDrafts",
+      "description": "Delete all project time of one day that you have not reviewed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projectTimes.replace",
+      "shortPath": "projectTimes.replace",
+      "description": "Change an entry by deleting it and writing a new one. Send the comment again if you want to keep it. Other details of the old entry are lost.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ original_project_id: number, original_start_time: string, original_task_id?: number, project_id: number, task_id?: number, start_time: string, end_time: string, comment?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.projectTimes.split",
+      "shortPath": "projectTimes.split",
+      "description": "Put time for another project inside an entry. The entry is cut up around it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project_id: number, task_id?: number, start_time: string, end_time: string, split_project_id: number, split_task_id?: number, split_start_time: string, split_end_time: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, start_time?: string | number | null, duration?: number | null, extra?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.schedules.create",
+      "shortPath": "schedules.create",
+      "description": "Create a weekly schedule for goals and alerts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ schedule: { name: string, schedule_times: { day: number, start_hour: number, end_hour: number }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.schedules.list",
+      "shortPath": "schedules.list",
+      "description": "List your weekly schedules with their hours.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.schedules.remove",
+      "shortPath": "schedules.remove",
+      "description": "Delete a schedule. First give the goals and alerts that use it another one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Schedule ID, from schedules.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.schedules.update",
+      "shortPath": "schedules.update",
+      "description": "Rename a schedule or change its hours. The hours you send replace all the old ones.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Schedule ID, from schedules.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ schedule: { name?: string, schedule_times?: { day: number, start_hour: number, end_hour: number }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.archive",
+      "shortPath": "tasks.archive",
+      "description": "Hide a task and keep its history. In an organization it is hidden for everyone who uses it. Undo it with tasks.restore.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Task ID, from tasks.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.assignTeams",
+      "shortPath": "tasks.assignTeams",
+      "description": "Set which teams can use an organization task. The list replaces the old one, and an empty list takes everyone off. For managers and administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Task ID, from tasks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ team_ids: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.assignUsers",
+      "shortPath": "tasks.assignUsers",
+      "description": "Set which users can use an organization task. The list replaces the old one, and an empty list takes everyone off. For managers and administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Task ID, from tasks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_ids: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Create a task. In an organization it belongs to the organization unless personal is true.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ task: { name: string, billable?: boolean, rate?: number, currency?: string, details?: { notes?: string } }, personal?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Get one task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Task ID, from tasks.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.linkProject",
+      "shortPath": "tasks.linkProject",
+      "description": "Make a task available on a project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Task ID, from tasks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List tasks. Only your personal ones unless you ask for include_teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_teams",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also include those of your organization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.remove",
+      "shortPath": "tasks.remove",
+      "description": "Permanently delete a task. tasks.archive hides it and keeps the history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Task ID, from tasks.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.restore",
+      "shortPath": "tasks.restore",
+      "description": "Bring back an archived task.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Task ID, from tasks.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.unlinkProject",
+      "shortPath": "tasks.unlinkProject",
+      "description": "Take a task off a project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Task ID, from tasks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ v2_project_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "Change the name, rate or other details of a task. In an organization it changes for everyone who uses it. RescueTime doesn't say whether time already logged gets a new rate. details may be replaced whole, so read the task first and send all of it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Task ID, from tasks.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ task: { name?: string, billable?: boolean, rate?: number, currency?: string, details?: { notes?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.taxonomies.get",
+      "shortPath": "taxonomies.get",
+      "description": "Get one of the kinds of things that goals and alerts can measure.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID, from taxonomies.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.taxonomies.getTree",
+      "shortPath": "taxonomies.getTree",
+      "description": "Get your whole tree of groups, categories and activities with your own scores.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.taxonomies.list",
+      "shortPath": "taxonomies.list",
+      "description": "List the kinds of things that goals and alerts can measure.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "rescuetime.api.timeline.getDay",
+      "shortPath": "timeline.getDay",
+      "description": "Get everything on the timesheet timeline of one day.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activities",
+            "optional": false,
+            "type": "{}[]"
+          },
+          {
+            "key": "activity_intervals",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.timeline.removeRange",
+      "shortPath": "timeline.removeRange",
+      "description": "Delete all time logged in a period. It can't be brought back. Periods over seven days are deleted in the background.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start_time: string, end_time: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "inline",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.users.getSettings",
+      "shortPath": "users.getSettings",
+      "description": "Get your settings by number, with their options and current values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "setting_id",
+            "optional": true,
+            "type": "number",
+            "description": "Get only this setting."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { name?: string | null, type?: string | null, has_setting?: boolean | null, user_setting?: JsonValue, options?: JsonValue }>"
+      }
+    },
+    {
+      "path": "rescuetime.api.users.ignoreActivity",
+      "shortPath": "users.ignoreActivity",
+      "description": "Stop logging an activity from now on. The time logged so far stays.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: number, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activity",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          },
+          {
+            "key": "deleting_time",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ignored_activities",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.users.ignoreAndDeleteActivity",
+      "shortPath": "users.ignoreAndDeleteActivity",
+      "description": "Stop logging an activity and delete all the time ever logged for it. The deleted time can't be brought back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: number, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activity",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          },
+          {
+            "key": "deleting_time",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ignored_activities",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.users.listIgnoredActivities",
+      "shortPath": "users.listIgnoredActivities",
+      "description": "List the activities RescueTime does not log.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activity",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          },
+          {
+            "key": "deleting_time",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ignored_activities",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.users.me",
+      "shortPath": "users.me",
+      "description": "Get the profile of the person this key belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, email?: string | null, display_name?: string | null, time_zone?: string | null, week_start_day?: number | null, created_at?: string | null }[] | { id: string | number, email?: string | null, display_name?: string | null, time_zone?: string | null, week_start_day?: number | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "rescuetime.api.users.unignoreActivity",
+      "shortPath": "users.unignoreActivity",
+      "description": "Log an activity again from now on. Time deleted before stays deleted.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: number, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activity",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null } | null"
+          },
+          {
+            "key": "deleting_time",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ignored_activities",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.users.update",
+      "shortPath": "users.update",
+      "description": "Change profile settings, such as the time zone, the start of the week and which emails you get.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Your user ID, from users.me."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user: { time_zone?: string, week_start_day?: 0 | 1, display_name?: string, send_stats_email?: boolean, alert_emails?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "week_start_day",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rescuetime.api.users.updateSettings",
+      "shortPath": "users.updateSettings",
+      "description": "Change one or more settings. users.getSettings lists the numbers, what each one does and the values it takes, so read the setting first.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ settings: [number, JsonValue][] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { name?: string | null, type?: string | null, has_setting?: boolean | null, user_setting?: JsonValue, options?: JsonValue }>"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

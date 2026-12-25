@@ -1,0 +1,457 @@
+---
+title: "CockroachDB API: Invoices"
+sidebarTitle: "Invoices"
+description: "CockroachDB API reference for Invoices: 3 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`invoices.get`
+
+Get one invoice with what each cluster cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.invoices.get({ invoice_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string \| number` | Yes | invoice_id is the unique ID representing the invoice. invoice_id is used to retrieve a specific billing period's invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adjustments` | `object[] \| null` | No | — |
+| `balances` | `object[] \| null` | No | — |
+| `folder_resources` | `object[] \| null` | No | — |
+| `invoice_id` | `string \| number \| null` | No | — |
+| `invoice_items` | `object[] \| null` | No | — |
+| `period_end` | `string \| null` | No | — |
+| `period_start` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `totals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="adjustments full type">
+
+```text
+{
+  amount?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="balances full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="folder_resources full type">
+
+```text
+{
+  labels?: Record<string, string> | null,
+  name?: string | null,
+  organization_id?: string | number | null,
+  parent_id?: string | number | null,
+  path?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  resource_id?: string | number | null,
+  resource_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invoice_items full type">
+
+```text
+{
+  cluster?: {
+    account_id?: string | number | null,
+    azure_cluster_identity_client_id?: string | number | null,
+    cidr_range?: string | null,
+    cloud_provider?: string | null,
+    cockroach_version?: string | null,
+    config?: {
+      dedicated?: {
+        disk_iops?: number | string | null,
+        machine_type?: string | null,
+        memory_gib?: number | string | null,
+        num_virtual_cpus?: number | string | null,
+        storage_gib?: number | string | null
+      } | null,
+      host?: {
+        disk_iops?: number | string | null,
+        machine_type?: string | null,
+        memory_gib?: number | string | null,
+        num_virtual_cpus?: number | string | null,
+        storage_gib?: number | string | null,
+        warm_pool?: {
+          count_per_region?: number | string | null,
+          region_targets?: Record<string, number | string> | null
+        } | null
+      } | null,
+      serverless?: {
+        routing_id?: string | number | null,
+        upgrade_type?: string | null,
+        usage_limits?: {
+          provisioned_virtual_cpus?: string | null,
+          request_unit_limit?: string | null,
+          storage_mib_limit?: string | null
+        } | null
+      } | null,
+      virtual?: {
+        routing_id?: string | number | null,
+        virtual_cpu_burst_limit?: number | string | null,
+        workspace_id?: string | number | null
+      } | null
+    } | null,
+    created_at?: string | null,
+    creator_id?: string | number | null,
+    customer_cloud_account?: {
+      aws?: {
+        arn?: string | null
+      } | null,
+      azure?: {
+        subscription_id?: string | number | null,
+        tenant_id?: string | number | null
+      } | null,
+      gcp?: {
+        service_account_email?: string | null
+      } | null
+    } | null,
+    delete_protection?: string | null,
+    deleted_at?: string | null,
+    edition?: string | null,
+    egress_private_endpoint_principal?: string | null,
+    egress_traffic_policy?: string | null,
+    id?: string | number | null,
+    labels?: Record<string, string> | null,
+    name?: string | null,
+    network_visibility?: string | null,
+    operation_status?: string | null,
+    parent_id?: string | number | null,
+    plan?: string | null,
+    regions?: {
+      disk_iops?: number | string | null,
+      internal_dns?: string | null,
+      machine_type?: string | null,
+      name?: string | null,
+      node_count?: number | string | null,
+      num_virtual_cpus?: number | string | null,
+      primary?: boolean | null,
+      private_endpoint_dns?: string | null,
+      s3_vpc_endpoint_id?: string | number | null,
+      sql_dns?: string | null,
+      ui_dns?: string | null
+    }[] | null,
+    sql_dns?: string | null,
+    state?: string | null,
+    updated_at?: string | null,
+    upgrade_status?: string | null
+  } | null,
+  line_items?: {
+    description?: string | null,
+    quantity?: number | string | null,
+    quantity_unit?: string | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    unit_cost?: number | string | null
+  }[] | null,
+  totals?: {
+    amount?: number | string | null,
+    currency?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices with what each cluster cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `FINALIZED \| DRAFT` | No | Filters the response to only include invoices with the specified status. This will be sent as a query parameter on the GET request. If not specified, both Finalized and Draft invoices will be included. |
+| `start_time` | `string` | No | start_time filters the response to invoices whose billing period started at or after this time (inclusive). Must be in RFC3339 format (e.g., 2024-01-01T00:00:00Z). Defaults to organization creation time if omitted. |
+| `end_time` | `string` | No | end_time filters the response to invoices whose billing period ended at or before this time (exclusive). Must be in RFC3339 format (e.g., 2024-12-31T23:59:59Z). Defaults to current time if omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  adjustments?: {
+    amount?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    name?: string | null
+  }[] | null,
+  balances?: {
+    amount?: number | string | null,
+    currency?: string | null
+  }[] | null,
+  folder_resources?: {
+    labels?: Record<string, string> | null,
+    name?: string | null,
+    organization_id?: string | number | null,
+    parent_id?: string | number | null,
+    path?: {
+      id?: string | number | null,
+      name?: string | null
+    }[] | null,
+    resource_id?: string | number | null,
+    resource_type?: string | null
+  }[] | null,
+  invoice_id?: string | number | null,
+  invoice_items?: {
+    cluster?: {
+      account_id?: string | number | null,
+      azure_cluster_identity_client_id?: string | number | null,
+      cidr_range?: string | null,
+      cloud_provider?: string | null,
+      cockroach_version?: string | null,
+      config?: {
+        dedicated?: {
+          disk_iops?: number | string | null,
+          machine_type?: string | null,
+          memory_gib?: number | string | null,
+          num_virtual_cpus?: number | string | null,
+          storage_gib?: number | string | null
+        } | null,
+        host?: {
+          disk_iops?: number | string | null,
+          machine_type?: string | null,
+          memory_gib?: number | string | null,
+          num_virtual_cpus?: number | string | null,
+          storage_gib?: number | string | null,
+          warm_pool?: {
+            count_per_region?: number | string | null,
+            region_targets?: Record<string, number | string> | null
+          } | null
+        } | null,
+        serverless?: {
+          routing_id?: string | number | null,
+          upgrade_type?: string | null,
+          usage_limits?: {
+            provisioned_virtual_cpus?: string | null,
+            request_unit_limit?: string | null,
+            storage_mib_limit?: string | null
+          } | null
+        } | null,
+        virtual?: {
+          routing_id?: string | number | null,
+          virtual_cpu_burst_limit?: number | string | null,
+          workspace_id?: string | number | null
+        } | null
+      } | null,
+      created_at?: string | null,
+      creator_id?: string | number | null,
+      customer_cloud_account?: {
+        aws?: {
+          arn?: string | null
+        } | null,
+        azure?: {
+          subscription_id?: string | number | null,
+          tenant_id?: string | number | null
+        } | null,
+        gcp?: {
+          service_account_email?: string | null
+        } | null
+      } | null,
+      delete_protection?: string | null,
+      deleted_at?: string | null,
+      edition?: string | null,
+      egress_private_endpoint_principal?: string | null,
+      egress_traffic_policy?: string | null,
+      id?: string | number | null,
+      labels?: Record<string, string> | null,
+      name?: string | null,
+      network_visibility?: string | null,
+      operation_status?: string | null,
+      parent_id?: string | number | null,
+      plan?: string | null,
+      regions?: {
+        disk_iops?: number | string | null,
+        internal_dns?: string | null,
+        machine_type?: string | null,
+        name?: string | null,
+        node_count?: number | string | null,
+        num_virtual_cpus?: number | string | null,
+        primary?: boolean | null,
+        private_endpoint_dns?: string | null,
+        s3_vpc_endpoint_id?: string | number | null,
+        sql_dns?: string | null,
+        ui_dns?: string | null
+      }[] | null,
+      sql_dns?: string | null,
+      state?: string | null,
+      updated_at?: string | null,
+      upgrade_status?: string | null
+    } | null,
+    line_items?: {
+      description?: string | null,
+      quantity?: number | string | null,
+      quantity_unit?: string | null,
+      total?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      unit_cost?: number | string | null
+    }[] | null,
+    totals?: {
+      amount?: number | string | null,
+      currency?: string | null
+    }[] | null
+  }[] | null,
+  period_end?: string | null,
+  period_start?: string | null,
+  status?: string | null,
+  totals?: {
+    amount?: number | string | null,
+    currency?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDailyUsage
+
+`invoices.listDailyUsage`
+
+Read the daily usage behind an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.invoices.listDailyUsage({ invoice_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string \| number` | Yes | invoice_id is the unique ID of the invoice (billing period) whose daily usage is returned. |
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `usage_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage_items full type">
+
+```text
+{
+  charge_category?: string | null,
+  cluster?: {
+    cloud_provider?: string | null,
+    edition?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    plan_type?: string | null
+  } | null,
+  line_item?: {
+    description?: string | null,
+    locality?: string | null,
+    quantity?: number | string | null,
+    quantity_unit?: string | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    unit_category?: string | null,
+    unit_cost?: number | string | null
+  } | null,
+  usage_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

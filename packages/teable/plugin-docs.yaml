@@ -1,0 +1,696 @@
+displayName: Teable
+domain: teable.ai
+description: Read and change the tables, records, fields, views, comments and automations in Teable.
+category: databases
+docsUrl: https://help.teable.ai/en/api-doc/overview
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: In Teable, open Settings, then Developer tools, then OAuth apps, and create an app with your Corsair redirect URL. Choose the scopes listed in the overview, generate
+    a client secret, and copy the client ID and the secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for teable. Until both are enabled, use your own OAuth app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Personal access token
+  check:
+    op: account.get
+overviewNote: 'Connect in one of two ways.
+
+
+  - **Personal access token.** In Teable, open Settings, then Developer tools, then Personal access tokens. Choose **Edit data** to work with records or **Build** to change
+  tables, fields and automations. Inviting people and deleting spaces needs **Full access**. Teable shows the token once.
+
+  - **OAuth app.** Under Developer tools, open **OAuth apps** and create an app with the redirect URL from Corsair. Teable doesn''t let OAuth apps ask for rights on spaces,
+  public view links or the change history. Those operations say that they need a personal access token.
+
+
+  Start with bases.list, pass a base ID to tables.list, and a table ID to fields.list and records.list. In Teable''s app a base is called a project. Records use field names
+  unless you set `fieldKeyType` to `id`. Filters, sorting and grouping always take field IDs.
+
+
+  Read big tables in pages of 100 with `take` and `skip`. This plugin works with Teable Cloud at app.teable.ai, not with a server of your own.
+
+
+  Scopes for an OAuth application: `base|create`, `base|delete`, `base|read`, `base|read_all`, `base|update`, `table|create`, `table|delete`, `table|read`, `table|update`,
+  `table|trash_read`, `table|trash_update`, `view|create`, `view|delete`, `view|read`, `view|update`, `field|create`, `field|delete`, `field|read`, `field|update`, `record|comment`,
+  `record|create`, `record|delete`, `record|read`, `record|update`, `automation|delete`, `automation|read`, `automation|update`, `routine|read`, `routine|update`, `user|email_read`,
+  `user|notifications_send`.'
+examples:
+  read:
+    path: account.get
+    title: Read the user this connection acts as
+    args: {}
+  write:
+    path: bases.create
+    title: Create an empty project in a space
+    args:
+      body:
+        spaceId: spcR8kT2pVqXyZ1aBcD
+        name: Launch plan
+apiExamples:
+  bases.list:
+    args:
+      orderBy: space
+  bases.listInSpace:
+    args:
+      spaceId: spcR8kT2pVqXyZ1aBcD
+  bases.get:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+  bases.create:
+    args:
+      body:
+        spaceId: spcR8kT2pVqXyZ1aBcD
+        name: Launch plan
+  bases.update:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      body:
+        name: Launch plan 2027
+  bases.duplicate:
+    args:
+      body:
+        fromBaseId: bseR8kT2pVqXyZ1aBcD
+        spaceId: spcR8kT2pVqXyZ1aBcD
+        withRecords: false
+        name: Launch plan copy
+  bases.delete:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+  bases.listCollaborators:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      skip: 0
+      take: 50
+  bases.listUsers:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      search: sam
+  bases.getPermissions:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+  nodes.list:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+  nodes.get:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      nodeId: bnoR8kT2pVqXyZ1aBcD
+  nodes.move:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      nodeId: bnoR8kT2pVqXyZ1aBcD
+      body:
+        parentId: bnoFolder2pVqXyZ1aB
+  folders.create:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      body:
+        name: Archive
+  folders.rename:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      folderId: bnfR8kT2pVqXyZ1aBcD
+      body:
+        name: Archive 2026
+  folders.delete:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      folderId: bnfR8kT2pVqXyZ1aBcD
+  tables.list:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+  tables.get:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+  tables.create:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      body:
+        name: Tasks
+        fields:
+        - type: singleLineText
+          name: Task
+        - type: singleSelect
+          name: Status
+          options:
+            choices:
+            - name: Todo
+            - name: Done
+        records:
+        - fields:
+            Task: Write the brief
+            Status: Todo
+  tables.rename:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        name: Tasks 2027
+  tables.setDescription:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        description: Work for the launch
+  tables.setIcon:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        icon: 📌
+  tables.duplicate:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        name: Tasks copy
+        includeRecords: true
+  tables.listDependents:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+  tables.delete:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+  tables.getPermissions:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+  fields.list:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+  fields.get:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+  fields.create:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        type: singleSelect
+        name: Priority
+        options:
+          choices:
+          - name: High
+          - name: Low
+  fields.update:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+      body:
+        name: Urgency
+  fields.convert:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+      body:
+        type: multipleSelect
+        name: Priority
+        options:
+          choices:
+          - name: High
+          - name: Low
+  fields.duplicate:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+      body:
+        name: Priority copy
+  fields.listDependents:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      fieldIds:
+      - fldR8kT2pVqXyZ1aBcD
+  fields.delete:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+  fields.fillWithAi:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+      body:
+        mode: emptyOnly
+        viewId: viwR8kT2pVqXyZ1aBcD
+  fields.stopFill:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+  views.list:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+  views.get:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+  views.create:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        type: kanban
+        name: Board
+        options:
+          stackFieldId: fldR8kT2pVqXyZ1aBcD
+  views.rename:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+      body:
+        name: My board
+  views.setDescription:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+      body:
+        description: Open work only
+  views.setFilter:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+      body:
+        filter:
+          conjunction: and
+          filterSet:
+          - fieldId: fldR8kT2pVqXyZ1aBcD
+            operator: is
+            value: Todo
+  views.setSort:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+      body:
+        sort:
+          sortObjs:
+          - fieldId: fldR8kT2pVqXyZ1aBcD
+            order: asc
+  views.setGrouping:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+      body:
+        group:
+        - fieldId: fldR8kT2pVqXyZ1aBcD
+          order: asc
+  views.setColumns:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+      body:
+      - fieldId: fldR8kT2pVqXyZ1aBcD
+        columnMeta:
+          hidden: true
+  views.setLocked:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+      body:
+        isLocked: true
+  views.duplicate:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+  views.share:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+  views.updateShare:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+      body:
+        allowCopy: false
+        includeHiddenField: false
+  views.refreshShare:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+  views.unshare:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+  views.delete:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+  records.list:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      projection:
+      - Task
+      - Status
+      fieldKeyType: name
+      filter:
+        conjunction: and
+        filterSet:
+        - fieldId: fldR8kT2pVqXyZ1aBcD
+          operator: is
+          value: Todo
+      search:
+      - brief
+      - fldR8kT2pVqXyZ1aBcD
+      - 'true'
+      orderBy:
+      - fieldId: fldR8kT2pVqXyZ1aBcD
+        order: desc
+      take: 100
+  records.get:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      fieldKeyType: name
+  records.create:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        fieldKeyType: name
+        typecast: true
+        records:
+        - fields:
+            Task: Write the brief
+            Status: Todo
+  records.update:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      body:
+        fieldKeyType: name
+        record:
+          fields:
+            Status: Done
+            Notes: null
+  records.updateMany:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        fieldKeyType: name
+        records:
+        - id: recR8kT2pVqXyZ1aBcD
+          fields:
+            Status: Done
+  records.upsert:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        fieldKeyType: id
+        matchField: fldOrderNumber
+        onConflict: update
+        records:
+        - fields:
+            fldOrderNumber: ORDER-001
+            fldStatus: Paid
+  records.duplicate:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      body:
+        viewId: viwR8kT2pVqXyZ1aBcD
+        anchorId: recR8kT2pVqXyZ1aBcD
+        position: after
+  records.submitForm:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        viewId: viwR8kT2pVqXyZ1aBcD
+        fields:
+          fldR8kT2pVqXyZ1aBcD: Write the brief
+  records.clickButton:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+  records.resetButton:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+  records.fillWithAi:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+  records.getHistory:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      fieldIds:
+      - fldR8kT2pVqXyZ1aBcD
+  records.listHistory:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      startDate: '2026-12-01T00:00:00Z'
+      createdByIds:
+      - usrR8kT2pVqXyZ1aBcD
+  records.listFieldUsers:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+  records.delete:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+  records.deleteMany:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordIds:
+      - recR8kT2pVqXyZ1aBcD
+      - recS9kT2pVqXyZ1aBcD
+  totals.get:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      viewId: viwR8kT2pVqXyZ1aBcD
+      field:
+        sum:
+        - fldR8kT2pVqXyZ1aBcD
+      filter:
+        conjunction: and
+        filterSet:
+        - fieldId: fldR8kT2pVqXyZ1aBcD
+          operator: is
+          value: Todo
+  totals.countRecords:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      filter:
+        conjunction: and
+        filterSet:
+        - fieldId: fldR8kT2pVqXyZ1aBcD
+          operator: is
+          value: Todo
+  totals.countByGroup:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      groupBy:
+      - fieldId: fldR8kT2pVqXyZ1aBcD
+        order: asc
+  comments.list:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      take: 20
+  comments.count:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      body:
+        recordIds:
+        - recR8kT2pVqXyZ1aBcD
+  comments.create:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      body:
+        content:
+        - type: p
+          children:
+          - type: span
+            value: Looks good
+  comments.update:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      commentId: comR8kT2pVqXyZ1aBcD
+      body:
+        content:
+        - type: p
+          children:
+          - type: span
+            value: Looks good
+  comments.delete:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      commentId: comR8kT2pVqXyZ1aBcD
+  comments.addReaction:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      commentId: comR8kT2pVqXyZ1aBcD
+      body:
+        reaction: 👍
+  comments.removeReaction:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      commentId: comR8kT2pVqXyZ1aBcD
+      body:
+        reaction: 👍
+  comments.follow:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+  comments.unfollow:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+  trash.listItems:
+    args:
+      resourceId: tblR8kT2pVqXyZ1aBcD
+      resourceType: table
+  trash.listRecords:
+    args:
+      trashId: trsR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+  trash.restore:
+    args:
+      trashId: trsR8kT2pVqXyZ1aBcD
+      tableId: tblR8kT2pVqXyZ1aBcD
+  dashboards.list:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+  dashboards.get:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      id: dshR8kT2pVqXyZ1aBcD
+  dashboards.create:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      body:
+        name: Overview
+  dashboards.rename:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      dashboardId: dshR8kT2pVqXyZ1aBcD
+      body:
+        name: Weekly overview
+  dashboards.delete:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      id: dshR8kT2pVqXyZ1aBcD
+  automations.list:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+  automations.get:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      workflowId: wflR8kT2pVqXyZ1aBcD
+  automations.setActive:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      workflowId: wflR8kT2pVqXyZ1aBcD
+      body:
+        method: deactivate
+  automations.listRuns:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      workflowId: wflR8kT2pVqXyZ1aBcD
+      status: failed
+      take: 20
+  automations.getRun:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      workflowId: wflR8kT2pVqXyZ1aBcD
+      runId: wrnR8kT2pVqXyZ1aBcD
+  automations.rerun:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      workflowId: wflR8kT2pVqXyZ1aBcD
+      runId: wrnR8kT2pVqXyZ1aBcD
+      body: {}
+  automations.delete:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      workflowId: wflR8kT2pVqXyZ1aBcD
+  routines.list:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+  routines.get:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      routineId: rtnR8kT2pVqXyZ1aBcD
+  routines.listRuns:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      routineId: rtnR8kT2pVqXyZ1aBcD
+      take: 20
+  routines.getRun:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      routineId: rtnR8kT2pVqXyZ1aBcD
+      runId: wrnR8kT2pVqXyZ1aBcD
+  routines.activate:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      routineId: rtnR8kT2pVqXyZ1aBcD
+  routines.pause:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      routineId: rtnR8kT2pVqXyZ1aBcD
+  routines.runNow:
+    args:
+      baseId: bseR8kT2pVqXyZ1aBcD
+      routineId: rtnR8kT2pVqXyZ1aBcD
+  spaces.search:
+    args:
+      spaceId: spcR8kT2pVqXyZ1aBcD
+      search: launch
+      type: table
+  spaces.listCollaborators:
+    args:
+      spaceId: spcR8kT2pVqXyZ1aBcD
+      take: 50
+  spaces.create:
+    args:
+      body:
+        name: Marketing
+  spaces.rename:
+    args:
+      spaceId: spcR8kT2pVqXyZ1aBcD
+      body:
+        name: Marketing 2027
+  spaces.invite:
+    args:
+      spaceId: spcR8kT2pVqXyZ1aBcD
+      body:
+        emails:
+        - sam@example.org
+        role: editor
+  spaces.setRole:
+    args:
+      spaceId: spcR8kT2pVqXyZ1aBcD
+      body:
+        principalId: usrR8kT2pVqXyZ1aBcD
+        principalType: user
+        role: viewer
+  spaces.removeCollaborator:
+    args:
+      spaceId: spcR8kT2pVqXyZ1aBcD
+      principalId: usrR8kT2pVqXyZ1aBcD
+      principalType: user
+  spaces.delete:
+    args:
+      spaceId: spcR8kT2pVqXyZ1aBcD
+  notifications.send:
+    args:
+      body:
+        externalId: order-1024-shipped
+        text: Order 1024 has shipped
+  records.uploadAttachment:
+    args:
+      tableId: tblR8kT2pVqXyZ1aBcD
+      recordId: recR8kT2pVqXyZ1aBcD
+      fieldId: fldR8kT2pVqXyZ1aBcD
+      file: https://example.org/photo.jpg
