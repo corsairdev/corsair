@@ -1,0 +1,150 @@
+---
+title: "WeTravel plugin"
+sidebarTitle: "Overview"
+description: "Run group trips with WeTravel: publish trip pages and payment links, check availability, and read bookings, leads, suppliers and transactions."
+---
+
+Use **WeTravel** through Corsair: one client, typed API calls.
+
+In WeTravel, open your profile, go to Partner API Integration and generate a Partner API key. It needs a Pro account. Copy the key right away, as WeTravel shows it once.
+
+WeTravel publishes trips and payment links as soon as they are created or changed: there are no drafts. trips.update changes only what you send. In its lists, an entry with an id is changed, one without an id is added, and _delete removes it.
+
+Amounts of trips and payment links are in the smallest unit of the currency, so 4500 is $45.00. A currency without decimals, such as JPY, goes as it is. Prices, deposits and discounts of a trip have to be whole units, so divisible by 100 unless the currency has no decimals, while payment links take cents. WeTravel does not say which unit the amounts of bookings and transactions have. Before you change a price or a payment plan, read the order with bookings.get and use the unit of its own amounts.
+
+Lists take page and per_page, and say in pagination.has_next whether there is more. bookings.list takes page only. It works by trip: take the uuid from trips.list, and the order_id from bookings.listByBuyer. WeTravel allows 500 requests a minute.
+
+WeTravel documents no signature for its webhooks, so this plugin has no events.
+
+[WeTravel API reference](https://developer.wetravel.com/v3/reference/authentication)
+
+**What you get:**
+
+- 34 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/wetravel better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/wetravel better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/wetravel better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/wetravel better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { wetravel } from '@corsair-dev/wetravel';
+
+export const corsair = createCorsair({
+	plugins: [
+		wetravel({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the WeTravel credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+wetravel({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'wetravel',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find trips by title**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.wetravel.api.trips.list({ query: 'London' });
+```
+
+
+**Create a payment link**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.wetravel.api.paymentLinks.create({
+	title: 'Deposit for the Epic London Trip',
+	start_date: '2027-05-07',
+	end_date: '2027-05-12',
+	currency: 'USD',
+	participant_fees: 'none',
+	package: { price: 45000 },
+});
+```
+
+
+See the full list on the [API](/plugins/wetravel/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/wetravel/api">
+    Every `wetravel.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

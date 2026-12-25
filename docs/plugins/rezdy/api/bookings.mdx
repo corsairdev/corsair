@@ -1,0 +1,1864 @@
+---
+title: "Rezdy API: Bookings"
+sidebarTitle: "Bookings"
+description: "Rezdy API reference for Bookings: 6 `rezdy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rezdy API reference](/plugins/rezdy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`bookings.cancel`
+
+Cancel a booking. A booking with an automated payment is refunded too. sendNotifications says whether the customer gets an email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rezdy.api.bookings.cancel({ orderNumber: 'RSQ6K2F', sendNotifications: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderNumber` | `string \| number` | Yes | Order number to cancel |
+| `sendNotifications` | `boolean` | Yes | Flag to control if a booking confirmation email should be send to the customer after this booking is canceled. Default (if not specified) is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `booking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="booking full type">
+
+```text
+{
+  orderNumber?: string | number | null,
+  status?: string | number | null,
+  supplierId?: string | number | null,
+  supplierName?: string | number | null,
+  supplierAlias?: string | number | null,
+  createdBy?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  resellerId?: string | number | null,
+  resellerName?: string | number | null,
+  resellerAlias?: string | number | null,
+  resellerUser?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    lastName?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    companyName?: string | number | null,
+    phone?: string | number | null,
+    mobile?: string | number | null,
+    fax?: string | number | null,
+    skype?: string | number | null,
+    dob?: string | number | null,
+    preferredLanguage?: string | number | null,
+    newsletter?: boolean | number | string | null,
+    marketing?: boolean | number | string | null,
+    aboutUs?: string | number | null,
+    title?: string | number | null,
+    gender?: string | number | null,
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null
+  } | null,
+  items?: {
+    productName?: string | number | null,
+    productCode?: string | number | null,
+    externalProductCode?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    startTimeLocal?: string | number | null,
+    endTimeLocal?: string | number | null,
+    quantities?: {
+      optionLabel?: string | number | null,
+      optionPrice?: number | string | null,
+      value?: number | string | null,
+      priceGroupType?: string | number | null,
+      commissionType?: string | number | null,
+      commissionValue?: number | string | null
+    }[] | null,
+    totalQuantity?: number | string | null,
+    amount?: number | string | null,
+    extras?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      extraPriceType?: string | number | null,
+      quantity?: number | string | null,
+      image?: {
+        id?: string | number | null,
+        itemUrl?: string | number | null,
+        thumbnailUrl?: string | number | null,
+        mediumSizeUrl?: string | number | null,
+        largeSizeUrl?: string | number | null
+      } | null
+    }[] | null,
+    participants?: {
+      fields?: {
+        label?: string | number | null,
+        value?: string | number | null,
+        requiredPerParticipant?: boolean | number | string | null,
+        requiredPerBooking?: boolean | number | string | null,
+        visiblePerParticipant?: boolean | number | string | null,
+        visiblePerBooking?: boolean | number | string | null,
+        listOptions?: string | number | null,
+        fieldType?: string | number | null
+      }[] | null
+    }[] | null,
+    transferFrom?: string | number | null,
+    transferTo?: string | number | null,
+    transferReturn?: boolean | number | string | null,
+    subtotal?: number | string | null,
+    pickupLocation?: {
+      locationName?: string | number | null,
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      minutesPrior?: number | string | null,
+      additionalInstructions?: string | number | null,
+      pickupTime?: string | number | null,
+      pickupInstructions?: string | number | null
+    } | null,
+    vouchers?: {
+      code?: string | number | null,
+      status?: string | number | null,
+      internalReference?: string | number | null,
+      internalNotes?: string | number | null,
+      issueDate?: string | number | null,
+      expiryDate?: string | number | null,
+      value?: number | string | null,
+      valueType?: string | number | null,
+      sourceOrder?: string | number | null
+    }[] | null,
+    totalItemTax?: number | string | null
+  }[] | null,
+  totalAmount?: number | string | null,
+  totalCurrency?: string | number | null,
+  totalPaid?: number | string | null,
+  totalDue?: number | string | null,
+  dateCreated?: string | number | null,
+  dateUpdated?: string | number | null,
+  dateConfirmed?: string | number | null,
+  datePaid?: string | number | null,
+  dateReconciled?: string | number | null,
+  comments?: string | number | null,
+  internalNotes?: string | number | null,
+  payments?: {
+    type?: string | number | null,
+    amount?: number | string | null,
+    currency?: string | number | null,
+    date?: string | number | null,
+    label?: string | number | null,
+    recipient?: string | number | null
+  }[] | null,
+  creditCard?: {
+    cardName?: string | number | null,
+    cardType?: string | number | null,
+    expiryMonth?: string | number | null,
+    expiryYear?: string | number | null,
+    cardNumber?: string | number | null,
+    cardSecurityNumber?: string | number | null,
+    cardToken?: string | number | null,
+    cardCountry?: string | number | null
+  } | null,
+  fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  source?: string | number | null,
+  sourceReferrer?: string | number | null,
+  resellerSource?: string | number | null,
+  sourceChannel?: string | number | null,
+  resellerComments?: string | number | null,
+  surcharge?: number | string | null,
+  commission?: number | string | null,
+  vouchers?: (string | number)[] | null,
+  coupon?: string | number | null,
+  paymentOption?: string | number | null,
+  sendNotifications?: boolean | number | string | null,
+  resellerReference?: string | number | null,
+  barcodeType?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`bookings.create`
+
+Make a booking. Check it with bookings.quote first. With sendNotifications true, Rezdy emails the customer a confirmation and sends the other messages the supplier has set up. A creditCard token is charged. payments only records money that was paid elsewhere.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rezdy.api.bookings.create({
+	items: [{
+		productCode: 'PWQF1Y',
+		startTimeLocal: '2025-10-01 09:00:00',
+		quantities: [{ optionLabel: 'Adult', value: 2 }],
+		extras: [{ name: 'Underwater camera rental', quantity: 1 }],
+		participants: [{
+			fields: [{ label: 'First Name', value: 'Rick' }, { label: 'Last Name', value: 'Sanchez' }, { label: 'Certification level', value: 'Open Water' }, { label: 'Certification number', value: '123456798' }, { label: 'Certification agency', value: 'PADI' }, { label: 'Barcode', value: '123' }],
+		}, {
+			fields: [{ label: 'First Name', value: 'Morty' }, { label: 'Last Name', value: 'Smith' }, { label: 'Certification level', value: 'Rescue Diver' }, { label: 'Certification number', value: '111222333' }, { label: 'Certification agency', value: 'SDI' }, { label: 'Barcode', value: '456' }],
+		}],
+		pickupLocation: { locationName: 'Divers hotel' },
+	}],
+	sendNotifications: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `PROCESSING \| NEW \| ON_HOLD \| PENDING_SUPPLIER \| PENDING_CUSTOMER \| CONFIRMED \| CANCELLED \| ABANDONED_CART` | No | Status of this booking |
+| `resellerId` | `string \| number` | No | Rezdy internal ID of the agent company attached to this booking |
+| `resellerUser` | `object` | No | Internal Rezdy user details. This is a Rezdy application user who belongs to a Rezdy agent or supplier company. |
+| `customer` | `object` | No | The customer is the person making the booking, and most of the time paying for it. It differs from Participants, who are the people attending a tour |
+| `items` | `object[]` | Yes | List of items in this booking. A booking can contain multiple products. Each BookingItem is a separate product with its own set of quantities and participant details. |
+| `totalAmount` | `number` | No | Total booking amount |
+| `datePaid` | `string` | No | Date this booking was fully paid |
+| `dateReconciled` | `string` | No | Date this booking was reconciled with the agent |
+| `comments` | `string` | No | Special requirements entered by the customer. Visible to both customer and supplier. |
+| `internalNotes` | `string` | No | Comments only visible internally by the supplier |
+| `payments` | `object[]` | No | List of payments recorded for this booking |
+| `creditCard` | `object` | No | Credit card details. Used to send payment details for a booking |
+| `fields` | `object[]` | No | List of custom fields that are required "once per booking" by all the products in this booking |
+| `sourceReferrer` | `string` | No | Referrer code |
+| `sourceChannel` | `string` | No | Agent code defined by the supplier |
+| `resellerComments` | `string` | No | Comments only visible by the agent and the supplier. This should be used by the agent to send voucher numbers/redemption codes to suppliers. |
+| `surcharge` | `number` | No | Credit card surcharge calculated for this booking |
+| `vouchers` | `string[]` | No | List of vouchers (Gift cards) that have been redeemed to pay for this booking |
+| `coupon` | `string` | No | Promo code that has been applied to this booking |
+| `paymentOption` | `CREDITCARD \| PAYPAL \| PAYPAL_COMMERCE \| BANKTRANSFER \| CASH \| INVOICE \| EXTERNAL \| ALIPAY` | No | Payment option selected by the customer when making an online booking |
+| `sendNotifications` | `boolean` | Yes | Flag to control if a booking confirmation email should be send to the customer after this booking is created. This will also send other types of customer notifications when setup by the supplier (I.e. SMS, Gift cards) |
+| `resellerReference` | `string` | No | External reseller reference, can be used to pass internal booking number. This reference will be shown to a supplier, also it will appear on reports and can be used to filter orders. Maxiumum number of characters is 30 |
+| `barcodeType` | `TEXT \| CODE_39 \| CODE_128 \| QR_CODE \| EAN_8 \| EAN_13 \| ITF` | No | Declares the redemption code format customers will receive if the booking was created with barcodes. |
+
+<AccordionGroup>
+<Accordion title="resellerUser full type">
+
+```text
+{
+  code?: string,
+  firstName?: string,
+  lastName?: string,
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | number,
+  firstName?: string,
+  middleName?: string,
+  lastName?: string,
+  name?: string,
+  email?: string,
+  companyName?: string,
+  phone?: string,
+  mobile?: string,
+  fax?: string,
+  skype?: string,
+  dob?: string,
+  preferredLanguage?: string,
+  newsletter?: boolean,
+  marketing?: boolean,
+  aboutUs?: string,
+  title?: MR | MS | MRS | MISS,
+  gender?: MALE | FEMALE,
+  addressLine?: string,
+  addressLine2?: string,
+  postCode?: string,
+  city?: string,
+  state?: string,
+  countryCode?: string
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  productCode: string,
+  startTime?: string,
+  endTime?: string,
+  startTimeLocal?: string,
+  endTimeLocal?: string,
+  quantities: {
+    optionLabel?: string,
+    optionPrice?: number,
+    value: number,
+    priceGroupType?: EACH | TOTAL,
+    commissionType?: NET | COMMISSION,
+    commissionValue?: number
+  }[],
+  amount?: number,
+  extras?: {
+    id?: string | number,
+    name?: string,
+    description?: string,
+    price?: number,
+    extraPriceType?: ANY | FIXED | QUANTITY,
+    quantity?: number,
+    image?: {
+      id?: string | number,
+      itemUrl?: string,
+      thumbnailUrl?: string,
+      mediumSizeUrl?: string,
+      largeSizeUrl?: string
+    }
+  }[],
+  participants?: {
+    fields?: {
+      label?: string,
+      value?: string,
+      requiredPerParticipant?: boolean,
+      requiredPerBooking?: boolean,
+      visiblePerParticipant?: boolean,
+      visiblePerBooking?: boolean,
+      listOptions?: string,
+      fieldType?: String | List | Boolean | Phone | Date | Hidden
+    }[]
+  }[],
+  subtotal?: number,
+  pickupLocation?: {
+    locationName?: string,
+    address?: string,
+    latitude?: number,
+    longitude?: number,
+    minutesPrior?: number,
+    additionalInstructions?: string,
+    pickupTime?: string,
+    pickupInstructions?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  type?: PAYPAL | PAYPAL_COMMERCE | CASH | CREDITCARD | BANKTRANSFER | BANKCHEQUE | REFUND | VOUCHER | PROMO_CODE | FREE | OTHER | INVOICE | REZDY_PAYOUTS | ALIPAY,
+  amount?: number,
+  currency?: AED | ANG | ARS | AUD | AWG | AZN | BGN | BHD | BOB | BRL | BYR | CAD | CHF | CLP | CNY | COP | CZK | DKK | EGP | EUR | FJD | GBP | GEL | HKD | HRK | HUF | IDR | ILS | INR | ISK | JOD | JPY | KES | KRW | KWD | KZT | LTL | LVL | MAD | MKD | MUR | MXN | MYR | NGN | NOK | NZD | PGK | PHP | OMR | PEN | PLN | PYG | QAR | RON | RSD | RUB | SAR | SBD | SEK | SGD | SRD | SYP | THB | TOP | TRY | TWD | UAH | USD | UYU | VEF | VUV | WST | XAF | XOF | XPF | YER | ZAR | AFA | ALL | DZD | AMD | BSD | BDT | BBD | BZD | BMD | BWP | BND | BIF | KHR | CVE | KYD | KMF | BAM | CRC | CUP | CYP | DJF | DOP | XCD | ECS | SVC | ERN | EEK | ETB | FKP | CDF | GMD | GHS | GIP | GTQ | GNF | GWP | GYD | HTG | HNL | IRR | IQD | JMD | AOA | KGS | KIP | LAK | LBP | LRD | LYD | LSL | MOP | MGF | MGA | MWK | MVR | MTL | MRO | MDL | MNT | MZM | MMK | NAD | NPR | NIO | KPW | PKR | PAB | RWF | STD | SCR | SLL | SKK | SIT | SOS | LKR | SHP | SDD | SZL | TJS | TZS | TTD | TND | TMM | UGX | UZS | VND | YUM | ZMK | ZWD | AFN | MZN | UYI | ZMW | GHC | GGP | IMP | JEP | TRL | TVD | BTC | BTN | BYN | CLF | CNH | CUC | MRU | SDG | SSP | STN | TMT | XAG | XAU | XDR | XPD | XPT | ZWL,
+  date?: string,
+  label?: string,
+  recipient?: SUPPLIER | RESELLER | REZDY
+}[]
+```
+</Accordion>
+
+<Accordion title="creditCard full type">
+
+```text
+{
+  cardToken: string
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  label?: string,
+  value?: string,
+  requiredPerParticipant?: boolean,
+  requiredPerBooking?: boolean,
+  visiblePerParticipant?: boolean,
+  visiblePerBooking?: boolean,
+  listOptions?: string,
+  fieldType?: String | List | Boolean | Phone | Date | Hidden
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `booking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="booking full type">
+
+```text
+{
+  orderNumber?: string | number | null,
+  status?: string | number | null,
+  supplierId?: string | number | null,
+  supplierName?: string | number | null,
+  supplierAlias?: string | number | null,
+  createdBy?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  resellerId?: string | number | null,
+  resellerName?: string | number | null,
+  resellerAlias?: string | number | null,
+  resellerUser?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    lastName?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    companyName?: string | number | null,
+    phone?: string | number | null,
+    mobile?: string | number | null,
+    fax?: string | number | null,
+    skype?: string | number | null,
+    dob?: string | number | null,
+    preferredLanguage?: string | number | null,
+    newsletter?: boolean | number | string | null,
+    marketing?: boolean | number | string | null,
+    aboutUs?: string | number | null,
+    title?: string | number | null,
+    gender?: string | number | null,
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null
+  } | null,
+  items?: {
+    productName?: string | number | null,
+    productCode?: string | number | null,
+    externalProductCode?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    startTimeLocal?: string | number | null,
+    endTimeLocal?: string | number | null,
+    quantities?: {
+      optionLabel?: string | number | null,
+      optionPrice?: number | string | null,
+      value?: number | string | null,
+      priceGroupType?: string | number | null,
+      commissionType?: string | number | null,
+      commissionValue?: number | string | null
+    }[] | null,
+    totalQuantity?: number | string | null,
+    amount?: number | string | null,
+    extras?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      extraPriceType?: string | number | null,
+      quantity?: number | string | null,
+      image?: {
+        id?: string | number | null,
+        itemUrl?: string | number | null,
+        thumbnailUrl?: string | number | null,
+        mediumSizeUrl?: string | number | null,
+        largeSizeUrl?: string | number | null
+      } | null
+    }[] | null,
+    participants?: {
+      fields?: {
+        label?: string | number | null,
+        value?: string | number | null,
+        requiredPerParticipant?: boolean | number | string | null,
+        requiredPerBooking?: boolean | number | string | null,
+        visiblePerParticipant?: boolean | number | string | null,
+        visiblePerBooking?: boolean | number | string | null,
+        listOptions?: string | number | null,
+        fieldType?: string | number | null
+      }[] | null
+    }[] | null,
+    transferFrom?: string | number | null,
+    transferTo?: string | number | null,
+    transferReturn?: boolean | number | string | null,
+    subtotal?: number | string | null,
+    pickupLocation?: {
+      locationName?: string | number | null,
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      minutesPrior?: number | string | null,
+      additionalInstructions?: string | number | null,
+      pickupTime?: string | number | null,
+      pickupInstructions?: string | number | null
+    } | null,
+    vouchers?: {
+      code?: string | number | null,
+      status?: string | number | null,
+      internalReference?: string | number | null,
+      internalNotes?: string | number | null,
+      issueDate?: string | number | null,
+      expiryDate?: string | number | null,
+      value?: number | string | null,
+      valueType?: string | number | null,
+      sourceOrder?: string | number | null
+    }[] | null,
+    totalItemTax?: number | string | null
+  }[] | null,
+  totalAmount?: number | string | null,
+  totalCurrency?: string | number | null,
+  totalPaid?: number | string | null,
+  totalDue?: number | string | null,
+  dateCreated?: string | number | null,
+  dateUpdated?: string | number | null,
+  dateConfirmed?: string | number | null,
+  datePaid?: string | number | null,
+  dateReconciled?: string | number | null,
+  comments?: string | number | null,
+  internalNotes?: string | number | null,
+  payments?: {
+    type?: string | number | null,
+    amount?: number | string | null,
+    currency?: string | number | null,
+    date?: string | number | null,
+    label?: string | number | null,
+    recipient?: string | number | null
+  }[] | null,
+  creditCard?: {
+    cardName?: string | number | null,
+    cardType?: string | number | null,
+    expiryMonth?: string | number | null,
+    expiryYear?: string | number | null,
+    cardNumber?: string | number | null,
+    cardSecurityNumber?: string | number | null,
+    cardToken?: string | number | null,
+    cardCountry?: string | number | null
+  } | null,
+  fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  source?: string | number | null,
+  sourceReferrer?: string | number | null,
+  resellerSource?: string | number | null,
+  sourceChannel?: string | number | null,
+  resellerComments?: string | number | null,
+  surcharge?: number | string | null,
+  commission?: number | string | null,
+  vouchers?: (string | number)[] | null,
+  coupon?: string | number | null,
+  paymentOption?: string | number | null,
+  sendNotifications?: boolean | number | string | null,
+  resellerReference?: string | number | null,
+  barcodeType?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bookings.get`
+
+Get one booking with its customer, items, participants and payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.bookings.get({ orderNumber: 'RSQ6K2F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderNumber` | `string \| number` | Yes | Order number to search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `booking` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="booking full type">
+
+```text
+{
+  orderNumber?: string | number | null,
+  status?: string | number | null,
+  supplierId?: string | number | null,
+  supplierName?: string | number | null,
+  supplierAlias?: string | number | null,
+  createdBy?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  resellerId?: string | number | null,
+  resellerName?: string | number | null,
+  resellerAlias?: string | number | null,
+  resellerUser?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    lastName?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    companyName?: string | number | null,
+    phone?: string | number | null,
+    mobile?: string | number | null,
+    fax?: string | number | null,
+    skype?: string | number | null,
+    dob?: string | number | null,
+    preferredLanguage?: string | number | null,
+    newsletter?: boolean | number | string | null,
+    marketing?: boolean | number | string | null,
+    aboutUs?: string | number | null,
+    title?: string | number | null,
+    gender?: string | number | null,
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null
+  } | null,
+  items?: {
+    productName?: string | number | null,
+    productCode?: string | number | null,
+    externalProductCode?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    startTimeLocal?: string | number | null,
+    endTimeLocal?: string | number | null,
+    quantities?: {
+      optionLabel?: string | number | null,
+      optionPrice?: number | string | null,
+      value?: number | string | null,
+      priceGroupType?: string | number | null,
+      commissionType?: string | number | null,
+      commissionValue?: number | string | null
+    }[] | null,
+    totalQuantity?: number | string | null,
+    amount?: number | string | null,
+    extras?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      extraPriceType?: string | number | null,
+      quantity?: number | string | null,
+      image?: {
+        id?: string | number | null,
+        itemUrl?: string | number | null,
+        thumbnailUrl?: string | number | null,
+        mediumSizeUrl?: string | number | null,
+        largeSizeUrl?: string | number | null
+      } | null
+    }[] | null,
+    participants?: {
+      fields?: {
+        label?: string | number | null,
+        value?: string | number | null,
+        requiredPerParticipant?: boolean | number | string | null,
+        requiredPerBooking?: boolean | number | string | null,
+        visiblePerParticipant?: boolean | number | string | null,
+        visiblePerBooking?: boolean | number | string | null,
+        listOptions?: string | number | null,
+        fieldType?: string | number | null
+      }[] | null
+    }[] | null,
+    transferFrom?: string | number | null,
+    transferTo?: string | number | null,
+    transferReturn?: boolean | number | string | null,
+    subtotal?: number | string | null,
+    pickupLocation?: {
+      locationName?: string | number | null,
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      minutesPrior?: number | string | null,
+      additionalInstructions?: string | number | null,
+      pickupTime?: string | number | null,
+      pickupInstructions?: string | number | null
+    } | null,
+    vouchers?: {
+      code?: string | number | null,
+      status?: string | number | null,
+      internalReference?: string | number | null,
+      internalNotes?: string | number | null,
+      issueDate?: string | number | null,
+      expiryDate?: string | number | null,
+      value?: number | string | null,
+      valueType?: string | number | null,
+      sourceOrder?: string | number | null
+    }[] | null,
+    totalItemTax?: number | string | null
+  }[] | null,
+  totalAmount?: number | string | null,
+  totalCurrency?: string | number | null,
+  totalPaid?: number | string | null,
+  totalDue?: number | string | null,
+  dateCreated?: string | number | null,
+  dateUpdated?: string | number | null,
+  dateConfirmed?: string | number | null,
+  datePaid?: string | number | null,
+  dateReconciled?: string | number | null,
+  comments?: string | number | null,
+  internalNotes?: string | number | null,
+  payments?: {
+    type?: string | number | null,
+    amount?: number | string | null,
+    currency?: string | number | null,
+    date?: string | number | null,
+    label?: string | number | null,
+    recipient?: string | number | null
+  }[] | null,
+  creditCard?: {
+    cardName?: string | number | null,
+    cardType?: string | number | null,
+    expiryMonth?: string | number | null,
+    expiryYear?: string | number | null,
+    cardNumber?: string | number | null,
+    cardSecurityNumber?: string | number | null,
+    cardToken?: string | number | null,
+    cardCountry?: string | number | null
+  } | null,
+  fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  source?: string | number | null,
+  sourceReferrer?: string | number | null,
+  resellerSource?: string | number | null,
+  sourceChannel?: string | number | null,
+  resellerComments?: string | number | null,
+  surcharge?: number | string | null,
+  commission?: number | string | null,
+  vouchers?: (string | number)[] | null,
+  coupon?: string | number | null,
+  paymentOption?: string | number | null,
+  sendNotifications?: boolean | number | string | null,
+  resellerReference?: string | number | null,
+  barcodeType?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bookings.list`
+
+List bookings, or search by customer, product, tour time or change time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.bookings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderStatus` | `PROCESSING \| NEW \| ON_HOLD \| PENDING_SUPPLIER \| PENDING_CUSTOMER \| CONFIRMED \| CANCELLED \| ABANDONED_CART` | No | Order status to filter results |
+| `search` | `string` | No | String to search for. It is a prefixed LIKE ([search]%), case insensitive search in a customer first name, a last name and a full name ([first name] [last name]), and payment transaction codes (i.e. voucher code). Be aware, using the search parameter can be very slow and its usage should be limited for rare use cases, use other direct search parameters if possible. |
+| `productCode` | `string[]` | No | Product code, to only load bookings for a specific product. Multiple values allowed: &productCode=P11111&productCode=P22222 |
+| `minTourStartTime` | `string` | No | Only load bookings with a booked time that starts on or after this time. This is not the booking creation date, it is the booked date. ISO 8601 format |
+| `maxTourStartTime` | `string` | No | Only load bookings with a booked time that starts before or on this time. This is not the booking creation date, it is the booked date. ISO 8601 format |
+| `updatedSince` | `string` | No | Only load bookings updated after this time. ISO 8601 format. When an order is created, the dateCreated field is set to the current date and the dateUpdated field is empty. Thus using updatedSince will return results of orders that have been updated since the specified date/time, but will not include orders that have been created and not updated. |
+| `minDateCreated` | `string` | No | Only load bookings created on or after this date, whether they have been updated or not. If the value is not specified or null, defaults to one year before the current date. ISO 8601 format |
+| `maxDateCreated` | `string` | No | Only load bookings created on or before this date, whether they have been updated or not. ISO 8601 format. |
+| `resellerReference` | `string` | No | Only load bookings with specified resellerReference |
+| `sourceChannel` | `string` | No | Only load bookings created by the specified sourceChannel - that is the Agent Code set in the agents screen |
+| `role` | `RESELLER \| SUPPLIER \| ALL` | No | Only load bookings associated with the current company in the specified role from RESELLER\|SUPPLIER\|ALL. If the value is not specified or null, defaults to the company's role according to the company plan. |
+| `limit` | `number` | No | How many results are returned per request. Maximum is 100, which also a default, when not specified. |
+| `offset` | `number` | No | Offset of the first result to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `bookings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bookings full type">
+
+```text
+{
+  orderNumber?: string | number | null,
+  status?: string | number | null,
+  supplierId?: string | number | null,
+  supplierName?: string | number | null,
+  supplierAlias?: string | number | null,
+  createdBy?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  resellerId?: string | number | null,
+  resellerName?: string | number | null,
+  resellerAlias?: string | number | null,
+  resellerUser?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    lastName?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    companyName?: string | number | null,
+    phone?: string | number | null,
+    mobile?: string | number | null,
+    fax?: string | number | null,
+    skype?: string | number | null,
+    dob?: string | number | null,
+    preferredLanguage?: string | number | null,
+    newsletter?: boolean | number | string | null,
+    marketing?: boolean | number | string | null,
+    aboutUs?: string | number | null,
+    title?: string | number | null,
+    gender?: string | number | null,
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null
+  } | null,
+  items?: {
+    productName?: string | number | null,
+    productCode?: string | number | null,
+    externalProductCode?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    startTimeLocal?: string | number | null,
+    endTimeLocal?: string | number | null,
+    quantities?: {
+      optionLabel?: string | number | null,
+      optionPrice?: number | string | null,
+      value?: number | string | null,
+      priceGroupType?: string | number | null,
+      commissionType?: string | number | null,
+      commissionValue?: number | string | null
+    }[] | null,
+    totalQuantity?: number | string | null,
+    amount?: number | string | null,
+    extras?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      extraPriceType?: string | number | null,
+      quantity?: number | string | null,
+      image?: {
+        id?: string | number | null,
+        itemUrl?: string | number | null,
+        thumbnailUrl?: string | number | null,
+        mediumSizeUrl?: string | number | null,
+        largeSizeUrl?: string | number | null
+      } | null
+    }[] | null,
+    participants?: {
+      fields?: {
+        label?: string | number | null,
+        value?: string | number | null,
+        requiredPerParticipant?: boolean | number | string | null,
+        requiredPerBooking?: boolean | number | string | null,
+        visiblePerParticipant?: boolean | number | string | null,
+        visiblePerBooking?: boolean | number | string | null,
+        listOptions?: string | number | null,
+        fieldType?: string | number | null
+      }[] | null
+    }[] | null,
+    transferFrom?: string | number | null,
+    transferTo?: string | number | null,
+    transferReturn?: boolean | number | string | null,
+    subtotal?: number | string | null,
+    pickupLocation?: {
+      locationName?: string | number | null,
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      minutesPrior?: number | string | null,
+      additionalInstructions?: string | number | null,
+      pickupTime?: string | number | null,
+      pickupInstructions?: string | number | null
+    } | null,
+    vouchers?: {
+      code?: string | number | null,
+      status?: string | number | null,
+      internalReference?: string | number | null,
+      internalNotes?: string | number | null,
+      issueDate?: string | number | null,
+      expiryDate?: string | number | null,
+      value?: number | string | null,
+      valueType?: string | number | null,
+      sourceOrder?: string | number | null
+    }[] | null,
+    totalItemTax?: number | string | null
+  }[] | null,
+  totalAmount?: number | string | null,
+  totalCurrency?: string | number | null,
+  totalPaid?: number | string | null,
+  totalDue?: number | string | null,
+  dateCreated?: string | number | null,
+  dateUpdated?: string | number | null,
+  dateConfirmed?: string | number | null,
+  datePaid?: string | number | null,
+  dateReconciled?: string | number | null,
+  comments?: string | number | null,
+  internalNotes?: string | number | null,
+  payments?: {
+    type?: string | number | null,
+    amount?: number | string | null,
+    currency?: string | number | null,
+    date?: string | number | null,
+    label?: string | number | null,
+    recipient?: string | number | null
+  }[] | null,
+  creditCard?: {
+    cardName?: string | number | null,
+    cardType?: string | number | null,
+    expiryMonth?: string | number | null,
+    expiryYear?: string | number | null,
+    cardNumber?: string | number | null,
+    cardSecurityNumber?: string | number | null,
+    cardToken?: string | number | null,
+    cardCountry?: string | number | null
+  } | null,
+  fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  source?: string | number | null,
+  sourceReferrer?: string | number | null,
+  resellerSource?: string | number | null,
+  sourceChannel?: string | number | null,
+  resellerComments?: string | number | null,
+  surcharge?: number | string | null,
+  commission?: number | string | null,
+  vouchers?: (string | number)[] | null,
+  coupon?: string | number | null,
+  paymentOption?: string | number | null,
+  sendNotifications?: boolean | number | string | null,
+  resellerReference?: string | number | null,
+  barcodeType?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quote
+
+`bookings.quote`
+
+Check a booking and get its prices and totals. It does not reserve any seat.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.bookings.quote({
+	items: [{
+		productCode: 'PWQF1Y',
+		startTimeLocal: '2025-10-01 09:00:00',
+		quantities: [{ optionLabel: 'Adult', value: 1 }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resellerId` | `string \| number` | No | Rezdy internal ID of the agent company attached to this booking |
+| `resellerUser` | `object` | No | Internal Rezdy user details. This is a Rezdy application user who belongs to a Rezdy agent or supplier company. |
+| `customer` | `object` | No | The customer is the person making the booking, and most of the time paying for it. It differs from Participants, who are the people attending a tour |
+| `items` | `object[]` | Yes | List of items in this booking. A booking can contain multiple products. Each BookingItem is a separate product with its own set of quantities and participant details. |
+| `internalNotes` | `string` | No | Comments only visible internally by the supplier |
+| `fields` | `object[]` | No | List of custom fields that are required "once per booking" by all the products in this booking |
+| `resellerReference` | `string` | No | External reseller reference, can be used to pass internal booking number. This reference will be shown to a supplier, also it will appear on reports and can be used to filter orders. Maxiumum number of characters is 30 |
+| `resellerComments` | `string` | No | Comments only visible by the agent and the supplier. This should be used by the agent to send voucher numbers/redemption codes to suppliers. |
+| `payments` | `object[]` | No | List of payments recorded for this booking |
+| `pickupLocation` | `object` | No | PickupLocation object. Holds information about the a pickup location from the pickup list configured for the product. |
+
+<AccordionGroup>
+<Accordion title="resellerUser full type">
+
+```text
+{
+  code?: string,
+  firstName?: string,
+  lastName?: string,
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | number,
+  firstName?: string,
+  middleName?: string,
+  lastName?: string,
+  name?: string,
+  email?: string,
+  companyName?: string,
+  phone?: string,
+  mobile?: string,
+  fax?: string,
+  skype?: string,
+  dob?: string,
+  preferredLanguage?: string,
+  newsletter?: boolean,
+  marketing?: boolean,
+  aboutUs?: string,
+  title?: MR | MS | MRS | MISS,
+  gender?: MALE | FEMALE,
+  addressLine?: string,
+  addressLine2?: string,
+  postCode?: string,
+  city?: string,
+  state?: string,
+  countryCode?: string
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  productCode: string,
+  startTime?: string,
+  endTime?: string,
+  startTimeLocal?: string,
+  endTimeLocal?: string,
+  quantities: {
+    optionLabel?: string,
+    optionPrice?: number,
+    value: number,
+    priceGroupType?: EACH | TOTAL,
+    commissionType?: NET | COMMISSION,
+    commissionValue?: number
+  }[],
+  amount?: number,
+  extras?: {
+    id?: string | number,
+    name?: string,
+    description?: string,
+    price?: number,
+    extraPriceType?: ANY | FIXED | QUANTITY,
+    quantity?: number,
+    image?: {
+      id?: string | number,
+      itemUrl?: string,
+      thumbnailUrl?: string,
+      mediumSizeUrl?: string,
+      largeSizeUrl?: string
+    }
+  }[],
+  participants?: {
+    fields?: {
+      label?: string,
+      value?: string,
+      requiredPerParticipant?: boolean,
+      requiredPerBooking?: boolean,
+      visiblePerParticipant?: boolean,
+      visiblePerBooking?: boolean,
+      listOptions?: string,
+      fieldType?: String | List | Boolean | Phone | Date | Hidden
+    }[]
+  }[],
+  subtotal?: number,
+  pickupLocation?: {
+    locationName?: string,
+    address?: string,
+    latitude?: number,
+    longitude?: number,
+    minutesPrior?: number,
+    additionalInstructions?: string,
+    pickupTime?: string,
+    pickupInstructions?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  label?: string,
+  value?: string,
+  requiredPerParticipant?: boolean,
+  requiredPerBooking?: boolean,
+  visiblePerParticipant?: boolean,
+  visiblePerBooking?: boolean,
+  listOptions?: string,
+  fieldType?: String | List | Boolean | Phone | Date | Hidden
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  type?: PAYPAL | PAYPAL_COMMERCE | CASH | CREDITCARD | BANKTRANSFER | BANKCHEQUE | REFUND | VOUCHER | PROMO_CODE | FREE | OTHER | INVOICE | REZDY_PAYOUTS | ALIPAY,
+  amount?: number,
+  currency?: AED | ANG | ARS | AUD | AWG | AZN | BGN | BHD | BOB | BRL | BYR | CAD | CHF | CLP | CNY | COP | CZK | DKK | EGP | EUR | FJD | GBP | GEL | HKD | HRK | HUF | IDR | ILS | INR | ISK | JOD | JPY | KES | KRW | KWD | KZT | LTL | LVL | MAD | MKD | MUR | MXN | MYR | NGN | NOK | NZD | PGK | PHP | OMR | PEN | PLN | PYG | QAR | RON | RSD | RUB | SAR | SBD | SEK | SGD | SRD | SYP | THB | TOP | TRY | TWD | UAH | USD | UYU | VEF | VUV | WST | XAF | XOF | XPF | YER | ZAR | AFA | ALL | DZD | AMD | BSD | BDT | BBD | BZD | BMD | BWP | BND | BIF | KHR | CVE | KYD | KMF | BAM | CRC | CUP | CYP | DJF | DOP | XCD | ECS | SVC | ERN | EEK | ETB | FKP | CDF | GMD | GHS | GIP | GTQ | GNF | GWP | GYD | HTG | HNL | IRR | IQD | JMD | AOA | KGS | KIP | LAK | LBP | LRD | LYD | LSL | MOP | MGF | MGA | MWK | MVR | MTL | MRO | MDL | MNT | MZM | MMK | NAD | NPR | NIO | KPW | PKR | PAB | RWF | STD | SCR | SLL | SKK | SIT | SOS | LKR | SHP | SDD | SZL | TJS | TZS | TTD | TND | TMM | UGX | UZS | VND | YUM | ZMK | ZWD | AFN | MZN | UYI | ZMW | GHC | GGP | IMP | JEP | TRL | TVD | BTC | BTN | BYN | CLF | CNH | CUC | MRU | SDG | SSP | STN | TMT | XAG | XAU | XDR | XPD | XPT | ZWL,
+  date?: string,
+  label?: string,
+  recipient?: SUPPLIER | RESELLER | REZDY
+}[]
+```
+</Accordion>
+
+<Accordion title="pickupLocation full type">
+
+```text
+{
+  locationName?: string,
+  address?: string,
+  latitude?: number,
+  longitude?: number,
+  minutesPrior?: number,
+  additionalInstructions?: string,
+  pickupTime?: string,
+  pickupInstructions?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `booking` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="booking full type">
+
+```text
+{
+  orderNumber?: string | number | null,
+  status?: string | number | null,
+  supplierId?: string | number | null,
+  supplierName?: string | number | null,
+  supplierAlias?: string | number | null,
+  createdBy?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  resellerId?: string | number | null,
+  resellerName?: string | number | null,
+  resellerAlias?: string | number | null,
+  resellerUser?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    lastName?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    companyName?: string | number | null,
+    phone?: string | number | null,
+    mobile?: string | number | null,
+    fax?: string | number | null,
+    skype?: string | number | null,
+    dob?: string | number | null,
+    preferredLanguage?: string | number | null,
+    newsletter?: boolean | number | string | null,
+    marketing?: boolean | number | string | null,
+    aboutUs?: string | number | null,
+    title?: string | number | null,
+    gender?: string | number | null,
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null
+  } | null,
+  items?: {
+    productName?: string | number | null,
+    productCode?: string | number | null,
+    externalProductCode?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    startTimeLocal?: string | number | null,
+    endTimeLocal?: string | number | null,
+    quantities?: {
+      optionLabel?: string | number | null,
+      optionPrice?: number | string | null,
+      value?: number | string | null,
+      priceGroupType?: string | number | null,
+      commissionType?: string | number | null,
+      commissionValue?: number | string | null
+    }[] | null,
+    totalQuantity?: number | string | null,
+    amount?: number | string | null,
+    extras?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      extraPriceType?: string | number | null,
+      quantity?: number | string | null,
+      image?: {
+        id?: string | number | null,
+        itemUrl?: string | number | null,
+        thumbnailUrl?: string | number | null,
+        mediumSizeUrl?: string | number | null,
+        largeSizeUrl?: string | number | null
+      } | null
+    }[] | null,
+    participants?: {
+      fields?: {
+        label?: string | number | null,
+        value?: string | number | null,
+        requiredPerParticipant?: boolean | number | string | null,
+        requiredPerBooking?: boolean | number | string | null,
+        visiblePerParticipant?: boolean | number | string | null,
+        visiblePerBooking?: boolean | number | string | null,
+        listOptions?: string | number | null,
+        fieldType?: string | number | null
+      }[] | null
+    }[] | null,
+    transferFrom?: string | number | null,
+    transferTo?: string | number | null,
+    transferReturn?: boolean | number | string | null,
+    subtotal?: number | string | null,
+    pickupLocation?: {
+      locationName?: string | number | null,
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      minutesPrior?: number | string | null,
+      additionalInstructions?: string | number | null,
+      pickupTime?: string | number | null,
+      pickupInstructions?: string | number | null
+    } | null,
+    vouchers?: {
+      code?: string | number | null,
+      status?: string | number | null,
+      internalReference?: string | number | null,
+      internalNotes?: string | number | null,
+      issueDate?: string | number | null,
+      expiryDate?: string | number | null,
+      value?: number | string | null,
+      valueType?: string | number | null,
+      sourceOrder?: string | number | null
+    }[] | null,
+    totalItemTax?: number | string | null
+  }[] | null,
+  totalAmount?: number | string | null,
+  totalCurrency?: string | number | null,
+  totalPaid?: number | string | null,
+  totalDue?: number | string | null,
+  dateCreated?: string | number | null,
+  dateUpdated?: string | number | null,
+  dateConfirmed?: string | number | null,
+  datePaid?: string | number | null,
+  dateReconciled?: string | number | null,
+  comments?: string | number | null,
+  internalNotes?: string | number | null,
+  payments?: {
+    type?: string | number | null,
+    amount?: number | string | null,
+    currency?: string | number | null,
+    date?: string | number | null,
+    label?: string | number | null,
+    recipient?: string | number | null
+  }[] | null,
+  creditCard?: {
+    cardName?: string | number | null,
+    cardType?: string | number | null,
+    expiryMonth?: string | number | null,
+    expiryYear?: string | number | null,
+    cardNumber?: string | number | null,
+    cardSecurityNumber?: string | number | null,
+    cardToken?: string | number | null,
+    cardCountry?: string | number | null
+  } | null,
+  fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  source?: string | number | null,
+  sourceReferrer?: string | number | null,
+  resellerSource?: string | number | null,
+  sourceChannel?: string | number | null,
+  resellerComments?: string | number | null,
+  surcharge?: number | string | null,
+  commission?: number | string | null,
+  vouchers?: (string | number)[] | null,
+  coupon?: string | number | null,
+  paymentOption?: string | number | null,
+  sendNotifications?: boolean | number | string | null,
+  resellerReference?: string | number | null,
+  barcodeType?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bookings.update`
+
+Change the customer, fields, participants, pickup or agent notes of a booking that is paid by hand. Read it with bookings.get, change it and send the whole booking back in the same order: Rezdy deletes what is missing: customer details, fields, resellerComments, resellerReference and pickupLocation. The booking is read first, and the update is refused when it leaves out one of these that has a value. Send null to clear it. Rezdy has no check for changes somebody else made in between, so read it right before. It sends the same emails as a change in Rezdy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rezdy.api.bookings.update({
+	orderNumber: 'RSQ6K2F',
+	body: {
+		customer: {
+			id: 2,
+			firstName: 'Rick',
+			lastName: 'Sanchez',
+			phone: '+61484123456',
+		},
+		items: [{
+			productCode: 'P12345',
+			startTimeLocal: '2027-01-15 09:00:00',
+			quantities: [{ optionLabel: 'Adult', value: 1 }],
+			participants: [{
+				fields: [{ label: 'First Name', value: 'Rick' }],
+			}],
+			pickupLocation: { locationName: 'Harbour Hotel' },
+		}],
+		fields: [{ label: 'Special Requirements', value: 'Peanut allergy' }],
+		resellerComments: 'Voucher 8812',
+		resellerReference: 'AG-1042',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderNumber` | `string \| number` | Yes | order number of the booking |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer?: {
+  } | null,
+  items?: {
+    productCode?: string | number | null,
+    quantities?: {
+      value?: number | string | null
+    }[] | null,
+    participants?: {
+    }[] | null,
+    pickupLocation?: {
+      locationName?: string | number | null
+    } | null
+  }[] | null,
+  fields?: {
+    label?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  resellerComments?: string | number | null,
+  resellerReference?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `booking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="booking full type">
+
+```text
+{
+  orderNumber?: string | number | null,
+  status?: string | number | null,
+  supplierId?: string | number | null,
+  supplierName?: string | number | null,
+  supplierAlias?: string | number | null,
+  createdBy?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  resellerId?: string | number | null,
+  resellerName?: string | number | null,
+  resellerAlias?: string | number | null,
+  resellerUser?: {
+    code?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    lastName?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    companyName?: string | number | null,
+    phone?: string | number | null,
+    mobile?: string | number | null,
+    fax?: string | number | null,
+    skype?: string | number | null,
+    dob?: string | number | null,
+    preferredLanguage?: string | number | null,
+    newsletter?: boolean | number | string | null,
+    marketing?: boolean | number | string | null,
+    aboutUs?: string | number | null,
+    title?: string | number | null,
+    gender?: string | number | null,
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null
+  } | null,
+  items?: {
+    productName?: string | number | null,
+    productCode?: string | number | null,
+    externalProductCode?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    startTimeLocal?: string | number | null,
+    endTimeLocal?: string | number | null,
+    quantities?: {
+      optionLabel?: string | number | null,
+      optionPrice?: number | string | null,
+      value?: number | string | null,
+      priceGroupType?: string | number | null,
+      commissionType?: string | number | null,
+      commissionValue?: number | string | null
+    }[] | null,
+    totalQuantity?: number | string | null,
+    amount?: number | string | null,
+    extras?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      extraPriceType?: string | number | null,
+      quantity?: number | string | null,
+      image?: {
+        id?: string | number | null,
+        itemUrl?: string | number | null,
+        thumbnailUrl?: string | number | null,
+        mediumSizeUrl?: string | number | null,
+        largeSizeUrl?: string | number | null
+      } | null
+    }[] | null,
+    participants?: {
+      fields?: {
+        label?: string | number | null,
+        value?: string | number | null,
+        requiredPerParticipant?: boolean | number | string | null,
+        requiredPerBooking?: boolean | number | string | null,
+        visiblePerParticipant?: boolean | number | string | null,
+        visiblePerBooking?: boolean | number | string | null,
+        listOptions?: string | number | null,
+        fieldType?: string | number | null
+      }[] | null
+    }[] | null,
+    transferFrom?: string | number | null,
+    transferTo?: string | number | null,
+    transferReturn?: boolean | number | string | null,
+    subtotal?: number | string | null,
+    pickupLocation?: {
+      locationName?: string | number | null,
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      minutesPrior?: number | string | null,
+      additionalInstructions?: string | number | null,
+      pickupTime?: string | number | null,
+      pickupInstructions?: string | number | null
+    } | null,
+    vouchers?: {
+      code?: string | number | null,
+      status?: string | number | null,
+      internalReference?: string | number | null,
+      internalNotes?: string | number | null,
+      issueDate?: string | number | null,
+      expiryDate?: string | number | null,
+      value?: number | string | null,
+      valueType?: string | number | null,
+      sourceOrder?: string | number | null
+    }[] | null,
+    totalItemTax?: number | string | null
+  }[] | null,
+  totalAmount?: number | string | null,
+  totalCurrency?: string | number | null,
+  totalPaid?: number | string | null,
+  totalDue?: number | string | null,
+  dateCreated?: string | number | null,
+  dateUpdated?: string | number | null,
+  dateConfirmed?: string | number | null,
+  datePaid?: string | number | null,
+  dateReconciled?: string | number | null,
+  comments?: string | number | null,
+  internalNotes?: string | number | null,
+  payments?: {
+    type?: string | number | null,
+    amount?: number | string | null,
+    currency?: string | number | null,
+    date?: string | number | null,
+    label?: string | number | null,
+    recipient?: string | number | null
+  }[] | null,
+  creditCard?: {
+    cardName?: string | number | null,
+    cardType?: string | number | null,
+    expiryMonth?: string | number | null,
+    expiryYear?: string | number | null,
+    cardNumber?: string | number | null,
+    cardSecurityNumber?: string | number | null,
+    cardToken?: string | number | null,
+    cardCountry?: string | number | null
+  } | null,
+  fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  source?: string | number | null,
+  sourceReferrer?: string | number | null,
+  resellerSource?: string | number | null,
+  sourceChannel?: string | number | null,
+  resellerComments?: string | number | null,
+  surcharge?: number | string | null,
+  commission?: number | string | null,
+  vouchers?: (string | number)[] | null,
+  coupon?: string | number | null,
+  paymentOption?: string | number | null,
+  sendNotifications?: boolean | number | string | null,
+  resellerReference?: string | number | null,
+  barcodeType?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
