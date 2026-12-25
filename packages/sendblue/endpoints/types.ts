@@ -818,9 +818,7 @@ export const sendblueEndpointInputSchemas = {
 			.string()
 			.nullable()
 			.optional()
-			.describe(
-				"Contact's own email address. Enabled accounts may send a valid address or null. Surrounding whitespace is trimmed. With update_if_exists, null clears the saved email and omission preserves it.",
-			),
+			.describe("The contact's own email address, or null"),
 		first_name: z
 			.string()
 			.optional()
@@ -834,10 +832,6 @@ export const sendblueEndpointInputSchemas = {
 			.optional()
 			.describe('Associated Sendblue phone number to send with (preferred)'),
 		tags: z.array(z.string()).optional().describe('Tags for the contact'),
-		update_if_exists: z
-			.boolean()
-			.optional()
-			.describe('If true, updates the contact if it already exists'),
 	}),
 	'contacts.createMany': z.strictObject({
 		contacts: z.array(
@@ -895,7 +889,14 @@ export const sendblueEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Associated Sendblue phone number (preferred)'),
-		tags: z.array(z.string()).optional(),
+	}),
+	'contacts.setTags': z.strictObject({
+		phone_number: z.string().describe('Phone number, such as +14155551234'),
+		tags: z
+			.array(z.string())
+			.describe(
+				'All tags the contact should have. An empty list removes every tag.',
+			),
 	}),
 	'contacts.remove': z.strictObject({
 		phone_number: z.string().describe('Phone number, such as +14155551234'),
@@ -1541,6 +1542,10 @@ export const sendblueEndpointOutputSchemas = {
 		status: z.string().nullish(),
 	}),
 	'contacts.update': z.looseObject({
+		contact: contactRecord,
+		status: z.string().nullish(),
+	}),
+	'contacts.setTags': z.looseObject({
 		contact: contactRecord,
 		status: z.string().nullish(),
 	}),

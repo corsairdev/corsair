@@ -192,7 +192,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v2/contacts',
 		description:
-			"Add a contact. With update_if_exists an existing one is changed instead. New custom variables are created on the way. The account's automations may message the customer.",
+			"Add a contact. To change one that exists use contacts.update and contacts.setTags. New custom variables are created on the way. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -200,16 +200,24 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v2/contacts/bulk',
 		description:
-			"Add several contacts. The call can succeed while some fail, so read failures. The account's automations may message the customer.",
-		riskLevel: 'write',
+			"Add several contacts. A contact with the same number can be changed, and Sendblue doesn't say if its tags are then replaced. The call can succeed while some fail, so read failures. The account's automations may message the customer.",
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'contacts.update': {
 		method: 'PUT',
 		path: '/api/v2/contacts/{phone_number}',
 		description:
-			"Change a contact. Only the fields given change, and custom variables are merged. The account's automations may message the customer.",
+			"Change a contact. Only the fields given change, null clears one, and custom variables are merged. For tags use contacts.setTags. The account's automations may message the customer.",
 		riskLevel: 'write',
+		type: 'application/json',
+	},
+	'contacts.setTags': {
+		method: 'PUT',
+		path: '/api/v2/contacts/{phone_number}',
+		description:
+			"Replace all tags of a contact. Tags you leave out are removed, so send the full list. Each tag this adds runs the account's tag automations once, and they may message the customer. The account's automations may message the customer.",
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'contacts.remove': {
@@ -584,7 +592,7 @@ export const routes = {
 		method: 'GET',
 		path: '/v3/sandboxes/{sandbox_id}/files',
 		description:
-			'Read a text file of up to 1 MB. Files are lost after 10 idle minutes.',
+			'Read a text file of up to 1 MB. Files are lost after 10 idle minutes. Reading from a sleeping sandbox wakes it, which is billed, and finds its files gone.',
 		riskLevel: 'read',
 		query: ['path'],
 	},

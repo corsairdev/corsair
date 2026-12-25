@@ -162,3 +162,51 @@ it('stops a sandbox command before the request itself gives up', async () => {
 		}),
 	).rejects.toThrow('timeout_ms');
 });
+
+const refusesUnapproved = async (
+	run: (careful: typeof api) => Promise<unknown>,
+) => {
+	const { api: careful } = createCorsair({
+		plugins: [
+			sendblue({
+				keyId: 'id',
+				key: 'secret',
+				permissions: { mode: 'cautious' },
+			}),
+		],
+	}).sendblue;
+	mock.mockClear();
+	await expect(run(careful)).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+};
+
+it('replaces tags only in an operation of its own that needs approval', async () => {
+	const contact = { phone_number: person, tags: ['VIP'] };
+	const loose: Record<string, unknown> = contact;
+	// The type has no tags, so the wrong call is written loosely.
+	await expect(
+		api.contacts.update(loose as { phone_number: string }),
+	).rejects.toThrow('tags');
+	expect(mock).not.toHaveBeenCalled();
+	await refusesUnapproved((careful) => careful.contacts.setTags(contact));
+	mock.mockResolvedValueOnce(Response.json({ status: 'OK', contact: {} }));
+	await api.contacts.setTags(contact);
+	expect(sent().url.pathname).toBe('/api/v2/contacts/%2B14155559876');
+	expect(JSON.parse(String(sent().body))).toEqual({ tags: ['VIP'] });
+	// These two can also change contacts that exist, tags included.
+	await refusesUnapproved((careful) =>
+		careful.contacts.createMany({
+			contacts: [{ phone: person, tags: ['VIP'] }],
+		}),
+	);
+	const upsert: Record<string, unknown> = {
+		number: person,
+		tags: ['VIP'],
+		update_if_exists: true,
+	};
+	mock.mockClear();
+	await expect(
+		api.contacts.create(upsert as { number: string }),
+	).rejects.toThrow('update_if_exists');
+	expect(mock).not.toHaveBeenCalled();
+});

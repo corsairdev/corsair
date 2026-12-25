@@ -1,7 +1,7 @@
 ---
 title: "Sendblue API: Contacts"
 sidebarTitle: "Contacts"
-description: "Sendblue API reference for Contacts: 11 `sendblue.api.*` operations with input and output types."
+description: "Sendblue API reference for Contacts: 12 `sendblue.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -38,7 +38,7 @@ await corsair.sendblue.api.contacts.count({});
 
 `contacts.create`
 
-Add a contact. With update_if_exists an existing one is changed instead. New custom variables are created on the way. The account's automations may message the customer.
+Add a contact. To change one that exists use contacts.update and contacts.setTags. New custom variables are created on the way. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -59,12 +59,11 @@ await corsair.sendblue.api.contacts.create({
 | `number` | `string` | Yes | Contact's phone number in E.164 format (preferred) |
 | `assigned_to_email` | `string` | No | Email of assigned user (preferred) |
 | `custom_variables` | `Record<string, string>` | No | Custom key-value pairs. Keys are human-readable labels; new labels are auto-created. |
-| `email` | `string \| null` | No | Contact's own email address. Enabled accounts may send a valid address or null. Surrounding whitespace is trimmed. With update_if_exists, null clears the saved email and omission preserves it. |
+| `email` | `string \| null` | No | The contact's own email address, or null |
 | `first_name` | `string` | No | Contact's first name (preferred) |
 | `last_name` | `string` | No | Contact's last name (preferred) |
 | `sendblue_number` | `string` | No | Associated Sendblue phone number to send with (preferred) |
 | `tags` | `string[]` | No | Tags for the contact |
-| `update_if_exists` | `boolean` | No | If true, updates the contact if it already exists |
 
 
 
@@ -112,9 +111,9 @@ await corsair.sendblue.api.contacts.create({
 
 `contacts.createMany`
 
-Add several contacts. The call can succeed while some fail, so read failures. The account's automations may message the customer.
+Add several contacts. A contact with the same number can be changed, and Sendblue doesn't say if its tags are then replaced. The call can succeed while some fail, so read failures. The account's automations may message the customer.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sendblue.api.contacts.createMany({
@@ -505,19 +504,83 @@ await corsair.sendblue.api.contacts.setOptOut({ number: '+14155551234', opted_ou
 
 ---
 
+## setTags
+
+`contacts.setTags`
+
+Replace all tags of a contact. Tags you leave out are removed, so send the full list. Each tag this adds runs the account's tag automations once, and they may message the customer. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.contacts.setTags({
+	phone_number: '+14155551234',
+	tags: ['VIP', 'Enterprise'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | Phone number, such as +14155551234 |
+| `tags` | `string[]` | Yes | All tags the contact should have. An empty list removes every tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  sendblueNumber?: string | null,
+  assignedToEmail?: string | null,
+  customVariables?: Record<string, JsonValue> | null,
+  assigned_to_email?: string | null,
+  company_name?: string | null,
+  contact_id?: string | null,
+  created_at?: string | null,
+  custom_variables?: Record<string, string | null> | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  opt_out?: boolean | null,
+  phone?: string | null,
+  sendblue_number?: string | null,
+  tags?: string[] | null,
+  verified?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `contacts.update`
 
-Change a contact. Only the fields given change, and custom variables are merged. The account's automations may message the customer.
+Change a contact. Only the fields given change, null clears one, and custom variables are merged. For tags use contacts.setTags. The account's automations may message the customer.
 
 **Risk:** `write`
 
 ```ts
 await corsair.sendblue.api.contacts.update({
 	phone_number: '+14155551234',
-	tags: ['VIP', 'Enterprise'],
-	email: null,
+	first_name: 'John',
+	custom_variables: { Plan: 'Premium' },
 });
 ```
 
@@ -533,7 +596,6 @@ await corsair.sendblue.api.contacts.update({
 | `first_name` | `string` | No | Contact's first name (preferred) |
 | `last_name` | `string` | No | Contact's last name (preferred) |
 | `sendblue_number` | `string` | No | Associated Sendblue phone number (preferred) |
-| `tags` | `string[]` | No | — |
 
 
 

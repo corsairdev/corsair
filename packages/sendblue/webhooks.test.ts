@@ -150,6 +150,7 @@ describe('webhook setup', () => {
 	const request = { target, secret: 'proposed', resource: '' };
 	const mock = jest.spyOn(globalThis, 'fetch');
 	// A small copy of the account's webhook settings.
+	let signingMode: string;
 	let stored: Record<
 		string,
 		(string | { url: string; secret?: string; sendblue_numbers?: string[] })[]
@@ -158,6 +159,7 @@ describe('webhook setup', () => {
 		typeof item === 'string' ? item : item.url;
 	beforeEach(() => {
 		stored = {};
+		signingMode = 'raw_body_sha256';
 		mock.mockReset().mockImplementation(async (_, init) => {
 			if (init?.method !== 'GET') {
 				const { type, webhooks } = JSON.parse(String(init?.body));
@@ -169,7 +171,7 @@ describe('webhook setup', () => {
 			}
 			return Response.json({
 				status: 'OK',
-				webhooks: { ...stored, globalSecret: 'theirs' },
+				webhooks: { ...stored, globalSecret: 'theirs', signingMode },
 			});
 		});
 	});
@@ -189,6 +191,14 @@ describe('webhook setup', () => {
 			{ url: target, secret: 'proposed' },
 		]);
 		expect(Object.keys(stored).sort()).toEqual([...types].sort());
+	});
+
+	it('stops before it changes anything when the account signs in the legacy format', async () => {
+		signingMode = 'legacy';
+		await expect(contract.subscribe!({ key }, request)).rejects.toThrow(
+			'raw-body signing',
+		);
+		expect(changes()).toBe(0);
 	});
 
 	it('finishes a setup that stopped halfway without touching what already works', async () => {

@@ -99,6 +99,7 @@ export const endpoints = {
 		create: operation('contacts.create'),
 		createMany: operation('contacts.createMany'),
 		update: operation('contacts.update'),
+		setTags: operation('contacts.setTags'),
 		remove: operation('contacts.remove'),
 		removeMany: operation('contacts.removeMany'),
 		setOptOut: operation('contacts.setOptOut'),
