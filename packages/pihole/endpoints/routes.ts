@@ -118,7 +118,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Renames a group, switches it on or off, or changes its comment. Fields left out stay.',
+			'Renames a group, switches it on or off, or changes its comment. Fields left out stay. With the group off, nothing is blocked for a client that is in no other group.',
 	},
 	'groups.delete': {
 		method: 'DELETE',
@@ -127,7 +127,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a group. Rules and lists that were in no other group then apply to nobody.',
+			'Deletes a group. Rules and lists that were in no other group then apply to nobody. Refused while a client is in this group only, because nothing would be blocked for it any more.',
 	},
 	'clients.list': {
 		method: 'GET',

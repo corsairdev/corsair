@@ -1,6 +1,9 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
-import { piholeEndpointInputSchemas as inputs } from './index';
+import {
+	piholeEndpointInputSchemas as inputs,
+	piholeEndpointOutputSchemas as outputs,
+} from './index';
 
 const ORIGIN = 'https://pihole.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
@@ -418,7 +421,16 @@ describe('changes to rules, lists, groups and clients', () => {
 	});
 	it('changes a subnet', async () => {
 		door['PUT /clients/192.168.9.0%2F24'] = json({
-			clients: [{ client: '192.168.9.0/24' }],
+			clients: [
+				{
+					id: 2,
+					client: '192.168.9.0/24',
+					comment: 'Tablet',
+					groups: [],
+					date_added: 1798197653,
+					date_modified: 1798197653,
+				},
+			],
 		});
 		await run('clients.update', { client: '192.168.9.0/24', groups: [] });
 		expect(wrote()).toEqual([
@@ -519,11 +531,35 @@ describe('changes to rules, lists, groups and clients', () => {
 		['groups', { name: 'TV/room' }, { item: 'TV/room' }],
 		['clients', { client: '192.168.9.0/24' }, { item: '192.168.9.0/24' }],
 	] as const)('deletes exactly one of the %s', async (kind, args, item) => {
+		door['GET /clients'] = json({
+			clients: [
+				{ id: 2, client: '192.168.9.0/24', groups: [0, 3] },
+				{ id: 3, client: '10.0.0.7', groups: [] },
+			],
+		});
 		door[`POST /${kind}:batchDelete`] = done;
 		expect(await run(`${kind}.delete`, args)).toBeNull();
 		expect(wrote()).toEqual([
 			{ method: 'POST', url: `/api/${kind}:batchDelete`, body: [item] },
 		]);
+	});
+	it('keeps a group while a client is in this one only', async () => {
+		const remove = () => run('groups.delete', { name: 'TV/room' });
+		const { message } = await failure(remove());
+		expect(message).toContain('192.168.9.0/24 would be in no group');
+		expect(message).toContain('Nothing was changed');
+		door['GET /clients'] = json({
+			clients: Array.from({ length: 7 }, (_, n) => ({
+				client: `10.0.0.${n}`,
+				groups: [3],
+			})),
+		});
+		expect((await failure(remove())).message).toContain(
+			'10.0.0.4 and 2 more would be',
+		);
+		door['GET /clients'] = json({});
+		expect((await failure(remove())).message).toContain('could not be read');
+		expect(wrote()).toEqual([]);
 	});
 	it('names what was added and what was not', async () => {
 		door['POST /domains/deny/exact'] = json(
@@ -613,6 +649,11 @@ describe('changes to rules, lists, groups and clients', () => {
 describe('settings', () => {
 	const dns = { upstreams: ['8.8.8.8', '9.9.9.9#53'], hosts: [] };
 	beforeEach(() => {
+		// Away for a moment, as after a real change.
+		door['GET /dns/blocking'] = [
+			json({}, 502),
+			json({ blocking: 'enabled', timer: null }),
+		];
 		door['GET /config/dns'] = json({ config: { dns } });
 		door['GET /config/dhcp'] = json({
 			config: {
@@ -780,6 +821,11 @@ describe('settings', () => {
 		],
 	] as const)('%s %j', async (id, args, path) => {
 		door[`PUT /config/${path}`] = json({ took: 1 }, 201);
+		const [section = '', name = '', entry = ''] = path
+			.split('/')
+			.map(decodeURIComponent);
+		const after = { ...dns, [name]: ['private', entry] };
+		door[`GET /config/${section}`] = json({ config: { [section]: after } });
 		const reply = await run(id, args);
 		expect(wrote()).toEqual([
 			{ method: 'PUT', url: `/api/config/${path}`, body: undefined },
@@ -808,6 +854,37 @@ describe('settings', () => {
 		expect(await run(id, { entry })).toBeNull();
 		expect(wrote()).toEqual([
 			{ method: 'DELETE', url: `/api/config/${path}`, body: undefined },
+		]);
+	});
+	it('does not call an entry added that the settings do not show', async () => {
+		door['PUT /config/dns/hosts/192.168.1.5%20nas'] = json({
+			message: 'Not saved',
+		});
+		const add = () =>
+			run('dns.addRecord', { ip: '192.168.1.5', hostname: 'nas' });
+		expect((await failure(add())).message).toContain(
+			'its settings do not show it',
+		);
+		door['GET /config/dns'] = json({ config: { dns: null } });
+		expect((await failure(add())).message).toContain('before retrying');
+	});
+	it('sets the privacy level', async () => {
+		expect(await run('settings.setPrivacyLevel', { level: 2 })).toMatchObject({
+			privacylevel: 2,
+		});
+		expect(wrote()).toEqual([
+			{
+				method: 'PATCH',
+				url: '/api/config',
+				body: { config: { misc: { privacylevel: 2 } } },
+			},
+		]);
+	});
+	it('restarts the DNS server', async () => {
+		door['POST /action/restartdns'] = json({ status: 'success', took: 0.1 });
+		expect(await run('dns.restart')).toBeNull();
+		expect(wrote()).toEqual([
+			{ method: 'POST', url: '/api/action/restartdns', body: undefined },
 		]);
 	});
 	it('keeps the last upstream', async () => {
@@ -1044,6 +1121,20 @@ describe('statistics and logs', () => {
 	});
 });
 
+describe('actions that answer with a status', () => {
+	it.each([
+		['network.forgetAll', 'POST /action/flush/network'],
+		['logs.flush', 'POST /action/flush/logs'],
+	] as const)('%s', async (id, name) => {
+		door[name] = json({ status: 'success', took: 0.1 });
+		const reply = await run(id);
+		expect(reply).toBeNull();
+		expect(outputs[id].safeParse(reply).success).toBe(true);
+		door[name] = json({ status: 'rejected' });
+		expect(outputs[id].safeParse(await run(id)).success).toBe(false);
+	});
+});
+
 describe('gravity', () => {
 	it('gives the last lines without the signs for a terminal', async () => {
 		door['POST /action/gravity'] = () =>
@@ -1065,6 +1156,13 @@ describe('gravity', () => {
 			'keeps the old one',
 		);
 	});
+	it.each(['Failed', '', '[i] Reading lists...', '{"message":"Not saved"}'])(
+		'is not done when the text is %j',
+		async (text) => {
+			door['POST /action/gravity'] = () => new Response(text);
+			await failure(run('gravity.update'));
+		},
+	);
 	it('says when it is running already', async () => {
 		door['POST /action/gravity'] = json(
 			{ error: { key: 'gravity_running' } },

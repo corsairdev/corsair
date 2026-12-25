@@ -316,6 +316,23 @@ async function remove(id: Id, args: Loose, all: Tools) {
 		all.stop(
 			'Default is the group of all clients without one of their own. Pi-hole would make it again, without its rules',
 		);
+	if (id === 'groups.delete') {
+		const { clients } = await all.read('/clients');
+		if (!Array.isArray(clients)) all.stop('the clients could not be read');
+		// They do not fall back to Default: nothing is blocked for a client without a group.
+		const alone = list(clients)
+			.filter(
+				({ groups }) =>
+					Array.isArray(groups) &&
+					groups.length === 1 &&
+					groups[0] === found.id,
+			)
+			.map(({ client }) => client);
+		if (alone.length)
+			all.stop(
+				`${alone.slice(0, 5).join(', ')}${alone.length > 5 ? ` and ${alone.length - 5} more` : ''} would be in no group, and nothing is blocked for such a client. Put them in another group with clients.update, or give them back to Default with clients.delete, first`,
+			);
+	}
 	const { type, kind } = found;
 	const chosen = {
 		item,
@@ -378,8 +395,18 @@ async function addEntry(
 		},
 	);
 	await restarted(all);
-	return all.read(`/config/${section}`);
+	const reply = await all.read(`/config/${section}`);
+	const entries = record(record(reply.config)[section])[name];
+	if (!Array.isArray(entries) || !entries.includes(entry))
+		throw new Error(
+			`Pi-hole ${all.id}: Pi-hole accepted this, but its settings do not show it. Check settings.get before retrying.`,
+		);
+	return reply;
 }
+
+/** Three actions answer with a status in the place of nothing. */
+const settled = (reply: unknown) =>
+	record(reply).status === 'success' ? null : reply;
 
 const seconds = (value: unknown) => Date.parse(String(value)) / 1000;
 
@@ -478,14 +505,21 @@ async function perform(id: Id, args: Loose, all: Tools): Promise<unknown> {
 		case 'dns.restart': {
 			const reply = await call(args);
 			await restarted(all);
-			return reply;
+			return settled(reply);
 		}
+		case 'network.forgetAll':
+		case 'logs.flush':
+			return settled(await call(args));
 		case 'gravity.update': {
 			const reply = String(await call(args));
 			// The status is good in any case.
 			if (/Gravity failed\s*$/.test(reply))
 				throw new Error(
 					'Pi-hole gravity.update: Pi-hole could not rebuild the blocking database and keeps the old one. logs.read and messages.list can tell why.',
+				);
+			if (!/\bDone\b/.test(reply.slice(-200)))
+				throw new Error(
+					'Pi-hole gravity.update: the answer does not say that it is done. lists.list shows when each list was read. Check it before retrying.',
 				);
 			return reply;
 		}

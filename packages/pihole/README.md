@@ -4,7 +4,7 @@ Look after the DNS filter of your own network: see what was blocked and for whom
 
 ## Connect
 
-In Pi-hole, open Settings > Web interface / API, switch to Expert and create an app password for Corsair. The server address is the one you open Pi-hole at, such as https://pihole.example.org. Corsair has to reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet. To change settings, local DNS records or DHCP, also switch on webserver.api.app_sudo under Settings > All settings.
+In Pi-hole, open Settings > Web interface / API, switch to Expert and create an app password for Corsair. The server address is the one you open Pi-hole at, such as https://pihole.example.org. Corsair has to reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet, so a Pi-hole at home needs a tunnel or an HTTPS proxy. To change settings, local DNS records or DHCP, also switch on webserver.api.app_sudo under Settings > All settings.
 
 Install `@corsair-dev/pihole` next to `corsair`. Keep credentials on your server.
 
