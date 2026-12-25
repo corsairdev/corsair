@@ -53,7 +53,7 @@ pnpm add @corsair-dev/evoliz
 | `clientContacts.list` | `evoliz.api.clientContacts.list` | `read` | List the contacts of clients. |
 | `clientContacts.setConsent` | `evoliz.api.clientContacts.setConsent` | `destructive` | Record whether a contact of a client agreed to marketing. Record only what the person said. |
 | `clientContacts.update` | `evoliz.api.clientContacts.update` | `write` | Change a contact of a client. |
-| `clients.create` | `evoliz.api.clients.create` | `write` | Create a client. A French business needs business_number, business_identification_number and vat_number before it can be invoiced. |
+| `clients.create` | `evoliz.api.clients.create` | `write` | Create a client. A French business needs business_number, business_identification_number and vat_number before it can be invoiced. clients.setBilling adds bank details. |
 | `clients.createMany` | `evoliz.api.clients.createMany` | `write` | Create up to 100 clients at once, each on its own. results in the reply says which were created and which were refused; do not send the created ones again. |
 | `clients.get` | `evoliz.api.clients.get` | `read` | Get one client. |
 | `clients.list` | `evoliz.api.clients.list` | `read` | List clients. |

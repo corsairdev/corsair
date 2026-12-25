@@ -159,7 +159,7 @@ async function encode(
 	if (route.body === 'raw') {
 		// The input schema for a raw body is FileInputSchema.
 		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 20 * MB,
+			maxBytes: 10 * MB,
 			httpsOnly: true,
 		});
 		headers['Content-Type'] = file.contentType;
@@ -184,7 +184,7 @@ async function encode(
 				// The input schema for a file field is FileInputSchema.
 				(
 					await resolveFileInput(item as FileInput, {
-						maxBytes: 20 * MB,
+						maxBytes: 10 * MB,
 						httpsOnly: true,
 					})
 				).file,

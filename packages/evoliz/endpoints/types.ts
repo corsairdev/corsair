@@ -24,168 +24,9 @@ const instant = z.iso.datetime({ offset: true, local: true });
 const day = z.iso.date();
 const email = z.email();
 
-const bankInformationInput = z.strictObject({
-	bank_name: z.string().optional().describe('Bank name'),
-	bank_account_detail: z.string().optional().describe('Bank account details'),
-	iban: z.string().optional().describe('International Bank Account Number'),
-	bank_identification_code: z
-		.string()
-		.optional()
-		.describe('Bank Identifier Code (BIC, SWIFT)'),
-});
 const customFieldsPostInput = z.strictObject({
 	custom_field_api: open.optional().describe('Custom field value'),
 	custom_field_api2: open.optional().describe('Custom field value'),
-});
-const clientCreateRequestInput = z.strictObject({
-	code: z
-		.string()
-		.optional()
-		.describe('Client code, if not filled it will be automatically generated'),
-	name: z.string().describe('Client name'),
-	civility: z.string().optional().describe('Client civility'),
-	type: z
-		.enum(['Particulier', 'Professionnel', 'Administration publique'])
-		.describe('Client type'),
-	legalform: z.string().optional().describe('Client legal form'),
-	activity_number: z.string().optional().describe('Client activity number'),
-	immat_number: z.string().optional().describe('Client immatriculation number'),
-	bank_information: bankInformationInput
-		.optional()
-		.describe('Client bank information'),
-	address: z
-		.strictObject({
-			addr: z.string().optional().describe('Address line 1'),
-			addr2: z.string().optional().describe('Address line 2'),
-			addr3: z.string().optional().describe('Address line 3'),
-			postcode: z.string().describe('Postcode'),
-			town: z.string().describe('Town'),
-			iso2: z.string().min(2).max(2).describe('Country (ISO2 format)'),
-		})
-		.describe('Client address information'),
-	phone: z.string().optional().describe('Client phone number'),
-	mobile: z.string().optional().describe('Client mobile number'),
-	fax: z.string().optional().describe('Client fax number'),
-	website: z.string().optional().describe('Client website URL'),
-	safe_amount: z
-		.number()
-		.optional()
-		.describe('Amount of outstanding guarantee'),
-	term: z
-		.strictObject({
-			recovery_indemnity: z
-				.boolean()
-				.optional()
-				.describe('Use legal collection cost'),
-			validity: z
-				.number()
-				.int()
-				.optional()
-				.describe("Client's quote period of validity (in days)"),
-			penalty: z
-				.number()
-				.optional()
-				.describe('Penalty rate, prohibited if nopenalty is true'),
-			nopenalty: z
-				.boolean()
-				.optional()
-				.describe('Use legal mention about penalty rate'),
-			discount_term: z
-				.number()
-				.optional()
-				.describe('Discount rate, prohibited if no_discount_term is true'),
-			no_discount_term: z
-				.boolean()
-				.optional()
-				.describe(
-					'Define the display of the "no discount applicable" legal mention (prohibited if a discount_term is given)',
-				),
-			paytermid: z
-				.number()
-				.int()
-				.optional()
-				.describe('Payment term identifier'),
-			paytypeid: z
-				.number()
-				.int()
-				.optional()
-				.describe('Payment type identifier'),
-			vat_rate: z.number().optional().describe("Client's default vat rate"),
-			vat_exoneration: z
-				.union([z.number().int(), z.string()])
-				.optional()
-				.describe(
-					"Client's default vat exoneration reason, only accepted when vat exoneration option is enabled, must be one of the vat exoneration reasons codes",
-				),
-			vat_exoneration_other_reason: z
-				.string()
-				.max(250)
-				.nullable()
-				.optional()
-				.describe(
-					"Client's default custom vat exoneration reason, only accepted when the selected vat_exoneration is other",
-				),
-			analyticid: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'Analytic axis id, this field is accepted only when analytic option is enabled',
-				),
-			rebate_percent: z
-				.number()
-				.optional()
-				.describe(
-					"Client's default rebate in percent, must be between 0 and 100",
-				),
-		})
-		.optional()
-		.describe(
-			'Specific document conditions for the current client. A key that is not listed below is ignored',
-		),
-	ttc: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe(
-			'Billing option (true is incl. taxes, false is excl. taxes and null is Company billing option)',
-		),
-	comment: z.string().optional().describe('Comments on this client'),
-	business_number: z
-		.string()
-		.min(14)
-		.max(14)
-		.optional()
-		.describe(
-			'Client business Number (SIRET). Required (14 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients. For public administrations the SIRET is required in every case.',
-		),
-	business_identification_number: z
-		.string()
-		.min(9)
-		.max(9)
-		.optional()
-		.describe(
-			'Client business identification Number (SIREN). Required (9 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients.',
-		),
-	vat_number: z
-		.string()
-		.optional()
-		.describe(
-			"Client intra-community VAT number Set the 'N/C' if Not Concerned, Not Known or Not Communicated, if current user is located in FR-DOM-TOM this field can be required.",
-		),
-	default_addressing_identifier: z
-		.string()
-		.max(255)
-		.nullable()
-		.optional()
-		.describe(
-			"Default electronic address Evoliz proposes on the client's invoices and credit notes: an addressing_identifier of the client's SIREN, as returned by the electronic-addresses endpoint of a document. Only accepted for a professional (Professionnel) client domiciled in a French territory (FR, GP, MQ, RE) when the company has enabled electronic invoicing, and checked against the directory: an unknown or inactive line is rejected (422).",
-		),
-	custom_fields: customFieldsPostInput
-		.optional()
-		.describe(
-			'Client custom fields. Fields will be validated according to your custom fields settings : - Only exportable custom fields are allowed - Fields that are not required are nullable - Fields are required if you have checked the required option - Dates must be given in Y-m-d format - For list type the value must be one of the values specified in your custom field settings - Checkboxes must be boolean type - Integer must be integer - Decimal…',
-		),
 });
 const textItemInput = z.strictObject({
 	type: z.enum(['text']).describe('Item type, must be "text"'),
@@ -2641,9 +2482,6 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Client immatriculation number'),
-		bank_information: bankInformationInput
-			.optional()
-			.describe('Client bank information'),
 		address: z
 			.strictObject({
 				addr: z.string().optional().describe('Address line 1'),
@@ -2764,14 +2602,6 @@ export const evolizEndpointInputSchemas = {
 			.describe(
 				"Client intra-community VAT number Set the 'N/C' if Not Concerned, Not Known or Not Communicated, if current user is located in FR-DOM-TOM this field can be required.",
 			),
-		default_addressing_identifier: z
-			.string()
-			.max(255)
-			.nullable()
-			.optional()
-			.describe(
-				"Default electronic address Evoliz proposes on the client's invoices and credit notes: an addressing_identifier of the client's SIREN, as returned by the electronic-addresses endpoint of a document. Only accepted for a professional (Professionnel) client domiciled in a French territory (FR, GP, MQ, RE) when the company has enabled electronic invoicing, and checked against the directory: an unknown or inactive line is rejected (422).",
-			),
 		custom_fields: customFieldsPostInput
 			.optional()
 			.describe(
@@ -2780,7 +2610,63 @@ export const evolizEndpointInputSchemas = {
 	}),
 	'clients.createMany': z.strictObject({
 		items: z
-			.array(clientCreateRequestInput)
+			.array(
+				z.strictObject({
+					code: z.string().optional(),
+					name: z.string(),
+					civility: z.string().optional(),
+					type: z.enum([
+						'Particulier',
+						'Professionnel',
+						'Administration publique',
+					]),
+					legalform: z.string().optional(),
+					activity_number: z.string().optional(),
+					immat_number: z.string().optional(),
+					address: z.strictObject({
+						addr: z.string().optional(),
+						addr2: z.string().optional(),
+						addr3: z.string().optional(),
+						postcode: z.string(),
+						town: z.string(),
+						iso2: z.string().min(2).max(2),
+					}),
+					phone: z.string().optional(),
+					mobile: z.string().optional(),
+					fax: z.string().optional(),
+					website: z.string().optional(),
+					safe_amount: z.number().optional(),
+					term: z
+						.strictObject({
+							recovery_indemnity: z.boolean().optional(),
+							validity: z.number().int().optional(),
+							penalty: z.number().optional(),
+							nopenalty: z.boolean().optional(),
+							discount_term: z.number().optional(),
+							no_discount_term: z.boolean().optional(),
+							paytermid: z.number().int().optional(),
+							paytypeid: z.number().int().optional(),
+							vat_rate: z.number().optional(),
+							vat_exoneration: z
+								.union([z.number().int(), z.string()])
+								.optional(),
+							vat_exoneration_other_reason: z
+								.string()
+								.max(250)
+								.nullable()
+								.optional(),
+							analyticid: z.number().int().optional(),
+							rebate_percent: z.number().optional(),
+						})
+						.optional(),
+					ttc: z.boolean().nullable().optional(),
+					comment: z.string().optional(),
+					business_number: z.string().min(14).max(14).optional(),
+					business_identification_number: z.string().min(9).max(9).optional(),
+					vat_number: z.string().optional(),
+					custom_fields: customFieldsPostInput.optional(),
+				}),
+			)
 			.min(1)
 			.max(100)
 			.describe(
@@ -3166,7 +3052,7 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2, or the number of one of these, such as 6 for Portable.',
+				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 			),
 		tel_primary: z
 			.string()
@@ -3178,7 +3064,7 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2, or the number of one of these, such as 6 for Portable.',
+				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 			),
 		tel_secondary: z
 			.string()
@@ -3190,7 +3076,7 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2, or the number of one of these, such as 6 for Portable.',
+				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 			),
 		tel_tertiary: z
 			.string()
@@ -3232,10 +3118,9 @@ export const evolizEndpointInputSchemas = {
 				),
 			label_tel_primary: z
 				.string()
-				.nullable()
 				.optional()
 				.describe(
-					'What the number is for: , or the number of one of these, such as 6 for Portable.',
+					'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 				),
 			tel_primary: z
 				.string()
@@ -3246,10 +3131,9 @@ export const evolizEndpointInputSchemas = {
 				),
 			label_tel_secondary: z
 				.string()
-				.nullable()
 				.optional()
 				.describe(
-					'What the number is for: , or the number of one of these, such as 6 for Portable.',
+					'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 				),
 			tel_secondary: z
 				.string()
@@ -3260,10 +3144,9 @@ export const evolizEndpointInputSchemas = {
 				),
 			label_tel_tertiary: z
 				.string()
-				.nullable()
 				.optional()
 				.describe(
-					'What the number is for: , or the number of one of these, such as 6 for Portable.',
+					'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 				),
 			tel_tertiary: z
 				.string()
@@ -3452,7 +3335,7 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2, or the number of one of these, such as 6 for Portable.',
+				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 			),
 		tel_primary: z
 			.string()
@@ -3464,7 +3347,7 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2, or the number of one of these, such as 6 for Portable.',
+				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 			),
 		tel_secondary: z
 			.string()
@@ -3476,7 +3359,7 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2, or the number of one of these, such as 6 for Portable.',
+				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 			),
 		tel_tertiary: z
 			.string()
@@ -3550,14 +3433,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Deliveries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Deliveries min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Deliveries max date. Must be uses with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			sort_by: z
 				.enum(['deliveryid'])
 				.optional()
@@ -3585,10 +3464,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'deliveries.create': z.strictObject({
@@ -3791,14 +3669,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Period of payments'),
 			date_min: day
 				.optional()
-				.describe(
-					'Date minimum of payments. Must be used with date_min and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Date maximum of payments. Must be used with date_max and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			userid: z.number().int().optional().describe('Creator of payments'),
 			typedoc: z
 				.enum(['invoice', 'advance'])
@@ -3828,10 +3702,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'payments.get': z.strictObject({ paymentid: segment.describe('Payment Id') }),
@@ -4058,14 +3931,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Invoices period.'),
 			date_min: day
 				.optional()
-				.describe(
-					'Invoices min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Invoices max date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			paytypeid: z.number().int().optional().describe('Payment method id.'),
 			analyticid: z.number().int().optional().describe('Analytic axis id.'),
 			direct_debit: z
@@ -4107,10 +3976,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'invoices.create': z.strictObject({
@@ -4662,14 +4530,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Advances period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Advances min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Advances max date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			paytypeid: z.number().int().optional().describe('Payment method id'),
 			analyticid: z.number().int().optional().describe('Analytic axis id'),
 			direct_debit: z
@@ -4706,10 +4570,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'advances.listPayments': z.strictObject({
@@ -4826,14 +4689,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Credits period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Credits min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Credits max date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			paytypeid: z.number().int().optional().describe('Payment method id'),
 			analyticid: z.number().int().optional().describe('Analytic axis id'),
 			clientid: z.number().int().optional().describe('Client id'),
@@ -4866,10 +4725,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'credits.create': z.strictObject({
@@ -5188,14 +5046,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Buys period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Buys min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Buys max date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			paytypeid: z.number().int().optional().describe('Payment method id'),
 			analyticid: z.number().int().optional().describe('Analytic axis id'),
 			supplier_pay: z
@@ -5241,10 +5095,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'purchases.create': z.strictObject({
@@ -5549,14 +5402,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Supplier credit period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Supplier credits min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Supplier credits max date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			paytypeid: z.number().int().optional().describe('Payment method id'),
 			analyticid: z.number().int().optional().describe('Analytic axis id'),
 			source: z
@@ -5582,10 +5431,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'purchases.get': z.strictObject({ buyid: segment.describe('Buy Id') }),
@@ -5776,14 +5624,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Orders period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Orders min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Orders max date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			enabled: z
 				.boolean()
 				.optional()
@@ -5821,10 +5665,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'supplierOrders.create': z.strictObject({
@@ -6105,14 +5948,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Receipts period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Receipts min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Receipts max date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			enabled: z
 				.boolean()
 				.optional()
@@ -6150,10 +5989,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'receipts.create': z.strictObject({
@@ -6460,7 +6298,6 @@ export const evolizEndpointInputSchemas = {
 				'fiscalyear',
 				'lastfiscalyear',
 				'vatperiod',
-				'custom',
 			])
 			.optional()
 			.describe('Period of turnover'),
@@ -6492,14 +6329,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Trial balance entries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Journal entries minimum date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Journal entries maximum date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			include_locked: z
 				.boolean()
 				.optional()
@@ -6544,10 +6377,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'journals.getGeneralLedger': z
@@ -6569,14 +6401,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Trial balance entries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Journal entries minimum date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Journal entries maximum date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			include_locked: z
 				.boolean()
 				.optional()
@@ -6621,10 +6449,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'journals.getPurchases': z
@@ -6646,14 +6473,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Journal entries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Journal entries minimum date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Journal entries maximum date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			locked: z
 				.boolean()
 				.optional()
@@ -6669,10 +6492,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'journals.getMiscellaneous': z
@@ -6694,14 +6516,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Journal entries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Journal entries minimum date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Journal entries maximum date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			locked: z
 				.boolean()
 				.optional()
@@ -6717,10 +6535,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'journals.getOpeningBalance': z
@@ -6742,14 +6559,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Journal entries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Journal entries minimum date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Journal entries maximum date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			locked: z
 				.boolean()
 				.optional()
@@ -6765,10 +6578,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'journals.getBanks': z
@@ -6790,14 +6602,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Journal entries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Journal entries minimum date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Journal entries maximum date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			locked: z
 				.boolean()
 				.optional()
@@ -6818,10 +6626,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'journals.getSales': z
@@ -6843,14 +6650,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Journal entries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Journal entries minimum date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Journal entries maximum date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			locked: z
 				.boolean()
 				.optional()
@@ -6866,10 +6669,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'journals.getCash': z
@@ -6891,14 +6693,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Journal entries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Journal entries minimum date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Journal entries maximum date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			locked: z
 				.boolean()
 				.optional()
@@ -6919,10 +6717,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'journals.getFec': z
@@ -6944,14 +6741,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Journal entries period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Journal entries minimum date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Journal entries maximum date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			page: z
 				.number()
 				.int()
@@ -6963,10 +6756,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'invoices.get': z.strictObject({
@@ -8044,14 +7836,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Period of bank items'),
 			date_min: day
 				.optional()
-				.describe(
-					'Date minimum of bank items. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Date maximum of bank items. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			matched: z
 				.boolean()
 				.optional()
@@ -8082,10 +7870,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'banks.getItem': z.strictObject({
@@ -8539,14 +8326,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Orders period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Orders min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Orders max date. Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			search: z.string().optional().describe('Search parameter'),
 			enabled: z
 				.boolean()
@@ -8585,10 +8368,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'saleOrders.create': z.strictObject({
@@ -9230,14 +9012,10 @@ export const evolizEndpointInputSchemas = {
 				.describe('Quotes period'),
 			date_min: day
 				.optional()
-				.describe(
-					'Quotes min date. Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: day
 				.optional()
-				.describe(
-					'Quotes max date. Must be uses with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			sort_by: z
 				.enum(['quoteid'])
 				.optional()
@@ -9273,234 +9051,242 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
-	'quotes.create': z.strictObject({
-		clientid: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				"The client's id to attach the quote to (required if prospectid is not used)",
-			),
-		prospectid: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				"The prospect's id to attach the quote to (required if clientid is not used)",
-			),
-		contactid: z
-			.number()
-			.int()
-			.optional()
-			.describe('The client or prospect contact id to address the quote to'),
-		delivery_addressid: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				"The client's delivery address id to attach the invoice to, this field can be given only with clientid",
-			),
-		documentdate: day.describe('Document date'),
-		external_document_number: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('External Document number, must be unique'),
-		validity: z
-			.number()
-			.int()
-			.optional()
-			.describe('Validity duration of the document in days'),
-		delivery_date: day.optional().describe('Delivery date of the document'),
-		object: z.string().nullable().optional().describe('object on the document'),
-		comment: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Comments on the quote with html'),
-		additional_information: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X',
-			),
-		term: z
-			.strictObject({
-				penalty: z
-					.number()
-					.optional()
-					.describe('Penalty rate, prohibited if nopenalty is true'),
-				nopenalty: z
-					.boolean()
-					.optional()
-					.describe('Use legal mention about penalty rate'),
-				recovery_indemnity: z
-					.boolean()
-					.optional()
-					.describe('Use legal collection cost'),
-				discount_term: z
-					.number()
-					.optional()
-					.describe('Discount rate, prohibited if no_discount_term is true'),
-				no_discount_term: z
-					.boolean()
-					.optional()
-					.describe('No relevant discount rate'),
-				paytermid: z.number().int().describe('Payment term identifier'),
-				duedate: day
-					.optional()
-					.describe(
-						'Payment due date, required if paytermid is 18 (Saisir une date), must be after or equal documentdate',
-					),
-				paydelay: z
-					.number()
-					.int()
-					.optional()
-					.describe(
-						'Payment delay, required if paytermid is 16 (Autre condition), must be after or equal to documentdate',
-					),
-				endmonth: z
-					.boolean()
-					.optional()
-					.describe(
-						'Payment endmonth, required if paytermid is 16 (Autre condition)',
-					),
-				payday: z
-					.number()
-					.int()
-					.min(0)
-					.max(31)
-					.optional()
-					.describe(
-						'Payment day, required if paytermid is 16 (Autre condition)',
-					),
-				paytypeid: z
-					.number()
-					.int()
-					.optional()
-					.describe('Payment type identifier'),
-				bankid: z
-					.number()
-					.int()
-					.optional()
-					.describe(
-						'Bank account whose IBAN and BIC are communicated to the buyer, printed on the PDF and carried by the Factur-X. Only taken into account on a bank transfer (paytypeid 2). Defaults to the company principal account when omitted. When the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique) the resulting account must carry an IBAN, otherwise the request is rejected (400).',
-					),
-			})
-			.describe('Quote condition information'),
-		vat_exoneration: z
-			.union([z.number().int(), z.string()])
-			.optional()
-			.describe(
-				"VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400.",
-			),
-		vat_exoneration_other_reason: z
-			.string()
-			.max(250)
-			.nullable()
-			.optional()
-			.describe(
-				'Custom vat exoneration reason, only accepted when vat_exoneration is other',
-			),
-		prices_include_vat: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
-			),
-		global_rebate: z
-			.union([z.number(), z.string()])
-			.optional()
-			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
-			),
-		retention: retentionBodyInput
-			.optional()
-			.describe(
-				'Retention information (requires retention to be enabled in company settings)',
-			),
-		bonuses: z
-			.array(
-				z.strictObject({
-					label: z.string().max(80),
-					amount: z.number().min(0),
-				}),
-			)
-			.max(3)
-			.optional()
-			.describe(
-				"Post-VAT deductions (bonuses) applied to the quote. Maximum 3 bonuses per quote. The total sum of all bonuses amounts cannot exceed the quote's net to pay amount (before bonuses are applied).",
-			),
-		analyticid: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'Analytic axis id, this field is accepted only when analytic option is enabled, required if quote is checked in analytic configuration. Multiple analytics are not supported yet from the API.',
-			),
-		business_process: z
-			.enum(['goods', 'services', 'mixed'])
-			.nullable()
-			.optional()
-			.describe(
-				'Business process type associated with the document (FR: nature des opérations). On creation, when the field is omitted, the default nature configured in the company settings (Evoliz: Paramètres) is applied, taking the professional or the private individual default according to the client (or, on a quote, the prospect) type.',
-			),
-		include_sale_general_conditions: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
-			),
-		templateid: z.number().int().optional().describe('Template ID'),
-		items: z
-			.array(
-				z.union([
+	'quotes.create': z
+		.strictObject({
+			clientid: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					"The client's id to attach the quote to (required if prospectid is not used)",
+				),
+			prospectid: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					"The prospect's id to attach the quote to (required if clientid is not used)",
+				),
+			contactid: z
+				.number()
+				.int()
+				.optional()
+				.describe('The client or prospect contact id to address the quote to'),
+			delivery_addressid: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					"The client's delivery address id to attach the invoice to, this field can be given only with clientid",
+				),
+			documentdate: day.describe('Document date'),
+			external_document_number: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('External Document number, must be unique'),
+			validity: z
+				.number()
+				.int()
+				.optional()
+				.describe('Validity duration of the document in days'),
+			delivery_date: day.optional().describe('Delivery date of the document'),
+			object: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('object on the document'),
+			comment: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Comments on the quote with html'),
+			additional_information: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X',
+				),
+			term: z
+				.strictObject({
+					penalty: z
+						.number()
+						.optional()
+						.describe('Penalty rate, prohibited if nopenalty is true'),
+					nopenalty: z
+						.boolean()
+						.optional()
+						.describe('Use legal mention about penalty rate'),
+					recovery_indemnity: z
+						.boolean()
+						.optional()
+						.describe('Use legal collection cost'),
+					discount_term: z
+						.number()
+						.optional()
+						.describe('Discount rate, prohibited if no_discount_term is true'),
+					no_discount_term: z
+						.boolean()
+						.optional()
+						.describe('No relevant discount rate'),
+					paytermid: z.number().int().describe('Payment term identifier'),
+					duedate: day
+						.optional()
+						.describe(
+							'Payment due date, required if paytermid is 18 (Saisir une date), must be after or equal documentdate',
+						),
+					paydelay: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Payment delay, required if paytermid is 16 (Autre condition), must be after or equal to documentdate',
+						),
+					endmonth: z
+						.boolean()
+						.optional()
+						.describe(
+							'Payment endmonth, required if paytermid is 16 (Autre condition)',
+						),
+					payday: z
+						.number()
+						.int()
+						.min(0)
+						.max(31)
+						.optional()
+						.describe(
+							'Payment day, required if paytermid is 16 (Autre condition)',
+						),
+					paytypeid: z
+						.number()
+						.int()
+						.optional()
+						.describe('Payment type identifier'),
+					bankid: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Bank account whose IBAN and BIC are communicated to the buyer, printed on the PDF and carried by the Factur-X. Only taken into account on a bank transfer (paytypeid 2). Defaults to the company principal account when omitted. When the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique) the resulting account must carry an IBAN, otherwise the request is rejected (400).',
+						),
+				})
+				.describe('Quote condition information'),
+			vat_exoneration: z
+				.union([z.number().int(), z.string()])
+				.optional()
+				.describe(
+					"VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400.",
+				),
+			vat_exoneration_other_reason: z
+				.string()
+				.max(250)
+				.nullable()
+				.optional()
+				.describe(
+					'Custom vat exoneration reason, only accepted when vat_exoneration is other',
+				),
+			prices_include_vat: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+				),
+			global_rebate: z
+				.union([z.number(), z.string()])
+				.optional()
+				.describe(
+					'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				),
+			retention: retentionBodyInput
+				.optional()
+				.describe(
+					'Retention information (requires retention to be enabled in company settings)',
+				),
+			bonuses: z
+				.array(
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
-						purchase_unit_price_vat_exclude: z
-							.number()
-							.min(0.0)
-							.nullable()
-							.optional(),
+						label: z.string().max(80),
+						amount: z.number().min(0),
 					}),
-					z.strictObject({
-						type: z.enum(['article']).optional(),
-						articleid: z.number().int(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
-						purchase_unit_price_vat_exclude: z
-							.number()
-							.min(0.0)
-							.nullable()
-							.optional(),
-					}),
-					subTotalItemInput,
-					textItemInput,
-				]),
-			)
-			.describe('Quote items'),
-	}),
+				)
+				.max(3)
+				.optional()
+				.describe(
+					"Post-VAT deductions (bonuses) applied to the quote. Maximum 3 bonuses per quote. The total sum of all bonuses amounts cannot exceed the quote's net to pay amount (before bonuses are applied).",
+				),
+			analyticid: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'Analytic axis id, this field is accepted only when analytic option is enabled, required if quote is checked in analytic configuration. Multiple analytics are not supported yet from the API.',
+				),
+			business_process: z
+				.enum(['goods', 'services', 'mixed'])
+				.nullable()
+				.optional()
+				.describe(
+					'Business process type associated with the document (FR: nature des opérations). On creation, when the field is omitted, the default nature configured in the company settings (Evoliz: Paramètres) is applied, taking the professional or the private individual default according to the client (or, on a quote, the prospect) type.',
+				),
+			include_sale_general_conditions: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicate whether to include sale general conditions in the document PDF or not',
+				),
+			templateid: z.number().int().optional().describe('Template ID'),
+			items: z
+				.array(
+					z.union([
+						z.strictObject({
+							type: z.enum(['article']).optional(),
+							reference: z.string().optional(),
+							designation: z.string(),
+							quantity: z.number(),
+							unit: z.string().optional(),
+							unit_price: z.number().min(0),
+							vat_rate: z.number().nullable().optional(),
+							rebate: z.union([z.number(), z.string()]).optional(),
+							sale_classificationid: z.number().int().optional(),
+							purchase_unit_price_vat_exclude: z
+								.number()
+								.min(0.0)
+								.nullable()
+								.optional(),
+						}),
+						z.strictObject({
+							type: z.enum(['article']).optional(),
+							articleid: z.number().int(),
+							reference: z.string().optional(),
+							designation: z.string().optional(),
+							quantity: z.number().optional(),
+							unit: z.string().optional(),
+							unit_price: z.number().min(0).optional(),
+							vat_rate: z.number().nullable().optional(),
+							rebate: z.union([z.number(), z.string()]).optional(),
+							sale_classificationid: z.number().int().optional(),
+							purchase_unit_price_vat_exclude: z
+								.number()
+								.min(0.0)
+								.nullable()
+								.optional(),
+						}),
+						subTotalItemInput,
+						textItemInput,
+					]),
+				)
+				.describe('Quote items'),
+		})
+		.refine(
+			(value) => value.clientid !== undefined || value.prospectid !== undefined,
+			'Give clientid or prospectid',
+		),
 	'quotes.get': z.strictObject({
 		quoteid: segment.describe('Quote id'),
 		show_items_extended: z
@@ -9510,212 +9296,221 @@ export const evolizEndpointInputSchemas = {
 				'Indicate whether to include items of types text and sub_total in the items field.',
 			),
 	}),
-	'quotes.replace': z.strictObject({
-		quoteid: segment.describe('Quote id'),
-		clientid: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				"The client's id to attach the quote to (required if prospectid is not used)",
-			),
-		prospectid: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				"The prospect's id to attach the quote to (required if clientid is not used)",
-			),
-		contactid: z
-			.number()
-			.int()
-			.optional()
-			.describe('The client or prospect contact id to address the quote to'),
-		documentdate: day.describe('Document date'),
-		external_document_number: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('External Document number, must be unique'),
-		validity: z
-			.number()
-			.int()
-			.optional()
-			.describe('Validity duration of the document in days'),
-		delivery_date: day.optional().describe('Delivery date of the document'),
-		object: z.string().nullable().optional().describe('object on the document'),
-		comment: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Comments on the quote with html'),
-		additional_information: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X; omitting it clears the stored value',
-			),
-		term: z
-			.strictObject({
-				penalty: z
-					.number()
-					.optional()
-					.describe('Penalty rate, prohibited if nopenalty is true'),
-				nopenalty: z
-					.boolean()
-					.optional()
-					.describe('Use legal mention about penalty rate'),
-				recovery_indemnity: z
-					.boolean()
-					.optional()
-					.describe('Use legal collection cost'),
-				discount_term: z
-					.number()
-					.optional()
-					.describe('Discount rate, prohibited if no_discount_term is true'),
-				no_discount_term: z
-					.boolean()
-					.optional()
-					.describe('No relevant discount rate'),
-				paytermid: z
-					.number()
-					.int()
-					.optional()
-					.describe('Payment term identifier'),
-				duedate: day
-					.optional()
-					.describe(
-						'Payment due date, required if paytermid is 18 (Saisir une date), must be after or equal documentdate',
-					),
-				paydelay: z
-					.number()
-					.int()
-					.optional()
-					.describe(
-						'Payment delay, required if paytermid is 16 (Autre condition), must be after or equal to documentdate',
-					),
-				endmonth: z
-					.boolean()
-					.optional()
-					.describe(
-						'Payment endmonth, required if paytermid is 16 (Autre condition)',
-					),
-				payday: z
-					.number()
-					.int()
-					.min(0)
-					.max(31)
-					.optional()
-					.describe(
-						'Payment day, required if paytermid is 16 (Autre condition)',
-					),
-				paytypeid: z
-					.number()
-					.int()
-					.optional()
-					.describe('Payment type identifier'),
-				bankid: z
-					.number()
-					.int()
-					.optional()
-					.describe(
-						'Bank account whose IBAN and BIC are communicated to the buyer, printed on the PDF and carried by the Factur-X. Only taken into account on a bank transfer (paytypeid 2). Defaults to the company principal account when omitted. When the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique) the resulting account must carry an IBAN, otherwise the request is rejected (400).',
-					),
-			})
-			.describe('Quote condition information'),
-		prices_include_vat: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
-			),
-		global_rebate: z
-			.union([z.number(), z.string()])
-			.optional()
-			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
-			),
-		retention: retentionBodyInput
-			.optional()
-			.describe(
-				'Retention information (requires retention to be enabled in company settings)',
-			),
-		bonuses: z
-			.array(
-				z.strictObject({
-					label: z.string().max(80),
-					amount: z.number().min(0),
-				}),
-			)
-			.max(3)
-			.optional()
-			.describe(
-				"Post-VAT deductions (bonuses) applied to the quote. Maximum 3 bonuses per quote. The total sum of all bonuses amounts cannot exceed the quote's net to pay amount (before bonuses are applied).",
-			),
-		analyticid: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'Analytic axis id, this field is accepted only when the analytic option is enabled, required if quote is checked in analytic configuration and not defined in the quote. Nullable if quote is not checked in analytic configuration. Multiple analytics are not supported yet from the API.',
-			),
-		business_process: z
-			.enum(['goods', 'services', 'mixed'])
-			.nullable()
-			.optional()
-			.describe(
-				'Business process type associated with the document (FR: nature des opérations). On creation, when the field is omitted, the default nature configured in the company settings (Evoliz: Paramètres) is applied, taking the professional or the private individual default according to the client (or, on a quote, the prospect) type.',
-			),
-		include_sale_general_conditions: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
-			),
-		templateid: z.number().int().optional().describe('Template ID'),
-		items: z
-			.array(
-				z.union([
+	'quotes.replace': z
+		.strictObject({
+			quoteid: segment.describe('Quote id'),
+			clientid: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					"The client's id to attach the quote to (required if prospectid is not used)",
+				),
+			prospectid: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					"The prospect's id to attach the quote to (required if clientid is not used)",
+				),
+			contactid: z
+				.number()
+				.int()
+				.optional()
+				.describe('The client or prospect contact id to address the quote to'),
+			documentdate: day.describe('Document date'),
+			external_document_number: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('External Document number, must be unique'),
+			validity: z
+				.number()
+				.int()
+				.optional()
+				.describe('Validity duration of the document in days'),
+			delivery_date: day.optional().describe('Delivery date of the document'),
+			object: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('object on the document'),
+			comment: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Comments on the quote with html'),
+			additional_information: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X; omitting it clears the stored value',
+				),
+			term: z
+				.strictObject({
+					penalty: z
+						.number()
+						.optional()
+						.describe('Penalty rate, prohibited if nopenalty is true'),
+					nopenalty: z
+						.boolean()
+						.optional()
+						.describe('Use legal mention about penalty rate'),
+					recovery_indemnity: z
+						.boolean()
+						.optional()
+						.describe('Use legal collection cost'),
+					discount_term: z
+						.number()
+						.optional()
+						.describe('Discount rate, prohibited if no_discount_term is true'),
+					no_discount_term: z
+						.boolean()
+						.optional()
+						.describe('No relevant discount rate'),
+					paytermid: z
+						.number()
+						.int()
+						.optional()
+						.describe('Payment term identifier'),
+					duedate: day
+						.optional()
+						.describe(
+							'Payment due date, required if paytermid is 18 (Saisir une date), must be after or equal documentdate',
+						),
+					paydelay: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Payment delay, required if paytermid is 16 (Autre condition), must be after or equal to documentdate',
+						),
+					endmonth: z
+						.boolean()
+						.optional()
+						.describe(
+							'Payment endmonth, required if paytermid is 16 (Autre condition)',
+						),
+					payday: z
+						.number()
+						.int()
+						.min(0)
+						.max(31)
+						.optional()
+						.describe(
+							'Payment day, required if paytermid is 16 (Autre condition)',
+						),
+					paytypeid: z
+						.number()
+						.int()
+						.optional()
+						.describe('Payment type identifier'),
+					bankid: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Bank account whose IBAN and BIC are communicated to the buyer, printed on the PDF and carried by the Factur-X. Only taken into account on a bank transfer (paytypeid 2). Defaults to the company principal account when omitted. When the company has enabled electronic invoicing (Evoliz: Paramètres > Comptabilité > Facturation électronique) the resulting account must carry an IBAN, otherwise the request is rejected (400).',
+						),
+				})
+				.describe('Quote condition information'),
+			prices_include_vat: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+				),
+			global_rebate: z
+				.union([z.number(), z.string()])
+				.optional()
+				.describe(
+					'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				),
+			retention: retentionBodyInput
+				.optional()
+				.describe(
+					'Retention information (requires retention to be enabled in company settings)',
+				),
+			bonuses: z
+				.array(
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
-						purchase_unit_price_vat_exclude: z
-							.number()
-							.min(0.0)
-							.nullable()
-							.optional(),
+						label: z.string().max(80),
+						amount: z.number().min(0),
 					}),
-					z.strictObject({
-						type: z.enum(['article']).optional(),
-						articleid: z.number().int(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
-						purchase_unit_price_vat_exclude: z
-							.number()
-							.min(0.0)
-							.nullable()
-							.optional(),
-					}),
-					subTotalItemInput,
-					textItemInput,
-				]),
-			)
-			.describe('Quote items'),
-	}),
+				)
+				.max(3)
+				.optional()
+				.describe(
+					"Post-VAT deductions (bonuses) applied to the quote. Maximum 3 bonuses per quote. The total sum of all bonuses amounts cannot exceed the quote's net to pay amount (before bonuses are applied).",
+				),
+			analyticid: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'Analytic axis id, this field is accepted only when the analytic option is enabled, required if quote is checked in analytic configuration and not defined in the quote. Nullable if quote is not checked in analytic configuration. Multiple analytics are not supported yet from the API.',
+				),
+			business_process: z
+				.enum(['goods', 'services', 'mixed'])
+				.nullable()
+				.optional()
+				.describe(
+					'Business process type associated with the document (FR: nature des opérations). On creation, when the field is omitted, the default nature configured in the company settings (Evoliz: Paramètres) is applied, taking the professional or the private individual default according to the client (or, on a quote, the prospect) type.',
+				),
+			include_sale_general_conditions: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicate whether to include sale general conditions in the document PDF or not',
+				),
+			templateid: z.number().int().optional().describe('Template ID'),
+			items: z
+				.array(
+					z.union([
+						z.strictObject({
+							type: z.enum(['article']).optional(),
+							reference: z.string().optional(),
+							designation: z.string(),
+							quantity: z.number(),
+							unit: z.string().optional(),
+							unit_price: z.number().min(0),
+							vat_rate: z.number().nullable().optional(),
+							rebate: z.union([z.number(), z.string()]).optional(),
+							sale_classificationid: z.number().int().optional(),
+							purchase_unit_price_vat_exclude: z
+								.number()
+								.min(0.0)
+								.nullable()
+								.optional(),
+						}),
+						z.strictObject({
+							type: z.enum(['article']).optional(),
+							articleid: z.number().int(),
+							reference: z.string().optional(),
+							designation: z.string().optional(),
+							quantity: z.number().optional(),
+							unit: z.string().optional(),
+							unit_price: z.number().min(0).optional(),
+							vat_rate: z.number().nullable().optional(),
+							rebate: z.union([z.number(), z.string()]).optional(),
+							sale_classificationid: z.number().int().optional(),
+							purchase_unit_price_vat_exclude: z
+								.number()
+								.min(0.0)
+								.nullable()
+								.optional(),
+						}),
+						subTotalItemInput,
+						textItemInput,
+					]),
+				)
+				.describe('Quote items'),
+		})
+		.refine(
+			(value) => value.clientid !== undefined || value.prospectid !== undefined,
+			'Give clientid or prospectid',
+		),
 	'quotes.setTemplate': z.strictObject({
 		quoteid: segment.describe('Quote id'),
 		templateid: z
@@ -10381,15 +10176,11 @@ export const evolizEndpointInputSchemas = {
 			date_min: z
 				.string()
 				.optional()
-				.describe(
-					'Events min date (Y-m-d or Y-m-d H:i:s). Must be used with date_max and period set to custom.',
-				),
+				.describe('First day. It needs date_max and period custom.'),
 			date_max: z
 				.string()
 				.optional()
-				.describe(
-					'Events max date (Y-m-d or Y-m-d H:i:s). Must be used with date_min and period set to custom.',
-				),
+				.describe('Last day. It needs date_min and period custom.'),
 			latest_per_document: z
 				.boolean()
 				.optional()
@@ -10407,10 +10198,9 @@ export const evolizEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				(value.date_min === undefined && value.date_max === undefined) ||
-				(value.period === 'custom' &&
-					value.date_min !== undefined &&
-					value.date_max !== undefined),
+				value.period === 'custom'
+					? value.date_min !== undefined && value.date_max !== undefined
+					: value.date_min === undefined && value.date_max === undefined,
 			'date_min and date_max go together, with period custom',
 		),
 	'events.get': z.strictObject({ eventid: segment.describe('Event Id') }),
@@ -10663,7 +10453,7 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2, or the number of one of these, such as 6 for Portable.',
+				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 			),
 		tel_primary: z
 			.string()
@@ -10675,7 +10465,7 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2, or the number of one of these, such as 6 for Portable.',
+				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 			),
 		tel_secondary: z
 			.string()
@@ -10687,7 +10477,7 @@ export const evolizEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2, or the number of one of these, such as 6 for Portable.',
+				'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 			),
 		tel_tertiary: z
 			.string()
@@ -10717,10 +10507,9 @@ export const evolizEndpointInputSchemas = {
 			email: email.nullable().optional().describe('Contact email'),
 			label_tel_primary: z
 				.string()
-				.nullable()
 				.optional()
 				.describe(
-					'What the number is for: , or the number of one of these, such as 6 for Portable.',
+					'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 				),
 			tel_primary: z
 				.string()
@@ -10731,10 +10520,9 @@ export const evolizEndpointInputSchemas = {
 				),
 			label_tel_secondary: z
 				.string()
-				.nullable()
 				.optional()
 				.describe(
-					'What the number is for: , or the number of one of these, such as 6 for Portable.',
+					'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 				),
 			tel_secondary: z
 				.string()
@@ -10745,10 +10533,9 @@ export const evolizEndpointInputSchemas = {
 				),
 			label_tel_tertiary: z
 				.string()
-				.nullable()
 				.optional()
 				.describe(
-					'What the number is for: , or the number of one of these, such as 6 for Portable.',
+					'What the number is for: Assistant(e), Tel Bureau, Tel Bureau 2, Télécopie (bureau), Télécopie (domicile), Portable, Domicile, Domicile 2, Principal, Secondaire, Autre 1, Autre 2. The number of one of these works too, such as 6 for Portable.',
 				),
 			tel_tertiary: z
 				.string()
@@ -10814,7 +10601,6 @@ export const evolizEndpointInputSchemas = {
 				'fiscalyear',
 				'lastfiscalyear',
 				'vatperiod',
-				'custom',
 			])
 			.optional()
 			.describe('Cash entries period'),

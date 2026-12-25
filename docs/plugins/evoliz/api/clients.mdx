@@ -13,7 +13,7 @@ Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every opera
 
 `clients.create`
 
-Create a client. A French business needs business_number, business_identification_number and vat_number before it can be invoiced.
+Create a client. A French business needs business_number, business_identification_number and vat_number before it can be invoiced. clients.setBilling adds bank details.
 
 **Risk:** `write`
 
@@ -42,7 +42,6 @@ await corsair.evoliz.api.clients.create({
 | `legalform` | `string` | No | Client legal form |
 | `activity_number` | `string` | No | Client activity number |
 | `immat_number` | `string` | No | Client immatriculation number |
-| `bank_information` | `object` | No | Client bank information |
 | `address` | `object` | Yes | Client address information |
 | `phone` | `string` | No | Client phone number |
 | `mobile` | `string` | No | Client mobile number |
@@ -55,22 +54,9 @@ await corsair.evoliz.api.clients.create({
 | `business_number` | `string` | No | Client business Number (SIRET). Required (14 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients. For public administrations the SIRET is required in every case. |
 | `business_identification_number` | `string` | No | Client business identification Number (SIREN). Required (9 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients. |
 | `vat_number` | `string` | No | Client intra-community VAT number Set the 'N/C' if Not Concerned, Not Known or Not Communicated, if current user is located in FR-DOM-TOM this field can be required. |
-| `default_addressing_identifier` | `string \| null` | No | Default electronic address Evoliz proposes on the client's invoices and credit notes: an addressing_identifier of the client's SIREN, as returned by the electronic-addresses endpoint of a document. Only accepted for a professional (Professionnel) client domiciled in a French territory (FR, GP, MQ, RE) when the company has enabled electronic invoicing, and checked against the directory: an unknown or inactive line is rejected (422). |
 | `custom_fields` | `object` | No | Client custom fields. Fields will be validated according to your custom fields settings : - Only exportable custom fields are allowed - Fields that are not required are nullable - Fields are required if you have checked the required option - Dates must be given in Y-m-d format - For list type the value must be one of the values specified in your custom field settings - Checkboxes must be boolean type - Integer must be integer - Decimal… |
 
 <AccordionGroup>
-<Accordion title="bank_information full type">
-
-```text
-{
-  bank_name?: string,
-  bank_account_detail?: string,
-  iban?: string,
-  bank_identification_code?: string
-}
-```
-</Accordion>
-
 <Accordion title="address full type">
 
 ```text
@@ -325,12 +311,6 @@ await corsair.evoliz.api.clients.createMany({
   legalform?: string,
   activity_number?: string,
   immat_number?: string,
-  bank_information?: {
-    bank_name?: string,
-    bank_account_detail?: string,
-    iban?: string,
-    bank_identification_code?: string
-  },
   address: {
     addr?: string,
     addr2?: string,
@@ -364,7 +344,6 @@ await corsair.evoliz.api.clients.createMany({
   business_number?: string,
   business_identification_number?: string,
   vat_number?: string,
-  default_addressing_identifier?: string | null,
   custom_fields?: {
     custom_field_api?: JsonValue,
     custom_field_api2?: JsonValue

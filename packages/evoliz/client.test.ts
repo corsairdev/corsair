@@ -105,14 +105,15 @@ test('finalizing says whether to transmit and to send reminders', async () => {
 	expect(finalize.safeParse({ invoiceid: 1, transmit: false }).success).toBe(
 		false,
 	);
-	for (const id of [
-		'invoices.credit',
-		'credits.finalize',
-		'advances.credit',
-	] as const)
-		expect(
-			inputs[id].safeParse({ invoiceid: 1, creditid: 1, advanceid: 1 }).success,
-		).toBe(false);
+	expect(inputs['invoices.credit'].safeParse({ invoiceid: 1 }).success).toBe(
+		false,
+	);
+	expect(inputs['credits.finalize'].safeParse({ creditid: 1 }).success).toBe(
+		false,
+	);
+	expect(inputs['advances.credit'].safeParse({ advanceid: 1 }).success).toBe(
+		false,
+	);
 	expect(
 		inputs['advances.credit'].safeParse({ advanceid: 1, transmit: false })
 			.success,
@@ -163,6 +164,22 @@ test('plain changes leave out bank details and consent', async () => {
 			lastname: 'A',
 			consent: 'with',
 		}).success,
+	).toBe(false);
+	const address = {
+		addr: '1 rue',
+		postcode: '75001',
+		town: 'Paris',
+		iso2: 'FR',
+	};
+	const client = { name: 'A', type: 'Particulier', address };
+	const billed = { ...client, bank_information: {} };
+	expect(inputs['clients.create'].safeParse(client).success).toBe(true);
+	expect(inputs['clients.create'].safeParse(billed).success).toBe(false);
+	expect(
+		inputs['clients.createMany'].safeParse({ items: [client] }).success,
+	).toBe(true);
+	expect(
+		inputs['clients.createMany'].safeParse({ items: [billed] }).success,
 	).toBe(false);
 	expect(
 		inputs['clientContacts.create'].safeParse({
@@ -267,7 +284,9 @@ test('takes the requests of the integration guide', () => {
 test('takes null where the reference says what it does', () => {
 	const ok = (id: keyof typeof inputs, args: object) =>
 		inputs[id].safeParse(args).success;
-	expect(ok('clients.update', { clientid: 1, ttc: null })).toBe(true);
+	expect(
+		ok('clients.update', { clientid: 1, ttc: { enabled: true, value: null } }),
+	).toBe(true);
 	expect(ok('clientContacts.update', { contactid: 1, civility: null })).toBe(
 		true,
 	);
@@ -334,4 +353,21 @@ test('names refused fields and codes without their reasons', async () => {
 	await expect(api.invoices.transmit({ invoiceid: 1 })).rejects.toThrow(
 		'(409 already_emitted)',
 	);
+});
+
+test('dates of your own need both ends, where a route has them', () => {
+	const list = (args: object) =>
+		inputs['invoices.list'].safeParse(args).success;
+	const dates = { date_min: '2027-01-01', date_max: '2027-03-31' };
+	expect(list({ period: 'custom', ...dates })).toBe(true);
+	expect(list({ period: 'lastmonth' })).toBe(true);
+	expect(list(dates)).toBe(false);
+	expect(list({ period: 'custom' })).toBe(false);
+	expect(list({ period: 'custom', date_min: '2027-01-01' })).toBe(false);
+	expect(
+		inputs['reports.getTurnover'].safeParse({ period: 'custom' }).success,
+	).toBe(false);
+	expect(
+		inputs['reports.getTurnover'].safeParse({ period: 'lastyear' }).success,
+	).toBe(true);
 });

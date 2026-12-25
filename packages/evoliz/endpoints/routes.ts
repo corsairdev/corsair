@@ -27,7 +27,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create a client. A French business needs business_number, business_identification_number and vat_number before it can be invoiced.',
+			'Create a client. A French business needs business_number, business_identification_number and vat_number before it can be invoiced. clients.setBilling adds bank details.',
 	},
 	'clients.createMany': {
 		method: 'POST',
