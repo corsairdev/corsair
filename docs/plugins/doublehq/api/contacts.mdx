@@ -1,0 +1,257 @@
+---
+title: "Double API: Contacts"
+sidebarTitle: "Contacts"
+description: "Double API reference for Contacts: 5 `doublehq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Double API reference](/plugins/doublehq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a contact with an account for the client portal. clientIds and the access fields decide what they can see.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.contacts.create({
+	firstName: 'John',
+	lastName: 'Doe',
+	email: 'ana@example.com',
+	phoneNumber: '+14155550100',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | Contact's first name |
+| `lastName` | `string` | Yes | Contact's last name |
+| `email` | `string` | Yes | Contact's email address (must be unique within the practice) |
+| `phoneNumber` | `string` | Yes | Contact's phone number (required, must match phone number format) |
+| `clientIds` | `(string \| number)[] \| null` | No | Array of client IDs to link the contact to |
+| `hasClientAdminAccess` | `boolean` | No | Whether the contact has client admin access |
+| `hasTaxAccess` | `boolean` | No | Whether the contact has tax access |
+| `hasFinancialAccess` | `boolean` | No | Whether the contact has financial access |
+| `hasFilesAccess` | `boolean` | No | Whether the contact has files access |
+| `isMFAEnabled` | `boolean` | No | Whether multi-factor authentication is enabled for the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phoneNumber` | `string \| number \| null` | No | — |
+| `hasClientAdminAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasTaxAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasFinancialAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasFilesAccess` | `boolean \| number \| string \| null` | No | — |
+| `clientIds` | `(string \| number)[] \| null` | No | — |
+| `practiceId` | `string \| number \| null` | No | — |
+| `mfaEnabled` | `boolean \| number \| string \| null` | No | — |
+| `lastSeen` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.contacts.get({ contactId: 733 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The ID of the contact to retrieve (must be a positive integer) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phoneNumber` | `string \| number \| null` | No | — |
+| `hasClientAdminAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasTaxAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasFinancialAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasFilesAccess` | `boolean \| number \| string \| null` | No | — |
+| `clientIds` | `(string \| number)[] \| null` | No | — |
+| `practiceId` | `string \| number \| null` | No | — |
+| `mfaEnabled` | `boolean \| number \| string \| null` | No | — |
+| `lastSeen` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts, or find one by email or phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Filter contacts by email address |
+| `phoneNumber` | `string` | No | Filter contacts by phone number (any format accepted - will be normalized to digits only) |
+| `offset` | `number` | No | Number of contacts to skip |
+| `limit` | `number` | No | How many to return. Up to 100. Double does not say how many come without it, so go on with offset until a page is empty. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  phoneNumber?: string | number | null,
+  hasClientAdminAccess?: boolean | number | string | null,
+  hasTaxAccess?: boolean | number | string | null,
+  hasFinancialAccess?: boolean | number | string | null,
+  hasFilesAccess?: boolean | number | string | null,
+  clientIds?: (string | number)[] | null,
+  practiceId?: string | number | null,
+  mfaEnabled?: boolean | number | string | null,
+  lastSeen?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rename
+
+`contacts.rename`
+
+Change the first or last name of a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.doublehq.api.contacts.rename({ contactId: 733, firstName: 'Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The ID of the contact to update (must be a positive integer) |
+| `firstName` | `string` | No | Contact's first name |
+| `lastName` | `string` | No | Contact's last name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phoneNumber` | `string \| number \| null` | No | — |
+| `hasClientAdminAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasTaxAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasFinancialAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasFilesAccess` | `boolean \| number \| string \| null` | No | — |
+| `clientIds` | `(string \| number)[] \| null` | No | — |
+| `practiceId` | `string \| number \| null` | No | — |
+| `mfaEnabled` | `boolean \| number \| string \| null` | No | — |
+| `lastSeen` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setAccess
+
+`contacts.setAccess`
+
+Change what a contact can see, their phone number or two-step sign-in. clientIds takes the place of the clients there, and a client that is left out no longer sends its emails to them. An empty clientIds takes all clients away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.contacts.setAccess({
+	contactId: 733,
+	clientIds: [311, 312],
+	hasFilesAccess: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The ID of the contact to update (must be a positive integer) |
+| `phoneNumber` | `string` | No | Contact's phone number |
+| `clientIds` | `(string \| number)[]` | No | Ids of the clients the contact belongs to, in place of the ones there. An empty list takes all of them away. |
+| `hasClientAdminAccess` | `boolean` | No | Whether the contact has client admin access |
+| `hasTaxAccess` | `boolean` | No | Whether the contact has tax access |
+| `hasFinancialAccess` | `boolean` | No | Whether the contact has financial access |
+| `hasFilesAccess` | `boolean` | No | Whether the contact has files access |
+| `mfaEnabled` | `boolean` | No | Whether multi-factor authentication is enabled for the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phoneNumber` | `string \| number \| null` | No | — |
+| `hasClientAdminAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasTaxAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasFinancialAccess` | `boolean \| number \| string \| null` | No | — |
+| `hasFilesAccess` | `boolean \| number \| string \| null` | No | — |
+| `clientIds` | `(string \| number)[] \| null` | No | — |
+| `practiceId` | `string \| number \| null` | No | — |
+| `mfaEnabled` | `boolean \| number \| string \| null` | No | — |
+| `lastSeen` | `string \| number \| null` | No | — |
+
+
+
+---
+

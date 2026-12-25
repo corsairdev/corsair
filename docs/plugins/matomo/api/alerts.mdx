@@ -1,0 +1,292 @@
+---
+title: "Matomo API: Alerts"
+sidebarTitle: "Alerts"
+description: "Matomo API reference for Alerts: 7 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alerts.create`
+
+Create an alert that messages people when a metric crosses a limit, and return its id. Its recipients get real messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.alerts.create({
+	name: 'Fewer visits',
+	idSites: [1],
+	period: 'day',
+	metric: 'nb_visits',
+	metricCondition: 'percentage_decrease_more_than',
+	metricValue: 30,
+	comparedTo: 7,
+	reportUniqueId: 'VisitsSummary_get',
+	reportMediums: ['email'],
+	emailMe: true,
+	additionalEmails: ['sam@example.org'],
+	phoneNumbers: [],
+	reportCondition: 'contains',
+	reportValue: 'shop',
+	slackChannelID: '',
+	msTeamsWebhookUrl: '',
+	description: '',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the alert. |
+| `idSites` | `(number \| string)[]` | Yes | Ids of the websites to watch. |
+| `period` | `day \| week \| month` | Yes | How long the period is that it checks. |
+| `metric` | `string` | Yes | The metric to watch, such as nb_visits or sum_visit_length. |
+| `metricCondition` | `less_than \| greater_than \| decrease_more_than \| increase_more_than \| percentage_decrease_more_than \| percentage_increase_more_than` | Yes | When to message people. |
+| `metricValue` | `number` | Yes | The limit. |
+| `comparedTo` | `1 \| 7 \| 12 \| 365` | Yes | How many periods back to compare with: 1, 7 or 365 for a day, 1 for a week, 1 or 12 for a month. |
+| `reportUniqueId` | `string` | Yes | The uniqueId of the report from reports.listAvailable, such as VisitsSummary_get. |
+| `reportMediums` | `(email \| mobile \| slack \| teams)[]` | Yes | How to message people. |
+| `emailMe` | `boolean` | Yes | Email your own user. |
+| `additionalEmails` | `string[]` | Yes | Other people to email. It can be empty. |
+| `phoneNumbers` | `string[]` | Yes | Phone numbers of your own user that are verified, for mobile. It can be empty. |
+| `reportCondition` | `matches_exactly \| does_not_match_exactly \| matches_regex \| does_not_match_regex \| contains \| does_not_contain \| starts_with \| does_not_start_with \| ends_with \| does_not_end_with` | No | Watch only rows whose label compares like this with reportValue. |
+| `reportValue` | `string` | No | The text to compare the labels with. Matomo takes 0 as no text, so it is refused. |
+| `slackChannelID` | `string` | No | Id of the channel, for slack. It can be empty. |
+| `msTeamsWebhookUrl` | `"" \| string` | No | Address of the webhook, for teams. It can be empty. |
+| `description` | `string` | No | A note about the alert. It can be empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`alerts.delete`
+
+Delete an alert for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.alerts.delete({ idAlert: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idAlert` | `number \| string` | Yes | Id of the alert. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`alerts.get`
+
+Get the settings of one alert.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.alerts.get({ idAlert: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idAlert` | `number \| string` | Yes | Id of the alert. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getPastValues
+
+`alerts.getPastValues`
+
+Get the value an alert looks at, for each of its websites in one period.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.alerts.getPastValues({ idAlert: 2, subPeriodN: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idAlert` | `number \| string` | Yes | Id of the alert. |
+| `subPeriodN` | `number` | Yes | How many periods back. 0 is the current one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## list
+
+`alerts.list`
+
+List the alerts of some websites.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.alerts.list({
+	idSites: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSites` | `(number \| string)[]` | Yes | Ids of websites. |
+| `ifSuperUserReturnAllAlerts` | `boolean` | No | Give a super user the alerts of every user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listTriggered
+
+`alerts.listTriggered`
+
+List when alerts of your user went off, with the values.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.alerts.listTriggered({
+	idSites: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSites` | `(number \| string)[]` | Yes | Ids of websites. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`alerts.update`
+
+Replace the settings of an alert, its recipients included. Read it with alerts.get first. A saved Teams address is not shown, so give it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.alerts.update({
+	idAlert: 2,
+	name: 'Fewer visits',
+	idSites: [1],
+	period: 'day',
+	metric: 'nb_visits',
+	metricCondition: 'percentage_decrease_more_than',
+	metricValue: 30,
+	comparedTo: 7,
+	reportUniqueId: 'VisitsSummary_get',
+	reportMediums: ['email'],
+	emailMe: true,
+	additionalEmails: ['sam@example.org'],
+	phoneNumbers: [],
+	reportCondition: 'contains',
+	reportValue: 'shop',
+	slackChannelID: '',
+	msTeamsWebhookUrl: '',
+	description: '',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idAlert` | `number \| string` | Yes | Id of the alert. |
+| `name` | `string` | Yes | Name of the alert. |
+| `idSites` | `(number \| string)[]` | Yes | Ids of the websites to watch. |
+| `period` | `day \| week \| month` | Yes | How long the period is that it checks. |
+| `metric` | `string` | Yes | The metric to watch, such as nb_visits or sum_visit_length. |
+| `metricCondition` | `less_than \| greater_than \| decrease_more_than \| increase_more_than \| percentage_decrease_more_than \| percentage_increase_more_than` | Yes | When to message people. |
+| `metricValue` | `number` | Yes | The limit. |
+| `comparedTo` | `1 \| 7 \| 12 \| 365` | Yes | How many periods back to compare with: 1, 7 or 365 for a day, 1 for a week, 1 or 12 for a month. |
+| `reportUniqueId` | `string` | Yes | The uniqueId of the report from reports.listAvailable, such as VisitsSummary_get. |
+| `reportMediums` | `(email \| mobile \| slack \| teams)[]` | Yes | How to message people. |
+| `emailMe` | `boolean` | Yes | Email your own user. |
+| `additionalEmails` | `string[]` | Yes | Other people to email. It can be empty. |
+| `phoneNumbers` | `string[]` | Yes | Phone numbers of your own user that are verified, for mobile. It can be empty. |
+| `reportCondition` | `matches_exactly \| does_not_match_exactly \| matches_regex \| does_not_match_regex \| contains \| does_not_contain \| starts_with \| does_not_start_with \| ends_with \| does_not_end_with \| null` | Yes | Watch only rows whose label compares like this with reportValue. |
+| `reportValue` | `string \| null` | Yes | The text to compare the labels with. Matomo takes 0 as no text, so it is refused. |
+| `slackChannelID` | `string` | Yes | Id of the channel, for slack. It can be empty. |
+| `msTeamsWebhookUrl` | `"" \| string` | Yes | Address of the webhook, for teams. It can be empty. |
+| `description` | `string` | Yes | A note about the alert. It can be empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
