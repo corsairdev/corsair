@@ -66,7 +66,7 @@ function operation<K extends Id>(
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
 		// Nothing has to come back from this change, so any readable answer that reports no error means that it is done.
-		if (!output.success && empty && riskLevel !== 'read')
+		if (!output.success && empty && riskLevel !== 'read' && raw !== false)
 			return null as Output<K>;
 		if (!output.success) {
 			const where = place(output.error.issues[0], 'the top level');
