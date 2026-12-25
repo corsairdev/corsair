@@ -1,0 +1,180 @@
+---
+title: "OwnerRez API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "OwnerRez API reference for Webhook Subscriptions: 5 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Send one kind of change to an address. Each delivery holds the whole record, guest details included. Not available with a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ownerrez.api.webhookSubscriptions.create({ action: 'entity_update', type: 'booking', webhook_url: 'https://example.com/hooks/ownerrez' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `entity_create \| entity_update \| entity_delete \| application_authorization_revoked \| webhook_test` | Yes | The action that sends a webhook to this URL: entity_create, entity_update or entity_delete for records of Type, or application_authorization_revoked when the account disconnects the application or closes, or the application revokes the connection's last token. Thread hooks are sent for entity_create and entity_update. Deleting the application sends no revoke. |
+| `category` | `string` | No | The category of changes to send to this webhook URL. Null for all changes. Requires Type to be exactly one of booking, guest or property, and an unknown name is rejected. application_authorization_revoked checks Category the same way and stores none. (See /v2/webhooksubscriptions/categories for a list of possible values; it lists guest categories under Contact.) |
+| `type` | `none \| booking \| guest \| property \| message \| quote \| inquiry \| surcharge \| discount \| task \| expense \| review \| note \| thread` | Yes | The record types an entity action sends, combined as flags: booking, guest, property, message, quote, inquiry, surcharge, discount, review, thread, task, expense and note. Undefined bits are ignored. An entity action needs at least one of these types; application_authorization_revoked accepts any type and stores none. |
+| `webhook_url` | `string` | Yes | The URL to which webhooks should be sent for this subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `action` | `string \| number \| null` | No | — |
+| `api_application_connection_id` | `string \| number \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `webhook_url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Delete a webhook subscription. Its address gets no more changes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.webhookSubscriptions.delete({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The webhook subscription unique Id. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Get one webhook subscription, with its address only as far as its host.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.webhookSubscriptions.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The webhook subscription unique Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `action` | `string \| number \| null` | No | — |
+| `api_application_connection_id` | `string \| number \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `webhook_url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+List the webhook subscriptions of your OAuth app, with each address only as far as its host.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.webhookSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  action?: string | number | null,
+  api_application_connection_id?: string | number | null,
+  category?: string | number | null,
+  type?: string | number | null,
+  webhook_url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`webhookSubscriptions.listCategories`
+
+List the categories a subscription can be limited to, by kind of record.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.webhookSubscriptions.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, (string \| number)[]>`
+
+
+---
+

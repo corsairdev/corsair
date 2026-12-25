@@ -1,0 +1,152 @@
+---
+title: "OwnerRez API: Calendar"
+sidebarTitle: "Calendar"
+description: "OwnerRez API reference for Calendar: 2 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`calendar.get`
+
+Get the nights of one property with rate, stay rules and whether they are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.calendar.get({ property_id: 4821, from: '2027-03-01', to: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property_id` | `string \| number` | Yes | The property ID. |
+| `from` | `string` | Yes | Required. Start of the date range (property-local calendar date, inclusive). The range may not exceed 366 days. Time and UTC offset components are ignored: 2026-03-01T00:00:00-05:00 is March 1, just like 2026-03-01. |
+| `to` | `string` | Yes | Required. End of the date range (property-local calendar date, inclusive). The range may not exceed 366 days. Time and UTC offset components are ignored. |
+| `since_utc` | `string` | No | Return only nights written at or after one minute before this UTC time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_code` | `string \| number \| null` | No | — |
+| `days` | `object[] \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  booking_id?: string | number | null,
+  date?: string | number | null,
+  gap_type?: string | number | null,
+  holiday_name?: string | number | null,
+  is_arrival?: boolean | number | string | null,
+  is_departure?: boolean | number | string | null,
+  rate?: {
+    amount?: number | string | null,
+    is_spot_rate?: boolean | number | string | null,
+    rent?: number | string | null,
+    season_id?: string | number | null
+  } | null,
+  rules?: {
+    is_arrival_disallowed?: boolean | number | string | null,
+    is_departure_disallowed?: boolean | number | string | null,
+    is_gap_required?: boolean | number | string | null,
+    is_stay_disallowed?: boolean | number | string | null,
+    max_nights?: number | string | null,
+    min_nights?: number | string | null
+  } | null,
+  status?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calendar.list`
+
+List the nights of several properties with rate, stay rules and whether they are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.calendar.list({ from: '2027-03-01', to: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Required. Start of the date range (property-local calendar date, inclusive). The range may not exceed 90 days. Time and UTC offset components are ignored: 2026-03-01T00:00:00-05:00 is March 1, just like 2026-03-01. |
+| `to` | `string` | Yes | Required. End of the date range (property-local calendar date, inclusive). The range may not exceed 90 days. Time and UTC offset components are ignored. |
+| `property_ids` | `(string \| number)[]` | No | Property IDs to include. Unknown IDs are omitted from results. |
+| `active` | `boolean` | No | When true (default), only active properties. When false, only inactive properties. |
+| `since_utc` | `string` | No | Return only nights written at or after one minute before this UTC time. |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  currency_code?: string | number | null,
+  days?: {
+    booking_id?: string | number | null,
+    date?: string | number | null,
+    gap_type?: string | number | null,
+    holiday_name?: string | number | null,
+    is_arrival?: boolean | number | string | null,
+    is_departure?: boolean | number | string | null,
+    rate?: {
+      amount?: number | string | null,
+      is_spot_rate?: boolean | number | string | null,
+      rent?: number | string | null,
+      season_id?: string | number | null
+    } | null,
+    rules?: {
+      is_arrival_disallowed?: boolean | number | string | null,
+      is_departure_disallowed?: boolean | number | string | null,
+      is_gap_required?: boolean | number | string | null,
+      is_stay_disallowed?: boolean | number | string | null,
+      max_nights?: number | string | null,
+      min_nights?: number | string | null
+    } | null,
+    status?: string | number | null
+  }[] | null,
+  property_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

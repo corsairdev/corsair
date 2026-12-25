@@ -1,0 +1,190 @@
+---
+title: "OwnerRez plugin"
+sidebarTitle: "Overview"
+description: "Run vacation rentals with OwnerRez: bookings, blocks and quotes, guests and contacts, calendars and nightly rates, messages, payments, expenses, tasks, listings and reviews."
+---
+
+Use **OwnerRez** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Sign in with OAuth. In OwnerRez, open Settings &gt; Developer/API, create an OAuth app with your callback address and copy its client ID and client secret. For your own account only, a personal access token from the same page works too, together with the email you sign in with.
+
+Contacts are the guests, owners and vendors of an account, and a contact id is the guest_id of a booking or quote. To let a guest book and pay, create the contact, then a quote with quotes.create, and send them the payment_form link from the reply. quotes.preview prices a stay without saving anything. bookings.create records a booking without taking payment.
+
+OwnerRez leaves out fields that are empty, also whole lists: a list reply without items has nothing in it. Lists return the newest first. For the next page, send the same filters with the cursor value from next_page_url. When there is no next_page_url, that was the last page.
+
+A personal access token cannot reach messages, threads, reviews, listings or webhook subscriptions. For your own account, create an OAuth app and press Grant Access To Me on its Users tab: then all of them work. An OAuth app that others sign in to gets empty guest and owner contact details until OwnerRez certifies it, and needs an agreement for messages, listings and reviews. Write to partnerhelp@ownerrez.com for both. OwnerRez allows 300 calls in 5 minutes from one address.
+
+Events come from the webhook of your OAuth app. In its settings, enter the address, a user name and a long random password, and save the same password as webhook_signature. OwnerRez sends that password with each delivery. It does not sign the content.
+
+[OwnerRez API reference](https://api.ownerrez.com/help/v2)
+
+**What you get:**
+
+- 122 typed API operations
+- 37 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ownerrez better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ownerrez better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ownerrez better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ownerrez better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ownerrez } from '@corsair-dev/ownerrez';
+
+export const corsair = createCorsair({
+	plugins: [
+		ownerrez({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In OwnerRez, open Settings &gt; Developer/API and create an OAuth app. Set the OAuth Redirect URL to your callback address, choose the scope Full and the expiration policy Standard. To reach your own account, press Grant Access To Me on the Users tab.
+
+```ts
+ownerrez({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for ownerrez. Until both are enabled, use your own OAuth app.
+
+```ts
+ownerrez({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the OwnerRez credentials for the selected tenant and account. Supply `api_key`, `email`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+ownerrez({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ownerrez',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List bookings of a property**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ownerrez.api.bookings.list({
+	property_ids: [4821],
+	from: '2027-03-01',
+	to: '2027-03-31',
+	include_guest: true,
+});
+```
+
+
+**Quote a stay**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ownerrez.api.quotes.create({
+	property_id: 4821,
+	guest_id: 90211,
+	arrival: '2027-03-01',
+	departure: '2027-03-05',
+	adults: 2,
+});
+```
+
+
+See the full list on the [API](/plugins/ownerrez/api) page.
+
+## Webhooks
+
+This plugin registers **37** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/ownerrez/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ownerrez/api">
+    Every `ownerrez.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/ownerrez/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

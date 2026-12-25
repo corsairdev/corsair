@@ -1,0 +1,626 @@
+---
+title: "OwnerRez API: Quotes"
+sidebarTitle: "Quotes"
+description: "OwnerRez API reference for Quotes: 7 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`quotes.create`
+
+Create a quote, priced by the rules of the property. The reply has payment_form, the link where the guest reviews, pays and books. OwnerRez does not email it, and the dates stay open until quotes.setHold holds them.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.quotes.create({
+	arrival: '2027-03-01',
+	departure: '2027-03-05',
+	guest_id: 90211,
+	property_id: 4821,
+	adults: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adults` | `number` | No | The quoted number of adults. |
+| `arrival` | `string` | Yes | The quoted date of arrival in property time zone in yyyy-MM-dd format, e.g. 2024-10-31. |
+| `check_in` | `string \| null` | No | The quoted arrival checkin time in property time zone in 24 hour HH:mm format, e.g. 16:00. (NULL use property default) |
+| `check_out` | `string \| null` | No | The quoted departure checkout time in property time zone in 24 hour HH:mm format, e.g. 09:00. (NULL use property default) |
+| `children` | `number` | No | The quoted number of children. |
+| `departure` | `string` | Yes | The quoted date of departure in property time zone in yyyy-MM-dd format, e.g. 2024-10-31. |
+| `discount_code` | `string \| null` | No | Optional discount code to apply to the quote. |
+| `expires_utc` | `string \| null` | No | The date this quote expires (UTC). Omit or null to use property default (QuoteExpirationDays). |
+| `generate_charges` | `boolean` | No | Whether to generate charges on the quote. Default is true. For PATCH, when true, charges will be regenerated (reset). |
+| `guest_id` | `string \| number` | Yes | The ID of the guest this quote was created for. Required unless test is true. A PATCH can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with POST /v2/guests, which needs no fields. |
+| `infants` | `number` | No | The quoted number of infants. |
+| `listing_site_id` | `string \| number \| null` | No | The listing site this quote is attributed to. Use the Id from the listing sites endpoints. |
+| `notes` | `string \| null` | No | Notes about this quote. |
+| `pets` | `number` | No | The quoted number of pets. |
+| `property_id` | `string \| number` | Yes | The quoted property ID. |
+| `redirect_after_booking_url` | `string \| null` | No | Where to send the guest after they complete a booking from this quote, overriding the property's setting. Must be an http:// or https:// URL. A value with no scheme, such as example.com, gets https:// added. Omit, null, or blank to use the property's setting. |
+| `validate_rules` | `boolean` | No | Whether to validate property rules (min/max nights, etc.). Default is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `adults` | `number \| string \| null` | No | — |
+| `arrival` | `string \| number \| null` | No | — |
+| `charges` | `object[] \| null` | No | — |
+| `check_in` | `string \| number \| null` | No | — |
+| `check_in_end` | `string \| number \| null` | No | — |
+| `check_out` | `string \| number \| null` | No | — |
+| `children` | `number \| string \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `departure` | `string \| number \| null` | No | — |
+| `expires_utc` | `string \| number \| null` | No | — |
+| `guest` | `object \| null` | No | — |
+| `guest_id` | `string \| number \| null` | No | — |
+| `hold_dates` | `boolean \| number \| string \| null` | No | — |
+| `infants` | `number \| string \| null` | No | — |
+| `key` | `string \| number \| null` | No | — |
+| `listing_site` | `string \| number \| null` | No | — |
+| `listing_site_id` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `payment_form` | `string \| number \| null` | No | — |
+| `pets` | `number \| string \| null` | No | — |
+| `platform_email_address` | `string \| number \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+| `quoted_utc` | `string \| number \| null` | No | — |
+| `redirect_after_booking_url` | `string \| number \| null` | No | — |
+| `thread_ids` | `(string \| number)[] \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="charges full type">
+
+```text
+{
+  amount?: number | string | null,
+  description?: string | number | null,
+  is_channel_managed?: boolean | number | string | null,
+  is_taxable?: boolean | number | string | null,
+  position?: number | string | null,
+  rate?: number | string | null,
+  rate_is_percent?: boolean | number | string | null,
+  surcharge_id?: string | number | null,
+  tax_id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`quotes.delete`
+
+Delete a quote. If it holds dates, they open again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.quotes.delete({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the quote to remove. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`quotes.get`
+
+Get one quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.quotes.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The quote unqiue Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `adults` | `number \| string \| null` | No | — |
+| `arrival` | `string \| number \| null` | No | — |
+| `charges` | `object[] \| null` | No | — |
+| `check_in` | `string \| number \| null` | No | — |
+| `check_in_end` | `string \| number \| null` | No | — |
+| `check_out` | `string \| number \| null` | No | — |
+| `children` | `number \| string \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `departure` | `string \| number \| null` | No | — |
+| `expires_utc` | `string \| number \| null` | No | — |
+| `guest` | `object \| null` | No | — |
+| `guest_id` | `string \| number \| null` | No | — |
+| `hold_dates` | `boolean \| number \| string \| null` | No | — |
+| `infants` | `number \| string \| null` | No | — |
+| `key` | `string \| number \| null` | No | — |
+| `listing_site` | `string \| number \| null` | No | — |
+| `listing_site_id` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `payment_form` | `string \| number \| null` | No | — |
+| `pets` | `number \| string \| null` | No | — |
+| `platform_email_address` | `string \| number \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+| `quoted_utc` | `string \| number \| null` | No | — |
+| `redirect_after_booking_url` | `string \| number \| null` | No | — |
+| `thread_ids` | `(string \| number)[] \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="charges full type">
+
+```text
+{
+  amount?: number | string | null,
+  description?: string | number | null,
+  is_channel_managed?: boolean | number | string | null,
+  is_taxable?: boolean | number | string | null,
+  position?: number | string | null,
+  rate?: number | string | null,
+  rate_is_percent?: boolean | number | string | null,
+  surcharge_id?: string | number | null,
+  tax_id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`quotes.list`
+
+List quotes, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.quotes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property_ids` | `(string \| number)[]` | No | Filter to only these properties. (Comma separated integers.) |
+| `since_utc` | `string` | No | Filter for quotes created or changed since a specific date (UTC). |
+| `include_tags` | `boolean` | No | Include tags collection on results. |
+| `include_guest` | `boolean` | No | Include partial guest details on results. |
+| `include_charges` | `boolean` | No | Include charges collection on results. Default is false. |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  tags?: (string | number)[] | null,
+  adults?: number | string | null,
+  arrival?: string | number | null,
+  charges?: {
+    amount?: number | string | null,
+    description?: string | number | null,
+    is_channel_managed?: boolean | number | string | null,
+    is_taxable?: boolean | number | string | null,
+    position?: number | string | null,
+    rate?: number | string | null,
+    rate_is_percent?: boolean | number | string | null,
+    surcharge_id?: string | number | null,
+    tax_id?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  check_in?: string | number | null,
+  check_in_end?: string | number | null,
+  check_out?: string | number | null,
+  children?: number | string | null,
+  created_utc?: string | number | null,
+  departure?: string | number | null,
+  expires_utc?: string | number | null,
+  guest?: {
+    id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null,
+  guest_id?: string | number | null,
+  hold_dates?: boolean | number | string | null,
+  infants?: number | string | null,
+  key?: string | number | null,
+  listing_site?: string | number | null,
+  listing_site_id?: string | number | null,
+  notes?: string | number | null,
+  payment_form?: string | number | null,
+  pets?: number | string | null,
+  platform_email_address?: string | number | null,
+  property_id?: string | number | null,
+  quoted_utc?: string | number | null,
+  redirect_after_booking_url?: string | number | null,
+  thread_ids?: (string | number)[] | null,
+  updated_utc?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`quotes.preview`
+
+Price a stay and check it against the rules of the property, without saving anything.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.quotes.preview({
+	arrival: '2027-03-01',
+	departure: '2027-03-05',
+	property_id: 4821,
+	adults: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adults` | `number` | No | The quoted number of adults. |
+| `arrival` | `string` | Yes | The quoted date of arrival in property time zone in yyyy-MM-dd format, e.g. 2024-10-31. |
+| `check_in` | `string \| null` | No | The quoted arrival checkin time in property time zone in 24 hour HH:mm format, e.g. 16:00. (NULL use property default) |
+| `check_out` | `string \| null` | No | The quoted departure checkout time in property time zone in 24 hour HH:mm format, e.g. 09:00. (NULL use property default) |
+| `children` | `number` | No | The quoted number of children. |
+| `departure` | `string` | Yes | The quoted date of departure in property time zone in yyyy-MM-dd format, e.g. 2024-10-31. |
+| `discount_code` | `string \| null` | No | Optional discount code to apply to the quote. |
+| `generate_charges` | `boolean` | No | Whether to generate charges on the quote. Default is true. For PATCH, when true, charges will be regenerated (reset). |
+| `infants` | `number` | No | The quoted number of infants. |
+| `listing_site_id` | `string \| number \| null` | No | The listing site this quote is attributed to. Use the Id from the listing sites endpoints. |
+| `pets` | `number` | No | The quoted number of pets. |
+| `property_id` | `string \| number` | Yes | The quoted property ID. |
+| `validate_rules` | `boolean` | No | Whether to validate property rules (min/max nights, etc.). Default is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `adults` | `number \| string \| null` | No | — |
+| `arrival` | `string \| number \| null` | No | — |
+| `charges` | `object[] \| null` | No | — |
+| `check_in` | `string \| number \| null` | No | — |
+| `check_in_end` | `string \| number \| null` | No | — |
+| `check_out` | `string \| number \| null` | No | — |
+| `children` | `number \| string \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `departure` | `string \| number \| null` | No | — |
+| `expires_utc` | `string \| number \| null` | No | — |
+| `guest` | `object \| null` | No | — |
+| `guest_id` | `string \| number \| null` | No | — |
+| `hold_dates` | `boolean \| number \| string \| null` | No | — |
+| `infants` | `number \| string \| null` | No | — |
+| `key` | `string \| number \| null` | No | — |
+| `listing_site` | `string \| number \| null` | No | — |
+| `listing_site_id` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `payment_form` | `string \| number \| null` | No | — |
+| `pets` | `number \| string \| null` | No | — |
+| `platform_email_address` | `string \| number \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+| `quoted_utc` | `string \| number \| null` | No | — |
+| `redirect_after_booking_url` | `string \| number \| null` | No | — |
+| `thread_ids` | `(string \| number)[] \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="charges full type">
+
+```text
+{
+  amount?: number | string | null,
+  description?: string | number | null,
+  is_channel_managed?: boolean | number | string | null,
+  is_taxable?: boolean | number | string | null,
+  position?: number | string | null,
+  rate?: number | string | null,
+  rate_is_percent?: boolean | number | string | null,
+  surcharge_id?: string | number | null,
+  tax_id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setHold
+
+`quotes.setHold`
+
+Hold the dates of an open quote on the calendar, or let them go. A hold closes the dates until the quote is booked, declined or expired.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ownerrez.api.quotes.setHold({ id: 1201, hold_dates: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the quote to update. |
+| `expires_utc` | `string \| null` | No | The date this quote expires (UTC). Omit or null to use property default (QuoteExpirationDays). |
+| `hold_dates` | `boolean` | Yes | Whether the quote holds its dates on the calendar with a quote_hold. On create, true adds the hold. Default is false. On update, true adds a hold to an open quote, and false deletes the quote's hold. Omit it and the hold follows the quote: it moves with the quote's dates, is canceled when the quote expires or its dates are taken, and comes back if the quote reopens. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `adults` | `number \| string \| null` | No | — |
+| `arrival` | `string \| number \| null` | No | — |
+| `charges` | `object[] \| null` | No | — |
+| `check_in` | `string \| number \| null` | No | — |
+| `check_in_end` | `string \| number \| null` | No | — |
+| `check_out` | `string \| number \| null` | No | — |
+| `children` | `number \| string \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `departure` | `string \| number \| null` | No | — |
+| `expires_utc` | `string \| number \| null` | No | — |
+| `guest` | `object \| null` | No | — |
+| `guest_id` | `string \| number \| null` | No | — |
+| `hold_dates` | `boolean \| number \| string \| null` | No | — |
+| `infants` | `number \| string \| null` | No | — |
+| `key` | `string \| number \| null` | No | — |
+| `listing_site` | `string \| number \| null` | No | — |
+| `listing_site_id` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `payment_form` | `string \| number \| null` | No | — |
+| `pets` | `number \| string \| null` | No | — |
+| `platform_email_address` | `string \| number \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+| `quoted_utc` | `string \| number \| null` | No | — |
+| `redirect_after_booking_url` | `string \| number \| null` | No | — |
+| `thread_ids` | `(string \| number)[] \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="charges full type">
+
+```text
+{
+  amount?: number | string | null,
+  description?: string | number | null,
+  is_channel_managed?: boolean | number | string | null,
+  is_taxable?: boolean | number | string | null,
+  position?: number | string | null,
+  rate?: number | string | null,
+  rate_is_percent?: boolean | number | string | null,
+  surcharge_id?: string | number | null,
+  tax_id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`quotes.update`
+
+Change a quote, also one the guest already has. Only what you send changes. generate_charges true replaces all its charges. If the quote holds its dates, the hold moves with it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ownerrez.api.quotes.update({ id: 1201, expires_utc: '2027-02-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the quote to update. |
+| `adults` | `number` | No | The quoted number of adults. |
+| `arrival` | `string` | No | The quoted date of arrival in property time zone in yyyy-MM-dd format, e.g. 2024-10-31. |
+| `check_in` | `string \| null` | No | The quoted arrival checkin time in property time zone in 24 hour HH:mm format, e.g. 16:00. (NULL use property default) |
+| `check_out` | `string \| null` | No | The quoted departure checkout time in property time zone in 24 hour HH:mm format, e.g. 09:00. (NULL use property default) |
+| `children` | `number` | No | The quoted number of children. |
+| `departure` | `string` | No | The quoted date of departure in property time zone in yyyy-MM-dd format, e.g. 2024-10-31. |
+| `discount_code` | `string \| null` | No | Optional discount code to apply to the quote. |
+| `expires_utc` | `string \| null` | No | The date this quote expires (UTC). Omit or null to use property default (QuoteExpirationDays). |
+| `generate_charges` | `boolean` | No | Whether to generate charges on the quote. Default is true. For PATCH, when true, charges will be regenerated (reset). |
+| `guest_id` | `string \| number` | No | The ID of the guest this quote was created for. Required unless test is true. A PATCH can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with POST /v2/guests, which needs no fields. |
+| `infants` | `number` | No | The quoted number of infants. |
+| `listing_site_id` | `string \| number \| null` | No | The listing site this quote is attributed to. Use the Id from the listing sites endpoints. |
+| `notes` | `string \| null` | No | Notes about this quote. |
+| `pets` | `number` | No | The quoted number of pets. |
+| `property_id` | `string \| number` | No | The quoted property ID. |
+| `redirect_after_booking_url` | `string \| null` | No | Where to send the guest after they complete a booking from this quote, overriding the property's setting. Must be an http:// or https:// URL. A value with no scheme, such as example.com, gets https:// added. Omit, null, or blank to use the property's setting. |
+| `validate_rules` | `boolean` | No | Whether to validate property rules (min/max nights, etc.). Default is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `adults` | `number \| string \| null` | No | — |
+| `arrival` | `string \| number \| null` | No | — |
+| `charges` | `object[] \| null` | No | — |
+| `check_in` | `string \| number \| null` | No | — |
+| `check_in_end` | `string \| number \| null` | No | — |
+| `check_out` | `string \| number \| null` | No | — |
+| `children` | `number \| string \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `departure` | `string \| number \| null` | No | — |
+| `expires_utc` | `string \| number \| null` | No | — |
+| `guest` | `object \| null` | No | — |
+| `guest_id` | `string \| number \| null` | No | — |
+| `hold_dates` | `boolean \| number \| string \| null` | No | — |
+| `infants` | `number \| string \| null` | No | — |
+| `key` | `string \| number \| null` | No | — |
+| `listing_site` | `string \| number \| null` | No | — |
+| `listing_site_id` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `payment_form` | `string \| number \| null` | No | — |
+| `pets` | `number \| string \| null` | No | — |
+| `platform_email_address` | `string \| number \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+| `quoted_utc` | `string \| number \| null` | No | — |
+| `redirect_after_booking_url` | `string \| number \| null` | No | — |
+| `thread_ids` | `(string \| number)[] \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="charges full type">
+
+```text
+{
+  amount?: number | string | null,
+  description?: string | number | null,
+  is_channel_managed?: boolean | number | string | null,
+  is_taxable?: boolean | number | string | null,
+  position?: number | string | null,
+  rate?: number | string | null,
+  rate_is_percent?: boolean | number | string | null,
+  surcharge_id?: string | number | null,
+  tax_id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

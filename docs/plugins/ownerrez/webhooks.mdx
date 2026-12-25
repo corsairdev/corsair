@@ -1,0 +1,2082 @@
+---
+title: "OwnerRez webhooks"
+sidebarTitle: "Webhooks"
+description: "OwnerRez incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The OwnerRez plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/ownerrez/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `application`
+  - `revoked` (`application.revoked`)
+- `booking`
+  - `created` (`booking.created`)
+  - `deleted` (`booking.deleted`)
+  - `updated` (`booking.updated`)
+- `expense`
+  - `created` (`expense.created`)
+  - `deleted` (`expense.deleted`)
+  - `updated` (`expense.updated`)
+- `guest`
+  - `created` (`guest.created`)
+  - `deleted` (`guest.deleted`)
+  - `updated` (`guest.updated`)
+- `inquiry`
+  - `created` (`inquiry.created`)
+  - `deleted` (`inquiry.deleted`)
+  - `updated` (`inquiry.updated`)
+- `message`
+  - `created` (`message.created`)
+  - `deleted` (`message.deleted`)
+  - `updated` (`message.updated`)
+- `note`
+  - `created` (`note.created`)
+  - `deleted` (`note.deleted`)
+  - `updated` (`note.updated`)
+- `property`
+  - `created` (`property.created`)
+  - `deleted` (`property.deleted`)
+  - `updated` (`property.updated`)
+- `quote`
+  - `created` (`quote.created`)
+  - `deleted` (`quote.deleted`)
+  - `updated` (`quote.updated`)
+- `review`
+  - `created` (`review.created`)
+  - `deleted` (`review.deleted`)
+  - `updated` (`review.updated`)
+- `surcharge`
+  - `created` (`surcharge.created`)
+  - `deleted` (`surcharge.deleted`)
+  - `updated` (`surcharge.updated`)
+- `task`
+  - `created` (`task.created`)
+  - `deleted` (`task.deleted`)
+  - `updated` (`task.updated`)
+- `thread`
+  - `created` (`thread.created`)
+  - `deleted` (`thread.deleted`)
+  - `updated` (`thread.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Application
+
+### Revoked
+
+`application.revoked`
+
+The account removed the OAuth app, so its sign-in no longer works.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `application_authorization_revoked` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        application: {
+            revoked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Booking
+
+### Created
+
+`booking.created`
+
+A booking was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `booking.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        booking: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`booking.deleted`
+
+A booking was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `booking.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        booking: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`booking.updated`
+
+A booking was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `booking.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        booking: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Expense
+
+### Created
+
+`expense.created`
+
+An expense was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `expense.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        expense: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`expense.deleted`
+
+An expense was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `expense.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        expense: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`expense.updated`
+
+An expense was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `expense.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        expense: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Guest
+
+### Created
+
+`guest.created`
+
+A guest or other contact was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `guest.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        guest: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`guest.deleted`
+
+A guest or other contact was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `guest.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        guest: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`guest.updated`
+
+A guest or other contact was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `guest.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        guest: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Inquiry
+
+### Created
+
+`inquiry.created`
+
+An inquiry was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inquiry.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        inquiry: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`inquiry.deleted`
+
+An inquiry was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inquiry.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        inquiry: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`inquiry.updated`
+
+An inquiry was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inquiry.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        inquiry: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message
+
+### Created
+
+`message.created`
+
+A message in a thread was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `thread_message.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        message: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`message.deleted`
+
+A message in a thread was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `thread_message.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        message: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`message.updated`
+
+A message in a thread was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `thread_message.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        message: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Note
+
+### Created
+
+`note.created`
+
+A note was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `note.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        note: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`note.deleted`
+
+A note was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `note.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        note: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`note.updated`
+
+A note was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `note.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        note: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Property
+
+### Created
+
+`property.created`
+
+A property was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `property.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        property: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`property.deleted`
+
+A property was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `property.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        property: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`property.updated`
+
+A property was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `property.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        property: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Quote
+
+### Created
+
+`quote.created`
+
+A quote was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `quote.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        quote: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`quote.deleted`
+
+A quote was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `quote.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        quote: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`quote.updated`
+
+A quote was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `quote.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        quote: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Review
+
+### Created
+
+`review.created`
+
+A review was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `review.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        review: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`review.deleted`
+
+A review was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `review.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        review: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`review.updated`
+
+A review was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `review.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        review: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Surcharge
+
+### Created
+
+`surcharge.created`
+
+A surcharge or discount was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `surcharge.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        surcharge: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`surcharge.deleted`
+
+A surcharge or discount was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `surcharge.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        surcharge: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`surcharge.updated`
+
+A surcharge or discount was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `surcharge.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        surcharge: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task
+
+### Created
+
+`task.created`
+
+A task was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        task: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`task.deleted`
+
+A task was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        task: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`task.updated`
+
+A task was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        task: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Thread
+
+### Created
+
+`thread.created`
+
+A thread was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `thread.entity_create` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        thread: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`thread.deleted`
+
+A thread was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `thread.entity_delete` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        thread: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`thread.updated`
+
+A thread was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `thread.entity_update` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `entityId` | `number` | No | — |
+| `categories` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: booking.entity_create | booking.entity_update | booking.entity_delete | guest.entity_create | guest.entity_update | guest.entity_delete | inquiry.entity_create | inquiry.entity_update | inquiry.entity_delete | property.entity_create | property.entity_update | property.entity_delete | quote.entity_create | quote.entity_update | quote.entity_delete | thread_message.entity_create | thread_message.entity_update | thread_message.entity_delete | thread.entity_create | thread.entity_update | thread.entity_delete | surcharge.entity_create | surcharge.entity_update | surcharge.entity_delete | task.entity_create | task.entity_update | task.entity_delete | expense.entity_create | expense.entity_update | expense.entity_delete | review.entity_create | review.entity_update | review.entity_delete | note.entity_create | note.entity_update | note.entity_delete | application_authorization_revoked,
+  deliveryId: string,
+  userId: number,
+  entityId?: number,
+  categories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ownerrez({
+    webhookHooks: {
+        thread: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
