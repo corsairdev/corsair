@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
@@ -109,6 +109,55 @@ async function issue(app: string, credential: Credential): Promise<Grant> {
 const keep = (ctx: TokenStore, grant: Grant) =>
 	ctx.keys?.set_refresh_token?.(JSON.stringify(grant)).catch(() => undefined);
 
+// Processes that start together would each use up one of the five tokens. The
+// account field they all read is the only thing they share, so whoever wants to make
+// one first writes its name there, waits a moment and goes on if the name is still
+// its own. The others wait for the token.
+type Claim = { app: string; claim: string; at: number };
+const CLAIM_LASTS = 30_000;
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+function readClaim(text: string | null | undefined, app: string) {
+	try {
+		const claim = JSON.parse(text ?? '') as Partial<Claim> | null;
+		return claim?.app === app &&
+			typeof claim.claim === 'string' &&
+			typeof claim.at === 'number' &&
+			Math.abs(Date.now() - claim.at) < CLAIM_LASTS
+			? claim.claim
+			: undefined;
+	} catch {
+		return;
+	}
+}
+async function tokenOfAnother(
+	{ keys }: TokenStore,
+	app: string,
+	mine: string,
+	usable: (grant?: Grant) => boolean | undefined,
+): Promise<Grant | undefined> {
+	const { get_refresh_token: read, set_refresh_token: write } = keys ?? {};
+	if (!read || !write) return;
+	for (let turn = 0; turn < 100; turn++) {
+		const text = await read().catch(() => undefined);
+		const grant = readSaved(text, app);
+		if (usable(grant)) return grant;
+		const claim = readClaim(text, app);
+		if (claim === mine) return;
+		if (!claim) {
+			const saved = await write(
+				JSON.stringify({ app, claim: mine, at: Date.now() } satisfies Claim),
+			).then(
+				() => true,
+				() => false,
+			);
+			// Without a place to write there is nobody to agree with.
+			if (!saved) return;
+		}
+		await pause(300);
+	}
+	throw new Error('Guesty sign-in is taking too long. Try again in a minute.');
+}
+
 /** The token to use now. `refused` is one that Guesty has just turned down. */
 export async function accessToken(
 	ctx: TokenStore,
@@ -148,7 +197,10 @@ export async function accessToken(
 	if (refused && age < 60 * MINUTE) return;
 	const current = grants.get(app);
 	if (current && current !== running) return (await current).token;
-	const next = issue(app, credential);
+	const mine = randomUUID();
+	const next = tokenOfAnother(ctx, app, mine, usable).then(
+		(grant) => grant ?? issue(app, credential),
+	);
 	if (grants.size >= 256) grants.delete(grants.keys().next().value!);
 	grants.set(app, next);
 	try {
@@ -157,6 +209,10 @@ export async function accessToken(
 		return grant.token;
 	} catch (error) {
 		if (grants.get(app) === next) grants.delete(app);
+		// Nobody has to wait for a sign-in that failed.
+		const left = await ctx.keys?.get_refresh_token?.().catch(() => undefined);
+		if (readClaim(left, app) === mine)
+			await ctx.keys?.set_refresh_token?.('{}').catch(() => undefined);
 		throw error;
 	}
 }

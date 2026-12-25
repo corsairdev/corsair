@@ -206,7 +206,7 @@ await corsair.guesty.api.conversations.list({
 | `filters` | `object[]` | No | Fields: status, type, guest._id, owner._id, reservation._id, reservation.status, read, assignee._id, listing._id. |
 | `fields` | `string` | No | Selection of fields, separated by space |
 | `sort` | `string` | No | Sorting, default: `-createdAt` |
-| `limit` | `number \| string` | No | Pagination, max: 100, default is: `25` |
+| `limit` | `number \| string` | No | Guesty does not say how many it returns when you leave it out. |
 | `cursorAfter` | `string` | No | Pagination cursor, default:`''`, `cursorAfter` and `cursorBefore` are not allowed to be used at the same time in one request. First request will require only limit parameter and in response you will get cursor object. |
 | `cursorBefore` | `string` | No | Pagination cursor, default:`null` |
 | `type` | `guest \| owner \| owner-direct` | No | The conversations API supports guest, owner, and owner-direct conversations. The query parameter `type` (`guest`, `owner`, or `owner-direct`; default: `guest`) determines which conversations are returned. - `guest` — guest inbox conversations - `owner` — owner conversations (includes owner and owner-guest records) - `owner-direct` — direct owner conversations Owner and owner-direct conversations do not support `airbnb2` module type; messages sent with `platform` module type are delivered through Email. |
@@ -307,7 +307,7 @@ await corsair.guesty.api.conversations.list({
 
 `conversations.listPosts`
 
-Read the messages of a conversation.
+Read the messages of a conversation, newest first. Give a limit in the first call: the reply then holds a cursor for the next page.
 
 **Risk:** `read`
 
@@ -317,6 +317,7 @@ await corsair.guesty.api.conversations.listPosts({
 	sort: '-createdAt',
 	cursorAfter: 'MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==',
 	cursorBefore: 'MjAyMC0wNy0xMFQxMDoyMToxMy4yODNaXzVmMDg0MTE5MjhlZjlmMDAyODJjMTVhYg==',
+	limit: 25,
 });
 ```
 
@@ -328,6 +329,7 @@ await corsair.guesty.api.conversations.listPosts({
 | `sort` | `string` | No | Sorting, default: `-createdAt` |
 | `cursorAfter` | `string` | No | Pagination cursor, default:`''`. First request will require only limit parameter and in response you will get cursor object. Use `cursor.after` to send in query params `cursorAfter` parameter in order to move forward. |
 | `cursorBefore` | `string` | No | Pagination cursor, default:`null`. |
+| `limit` | `number` | No | Guesty does not say how many it returns when you leave it out. |
 
 
 

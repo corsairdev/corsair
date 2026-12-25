@@ -61,6 +61,7 @@ function operation<K extends Id>(
 		// Fields can be missing from a record, but a read that returns none has failed.
 		const empty =
 			routes[id].riskLevel === 'read' &&
+			!('blank' in routes[id]) &&
 			raw !== null &&
 			typeof raw === 'object' &&
 			!Array.isArray(raw) &&

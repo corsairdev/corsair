@@ -4,10 +4,12 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
+// One path segment. What could lead to another route is refused, encoded or not,
+// and encodeURIComponent handles the rest.
 const segment = identifier.refine(
 	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
+		!['.', '..'].includes(String(v)) &&
+		!/[\\/%?#\s\x00-\x1f\x7f]/.test(String(v)),
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
@@ -46,7 +48,7 @@ const sound = (v: {
 	minNights?: number;
 	isBaseMinNights?: boolean;
 }) =>
-	v.startDate <= v.endDate &&
+	Date.parse(v.startDate) <= Date.parse(v.endDate) &&
 	!(v.isBasePrice && v.price !== undefined) &&
 	!(v.isBaseMinNights && v.minNights !== undefined) &&
 	Object.entries(v).some(
@@ -4297,7 +4299,7 @@ const integrationsListInput = z.strictObject({
 	limit: z
 		.number()
 		.optional()
-		.describe('Limit for list of records. Default value: `25`, max: `100`'),
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 	skip: z
 		.number()
 		.optional()
@@ -4328,7 +4330,7 @@ const viewsListInput = z.strictObject({
 		.describe(
 			'Selection of fields, separated by space. When null retrieves all object.',
 		),
-	limit: z.number().optional().describe('Pagination'),
+	limit: z.number().optional().describe('25 if you leave it out.'),
 	skip: z.number().optional().describe('Pagination'),
 });
 const viewsGetInput = z.strictObject({
@@ -6650,7 +6652,11 @@ const contactsListInput = z.strictObject({
 	fields: z.string().optional().describe('Fields to include in the response'),
 	sort: z.string().optional().describe('Field to sort by, e.g., "fullName"'),
 	skip: z.number().min(0).optional().describe('Number of records to skip'),
-	limit: z.number().min(1).optional().describe('Number of records to return'),
+	limit: z
+		.number()
+		.min(1)
+		.optional()
+		.describe('200 if you leave it out, 400 at most.'),
 	ids: z
 		.union([identifier, z.array(identifier)])
 		.optional()
@@ -6705,7 +6711,7 @@ const conversationsListInput = z.strictObject({
 	limit: z
 		.union([z.number().int(), z.string()])
 		.optional()
-		.describe('Pagination, max: 100, default is: `25`'),
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 	cursorAfter: z
 		.string()
 		.optional()
@@ -6745,6 +6751,12 @@ const conversationsListPostsInput = z.strictObject({
 		.string()
 		.optional()
 		.describe('Pagination cursor, default:`null`.'),
+	limit: z
+		.number()
+		.int()
+		.min(1)
+		.optional()
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 });
 const conversationsAddPostInput = z.strictObject({
 	conversationId: segment.describe('Saved Conversation Id'),
@@ -6925,7 +6937,7 @@ const expensesListInput = z.strictObject({
 		.number()
 		.min(1)
 		.optional()
-		.describe('Number of expenses to return (1-100)'),
+		.describe('50 if you leave it out, 100 at most.'),
 	skip: z
 		.number()
 		.min(0)
@@ -7121,7 +7133,7 @@ const expenseRulesListInput = z.strictObject({
 		.number()
 		.min(1)
 		.optional()
-		.describe('Number of expense rules to return (1-100)'),
+		.describe('50 if you leave it out, 100 at most.'),
 	skip: z
 		.number()
 		.min(0)
@@ -7694,7 +7706,7 @@ const groupsListInput = z.strictObject({
 		.int()
 		.min(1)
 		.optional()
-		.describe('Pagination limit (1-200)'),
+		.describe('50 if you leave it out, 200 at most.'),
 });
 const groupsGetInput = z.strictObject({
 	id: segment.describe('The ID of the group'),
@@ -8198,7 +8210,7 @@ const guestsListInput = z.strictObject({
 		.record(z.string(), z.json())
 		.optional()
 		.describe('Field and condition, such as {"tags":{"@in":["vip"]}}.'),
-	limit: z.number().min(0).optional().describe('Limit guests results'),
+	limit: z.number().min(0).optional().describe('25 if you leave it out.'),
 	skip: z.number().min(0).optional().describe('Pagination skip'),
 });
 const guestsGetInput = z.strictObject({
@@ -9403,7 +9415,7 @@ const listingsListInput = z.strictObject({
 		.string()
 		.optional()
 		.describe("ascending alphabetical sort, use '-' for descending sort"),
-	limit: z.number().optional().describe('Pagination, max: 100'),
+	limit: z.number().optional().describe('25 if you leave it out.'),
 	skip: z.number().optional().describe('Pagination skip'),
 });
 const listingsGetInput = z.strictObject({
@@ -9603,14 +9615,13 @@ const listingsCreateInput = z.strictObject({
 				'Villa',
 				'Windmill',
 				'Yurt',
-				'<enum>',
 			])
 			.optional()
 			.describe(
 				'Describes the kind of property where your guest will stay (e.g., Apartment, House, Villa, Boat, Tent, etc.). Corresponds to the Property type in the UI',
 			),
 		roomType: z
-			.enum(['Entire home/apt', 'Private room', 'Shared room', '<enum>'])
+			.enum(['Entire home/apt', 'Private room', 'Shared room'])
 			.optional()
 			.describe(
 				'Indicates the level of privacy your guest will have during their stay (e.g., Entire home/apt, Private room, or Shared room). Corresponds to the Listing type in the UI',
@@ -9634,7 +9645,6 @@ const listingsCreateInput = z.strictObject({
 				'Triple',
 				'Twin',
 				'Villa',
-				'<enum>',
 			])
 			.optional()
 			.describe(
@@ -9653,7 +9663,7 @@ const listingsCreateInput = z.strictObject({
 			.describe(
 				'Default check-out time for reservations at this listing, in HH:mm format.',
 			),
-		type: z.enum(['SINGLE', 'MTL', '<enum>']).describe('Listing type'),
+		type: z.enum(['SINGLE', 'MTL']).optional().describe('Listing type'),
 		tags: z
 			.array(z.string())
 			.optional()
@@ -10302,7 +10312,7 @@ const listingLogsListInput = z.strictObject({
 		.number()
 		.min(1)
 		.optional()
-		.describe('Number of logs to return (1-20)'),
+		.describe('20 if you leave it out, 20 at most.'),
 	skip: z
 		.number()
 		.min(0)
@@ -10312,11 +10322,7 @@ const listingLogsListInput = z.strictObject({
 const ownerDocumentsListInput = z.strictObject({
 	ownerId: segment.describe('Owner id'),
 	skip: z.number().min(0).optional().describe('Pagination start index'),
-	limit: z
-		.number()
-		.min(1)
-		.optional()
-		.describe('Limit amount of results per page'),
+	limit: z.number().min(1).optional().describe('10 if you leave it out.'),
 	sort: z
 		.string()
 		.optional()
@@ -10506,9 +10512,7 @@ const ownerStatementsListInput = z.strictObject({
 		.int()
 		.min(1)
 		.optional()
-		.describe(
-			'Requested page size (1–100). Values above the max are clamped. Echoed as the effective page size in the response `limit` field. Defaults to 25.',
-		),
+		.describe('25 if you leave it out, 100 at most.'),
 	ownerId: identifier
 		.optional()
 		.describe('Filter results to a specific owner by their ID'),
@@ -10637,11 +10641,7 @@ const ownerStatementsListInput = z.strictObject({
 });
 const ownersListInput = z.strictObject({
 	skip: z.number().min(0).optional().describe('Pagination start index'),
-	limit: z
-		.number()
-		.min(1)
-		.optional()
-		.describe('Limit amount of results per page'),
+	limit: z.number().min(1).optional().describe('10 if you leave it out.'),
 	sort: z
 		.string()
 		.optional()
@@ -11662,7 +11662,7 @@ const ratePlansListInput = z.strictObject({
 		.describe(
 			'The number of items to skip before starting to collect the result set.',
 		),
-	limit: z.number().describe('The numbers of items to return.'),
+	limit: z.number().describe('25 if you leave it out.'),
 	sort: z.string().describe('The field by which to sort the items returned.'),
 	channelId: z.json().describe('The channel to which the rate plans apply.'),
 });
@@ -11676,7 +11676,7 @@ const ratePlansListForListingInput = z.strictObject({
 		.describe(
 			'The number of items to skip before starting to collect the result set.',
 		),
-	limit: z.number().describe('The numbers of items to return.'),
+	limit: z.number().describe('25 if you leave it out.'),
 	sort: z
 		.string()
 		.describe(
@@ -11857,7 +11857,11 @@ const rateStrategiesGetForListingInput = z.strictObject({
 });
 const reservationsSearchInput = z.strictObject({
 	skip: z.number().min(0).optional().describe('Number of records to skip'),
-	limit: z.number().min(1).optional().describe('Maximum records to return'),
+	limit: z
+		.number()
+		.min(1)
+		.optional()
+		.describe('25 if you leave it out, 100 at most.'),
 	sort: z
 		.enum([
 			'_id',
@@ -12710,7 +12714,7 @@ const reservationsListLogsInput = z.strictObject({
 		.number()
 		.min(1)
 		.optional()
-		.describe('Maximum number of items to return per response'),
+		.describe('20 if you leave it out, 20 at most.'),
 	sort: z
 		.enum(['asc', 'desc'])
 		.optional()
@@ -12747,11 +12751,7 @@ const reservationsGetFolioBalancesInput = z.strictObject({
 });
 const reservationCommentsListInput = z.strictObject({
 	reservationId: segment,
-	limit: z
-		.number()
-		.min(1)
-		.optional()
-		.describe('Maximum number of top-level comments to return'),
+	limit: z.number().min(1).optional().describe('20 if you leave it out.'),
 	skip: z
 		.number()
 		.min(0)
@@ -12822,7 +12822,11 @@ const reservationCustomFieldsDeleteInput = z.strictObject({
 });
 const reservationReportsSearchInput = z.strictObject({
 	skip: z.number().min(0).optional().describe('Number of records to skip'),
-	limit: z.number().min(1).optional().describe('Maximum records to return'),
+	limit: z
+		.number()
+		.min(1)
+		.optional()
+		.describe('25 if you leave it out, 100 at most.'),
 	sort: z
 		.enum([
 			'_id',
@@ -13002,7 +13006,7 @@ const reservationReportsGetByViewInput = z.strictObject({
 		.number()
 		.min(1)
 		.optional()
-		.describe('The maximum number of results to return'),
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 	skip: z.number().min(0).optional().describe('The number of results to skip'),
 	timezone: z
 		.string()
@@ -13016,7 +13020,7 @@ const reservationReportsGetCsvByViewInput = z.strictObject({
 		.number()
 		.min(1)
 		.optional()
-		.describe('The maximum number of results to return'),
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 	skip: z.number().min(0).optional().describe('The number of results to skip'),
 	timezone: z
 		.string()
@@ -13047,7 +13051,10 @@ const reviewsListInput = z.strictObject({
 		.describe(
 			'End date-time, less than equal to updatedAt date-time of the review',
 		),
-	limit: z.number().optional().describe('The numbers of items to return'),
+	limit: z
+		.number()
+		.optional()
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 	skip: z
 		.number()
 		.optional()
@@ -13243,7 +13250,11 @@ const roomsDeleteInput = z.strictObject({
 	spaceId: segment.describe('spaceId to remove'),
 });
 const savedRepliesListInput = z.strictObject({
-	limit: z.number().int().optional().describe('Pagination limit, max: 100'),
+	limit: z
+		.number()
+		.int()
+		.optional()
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 	skip: z
 		.number()
 		.int()
@@ -13272,7 +13283,11 @@ const savedRepliesListInput = z.strictObject({
 });
 const savedRepliesListForListingInput = z.strictObject({
 	listingId: segment.describe('Limit results to a specific listing'),
-	limit: z.number().int().optional().describe('Pagination limit, max: 100'),
+	limit: z
+		.number()
+		.int()
+		.optional()
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 	skip: z
 		.number()
 		.int()
@@ -13468,7 +13483,10 @@ const tasksListInput = z.strictObject({
 			'Field and condition, such as {"status":{"@nin":["completed"]}}.',
 		),
 	columns: z.string().describe('Selection of columns, separated by space'),
-	limit: z.union([z.number(), z.string()]).optional().describe('Pagination'),
+	limit: z
+		.union([z.number(), z.string()])
+		.optional()
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 	skip: z
 		.number()
 		.optional()
@@ -14429,7 +14447,11 @@ const usersListInput = z.strictObject({
 			'Selection of fields, separated by space. If fields not be chosen response will be return with all fields. The selected fields from the users table will be returned inside the response',
 		),
 	skip: z.number().min(0).optional().describe('Pagination'),
-	limit: z.number().min(0).optional().describe('Pagination, max: 200'),
+	limit: z
+		.number()
+		.min(0)
+		.optional()
+		.describe('200 if you leave it out, 200 at most.'),
 	sort: z.string().optional().describe('Sorting'),
 	q: z
 		.string()
@@ -14879,7 +14901,7 @@ const vendorsListInput = z.strictObject({
 		.number()
 		.min(25)
 		.optional()
-		.describe('Pagination param. Limit the number of results'),
+		.describe('25 if you leave it out, 100 at most.'),
 	skip: z
 		.number()
 		.min(0)
@@ -15005,7 +15027,12 @@ const accountingListCategoriesInput = z.strictObject({
 			'Text to search for in the category name. Matches any part of the name, ignoring case, e.g. `office`.',
 		),
 	skip: z.number().int().min(0).optional().describe('Pagination skip value'),
-	limit: z.number().int().min(1).optional().describe('Pagination limit value'),
+	limit: z
+		.number()
+		.int()
+		.min(1)
+		.optional()
+		.describe('20 if you leave it out, 100 at most.'),
 });
 const accountingListDisbursementsInput = z.strictObject({
 	limit: z
@@ -15013,7 +15040,7 @@ const accountingListDisbursementsInput = z.strictObject({
 		.int()
 		.min(1)
 		.optional()
-		.describe('Number of disbursements to return (1-100)'),
+		.describe('25 if you leave it out, 100 at most.'),
 	skip: z
 		.number()
 		.int()
@@ -15272,7 +15299,7 @@ const accountingSearchJournalEntriesInput = z.strictObject({
 		.int()
 		.min(1)
 		.optional()
-		.describe('Pagination limit value. Defaults to `100` (the maximum).'),
+		.describe('100 if you leave it out, 100 at most.'),
 	sortByDate: z
 		.enum(['ASC', 'DESC'])
 		.optional()
@@ -15452,7 +15479,7 @@ const accountingSearchAllJournalEntriesInput = z.strictObject({
 		.int()
 		.min(1)
 		.optional()
-		.describe('Pagination limit value. Defaults to `100` (the maximum).'),
+		.describe('100 if you leave it out, 100 at most.'),
 	sortByDate: z
 		.enum(['ASC', 'DESC'])
 		.optional()
@@ -16034,9 +16061,7 @@ const businessModelsListLightInput = z.strictObject({
 		.number()
 		.min(0)
 		.optional()
-		.describe(
-			'Limit for list of records. In case nothing provided all the records will be returned',
-		),
+		.describe('Guesty does not say how many it returns when you leave it out.'),
 	includeAssignedListings: z
 		.boolean()
 		.optional()
@@ -16108,7 +16133,7 @@ const businessModelsListInput = z.strictObject({
 		.int()
 		.min(1)
 		.optional()
-		.describe('Maximum number of business models to return, for example `20`.'),
+		.describe('20 if you leave it out, 100 at most.'),
 });
 const businessModelsGetInput = z.strictObject({
 	businessModelId: segment.describe(
@@ -16137,9 +16162,7 @@ const businessModelsListVersionsInput = z.strictObject({
 		.int()
 		.min(1)
 		.optional()
-		.describe(
-			'Maximum number of versions to return per page, for example `20`.',
-		),
+		.describe('20 if you leave it out, 100 at most.'),
 	sort: z
 		.enum(['-version', 'version'])
 		.optional()
@@ -16162,9 +16185,7 @@ const businessModelsListReservationsInput = z.strictObject({
 		.int()
 		.min(1)
 		.optional()
-		.describe(
-			'Maximum number of reservation history rows to return per page, for example `20`.',
-		),
+		.describe('20 if you leave it out, 100 at most.'),
 });
 const businessModelsGetForReservationInput = z.strictObject({
 	reservationId: segment.describe(

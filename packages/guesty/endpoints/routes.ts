@@ -19,6 +19,8 @@ export type Route = {
 	accept?: string;
 	/** The reply says nothing beyond success. The operation returns null. */
 	empty?: true;
+	/** A read whose empty record is a real answer. */
+	blank?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -381,7 +383,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'[Beta] Returns the effective cleaning fee for that channel (channel override if present, else listing default). When basic fees are configured for the listing but have neither a listing default nor a channel override, responds 200 without cleaningFee (field omitted).',
+			'Read the cleaning fee of a listing for one booking channel: its own fee there, or the default of the listing. An empty reply means that neither is set.',
+		blank: true,
 	},
 	'basicFees.replace': {
 		method: 'PUT',
@@ -770,9 +773,10 @@ export const routes = {
 	'conversations.listPosts': {
 		method: 'GET',
 		path: '/communication/conversations/{conversationId}/posts',
-		query: ['sort', 'cursorAfter', 'cursorBefore'],
+		query: ['sort', 'cursorAfter', 'cursorBefore', 'limit'],
 		riskLevel: 'read',
-		description: 'Read the messages of a conversation.',
+		description:
+			'Read the messages of a conversation, newest first. Give a limit in the first call: the reply then holds a cursor for the next page.',
 	},
 	'conversations.addPost': {
 		method: 'POST',
@@ -1658,7 +1662,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			"Charge the guest's card for a reservation. Without shouldBePaidAt the money is taken at once. Read status in the reply: a payment can come back as failed.",
+			"Charge the guest's card for a reservation. Without shouldBePaidAt the money is taken at once, or held at once with isAuthorizationHold or isSecurityDeposit. Read status in the reply: a payment can come back as failed.",
 	},
 	'payments.update': {
 		method: 'PATCH',

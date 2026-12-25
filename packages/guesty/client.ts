@@ -200,8 +200,10 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
-		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
+		if (content !== undefined) {
+			body = JSON.stringify(content);
+			headers.set('Content-Type', 'application/json');
+		}
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
@@ -243,7 +245,7 @@ export async function send(
 		if (route.binary && response.ok) value = bytes;
 		else if (route.accept && response.ok) value = text;
 		// Some changes are answered with ok, bare or in quotes.
-		else if (route.empty && /^\s*"?ok"?\s*$/i.test(text)) value = true;
+		else if (route.empty && /^\s*("ok"|ok)\s*$/i.test(text)) value = true;
 		else if (text.trim()) value = JSON.parse(text);
 	} catch {
 		malformed = true;

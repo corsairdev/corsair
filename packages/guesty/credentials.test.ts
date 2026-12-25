@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { accessToken } from './auth';
@@ -233,4 +233,59 @@ it('takes a 401 about the dates for a refused booking, not a bad token', async (
 		status: 401,
 	});
 	expect(tokenCalls(spy)).toHaveLength(0);
+});
+it('makes one token when several processes start together', async () => {
+	const spy = mock();
+	const key = JSON.stringify({
+		clientId: 'client-h',
+		clientSecret: 'secret-h',
+	});
+	let field: string | null = null;
+	const keys = {
+		get_refresh_token: async () => field,
+		set_refresh_token: async (value: string) => {
+			field = value;
+		},
+	};
+	// A copy of the module has nothing in memory, like a process of its own.
+	const processes = Array.from({ length: 6 }, () => {
+		let copy: typeof import('./auth') | undefined;
+		jest.isolateModules(() => {
+			copy = require('./auth');
+		});
+		return copy!;
+	});
+	const tokens = await Promise.all(
+		processes.map((p) => p.accessToken({ key, keys })),
+	);
+	expect(new Set(tokens).size).toBe(1);
+	expect(tokenCalls(spy)).toHaveLength(1);
+});
+it('lets the next one try after a failed sign-in, and after a process that died', async () => {
+	const app = createHash('sha256')
+		.update(JSON.stringify(['client-i', 'secret-i']))
+		.digest('hex');
+	const key = JSON.stringify({
+		clientId: 'client-i',
+		clientSecret: 'secret-i',
+	});
+	// Left behind a minute ago by a process that never came back.
+	let field = JSON.stringify({ app, claim: 'gone', at: Date.now() - 60_000 });
+	const keys = {
+		get_refresh_token: async () => field,
+		set_refresh_token: async (value: string) => {
+			field = value;
+		},
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(async () => Response.json({}, { status: 503 }));
+	await expect(accessToken({ key, keys })).rejects.toMatchObject({
+		status: 503,
+	});
+	expect(field).toBe('{}');
+	jest.restoreAllMocks();
+	mock();
+	const token = await accessToken({ key, keys });
+	expect(JSON.parse(field)).toMatchObject({ app, token });
 });

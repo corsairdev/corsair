@@ -84,11 +84,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
+	// The mock takes anything. A real fetch refuses a GET with a body, for example.
+	for (const [address, options] of spy.mock.calls)
+		expect(() => new Request(address, options)).not.toThrow();
 	const headers = new Headers(init?.headers);
 	expect(headers.get('Authorization')).toBe('Bearer ' + key);
 	expect(headers.get('Accept')).toBe(byId[c.id]!.accept ?? 'application/json');
 	expect(headers.get('Content-Type')).toBe(
-		c.method === 'GET' ? null : 'application/json',
+		c.body === undefined ? null : 'application/json',
 	);
 	for (const [name, value] of Object.entries(c.headers ?? {}))
 		expect(headers.get(name)).toBe(value);
@@ -98,12 +101,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 });
 
 it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
 	for (const [id, args] of examples.requests) {
 		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
 it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
@@ -126,7 +131,18 @@ it('keeps path values inside their segment', async () => {
 	const spy = mock();
 	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
 	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', ''])
+	for (const bad of [
+		'..',
+		'a/b',
+		'a\\b',
+		'',
+		'a?b',
+		'a#b',
+		'a b',
+		'%2e%2e',
+		'a%2Fb',
+		'a%252Fb',
+	])
 		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
 			field,
 		);
@@ -646,4 +662,28 @@ it('takes ok for an answer, with or without quotes', async () => {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
 	}
+	for (const body of ['"ok', 'ok"']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain("couldn't be read");
+	}
+});
+it('takes a channel without a fee for what it is', async () => {
+	mock().mockImplementation(async () => Response.json({}));
+	const args = { listingId: '1', channel: 'airbnb2' };
+	expect(await call('basicFees.getForChannel', args)).toEqual({});
+	await expect(call('basicFees.get', { listingId: '1' })).rejects.toThrow(
+		'Invalid or empty',
+	);
+});
+it('asks for a page of messages', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ status: 200, data: { posts: [] } }),
+	);
+	await call('conversations.listPosts', {
+		conversationId: '1',
+		limit: 5,
+	}).catch(() => undefined);
+	expect(new URL(String(spy.mock.calls[0]![0])).searchParams.get('limit')).toBe(
+		'5',
+	);
 });
