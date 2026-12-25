@@ -6,6 +6,14 @@ description: "PredictLeads company intelligence, jobs, news, financing, technolo
 
 Use **PredictLeads** through Corsair: one client, typed API calls, and incoming webhooks.
 
+Connect with an API key and token, or by signing in with PredictLeads. Each connection uses one of the two, never both.
+
+| | API key and token | Sign-in |
+| --- | --- | --- |
+| What it reaches | Every operation | The same, with the read and write access you approve |
+| What it needs | Both values from your subscriptions page | A PredictLeads login with active API access |
+| Webhooks | Checked with the trigger's signing token | The same |
+
 Named tenants use their own PredictLeads API key and token. Save both with `corsair.withTenant(id).predictleads.keys.set_api_key(key)` and `corsair.withTenant(id).predictleads.keys.set_api_token(token)`. For the default tenant you can pass `predictleads({ key, apiToken })` and set `authMode: 'client_credentials'` to exchange the pair for a bearer token. The `baseUrl` option applies to the default tenant.
 
 For direct webhook delivery, save the trigger's signing token with `corsair.withTenant(id).predictleads.keys.set_webhook_signature(signingToken)`. On the default tenant you can pass it as `webhookSecret`. Use the per-account trigger ID to route shared callbacks.
@@ -69,13 +77,26 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the PredictLeads API key before the first call: `pnpm corsair setup --plugin=predictleads --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the PredictLeads credentials for the selected tenant and account. Supply `api_key`, `api_token`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 predictleads()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Sign in with PredictLeads through Corsair Hub, with no key to paste. It works once Hub offers PredictLeads sign-in. Until then, use an API key and token.
+
+```ts
+predictleads({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 </Tabs>

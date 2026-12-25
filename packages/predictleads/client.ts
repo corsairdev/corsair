@@ -6,10 +6,12 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { PredictleadsCaller } from './signin';
+import { isSignedIn } from './signin';
 
 /**
- * Predictleads's HTTP API (https://docs.predictleads.com/v3). Every route takes the account's API key in
- * the `X-API-KEY` header.
+ * Predictleads's HTTP API (https://docs.predictleads.com/v3). Every route takes the account's API key and
+ * token in the `X-Api-Key` and `X-Api-Token` headers, or a sign-in token in `Authorization: Bearer`.
  */
 export const PREDICTLEADS_API_BASE = 'https://predictleads.com/api/v3';
 
@@ -41,8 +43,7 @@ export async function tryGetStoredKey(
 }
 
 /** What a call needs from the endpoint context. */
-export type PredictleadsCallContext = {
-	key: string;
+export type PredictleadsCallContext = PredictleadsCaller & {
 	tenantId?: string;
 	options: { baseUrl?: string };
 };
@@ -104,7 +105,7 @@ export type PredictleadsRequest = {
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Predictleads's own. */
 export function baseUrlOf(ctx: PredictleadsCallContext): string {
 	const configured =
-		(ctx.tenantId ?? 'default') === 'default'
+		(ctx.tenantId ?? 'default') === 'default' && !isSignedIn(ctx)
 			? ctx.options.baseUrl?.trim()
 			: undefined;
 	if (!configured) return PREDICTLEADS_API_BASE;
