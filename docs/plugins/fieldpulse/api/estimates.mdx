@@ -1,0 +1,1452 @@
+---
+title: "FieldPulse API: Estimates"
+sidebarTitle: "Estimates"
+description: "FieldPulse API reference for Estimates: 10 `fieldpulse.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [FieldPulse API reference](/plugins/fieldpulse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`estimates.create`
+
+Creates an estimate. Send tax_rate and a status. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.fieldpulse.api.estimates.create({
+	body: { tax_rate: '8.25' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  job_id?: string | number | null,
+  status_id?: string | number,
+  status_workflow_id?: string | number,
+  notes?: string,
+  invoiced_date?: number | null,
+  due_date?: number | null,
+  tax_rate: string,
+  is_template?: boolean,
+  title?: string,
+  author_id?: string | number | null,
+  location_id?: string | number | null,
+  contract_id?: string | number | null,
+  commission_type?: number,
+  commission_percent?: number,
+  invoice_use_logo?: boolean | null,
+  invoice_show_line_item_unit_price?: boolean | null,
+  invoice_show_line_item_qty?: boolean | null,
+  invoice_show_line_item_taxed?: boolean | null,
+  invoice_show_line_item_total?: boolean | null,
+  invoice_show_line_item_desc?: boolean | null,
+  invoice_show_line_item_sku?: boolean | null,
+  invoice_show_total_tax?: boolean | null,
+  invoice_show_job_title?: boolean | null,
+  invoice_show_job_location?: boolean | null,
+  invoice_show_assigned_members?: boolean | null,
+  invoice_show_author?: boolean | null,
+  invoice_show_service_address?: boolean | null,
+  invoice_contract_signature_lines?: number,
+  invoice_amount_due_display_type?: remaining_balance | set_amount | percentage_of_total | none,
+  invoice_amount_due_display_value?: string,
+  invoice_pdf_title?: string,
+  theme_id?: string | number | null,
+  internal_notes?: string | null,
+  reference?: string | null,
+  hvi?: number,
+  company_profile_id?: string | number | null,
+  maintenance_agreement_id?: string | number | null,
+  maintenance_occurrence_id?: string | number | null,
+  occurrence_date?: string | null,
+  qbd_class_id?: string | number | null,
+  qbd_discount_id?: string | number | null,
+  qbo_sales_tax_code_id?: string | number | null,
+  display_settings?: {
+    show_payment_button: boolean,
+    show_signature_button: boolean,
+    custom_job_address?: string,
+    is_customer_phone_visible?: boolean,
+    is_customer_email_visible?: boolean,
+    is_modified_customer?: boolean,
+    modified_customer_display_name?: string,
+    modified_customer_display_address?: string,
+    invoice_show_subtotal?: boolean,
+    invoice_show_line_items?: string,
+    estimate_view_mode?: string,
+    invoice_show_line_item_title?: boolean,
+    include_pdf?: boolean,
+    is_job_date_visible?: boolean,
+    is_site_visit_date_visible?: boolean,
+    include_empty_custom_fields?: boolean,
+    is_show_line_item_tax_amount?: boolean,
+    is_show_line_item_total_excluding_tax?: boolean,
+    is_show_line_item_total_tax_amount?: boolean,
+    show_card_fee_recovery?: boolean,
+    is_credit_card_payment_enabled?: boolean,
+    is_ach_payment_enabled?: boolean,
+    is_acorn_enabled?: boolean,
+    show_company_title?: boolean,
+    is_customer_name_visible?: boolean,
+    is_show_customer_main_location?: boolean,
+    is_bill_name_visible?: boolean,
+    is_bill_phone_visible?: boolean,
+    is_bill_email_visible?: boolean,
+    is_bill_address_visible?: boolean,
+    only_selected_estimate_options_after_acceptance?: boolean
+  } | null,
+  estimate_display_settings?: {
+    show_payment_button: boolean,
+    show_company_title?: boolean,
+    is_customer_phone_visible?: boolean
+  } | null,
+  expenses?: {
+    amount: string,
+    description?: string,
+    title: string,
+    type: service | product
+  }[] | null,
+  options?: {
+    is_selected: boolean,
+    is_default: boolean,
+    group_number: number,
+    title?: string | null,
+    description?: string | null,
+    photo_id?: string | number | null,
+    qbd_discount_id?: string | number | null,
+    tab_title?: string | null,
+    line_discount?: {
+      title: string,
+      description?: string | null,
+      type: string,
+      amount: string
+    } | null
+  }[] | null,
+  add_on_options?: {
+    is_selected: boolean,
+    is_default: boolean,
+    group_number: number,
+    title?: string | null,
+    description?: string | null,
+    photo_id?: string | number | null,
+    tab_title?: string | null
+  }[] | null,
+  line_items?: {
+    line_number: number | null,
+    line_type?: item | group | null,
+    line_title: string | null,
+    line_description?: string | null,
+    line_price_visibility: all | component | group | null,
+    line_visibility: all | component | group | null,
+    line_quantity?: number | null,
+    is_selected?: boolean | null,
+    is_optional?: boolean | null,
+    qbo_group_item_ref?: string | null,
+    source?: number | null,
+    group_number?: number | null,
+    commission_amount?: string | null,
+    hvi_amount?: string,
+    pricebook_id?: string | number | null,
+    flat_rate_job_id?: string | number | null,
+    line_components?: {
+      id: string | number,
+      title?: string,
+      description?: string,
+      xero_sales_account?: string | null,
+      xero_tax_account?: string | null,
+      tax_rate?: number | string,
+      file_ids?: (string | number)[],
+      price_update_method?: set_price_manually | automatic_markup | use_cmp_pricing | null,
+      automatic_markup_percentage?: number | string | null,
+      line_discount?: any[] | null,
+      line_surcharge?: any[] | null,
+      serialized_inventory_id?: string | number | null,
+      qbo_line_item_id?: string | number | null,
+      qbo_sales_tax_code_id?: string | number | null,
+      unit_price: number,
+      quantity: number,
+      taxable: boolean
+    }[]
+  }[] | null,
+  optional_line_items?: {
+    line_number: number | null,
+    line_type?: item | group | null,
+    line_title: string | null,
+    line_description?: string | null,
+    line_price_visibility: all | component | group | null,
+    line_visibility: all | component | group | null,
+    line_quantity?: number | null,
+    is_selected?: boolean | null,
+    is_optional?: boolean | null,
+    qbo_group_item_ref?: string | null,
+    source?: number | null,
+    group_number?: number | null,
+    commission_amount?: string | null,
+    hvi_amount?: string,
+    pricebook_id?: string | number | null,
+    flat_rate_job_id?: string | number | null,
+    line_components?: {
+      id: string | number,
+      title?: string,
+      description?: string,
+      xero_sales_account?: string | null,
+      xero_tax_account?: string | null,
+      tax_rate?: number | string,
+      file_ids?: (string | number)[],
+      price_update_method?: set_price_manually | automatic_markup | use_cmp_pricing | null,
+      automatic_markup_percentage?: number | string | null,
+      line_discount?: any[] | null,
+      line_surcharge?: any[] | null,
+      serialized_inventory_id?: string | number | null,
+      qbo_line_item_id?: string | number | null,
+      qbo_sales_tax_code_id?: string | number | null,
+      unit_price: number,
+      quantity: number,
+      taxable: boolean
+    }[]
+  }[],
+  not_optional_line_items?: {
+    line_number: number | null,
+    line_type?: item | group | null,
+    line_title: string | null,
+    line_description?: string | null,
+    line_price_visibility: all | component | group | null,
+    line_visibility: all | component | group | null,
+    line_quantity?: number | null,
+    is_selected?: boolean | null,
+    is_optional?: boolean | null,
+    qbo_group_item_ref?: string | null,
+    source?: number | null,
+    group_number?: number | null,
+    commission_amount?: string | null,
+    hvi_amount?: string,
+    pricebook_id?: string | number | null,
+    flat_rate_job_id?: string | number | null,
+    line_components?: {
+      id: string | number,
+      title?: string,
+      description?: string,
+      xero_sales_account?: string | null,
+      xero_tax_account?: string | null,
+      tax_rate?: number | string,
+      file_ids?: (string | number)[],
+      price_update_method?: set_price_manually | automatic_markup | use_cmp_pricing | null,
+      automatic_markup_percentage?: number | string | null,
+      line_discount?: any[] | null,
+      line_surcharge?: any[] | null,
+      serialized_inventory_id?: string | number | null,
+      qbo_line_item_id?: string | number | null,
+      qbo_sales_tax_code_id?: string | number | null,
+      unit_price: number,
+      quantity: number,
+      taxable: boolean
+    }[]
+  }[],
+  customfields?: {
+    id?: string | number | null,
+    field_instance_id?: string | number | null,
+    value: string
+  }[],
+  is_scheduled_estimate?: boolean,
+  start_time?: number | null,
+  end_time?: number | null,
+  customer_arrival_window_start_time?: number | null,
+  customer_arrival_window_end_time?: number | null,
+  assignments?: {
+    team_id: string | number,
+    user_id: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  invoiced_date?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  tax_rate?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  author_id?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  contract_id?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_type?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_percent?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_use_logo?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_unit_price?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_qty?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_taxed?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_total?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_desc?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_sku?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`estimates.delete`
+
+Deletes an estimate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fieldpulse.api.estimates.delete({ estimateId: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `any` | Yes | — |
+
+
+
+---
+
+## get
+
+`estimates.get`
+
+Returns an estimate by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.estimates.get({ estimateId: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rel[public_link]` | `string` | No | For getting single latest public link for the Estimate |
+| `rel[public_links]` | `string` | No | For getting all public links for the Estimate |
+| `estimateId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  invoiced_date?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  tax_rate?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  author_id?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  contract_id?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_type?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_percent?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_use_logo?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_unit_price?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_qty?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_taxed?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_total?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_desc?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_sku?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`estimates.list`
+
+Lists estimates.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.estimates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Defaults to 20 items per page, maximum 100 items allowed. Starts at 1. |
+| `page` | `number` | No | Page number. Starts at 1. |
+| `sort_by` | `string` | No | Value can be any attribute name from the current resource. |
+| `sort_dir` | `string` | No | Allowed values: asc, desc |
+| `search` | `string` | No | Search string. |
+| `calculate_count` | `boolean` | No | true or false. |
+| `rel[public_link]` | `string` | No | For getting single latest public link for the Estimate |
+| `rel[public_links]` | `string` | No | For getting all public links for the Estimate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  invoiced_date?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  tax_rate?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  author_id?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  contract_id?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_type?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_percent?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_use_logo?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_unit_price?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_qty?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_taxed?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_total?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_desc?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_sku?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuickBooksClasses
+
+`estimates.listQuickBooksClasses`
+
+Lists the QuickBooks classes that estimates can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.estimates.listQuickBooksClasses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | Optional. Values true/false. |
+| `limit` | `number` | No | Default 20. Maximum 100. Starts at 1. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listStatuses
+
+`estimates.listStatuses`
+
+Lists the custom statuses of estimates, with the ids to use as status_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.estimates.listStatuses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Defaults to 20 items per page, maximum 100 items allowed. Starts at 1. |
+| `calculate_count` | `boolean` | No | true or false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatusWorkflows
+
+`estimates.listStatusWorkflows`
+
+Lists the status workflows of estimates, with the ids to use as status_workflow_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.estimates.listStatusWorkflows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Defaults to 20 items per page, maximum 100 items allowed. Starts at 1. |
+| `calculate_count` | `boolean` | No | true or false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`estimates.update`
+
+Updates the details of an estimate. tax_rate is required, so send it even if it stays the same. Use estimates.updateLinesAndStatus for its lines and status. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.fieldpulse.api.estimates.update({
+	estimateId: '1201',
+	body: { tax_rate: '8.25' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  job_id?: string | number | null,
+  notes?: string,
+  invoiced_date?: number | null,
+  due_date?: number | null,
+  tax_rate: string,
+  is_template?: boolean,
+  title?: string,
+  author_id?: string | number | null,
+  location_id?: string | number | null,
+  contract_id?: string | number | null,
+  commission_type?: number,
+  commission_percent?: number,
+  invoice_use_logo?: boolean | null,
+  invoice_show_line_item_unit_price?: boolean | null,
+  invoice_show_line_item_qty?: boolean | null,
+  invoice_show_line_item_taxed?: boolean | null,
+  invoice_show_line_item_total?: boolean | null,
+  invoice_show_line_item_desc?: boolean | null,
+  invoice_show_line_item_sku?: boolean | null,
+  invoice_show_total_tax?: boolean | null,
+  invoice_show_job_title?: boolean | null,
+  invoice_show_job_location?: boolean | null,
+  invoice_show_assigned_members?: boolean | null,
+  invoice_show_author?: boolean | null,
+  invoice_show_service_address?: boolean | null,
+  invoice_contract_signature_lines?: number,
+  invoice_amount_due_display_type?: remaining_balance | set_amount | percentage_of_total | none,
+  invoice_amount_due_display_value?: string,
+  invoice_pdf_title?: string,
+  theme_id?: string | number | null,
+  internal_notes?: string | null,
+  reference?: string | null,
+  hvi?: number,
+  company_profile_id?: string | number | null,
+  maintenance_agreement_id?: string | number | null,
+  maintenance_occurrence_id?: string | number | null,
+  occurrence_date?: string | null,
+  qbd_class_id?: string | number | null,
+  qbd_discount_id?: string | number | null,
+  qbo_sales_tax_code_id?: string | number | null,
+  display_settings?: {
+    show_payment_button: boolean,
+    show_signature_button: boolean,
+    custom_job_address?: string,
+    is_customer_phone_visible?: boolean,
+    is_customer_email_visible?: boolean,
+    is_modified_customer?: boolean,
+    modified_customer_display_name?: string,
+    modified_customer_display_address?: string,
+    invoice_show_subtotal?: boolean,
+    invoice_show_line_items?: string,
+    estimate_view_mode?: string,
+    invoice_show_line_item_title?: boolean,
+    include_pdf?: boolean,
+    is_job_date_visible?: boolean,
+    is_site_visit_date_visible?: boolean,
+    include_empty_custom_fields?: boolean,
+    is_show_line_item_tax_amount?: boolean,
+    is_show_line_item_total_excluding_tax?: boolean,
+    is_show_line_item_total_tax_amount?: boolean,
+    show_card_fee_recovery?: boolean,
+    is_credit_card_payment_enabled?: boolean,
+    is_ach_payment_enabled?: boolean,
+    is_acorn_enabled?: boolean,
+    show_company_title?: boolean,
+    is_customer_name_visible?: boolean,
+    is_show_customer_main_location?: boolean,
+    is_bill_name_visible?: boolean,
+    is_bill_phone_visible?: boolean,
+    is_bill_email_visible?: boolean,
+    is_bill_address_visible?: boolean,
+    only_selected_estimate_options_after_acceptance?: boolean
+  } | null,
+  estimate_display_settings?: {
+    show_payment_button: boolean,
+    show_company_title?: boolean,
+    is_customer_phone_visible?: boolean
+  } | null,
+  customfields?: {
+    id?: string | number | null,
+    field_instance_id?: string | number | null,
+    value: string
+  }[],
+  is_scheduled_estimate?: boolean,
+  start_time?: number | null,
+  end_time?: number | null,
+  customer_arrival_window_start_time?: number | null,
+  customer_arrival_window_end_time?: number | null,
+  assignments?: {
+    team_id: string | number,
+    user_id: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  invoiced_date?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  tax_rate?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  author_id?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  contract_id?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_type?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_percent?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_use_logo?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_unit_price?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_qty?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_taxed?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_total?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_desc?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_sku?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAndEmail
+
+`estimates.updateAndEmail`
+
+Updates an estimate and emails it to the address in emaildata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fieldpulse.api.estimates.updateAndEmail({
+	estimateId: '1201',
+	body: {
+		tax_rate: '8.25',
+		emaildata: {
+			from_name: 'Ruiz Heating',
+			from_email: 'ana@example.com',
+			to_email: 'ana@example.com',
+			subject: 'Call Ana about the quote',
+			body: 'Tile arrives Tuesday',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  job_id?: string | number | null,
+  status_id?: string | number,
+  status_workflow_id?: string | number,
+  notes?: string,
+  invoiced_date?: number | null,
+  due_date?: number | null,
+  tax_rate: string,
+  is_template?: boolean,
+  title?: string,
+  author_id?: string | number | null,
+  location_id?: string | number | null,
+  contract_id?: string | number | null,
+  commission_type?: number,
+  commission_percent?: number,
+  invoice_use_logo?: boolean | null,
+  invoice_show_line_item_unit_price?: boolean | null,
+  invoice_show_line_item_qty?: boolean | null,
+  invoice_show_line_item_taxed?: boolean | null,
+  invoice_show_line_item_total?: boolean | null,
+  invoice_show_line_item_desc?: boolean | null,
+  invoice_show_line_item_sku?: boolean | null,
+  invoice_show_total_tax?: boolean | null,
+  invoice_show_job_title?: boolean | null,
+  invoice_show_job_location?: boolean | null,
+  invoice_show_assigned_members?: boolean | null,
+  invoice_show_author?: boolean | null,
+  invoice_show_service_address?: boolean | null,
+  invoice_contract_signature_lines?: number,
+  invoice_amount_due_display_type?: remaining_balance | set_amount | percentage_of_total | none,
+  invoice_amount_due_display_value?: string,
+  invoice_pdf_title?: string,
+  estimate_status?: number,
+  theme_id?: string | number | null,
+  internal_notes?: string | null,
+  reference?: string | null,
+  hvi?: number,
+  company_profile_id?: string | number | null,
+  maintenance_agreement_id?: string | number | null,
+  maintenance_occurrence_id?: string | number | null,
+  occurrence_date?: string | null,
+  qbd_class_id?: string | number | null,
+  qbd_discount_id?: string | number | null,
+  qbo_sales_tax_code_id?: string | number | null,
+  display_settings?: {
+    show_payment_button: boolean,
+    show_signature_button: boolean,
+    custom_job_address?: string,
+    is_customer_phone_visible?: boolean,
+    is_customer_email_visible?: boolean,
+    is_modified_customer?: boolean,
+    modified_customer_display_name?: string,
+    modified_customer_display_address?: string,
+    invoice_show_subtotal?: boolean,
+    invoice_show_line_items?: string,
+    estimate_view_mode?: string,
+    invoice_show_line_item_title?: boolean,
+    include_pdf?: boolean,
+    is_job_date_visible?: boolean,
+    is_site_visit_date_visible?: boolean,
+    include_empty_custom_fields?: boolean,
+    is_show_line_item_tax_amount?: boolean,
+    is_show_line_item_total_excluding_tax?: boolean,
+    is_show_line_item_total_tax_amount?: boolean,
+    show_card_fee_recovery?: boolean,
+    is_credit_card_payment_enabled?: boolean,
+    is_ach_payment_enabled?: boolean,
+    is_acorn_enabled?: boolean,
+    show_company_title?: boolean,
+    is_customer_name_visible?: boolean,
+    is_show_customer_main_location?: boolean,
+    is_bill_name_visible?: boolean,
+    is_bill_phone_visible?: boolean,
+    is_bill_email_visible?: boolean,
+    is_bill_address_visible?: boolean,
+    only_selected_estimate_options_after_acceptance?: boolean
+  } | null,
+  estimate_display_settings?: {
+    show_payment_button: boolean,
+    show_company_title?: boolean,
+    is_customer_phone_visible?: boolean
+  } | null,
+  expenses?: {
+    amount: string,
+    description?: string,
+    title: string,
+    type: service | product
+  }[] | null,
+  options?: {
+    is_selected: boolean,
+    is_default: boolean,
+    group_number: number,
+    title?: string | null,
+    description?: string | null,
+    photo_id?: string | number | null,
+    qbd_discount_id?: string | number | null,
+    tab_title?: string | null,
+    line_discount?: {
+      title: string,
+      description?: string | null,
+      type: string,
+      amount: string
+    } | null
+  }[] | null,
+  add_on_options?: {
+    is_selected: boolean,
+    is_default: boolean,
+    group_number: number,
+    title?: string | null,
+    description?: string | null,
+    photo_id?: string | number | null,
+    tab_title?: string | null
+  }[] | null,
+  line_items?: {
+    line_number: number | null,
+    line_type?: item | group | null,
+    line_title: string | null,
+    line_description?: string | null,
+    line_price_visibility: all | component | group | null,
+    line_visibility: all | component | group | null,
+    line_quantity?: number | null,
+    is_selected?: boolean | null,
+    is_optional?: boolean | null,
+    qbo_group_item_ref?: string | null,
+    source?: number | null,
+    group_number?: number | null,
+    commission_amount?: string | null,
+    hvi_amount?: string,
+    pricebook_id?: string | number | null,
+    flat_rate_job_id?: string | number | null,
+    line_components?: {
+      id: string | number,
+      title?: string,
+      description?: string,
+      xero_sales_account?: string | null,
+      xero_tax_account?: string | null,
+      tax_rate?: number | string,
+      file_ids?: (string | number)[],
+      price_update_method?: set_price_manually | automatic_markup | use_cmp_pricing | null,
+      automatic_markup_percentage?: number | string | null,
+      line_discount?: any[] | null,
+      line_surcharge?: any[] | null,
+      serialized_inventory_id?: string | number | null,
+      qbo_line_item_id?: string | number | null,
+      qbo_sales_tax_code_id?: string | number | null,
+      unit_price: number,
+      quantity: number,
+      taxable: boolean
+    }[]
+  }[] | null,
+  optional_line_items?: {
+    line_number: number | null,
+    line_type?: item | group | null,
+    line_title: string | null,
+    line_description?: string | null,
+    line_price_visibility: all | component | group | null,
+    line_visibility: all | component | group | null,
+    line_quantity?: number | null,
+    is_selected?: boolean | null,
+    is_optional?: boolean | null,
+    qbo_group_item_ref?: string | null,
+    source?: number | null,
+    group_number?: number | null,
+    commission_amount?: string | null,
+    hvi_amount?: string,
+    pricebook_id?: string | number | null,
+    flat_rate_job_id?: string | number | null,
+    line_components?: {
+      id: string | number,
+      title?: string,
+      description?: string,
+      xero_sales_account?: string | null,
+      xero_tax_account?: string | null,
+      tax_rate?: number | string,
+      file_ids?: (string | number)[],
+      price_update_method?: set_price_manually | automatic_markup | use_cmp_pricing | null,
+      automatic_markup_percentage?: number | string | null,
+      line_discount?: any[] | null,
+      line_surcharge?: any[] | null,
+      serialized_inventory_id?: string | number | null,
+      qbo_line_item_id?: string | number | null,
+      qbo_sales_tax_code_id?: string | number | null,
+      unit_price: number,
+      quantity: number,
+      taxable: boolean
+    }[]
+  }[],
+  not_optional_line_items?: {
+    line_number: number | null,
+    line_type?: item | group | null,
+    line_title: string | null,
+    line_description?: string | null,
+    line_price_visibility: all | component | group | null,
+    line_visibility: all | component | group | null,
+    line_quantity?: number | null,
+    is_selected?: boolean | null,
+    is_optional?: boolean | null,
+    qbo_group_item_ref?: string | null,
+    source?: number | null,
+    group_number?: number | null,
+    commission_amount?: string | null,
+    hvi_amount?: string,
+    pricebook_id?: string | number | null,
+    flat_rate_job_id?: string | number | null,
+    line_components?: {
+      id: string | number,
+      title?: string,
+      description?: string,
+      xero_sales_account?: string | null,
+      xero_tax_account?: string | null,
+      tax_rate?: number | string,
+      file_ids?: (string | number)[],
+      price_update_method?: set_price_manually | automatic_markup | use_cmp_pricing | null,
+      automatic_markup_percentage?: number | string | null,
+      line_discount?: any[] | null,
+      line_surcharge?: any[] | null,
+      serialized_inventory_id?: string | number | null,
+      qbo_line_item_id?: string | number | null,
+      qbo_sales_tax_code_id?: string | number | null,
+      unit_price: number,
+      quantity: number,
+      taxable: boolean
+    }[]
+  }[],
+  customfields?: {
+    id?: string | number | null,
+    field_instance_id?: string | number | null,
+    value: string
+  }[],
+  emaildata: {
+    from_name: string,
+    from_email: string,
+    to_email: string,
+    cc_address?: string,
+    bcc_address?: string,
+    subject: string,
+    body: string,
+    payment_request_amount?: number | null,
+    payment_request_amount_type?: amount | percent | null,
+    attachment_ids?: (string | number)[] | null,
+    visible_file_ids?: (string | number)[] | null,
+    visible_folder_ids?: (string | number)[] | null,
+    attach_dynamic_url_to_email?: boolean | null,
+    show_signature_request?: boolean | null,
+    show_payment_request?: boolean | null,
+    is_credit_card_payment_enabled?: boolean | null,
+    is_ach_payment_enabled?: boolean | null,
+    is_pdf_send_mode?: boolean | null,
+    is_dynamic_send_mode?: boolean | null,
+    include_invoice_pdf?: boolean | null,
+    is_card_fee_recovery_enabled?: boolean | null
+  } | null,
+  is_scheduled_estimate?: boolean,
+  start_time?: number | null,
+  end_time?: number | null,
+  customer_arrival_window_start_time?: number | null,
+  customer_arrival_window_end_time?: number | null,
+  assignments?: {
+    team_id: string | number,
+    user_id: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  invoiced_date?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  tax_rate?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  author_id?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  contract_id?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_type?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_percent?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_use_logo?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_unit_price?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_qty?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_taxed?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_total?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_desc?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_sku?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLinesAndStatus
+
+`estimates.updateLinesAndStatus`
+
+Updates an estimate with its lines and status. A list of lines replaces the ones it has. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fieldpulse.api.estimates.updateLinesAndStatus({
+	estimateId: '1201',
+	body: { tax_rate: '8.25', status_id: 4, status_workflow_id: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  job_id?: string | number | null,
+  status_id?: string | number,
+  status_workflow_id?: string | number,
+  notes?: string,
+  invoiced_date?: number | null,
+  due_date?: number | null,
+  tax_rate: string,
+  is_template?: boolean,
+  title?: string,
+  author_id?: string | number | null,
+  location_id?: string | number | null,
+  contract_id?: string | number | null,
+  commission_type?: number,
+  commission_percent?: number,
+  invoice_use_logo?: boolean | null,
+  invoice_show_line_item_unit_price?: boolean | null,
+  invoice_show_line_item_qty?: boolean | null,
+  invoice_show_line_item_taxed?: boolean | null,
+  invoice_show_line_item_total?: boolean | null,
+  invoice_show_line_item_desc?: boolean | null,
+  invoice_show_line_item_sku?: boolean | null,
+  invoice_show_total_tax?: boolean | null,
+  invoice_show_job_title?: boolean | null,
+  invoice_show_job_location?: boolean | null,
+  invoice_show_assigned_members?: boolean | null,
+  invoice_show_author?: boolean | null,
+  invoice_show_service_address?: boolean | null,
+  invoice_contract_signature_lines?: number,
+  invoice_amount_due_display_type?: remaining_balance | set_amount | percentage_of_total | none,
+  invoice_amount_due_display_value?: string,
+  invoice_pdf_title?: string,
+  estimate_status?: number,
+  theme_id?: string | number | null,
+  internal_notes?: string | null,
+  reference?: string | null,
+  hvi?: number,
+  company_profile_id?: string | number | null,
+  maintenance_agreement_id?: string | number | null,
+  maintenance_occurrence_id?: string | number | null,
+  occurrence_date?: string | null,
+  qbd_class_id?: string | number | null,
+  qbd_discount_id?: string | number | null,
+  qbo_sales_tax_code_id?: string | number | null,
+  display_settings?: {
+    show_payment_button: boolean,
+    show_signature_button: boolean,
+    custom_job_address?: string,
+    is_customer_phone_visible?: boolean,
+    is_customer_email_visible?: boolean,
+    is_modified_customer?: boolean,
+    modified_customer_display_name?: string,
+    modified_customer_display_address?: string,
+    invoice_show_subtotal?: boolean,
+    invoice_show_line_items?: string,
+    estimate_view_mode?: string,
+    invoice_show_line_item_title?: boolean,
+    include_pdf?: boolean,
+    is_job_date_visible?: boolean,
+    is_site_visit_date_visible?: boolean,
+    include_empty_custom_fields?: boolean,
+    is_show_line_item_tax_amount?: boolean,
+    is_show_line_item_total_excluding_tax?: boolean,
+    is_show_line_item_total_tax_amount?: boolean,
+    show_card_fee_recovery?: boolean,
+    is_credit_card_payment_enabled?: boolean,
+    is_ach_payment_enabled?: boolean,
+    is_acorn_enabled?: boolean,
+    show_company_title?: boolean,
+    is_customer_name_visible?: boolean,
+    is_show_customer_main_location?: boolean,
+    is_bill_name_visible?: boolean,
+    is_bill_phone_visible?: boolean,
+    is_bill_email_visible?: boolean,
+    is_bill_address_visible?: boolean,
+    only_selected_estimate_options_after_acceptance?: boolean
+  } | null,
+  estimate_display_settings?: {
+    show_payment_button: boolean,
+    show_company_title?: boolean,
+    is_customer_phone_visible?: boolean
+  } | null,
+  expenses?: {
+    amount: string,
+    description?: string,
+    title: string,
+    type: service | product
+  }[] | null,
+  options?: {
+    is_selected: boolean,
+    is_default: boolean,
+    group_number: number,
+    title?: string | null,
+    description?: string | null,
+    photo_id?: string | number | null,
+    qbd_discount_id?: string | number | null,
+    tab_title?: string | null,
+    line_discount?: {
+      title: string,
+      description?: string | null,
+      type: string,
+      amount: string
+    } | null
+  }[] | null,
+  add_on_options?: {
+    is_selected: boolean,
+    is_default: boolean,
+    group_number: number,
+    title?: string | null,
+    description?: string | null,
+    photo_id?: string | number | null,
+    tab_title?: string | null
+  }[] | null,
+  line_items?: {
+    line_number: number | null,
+    line_type?: item | group | null,
+    line_title: string | null,
+    line_description?: string | null,
+    line_price_visibility: all | component | group | null,
+    line_visibility: all | component | group | null,
+    line_quantity?: number | null,
+    is_selected?: boolean | null,
+    is_optional?: boolean | null,
+    qbo_group_item_ref?: string | null,
+    source?: number | null,
+    group_number?: number | null,
+    commission_amount?: string | null,
+    hvi_amount?: string,
+    pricebook_id?: string | number | null,
+    flat_rate_job_id?: string | number | null,
+    line_components?: {
+      id: string | number,
+      title?: string,
+      description?: string,
+      xero_sales_account?: string | null,
+      xero_tax_account?: string | null,
+      tax_rate?: number | string,
+      file_ids?: (string | number)[],
+      price_update_method?: set_price_manually | automatic_markup | use_cmp_pricing | null,
+      automatic_markup_percentage?: number | string | null,
+      line_discount?: any[] | null,
+      line_surcharge?: any[] | null,
+      serialized_inventory_id?: string | number | null,
+      qbo_line_item_id?: string | number | null,
+      qbo_sales_tax_code_id?: string | number | null,
+      unit_price: number,
+      quantity: number,
+      taxable: boolean
+    }[]
+  }[] | null,
+  optional_line_items?: {
+    line_number: number | null,
+    line_type?: item | group | null,
+    line_title: string | null,
+    line_description?: string | null,
+    line_price_visibility: all | component | group | null,
+    line_visibility: all | component | group | null,
+    line_quantity?: number | null,
+    is_selected?: boolean | null,
+    is_optional?: boolean | null,
+    qbo_group_item_ref?: string | null,
+    source?: number | null,
+    group_number?: number | null,
+    commission_amount?: string | null,
+    hvi_amount?: string,
+    pricebook_id?: string | number | null,
+    flat_rate_job_id?: string | number | null,
+    line_components?: {
+      id: string | number,
+      title?: string,
+      description?: string,
+      xero_sales_account?: string | null,
+      xero_tax_account?: string | null,
+      tax_rate?: number | string,
+      file_ids?: (string | number)[],
+      price_update_method?: set_price_manually | automatic_markup | use_cmp_pricing | null,
+      automatic_markup_percentage?: number | string | null,
+      line_discount?: any[] | null,
+      line_surcharge?: any[] | null,
+      serialized_inventory_id?: string | number | null,
+      qbo_line_item_id?: string | number | null,
+      qbo_sales_tax_code_id?: string | number | null,
+      unit_price: number,
+      quantity: number,
+      taxable: boolean
+    }[]
+  }[],
+  not_optional_line_items?: {
+    line_number: number | null,
+    line_type?: item | group | null,
+    line_title: string | null,
+    line_description?: string | null,
+    line_price_visibility: all | component | group | null,
+    line_visibility: all | component | group | null,
+    line_quantity?: number | null,
+    is_selected?: boolean | null,
+    is_optional?: boolean | null,
+    qbo_group_item_ref?: string | null,
+    source?: number | null,
+    group_number?: number | null,
+    commission_amount?: string | null,
+    hvi_amount?: string,
+    pricebook_id?: string | number | null,
+    flat_rate_job_id?: string | number | null,
+    line_components?: {
+      id: string | number,
+      title?: string,
+      description?: string,
+      xero_sales_account?: string | null,
+      xero_tax_account?: string | null,
+      tax_rate?: number | string,
+      file_ids?: (string | number)[],
+      price_update_method?: set_price_manually | automatic_markup | use_cmp_pricing | null,
+      automatic_markup_percentage?: number | string | null,
+      line_discount?: any[] | null,
+      line_surcharge?: any[] | null,
+      serialized_inventory_id?: string | number | null,
+      qbo_line_item_id?: string | number | null,
+      qbo_sales_tax_code_id?: string | number | null,
+      unit_price: number,
+      quantity: number,
+      taxable: boolean
+    }[]
+  }[],
+  customfields?: {
+    id?: string | number | null,
+    field_instance_id?: string | number | null,
+    value: string
+  }[],
+  is_scheduled_estimate?: boolean,
+  start_time?: number | null,
+  end_time?: number | null,
+  customer_arrival_window_start_time?: number | null,
+  customer_arrival_window_end_time?: number | null,
+  assignments?: {
+    team_id: string | number,
+    user_id: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  invoiced_date?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  tax_rate?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  author_id?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  contract_id?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_type?: string | number | boolean | any[] | Record<string, any> | null,
+  commission_percent?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_use_logo?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_unit_price?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_qty?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_taxed?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_total?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_desc?: string | number | boolean | any[] | Record<string, any> | null,
+  invoice_show_line_item_sku?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

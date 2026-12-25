@@ -1,0 +1,560 @@
+---
+title: "FieldPulse API: Jobs"
+sidebarTitle: "Jobs"
+description: "FieldPulse API reference for Jobs: 8 `fieldpulse.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [FieldPulse API reference](/plugins/fieldpulse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Creates a job for a customer. Give a status, or a status_id with its status_workflow_id. generate_invoice asks FieldPulse for an invoice too. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.fieldpulse.api.jobs.create({
+	body: {
+		customer_id: 1201,
+		job_type: 'service',
+		billing: 3,
+		status: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string | number,
+  project_id?: string | number | null,
+  job_type: string,
+  subtitle?: string,
+  status?: 1 | 2 | 3 | 4 | 5 | 6,
+  status_id?: string | number,
+  status_workflow_id?: string | number,
+  start_time?: number | null,
+  end_time?: number | null,
+  due_date?: number | null,
+  billing: number,
+  notes?: string,
+  field_notes?: string,
+  location_id?: string | number | null,
+  generate_invoice?: boolean,
+  type?: task | job,
+  is_template?: boolean,
+  in_progress_status_log?: number | null,
+  template_id?: string | number | null,
+  hazardco_swms_id?: string | number | null,
+  maintenance_agreement_id?: string | number | null,
+  maintenance_occurrence_id?: string | number | null,
+  recurring_parent_id?: string | number | null,
+  task_category_id?: string | number | null,
+  customer_contact_id?: string | number | null,
+  assignments?: {
+    team_id?: string | number | null,
+    assigned_members: number[]
+  }[],
+  customfields?: {
+    id?: string | number | null,
+    field_instance_id?: string | number | null,
+    value: string
+  }[] | null,
+  visits?: {
+    status?: 1 | 2 | 3 | 4 | 5 | 6 | null,
+    title?: string | null,
+    subtitle?: string | null,
+    is_visible?: boolean,
+    start_time?: number | null,
+    end_time?: number | null
+  }[] | null,
+  tags?: number[],
+  customer_arrival_window_start_time?: number | null,
+  customer_arrival_window_end_time?: number | null,
+  asset_ids?: (string | number)[],
+  qb_time_class_id?: string | number | null,
+  is_visible?: boolean,
+  status_based_button_workflow_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  project_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_type?: string | number | boolean | any[] | Record<string, any> | null,
+  subtitle?: string | number | boolean | any[] | Record<string, any> | null,
+  status?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  start_time?: string | number | boolean | any[] | Record<string, any> | null,
+  end_time?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  billing?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  field_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  generate_invoice?: string | number | boolean | any[] | Record<string, any> | null,
+  type?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  in_progress_status_log?: string | number | boolean | any[] | Record<string, any> | null,
+  template_id?: string | number | boolean | any[] | Record<string, any> | null,
+  hazardco_swms_id?: string | number | boolean | any[] | Record<string, any> | null,
+  maintenance_agreement_id?: string | number | boolean | any[] | Record<string, any> | null,
+  maintenance_occurrence_id?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`jobs.delete`
+
+Deletes a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fieldpulse.api.jobs.delete({ jobId: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `any` | Yes | — |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Returns a job by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.jobs.get({ jobId: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `with_custom_fields` | `boolean` | No | Optional. Possible values are true or false. |
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  project_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_type?: string | number | boolean | any[] | Record<string, any> | null,
+  subtitle?: string | number | boolean | any[] | Record<string, any> | null,
+  status?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  start_time?: string | number | boolean | any[] | Record<string, any> | null,
+  end_time?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  billing?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  field_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  generate_invoice?: string | number | boolean | any[] | Record<string, any> | null,
+  type?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  in_progress_status_log?: string | number | boolean | any[] | Record<string, any> | null,
+  template_id?: string | number | boolean | any[] | Record<string, any> | null,
+  hazardco_swms_id?: string | number | boolean | any[] | Record<string, any> | null,
+  maintenance_agreement_id?: string | number | boolean | any[] | Record<string, any> | null,
+  maintenance_occurrence_id?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+Lists jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Starts at 1. |
+| `limit` | `number` | No | Defaults to 20 items per page, maximum 100 items allowed. Starts at 1. |
+| `search` | `string` | No | Search string. |
+| `sort_by` | `string` | No | Allowed values: created_at, updated_at. |
+| `sort_dir` | `string` | No | Allowed values: asc, desc |
+| `created_from` | `string` | No | Job's created_at UNIX timestamp. |
+| `created_to` | `string` | No | Job's created_at UNIX timestamp. |
+| `status_id` | `string \| number` | No | Comma separated custom status ids |
+| `with_custom_fields` | `boolean` | No | Optional. Possible values are true or false. |
+| `qb_class` | `string` | No | Parameter for filtering by quickbook class name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  project_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_type?: string | number | boolean | any[] | Record<string, any> | null,
+  subtitle?: string | number | boolean | any[] | Record<string, any> | null,
+  status?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  start_time?: string | number | boolean | any[] | Record<string, any> | null,
+  end_time?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  billing?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  field_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  generate_invoice?: string | number | boolean | any[] | Record<string, any> | null,
+  type?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  in_progress_status_log?: string | number | boolean | any[] | Record<string, any> | null,
+  template_id?: string | number | boolean | any[] | Record<string, any> | null,
+  hazardco_swms_id?: string | number | boolean | any[] | Record<string, any> | null,
+  maintenance_agreement_id?: string | number | boolean | any[] | Record<string, any> | null,
+  maintenance_occurrence_id?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuickBooksClasses
+
+`jobs.listQuickBooksClasses`
+
+Lists the QuickBooks classes that jobs can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.jobs.listQuickBooksClasses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | Optional. Values true/false. |
+| `limit` | `number` | No | Default 20. Maximum 100. Starts at 1. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listStatuses
+
+`jobs.listStatuses`
+
+Lists the custom statuses of jobs, with the ids to use as status_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.jobs.listStatuses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Defaults to 20 items per page, maximum 100 items allowed. Starts at 1. |
+| `calculate_count` | `boolean` | No | true or false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatusWorkflows
+
+`jobs.listStatusWorkflows`
+
+Lists the status workflows of jobs, with the ids to use as status_workflow_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.jobs.listStatusWorkflows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Defaults to 20 items per page, maximum 100 items allowed. Starts at 1. |
+| `calculate_count` | `boolean` | No | true or false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Updates a job. generate_invoice asks FieldPulse for an invoice too. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.fieldpulse.api.jobs.update({
+	jobId: '1201',
+	body: { customer_id: 1201, job_type: 'service', billing: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string | number,
+  project_id?: string | number | null,
+  job_type: string,
+  subtitle?: string,
+  status?: 1 | 2 | 3 | 4 | 5 | 6,
+  status_id?: string | number,
+  status_workflow_id?: string | number,
+  start_time?: number | null,
+  end_time?: number | null,
+  due_date?: number | null,
+  billing: number,
+  notes?: string,
+  field_notes?: string,
+  location_id?: string | number | null,
+  generate_invoice?: boolean,
+  type?: task | job,
+  is_template?: boolean,
+  in_progress_status_log?: number | null,
+  template_id?: string | number | null,
+  hazardco_swms_id?: string | number | null,
+  maintenance_agreement_id?: string | number | null,
+  maintenance_occurrence_id?: string | number | null,
+  recurring_parent_id?: string | number | null,
+  task_category_id?: string | number | null,
+  customer_contact_id?: string | number | null,
+  assignments?: {
+    team_id?: string | number | null,
+    assigned_members: number[]
+  }[],
+  customfields?: {
+    id?: string | number | null,
+    field_instance_id?: string | number | null,
+    value: string
+  }[] | null,
+  visits?: {
+    status?: 1 | 2 | 3 | 4 | 5 | 6 | null,
+    title?: string | null,
+    subtitle?: string | null,
+    is_visible?: boolean,
+    start_time?: number | null,
+    end_time?: number | null
+  }[] | null,
+  tags?: number[],
+  customer_arrival_window_start_time?: number | null,
+  customer_arrival_window_end_time?: number | null,
+  asset_ids?: (string | number)[],
+  qb_time_class_id?: string | number | null,
+  is_visible?: boolean,
+  status_based_button_workflow_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  project_id?: string | number | boolean | any[] | Record<string, any> | null,
+  job_type?: string | number | boolean | any[] | Record<string, any> | null,
+  subtitle?: string | number | boolean | any[] | Record<string, any> | null,
+  status?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  start_time?: string | number | boolean | any[] | Record<string, any> | null,
+  end_time?: string | number | boolean | any[] | Record<string, any> | null,
+  due_date?: string | number | boolean | any[] | Record<string, any> | null,
+  billing?: string | number | boolean | any[] | Record<string, any> | null,
+  notes?: string | number | boolean | any[] | Record<string, any> | null,
+  field_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  generate_invoice?: string | number | boolean | any[] | Record<string, any> | null,
+  type?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  in_progress_status_log?: string | number | boolean | any[] | Record<string, any> | null,
+  template_id?: string | number | boolean | any[] | Record<string, any> | null,
+  hazardco_swms_id?: string | number | boolean | any[] | Record<string, any> | null,
+  maintenance_agreement_id?: string | number | boolean | any[] | Record<string, any> | null,
+  maintenance_occurrence_id?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
