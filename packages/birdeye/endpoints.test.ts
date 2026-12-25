@@ -173,6 +173,23 @@ const reply = (...responses: Response[]) => {
 	for (const r of responses) mock.mockResolvedValueOnce(r);
 	return mock;
 };
+it('leaves decimals and exponents alone while it protects long IDs', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		new Response(
+			'{"id":7,"score":0.1234567890123456789,"big":1.5e21,"reviewId":1234567890123456789,"text":"1234567890123456789"}',
+		),
+	);
+	const { score, big, reviewId, text } = (await app.birdeye.api.business.get({
+		businessId: '1',
+	})) as Record<string, unknown>;
+	expect({ score, big, reviewId, text }).toEqual({
+		score: 0.1234567890123456789,
+		big: 1.5e21,
+		reviewId: '1234567890123456789',
+		text: '1234567890123456789',
+	});
+});
 it('keeps all 19 digits of a review ID, in and out', async () => {
 	const raw =
 		'[{"reviewId":3943351204239963055,"comments":"call 1234567890123456789 \\"now\\"","rating":5.0}]';
@@ -439,7 +456,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 	// Readable, but not what the reference describes.
 	for (const t of writes.filter(
 		(t) =>
-			!schemas[t.id].output.safeParse([[]]).success &&
 			![
 				'business.remove',
 				'business.setStatus',
@@ -449,11 +465,9 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 				'profileCards.remove',
 				'customFields.update',
 				'customFields.remove',
-				'users.create',
 				'users.update',
 				'users.remove',
 				'users.sendPasswordReset',
-				'reviewTags.create',
 				'reviewTags.remove',
 				'reviewTags.assign',
 				'reviewTags.unassign',
@@ -463,10 +477,8 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 				'contacts.setPreferences',
 				'contacts.remove',
 				'tickets.update',
-				'surveys.submitResponse',
 				'media.setCategory',
 				'media.remove',
-				'social.createPost',
 				'social.updateScheduledPost',
 				'social.updatePublishedPost',
 				'social.removePost',
@@ -477,7 +489,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 				'googleServices.update',
 				'googleServices.remove',
 				'googleServices.setMapping',
-				'listings.create',
 				'listings.update',
 				'listings.publish',
 				'listings.deactivate',
@@ -498,11 +509,9 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 			'profileCards.remove',
 			'customFields.update',
 			'customFields.remove',
-			'users.create',
 			'users.update',
 			'users.remove',
 			'users.sendPasswordReset',
-			'reviewTags.create',
 			'reviewTags.remove',
 			'reviewTags.assign',
 			'reviewTags.unassign',
@@ -512,10 +521,8 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 			'contacts.setPreferences',
 			'contacts.remove',
 			'tickets.update',
-			'surveys.submitResponse',
 			'media.setCategory',
 			'media.remove',
-			'social.createPost',
 			'social.updateScheduledPost',
 			'social.updatePublishedPost',
 			'social.removePost',
@@ -526,7 +533,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 			'googleServices.update',
 			'googleServices.remove',
 			'googleServices.setMapping',
-			'listings.create',
 			'listings.update',
 			'listings.publish',
 			'listings.deactivate',
@@ -535,6 +541,17 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 	))
 		for (const body of ['', '{}', 'true', '{"id":"1"}'])
 			expect(await reply(t, body)).toBeNull();
+	// Outseta-style: a blank reply is fine, and JSON is passed on.
+	for (const t of writes.filter((t) =>
+		[
+			'users.create',
+			'reviewTags.create',
+			'surveys.submitResponse',
+			'social.createPost',
+			'listings.create',
+		].includes(t.id),
+	))
+		expect(await reply(t, '')).toBeNull();
 });
 
 it('does not take an error in a success reply for a finished change', async () => {

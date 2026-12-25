@@ -37,7 +37,7 @@ pnpm add @corsair-dev/birdeye
 | `business.setHierarchyLevel` | `birdeye.api.business.setHierarchyLevel` | `destructive` | Place a location in the hierarchy. Send the value of every level, because the ones you send replace what is there. |
 | `business.setProfileTabs` | `birdeye.api.business.setProfileTabs` | `destructive` | Set the tabs on the public profile of a business, and where each one shows. |
 | `business.setStatus` | `birdeye.api.business.setStatus` | `destructive` | Turn a business on or off. An inactive business stops working in Birdeye. |
-| `business.update` | `birdeye.api.business.update` | `destructive` | Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. |
+| `business.update` | `birdeye.api.business.update` | `destructive` | Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas. |
 | `campaigns.getRequestUrl` | `birdeye.api.campaigns.getRequestUrl` | `write` | Get the short link of a review or survey request for one customer. It sends nothing. |
 | `competitors.addBrand` | `birdeye.api.competitors.addBrand` | `destructive` | Start following a competitor. The API can't remove one. |
 | `competitors.addLocation` | `birdeye.api.competitors.addLocation` | `destructive` | Add a location to a competitor you follow. The API can't remove one. |
@@ -113,7 +113,7 @@ pnpm add @corsair-dev/birdeye
 | `listings.listHotelAttributes` | `birdeye.api.listings.listHotelAttributes` | `read` | List the hotel attributes set up for a business. |
 | `listings.listMoreHoursTypes` | `birdeye.api.listings.listMoreHoursTypes` | `read` | List the extra kinds of opening hours a location can set. |
 | `listings.publish` | `birdeye.api.listings.publish` | `destructive` | Publish the saved details of a location again on every directory. |
-| `listings.update` | `birdeye.api.listings.update` | `destructive` | Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. |
+| `listings.update` | `birdeye.api.listings.update` | `destructive` | Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas. |
 | `media.add` | `birdeye.api.media.add` | `destructive` | Publish photos or videos on the live profile of a location. |
 | `media.list` | `birdeye.api.media.list` | `read` | List the photos and videos on the profile of a location. |
 | `media.remove` | `birdeye.api.media.remove` | `destructive` | Delete photos or videos from a profile for good. |
@@ -168,7 +168,7 @@ pnpm add @corsair-dev/birdeye
 | `reviewTags.remove` | `birdeye.api.reviewTags.remove` | `destructive` | Delete a review tag. It disappears from every review that has it. |
 | `reviewTags.unassign` | `birdeye.api.reviewTags.unassign` | `destructive` | Take a tag off reviews, chosen by ID or by a filter. A filter can match many reviews, so check it with reviews.list first. |
 | `reviewTags.unassignAll` | `birdeye.api.reviewTags.unassignAll` | `destructive` | Take tags off every review of the account. |
-| `social.createPost` | `birdeye.api.social.createPost` | `destructive` | Publish a post on a connected channel, or schedule it. Without scheduleTimestamp it goes live after about 5 minutes. |
+| `social.createPost` | `birdeye.api.social.createPost` | `destructive` | Publish a post on a connected channel, or schedule it. Without scheduleTimestamp it goes live after about 5 minutes. The reply has the trackingId that the other post operations need. |
 | `social.getMediaUpload` | `birdeye.api.social.getMediaUpload` | `read` | Check a media upload. Repeat until pending_count is 0. |
 | `social.getPerformance` | `birdeye.api.social.getPerformance` | `read` | Get reach, engagement and other results of each social channel in a period. |
 | `social.getPost` | `birdeye.api.social.getPost` | `read` | Get the status of a post at each location by its tracking ID. |

@@ -7,6 +7,8 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// An ID in a reply can be empty.
+const replyId = z.union([z.string(), z.number()]);
 // Birdeye writes most dates month first, and a few year first. Days that do not exist are refused.
 const real = (y: number, m: number, d: number) => {
 	const t = new Date(Date.UTC(y, m - 1, d));
@@ -1118,9 +1120,7 @@ export const birdeyeEndpointInputSchemas = {
 			.describe('Email id of the user whose access has to be revoked'),
 	}),
 	'users.sendPasswordReset': z.strictObject({
-		email: z
-			.string()
-			.describe('Email Id of the user whose access has to be revoked'),
+		email: z.string().describe('Email address of the user who gets the link.'),
 	}),
 	'reviews.list': z.strictObject({
 		businessId: segment.describe('Id of the Business.'),
@@ -6423,7 +6423,7 @@ export const birdeyeEndpointInputSchemas = {
 	}),
 };
 export const birdeyeEndpointOutputSchemas = {
-	'business.create': z.looseObject({ businessId: identifier.nullish() }),
+	'business.create': z.looseObject({ businessId: replyId.nullish() }),
 	'business.search': z.looseObject({
 		totalCount: z.union([z.number(), z.string()]).nullish(),
 		accounts: z
@@ -6433,14 +6433,14 @@ export const birdeyeEndpointOutputSchemas = {
 					status: z.string().nullish(),
 					createdAt: z.string().nullish(),
 					createdBy: z.string().nullish(),
-					businessNumber: identifier.nullish(),
+					businessNumber: replyId.nullish(),
 					type: z.string().nullish(),
 				}),
 			)
 			.nullish(),
 	}),
 	'business.get': z.looseObject({
-		businessId: identifier.nullish(),
+		businessId: replyId.nullish(),
 		name: z.string().nullish(),
 		alias: z.string().nullish(),
 		emailId: z.string().nullish(),
@@ -6461,7 +6461,7 @@ export const birdeyeEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					description: z.string().nullish(),
-					placeId: identifier.nullish(),
+					placeId: replyId.nullish(),
 				}),
 			)
 			.nullish(),
@@ -6538,7 +6538,7 @@ export const birdeyeEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					description: z.string().nullish(),
-					placeId: identifier.nullish(),
+					placeId: replyId.nullish(),
 				}),
 			)
 			.nullish(),
@@ -6587,7 +6587,7 @@ export const birdeyeEndpointOutputSchemas = {
 	'business.setStatus': z.null(),
 	'business.listChildren': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			alias: z.string().nullish(),
 			phone: z.string().nullish(),
@@ -6624,7 +6624,7 @@ export const birdeyeEndpointOutputSchemas = {
 		child: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					alias: z.json().nullish(),
 					address: z.json().nullish(),
@@ -6636,7 +6636,7 @@ export const birdeyeEndpointOutputSchemas = {
 					child: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								name: z.string().nullish(),
 								alias: z.json().nullish(),
 								address: z.json().nullish(),
@@ -6648,7 +6648,7 @@ export const birdeyeEndpointOutputSchemas = {
 								child: z
 									.array(
 										z.looseObject({
-											id: identifier.nullish(),
+											id: replyId.nullish(),
 											name: z.string().nullish(),
 											alias: z.string().nullish(),
 											address: z
@@ -6681,7 +6681,7 @@ export const birdeyeEndpointOutputSchemas = {
 		parents: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					alias: z.json().nullish(),
 					address: z.json().nullish(),
@@ -6698,21 +6698,21 @@ export const birdeyeEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'business.getTree': z.looseObject({
-		businessId: identifier.nullish(),
-		businessNumber: identifier,
+		businessId: replyId.nullish(),
+		businessNumber: replyId,
 		name: z.string().nullish(),
 		type: z.string().nullish(),
 		hierarchy: z
 			.array(
 				z.looseObject({
-					levelId: identifier.nullish(),
+					levelId: replyId.nullish(),
 					levelName: z.string().nullish(),
 					depth: z.union([z.number(), z.string()]).nullish(),
-					levelValueId: identifier.nullish(),
+					levelValueId: replyId.nullish(),
 					levelValueName: z.string().nullish(),
 					children: z.array(z.record(z.string(), z.json())).nullish(),
-					businessIds: z.array(identifier.nullable()).nullish(),
-					businessNumbers: z.array(identifier.nullable()).nullish(),
+					businessIds: z.array(replyId.nullable()).nullish(),
+					businessNumbers: z.array(replyId.nullable()).nullish(),
 				}),
 			)
 			.nullish(),
@@ -6743,7 +6743,7 @@ export const birdeyeEndpointOutputSchemas = {
 		customCardDetails: z
 			.array(
 				z.looseObject({
-					cardId: identifier.nullish(),
+					cardId: replyId.nullish(),
 					title: z.string().nullish(),
 					description: z.string().nullish(),
 					imageURL: z.string().nullish(),
@@ -6756,7 +6756,7 @@ export const birdeyeEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'profileCards.create': z.looseObject({
-		cardId: identifier.nullish(),
+		cardId: replyId.nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
 		imageURL: z.string().nullish(),
@@ -6822,20 +6822,20 @@ export const birdeyeEndpointOutputSchemas = {
 		businessList: z
 			.array(
 				z.looseObject({
-					businessId: identifier.nullish(),
+					businessId: replyId.nullish(),
 					businessName: z.string().nullish(),
 					businessAlias: z.string().nullish(),
 				}),
 			)
 			.nullish(),
 	}),
-	'users.create': z.null(),
+	'users.create': z.looseObject({ id: replyId.nullish() }).nullable(),
 	'users.update': z.null(),
 	'users.remove': z.null(),
 	'users.sendPasswordReset': z.null(),
 	'reviews.list': z.array(
 		z.looseObject({
-			reviewId: identifier.nullish(),
+			reviewId: replyId.nullish(),
 			rating: z.union([z.number(), z.string()]).nullish(),
 			comments: z.string().nullish(),
 			reviewer: z
@@ -6844,7 +6844,7 @@ export const birdeyeEndpointOutputSchemas = {
 					lastName: z.string().nullish(),
 					nickName: z.string().nullish(),
 					thumbnailUrl: z.string().nullish(),
-					facebookId: identifier.nullish(),
+					facebookId: replyId.nullish(),
 					emailId: z.string().nullish(),
 					city: z.string().nullish(),
 					state: z.string().nullish(),
@@ -6857,7 +6857,7 @@ export const birdeyeEndpointOutputSchemas = {
 			responseDate: z.string().nullish(),
 			inlineReplyEnabled: z.boolean().nullish(),
 			enableReply: z.boolean().nullish(),
-			customerId: identifier.nullish(),
+			customerId: replyId.nullish(),
 			extraParams: z.record(z.string(), z.json()).nullish(),
 			assitedByUser: z
 				.array(
@@ -6869,7 +6869,7 @@ export const birdeyeEndpointOutputSchemas = {
 					}),
 				)
 				.nullish(),
-			extReferenceId: identifier.nullish(),
+			extReferenceId: replyId.nullish(),
 			reviewOperationalStatus: z.string().nullish(),
 			title: z.json().nullish(),
 			recommended: z.union([z.number(), z.string()]).nullish(),
@@ -6879,14 +6879,14 @@ export const birdeyeEndpointOutputSchemas = {
 	),
 	'reviews.listResponses': z.array(
 		z.looseObject({
-			reviewId: identifier.nullish(),
+			reviewId: replyId.nullish(),
 			response: z.string().nullish(),
 			responseDate: z.union([z.number(), z.string()]).nullish(),
 		}),
 	),
 	'reviews.listArchived': z.array(
 		z.looseObject({
-			reviewId: identifier.nullish(),
+			reviewId: replyId.nullish(),
 			rating: z.union([z.number(), z.string()]).nullish(),
 			comments: z.string().nullish(),
 			recommended: z.union([z.number(), z.string()]).nullish(),
@@ -6906,10 +6906,10 @@ export const birdeyeEndpointOutputSchemas = {
 			deleteDate: z.string().nullish(),
 			response: z.string().nullish(),
 			responseDate: z.string().nullish(),
-			businessId: identifier.nullish(),
+			businessId: replyId.nullish(),
 			businessName: z.string().nullish(),
 			businessType: z.string().nullish(),
-			customerId: identifier.nullish(),
+			customerId: replyId.nullish(),
 			medias: z
 				.array(
 					z.looseObject({
@@ -6947,14 +6947,14 @@ export const birdeyeEndpointOutputSchemas = {
 		responseDate: z.union([z.number(), z.string()]).nullish(),
 	}),
 	'reviewTags.list': z.array(z.string().nullable()),
-	'reviewTags.create': z.null(),
+	'reviewTags.create': z.looseObject({ id: replyId.nullish() }).nullable(),
 	'reviewTags.remove': z.null(),
 	'reviewTags.assign': z.null(),
 	'reviewTags.unassign': z.null(),
 	'reviewTags.unassignAll': z.null(),
 	'reviewSources.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			sourceAlias: z.string().nullish(),
 			sourceUrl: z.string().nullish(),
 			sourceName: z.string().nullish(),
@@ -6983,13 +6983,13 @@ export const birdeyeEndpointOutputSchemas = {
 	),
 	'contacts.save': z.looseObject({ id: identifier }),
 	'contacts.saveWithConsent': z.looseObject({ id: identifier }),
-	'contacts.checkIn': z.looseObject({ customerId: identifier.nullish() }),
+	'contacts.checkIn': z.looseObject({ customerId: replyId.nullish() }),
 	'contacts.setPreferences': z.null(),
 	'contacts.listOptedOut': z.looseObject({
 		emailOptOut: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
 					emailId: z.string().nullish(),
@@ -7001,7 +7001,7 @@ export const birdeyeEndpointOutputSchemas = {
 		textOptOut: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
 					emailId: z.string().nullish(),
@@ -7013,7 +7013,7 @@ export const birdeyeEndpointOutputSchemas = {
 		blocked: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
 					emailId: z.string().nullish(),
@@ -7024,19 +7024,19 @@ export const birdeyeEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'contacts.remove': z.null(),
-	'contacts.submitForm': z.looseObject({ customerId: identifier.nullish() }),
+	'contacts.submitForm': z.looseObject({ customerId: replyId.nullish() }),
 	'campaigns.getRequestUrl': z.looseObject({
-		externalUId: identifier.nullish(),
+		externalUId: replyId.nullish(),
 		url: z.union([z.number(), z.string()]).nullish(),
 	}),
 	'tickets.list': z.looseObject({
 		ticketDetails: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					status: z.string().nullish(),
 					rating: z.union([z.number(), z.string()]).nullish(),
-					externalId: identifier.nullish(),
+					externalId: replyId.nullish(),
 					description: z.string().nullish(),
 					activityCount: z.union([z.number(), z.string()]).nullish(),
 					assignedTo: z
@@ -7070,19 +7070,19 @@ export const birdeyeEndpointOutputSchemas = {
 							phone: z.string().nullish(),
 						})
 						.nullish(),
-					surveyId: identifier.nullish(),
+					surveyId: replyId.nullish(),
 				}),
 			)
 			.nullish(),
 		count: z.union([z.number(), z.string()]).nullish(),
 		totalcount: z.union([z.number(), z.string()]).nullish(),
 	}),
-	'tickets.create': z.looseObject({ ticketId: identifier.nullish() }),
-	'tickets.addComment': z.looseObject({ ticketId: identifier.nullish() }),
+	'tickets.create': z.looseObject({ ticketId: replyId.nullish() }),
+	'tickets.addComment': z.looseObject({ ticketId: replyId.nullish() }),
 	'tickets.update': z.null(),
 	'surveys.list': z.array(
 		z.looseObject({
-			surveyId: identifier.nullish(),
+			surveyId: replyId.nullish(),
 			name: z.string().nullish(),
 			status: z.string().nullish(),
 			created: z.union([z.number(), z.string()]).nullish(),
@@ -7092,7 +7092,7 @@ export const birdeyeEndpointOutputSchemas = {
 		}),
 	),
 	'surveys.get': z.looseObject({
-		surveyId: identifier.nullish(),
+		surveyId: replyId.nullish(),
 		logoUrl: z.string().nullish(),
 		name: z.string().nullish(),
 		status: z.string().nullish(),
@@ -7104,7 +7104,7 @@ export const birdeyeEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					name: z.string().nullish(),
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					order: z.union([z.number(), z.string()]).nullish(),
 					showQuestionNumbers: z.union([z.number(), z.string()]).nullish(),
 					visible: z.boolean().nullish(),
@@ -7116,7 +7116,7 @@ export const birdeyeEndpointOutputSchemas = {
 								showQuestionNumbers: z
 									.union([z.number(), z.string()])
 									.nullish(),
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								skipQuestion: z.boolean().nullish(),
 								displayQuestion: z.boolean().nullish(),
 								minimumValue: z.union([z.number(), z.string()]).nullish(),
@@ -7125,12 +7125,12 @@ export const birdeyeEndpointOutputSchemas = {
 								visible: z.boolean().nullish(),
 								isRequired: z.boolean().nullish(),
 								type: z.string().nullish(),
-								reactElementId: identifier.nullish(),
+								reactElementId: replyId.nullish(),
 								value: z.array(z.string().nullable()).nullish(),
 								choices: z
 									.array(
 										z.looseObject({
-											id: identifier.nullish(),
+											id: replyId.nullish(),
 											title: z.string().nullish(),
 											order: z.union([z.number(), z.string()]).nullish(),
 										}),
@@ -7151,38 +7151,38 @@ export const birdeyeEndpointOutputSchemas = {
 		buttonTexts: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					locale: z.string().nullish(),
 					textKey: z.string().nullish(),
 					localeText: z.string().nullish(),
 				}),
 			)
 			.nullish(),
-		businessId: identifier.nullish(),
+		businessId: replyId.nullish(),
 	}),
 	'surveys.listResponses': z.looseObject({
 		responseList: z
 			.array(
 				z.looseObject({
-					responseId: identifier.nullish(),
+					responseId: replyId.nullish(),
 					requestDate: z.string().nullish(),
 					responseDate: z.string().nullish(),
 					completed: z.boolean().nullish(),
 					questionCount: z.union([z.number(), z.string()]).nullish(),
 					locale: z.string().nullish(),
-					surveyId: identifier.nullish(),
+					surveyId: replyId.nullish(),
 					surveyName: z.string().nullish(),
 					locationName: z.string().nullish(),
-					customerId: identifier.nullish(),
+					customerId: replyId.nullish(),
 					customerName: z.string().nullish(),
 					ticketed: z.boolean().nullish(),
 					source: z.string().nullish(),
-					ticketIds: z.array(identifier.nullable()).nullish(),
+					ticketIds: z.array(replyId.nullable()).nullish(),
 					answers: z
 						.array(
 							z.looseObject({
 								questionTitle: z.string().nullish(),
-								questionId: identifier.nullish(),
+								questionId: replyId.nullish(),
 								questionType: z.string().nullish(),
 								visible: z.boolean().nullish(),
 								conditional: z.boolean().nullish(),
@@ -7197,7 +7197,7 @@ export const birdeyeEndpointOutputSchemas = {
 									.array(
 										z.looseObject({
 											questionTitle: z.string().nullish(),
-											questionId: identifier.nullish(),
+											questionId: replyId.nullish(),
 											questionType: z.string().nullish(),
 											visible: z.boolean().nullish(),
 											conditional: z.boolean().nullish(),
@@ -7218,12 +7218,12 @@ export const birdeyeEndpointOutputSchemas = {
 					customParam: z
 						.looseObject({
 							'order Date': z.string().nullish(),
-							orderId: identifier.nullish(),
+							orderId: replyId.nullish(),
 						})
 						.nullish(),
 					extraParams: z
 						.looseObject({
-							facilityId: identifier.nullish(),
+							facilityId: replyId.nullish(),
 							'Integration Trigger': z.string().nullish(),
 							'Current balance due': z.string().nullish(),
 							'Move In date': z.string().nullish(),
@@ -7250,7 +7250,7 @@ export const birdeyeEndpointOutputSchemas = {
 					opened: z.union([z.number(), z.string()]).nullish(),
 					clicked: z.union([z.number(), z.string()]).nullish(),
 					responseRate: z.union([z.number(), z.string()]).nullish(),
-					businessId: identifier.nullish(),
+					businessId: replyId.nullish(),
 					locationName: z.string().nullish(),
 				}),
 			)
@@ -7263,17 +7263,17 @@ export const birdeyeEndpointOutputSchemas = {
 		totalPages: z.union([z.number(), z.string()]).nullish(),
 		partialPercent: z.union([z.number(), z.string()]).nullish(),
 		completePercent: z.union([z.number(), z.string()]).nullish(),
-		surveyId: identifier.nullish(),
+		surveyId: replyId.nullish(),
 	}),
 	'surveys.getUsageByChannel': z.looseObject({
 		startDate: z.string().nullish(),
 		endDate: z.string().nullish(),
 		channel: z.string().nullish(),
-		contactId: identifier.nullish(),
+		contactId: replyId.nullish(),
 		surveys: z
 			.array(
 				z.looseObject({
-					surveyId: identifier.nullish(),
+					surveyId: replyId.nullish(),
 					total: z
 						.looseObject({
 							requestSent: z.union([z.number(), z.string()]).nullish(),
@@ -7307,21 +7307,21 @@ export const birdeyeEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'surveys.create': z.looseObject({ surveyId: identifier.nullish() }),
+	'surveys.create': z.looseObject({ surveyId: replyId.nullish() }),
 	'surveys.updateAppearance': z.looseObject({
-		surveyId: identifier.nullish(),
-		suveySettingId: identifier.nullish(),
+		surveyId: replyId.nullish(),
+		suveySettingId: replyId.nullish(),
 	}),
 	'surveys.updateSettings': z.looseObject({
-		surveyId: identifier.nullish(),
-		suveySettingId: identifier.nullish(),
+		surveyId: replyId.nullish(),
+		suveySettingId: replyId.nullish(),
 	}),
-	'surveys.submitResponse': z.null(),
+	'surveys.submitResponse': z.looseObject({ id: replyId.nullish() }).nullable(),
 	'media.list': z.looseObject({
 		media: z
 			.array(
 				z.looseObject({
-					mediaId: identifier.nullish(),
+					mediaId: replyId.nullish(),
 					url: z.string().nullish(),
 					mediaCategory: z.string().nullish(),
 					description: z.string().nullish(),
@@ -7334,7 +7334,7 @@ export const birdeyeEndpointOutputSchemas = {
 		media: z
 			.array(
 				z.looseObject({
-					mediaId: identifier.nullish(),
+					mediaId: replyId.nullish(),
 					url: z.string().nullish(),
 					mediaCategory: z.string().nullish(),
 					description: z.string().nullish(),
@@ -7345,15 +7345,17 @@ export const birdeyeEndpointOutputSchemas = {
 	}),
 	'media.setCategory': z.null(),
 	'media.remove': z.null(),
-	'social.createPost': z.null(),
+	'social.createPost': z
+		.looseObject({ trackingId: z.string().nullish() })
+		.nullable(),
 	'social.updateScheduledPost': z.null(),
 	'social.updatePublishedPost': z.null(),
 	'social.removePost': z.null(),
 	'social.getPost': z.looseObject({
-		trackingId: identifier.nullish(),
-		accountNumber: identifier.nullish(),
+		trackingId: replyId.nullish(),
+		accountNumber: replyId.nullish(),
 		socialSite: z.string().nullish(),
-		subBusinessNumbers: z.array(identifier.nullable()).nullish(),
+		subBusinessNumbers: z.array(replyId.nullable()).nullish(),
 		socialPostDetails: z
 			.array(
 				z.looseObject({
@@ -7366,18 +7368,18 @@ export const birdeyeEndpointOutputSchemas = {
 						})
 						.nullish(),
 					publishedTimestamp: z.union([z.number(), z.string()]).nullish(),
-					socialSitePostId: identifier.nullish(),
+					socialSitePostId: replyId.nullish(),
 					socialSitePostUrl: z.string().nullish(),
 				}),
 			)
 			.nullish(),
 	}),
 	'social.uploadMedia': z.looseObject({
-		batch_id: identifier.nullish(),
+		batch_id: replyId.nullish(),
 		accepted_count: z.union([z.number(), z.string()]).nullish(),
 	}),
 	'social.getMediaUpload': z.looseObject({
-		batch_id: identifier.nullish(),
+		batch_id: replyId.nullish(),
 		status: z.string().nullish(),
 		accepted_count: z.union([z.number(), z.string()]).nullish(),
 		success_count: z.union([z.number(), z.string()]).nullish(),
@@ -7387,7 +7389,7 @@ export const birdeyeEndpointOutputSchemas = {
 			z.looseObject({
 				source_url: z.string().nullish(),
 				status: z.string().nullish(),
-				asset_id: identifier.nullish(),
+				asset_id: replyId.nullish(),
 				cdn_url: z.string().nullish(),
 				failure_reason: z.string().nullish(),
 			}),
@@ -7431,9 +7433,9 @@ export const birdeyeEndpointOutputSchemas = {
 							label: z.string().nullish(),
 							startDate: z.string().nullish(),
 							endDate: z.string().nullish(),
-							locationId: identifier.nullish(),
-							businessNumber: identifier.nullish(),
-							externalReferenceId: identifier.nullish(),
+							locationId: replyId.nullish(),
+							businessNumber: replyId.nullish(),
+							externalReferenceId: replyId.nullish(),
 							channelWiseData: z.record(z.string(), z.json()).nullish(),
 						})
 						.nullish(),
@@ -7442,9 +7444,9 @@ export const birdeyeEndpointOutputSchemas = {
 							label: z.string().nullish(),
 							startDate: z.string().nullish(),
 							endDate: z.string().nullish(),
-							locationId: identifier.nullish(),
-							businessNumber: identifier.nullish(),
-							externalReferenceId: identifier.nullish(),
+							locationId: replyId.nullish(),
+							businessNumber: replyId.nullish(),
+							externalReferenceId: replyId.nullish(),
 							channelWiseData: z.record(z.string(), z.json()).nullish(),
 						})
 						.nullish(),
@@ -7474,15 +7476,15 @@ export const birdeyeEndpointOutputSchemas = {
 	'subscriptions.remove': z.looseObject({ message: z.string().nullish() }),
 	'competitors.listBrands': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
-			competitorId: identifier.nullish(),
+			competitorId: replyId.nullish(),
 			alias: z.string().nullish(),
 		}),
 	),
 	'competitors.listLocations': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			alias: z.union([z.number(), z.string()]).nullish(),
 			address: z
@@ -7500,18 +7502,18 @@ export const birdeyeEndpointOutputSchemas = {
 			type: z.string().nullish(),
 			status: z.string().nullish(),
 			createdOn: z.string().nullish(),
-			compAccountId: identifier.nullish(),
+			compAccountId: replyId.nullish(),
 			childCount: z.union([z.number(), z.string()]).nullish(),
 		}),
 	),
 	'competitors.listByLocation': z.array(
 		z.looseObject({
-			enterpriseId: identifier.nullish(),
+			enterpriseId: replyId.nullish(),
 			enterpriseName: z.string().nullish(),
 			businessCompetitors: z
 				.array(
 					z.looseObject({
-						businessId: identifier.nullish(),
+						businessId: replyId.nullish(),
 						name: z.string().nullish(),
 						location: z
 							.looseObject({
@@ -7532,34 +7534,34 @@ export const birdeyeEndpointOutputSchemas = {
 		}),
 	),
 	'competitors.addBrand': z.looseObject({
-		competitorId: identifier.nullish(),
-		templateid: identifier.nullish(),
+		competitorId: replyId.nullish(),
+		templateid: replyId.nullish(),
 		isAggregationRequired: z.union([z.number(), z.string()]).nullish(),
 		type: z.string().nullish(),
-		businessNumber: identifier.nullish(),
+		businessNumber: replyId.nullish(),
 		businessAlreadyPresent: z.boolean().nullish(),
 	}),
 	'competitors.addLocation': z.looseObject({
-		competitorId: identifier.nullish(),
-		templateid: identifier.nullish(),
+		competitorId: replyId.nullish(),
+		templateid: replyId.nullish(),
 		isAggregationRequired: z.union([z.number(), z.string()]).nullish(),
 		type: z.string().nullish(),
-		businessNumber: identifier.nullish(),
+		businessNumber: replyId.nullish(),
 		businessAlreadyPresent: z.boolean().nullish(),
-		compAccountId: identifier.nullish(),
+		compAccountId: replyId.nullish(),
 	}),
 	'competitors.addReviewSource': z.looseObject({
 		id: identifier,
 		sourceAlias: z.string().nullish(),
 		sourceName: z.string().nullish(),
 		sourceUrl: z.string().nullish(),
-		sourceId: identifier.nullish(),
-		compAccountId: identifier.nullish(),
+		sourceId: replyId.nullish(),
+		compAccountId: replyId.nullish(),
 		Body: z.string().nullish(),
 	}),
 	'competitors.listBrandReviews': z.array(
 		z.looseObject({
-			reviewId: identifier.nullish(),
+			reviewId: replyId.nullish(),
 			rating: z.union([z.number(), z.string()]).nullish(),
 			comments: z.string().nullish(),
 			reviewer: z
@@ -7580,12 +7582,12 @@ export const birdeyeEndpointOutputSchemas = {
 			response: z.string().nullish(),
 			responseDate: z.string().nullish(),
 			enableReply: z.boolean().nullish(),
-			customerId: identifier.nullish(),
+			customerId: replyId.nullish(),
 			extraParams: z.record(z.string(), z.json()).nullish(),
 			title: z.json().nullish(),
 			reviewUrl: z.string().nullish(),
 			featured: z.union([z.number(), z.string()]).nullish(),
-			businessId: identifier.nullish(),
+			businessId: replyId.nullish(),
 			uniqueReviewUrl: z.string().nullish(),
 			businessName: z.string().nullish(),
 			businessType: z.string().nullish(),
@@ -7596,10 +7598,10 @@ export const birdeyeEndpointOutputSchemas = {
 			businessLocations: z
 				.array(
 					z.looseObject({
-						businessId: identifier.nullish(),
+						businessId: replyId.nullish(),
 						name: z.string().nullish(),
 						alias: z.string().nullish(),
-						businessNumber: identifier.nullish(),
+						businessNumber: replyId.nullish(),
 						phone: z.string().nullish(),
 						address: z.string().nullish(),
 					}),
@@ -7620,10 +7622,10 @@ export const birdeyeEndpointOutputSchemas = {
 			businessLocations: z
 				.array(
 					z.looseObject({
-						businessId: identifier.nullish(),
+						businessId: replyId.nullish(),
 						name: z.string().nullish(),
 						alias: z.string().nullish(),
-						businessNumber: identifier.nullish(),
+						businessNumber: replyId.nullish(),
 						phone: z.string().nullish(),
 						address: z.string().nullish(),
 					}),
@@ -7640,12 +7642,12 @@ export const birdeyeEndpointOutputSchemas = {
 		cats: z
 			.array(
 				z.looseObject({
-					catId: identifier.nullish(),
+					catId: replyId.nullish(),
 					catName: z.string().nullish(),
 					catStats: z
 						.array(
 							z.looseObject({
-								entId: identifier.nullish(),
+								entId: replyId.nullish(),
 								entName: z.string().nullish(),
 								competitor: z.boolean().nullish(),
 								grade: z.string().nullish(),
@@ -7658,12 +7660,12 @@ export const birdeyeEndpointOutputSchemas = {
 					subCats: z
 						.array(
 							z.looseObject({
-								catId: identifier.nullish(),
+								catId: replyId.nullish(),
 								catName: z.string().nullish(),
 								catStats: z
 									.array(
 										z.looseObject({
-											entId: identifier.nullish(),
+											entId: replyId.nullish(),
 											entName: z.string().nullish(),
 											competitor: z.boolean().nullish(),
 											grade: z.string().nullish(),
@@ -7709,7 +7711,7 @@ export const birdeyeEndpointOutputSchemas = {
 		competitors: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					themes: z.array(z.string().nullable()).nullish(),
 					occr: z.union([z.number(), z.string()]).nullish(),
@@ -7767,7 +7769,7 @@ export const birdeyeEndpointOutputSchemas = {
 		competitors: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					keywords: z.array(z.string().nullable()).nullish(),
 					ct: z.union([z.number(), z.string()]).nullish(),
@@ -7899,7 +7901,7 @@ export const birdeyeEndpointOutputSchemas = {
 					rating: z.union([z.number(), z.string()]).nullish(),
 					response: z.string().nullish(),
 					reviewDate: z.string().nullish(),
-					reviewId: identifier.nullish(),
+					reviewId: replyId.nullish(),
 					reviewUrl: z.string().nullish(),
 					reviewer: z
 						.looseObject({
@@ -7920,7 +7922,7 @@ export const birdeyeEndpointOutputSchemas = {
 					rating: z.union([z.number(), z.string()]).nullish(),
 					response: z.string().nullish(),
 					reviewDate: z.string().nullish(),
-					reviewId: identifier.nullish(),
+					reviewId: replyId.nullish(),
 					reviewUrl: z.string().nullish(),
 					reviewer: z
 						.looseObject({
@@ -7948,7 +7950,7 @@ export const birdeyeEndpointOutputSchemas = {
 				reviewListings: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: replyId.nullish(),
 							name: z.string().nullish(),
 							url: z.string().nullish(),
 						}),
@@ -7978,14 +7980,14 @@ export const birdeyeEndpointOutputSchemas = {
 				mobile: z
 					.looseObject({
 						ios: z.union([z.number(), z.string()]).nullish(),
-						android: identifier.nullish(),
+						android: replyId.nullish(),
 						other: z.union([z.number(), z.string()]).nullish(),
 					})
 					.nullish(),
 				tablet: z
 					.looseObject({
 						ios: z.union([z.number(), z.string()]).nullish(),
-						android: identifier.nullish(),
+						android: replyId.nullish(),
 						other: z.union([z.number(), z.string()]).nullish(),
 					})
 					.nullish(),
@@ -8049,7 +8051,7 @@ export const birdeyeEndpointOutputSchemas = {
 			rating: z.union([z.number(), z.string()]).nullish(),
 			count: z.union([z.number(), z.string()]).nullish(),
 			milestone: z.string().nullish(),
-			businessId: identifier.nullish(),
+			businessId: replyId.nullish(),
 			state: z.string().nullish(),
 		}),
 	),
@@ -8144,7 +8146,7 @@ export const birdeyeEndpointOutputSchemas = {
 		dataPoints: z
 			.array(
 				z.looseObject({
-					nodeId: identifier.nullish(),
+					nodeId: replyId.nullish(),
 					label: z.string().nullish(),
 					shortLabel: z.string().nullish(),
 					startDate: z.string().nullish(),
@@ -8180,7 +8182,7 @@ export const birdeyeEndpointOutputSchemas = {
 		dataPoints: z
 			.array(
 				z.looseObject({
-					nodeId: identifier.nullish(),
+					nodeId: replyId.nullish(),
 					label: z.string().nullish(),
 					detractorPercentile: z.union([z.number(), z.string()]).nullish(),
 					passivePercentile: z.union([z.number(), z.string()]).nullish(),
@@ -8190,7 +8192,7 @@ export const birdeyeEndpointOutputSchemas = {
 					negativeCount: z.union([z.number(), z.string()]).nullish(),
 					neutralCount: z.union([z.number(), z.string()]).nullish(),
 					totalCount: z.union([z.number(), z.string()]).nullish(),
-					businessNumber: identifier.nullish(),
+					businessNumber: replyId.nullish(),
 					dynamicLabel: z
 						.looseObject({
 							header: z.string().nullish(),
@@ -8212,7 +8214,7 @@ export const birdeyeEndpointOutputSchemas = {
 		z.looseObject({
 			count: z.union([z.number(), z.string()]).nullish(),
 			milestone: z.string().nullish(),
-			businessId: identifier.nullish(),
+			businessId: replyId.nullish(),
 			reviewSites: z
 				.array(
 					z.looseObject({
@@ -8227,7 +8229,7 @@ export const birdeyeEndpointOutputSchemas = {
 		z.looseObject({
 			count: z.union([z.number(), z.string()]).nullish(),
 			milestone: z.string().nullish(),
-			businessId: identifier.nullish(),
+			businessId: replyId.nullish(),
 			visitors: z
 				.array(
 					z.looseObject({
@@ -8272,7 +8274,7 @@ export const birdeyeEndpointOutputSchemas = {
 								name: z.string().nullish(),
 								count: z.union([z.number(), z.string()]).nullish(),
 								percent: z.union([z.number(), z.string()]).nullish(),
-								sourceId: identifier.nullish(),
+								sourceId: replyId.nullish(),
 							}),
 						)
 						.nullish(),
@@ -8282,7 +8284,7 @@ export const birdeyeEndpointOutputSchemas = {
 								name: z.string().nullish(),
 								count: z.union([z.number(), z.string()]).nullish(),
 								percent: z.union([z.number(), z.string()]).nullish(),
-								sourceId: identifier.nullish(),
+								sourceId: replyId.nullish(),
 							}),
 						)
 						.nullish(),
@@ -8291,7 +8293,7 @@ export const birdeyeEndpointOutputSchemas = {
 			rcmdReviewsCount: z
 				.array(
 					z.looseObject({
-						sourceId: identifier.nullish(),
+						sourceId: replyId.nullish(),
 						sourceName: z.string().nullish(),
 						sourceAlias: z.string().nullish(),
 						avgRating: z.json().nullish(),
@@ -8302,7 +8304,7 @@ export const birdeyeEndpointOutputSchemas = {
 			nonRcmdReviewsCount: z
 				.array(
 					z.looseObject({
-						sourceId: identifier.nullish(),
+						sourceId: replyId.nullish(),
 						sourceName: z.string().nullish(),
 						sourceAlias: z.string().nullish(),
 						avgRating: z.json().nullish(),
@@ -8340,7 +8342,7 @@ export const birdeyeEndpointOutputSchemas = {
 								name: z.string().nullish(),
 								count: z.union([z.number(), z.string()]).nullish(),
 								percent: z.union([z.number(), z.string()]).nullish(),
-								sourceId: identifier.nullish(),
+								sourceId: replyId.nullish(),
 							}),
 						)
 						.nullish(),
@@ -8350,7 +8352,7 @@ export const birdeyeEndpointOutputSchemas = {
 								name: z.string().nullish(),
 								count: z.union([z.number(), z.string()]).nullish(),
 								percent: z.union([z.number(), z.string()]).nullish(),
-								sourceId: identifier.nullish(),
+								sourceId: replyId.nullish(),
 							}),
 						)
 						.nullish(),
@@ -8459,7 +8461,7 @@ export const birdeyeEndpointOutputSchemas = {
 							unrespondedRate: z.union([z.number(), z.string()]).nullish(),
 							unrespondedCount: z.union([z.number(), z.string()]).nullish(),
 							respondedCount: z.union([z.number(), z.string()]).nullish(),
-							businessNumber: identifier.nullish(),
+							businessNumber: replyId.nullish(),
 						})
 						.nullish(),
 					compare: z
@@ -8470,7 +8472,7 @@ export const birdeyeEndpointOutputSchemas = {
 							unrespondedRate: z.union([z.number(), z.string()]).nullish(),
 							unrespondedCount: z.union([z.number(), z.string()]).nullish(),
 							respondedCount: z.union([z.number(), z.string()]).nullish(),
-							businessNumber: identifier.nullish(),
+							businessNumber: replyId.nullish(),
 						})
 						.nullish(),
 				}),
@@ -8521,7 +8523,7 @@ export const birdeyeEndpointOutputSchemas = {
 								})
 								.nullish(),
 							respondedCount: z.union([z.number(), z.string()]).nullish(),
-							businessNumber: identifier.nullish(),
+							businessNumber: replyId.nullish(),
 						})
 						.nullish(),
 					compare: z
@@ -8535,7 +8537,7 @@ export const birdeyeEndpointOutputSchemas = {
 								})
 								.nullish(),
 							respondedCount: z.union([z.number(), z.string()]).nullish(),
-							businessNumber: identifier.nullish(),
+							businessNumber: replyId.nullish(),
 						})
 						.nullish(),
 				}),
@@ -8654,7 +8656,7 @@ export const birdeyeEndpointOutputSchemas = {
 					actual: z
 						.looseObject({
 							label: z.string().nullish(),
-							sourceId: identifier.nullish(),
+							sourceId: replyId.nullish(),
 							subDataPoints: z
 								.array(
 									z.looseObject({
@@ -8796,7 +8798,7 @@ export const birdeyeEndpointOutputSchemas = {
 		dataPoints: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					experienceScore: z.union([z.number(), z.string()]).nullish(),
 					listingScore: z.union([z.number(), z.string()]).nullish(),
@@ -8819,7 +8821,7 @@ export const birdeyeEndpointOutputSchemas = {
 		dataPoints: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					experienceScore: z.union([z.number(), z.string()]).nullish(),
 					listingScore: z.union([z.number(), z.string()]).nullish(),
@@ -8850,7 +8852,7 @@ export const birdeyeEndpointOutputSchemas = {
 		dataPoints: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					score: z.union([z.number(), z.string()]).nullish(),
 					mentions: z.union([z.number(), z.string()]).nullish(),
@@ -8870,7 +8872,7 @@ export const birdeyeEndpointOutputSchemas = {
 		dataPoints: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					score: z.union([z.number(), z.string()]).nullish(),
 					mentions: z.union([z.number(), z.string()]).nullish(),
@@ -8950,7 +8952,7 @@ export const birdeyeEndpointOutputSchemas = {
 		dataPoints: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					score: z.union([z.number(), z.string()]).nullish(),
 					averageRating: z.union([z.number(), z.string()]).nullish(),
@@ -8964,7 +8966,7 @@ export const birdeyeEndpointOutputSchemas = {
 		dataPoints: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					score: z.union([z.number(), z.string()]).nullish(),
 					averageRating: z.union([z.number(), z.string()]).nullish(),
@@ -8991,7 +8993,7 @@ export const birdeyeEndpointOutputSchemas = {
 		questionsAndAnswers: z
 			.array(
 				z.looseObject({
-					questionId: identifier.nullish(),
+					questionId: replyId.nullish(),
 					answeredByOwner: z.boolean().nullish(),
 					askedByOwner: z.boolean().nullish(),
 					question: z.string().nullish(),
@@ -9005,7 +9007,7 @@ export const birdeyeEndpointOutputSchemas = {
 					answers: z
 						.array(
 							z.looseObject({
-								answerId: identifier.nullish(),
+								answerId: replyId.nullish(),
 								answer: z.string().nullish(),
 								updatedBy: z.string().nullish(),
 								updatedOn: z.string().nullish(),
@@ -9025,7 +9027,7 @@ export const birdeyeEndpointOutputSchemas = {
 		questionsAndAnswers: z
 			.array(
 				z.looseObject({
-					questionId: identifier.nullish(),
+					questionId: replyId.nullish(),
 					answeredByOwner: z.boolean().nullish(),
 					askedByOwner: z.boolean().nullish(),
 					question: z.string().nullish(),
@@ -9039,7 +9041,7 @@ export const birdeyeEndpointOutputSchemas = {
 					answers: z
 						.array(
 							z.looseObject({
-								answerId: identifier.nullish(),
+								answerId: replyId.nullish(),
 								answer: z.string().nullish(),
 								updatedBy: z.string().nullish(),
 								updatedOn: z.string().nullish(),
@@ -9071,15 +9073,13 @@ export const birdeyeEndpointOutputSchemas = {
 					source: z.string().nullish(),
 					sourceType: z.string().nullish(),
 					sourceValue: z.string().nullish(),
-					businessNumbers: z.array(identifier.nullable()).nullish(),
+					businessNumbers: z.array(replyId.nullable()).nullish(),
 				}),
 			)
 			.nullish(),
 	}),
-	'googleQuestions.create': z.looseObject({
-		question_id: identifier.nullish(),
-	}),
-	'googleQuestions.answer': z.looseObject({ answer_id: identifier.nullish() }),
+	'googleQuestions.create': z.looseObject({ question_id: replyId.nullish() }),
+	'googleQuestions.answer': z.looseObject({ answer_id: replyId.nullish() }),
 	'googleQuestions.update': z.null(),
 	'googleQuestions.updateAnswer': z.null(),
 	'googleQuestions.remove': z.null(),
@@ -9088,7 +9088,7 @@ export const birdeyeEndpointOutputSchemas = {
 		services: z
 			.array(
 				z.looseObject({
-					serviceId: identifier.nullish(),
+					serviceId: replyId.nullish(),
 					name: z.string().nullish(),
 					currencyCode: z.string().nullish(),
 					price: z.union([z.number(), z.string()]).nullish(),
@@ -9104,7 +9104,7 @@ export const birdeyeEndpointOutputSchemas = {
 		services: z
 			.array(
 				z.looseObject({
-					serviceId: identifier.nullish(),
+					serviceId: replyId.nullish(),
 					name: z.string().nullish(),
 					currencyCode: z.string().nullish(),
 					price: z.union([z.number(), z.string()]).nullish(),
@@ -9117,7 +9117,7 @@ export const birdeyeEndpointOutputSchemas = {
 		Marketing: z
 			.array(
 				z.looseObject({
-					serviceId: identifier.nullish(),
+					serviceId: replyId.nullish(),
 					name: z.string().nullish(),
 					currencyCode: z.string().nullish(),
 					price: z.union([z.number(), z.string()]).nullish(),
@@ -9130,7 +9130,7 @@ export const birdeyeEndpointOutputSchemas = {
 		Advertisement: z
 			.array(
 				z.looseObject({
-					serviceId: identifier.nullish(),
+					serviceId: replyId.nullish(),
 					name: z.string().nullish(),
 					currencyCode: z.string().nullish(),
 					price: z.union([z.number(), z.string()]).nullish(),
@@ -9141,7 +9141,7 @@ export const birdeyeEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'googleServices.create': z.looseObject({ serviceId: identifier.nullish() }),
+	'googleServices.create': z.looseObject({ serviceId: replyId.nullish() }),
 	'googleServices.update': z.null(),
 	'googleServices.remove': z.null(),
 	'googleServices.setMapping': z.null(),
@@ -9159,7 +9159,7 @@ export const birdeyeEndpointOutputSchemas = {
 					.array(
 						z.looseObject({
 							description: z.string().nullish(),
-							placeId: identifier.nullish(),
+							placeId: replyId.nullish(),
 						}),
 					)
 					.nullish(),
@@ -9319,7 +9319,7 @@ export const birdeyeEndpointOutputSchemas = {
 			.looseObject({
 				googleWebsiteUrl: z.string().nullish(),
 				googlePhoneNumber: z.string().nullish(),
-				googleStoreId: identifier.nullish(),
+				googleStoreId: replyId.nullish(),
 				primaryCategoryGmb: z.string().nullish(),
 				additionalCategories: z.array(z.string().nullable()).nullish(),
 				googleDescription: z.string().nullish(),
@@ -9343,7 +9343,7 @@ export const birdeyeEndpointOutputSchemas = {
 				appleActionLinks: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: replyId.nullish(),
 							deepLinkUrl: z.string().nullish(),
 							appStoreUrl: z.string().nullish(),
 						}),
@@ -9439,12 +9439,12 @@ export const birdeyeEndpointOutputSchemas = {
 					status: z.string().nullish(),
 					url: z.string().nullish(),
 					errors: z.array(z.string().nullable()).nullish(),
-					siteId: identifier.nullish(),
+					siteId: replyId.nullish(),
 				}),
 			)
 			.nullish(),
 	}),
-	'listings.create': z.null(),
+	'listings.create': z.looseObject({ id: replyId.nullish() }).nullable(),
 	'listings.update': z.null(),
 	'listings.publish': z.null(),
 	'listings.deactivate': z.null(),
@@ -9482,7 +9482,7 @@ export const birdeyeEndpointOutputSchemas = {
 	}),
 	'listings.listCategories': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			primary: z.boolean().nullish(),
 		}),
@@ -9491,7 +9491,7 @@ export const birdeyeEndpointOutputSchemas = {
 		Accessibility: z
 			.array(
 				z.looseObject({
-					attributeId: identifier.nullish(),
+					attributeId: replyId.nullish(),
 					valueType: z.string().nullish(),
 					displayName: z.string().nullish(),
 					groupDisplayName: z.string().nullish(),
@@ -9509,7 +9509,7 @@ export const birdeyeEndpointOutputSchemas = {
 		Crowd: z
 			.array(
 				z.looseObject({
-					attributeId: identifier.nullish(),
+					attributeId: replyId.nullish(),
 					valueType: z.string().nullish(),
 					displayName: z.string().nullish(),
 					groupDisplayName: z.string().nullish(),
@@ -9527,7 +9527,7 @@ export const birdeyeEndpointOutputSchemas = {
 		Planning: z
 			.array(
 				z.looseObject({
-					attributeId: identifier.nullish(),
+					attributeId: replyId.nullish(),
 					valueType: z.string().nullish(),
 					displayName: z.string().nullish(),
 					groupDisplayName: z.string().nullish(),
@@ -9548,7 +9548,7 @@ export const birdeyeEndpointOutputSchemas = {
 		'crossbusiness.family_kids': z
 			.array(
 				z.looseObject({
-					attributeId: identifier.nullish(),
+					attributeId: replyId.nullish(),
 					description: z.string().nullish(),
 				}),
 			)
@@ -9556,7 +9556,7 @@ export const birdeyeEndpointOutputSchemas = {
 		'crossbusiness.goodfor': z
 			.array(
 				z.looseObject({
-					attributeId: identifier.nullish(),
+					attributeId: replyId.nullish(),
 					description: z.string().nullish(),
 				}),
 			)
@@ -9564,7 +9564,7 @@ export const birdeyeEndpointOutputSchemas = {
 		'crossbusiness.barservice': z
 			.array(
 				z.looseObject({
-					attributeId: identifier.nullish(),
+					attributeId: replyId.nullish(),
 					description: z.string().nullish(),
 				}),
 			)
@@ -9572,7 +9572,7 @@ export const birdeyeEndpointOutputSchemas = {
 		'crossbusiness.cellphone_rental': z.array(z.string().nullable()).nullish(),
 	}),
 	'listings.listAppleActionLinks': z.array(
-		z.looseObject({ id: identifier.nullish(), name: z.string().nullish() }),
+		z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 	),
 	'listings.listMoreHoursTypes': z.array(z.string().nullable()),
 	'listings.listHotelAttributes': z.looseObject({
@@ -9584,9 +9584,9 @@ export const birdeyeEndpointOutputSchemas = {
 							.looseObject({
 								frontDesk: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										possibleValues: z
 											.array(
 												z.looseObject({
@@ -9600,7 +9600,7 @@ export const birdeyeEndpointOutputSchemas = {
 									.nullish(),
 								twentyFourHourFrontDesk: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z
 											.array(
@@ -9610,13 +9610,13 @@ export const birdeyeEndpointOutputSchemas = {
 												}),
 											)
 											.nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
 								giftShop: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z
 											.array(
@@ -9626,13 +9626,13 @@ export const birdeyeEndpointOutputSchemas = {
 												}),
 											)
 											.nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
 								languagesSpoken: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z
 											.array(
@@ -9642,7 +9642,7 @@ export const birdeyeEndpointOutputSchemas = {
 												}),
 											)
 											.nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
@@ -9656,19 +9656,19 @@ export const birdeyeEndpointOutputSchemas = {
 							.looseObject({
 								checkinTime: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z.array(z.string().nullable()).nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
 								checkoutTime: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z.array(z.string().nullable()).nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
@@ -9682,7 +9682,7 @@ export const birdeyeEndpointOutputSchemas = {
 							.looseObject({
 								parkingAvailable: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z
 											.array(
@@ -9692,13 +9692,13 @@ export const birdeyeEndpointOutputSchemas = {
 												}),
 											)
 											.nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
 								freeParking: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z
 											.array(
@@ -9708,7 +9708,7 @@ export const birdeyeEndpointOutputSchemas = {
 												}),
 											)
 											.nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
@@ -9722,7 +9722,7 @@ export const birdeyeEndpointOutputSchemas = {
 							.looseObject({
 								meetingRooms: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z
 											.array(
@@ -9732,16 +9732,16 @@ export const birdeyeEndpointOutputSchemas = {
 												}),
 											)
 											.nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
 								meetingRoomsCount: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z.array(z.string().nullable()).nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
@@ -9755,7 +9755,7 @@ export const birdeyeEndpointOutputSchemas = {
 							.looseObject({
 								energyConservationProgram: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z
 											.array(
@@ -9765,7 +9765,7 @@ export const birdeyeEndpointOutputSchemas = {
 												}),
 											)
 											.nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
@@ -9779,37 +9779,37 @@ export const birdeyeEndpointOutputSchemas = {
 							.looseObject({
 								builtYear: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z.array(z.string().nullable()).nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
 								lastRenovatedYear: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z.array(z.string().nullable()).nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
 								roomsCount: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z.array(z.string().nullable()).nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
 								floorsCount: z
 									.looseObject({
-										attributeId: identifier.nullish(),
+										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
 										possibleValues: z.array(z.string().nullable()).nullish(),
-										columnId: identifier.nullish(),
+										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
 									.nullish(),
@@ -9822,9 +9822,9 @@ export const birdeyeEndpointOutputSchemas = {
 	}),
 	'listings.getMenus': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			businessNumber: identifier.nullish(),
-			accountNumber: identifier.nullish(),
+			id: replyId.nullish(),
+			businessNumber: replyId.nullish(),
+			accountNumber: replyId.nullish(),
 			menuDetails: z
 				.looseObject({
 					name: z.string().nullish(),
@@ -9853,8 +9853,8 @@ export const birdeyeEndpointOutputSchemas = {
 							}),
 						)
 						.nullish(),
-					businessNumber: identifier.nullish(),
-					correlationId: identifier.nullish(),
+					businessNumber: replyId.nullish(),
+					correlationId: replyId.nullish(),
 				})
 				.nullish(),
 			createdAt: z.string().nullish(),
@@ -9866,7 +9866,7 @@ export const birdeyeEndpointOutputSchemas = {
 		response: z
 			.array(
 				z.looseObject({
-					productId: identifier.nullish(),
+					productId: replyId.nullish(),
 					productSku: z.string().nullish(),
 					locationCount: z.union([z.number(), z.string()]).nullish(),
 					title: z.string().nullish(),
@@ -9876,7 +9876,7 @@ export const birdeyeEndpointOutputSchemas = {
 					additionalImageLinks: z.array(z.string().nullable()).nullish(),
 					videoUrl: z.string().nullish(),
 					brandName: z.string().nullish(),
-					googleProductCategoryId: identifier.nullish(),
+					googleProductCategoryId: replyId.nullish(),
 					price: z
 						.looseObject({
 							amount: z.string().nullish(),
@@ -9899,7 +9899,7 @@ export const birdeyeEndpointOutputSchemas = {
 		totalCount: z.union([z.number(), z.string()]).nullish(),
 	}),
 	'products.get': z.looseObject({
-		productId: identifier.nullish(),
+		productId: replyId.nullish(),
 		productSku: z.string().nullish(),
 		locationCount: z.union([z.number(), z.string()]).nullish(),
 		title: z.string().nullish(),
@@ -9909,7 +9909,7 @@ export const birdeyeEndpointOutputSchemas = {
 		additionalImageLinks: z.array(z.string().nullable()).nullish(),
 		videoUrl: z.string().nullish(),
 		brandName: z.string().nullish(),
-		googleProductCategoryId: identifier.nullish(),
+		googleProductCategoryId: replyId.nullish(),
 		price: z
 			.looseObject({
 				amount: z.string().nullish(),
@@ -9930,7 +9930,7 @@ export const birdeyeEndpointOutputSchemas = {
 		message: z.string().nullish(),
 	}),
 	'products.createDraft': z.looseObject({
-		productId: identifier.nullish(),
+		productId: replyId.nullish(),
 		code: z.union([z.number(), z.string()]).nullish(),
 		message: z.string().nullish(),
 		data: z
@@ -9947,7 +9947,7 @@ export const birdeyeEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'products.create': z.looseObject({
-		productId: identifier.nullish(),
+		productId: replyId.nullish(),
 		code: z.union([z.number(), z.string()]).nullish(),
 		message: z.string().nullish(),
 		data: z
@@ -10016,7 +10016,7 @@ export const birdeyeEndpointOutputSchemas = {
 					theme: z.string().nullish(),
 					prompt: z.string().nullish(),
 					aiModel: z.string().nullish(),
-					businessNumber: identifier.nullish(),
+					businessNumber: replyId.nullish(),
 					processedDate: z.string().nullish(),
 					citations: z
 						.array(
@@ -10039,7 +10039,7 @@ export const birdeyeEndpointOutputSchemas = {
 				theme: z.string().nullish(),
 				prompt: z.string().nullish(),
 				aiModel: z.string().nullish(),
-				businessNumber: identifier.nullish(),
+				businessNumber: replyId.nullish(),
 				processedDate: z.string().nullish(),
 				businesses: z
 					.array(
@@ -10061,87 +10061,85 @@ export const birdeyeEndpointOutputSchemas = {
 		total: z.union([z.number(), z.string()]).nullish(),
 		hasNext: z.boolean().nullish(),
 		data: z
-			.looseObject({
-				'177337970010644': z
-					.looseObject({
-						'2025-12-30': z
+			.record(
+				z.string(),
+				z.record(
+					z.string(),
+					z.looseObject({
+						CHATGPT: z
 							.looseObject({
-								CHATGPT: z
-									.looseObject({
-										businessName: z.string().nullish(),
-										fullAddress: z.string().nullish(),
-										phone: z.string().nullish(),
-										hoursOfOperation: z.string().nullish(),
-										website: z.string().nullish(),
-									})
-									.nullish(),
-								GEMINI: z
-									.looseObject({
-										businessName: z.string().nullish(),
-										fullAddress: z.string().nullish(),
-										phone: z.string().nullish(),
-										hoursOfOperation: z.string().nullish(),
-									})
-									.nullish(),
-								PERPLEXITY: z
-									.looseObject({
-										businessName: z.string().nullish(),
-										fullAddress: z.string().nullish(),
-										phone: z.string().nullish(),
-										hoursOfOperation: z.string().nullish(),
-										website: z.string().nullish(),
-									})
-									.nullish(),
-								GOOGLE_AI_MODE: z
-									.looseObject({
-										businessName: z.string().nullish(),
-										fullAddress: z.string().nullish(),
-										phone: z.string().nullish(),
-										hoursOfOperation: z.string().nullish(),
-										website: z.string().nullish(),
-									})
-									.nullish(),
-								GOOGLE_AI_OVERVIEW: z
-									.looseObject({
-										businessName: z.string().nullish(),
-										fullAddress: z.string().nullish(),
-										phone: z.string().nullish(),
-										hoursOfOperation: z.string().nullish(),
-										website: z.string().nullish(),
-									})
-									.nullish(),
-								META: z
-									.looseObject({
-										businessName: z.string().nullish(),
-										fullAddress: z.string().nullish(),
-										phone: z.string().nullish(),
-										hoursOfOperation: z.string().nullish(),
-										website: z.string().nullish(),
-									})
-									.nullish(),
-								GROK: z
-									.looseObject({
-										businessName: z.string().nullish(),
-										fullAddress: z.string().nullish(),
-										phone: z.string().nullish(),
-										hoursOfOperation: z.string().nullish(),
-										website: z.string().nullish(),
-									})
-									.nullish(),
-								CLAUDE: z
-									.looseObject({
-										businessName: z.string().nullish(),
-										fullAddress: z.string().nullish(),
-										phone: z.string().nullish(),
-										hoursOfOperation: z.string().nullish(),
-										website: z.string().nullish(),
-									})
-									.nullish(),
+								businessName: z.string().nullish(),
+								fullAddress: z.string().nullish(),
+								phone: z.string().nullish(),
+								hoursOfOperation: z.string().nullish(),
+								website: z.string().nullish(),
 							})
 							.nullish(),
-					})
-					.nullish(),
-			})
+						GEMINI: z
+							.looseObject({
+								businessName: z.string().nullish(),
+								fullAddress: z.string().nullish(),
+								phone: z.string().nullish(),
+								hoursOfOperation: z.string().nullish(),
+							})
+							.nullish(),
+						PERPLEXITY: z
+							.looseObject({
+								businessName: z.string().nullish(),
+								fullAddress: z.string().nullish(),
+								phone: z.string().nullish(),
+								hoursOfOperation: z.string().nullish(),
+								website: z.string().nullish(),
+							})
+							.nullish(),
+						GOOGLE_AI_MODE: z
+							.looseObject({
+								businessName: z.string().nullish(),
+								fullAddress: z.string().nullish(),
+								phone: z.string().nullish(),
+								hoursOfOperation: z.string().nullish(),
+								website: z.string().nullish(),
+							})
+							.nullish(),
+						GOOGLE_AI_OVERVIEW: z
+							.looseObject({
+								businessName: z.string().nullish(),
+								fullAddress: z.string().nullish(),
+								phone: z.string().nullish(),
+								hoursOfOperation: z.string().nullish(),
+								website: z.string().nullish(),
+							})
+							.nullish(),
+						META: z
+							.looseObject({
+								businessName: z.string().nullish(),
+								fullAddress: z.string().nullish(),
+								phone: z.string().nullish(),
+								hoursOfOperation: z.string().nullish(),
+								website: z.string().nullish(),
+							})
+							.nullish(),
+						GROK: z
+							.looseObject({
+								businessName: z.string().nullish(),
+								fullAddress: z.string().nullish(),
+								phone: z.string().nullish(),
+								hoursOfOperation: z.string().nullish(),
+								website: z.string().nullish(),
+							})
+							.nullish(),
+						CLAUDE: z
+							.looseObject({
+								businessName: z.string().nullish(),
+								fullAddress: z.string().nullish(),
+								phone: z.string().nullish(),
+								hoursOfOperation: z.string().nullish(),
+								website: z.string().nullish(),
+							})
+							.nullish(),
+					}),
+				),
+			)
 			.nullish(),
 	}),
 	'aiSearch.getSentiment': z.looseObject({
@@ -10161,320 +10159,318 @@ export const birdeyeEndpointOutputSchemas = {
 			})
 			.nullish(),
 		data: z
-			.looseObject({
-				'177337970010644': z
-					.looseObject({
-						'2026-03-17': z
+			.record(
+				z.string(),
+				z.record(
+					z.string(),
+					z.looseObject({
+						PERPLEXITY: z
 							.looseObject({
-								PERPLEXITY: z
-									.looseObject({
-										strengths: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										weaknesses: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										oppurtunities: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										threats: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										sentimentScore: z.union([z.number(), z.string()]).nullish(),
-										sentimentScoreReason: z.string().nullish(),
-									})
+								strengths: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
 									.nullish(),
-								CHATGPT: z
-									.looseObject({
-										strengths: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										weaknesses: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										oppurtunities: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										threats: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										sentimentScore: z.union([z.number(), z.string()]).nullish(),
-										sentimentScoreReason: z.string().nullish(),
-									})
+								weaknesses: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
 									.nullish(),
-								GOOGLE_AI_MODE: z
-									.looseObject({
-										strengths: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										weaknesses: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										oppurtunities: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										threats: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										sentimentScore: z.union([z.number(), z.string()]).nullish(),
-										sentimentScoreReason: z.string().nullish(),
-									})
+								oppurtunities: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
 									.nullish(),
-								GOOGLE_AI_OVERVIEW: z
-									.looseObject({
-										strengths: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										weaknesses: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										oppurtunities: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										threats: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										sentimentScore: z.union([z.number(), z.string()]).nullish(),
-										sentimentScoreReason: z.string().nullish(),
-									})
+								threats: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
 									.nullish(),
-								META: z
-									.looseObject({
-										strengths: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										weaknesses: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										oppurtunities: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										threats: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										sentimentScore: z.union([z.number(), z.string()]).nullish(),
-										sentimentScoreReason: z.string().nullish(),
-									})
-									.nullish(),
-								GEMINI: z
-									.looseObject({
-										strengths: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										weaknesses: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										oppurtunities: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										threats: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										sentimentScore: z.union([z.number(), z.string()]).nullish(),
-										sentimentScoreReason: z.string().nullish(),
-									})
-									.nullish(),
-								GROK: z
-									.looseObject({
-										strengths: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										weaknesses: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										oppurtunities: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										threats: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										sentimentScore: z.union([z.number(), z.string()]).nullish(),
-										sentimentScoreReason: z.string().nullish(),
-									})
-									.nullish(),
-								CLAUDE: z
-									.looseObject({
-										strengths: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										weaknesses: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										oppurtunities: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										threats: z
-											.array(
-												z.looseObject({
-													title: z.string().nullish(),
-													description: z.string().nullish(),
-												}),
-											)
-											.nullish(),
-										sentimentScore: z.union([z.number(), z.string()]).nullish(),
-										sentimentScoreReason: z.string().nullish(),
-									})
-									.nullish(),
+								sentimentScore: z.union([z.number(), z.string()]).nullish(),
+								sentimentScoreReason: z.string().nullish(),
 							})
 							.nullish(),
-					})
-					.nullish(),
-			})
+						CHATGPT: z
+							.looseObject({
+								strengths: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								weaknesses: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								oppurtunities: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								threats: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								sentimentScore: z.union([z.number(), z.string()]).nullish(),
+								sentimentScoreReason: z.string().nullish(),
+							})
+							.nullish(),
+						GOOGLE_AI_MODE: z
+							.looseObject({
+								strengths: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								weaknesses: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								oppurtunities: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								threats: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								sentimentScore: z.union([z.number(), z.string()]).nullish(),
+								sentimentScoreReason: z.string().nullish(),
+							})
+							.nullish(),
+						GOOGLE_AI_OVERVIEW: z
+							.looseObject({
+								strengths: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								weaknesses: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								oppurtunities: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								threats: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								sentimentScore: z.union([z.number(), z.string()]).nullish(),
+								sentimentScoreReason: z.string().nullish(),
+							})
+							.nullish(),
+						META: z
+							.looseObject({
+								strengths: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								weaknesses: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								oppurtunities: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								threats: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								sentimentScore: z.union([z.number(), z.string()]).nullish(),
+								sentimentScoreReason: z.string().nullish(),
+							})
+							.nullish(),
+						GEMINI: z
+							.looseObject({
+								strengths: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								weaknesses: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								oppurtunities: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								threats: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								sentimentScore: z.union([z.number(), z.string()]).nullish(),
+								sentimentScoreReason: z.string().nullish(),
+							})
+							.nullish(),
+						GROK: z
+							.looseObject({
+								strengths: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								weaknesses: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								oppurtunities: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								threats: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								sentimentScore: z.union([z.number(), z.string()]).nullish(),
+								sentimentScoreReason: z.string().nullish(),
+							})
+							.nullish(),
+						CLAUDE: z
+							.looseObject({
+								strengths: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								weaknesses: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								oppurtunities: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								threats: z
+									.array(
+										z.looseObject({
+											title: z.string().nullish(),
+											description: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+								sentimentScore: z.union([z.number(), z.string()]).nullish(),
+								sentimentScoreReason: z.string().nullish(),
+							})
+							.nullish(),
+					}),
+				),
+			)
 			.nullish(),
 	}),
 	'aiSearch.getVisibility': z.looseObject({

@@ -31,7 +31,7 @@ export const routes = {
 		path: '/v1/business/{businessId}',
 		query: [],
 		description:
-			"Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep.",
+			"Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -242,7 +242,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 		scope: true,
-		noReply: true,
 	},
 	'users.update': {
 		method: 'PUT',
@@ -347,7 +346,6 @@ export const routes = {
 		riskLevel: 'write',
 		empty: true,
 		rename: { businessId: 'businessId' },
-		noReply: true,
 	},
 	'reviewTags.remove': {
 		method: 'DELETE',
@@ -666,7 +664,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 		rename: { businessId: 'businessId' },
-		noReply: true,
 	},
 	'media.list': {
 		method: 'GET',
@@ -708,10 +705,9 @@ export const routes = {
 		path: '/v1/social/{accountNumber}/schedule',
 		query: [],
 		description:
-			'Publish a post on a connected channel, or schedule it. Without scheduleTimestamp it goes live after about 5 minutes.',
+			'Publish a post on a connected channel, or schedule it. Without scheduleTimestamp it goes live after about 5 minutes. The reply has the trackingId that the other post operations need.',
 		riskLevel: 'destructive',
 		empty: true,
-		noReply: true,
 	},
 	'social.updateScheduledPost': {
 		method: 'POST',
@@ -1448,14 +1444,13 @@ export const routes = {
 			'Create the listing of a location and publish it on more than 50 directories at once.',
 		riskLevel: 'destructive',
 		empty: true,
-		noReply: true,
 	},
 	'listings.update': {
 		method: 'PUT',
 		path: '/v1/listing/{businessNumber}/update',
 		query: [],
 		description:
-			"Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep.",
+			"Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,

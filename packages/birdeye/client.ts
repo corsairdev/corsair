@@ -234,10 +234,12 @@ function hideSubscriptionSecrets(id: string, data: unknown) {
 }
 // Review IDs have 19 digits. As JavaScript numbers they would change, so they become text before parsing.
 function keepDigits(text: string) {
-	return text.replace(/"(?:[^"\\]|\\.)*"|-?\d{16,}(?![\d.eE])/g, (part) =>
-		part[0] === '"' || Number.isSafeInteger(Number(part))
-			? part
-			: '"' + part + '"',
+	return text.replace(
+		/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+		(part) =>
+			!/^-?\d{16,}$/.test(part) || Number.isSafeInteger(Number(part))
+				? part
+				: '"' + part + '"',
 	);
 }
 
