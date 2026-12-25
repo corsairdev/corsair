@@ -154,7 +154,13 @@ export async function send(
 
 	await guard(id, args, read);
 	const action = actions[id];
-	if (action) return act(id, action, args, (values) => call(route, values));
+	if (action) {
+		const waiting =
+			id === 'recurringInvoices.sendNow'
+				? await drafts(args.ids as string[], read)
+				: undefined;
+		return act(id, action, args, (values) => call(route, values), waiting);
+	}
 	if (id === 'documents.upload')
 		return clean(
 			await call(
@@ -183,6 +189,22 @@ export async function send(
 type Read = (more?: Loose, path?: string, one?: unknown) => Promise<Loose>;
 const refusal = (id: string, why: string) =>
 	new Error(`Invoice Ninja ${id}: ${why} Nothing was changed.`);
+
+/** The recurring invoices that are still a draft, each with the time it last sent an invoice. */
+async function drafts(ids: readonly string[], read: Read) {
+	const waiting = new Map<unknown, unknown>();
+	for (const one of new Set(ids)) {
+		const now = await read({}, '/api/v1/recurring_invoices/{id}', one).catch(
+			(error) => {
+				// The answer to the action itself names the ones that do not exist.
+				if (error instanceof ApiError && error.status < 429) return undefined;
+				throw error;
+			},
+		);
+		if (String(now?.status_id) === '1') waiting.set(one, now?.last_sent_date);
+	}
+	return waiting;
+}
 
 /** Reads the record first where the server would do more than it was asked to. */
 async function guard(id: string, args: Loose, read: Read) {
@@ -529,6 +551,8 @@ async function act(
 	args: Loose,
 	// Its reply passes the schema of the operation later.
 	call: (values: Loose) => Promise<unknown>,
+	// What was still a draft before sending now, and when it last sent. No schema checked that time.
+	waiting?: ReadonlyMap<unknown, unknown>,
 ) {
 	const ids = [...new Set(args.ids as string[])];
 	// The reply lists the records page by page, 20 on each without a number.
@@ -545,7 +569,7 @@ async function act(
 	if (id.endsWith('.getPdf')) {
 		if (Object(reply).contentType === 'application/json')
 			throw new Error(`Invoice Ninja ${id}: there are no such records.`);
-		return reply;
+		return finish(id, reply, args);
 	}
 	const { data, message } = Object(reply);
 	// Prices change in the background, and a drafted invoice is one record.
@@ -558,8 +582,11 @@ async function act(
 		notFound: ids.filter((one) => !found.some((record) => record.id === one)),
 		// The server skips, without a word, what the user may not change.
 		unchanged: found
-			.filter(
-				(record) => goal && !reached(goal, record, { ...args, ...values }),
+			.filter((record) =>
+				waiting
+					? !waiting.has(record.id) ||
+						same(record.last_sent_date, waiting.get(record.id))
+					: goal && !reached(goal, record, { ...args, ...values }),
 			)
 			.map((record) => record.id),
 	};
@@ -628,9 +655,31 @@ const only = (value: unknown, change: (record: Loose) => Loose) => {
 	};
 };
 
+// The server names the type of every file it makes. Anything else is a page from elsewhere.
+const PDF = ['application/pdf'];
+const FILES: Record<string, readonly string[]> = {
+	getPdf: PDF,
+	getDeliveryNote: PDF,
+	getStatement: PDF,
+	getDocument: PDF,
+	getFile: [
+		...PDF,
+		'text/csv',
+		'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+	],
+};
+
 /** Gives a reply the shape its schema checks next. */
 function finish(id: string, reply: unknown, args: Loose): unknown {
-	const [group] = id.split('.');
+	const [group, verb = ''] = id.split('.');
+	const types = FILES[verb];
+	if (types) {
+		if (!types.includes(String(Object(reply).contentType).toLowerCase()))
+			throw new Error(
+				`Invoice Ninja ${id}: the answer is not the kind of file this operation gives. Check the server address.`,
+			);
+		return reply;
+	}
 	switch (id) {
 		case 'companies.getCurrent':
 			// The settings hold keys of email and payment services.
@@ -649,7 +698,12 @@ function finish(id: string, reply: unknown, args: Loose): unknown {
 			const text = String(args.search ?? '').toLowerCase();
 			return Object.fromEntries(
 				(args.sections as string[]).map((name) => {
-					const list = Object.values(Object(Object(reply)[name]));
+					const found = Object(reply)[name];
+					if (!found || typeof found !== 'object')
+						throw new Error(
+							`Invoice Ninja statics.get: the answer has no list of ${name}.`,
+						);
+					const list = Object.values(found);
 					return [
 						name,
 						list.filter((item) =>
@@ -657,6 +711,7 @@ function finish(id: string, reply: unknown, args: Loose): unknown {
 								Object(item).name,
 								Object(item).code,
 								Object(item).iso_3166_2,
+								Object(item).format,
 							].some((word) =>
 								String(word ?? '')
 									.toLowerCase()

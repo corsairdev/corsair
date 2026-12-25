@@ -527,6 +527,52 @@ const recurringExpenseReply = z.looseObject({
 	archived_at: count.nullish(),
 	is_deleted: flag.nullish(),
 });
+const staticCountryReply = z.looseObject({
+	id: id.nullish(),
+	name: text.nullish(),
+	full_name: text.nullish(),
+	iso_3166_2: text.nullish(),
+	iso_3166_3: text.nullish(),
+	currency_code: text.nullish(),
+	eea: flag.nullish(),
+});
+const staticCurrencyReply = z.looseObject({
+	id: id.nullish(),
+	name: text.nullish(),
+	code: text.nullish(),
+	symbol: text.nullish(),
+	precision: count.nullish(),
+	thousand_separator: text.nullish(),
+	decimal_separator: text.nullish(),
+	swap_currency_symbol: flag.nullish(),
+	exchange_rate: count.nullish(),
+});
+const staticLanguageReply = z.looseObject({
+	id: id.nullish(),
+	name: text.nullish(),
+	locale: text.nullish(),
+});
+const staticPaymentTypeReply = z.looseObject({
+	id: id.nullish(),
+	name: text.nullish(),
+	gateway_type_id: id.nullish(),
+});
+const staticEntryReply = z.looseObject({
+	id: id.nullish(),
+	name: text.nullish(),
+});
+const staticTimezoneReply = z.looseObject({
+	id: id.nullish(),
+	name: text.nullish(),
+	location: text.nullish(),
+	utc_offset: count.nullish(),
+});
+const staticDateFormatReply = z.looseObject({
+	id: id.nullish(),
+	format: text.nullish(),
+	format_moment: text.nullish(),
+	format_dart: text.nullish(),
+});
 const subscriptionReply = z.looseObject({
 	id: id.nullish(),
 	user_id: id.nullish(),
@@ -3613,7 +3659,7 @@ export const invoiceninjaEndpointInputSchemas = {
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
 	}),
 	'recurringInvoices.sendNow': z.strictObject({
-		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
+		ids: z.array(id).min(1).max(10).describe('Up to 10 ids'),
 	}),
 	'recurringInvoices.setPaymentLink': z.strictObject({
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
@@ -6182,7 +6228,16 @@ export const invoiceninjaEndpointOutputSchemas = {
 		rows: z.array(z.array(open)),
 	}),
 	'reports.getFile': FileOutputSchema,
-	'statics.get': z.looseObject({}),
+	'statics.get': z.looseObject({
+		countries: z.array(staticCountryReply).nullish(),
+		currencies: z.array(staticCurrencyReply).nullish(),
+		languages: z.array(staticLanguageReply).nullish(),
+		payment_types: z.array(staticPaymentTypeReply).nullish(),
+		industries: z.array(staticEntryReply).nullish(),
+		sizes: z.array(staticEntryReply).nullish(),
+		timezones: z.array(staticTimezoneReply).nullish(),
+		date_formats: z.array(staticDateFormatReply).nullish(),
+	}),
 	'subscriptions.list': z.looseObject({
 		data: z.array(subscriptionReply),
 		meta: z.looseObject({ pagination: paginationReply.nullish() }).nullish(),

@@ -155,7 +155,7 @@ async function encode(
 	if (route.body === 'raw') {
 		// The input schema for a raw body is FileInputSchema.
 		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 100 * MB,
+			maxBytes: 20 * MB,
 			httpsOnly: true,
 		});
 		headers['Content-Type'] = file.contentType;
@@ -180,7 +180,7 @@ async function encode(
 				// The input schema for a file field is FileInputSchema.
 				(
 					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
+						maxBytes: 20 * MB,
 						httpsOnly: true,
 					})
 				).file,
@@ -313,6 +313,7 @@ export async function run(
 			throw new Error(`Invoice Ninja ${id}: the file is empty.`);
 		return toFileOutput(bytes, type || 'application/octet-stream', {
 			filename: filename(response),
+			maxBytes: 100 * MB,
 		});
 	}
 	const text = bytes.toString('utf8');

@@ -20,6 +20,8 @@ type Case = {
 	body: unknown;
 	encode: string;
 	accept: string;
+	/** The type of the reply, where the plugin checks it. */
+	type?: string;
 	status: number;
 	// Request and reply bodies differ per operation.
 	response: unknown;
@@ -73,6 +75,7 @@ async function sent(init: RequestInit | undefined) {
 	return Buffer.from(body as Uint8Array).toString('utf8');
 }
 // How a form carries one value, by the rules in the API reference.
+// Form values differ per operation, and each part is a name with its text or file.
 function form(name: string, value: unknown): unknown[] {
 	if (value === null || value === undefined) return [];
 	if (Array.isArray(value)) return value.flatMap((v) => form(`${name}[]`, v));
@@ -106,7 +109,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 				: plain
 					? String(c.response)
 					: JSON.stringify(c.response),
-			{ status: c.status, headers: { 'Content-Type': c.accept } },
+			{ status: c.status, headers: { 'Content-Type': c.type ?? c.accept } },
 		),
 	);
 	const reply = await call(c.id, c.args);
@@ -135,7 +138,10 @@ it.each(wire)('$id sends $method $path', async (c) => {
 			: c.body,
 	);
 	if (plain && !c.expected && typeof reply === 'object')
-		expect(reply).toMatchObject({ byteLength: 5, contentType: c.accept });
+		expect(reply).toMatchObject({
+			byteLength: 5,
+			contentType: c.type ?? c.accept,
+		});
 	else expect(reply).toEqual(c.expected ?? c.response);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 });
@@ -385,6 +391,7 @@ const LISTS: readonly Id[] = [
 ];
 // Checked in their own test file.
 const UNSENT: readonly string[] = [
+	'recurringInvoices.sendNow',
 	'payments.refund',
 	'payments.update',
 	'payments.apply',

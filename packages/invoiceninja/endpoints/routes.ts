@@ -1292,7 +1292,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Starts recurring invoices that are a draft and makes their first invoice now. The later ones follow on their dates. The company setting for emailing invoices decides whether the client gets them by email, and auto_bill whether they are charged. One that is not a draft is skipped: its last_sent_date stays as it was.',
+			'Starts recurring invoices that are a draft and makes their first invoice now. The later ones follow on their dates. The company setting for emailing invoices decides whether the client gets them by email, and auto_bill whether they are charged. Invoice Ninja skips the ones that are not a draft, and unchanged names them. The plugin reads each one first.',
 	},
 	'recurringInvoices.setPaymentLink': {
 		method: 'POST',
@@ -2035,7 +2035,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a client. Fields you leave out keep their value. clients.setContacts changes its contacts, and clients.assignGroup its group. A client without a country gets that of your company.',
+			'Changes a client. Fields you leave out keep their value. clients.setContacts changes its contacts, and clients.assignGroup its group. A client without a country gets that of your company. Invoice Ninja stores a currency on a client with every change: the one it uses now, unless you give another.',
 	},
 	'clients.setContacts': {
 		method: 'PUT',
@@ -2043,7 +2043,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sets the whole list of contacts of a client. A contact that is not in the list is removed, and its links stop working. Give the id of each one to keep. What you leave out of a contact stays as it is. Invoice Ninja needs one contact who gets email: when none has send_email, it switches that on for the primary contact.',
+			'Sets the whole list of contacts of a client. A contact that is not in the list is removed, and its links stop working. Give the id of each one to keep. What you leave out of a contact stays as it is. Invoice Ninja needs one contact who gets email: when none has send_email, it switches that on for the primary contact. It also stores the currency the client uses now on the client itself.',
 	},
 	'clients.archive': {
 		method: 'POST',

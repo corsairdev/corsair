@@ -20,11 +20,13 @@ test('refuses the mark as a value, also encoded', () => {
 		'https://example.org/a?token=%5Bset%5D',
 		'https://example.org/a?token=%5bset]',
 		'https://example.org/a?token=%255Bset%255D',
+		'https://example.org/a?token=%5B%73et%5D',
+		'https://example.org/a?token=%25255B%252573e%74]',
 		{ 'X-Secret': '[set]' },
 		['https://example.org', '[set]'],
 	])
 		expect(() => refuseHidden(undefined, value)).toThrow('stands for a value');
 	expect(() =>
-		refuseHidden(undefined, 'https://example.org/set?a=[b]'),
+		refuseHidden(undefined, 'https://example.org/set?a=[b]&c=100%&d=%zz'),
 	).not.toThrow();
 });

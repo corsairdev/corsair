@@ -1,6 +1,9 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
-import { invoiceninjaEndpointInputSchemas as inputs } from './endpoints/types';
+import {
+	invoiceninjaEndpointInputSchemas as inputs,
+	invoiceninjaEndpointOutputSchemas as outputs,
+} from './endpoints/types';
 import { invoiceninja } from './index';
 
 const options = JSON.stringify({
@@ -16,7 +19,9 @@ let replies: Response[];
 // Any reply counts here: only the failure is looked at.
 const failure = async (call: Promise<unknown>): Promise<Error> =>
 	call.then(
-		() => new Error('no failure'),
+		() => {
+			throw new Error('The call was expected to fail');
+		},
 		(error) => error,
 	);
 // Some replies are broken on purpose.
@@ -203,6 +208,47 @@ describe('an action on several records', () => {
 		await expect(
 			send(options, 'invoices.getPdf', { ids: [id] }),
 		).rejects.toThrow('no such records');
+	});
+	test('says which recurring invoices were not sent now', async () => {
+		const [sent, active, refused, gone] = [id, other, 'a', 'b'];
+		const then = '2026-12-01 09:00:00';
+		const now = '2026-12-25 09:00:00';
+		replies = [
+			json({ data: { id: sent, status_id: '1', last_sent_date: '' } }),
+			json({ data: { id: active, status_id: '2', last_sent_date: then } }),
+			json({ data: { id: refused, status_id: '1', last_sent_date: '' } }),
+			json({ message: 'private' }, 400),
+			json({
+				data: [
+					{ id: sent, status_id: '2', last_sent_date: now },
+					{ id: active, status_id: '2', last_sent_date: then },
+					{ id: refused, status_id: '1', last_sent_date: '' },
+				],
+			}),
+		];
+		await expect(
+			send(options, 'recurringInvoices.sendNow', {
+				ids: [sent, active, refused, gone],
+			}),
+		).resolves.toMatchObject({
+			notFound: [gone],
+			unchanged: [active, refused],
+		});
+		expect(calls.map(({ method }) => method)).toEqual([
+			...['GET', 'GET', 'GET', 'GET'],
+			'POST',
+		]);
+		expect(calls[4]).toMatchObject({
+			url: 'recurring_invoices/bulk',
+			body: { action: 'send_now', ids: [sent, active, refused, gone] },
+		});
+	});
+	test('sends nothing now when the server cannot be read', async () => {
+		replies = [json({}, 500)];
+		await expect(
+			send(options, 'recurringInvoices.sendNow', { ids: [id] }),
+		).rejects.toThrow('(500)');
+		expect(calls).toHaveLength(1);
 	});
 	test('sends yes and no as the database reads them', async () => {
 		await run('expenses.setField', [], {
@@ -678,6 +724,14 @@ test('a file is attached out of sight of the client', async () => {
 	expect(form.get('is_public')).toBe('0');
 	await expect((form.get('documents[]') as File).text()).resolves.toBe('Hello');
 	expect(form.has('file')).toBe(false);
+	// The server takes no more than 20 MB.
+	calls = [];
+	const large = Buffer.alloc(20 * 1024 * 1024 + 1).toString('base64');
+	const file = { base64: large, filename: 'scan.pdf' };
+	await expect(
+		send(options, 'documents.upload', { ...args, file }),
+	).rejects.toThrow();
+	expect(calls).toEqual([]);
 });
 
 describe('replies', () => {
@@ -782,6 +836,52 @@ describe('replies', () => {
 		).resolves.toEqual({
 			currencies: [{ id: '3', name: 'Euro', code: 'EUR' }],
 		});
+	});
+	test('miss no list that was asked for', async () => {
+		for (const countries of [undefined, null, 'private']) {
+			replies = [json({ currencies: [], countries })];
+			const error = await failure(
+				send(options, 'statics.get', { sections: ['currencies', 'countries'] }),
+			);
+			expect(error.message).toContain('no list of countries');
+			expect(error.message).not.toContain('private');
+		}
+		const output = outputs['statics.get'];
+		const euro = { id: '3', name: 'Euro', code: 'EUR', precision: 2 };
+		expect(output.parse({ currencies: [euro] }).currencies?.[0]?.code).toBe(
+			'EUR',
+		);
+		expect(output.safeParse({ currencies: ['EUR'] }).success).toBe(false);
+	});
+	test('give no web page as a file', async () => {
+		const file = (type: string) =>
+			new Response('<html>private</html>', {
+				headers: { 'Content-Type': type },
+			});
+		const period = { start_date: '2026-01-01', end_date: '2026-12-31' };
+		for (const call of [
+			() => send(options, 'invoices.getPdf', { ids: [id] }),
+			() => send(options, 'invoices.getDeliveryNote', { id }),
+			() => send(options, 'activities.getDocument', { activity_id: id }),
+			() => send(options, 'clients.getStatement', { client_id: id, ...period }),
+			() => send(options, 'reports.getFile', { hash: 'abc' }),
+		]) {
+			for (const type of ['text/html; charset=utf-8', 'text/plain']) {
+				replies = [file(type)];
+				const error = await failure(call());
+				expect(error.message).toContain('not the kind of file');
+				expect(error.message).not.toContain('private');
+			}
+			replies = [file('application/pdf')];
+			await expect(call()).resolves.toMatchObject({
+				contentType: 'application/pdf',
+			});
+		}
+		// A file someone attached can be of any type.
+		replies = [file('text/html')];
+		await expect(
+			send(options, 'documents.download', { document: id }),
+		).resolves.toMatchObject({ contentType: 'text/html' });
 	});
 	test('say when a report did not start', async () => {
 		replies = [json({ message: 'working...' })];
