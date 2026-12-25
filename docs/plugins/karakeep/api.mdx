@@ -1,0 +1,2752 @@
+---
+title: "Karakeep API reference"
+sidebarTitle: "API"
+description: "API reference for the Karakeep plugin in Corsair: every `karakeep.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Backups
+
+### create
+
+`backups.create`
+
+Starts a backup of all your bookmarks. backups.get tells when it is done.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.backups.create({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `assetId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `bookmarkCount` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errorMessage` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`backups.delete`
+
+Deletes a backup with its file.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.karakeep.api.backups.delete({ backupId: 'dbko48mz47scv3c04qr3o0ek' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupId` | `string \| number` | Yes | Id of the backup, from backups.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`backups.get`
+
+Gives the state of one backup. Once it succeeded, files.download with its assetId gives the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.backups.get({ backupId: 'dbko48mz47scv3c04qr3o0ek' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupId` | `string \| number` | Yes | Id of the backup, from backups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `assetId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `bookmarkCount` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errorMessage` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`backups.list`
+
+Lists the backups of your bookmarks.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.backups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="backups full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  assetId?: string | number | null,
+  createdAt?: string | number | null,
+  size?: number | string | null,
+  bookmarkCount?: number | string | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Bookmarks
+
+### addTags
+
+`bookmarks.addTags`
+
+Puts tags on a bookmark. attached gives the ids of the tags that are on it now; an id that does not exist is missing there.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.bookmarks.addTags({
+	bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k',
+	tagNames: ['recipes'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+| `tagNames` | `string[]` | No | Tags by name. One that does not exist yet is made |
+| `tagIds` | `(string \| number)[]` | No | Tags by their ids, from tags.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attached` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+### attachFile
+
+`bookmarks.attachFile`
+
+Adds a file from files.upload to a bookmark.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.bookmarks.attachFile({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k', assetId: '5f0f6a3e-6f0b-4a57-9d0e-1c2b3a4d5e6f', assetType: 'userUploaded' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+| `assetId` | `string \| number` | Yes | Id of the file, from files.upload. A file of another bookmark moves here |
+| `assetType` | `screenshot \| assetScreenshot \| pdf \| bannerImage \| video \| precrawledArchive \| userUploaded` | Yes | What the file is to the bookmark. userUploaded is a plain attachment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `assetType` | `string \| number \| null` | No | — |
+| `fileName` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`bookmarks.delete`
+
+Deletes a bookmark for good, with its highlights and files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.karakeep.api.bookmarks.delete({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+
+
+
+**Output:** `null`
+
+
+---
+
+### deleteFile
+
+`bookmarks.deleteFile`
+
+Deletes a file of a bookmark. The file that makes up an image or PDF bookmark cannot be deleted this way.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.karakeep.api.bookmarks.deleteFile({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k', assetId: '5f0f6a3e-6f0b-4a57-9d0e-1c2b3a4d5e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+| `assetId` | `string \| number` | Yes | Id of the file, from the assets of the bookmark |
+
+
+
+**Output:** `null`
+
+
+---
+
+### findByUrl
+
+`bookmarks.findByUrl`
+
+Tells whether a link is saved already, and under which id.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.bookmarks.findByUrl({ url: 'https://example.org/pasta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The whole address. What follows # and a slash at the end do not count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+### get
+
+`bookmarks.get`
+
+Gives one bookmark with its tags and files.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.bookmarks.get({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+| `includeContent` | `boolean` | No | true also gives the whole saved page or text of each bookmark, which can be long |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstCreatedAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `favourited` | `boolean \| number \| string \| null` | No | — |
+| `taggingStatus` | `string \| number \| null` | No | — |
+| `summarizationStatus` | `string \| number \| null` | No | — |
+| `embeddingStatus` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  attachedBy?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | number | null,
+  url?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  imageUrl?: string | number | null,
+  imageAssetId?: string | number | null,
+  screenshotAssetId?: string | number | null,
+  pdfAssetId?: string | number | null,
+  fullPageArchiveAssetId?: string | number | null,
+  precrawledArchiveAssetId?: string | number | null,
+  videoAssetId?: string | number | null,
+  favicon?: string | number | null,
+  htmlContent?: string | number | null,
+  contentAssetId?: string | number | null,
+  readerViewStatus?: string | number | null,
+  readerViewScore?: number | string | null,
+  preferredPreview?: string | number | null,
+  crawledAt?: string | number | null,
+  crawlStatus?: string | number | null,
+  author?: string | number | null,
+  publisher?: string | number | null,
+  datePublished?: string | number | null,
+  dateModified?: string | number | null
+} | {
+  type?: string | number | null,
+  text?: string | number | null,
+  sourceUrl?: string | number | null
+} | {
+  type?: string | number | null,
+  assetType?: string | number | null,
+  assetId?: string | number | null,
+  fileName?: string | number | null,
+  sourceUrl?: string | number | null,
+  size?: number | string | null,
+  content?: string | number | null
+} | {
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  id?: string | number | null,
+  assetType?: string | number | null,
+  fileName?: string | number | null,
+  size?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getContent
+
+`bookmarks.getContent`
+
+Gives the readable text of a bookmark, in parts when it is long.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.bookmarks.getContent({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+| `format` | `markdown \| text` | No | markdown or text. Left out, markdown |
+| `maxChars` | `number` | No | Most characters in one part, up to 50000. Left out, 12000 |
+| `cursor` | `string` | No | nextCursor of the part before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number \| null` | No | — |
+| `bookmarkType` | `string \| number \| null` | No | — |
+| `format` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `contentVersion` | `string \| number \| null` | No | — |
+| `range` | `object \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+| `truncated` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="range full type">
+
+```text
+{
+  start?: number | string | null,
+  end?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`bookmarks.list`
+
+Lists your bookmarks, the newest first unless sortOrder says otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.bookmarks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | true gives only archived bookmarks, false only the others. Left out, both |
+| `favourited` | `boolean` | No | true gives only favorites, false only the others. Left out, both |
+| `sortOrder` | `asc \| desc` | No | By the date saved: asc puts the oldest first, desc the newest |
+| `limit` | `number` | No | Records on one page, up to 100. Left out, 20 |
+| `cursor` | `string` | No | nextCursor of the page before |
+| `includeContent` | `boolean` | No | true also gives the whole saved page or text of each bookmark, which can be long |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarks` | `object[]` | Yes | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bookmarks full type">
+
+```text
+{
+  id?: string | number | null,
+  firstCreatedAt?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  title?: string | number | null,
+  archived?: boolean | number | string | null,
+  favourited?: boolean | number | string | null,
+  taggingStatus?: string | number | null,
+  summarizationStatus?: string | number | null,
+  embeddingStatus?: string | number | null,
+  note?: string | number | null,
+  summary?: string | number | null,
+  source?: string | number | null,
+  userId?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    attachedBy?: string | number | null
+  }[] | null,
+  content?: {
+    type?: string | number | null,
+    url?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    imageUrl?: string | number | null,
+    imageAssetId?: string | number | null,
+    screenshotAssetId?: string | number | null,
+    pdfAssetId?: string | number | null,
+    fullPageArchiveAssetId?: string | number | null,
+    precrawledArchiveAssetId?: string | number | null,
+    videoAssetId?: string | number | null,
+    favicon?: string | number | null,
+    htmlContent?: string | number | null,
+    contentAssetId?: string | number | null,
+    readerViewStatus?: string | number | null,
+    readerViewScore?: number | string | null,
+    preferredPreview?: string | number | null,
+    crawledAt?: string | number | null,
+    crawlStatus?: string | number | null,
+    author?: string | number | null,
+    publisher?: string | number | null,
+    datePublished?: string | number | null,
+    dateModified?: string | number | null
+  } | {
+    type?: string | number | null,
+    text?: string | number | null,
+    sourceUrl?: string | number | null
+  } | {
+    type?: string | number | null,
+    assetType?: string | number | null,
+    assetId?: string | number | null,
+    fileName?: string | number | null,
+    sourceUrl?: string | number | null,
+    size?: number | string | null,
+    content?: string | number | null
+  } | {
+    type?: string | number | null
+  } | null,
+  assets?: {
+    id?: string | number | null,
+    assetType?: string | number | null,
+    fileName?: string | number | null,
+    size?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listHighlights
+
+`bookmarks.listHighlights`
+
+Gives the highlights in a bookmark.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.bookmarks.listHighlights({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `highlights` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="highlights full type">
+
+```text
+{
+  bookmarkId?: string | number | null,
+  startOffset?: number | string | null,
+  endOffset?: number | string | null,
+  color?: string | number | null,
+  text?: string | number | null,
+  prefix?: string | number | null,
+  suffix?: string | number | null,
+  note?: string | number | null,
+  id?: string | number | null,
+  userId?: string | number | null,
+  createdAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listLists
+
+`bookmarks.listLists`
+
+Gives the lists a bookmark was put on. Smart lists are not among them.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.bookmarks.listLists({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  parentId?: string | number | null,
+  type?: string | number | null,
+  query?: string | number | null,
+  public?: boolean | number | string | null,
+  hasCollaborators?: boolean | number | string | null,
+  userRole?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeTags
+
+`bookmarks.removeTags`
+
+Takes tags off a bookmark. The tags stay. detached gives the ids of the tags it found by these names and ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karakeep.api.bookmarks.removeTags({
+	bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k',
+	tagNames: ['recipes'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+| `tagNames` | `string[]` | No | Tags by name, with the same capital letters as in tags.list |
+| `tagIds` | `(string \| number)[]` | No | Tags by their ids, from tags.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `detached` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+### replaceFile
+
+`bookmarks.replaceFile`
+
+Puts a file from files.upload in place of a file of a bookmark. The old file is deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.karakeep.api.bookmarks.replaceFile({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k', assetId: '5f0f6a3e-6f0b-4a57-9d0e-1c2b3a4d5e6f', newAssetId: '0b9d7a52-77f1-4c7e-8a35-90e2f1c4d6ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+| `assetId` | `string \| number` | Yes | Id of the file, from the assets of the bookmark |
+| `newAssetId` | `string \| number` | Yes | Id of the new file, from files.upload |
+
+
+
+**Output:** `null`
+
+
+---
+
+### saveFile
+
+`bookmarks.saveFile`
+
+Saves an image or PDF from files.upload as a bookmark.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.bookmarks.saveFile({ assetId: '5f0f6a3e-6f0b-4a57-9d0e-1c2b3a4d5e6f', assetType: 'image' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string \| number` | Yes | Id of the file, from files.upload |
+| `assetType` | `image \| pdf` | Yes | image or pdf, as the contentType of the upload says |
+| `title` | `string` | No | Title to show in place of the one of the page |
+| `note` | `string` | No | Your note on it |
+| `summary` | `string` | No | Summary to show |
+| `archived` | `boolean` | No | true puts it into the archive |
+| `favourited` | `boolean` | No | true makes it a favorite |
+| `createdAt` | `string` | No | When it was saved. Bookmarks are sorted by it. Left out, now |
+| `fileName` | `string` | No | Name to show |
+| `sourceUrl` | `string` | No | Where the file comes from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstCreatedAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `favourited` | `boolean \| number \| string \| null` | No | — |
+| `taggingStatus` | `string \| number \| null` | No | — |
+| `summarizationStatus` | `string \| number \| null` | No | — |
+| `embeddingStatus` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  attachedBy?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | number | null,
+  url?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  imageUrl?: string | number | null,
+  imageAssetId?: string | number | null,
+  screenshotAssetId?: string | number | null,
+  pdfAssetId?: string | number | null,
+  fullPageArchiveAssetId?: string | number | null,
+  precrawledArchiveAssetId?: string | number | null,
+  videoAssetId?: string | number | null,
+  favicon?: string | number | null,
+  htmlContent?: string | number | null,
+  contentAssetId?: string | number | null,
+  readerViewStatus?: string | number | null,
+  readerViewScore?: number | string | null,
+  preferredPreview?: string | number | null,
+  crawledAt?: string | number | null,
+  crawlStatus?: string | number | null,
+  author?: string | number | null,
+  publisher?: string | number | null,
+  datePublished?: string | number | null,
+  dateModified?: string | number | null
+} | {
+  type?: string | number | null,
+  text?: string | number | null,
+  sourceUrl?: string | number | null
+} | {
+  type?: string | number | null,
+  assetType?: string | number | null,
+  assetId?: string | number | null,
+  fileName?: string | number | null,
+  sourceUrl?: string | number | null,
+  size?: number | string | null,
+  content?: string | number | null
+} | {
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  id?: string | number | null,
+  assetType?: string | number | null,
+  fileName?: string | number | null,
+  size?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### saveLink
+
+`bookmarks.saveLink`
+
+Saves a link. When it is saved already, that bookmark goes to the top and out of the archive, and the title, note and summary you give replace its own.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.bookmarks.saveLink({ url: 'https://example.org/pasta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Address of the page |
+| `title` | `string` | No | Title to show in place of the one of the page |
+| `note` | `string` | No | Your note on it |
+| `summary` | `string` | No | Summary to show |
+| `archived` | `boolean` | No | true puts it into the archive |
+| `favourited` | `boolean` | No | true makes it a favorite |
+| `createdAt` | `string` | No | When it was saved. Bookmarks are sorted by it. Left out, now |
+| `precrawledArchiveId` | `string \| number` | No | Id of an HTML file from files.upload, to use instead of loading the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstCreatedAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `favourited` | `boolean \| number \| string \| null` | No | — |
+| `taggingStatus` | `string \| number \| null` | No | — |
+| `summarizationStatus` | `string \| number \| null` | No | — |
+| `embeddingStatus` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  attachedBy?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | number | null,
+  url?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  imageUrl?: string | number | null,
+  imageAssetId?: string | number | null,
+  screenshotAssetId?: string | number | null,
+  pdfAssetId?: string | number | null,
+  fullPageArchiveAssetId?: string | number | null,
+  precrawledArchiveAssetId?: string | number | null,
+  videoAssetId?: string | number | null,
+  favicon?: string | number | null,
+  htmlContent?: string | number | null,
+  contentAssetId?: string | number | null,
+  readerViewStatus?: string | number | null,
+  readerViewScore?: number | string | null,
+  preferredPreview?: string | number | null,
+  crawledAt?: string | number | null,
+  crawlStatus?: string | number | null,
+  author?: string | number | null,
+  publisher?: string | number | null,
+  datePublished?: string | number | null,
+  dateModified?: string | number | null
+} | {
+  type?: string | number | null,
+  text?: string | number | null,
+  sourceUrl?: string | number | null
+} | {
+  type?: string | number | null,
+  assetType?: string | number | null,
+  assetId?: string | number | null,
+  fileName?: string | number | null,
+  sourceUrl?: string | number | null,
+  size?: number | string | null,
+  content?: string | number | null
+} | {
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  id?: string | number | null,
+  assetType?: string | number | null,
+  fileName?: string | number | null,
+  size?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### saveText
+
+`bookmarks.saveText`
+
+Saves a text as a bookmark.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.bookmarks.saveText({ text: 'Boil the water first.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The text, which can be Markdown |
+| `title` | `string` | No | Title to show in place of the one of the page |
+| `note` | `string` | No | Your note on it |
+| `summary` | `string` | No | Summary to show |
+| `archived` | `boolean` | No | true puts it into the archive |
+| `favourited` | `boolean` | No | true makes it a favorite |
+| `createdAt` | `string` | No | When it was saved. Bookmarks are sorted by it. Left out, now |
+| `sourceUrl` | `string` | No | Where the text comes from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstCreatedAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `favourited` | `boolean \| number \| string \| null` | No | — |
+| `taggingStatus` | `string \| number \| null` | No | — |
+| `summarizationStatus` | `string \| number \| null` | No | — |
+| `embeddingStatus` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  attachedBy?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | number | null,
+  url?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  imageUrl?: string | number | null,
+  imageAssetId?: string | number | null,
+  screenshotAssetId?: string | number | null,
+  pdfAssetId?: string | number | null,
+  fullPageArchiveAssetId?: string | number | null,
+  precrawledArchiveAssetId?: string | number | null,
+  videoAssetId?: string | number | null,
+  favicon?: string | number | null,
+  htmlContent?: string | number | null,
+  contentAssetId?: string | number | null,
+  readerViewStatus?: string | number | null,
+  readerViewScore?: number | string | null,
+  preferredPreview?: string | number | null,
+  crawledAt?: string | number | null,
+  crawlStatus?: string | number | null,
+  author?: string | number | null,
+  publisher?: string | number | null,
+  datePublished?: string | number | null,
+  dateModified?: string | number | null
+} | {
+  type?: string | number | null,
+  text?: string | number | null,
+  sourceUrl?: string | number | null
+} | {
+  type?: string | number | null,
+  assetType?: string | number | null,
+  assetId?: string | number | null,
+  fileName?: string | number | null,
+  sourceUrl?: string | number | null,
+  size?: number | string | null,
+  content?: string | number | null
+} | {
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  id?: string | number | null,
+  assetType?: string | number | null,
+  fileName?: string | number | null,
+  size?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`bookmarks.search`
+
+Finds bookmarks by words, tags, lists, dates and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.bookmarks.search({ q: '#recipes pasta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words to look for, with qualifiers such as #recipes, tag:recipes, list:"To read", is:fav, is:archived, is:tagged, is:inlist, is:link, is:text, is:media, is:broken, has:notes, has:highlights, url:example.org, title:pasta, feed:News, source:api, after:2026-01-01, before:2026-12-31 or age:&lt;7d. A minus in front turns one around, and and, or and brackets combine them |
+| `searchMode` | `fts \| semantic \| hybrid` | No | fts looks for the words, semantic for the meaning, hybrid for both. The last two need embeddings on the server |
+| `sortOrder` | `asc \| desc \| relevance` | No | By the date saved: asc puts the oldest first, desc the newest. relevance puts the best match first, which is what you get when it is left out |
+| `limit` | `number` | No | Records on one page, up to 100. Left out, 20 |
+| `cursor` | `string` | No | nextCursor of the page before |
+| `includeContent` | `boolean` | No | true also gives the whole saved page or text of each bookmark, which can be long |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarks` | `object[]` | Yes | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bookmarks full type">
+
+```text
+{
+  id?: string | number | null,
+  firstCreatedAt?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  title?: string | number | null,
+  archived?: boolean | number | string | null,
+  favourited?: boolean | number | string | null,
+  taggingStatus?: string | number | null,
+  summarizationStatus?: string | number | null,
+  embeddingStatus?: string | number | null,
+  note?: string | number | null,
+  summary?: string | number | null,
+  source?: string | number | null,
+  userId?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    attachedBy?: string | number | null
+  }[] | null,
+  content?: {
+    type?: string | number | null,
+    url?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    imageUrl?: string | number | null,
+    imageAssetId?: string | number | null,
+    screenshotAssetId?: string | number | null,
+    pdfAssetId?: string | number | null,
+    fullPageArchiveAssetId?: string | number | null,
+    precrawledArchiveAssetId?: string | number | null,
+    videoAssetId?: string | number | null,
+    favicon?: string | number | null,
+    htmlContent?: string | number | null,
+    contentAssetId?: string | number | null,
+    readerViewStatus?: string | number | null,
+    readerViewScore?: number | string | null,
+    preferredPreview?: string | number | null,
+    crawledAt?: string | number | null,
+    crawlStatus?: string | number | null,
+    author?: string | number | null,
+    publisher?: string | number | null,
+    datePublished?: string | number | null,
+    dateModified?: string | number | null
+  } | {
+    type?: string | number | null,
+    text?: string | number | null,
+    sourceUrl?: string | number | null
+  } | {
+    type?: string | number | null,
+    assetType?: string | number | null,
+    assetId?: string | number | null,
+    fileName?: string | number | null,
+    sourceUrl?: string | number | null,
+    size?: number | string | null,
+    content?: string | number | null
+  } | {
+    type?: string | number | null
+  } | null,
+  assets?: {
+    id?: string | number | null,
+    assetType?: string | number | null,
+    fileName?: string | number | null,
+    size?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summarize
+
+`bookmarks.summarize`
+
+Has the AI of the server write a new summary. It replaces the one there, and the AI provider can charge for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karakeep.api.bookmarks.summarize({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `string \| number` | Yes | — |
+
+
+
+---
+
+### update
+
+`bookmarks.update`
+
+Changes a bookmark. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.bookmarks.update({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k', note: 'For Sunday' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+| `title` | `string \| null` | No | Title. null shows the one of the page |
+| `note` | `string` | No | Your note. Empty text removes it |
+| `summary` | `string \| null` | No | Summary. null removes it |
+| `archived` | `boolean` | No | true puts it into the archive, false takes it out |
+| `favourited` | `boolean` | No | true makes it a favorite, false ends that |
+| `createdAt` | `string` | No | When it was saved. Bookmarks are sorted by it |
+| `url` | `string` | No | New address, for a link. The page is not loaded again |
+| `description` | `string \| null` | No | Description of the page, for a link. null removes it |
+| `author` | `string \| null` | No | Author, for a link. null removes it |
+| `publisher` | `string \| null` | No | Publisher, for a link. null removes it |
+| `datePublished` | `string \| null` | No | When the page was published, for a link. null removes it |
+| `dateModified` | `string \| null` | No | When the page last changed, for a link. null removes it |
+| `text` | `string` | No | The whole new text, for a text |
+| `assetContent` | `string \| null` | No | The text found in the file, for an image or PDF. null removes it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstCreatedAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `favourited` | `boolean \| number \| string \| null` | No | — |
+| `taggingStatus` | `string \| number \| null` | No | — |
+| `summarizationStatus` | `string \| number \| null` | No | — |
+| `embeddingStatus` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Feeds
+
+### create
+
+`feeds.create`
+
+Adds a feed. While it is enabled, its new items become bookmarks.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.feeds.create({ name: 'Pasta news', url: 'https://example.org/feed.xml', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `url` | `string` | Yes | Address of the RSS or Atom feed |
+| `enabled` | `boolean` | Yes | true loads the feed every hour and saves its new items as bookmarks. false does neither |
+| `importTags` | `boolean` | No | true also takes over the categories of the items as tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `importTags` | `boolean \| number \| string \| null` | No | — |
+| `lastFetchedStatus` | `string \| number \| null` | No | — |
+| `lastFetchedAt` | `string \| number \| null` | No | — |
+| `lastSuccessfulFetchAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`feeds.delete`
+
+Deletes a feed. The bookmarks it made stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.karakeep.api.feeds.delete({ feedId: 'mz46dosnqj59ul6biqlc96a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string \| number` | Yes | Id of the feed, from feeds.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### fetch
+
+`feeds.fetch`
+
+Loads a feed now and saves its new items as bookmarks. This goes on in the background.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.feeds.fetch({ feedId: 'mz46dosnqj59ul6biqlc96a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string \| number` | Yes | Id of the feed, from feeds.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`feeds.get`
+
+Gives one feed with when it was last loaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.feeds.get({ feedId: 'mz46dosnqj59ul6biqlc96a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string \| number` | Yes | Id of the feed, from feeds.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `importTags` | `boolean \| number \| string \| null` | No | — |
+| `lastFetchedStatus` | `string \| number \| null` | No | — |
+| `lastFetchedAt` | `string \| number \| null` | No | — |
+| `lastSuccessfulFetchAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`feeds.list`
+
+Lists the RSS feeds that are read into your bookmarks.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.feeds.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feeds` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="feeds full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  enabled?: boolean | number | string | null,
+  importTags?: boolean | number | string | null,
+  lastFetchedStatus?: string | number | null,
+  lastFetchedAt?: string | number | null,
+  lastSuccessfulFetchAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`feeds.update`
+
+Changes a feed. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.feeds.update({ feedId: 'mz46dosnqj59ul6biqlc96a6', name: 'Pasta news' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string \| number` | Yes | Id of the feed, from feeds.list |
+| `name` | `string` | No | Name |
+| `url` | `string` | No | Address of the RSS or Atom feed |
+| `enabled` | `boolean` | No | true loads the feed every hour and saves its new items as bookmarks. false does neither |
+| `importTags` | `boolean` | No | true also takes over the categories of the items as tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `importTags` | `boolean \| number \| string \| null` | No | — |
+| `lastFetchedStatus` | `string \| number \| null` | No | — |
+| `lastFetchedAt` | `string \| number \| null` | No | — |
+| `lastSuccessfulFetchAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Files
+
+### download
+
+`files.download`
+
+Gives a file of a bookmark, or a finished backup by its assetId.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.files.download({ assetId: '5f0f6a3e-6f0b-4a57-9d0e-1c2b3a4d5e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string \| number` | Yes | Id of the file, from the assets of the bookmark |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Uploads a file and gives its id, for bookmarks.saveFile, bookmarks.attachFile or bookmarks.saveLink.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.files.upload({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The file: JPEG, PNG, GIF, WebP, PDF, HTML, MP4, WebM or MKV. The server sets the largest size, 50 MB at first |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string \| number \| null` | No | — |
+| `contentType` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `fileName` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Highlights
+
+### create
+
+`highlights.create`
+
+Marks words in the text of a bookmark.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.highlights.create({
+	bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k',
+	startOffset: 120,
+	endOffset: 164,
+	text: 'Salt the water only after it starts to boil.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number` | Yes | Bookmark with the text |
+| `startOffset` | `number` | Yes | Where it starts, in characters from the beginning of the text of the page |
+| `endOffset` | `number` | Yes | Where it ends, counted the same way |
+| `text` | `string` | Yes | The words between the two |
+| `color` | `yellow \| red \| green \| blue` | No | Color. Left out, yellow |
+| `note` | `string` | No | Your note on it |
+| `prefix` | `string` | No | The words just before, which help to find the place again |
+| `suffix` | `string` | No | The words just after |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number \| null` | No | — |
+| `startOffset` | `number \| string \| null` | No | — |
+| `endOffset` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`highlights.delete`
+
+Deletes a highlight.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.karakeep.api.highlights.delete({ highlightId: 'h1kqzq0c9p3n1m0c2j5v7x8a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `highlightId` | `string \| number` | Yes | Id of the highlight, from highlights.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number \| null` | No | — |
+| `startOffset` | `number \| string \| null` | No | — |
+| `endOffset` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`highlights.get`
+
+Gives one highlight.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.highlights.get({ highlightId: 'h1kqzq0c9p3n1m0c2j5v7x8a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `highlightId` | `string \| number` | Yes | Id of the highlight, from highlights.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number \| null` | No | — |
+| `startOffset` | `number \| string \| null` | No | — |
+| `endOffset` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`highlights.list`
+
+Lists all your highlights with their bookmarks, the newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.highlights.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page, up to 100. Left out, 20 |
+| `cursor` | `string` | No | nextCursor of the page before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `highlights` | `object[]` | Yes | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="highlights full type">
+
+```text
+{
+  bookmarkId?: string | number | null,
+  startOffset?: number | string | null,
+  endOffset?: number | string | null,
+  color?: string | number | null,
+  text?: string | number | null,
+  prefix?: string | number | null,
+  suffix?: string | number | null,
+  note?: string | number | null,
+  id?: string | number | null,
+  userId?: string | number | null,
+  createdAt?: string | number | null,
+  bookmark?: {
+    title?: string | number | null,
+    url?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`highlights.update`
+
+Changes the color or note of a highlight.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.highlights.update({ highlightId: 'h1kqzq0c9p3n1m0c2j5v7x8a', color: 'green' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `highlightId` | `string \| number` | Yes | Id of the highlight, from highlights.list |
+| `color` | `yellow \| red \| green \| blue` | No | Color |
+| `note` | `string \| null` | No | Your note on it. null removes it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarkId` | `string \| number \| null` | No | — |
+| `startOffset` | `number \| string \| null` | No | — |
+| `endOffset` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Lists
+
+### addBookmark
+
+`lists.addBookmark`
+
+Puts a bookmark on a list. People the list is shared with see it there. A public list is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.lists.addBookmark({ listId: 'adewykdv0t4ul5pa5fcchd99', bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | Id of the list, from lists.list |
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+
+
+
+**Output:** `null`
+
+
+---
+
+### addBookmarkToPublicList
+
+`lists.addBookmarkToPublicList`
+
+Puts a bookmark on a list, also on a public one, where anyone can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karakeep.api.lists.addBookmarkToPublicList({ listId: 'adewykdv0t4ul5pa5fcchd99', bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | Id of the list, from lists.list |
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`lists.create`
+
+Adds a list. With query it is a smart list, which finds its bookmarks by itself. A new list is private.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.lists.create({ name: 'To read', icon: '📚' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | What the list is for |
+| `icon` | `string` | Yes | Emoji shown with the name |
+| `parentId` | `string \| number` | No | List it goes under |
+| `query` | `string` | No | What the list finds, in qualifiers of bookmarks.search such as #recipes is:fav. Plain words are refused |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `query` | `string \| number \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `hasCollaborators` | `boolean \| number \| string \| null` | No | — |
+| `userRole` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Deletes a list. The bookmarks stay, and lists below it move to the top level.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.karakeep.api.lists.delete({ listId: 'adewykdv0t4ul5pa5fcchd99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | Id of the list, from lists.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`lists.get`
+
+Gives one list.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.lists.get({ listId: 'adewykdv0t4ul5pa5fcchd99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | Id of the list, from lists.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `query` | `string \| number \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `hasCollaborators` | `boolean \| number \| string \| null` | No | — |
+| `userRole` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`lists.list`
+
+Gives all your lists, and the ones others share with you.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.lists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  parentId?: string | number | null,
+  type?: string | number | null,
+  query?: string | number | null,
+  public?: boolean | number | string | null,
+  hasCollaborators?: boolean | number | string | null,
+  userRole?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listBookmarks
+
+`lists.listBookmarks`
+
+Lists the bookmarks on a list, the newest first unless sortOrder says otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.lists.listBookmarks({ listId: 'adewykdv0t4ul5pa5fcchd99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | Id of the list, from lists.list |
+| `sortOrder` | `asc \| desc` | No | By the date saved: asc puts the oldest first, desc the newest |
+| `limit` | `number` | No | Records on one page, up to 100. Left out, 20 |
+| `cursor` | `string` | No | nextCursor of the page before |
+| `includeContent` | `boolean` | No | true also gives the whole saved page or text of each bookmark, which can be long |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarks` | `object[]` | Yes | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bookmarks full type">
+
+```text
+{
+  id?: string | number | null,
+  firstCreatedAt?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  title?: string | number | null,
+  archived?: boolean | number | string | null,
+  favourited?: boolean | number | string | null,
+  taggingStatus?: string | number | null,
+  summarizationStatus?: string | number | null,
+  embeddingStatus?: string | number | null,
+  note?: string | number | null,
+  summary?: string | number | null,
+  source?: string | number | null,
+  userId?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    attachedBy?: string | number | null
+  }[] | null,
+  content?: {
+    type?: string | number | null,
+    url?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    imageUrl?: string | number | null,
+    imageAssetId?: string | number | null,
+    screenshotAssetId?: string | number | null,
+    pdfAssetId?: string | number | null,
+    fullPageArchiveAssetId?: string | number | null,
+    precrawledArchiveAssetId?: string | number | null,
+    videoAssetId?: string | number | null,
+    favicon?: string | number | null,
+    htmlContent?: string | number | null,
+    contentAssetId?: string | number | null,
+    readerViewStatus?: string | number | null,
+    readerViewScore?: number | string | null,
+    preferredPreview?: string | number | null,
+    crawledAt?: string | number | null,
+    crawlStatus?: string | number | null,
+    author?: string | number | null,
+    publisher?: string | number | null,
+    datePublished?: string | number | null,
+    dateModified?: string | number | null
+  } | {
+    type?: string | number | null,
+    text?: string | number | null,
+    sourceUrl?: string | number | null
+  } | {
+    type?: string | number | null,
+    assetType?: string | number | null,
+    assetId?: string | number | null,
+    fileName?: string | number | null,
+    sourceUrl?: string | number | null,
+    size?: number | string | null,
+    content?: string | number | null
+  } | {
+    type?: string | number | null
+  } | null,
+  assets?: {
+    id?: string | number | null,
+    assetType?: string | number | null,
+    fileName?: string | number | null,
+    size?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeBookmark
+
+`lists.removeBookmark`
+
+Takes a bookmark off a list. The bookmark stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karakeep.api.lists.removeBookmark({ listId: 'adewykdv0t4ul5pa5fcchd99', bookmarkId: 'zrtmpq32c2fn3wniqo5eh10k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | Id of the list, from lists.list |
+| `bookmarkId` | `string \| number` | Yes | Id of the bookmark |
+
+
+
+**Output:** `null`
+
+
+---
+
+### setPublic
+
+`lists.setPublic`
+
+Makes a list public or private. Anyone can open a public list, with the bookmarks on it, without an account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karakeep.api.lists.setPublic({ listId: 'adewykdv0t4ul5pa5fcchd99', public: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | Id of the list, from lists.list |
+| `public` | `boolean` | Yes | true lets anyone with the link of the list see it, false ends that |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `query` | `string \| number \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `hasCollaborators` | `boolean \| number \| string \| null` | No | — |
+| `userRole` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### setSearch
+
+`lists.setSearch`
+
+Changes what a smart list finds. When the list is public, anyone can see what it finds now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karakeep.api.lists.setSearch({ listId: 'adewykdv0t4ul5pa5fcchd99', query: '#recipes is:fav' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | Id of the list, from lists.list |
+| `query` | `string` | Yes | What the list finds, in qualifiers of bookmarks.search such as #recipes is:fav. Plain words are refused |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `query` | `string \| number \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `hasCollaborators` | `boolean \| number \| string \| null` | No | — |
+| `userRole` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`lists.update`
+
+Changes the name, description, icon or place of a list. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.lists.update({ listId: 'adewykdv0t4ul5pa5fcchd99', name: 'To read' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | Id of the list, from lists.list |
+| `name` | `string` | No | Name |
+| `description` | `string \| null` | No | What the list is for. null removes it |
+| `icon` | `string` | No | Emoji shown with the name |
+| `parentId` | `string \| number \| null` | No | List it goes under. null puts it at the top level |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `query` | `string \| number \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `hasCollaborators` | `boolean \| number \| string \| null` | No | — |
+| `userRole` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Tags
+
+### create
+
+`tags.create`
+
+Adds a tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.tags.create({ name: 'recipes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name. A # in front is dropped |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`tags.delete`
+
+Deletes a tag. Every bookmark loses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.karakeep.api.tags.delete({ tagId: 'tf891uieds0xvdjkcp7nfzzb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | Id of the tag, from tags.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`tags.get`
+
+Gives one tag with how many bookmarks have it.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.tags.get({ tagId: 'tf891uieds0xvdjkcp7nfzzb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | Id of the tag, from tags.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `numBookmarks` | `number \| string \| null` | No | — |
+| `numBookmarksByAttachedType` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="numBookmarksByAttachedType full type">
+
+```text
+{
+  ai?: number | string | null,
+  human?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tags.list`
+
+Lists the tags with how many bookmarks have them.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.tags.list({ nameContains: 'rec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nameContains` | `string` | No | Part of the name |
+| `sort` | `name \| usage \| relevance` | No | usage puts the most used first. relevance needs nameContains |
+| `attachedBy` | `ai \| human \| none` | No | human gives tags people put on, ai those the server put on, none those on no bookmark |
+| `cursor` | `string` | No | nextCursor of the page before |
+| `limit` | `number` | No | Records on one page, up to 1000. Left out, all of them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  numBookmarks?: number | string | null,
+  numBookmarksByAttachedType?: {
+    ai?: number | string | null,
+    human?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listBookmarks
+
+`tags.listBookmarks`
+
+Lists the bookmarks with a tag, the newest first unless sortOrder says otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.tags.listBookmarks({ tagId: 'tf891uieds0xvdjkcp7nfzzb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | Id of the tag, from tags.list |
+| `sortOrder` | `asc \| desc` | No | By the date saved: asc puts the oldest first, desc the newest |
+| `limit` | `number` | No | Records on one page, up to 100. Left out, 20 |
+| `cursor` | `string` | No | nextCursor of the page before |
+| `includeContent` | `boolean` | No | true also gives the whole saved page or text of each bookmark, which can be long |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarks` | `object[]` | Yes | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bookmarks full type">
+
+```text
+{
+  id?: string | number | null,
+  firstCreatedAt?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  title?: string | number | null,
+  archived?: boolean | number | string | null,
+  favourited?: boolean | number | string | null,
+  taggingStatus?: string | number | null,
+  summarizationStatus?: string | number | null,
+  embeddingStatus?: string | number | null,
+  note?: string | number | null,
+  summary?: string | number | null,
+  source?: string | number | null,
+  userId?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    attachedBy?: string | number | null
+  }[] | null,
+  content?: {
+    type?: string | number | null,
+    url?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    imageUrl?: string | number | null,
+    imageAssetId?: string | number | null,
+    screenshotAssetId?: string | number | null,
+    pdfAssetId?: string | number | null,
+    fullPageArchiveAssetId?: string | number | null,
+    precrawledArchiveAssetId?: string | number | null,
+    videoAssetId?: string | number | null,
+    favicon?: string | number | null,
+    htmlContent?: string | number | null,
+    contentAssetId?: string | number | null,
+    readerViewStatus?: string | number | null,
+    readerViewScore?: number | string | null,
+    preferredPreview?: string | number | null,
+    crawledAt?: string | number | null,
+    crawlStatus?: string | number | null,
+    author?: string | number | null,
+    publisher?: string | number | null,
+    datePublished?: string | number | null,
+    dateModified?: string | number | null
+  } | {
+    type?: string | number | null,
+    text?: string | number | null,
+    sourceUrl?: string | number | null
+  } | {
+    type?: string | number | null,
+    assetType?: string | number | null,
+    assetId?: string | number | null,
+    fileName?: string | number | null,
+    sourceUrl?: string | number | null,
+    size?: number | string | null,
+    content?: string | number | null
+  } | {
+    type?: string | number | null
+  } | null,
+  assets?: {
+    id?: string | number | null,
+    assetType?: string | number | null,
+    fileName?: string | number | null,
+    size?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`tags.rename`
+
+Changes the name of a tag, on every bookmark that has it.
+
+**Risk:** `write`
+
+```ts
+await corsair.karakeep.api.tags.rename({ tagId: 'tf891uieds0xvdjkcp7nfzzb', name: 'cooking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | Id of the tag, from tags.list |
+| `name` | `string` | Yes | New name. A # in front is dropped |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## User
+
+### get
+
+`user.get`
+
+Gives the user the key belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.user.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `localUser` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### getStats
+
+`user.getStats`
+
+Counts your bookmarks, tags, lists and highlights, with the sites you save most.
+
+**Risk:** `read`
+
+```ts
+await corsair.karakeep.api.user.getStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numBookmarks` | `number \| string \| null` | No | — |
+| `numFavorites` | `number \| string \| null` | No | — |
+| `numArchived` | `number \| string \| null` | No | — |
+| `numTags` | `number \| string \| null` | No | — |
+| `numLists` | `number \| string \| null` | No | — |
+| `numHighlights` | `number \| string \| null` | No | — |
+| `bookmarksByType` | `object \| null` | No | — |
+| `topDomains` | `object[]` | Yes | — |
+| `totalAssetSize` | `number \| string \| null` | No | — |
+| `assetsByType` | `object[]` | Yes | — |
+| `bookmarkingActivity` | `object \| null` | No | — |
+| `tagUsage` | `object[]` | Yes | — |
+| `bookmarksBySource` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bookmarksByType full type">
+
+```text
+{
+  link?: number | string | null,
+  text?: number | string | null,
+  asset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="topDomains full type">
+
+```text
+{
+  domain?: string | number | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="assetsByType full type">
+
+```text
+{
+  type?: string | number | null,
+  count?: number | string | null,
+  totalSize?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bookmarkingActivity full type">
+
+```text
+{
+  thisWeek?: number | string | null,
+  thisMonth?: number | string | null,
+  thisYear?: number | string | null,
+  byHour?: {
+    hour?: number | string | null,
+    count?: number | string | null
+  }[] | null,
+  byDayOfWeek?: {
+    day?: number | string | null,
+    count?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tagUsage full type">
+
+```text
+{
+  name?: string | number | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bookmarksBySource full type">
+
+```text
+{
+  source?: string | number | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
