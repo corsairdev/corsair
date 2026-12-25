@@ -165,12 +165,68 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
-			for (const bad of ['..', '.', 'a/b', 'a\\b', '', 'a\nb'])
+			for (const bad of [
+				...['..', '.', 'a/b', 'a\\b', '', 'a\nb', '[set]'],
+				...(NAMES[c.id]?.includes(name)
+					? []
+					: ['%2e%2e', 'a%2Fb', 'a%252Fb', 'a?b', 'a#b', 'a;b', 'a b']),
+			])
 				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
 					name,
 				);
 	}
 	expect(mock).not.toHaveBeenCalled();
+});
+
+it('takes a change for done only when the reply shows it', async () => {
+	const changes = wire.filter((c) => c.risk !== 'read');
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		for (const body of [
+			...['false', '0', '"Failed"', 'Failed', '<html>Sign in</html>'],
+			'{"status":"rejected"}',
+			...((routes[c.id] as Route).empty || (routes[c.id] as Route).done
+				? []
+				: ['{}', '[]', 'null', '']),
+		]) {
+			mock.mockResolvedValueOnce(new Response(body));
+			const said = await call(c.id, c.args).then(
+				(reply) => `taken for done: ${JSON.stringify(reply)}`,
+				(e: Error) => e.message,
+			);
+			expect([c.id, body, said]).toEqual([
+				c.id,
+				body,
+				expect.stringContaining('Check the outcome before retrying.'),
+			]);
+		}
+	}
+});
+
+it('has a reply schema for every change that a refusal does not fit', () => {
+	const ids = (Object.keys(formioEndpointSchemas) as Id[]).filter(
+		(id) => endpointMeta[id].riskLevel !== 'read',
+	);
+	expect(ids.length).toBeGreaterThan(0);
+	for (const id of ids) {
+		const route: Route = routes[id];
+		// The transport compares a plain text with what the server says when it is done.
+		if (route.reply === 'text') {
+			expect([id, route.done?.length]).toEqual([id, expect.any(Number)]);
+			continue;
+		}
+		// Read as plain schemas: the union of every operation is too large to infer.
+		const schema: z.ZodType = formioEndpointSchemas[id].output;
+		for (const reply of [
+			...[false, 0, 'Failed', { status: 'rejected' }],
+			...(route.empty ? [] : [{}, null, []]),
+		])
+			expect([id, reply, schema.safeParse(reply).success]).toEqual([
+				id,
+				reply,
+				false,
+			]);
+	}
 });
 
 it('says what went wrong without repeating the reply', async () => {
@@ -284,6 +340,8 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'roles.update': ['roleId'],
 	'roles.delete': ['roleId'],
 };
+// Names in a path, which can have a space or a sign in them.
+const NAMES: Partial<Record<Id, readonly string[]>> = {};
 // Checked in their own test file.
 const UNSENT: readonly string[] = [
 	'forms.list',

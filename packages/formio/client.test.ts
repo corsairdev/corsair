@@ -81,6 +81,7 @@ const hook = {
 	settings: {
 		url: 'https://hooks.example.org/T1/token?k=1',
 		password: 'hook-secret',
+		headers: [{ header: 'Authorization', value: 'hook-secret' }],
 	},
 };
 const row = { _id: submissionId, form: formId, data: { name: 'Ana' } };
@@ -149,7 +150,7 @@ test.each([
 
 test('lists entries with filters and paging', async () => {
 	const at = `GET ${S}?data.age__gte=18&data.name__regex=%2F%5Ea%2Fi&limit=5&skip=10&sort=-created`;
-	replies = { [at]: json([row]) };
+	replies = { [`GET ${F}`]: json(form), [at]: json([row]) };
 	await expect(
 		send(options, 'submissions.list', {
 			formId,
@@ -159,8 +160,8 @@ test('lists entries with filters and paging', async () => {
 			filter: { 'data.age__gte': 18, 'data.name__regex': '/^a/i' },
 		}),
 	).resolves.toEqual([row]);
-	expect(seen()).toEqual(['GET /role', at]);
-	expect(new Headers(calls[1]?.init.headers).get('x-token')).toBe('long-key');
+	expect(seen()).toEqual(['GET /role', `GET ${F}`, at]);
+	expect(new Headers(calls[2]?.init.headers).get('x-token')).toBe('long-key');
 });
 
 test('a page past the end is empty', async () => {
@@ -192,6 +193,7 @@ test.each([
 
 test('exports a file', async () => {
 	replies = {
+		[`GET ${F}`]: json(form),
 		[`GET ${F}/export?data.age__gte=18&format=csv`]: new Response('"_id"\n', {
 			headers: {
 				'Content-Type': 'text/csv',
@@ -296,6 +298,7 @@ test('writes nothing when the actions can not be read', async () => {
 		[form, null],
 		[form, []],
 		[form, { 'contact:save': 'save' }],
+		[form, { 'contact:email': { name: 'email' } }],
 	]) {
 		replies = {
 			[`GET ${F}`]: [json(form), json(held)],
@@ -363,6 +366,28 @@ test.each([
 		'submissions.create',
 		form,
 		store,
+		{ data: { 'ana@example.org': 1 } },
+		'has no field of a name that was given',
+	],
+	[
+		'submissions.create',
+		{
+			components: [
+				{
+					type: 'datamap',
+					key: 'map',
+					valueComponent: { type: 'password', key: 'v' },
+				},
+			],
+		},
+		store,
+		{ data: { map: {} } },
+		'holds passwords. Use submissions.submit',
+	],
+	[
+		'submissions.create',
+		form,
+		store,
 		{ data: { city: 'Rome' } },
 		'has no field "city"',
 	],
@@ -400,6 +425,7 @@ test('changes only the values that are given', async () => {
 	replies = {
 		[`GET ${F}`]: json(form),
 		[`GET ${F}/action`]: json([store, mail]),
+		[`GET ${S}/${submissionId}`]: json(row),
 		[`PATCH ${S}/${submissionId}`]: json(row),
 	};
 	await send(options, 'submissions.update', {
@@ -411,6 +437,240 @@ test('changes only the values that are given', async () => {
 		{ op: 'add', path: '/data/name', value: null },
 		{ op: 'add', path: '/data/age', value: 4 },
 	]);
+});
+
+test('keeps the values beside the one that changes in a container', async () => {
+	const update = async (stored: unknown, data: object) => {
+		calls = [];
+		replies = {
+			[`GET ${F}`]: json(form),
+			[`GET ${F}/action`]: json([store]),
+			[`GET ${S}/${submissionId}`]: json(stored),
+			[`PATCH ${S}/${submissionId}`]: json(row),
+		};
+		await send(options, 'submissions.update', { formId, submissionId, data });
+		return body(`PATCH ${S}/${submissionId}`);
+	};
+	const full = {
+		...row,
+		data: {
+			address: { city: 'Oslo', zip: '1' },
+			items: [{ count: 1 }, { count: 2 }],
+		},
+	};
+	await expect(update(full, { address: { city: 'Rome' } })).resolves.toEqual([
+		{ op: 'add', path: '/data/address/city', value: 'Rome' },
+	]);
+	// There is nothing to keep, and a step inside it would fail.
+	for (const data of [{}, { address: null }])
+		await expect(
+			update({ ...row, data }, { address: { city: 'Rome' } }),
+		).resolves.toEqual([
+			{ op: 'add', path: '/data/address', value: { city: 'Rome' } },
+		]);
+	await expect(
+		update(full, { address: null, items: [{ count: 3 }] }),
+	).resolves.toEqual([
+		{ op: 'add', path: '/data/address', value: null },
+		{ op: 'add', path: '/data/items', value: [{ count: 3 }] },
+	]);
+	await expect(update({}, { address: null })).rejects.toThrow(
+		'the entry could not be read. Nothing was changed',
+	);
+	expect(seen().some((at) => at.startsWith('PATCH'))).toBe(false);
+});
+
+const child = (more = {}) => ({
+	...form,
+	components: [
+		{
+			type: 'panel',
+			key: 'p',
+			components: [{ type: 'form', key: 'child', form: actionId, ...more }],
+		},
+		{ type: 'textfield', key: 'name' },
+	],
+});
+test('an ordinary write leaves forms inside a form alone, whatever is given', async () => {
+	const nested = [
+		child(),
+		child({ reference: true }),
+		{
+			...form,
+			components: [
+				{
+					type: 'datamap',
+					key: 'map',
+					valueComponent: { type: 'form', key: 'child' },
+				},
+			],
+		},
+	];
+	for (const held of nested)
+		for (const [id, args, other] of [
+			[
+				'submissions.create',
+				{ data: { child: { data: { email: 'x@example.org' } } } },
+				'submissions.submit',
+			],
+			['submissions.create', { data: {} }, 'submissions.submit'],
+			[
+				'submissions.createMany',
+				{ entries: [{ data: {} }] },
+				'submissions.submit',
+			],
+			[
+				'submissions.update',
+				{ submissionId, data: { name: 'A' } },
+				'submissions.replace',
+			],
+		] as const) {
+			replies = {
+				[`GET ${F}`]: json(held),
+				[`GET ${F}/action`]: json([store]),
+			};
+			await expect(send(options, id, { formId, ...args })).rejects.toThrow(
+				`this form holds another form, which gets an entry of its own and runs its own actions. Use ${other}.`,
+			);
+		}
+	expect(calls.every(({ init }) => init.method === 'GET')).toBe(true);
+	replies = {
+		[`GET ${F}`]: json(child({ reference: false })),
+		[`GET ${F}/action`]: json([store]),
+		[`POST ${S}`]: json(row, 201),
+	};
+	await expect(
+		send(options, 'submissions.create', {
+			formId,
+			data: { child: { data: {} } },
+		}),
+	).resolves.toEqual(row);
+});
+
+test('finds nothing by a name the form does not have, and says so', async () => {
+	for (const id of ['submissions.list', 'submissions.export'] as const)
+		for (const name of [
+			'data.nmae__ne',
+			'data.address.zip',
+			'data.items.0.cuont',
+			'data.box.x.y__exists',
+		]) {
+			replies = {
+				[`GET ${F}`]: json({
+					...form,
+					components: [
+						...form.components,
+						{ type: 'container', key: 'box', components: [] },
+					],
+				}),
+			};
+			await expect(
+				send(options, id, { formId, filter: { [name]: 'false' } }),
+			).rejects.toThrow('the form has no field');
+		}
+	for (const name of [
+		'data.address.city',
+		'data.items.0.count',
+		'data.items.count',
+		'data.map.any',
+		'data.user.first',
+		'metadata.x',
+		'owner',
+	]) {
+		replies = { [`GET ${F}`]: json(form), [`GET ${S}?${name}=a`]: json([row]) };
+		await expect(
+			send(options, 'submissions.list', { formId, filter: { [name]: 'a' } }),
+		).resolves.toEqual([row]);
+	}
+});
+
+test('does not call a bulk change done when the server lost count', async () => {
+	const entries = [{ data: { name: 'Ben' } }, { _id: submissionId, data: {} }];
+	for (const failures of [
+		[{ originalIndex: 1, error: 'E11000 duplicate key' }],
+		[],
+	]) {
+		replies = {
+			[`PUT ${F}/submissions`]: json(
+				{
+					upsertedCount: 0,
+					modifiedCount: 0,
+					upserted: [],
+					modified: [],
+					failures,
+				},
+				207,
+			),
+		};
+		await expect(
+			send(options, 'submissions.replaceMany', { formId, entries }),
+		).rejects.toThrow('does not say which others were saved');
+	}
+});
+
+const template = {
+	title: 'Export',
+	forms: { feedback: { title: 'Feedback' }, 'two/b': {} },
+};
+const saved = (name: string) => ({ ...store, form: name });
+test('imports no form that would lose its entries unless that is said', async () => {
+	for (const actions of [
+		undefined,
+		{},
+		{ a: saved('feedback') },
+		{ a: saved('feedback'), b: { ...mail, form: 'two/b' } },
+	]) {
+		await expect(
+			send(options, 'project.import', { template: { ...template, actions } }),
+		).rejects.toThrow(
+			'two/b would no longer store entries, as actions has no Save Submission for it',
+		);
+		await expect(
+			send(options, 'project.import', {
+				template: { ...template, actions },
+				withoutSaving: false,
+			}),
+		).rejects.toThrow('Nothing was changed');
+	}
+	expect(calls).toHaveLength(0);
+	const whole = {
+		...template,
+		actions: { a: saved('feedback'), b: saved('two/b') },
+	};
+	for (const args of [{ template: whole }, { template, withoutSaving: true }]) {
+		calls = [];
+		replies = { 'POST /import': text('Ok', 200) };
+		await expect(send(options, 'project.import', args)).resolves.toBe('Ok');
+		expect(body('POST /import')).toEqual({ template: args.template });
+	}
+});
+
+test('takes only the OK of the server for a deletion or an import', async () => {
+	const done = [
+		['forms.delete', { formId }, `DELETE ${F}`],
+		['actions.delete', { formId, actionId }, `DELETE ${F}/action/${actionId}`],
+		['roles.delete', { roleId: actionId }, `DELETE /role/${actionId}`],
+		['project.import', { template: {} }, 'POST /import'],
+	] as const;
+	for (const [id, args, at] of done) {
+		for (const said of ['OK', 'ok', 'Ok', '', '{}']) {
+			replies = { [`GET ${F}`]: json(form), [at]: text(said, 200) };
+			await expect(send(options, id, args)).resolves.toBe(said);
+		}
+		for (const said of [
+			'false',
+			'0',
+			'"Failed"',
+			'Failed',
+			'{"status":"rejected"}',
+			'<html>Sign in</html>',
+		]) {
+			replies = { [`GET ${F}`]: json(form), [at]: text(said, 200) };
+			await expect(send(options, id, args)).rejects.toThrow(
+				'did not say that it is done. Check the outcome before retrying.',
+			);
+		}
+	}
 });
 
 test('sends many entries as a list and gives back what failed', async () => {
@@ -490,7 +750,11 @@ test('deletes', async () => {
 test('keeps the password and the address of a webhook to itself', async () => {
 	const shown = {
 		...hook,
-		settings: { url: 'https://hooks.example.org/[set]' },
+		settings: {
+			url: 'https://hooks.example.org/[set]',
+			password: '[set]',
+			headers: '[set]',
+		},
 	};
 	const login = {
 		name: 'login',
@@ -535,14 +799,90 @@ test('keeps the password and the address of a webhook to itself', async () => {
 		['actions.create', { formId, name: 'webhook', settings: shown.settings }],
 		['actions.update', { formId, actionId, settings: shown.settings }],
 		[
+			'actions.update',
+			{
+				formId,
+				actionId,
+				settings: { url: 'https://hooks.example.org', password: '[set]' },
+			},
+		],
+		...[
+			'https://hooks.example.org/%5Bset%5D',
+			'https://hooks.example.org/%255bset%255d?a=1',
+			'https://hooks.example.org/a?k=[set]',
+		].map(
+			(url) =>
+				['actions.update', { formId, actionId, settings: { url } }] as const,
+		),
+		[
+			'actions.update',
+			{
+				formId,
+				actionId,
+				settings: {
+					url: 'https://hooks.example.org',
+					headers: [{ header: 'a', value: '[set]' }],
+				},
+			},
+		],
+		[
 			'project.import',
 			{ template: { title: 'Export', actions: { 'contact:webhook': shown } } },
 		],
 	] as const)
 		await expect(send(options, id, args)).rejects.toThrow(
-			'give the real address of the webhook',
+			'give the real address, headers and password of the webhook',
 		);
 	expect(calls.every(({ init }) => init.method === 'GET')).toBe(true);
+});
+
+test('takes the text [set] anywhere else', async () => {
+	replies = {
+		[`PUT ${F}/action/${actionId}`]: json(mail),
+		'POST /import': text('Ok', 200),
+	};
+	await send(options, 'actions.update', {
+		formId,
+		actionId,
+		settings: { message: 'Status: [set]' },
+	});
+	await send(options, 'project.import', {
+		template: { actions: { 'contact:email': { ...mail, title: '[set]' } } },
+	});
+	expect(calls).toHaveLength(2);
+});
+
+test('checks names with a dot together with the container they are in', async () => {
+	const zip = { type: 'textfield', key: 'address.zip' };
+	const address = {
+		type: 'container',
+		key: 'address',
+		components: [{ type: 'textfield', key: 'city' }],
+	};
+	for (const components of [
+		[zip, address],
+		[address, zip],
+	]) {
+		const start = () => ({
+			[`GET ${F}`]: json({ ...form, components }),
+			[`GET ${F}/action`]: json([store]),
+			[`POST ${S}`]: json(row, 201),
+		});
+		replies = start();
+		await expect(
+			send(options, 'submissions.create', {
+				formId,
+				data: { address: { city: 'Rome', zip: '1' } },
+			}),
+		).resolves.toEqual(row);
+		replies = start();
+		await expect(
+			send(options, 'submissions.create', {
+				formId,
+				data: { address: { ctiy: 'Rome' } },
+			}),
+		).rejects.toThrow('address has no field "ctiy"');
+	}
 });
 
 test.each([
@@ -572,7 +912,7 @@ test('an export keeps no actions as they are, and is refused when they are odd',
 
 test('finds empty values', async () => {
 	const at = `GET ${S}?data.name=&data.age__ne=`;
-	replies = { [at]: json([row]) };
+	replies = { [`GET ${F}`]: json(form), [at]: json([row]) };
 	await expect(
 		send(options, 'submissions.list', {
 			formId,
@@ -699,5 +1039,43 @@ test('validates arguments before any call', async () => {
 	await expect(api.forms.update({ formId })).rejects.toThrow(
 		'at least one value',
 	);
+	await expect(
+		api.submissions.replace({ formId, submissionId, data: {}, roles: [] }),
+	).rejects.toThrow('roles');
 	expect(calls).toHaveLength(0);
+	// An answer without the id of what was saved is no proof that it was.
+	for (const reply of [
+		{ status: 'rejected' },
+		{ error: 'x' },
+		{ success: false },
+		false,
+		'Failed',
+	]) {
+		for (const [call, words] of [
+			[() => api.forms.update({ formId, title: 'a' }), 'PUT'],
+			[() => api.submissions.submit({ formId, data: {} }), 'POST'],
+			[
+				() => api.submissions.replace({ formId, submissionId, data: {} }),
+				'PUT',
+			],
+			[() => api.actions.update({ formId, actionId, title: 'a' }), 'PUT'],
+			[() => api.roles.create({ title: 'a' }), 'POST'],
+		] as const) {
+			replies = {
+				[`${words} ${F}`]: json(reply),
+				[`${words} ${S}`]: json(reply),
+				[`${words} ${S}/${submissionId}`]: json(reply),
+				[`${words} ${F}/action/${actionId}`]: json(reply),
+				[`${words} /role`]: json(reply),
+			};
+			await expect(call()).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
+		}
+	}
+	// Without Save Submission the server answers with the values alone.
+	replies = { [`POST ${S}`]: json({ data: { name: 'Ana' } }) };
+	await expect(
+		api.submissions.submit({ formId, data: { name: 'Ana' } }),
+	).resolves.toEqual({ data: { name: 'Ana' } });
 });

@@ -18,7 +18,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Create a form or a resource that stores its entries. Every role can read its fields, and only administrators can send entries until forms.configure sets submissionAccess.',
+			'Create a form or a resource that stores its entries. Every role can read its fields, visitors who are not signed in too, and only administrators can send entries until forms.configure sets submissionAccess.',
 	},
 	'forms.get': {
 		method: 'GET',
@@ -50,9 +50,11 @@ export const routes = {
 		path: '/form/{formId}',
 		reply: 'text',
 		accept: '*/*',
+		done: ['ok'],
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a form with all its entries and actions.',
+		description:
+			'Delete a form with all its entries and actions. It is only marked as deleted: the data stays in the database of the server.',
 	},
 	'forms.getFields': {
 		method: 'GET',
@@ -119,7 +121,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Add an entry to a form that only stores its entries. A form that also sends messages, gives roles or holds passwords is refused, see submissions.submit. A field the form does not have is refused.',
+			'Add an entry to a form that only stores its entries. A form that also sends messages, gives roles, or holds passwords or another form is refused, see submissions.submit. A field the form does not have is refused.',
 	},
 	'submissions.submit': {
 		method: 'POST',
@@ -128,14 +130,16 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Send an entry in as a visitor would. The actions of the form run: emails, webhooks, roles, sign-ins and copies into other resources. Use it for accounts too, whose password goes in data.',
+			'Send an entry in as a visitor would. The actions of the form run, and those of forms nested in it: emails, webhooks, roles, sign-ins and copies into other resources. On the open source server an API key gets a 401 for a form that saves another one with it, and nothing is stored. Use it for accounts too, whose password goes in data. When the form has no Save Submission action, nothing is stored and the answer has no _id.',
 	},
 	'submissions.deleteAll': {
 		method: 'DELETE',
 		path: '/form/{formId}/submission',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete every entry of a form. The form stays.',
+		description:
+			'Delete every entry of a form. The form stays. It is only marked as deleted: the data stays in the database of the server.',
 	},
 	'submissions.get': {
 		method: 'GET',
@@ -151,7 +155,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Replace all values of an entry. A value that is not given is lost. The actions of the form run: emails, webhooks, roles, sign-ins and copies into other resources. It also sets who owns an entry and who can use it.',
+			'Replace all values of an entry. A value that is not given is lost. The actions of the form run, and those of forms nested in it: emails, webhooks, roles, sign-ins and copies into other resources. On the open source server an API key gets a 401 for a form that saves another one with it, and nothing is stored. It also sets who owns an entry and who can use it.',
 	},
 	'submissions.update': {
 		method: 'PATCH',
@@ -160,15 +164,16 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Change values of an entry on a form that only stores its entries. Other values stay. A form that also sends messages or holds passwords is refused, see submissions.replace.',
+			'Change values of an entry on a form that only stores its entries. Other values stay, also those beside a given field of a container. A grid or a list is replaced as a whole, so give all its rows. A form that also sends messages, or holds passwords or another form, is refused, see submissions.replace.',
 	},
 	'submissions.delete': {
 		method: 'DELETE',
 		path: '/form/{formId}/submission/{submissionId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an entry. Actions of the form that listen to deletions run.',
+			'Delete an entry. Actions of the form that listen to deletions run. It is only marked as deleted: the data stays in the database of the server.',
 	},
 	'submissions.export': {
 		method: 'GET',
@@ -195,7 +200,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Replace all values of many entries, and add those whose _id is new or missing. A value that is not given is lost. Those that fail the rules of the form are listed under failures.',
+			'Replace all values of many entries, and add those whose _id is new or missing. A value that is not given is lost. Those that fail the rules of the form are listed under failures. Actions that run before an entry is saved do run, those after it do not.',
 	},
 	'submissions.listVersions': {
 		method: 'GET',
@@ -223,7 +228,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'read',
 		description:
-			'List what a form does when an entry comes in, changes or is deleted. The open source server gives an API key no ids of actions, so _id is missing there. The password of a webhook and the path of its address are not shown.',
+			'List what a form does when an entry comes in, changes or is deleted. The open source server gives an API key no ids of actions, so _id is missing there. The password and headers of a webhook and the path of its address are shown as [set].',
 	},
 	'actions.create': {
 		method: 'POST',
@@ -232,7 +237,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Add an action to a form: every later entry can send an email, call a webhook, give a role or sign someone in. The password of a webhook and the path of its address are not shown.',
+			'Add an action to a form: every later entry can send an email, call a webhook, give a role or sign someone in. The password and headers of a webhook and the path of its address are shown as [set].',
 	},
 	'actions.update': {
 		method: 'PUT',
@@ -241,13 +246,14 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Change an action. settings is replaced as a whole, the rest stays when it is not given. The password of a webhook and the path of its address are not shown.',
+			'Change an action. settings is replaced as a whole, the rest stays when it is not given. The password and headers of a webhook and the path of its address are shown as [set].',
 	},
 	'actions.delete': {
 		method: 'DELETE',
 		path: '/form/{formId}/action/{actionId}',
 		reply: 'text',
 		accept: '*/*',
+		done: ['ok'],
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -287,6 +293,7 @@ export const routes = {
 		path: '/role/{roleId}',
 		reply: 'text',
 		accept: '*/*',
+		done: ['ok'],
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -305,7 +312,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'read',
 		description:
-			'Export all forms, resources, actions and roles as one template, without entries. The password of a webhook and the path of its address are not shown.',
+			'Export all forms, resources, actions and roles as one template, without entries. The password and headers of a webhook and the path of its address are shown as [set].',
 	},
 	'project.import': {
 		method: 'POST',
@@ -313,9 +320,10 @@ export const routes = {
 		body: 'json',
 		reply: 'text',
 		accept: '*/*',
+		done: ['ok'],
 		riskLevel: 'destructive',
 		description:
-			'Put forms, resources, actions and roles from a template on the server. Those with the same name are overwritten, with their fields and access.',
+			'Put forms, resources, actions and roles from a template on the server. Those with the same name or path are overwritten, with their fields and access. Each form in the template loses all actions it has on the server, and only those in actions come back: emails, webhooks, and Save Submission, without which a form takes entries and stores nothing. A webhook needs its real address, which project.export hides.',
 	},
 	'tokens.create': {
 		method: 'GET',

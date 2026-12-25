@@ -147,7 +147,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		const { machineName } = Object(form);
 		const all = Object(template).actions;
 		if (typeof machineName !== 'string') throw unread();
-		return records(inventory(all)).filter((one) => one.form === machineName);
+		const found = records(inventory(all));
+		// An action without its form could belong to this one.
+		if (found.some((one) => typeof one.form !== 'string')) throw unread();
+		return found.filter((one) => one.form === machineName);
 	};
 
 	/** Entries an ordinary write may touch: known fields of a form that only stores them. */
@@ -161,9 +164,14 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		const { components } = Object(form);
 		if (!Array.isArray(components))
 			return refuse('the fields of the form could not be read.');
-		const { keys, password } = fields(components);
+		const { keys, password, child } = fields(components);
 		if (password)
 			refuse(`this form holds passwords. Use ${other} for accounts.`);
+		// The server saves it as an entry of that form, also when no value is given for it.
+		if (child)
+			refuse(
+				`this form holds another form, which gets an entry of its own and runs its own actions. Use ${other}.`,
+			);
 		const busy = running.filter(
 			({ name, method, settings }) =>
 				(!Array.isArray(method) || method.includes(event)) &&
@@ -177,7 +185,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			for (const [key, value] of Object.entries(Object(values))) {
 				if (!known.has(key))
 					refuse(
-						`${inside || 'the form'} has no field ${JSON.stringify(key)}. Its fields are ${[...known.keys()].join(', ')}.`,
+						`${inside || 'the form'} has no field ${/^[\w.-]{1,64}$/.test(key) ? JSON.stringify(key) : 'of a name that was given'}. Its fields are ${[...known.keys()].join(', ')}.`,
 					);
 				const own = known.get(key);
 				if (!own) continue;
@@ -186,18 +194,52 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			}
 		};
 		for (const row of rows) check(row.data, keys, '');
+		return keys;
+	};
+
+	/** A field the form does not have finds nothing, and with __ne it finds everything. */
+	const searchable = async (names: string[]) => {
+		const wanted = names.flatMap(
+			(name) => /^data\.(.+?)(?:__\w+)?$/.exec(name)?.[1] ?? [],
+		);
+		if (!wanted.length) return;
+		const { components } = Object(await look('/form/{formId}', { formId }));
+		if (!Array.isArray(components))
+			throw new Error(
+				`Form.io ${id}: the fields of the form could not be read.`,
+			);
+		const { keys } = fields(components);
+		for (const name of wanted) {
+			let inside: Fields | undefined = keys;
+			for (const part of name.split('.')) {
+				if (!inside) break;
+				if (/^\d+$/.test(part) && !inside.has(part)) continue;
+				if (!inside.has(part))
+					throw new Error(
+						`Form.io ${id}: the form has no field ${name}. Its fields are ${[...keys.keys()].join(', ')}.`,
+					);
+				inside = inside.get(part);
+			}
+		}
 	};
 
 	// Settings are open: each kind of action has its own.
 	const unmasked = (settings: unknown) => {
-		if (JSON.stringify(settings ?? {}).includes(HIDDEN))
-			refuse(`give the real address of the webhook in place of ${HIDDEN}.`);
+		const { url, password, headers } = Object(settings);
+		if (
+			password === HIDDEN ||
+			[url, JSON.stringify(headers)].some((one) => MARKED.test(String(one)))
+		)
+			refuse(
+				`give the real address, headers and password of the webhook in place of ${HIDDEN}.`,
+			);
 	};
 
 	if (PUBLIC.has(id)) await checkKey();
 	const { filter, ...rest } = args;
 	if (PAGED.has(id) || id === 'submissions.export') {
 		const query = filters(id, Object(filter));
+		if (id !== 'forms.list') await searchable(Object.keys(query));
 		try {
 			return await call(rest, routes[id], { ...target, query });
 		} catch (error) {
@@ -227,20 +269,34 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			await guard('create', [args]);
 			return call(args);
 		case 'submissions.createMany':
-		case 'submissions.replaceMany':
+		case 'submissions.replaceMany': {
 			if (id === 'submissions.createMany')
 				await guard('create', args.entries as Loose[]);
-			return call(
+			const reply = await call(
 				{ formId, body: args.entries },
 				{ ...routes[id], whole: true },
 			);
+			const { upsertedCount, modifiedCount } = Object(reply);
+			// The server counts none when it could not write one of them, and saves the others.
+			if (
+				id === 'submissions.replaceMany' &&
+				upsertedCount === 0 &&
+				modifiedCount === 0
+			)
+				throw new Error(
+					`Form.io ${id}: an entry could not be written, and the server does not say which others were saved. Sending them again would add those without _id twice. Check the outcome before retrying.`,
+				);
+			return reply;
+		}
 		case 'submissions.update': {
-			await guard('update', [args]);
-			const body = Object.entries(Object(args.data)).map(([key, value]) => ({
-				op: 'add',
-				path: `/data/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`,
-				value,
-			}));
+			const keys = await guard('update', [args]);
+			// The server finds an entry by its id alone, whatever its form.
+			const { data } = Object(
+				await look('/form/{formId}/submission/{submissionId}', args),
+			);
+			if (!data || typeof data !== 'object')
+				refuse('the entry could not be read.');
+			const body = steps('/data', Object(args.data), data, keys);
 			return call({ ...args, body }, { ...routes[id], whole: true });
 		}
 		case 'actions.list':
@@ -268,9 +324,23 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				),
 			};
 		}
-		case 'project.import':
-			unmasked(Object(args.template).actions);
-			return call(args);
+		case 'project.import': {
+			const { template, withoutSaving } = args;
+			const { forms, actions: all } = Object(template);
+			const found = list(Object.values(Object(all)));
+			for (const one of found)
+				if (one.name === 'webhook') unmasked(one.settings);
+			// Every form in a template loses the actions it has. Only those in the template come back.
+			const bare = Object.keys(Object(forms)).filter(
+				(name) =>
+					!found.some((one) => one.name === 'save' && one.form === name),
+			);
+			if (bare.length && withoutSaving !== true)
+				refuse(
+					`${bare.map((name) => (/^[\w./-]{1,64}$/.test(name) ? name : 'a form')).join(', ')} would no longer store entries, as actions has no Save Submission for it. Add one, or set withoutSaving to true if that is meant.`,
+				);
+			return call({ template });
+		}
 		case 'tokens.create': {
 			const paths = args.allow as { method: string; path: string }[];
 			return call({}, routes[id], {
@@ -295,16 +365,43 @@ export async function send(resolved: string, id: Id, args: Loose) {
 }
 
 const HIDDEN = '[set]';
+/** The mark, also with its brackets encoded once or more. */
+const MARKED = /(\[|%(25)*5B)set(\]|%(25)*5D)/i;
+
+/**
+ * The steps that change only the values that are given. Fields of a container keep
+ * the others beside them. Grids and lists are replaced as a whole.
+ */
+function steps(
+	path: string,
+	values: Loose,
+	stored: Loose,
+	known?: Fields,
+): Loose[] {
+	return Object.entries(values).flatMap(([key, value]) => {
+		const at = `${path}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`;
+		const [now, inside] = [stored[key], known?.get(key)];
+		const open = [value, now].every(
+			(one) => one && typeof one === 'object' && !Array.isArray(one),
+		);
+		return open && inside
+			? steps(at, Object(value), Object(now), inside)
+			: [{ op: 'add', path: at, value }];
+	});
+}
+
 /** Only the webhook action keeps a password; in the login action it names a field. Its address can hold a key too. */
 function hide(action: unknown) {
 	const one = Object(action) as Loose;
 	if (one.name !== 'webhook' || !one.settings) return one;
-	const { password: _, ...settings } = Object(one.settings);
+	const settings = { ...Object(one.settings) };
+	if (settings.password) settings.password = HIDDEN;
 	if (settings.url) {
 		const url = String(settings.url);
 		const host = /^https?:\/\/[^/?#@]+(?=$|[/?#])/i.exec(url)?.[0];
 		settings.url = url === host ? url : `${host ?? ''}/${HIDDEN}`;
 	}
+	if (settings.headers) settings.headers = HIDDEN;
 	return { ...one, settings };
 }
 
@@ -326,27 +423,56 @@ const NESTED = new Set(['container', 'datagrid', 'editgrid']);
 function fields(components: unknown[]) {
 	const keys: Fields = new Map();
 	let password = false;
+	let child = false;
+	// Puts a name such as address.zip in its place, and returns where the fields inside it go.
+	const place = (
+		to: Fields,
+		[first = '', ...more]: string[],
+		nested?: Fields,
+	): Fields | undefined => {
+		const known = to.get(first);
+		if (more.length) {
+			// This name can hold anything already.
+			if (to.has(first) && !known) return nested;
+			const inner: Fields = known ?? new Map();
+			to.set(first, inner);
+			return place(inner, more, nested);
+		}
+		if (!to.has(first)) to.set(first, nested);
+		return known ?? nested;
+	};
 	// `to` is where the names go. Nothing is known about what other holders take.
 	const walk = (some: unknown, to?: Fields) => {
-		for (const { key, type, components: own, columns, rows } of list(some)) {
+		for (const {
+			key,
+			type,
+			reference,
+			components: own,
+			columns,
+			rows,
+			valueComponent,
+		} of list(some)) {
 			if (type === 'password') password = true;
-			const nested: Fields | undefined = NESTED.has(String(type))
+			// Without a reference it is stored in this entry and runs nothing.
+			if (type === 'form' && (reference === undefined || reference))
+				child = true;
+			let nested: Fields | undefined = NESTED.has(String(type))
 				? new Map()
 				: undefined;
 			if (to && typeof key === 'string' && key) {
-				const [first = key, ...more] = key.split('.');
-				// Two fields can share the first part of a name with a dot.
-				to.set(first, more.length || to.has(first) ? undefined : nested);
+				const inner = place(to, key.split('.'), nested);
+				if (nested) nested = inner;
 			}
 			const held = nested ?? (HOLDERS.has(String(type)) ? undefined : to);
 			walk(own, held);
+			walk(valueComponent ? [valueComponent] : [], undefined);
 			for (const column of list(columns)) walk(column.components, held);
 			for (const row of Array.isArray(rows) ? rows : [])
 				for (const cell of list(row)) walk(cell.components, held);
 		}
 	};
 	walk(components, keys);
-	return { keys, password };
+	return { keys, password, child };
 }
 
 function writes(value: unknown): boolean {

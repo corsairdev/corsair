@@ -93,7 +93,7 @@ Record<string, {
 
 `actions.create`
 
-Add an action to a form: every later entry can send an email, call a webhook, give a role or sign someone in. The password of a webhook and the path of its address are not shown.
+Add an action to a form: every later entry can send an email, call a webhook, give a role or sign someone in. The password and headers of a webhook and the path of its address are shown as [set].
 
 **Risk:** `destructive`
 
@@ -127,7 +127,7 @@ await corsair.formio.api.actions.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `title` | `string \| number \| null` | No | — |
 | `name` | `string \| number \| null` | No | — |
 | `priority` | `number \| string \| null` | No | — |
@@ -206,7 +206,7 @@ await corsair.formio.api.actions.getType({ formId: '6b2e05fb0dc20655197b1bb8', n
 
 `actions.list`
 
-List what a form does when an entry comes in, changes or is deleted. The open source server gives an API key no ids of actions, so _id is missing there. The password of a webhook and the path of its address are not shown.
+List what a form does when an entry comes in, changes or is deleted. The open source server gives an API key no ids of actions, so _id is missing there. The password and headers of a webhook and the path of its address are shown as [set].
 
 **Risk:** `read`
 
@@ -290,7 +290,7 @@ await corsair.formio.api.actions.listTypes({ formId: '6b2e05fb0dc20655197b1bb8' 
 
 `actions.update`
 
-Change an action. settings is replaced as a whole, the rest stays when it is not given. The password of a webhook and the path of its address are not shown.
+Change an action. settings is replaced as a whole, the rest stays when it is not given. The password and headers of a webhook and the path of its address are shown as [set].
 
 **Risk:** `destructive`
 
@@ -317,7 +317,7 @@ await corsair.formio.api.actions.update({ formId: '6b2e05fb0dc20655197b1bb8', ac
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `title` | `string \| number \| null` | No | — |
 | `name` | `string \| number \| null` | No | — |
 | `priority` | `number \| string \| null` | No | — |
@@ -342,13 +342,7 @@ Change the fields, address or access of a form that people may be using. compone
 **Risk:** `destructive`
 
 ```ts
-await corsair.formio.api.forms.configure({
-	formId: '6b2e05fb0dc20655197b1bb8',
-	submissionAccess: [{
-		type: 'create_own',
-		roles: ['000000000000000000000000'],
-	}],
-});
+await corsair.formio.api.forms.configure({ formId: '6b2e05fb0dc20655197b1bb8', display: 'wizard' });
 ```
 
 **Input**
@@ -360,8 +354,8 @@ await corsair.formio.api.forms.configure({
 | `name` | `string` | No | — |
 | `path` | `string` | No | Links to the old path stop working. |
 | `display` | `form \| wizard \| pdf` | No | — |
-| `access` | `object[]` | No | Who can read, change and delete the form itself. This is the complete list. |
-| `submissionAccess` | `object[]` | No | Who can create, read, change and delete entries. This is the complete list. |
+| `access` | `object[]` | No | Who can read, change and delete the form itself. This is the complete list: a rule that is left out is gone, so read forms.get first. |
+| `submissionAccess` | `object[]` | No | Who can create, read, change and delete entries. This is the complete list: a rule that is left out is gone, so read forms.get first. |
 | `fieldMatchAccess` | `Record<string, JsonValue>` | No | Rules that depend on the value of a field. |
 | `settings` | `Record<string, JsonValue>` | No | All settings of the form. |
 | `action` | `string` | No | Address that gets the entries in place of this server. |
@@ -398,7 +392,7 @@ await corsair.formio.api.forms.configure({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `title` | `string \| number \| null` | No | — |
 | `name` | `string \| number \| null` | No | — |
 | `path` | `string \| number \| null` | No | — |
@@ -448,7 +442,7 @@ await corsair.formio.api.forms.configure({
 
 `forms.create`
 
-Create a form or a resource that stores its entries. Every role can read its fields, and only administrators can send entries until forms.configure sets submissionAccess.
+Create a form or a resource that stores its entries. Every role can read its fields, visitors who are not signed in too, and only administrators can send entries until forms.configure sets submissionAccess.
 
 **Risk:** `write`
 
@@ -496,7 +490,7 @@ await corsair.formio.api.forms.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `title` | `string \| number \| null` | No | — |
 | `name` | `string \| number \| null` | No | — |
 | `path` | `string \| number \| null` | No | — |
@@ -546,7 +540,7 @@ await corsair.formio.api.forms.create({
 
 `forms.delete`
 
-Delete a form with all its entries and actions.
+Delete a form with all its entries and actions. It is only marked as deleted: the data stays in the database of the server.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -990,7 +984,7 @@ await corsair.formio.api.forms.saveDraft({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `title` | `string \| number \| null` | No | — |
 | `name` | `string \| number \| null` | No | — |
 | `path` | `string \| number \| null` | No | — |
@@ -1063,7 +1057,7 @@ await corsair.formio.api.forms.update({ formId: '6b2e05fb0dc20655197b1bb8', titl
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `title` | `string \| number \| null` | No | — |
 | `name` | `string \| number \| null` | No | — |
 | `path` | `string \| number \| null` | No | — |
@@ -1115,7 +1109,7 @@ await corsair.formio.api.forms.update({ formId: '6b2e05fb0dc20655197b1bb8', titl
 
 `project.export`
 
-Export all forms, resources, actions and roles as one template, without entries. The password of a webhook and the path of its address are not shown.
+Export all forms, resources, actions and roles as one template, without entries. The password and headers of a webhook and the path of its address are shown as [set].
 
 **Risk:** `read`
 
@@ -1146,7 +1140,7 @@ await corsair.formio.api.project.export({});
 
 `project.import`
 
-Put forms, resources, actions and roles from a template on the server. Those with the same name are overwritten, with their fields and access.
+Put forms, resources, actions and roles from a template on the server. Those with the same name or path are overwritten, with their fields and access. Each form in the template loses all actions it has on the server, and only those in actions come back: emails, webhooks, and Save Submission, without which a form takes entries and stores nothing. A webhook needs its real address, which project.export hides.
 
 **Risk:** `destructive`
 
@@ -1158,7 +1152,17 @@ await corsair.formio.api.project.import({
 		name: 'export',
 		roles: {},
 		resources: {},
-		actions: {},
+		actions: {
+			'feedback:save': {
+				title: 'Save Submission',
+				name: 'save',
+				form: 'feedback',
+				handler: ['before'],
+				method: ['create', 'update'],
+				priority: 10,
+				settings: {},
+			},
+		},
 		forms: {
 			feedback: {
 				title: 'Feedback',
@@ -1177,6 +1181,7 @@ await corsair.formio.api.project.import({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `template` | `object` | Yes | — |
+| `withoutSaving` | `boolean` | No | Has to be true when a form in the template has no Save Submission action, so that it stores nothing. |
 
 <AccordionGroup>
 <Accordion title="template full type">
@@ -1264,7 +1269,7 @@ await corsair.formio.api.roles.create({ title: 'Editor', description: 'Edits for
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `title` | `string \| number \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
 | `default` | `boolean \| number \| string \| null` | No | — |
@@ -1412,7 +1417,7 @@ await corsair.formio.api.roles.update({ roleId: '6b2e05fb0dc20655197b1bee', desc
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `title` | `string \| number \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
 | `default` | `boolean \| number \| string \| null` | No | — |
@@ -1465,7 +1470,7 @@ await corsair.formio.api.submissions.check({
 
 `submissions.create`
 
-Add an entry to a form that only stores its entries. A form that also sends messages, gives roles or holds passwords is refused, see submissions.submit. A field the form does not have is refused.
+Add an entry to a form that only stores its entries. A form that also sends messages, gives roles, or holds passwords or another form is refused, see submissions.submit. A field the form does not have is refused.
 
 **Risk:** `write`
 
@@ -1490,7 +1495,7 @@ await corsair.formio.api.submissions.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `form` | `string \| number \| null` | No | — |
 | `created` | `string \| number \| null` | No | — |
 | `modified` | `string \| number \| null` | No | — |
@@ -1583,7 +1588,7 @@ await corsair.formio.api.submissions.createMany({
 
 `submissions.delete`
 
-Delete an entry. Actions of the form that listen to deletions run.
+Delete an entry. Actions of the form that listen to deletions run. It is only marked as deleted: the data stays in the database of the server.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1600,7 +1605,7 @@ await corsair.formio.api.submissions.delete({ formId: '6b2e05fb0dc20655197b1bb8'
 
 
 
-**Output:** _empty object_
+**Output:** `null`
 
 
 ---
@@ -1609,7 +1614,7 @@ await corsair.formio.api.submissions.delete({ formId: '6b2e05fb0dc20655197b1bb8'
 
 `submissions.deleteAll`
 
-Delete every entry of a form. The form stays.
+Delete every entry of a form. The form stays. It is only marked as deleted: the data stays in the database of the server.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1625,7 +1630,7 @@ await corsair.formio.api.submissions.deleteAll({ formId: '6b2e05fb0dc20655197b1b
 
 
 
-**Output:** _empty object_
+**Output:** `null`
 
 
 ---
@@ -1813,7 +1818,7 @@ await corsair.formio.api.submissions.listVersions({ formId: '6b2e05fb0dc20655197
 
 `submissions.replace`
 
-Replace all values of an entry. A value that is not given is lost. The actions of the form run: emails, webhooks, roles, sign-ins and copies into other resources. It also sets who owns an entry and who can use it.
+Replace all values of an entry. A value that is not given is lost. The actions of the form run, and those of forms nested in it: emails, webhooks, roles, sign-ins and copies into other resources. On the open source server an API key gets a 401 for a form that saves another one with it, and nothing is stored. It also sets who owns an entry and who can use it.
 
 **Risk:** `destructive`
 
@@ -1835,7 +1840,7 @@ await corsair.formio.api.submissions.replace({
 | `metadata` | `Record<string, JsonValue>` | No | All own values beside the entry. |
 | `owner` | `string` | No | — |
 | `access` | `Record<string, JsonValue>[]` | No | — |
-| `roles` | `string[]` | No | Roles the account keeps. Others are taken away, and new ones can not be added here. |
+| `roles` | `string[]` | No | Roles the account keeps. Others are taken away, and new ones can not be added here. The server ignores an empty list, so the last role can not be taken away. |
 
 
 
@@ -1843,7 +1848,7 @@ await corsair.formio.api.submissions.replace({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `form` | `string \| number \| null` | No | — |
 | `created` | `string \| number \| null` | No | — |
 | `modified` | `string \| number \| null` | No | — |
@@ -1861,7 +1866,7 @@ await corsair.formio.api.submissions.replace({
 
 `submissions.replaceMany`
 
-Replace all values of many entries, and add those whose _id is new or missing. A value that is not given is lost. Those that fail the rules of the form are listed under failures.
+Replace all values of many entries, and add those whose _id is new or missing. A value that is not given is lost. Those that fail the rules of the form are listed under failures. Actions that run before an entry is saved do run, those after it do not.
 
 **Risk:** `destructive`
 
@@ -1949,7 +1954,7 @@ await corsair.formio.api.submissions.replaceMany({
 
 `submissions.submit`
 
-Send an entry in as a visitor would. The actions of the form run: emails, webhooks, roles, sign-ins and copies into other resources. Use it for accounts too, whose password goes in data.
+Send an entry in as a visitor would. The actions of the form run, and those of forms nested in it: emails, webhooks, roles, sign-ins and copies into other resources. On the open source server an API key gets a 401 for a form that saves another one with it, and nothing is stored. Use it for accounts too, whose password goes in data. When the form has no Save Submission action, nothing is stored and the answer has no _id.
 
 **Risk:** `destructive`
 
@@ -1984,7 +1989,7 @@ await corsair.formio.api.submissions.submit({
 | `roles` | `(string \| number)[] \| null` | No | — |
 | `access` | `Record<string, JsonValue>[] \| null` | No | — |
 | `metadata` | `Record<string, JsonValue> \| null` | No | — |
-| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
 
 
 
@@ -1994,7 +1999,7 @@ await corsair.formio.api.submissions.submit({
 
 `submissions.update`
 
-Change values of an entry on a form that only stores its entries. Other values stay. A form that also sends messages or holds passwords is refused, see submissions.replace.
+Change values of an entry on a form that only stores its entries. Other values stay, also those beside a given field of a container. A grid or a list is replaced as a whole, so give all its rows. A form that also sends messages, or holds passwords or another form, is refused, see submissions.replace.
 
 **Risk:** `write`
 
@@ -2020,7 +2025,7 @@ await corsair.formio.api.submissions.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `_id` | `string \| number \| null` | No | — |
+| `_id` | `string \| number` | Yes | — |
 | `form` | `string \| number \| null` | No | — |
 | `created` | `string \| number \| null` | No | — |
 | `modified` | `string \| number \| null` | No | — |
