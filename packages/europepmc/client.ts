@@ -11,6 +11,8 @@ export type Request = {
 	file?: string;
 	/** The keys that lead to a value every real record has. Europe PMC answers an unknown ID with an empty one. */
 	must?: [string, string];
+	/** Puts a reply that is a bare list under this name. */
+	wrap?: string;
 };
 
 const base = 'https://www.ebi.ac.uk/europepmc';
@@ -72,11 +74,13 @@ export async function request({
 	body,
 	file,
 	must,
+	wrap,
 }: Request): Promise<unknown> {
 	const url = new URL(base + path);
 	for (const [name, value] of Object.entries(query))
 		if (value !== undefined) url.searchParams.set(name, String(value));
 	const method = body ? 'POST' : 'GET';
+	const signal = AbortSignal.timeout(60_000);
 	let response: Response;
 	let bytes: Buffer;
 	try {
@@ -90,11 +94,15 @@ export async function request({
 			},
 			credentials: 'omit',
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal,
 		});
 		bytes = await read(response);
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
+		if (signal.aborted)
+			throw new Error(
+				'Europe PMC did not answer within 60 seconds. Ask for a smaller page or a narrower search.',
+			);
 		throw new Error('Could not reach Europe PMC. Try again in a moment.');
 	}
 	const refused = (status: number) =>
@@ -127,5 +135,5 @@ export async function request({
 		if ('errCode' in reply) throw refused(400);
 		if (must && !at(reply, must)) throw refused(404);
 	}
-	return reply;
+	return wrap && Array.isArray(reply) ? { [wrap]: reply } : reply;
 }

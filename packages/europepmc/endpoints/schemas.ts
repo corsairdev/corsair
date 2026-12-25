@@ -405,7 +405,7 @@ const AnnotatedAnnotations = z.looseObject({
 	subType: z.string().nullish(),
 	conceptId: z.string().nullish(),
 });
-export const Annotated = z.looseObject({
+const Annotated = z.looseObject({
 	source: z.string().nullish(),
 	extId: z.string().nullish(),
 	pmcid: z.string().nullish(),
@@ -491,8 +491,14 @@ export const StatusPage = z.looseObject({
 		StatusPageArticlesWithStatusUpdate.array().nullish(),
 });
 const SearchTerm = z.looseObject({ term: z.string() });
-const total = { version: z.string().nullish(), hitCount: z.number().nullish() };
+const note = z.string().optional();
+const total = {
+	note,
+	version: z.string().nullish(),
+	hitCount: z.number().nullish(),
+};
 export const ArticlePage = z.looseObject({
+	note,
 	hitCount: z.number(),
 	nextCursorMark: z.string().nullish(),
 	nextPageUrl: z.string().nullish(),
@@ -522,18 +528,28 @@ export const ExternalLinkPage = z.looseObject({
 	providers: z.looseObject({ provider: LinkProviderGroup.array() }).nullish(),
 });
 export const ReviewList = z.looseObject({
+	note,
 	evaluationList: z.looseObject({ evaluation: Review.array() }),
 });
-export const CountPage = z.looseObject({ profileList: Counts });
+export const CountPage = z.looseObject({ note, profileList: Counts });
 export const FieldPage = z.looseObject({
 	searchTermList: z.looseObject({ searchTerms: SearchTerm.array() }),
 });
+export const AnnotatedArticles = z.looseObject({
+	articles: Annotated.array(),
+	missing: z
+		.looseObject({ source: z.string(), id: z.string() })
+		.array()
+		.default([]),
+});
 export const AnnotationPage = z.looseObject({
+	note,
 	nextCursorMark: z.number(),
 	cursorMark: z.number().nullish(),
 	articles: Annotated.array(),
 });
 export const GrantPage = z.looseObject({
+	note,
 	HitCount: z.string(),
 	Request: z.looseObject({ Page: z.string().nullish() }).nullish(),
 	RecordList: z.looseObject({

@@ -2,8 +2,9 @@ import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import { segment } from '../client';
 import { operation } from './operation';
+import { articleProblem, grantProblem, queryWith } from './queries';
 import {
-	Annotated,
+	AnnotatedArticles,
 	AnnotationPage,
 	ArticlePage,
 	Citations,
@@ -61,16 +62,26 @@ const annotationType = z.enum([
 	'Sample-Material',
 	'Transcription factor - Target gene',
 ]);
+type Status = z.output<typeof StatusPage>;
+/** The links come as "nullMED/123". This gives the record's source and ID, as the other operations take them. */
+const withLinkedIds = (reply: Status): Status => ({
+	...reply,
+	articlesWithStatusUpdate: reply.articlesWithStatusUpdate?.map((article) => ({
+		...article,
+		links: article.links?.map(({ href, ...link }) => {
+			const [, source, id] = /^null([A-Z]+)\/(.+)$/.exec(href ?? '') ?? [];
+			return source && id ? { ...link, source, id } : { ...link, href };
+		}),
+	})),
+});
 
 const operations = {
 	'articles.search': operation(
-		'Search papers, preprints, patents and theses. Returns the first page and a cursor for the next.',
+		'Search papers, preprints, patents and theses. `hitCount` is the total, and a page without nextCursorMark is the last.',
 		z.strictObject({
-			query: words
-				.max(1500)
-				.describe(
-					'Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Join them with AND, OR and NOT. reference.listFields names all fields.',
-				),
+			query: queryWith(articleProblem).describe(
+				'Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Write AND, OR, NOT and the TO of a range in capitals. Dates are 2024, 2024-05 or 2024-05-31. Flags take Y or N. reference.listFields names all fields.',
+			),
 			detail: z
 				.enum(['idlist', 'lite', 'core'])
 				.default('lite')
@@ -92,7 +103,7 @@ const operations = {
 				)
 				.optional()
 				.describe(
-					'Order, such as CITED desc, P_PDATE_D desc (date of publication), FIRST_IDATE_D desc (date added) or AUTH_FIRST asc. The default is relevance.',
+					'Order, such as CITED desc, P_PDATE_D desc (date of publication), FIRST_IDATE_D desc (date added) or AUTH_FIRST asc. The names that end in _D only sort: in a query, use P_PDATE and FIRST_IDATE. The default is relevance.',
 				),
 			cursor: words
 				.optional()
@@ -120,6 +131,13 @@ const operations = {
 				format: 'json',
 			},
 		}),
+		(reply) =>
+			reply.hitCount === 0
+				? {
+						...reply,
+						note: 'Nothing matched. Check the spelling, and try fewer words or synonyms: true.',
+					}
+				: reply,
 	),
 	'articles.get': operation(
 		'Read one record in full: abstract, authors with affiliations, journal, grants, MeSH terms, licence, and links to the full text.',
@@ -161,9 +179,16 @@ const operations = {
 			path: `/webservices/rest/${a.source}/${segment(a.id)}/references`,
 			query: { page: a.page, pageSize: a.page_size, format: 'json' },
 		}),
+		(reply) =>
+			reply.hitCount === 0
+				? {
+						...reply,
+						note: 'Nothing is listed. Europe PMC says the same for an ID that does not exist: check it with articles.get.',
+					}
+				: reply,
 	),
 	'articles.listCitations': operation(
-		'List the papers that cite one.',
+		'List the papers that cite one, as far as Europe PMC knows them. `hitCount` is the total.',
 		z.strictObject({
 			source: source.describe(
 				'Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines.',
@@ -185,9 +210,16 @@ const operations = {
 			path: `/webservices/rest/${a.source}/${segment(a.id)}/citations`,
 			query: { page: a.page, pageSize: a.page_size, format: 'json' },
 		}),
+		(reply) =>
+			reply.hitCount === 0
+				? {
+						...reply,
+						note: 'Nothing is listed. Europe PMC says the same for an ID that does not exist: check it with articles.get.',
+					}
+				: reply,
 	),
 	'articles.listDataLinks': operation(
-		'List data and records linked to a paper: clinical trials, protein structures, sequences, press releases and more. Without a category it returns every category that has links.',
+		'List data and records linked to a paper: clinical trials, protein structures, sequences, press releases and more. Without a category it returns every category that has links. Dates in the reply are written DD-MM-YYYY.',
 		z.strictObject({
 			source: source.describe(
 				'Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines.',
@@ -198,7 +230,7 @@ const operations = {
 			category: words
 				.optional()
 				.describe(
-					'Only this category, by the name in the reply, such as Clinical Trials.',
+					'Only this category, by the name in the reply, such as Clinical Trials. Capitals count.',
 				),
 			obtained_by: z
 				.enum(['tm_accession', 'tm_term', 'ext_links', 'submission'])
@@ -244,6 +276,13 @@ const operations = {
 				format: 'json',
 			},
 		}),
+		(reply) =>
+			reply.hitCount === 0
+				? {
+						...reply,
+						note: 'Nothing is listed. A category has to be written as in the reply without one, capitals included. Europe PMC also says this for an ID that does not exist: check it with articles.get.',
+					}
+				: reply,
 	),
 	'articles.listExternalLinks': operation(
 		'List links that outside providers added to a paper, such as Altmetric or a university repository. The reply counts them by provider.',
@@ -278,6 +317,13 @@ const operations = {
 				format: 'json',
 			},
 		}),
+		(reply) =>
+			reply.hitCount === 0
+				? {
+						...reply,
+						note: 'Nothing is listed. Europe PMC says the same for an ID that does not exist: check it with articles.get.',
+					}
+				: reply,
 	),
 	'articles.listReviews': operation(
 		'List peer reviews and other evaluations of a preprint. Find reviewed preprints with HAS_VERSION_EVALUATIONS:Y in articles.search.',
@@ -294,15 +340,20 @@ const operations = {
 			path: `/webservices/rest/evaluations/${source}/${segment(id)}`,
 			query: { format: 'json' },
 		}),
+		(reply) =>
+			reply.evaluationList.evaluation.length === 0
+				? {
+						...reply,
+						note: 'Nothing is listed. Europe PMC says the same for an ID that does not exist: check it with articles.get.',
+					}
+				: reply,
 	),
 	'articles.count': operation(
 		'Count the records that match a search, by source, publication type and subset.',
 		z.strictObject({
-			query: words
-				.max(1500)
-				.describe(
-					'Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Join them with AND, OR and NOT. reference.listFields names all fields.',
-				),
+			query: queryWith(articleProblem).describe(
+				'Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Write AND, OR, NOT and the TO of a range in capitals. Dates are 2024, 2024-05 or 2024-05-31. Flags take Y or N. reference.listFields names all fields.',
+			),
 			by: z
 				.enum(['source', 'pub_type', 'all'])
 				.default('all')
@@ -319,9 +370,22 @@ const operations = {
 			path: '/webservices/rest/profile',
 			query: { query, profiletype: by, synonym: synonyms, format: 'json' },
 		}),
+		(reply) =>
+			[
+				reply.profileList.source,
+				reply.profileList.pubType,
+				reply.profileList.subset,
+			]
+				.flat()
+				.every((group) => !group?.count)
+				? {
+						...reply,
+						note: 'Nothing matched. Check the spelling, and try fewer words or synonyms: true.',
+					}
+				: reply,
 	),
 	'articles.checkStatus': operation(
-		'Check up to 1000 records for changes after publication: retractions, newer versions, and preprints that were published in a journal.',
+		'Check up to 1000 records for changes after publication: retractions, newer versions, and preprints that were published in a journal. `articlesNotFound` holds the records that do not exist. A retracted paper has the status RETRACTED. The notice about it is a record of its own without a status.',
 		z.strictObject({
 			articles: z
 				.strictObject({ source, id })
@@ -338,6 +402,7 @@ const operations = {
 				ids: articles.map(({ source, id }) => ({ src: source, extId: id })),
 			},
 		}),
+		withLinkedIds,
 	),
 	'articles.getFullText': operation(
 		'Download the full text of an open access paper as a JATS XML file. Papers with isOpenAccess Y in articles.search have one.',
@@ -382,7 +447,7 @@ const operations = {
 		() => ({ path: '/webservices/rest/fields', query: { format: 'json' } }),
 	),
 	'annotations.list': operation(
-		'List the genes, diseases, chemicals, organisms and other things that text mining found in up to 8 papers, each with the words around it.',
+		'List the genes, diseases, chemicals, organisms and other things that text mining found in up to 8 papers, each with the words around it. `missing` names the papers without any: they do not exist, or text mining did not cover them.',
 		z.strictObject({
 			articles: z
 				.strictObject({ source, id })
@@ -404,7 +469,7 @@ const operations = {
 				.optional()
 				.describe('Only what this group found, such as Europe PMC.'),
 		}),
-		Annotated.array(),
+		AnnotatedArticles,
 		({ articles, ...query }) => ({
 			path: '/annotations_api/annotationsByArticleIds',
 			query: {
@@ -414,6 +479,16 @@ const operations = {
 				...query,
 				format: 'JSON',
 			},
+			wrap: 'articles',
+		}),
+		(reply, { articles }) => ({
+			...reply,
+			missing: articles.filter(
+				({ source, id }) =>
+					!reply.articles.some(
+						(found) => found.source === source && found.extId === id,
+					),
+			),
 		}),
 	),
 	'annotations.findByEntity': operation(
@@ -451,6 +526,13 @@ const operations = {
 				format: 'JSON',
 			},
 		}),
+		(reply, a) =>
+			reply.articles.length === 0 && !a.cursor
+				? {
+						...reply,
+						note: 'No paper was found. Try the full name or another spelling, or use articles.search, which also reads the whole text.',
+					}
+				: reply,
 	),
 	'annotations.findByRelationship': operation(
 		'Find papers that state a relationship between two things, such as a gene and a disease.',
@@ -489,16 +571,20 @@ const operations = {
 				format: 'JSON',
 			},
 		}),
+		(reply, a) =>
+			reply.articles.length === 0 && !a.cursor
+				? {
+						...reply,
+						note: 'No paper was found. Try the full name or another spelling, or use articles.search, which also reads the whole text.',
+					}
+				: reply,
 	),
 	'grants.search': operation(
-		'Search grants of the funders behind Europe PMC, such as Wellcome, the ERC and the UK research councils: title, abstract, investigator, institution, amount and dates.',
+		'Search grants of the funders behind Europe PMC, such as Wellcome, the ERC and the UK research councils: title, abstract, investigator, institution, amount and dates. `HitCount` is the total.',
 		z.strictObject({
-			query: words
-				.max(1500)
-				.refine((text) => !text.includes('&'), 'leave out the & sign')
-				.describe(
-					'Words, or fields such as pi:"Smith" (investigator), ga:"Wellcome Trust" (funder), gid:203141 (grant ID), title:malaria, aff:Oxford, active_date:2024. Separate them with spaces.',
-				),
+			query: queryWith(grantProblem).describe(
+				'Words, or fields such as pi:"Smith" (investigator), ga:"Wellcome Trust" (funder), gid:203141 (grant ID), title:malaria, aff:Oxford, active_date:2024 or 2024-05-31, kw:cancer, abstract:vaccine, doi:10.35802/203141. All words have to match. OR in capitals works, NOT does not. A funder needs its full name, or a short one it uses, such as ERC.',
+			),
 			page: z
 				.number()
 				.int()
@@ -510,6 +596,13 @@ const operations = {
 		({ query, page }) => ({
 			path: `/GristAPI/rest/get/query=${encodeURIComponent(query)}&resultType=core&format=json&page=${page}`,
 		}),
+		(reply) =>
+			reply.HitCount === '0'
+				? {
+						...reply,
+						note: 'Nothing matched. All words have to match, and a funder needs its full name, such as ga:"Wellcome Trust".',
+					}
+				: reply,
 	),
 };
 
