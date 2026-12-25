@@ -85,6 +85,42 @@ it('tells where a new record is', async () => {
 	});
 });
 
+it('gives the place of a new record also without a body or an answer', async () => {
+	const location = 'https://api.gandi.net/v5/domain/domains/a.com/hosts/ns1';
+	const headers = { Location: location };
+	mock.mockResolvedValueOnce(new Response(null, { status: 202, headers }));
+	const glue = { domain: 'a.com', name: 'ns1', ips: ['192.0.2.1'] };
+	expect(await app.glueRecords.create(glue)).toEqual({ location });
+	mock.mockResolvedValueOnce(Response.json(done, { status: 202, headers }));
+	expect(await app.glueRecords.create(glue)).toEqual({ ...done, location });
+	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	expect(await app.glueRecords.create(glue)).toBeNull();
+	// This request has no body of its own.
+	mock.mockResolvedValueOnce(
+		Response.json({ id: 't1' }, { status: 201, headers }),
+	);
+	expect(await app.tsigKeys.create({})).toEqual({ id: 't1', location });
+});
+
+it('takes the environment from where the token is', async () => {
+	const build = async (keys: object) =>
+		JSON.parse(
+			String(
+				await gandi({ key: 'own', environment: 'sandbox' }).keyBuilder!(
+					// Only the parts the key builder reads.
+					{ tenantId: 'default', hasExplicitAccount: false, keys } as never,
+					'endpoint',
+				),
+			),
+		);
+	const own = { key: 'own', environment: 'sandbox' };
+	expect(await build({})).toEqual(own);
+	expect(await build({ get_api_key: async () => 'stored' })).toEqual({
+		key: 'stored',
+	});
+	expect(await build({ get_environment: async () => 'live' })).toEqual(own);
+});
+
 it('reads the redirect of a finished order as done', async () => {
 	mock.mockResolvedValueOnce(
 		new Response(null, {

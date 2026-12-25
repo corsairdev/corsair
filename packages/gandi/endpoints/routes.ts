@@ -1513,7 +1513,8 @@ export const routes = {
 		method: 'GET',
 		path: '/simplehosting/instances/{instance_id}/usage',
 		riskLevel: 'read',
-		description: 'See how much memory, storage and requests an instance uses.',
+		description:
+			'See how much disk space an instance has and how much it uses.',
 	},
 	'hostingSites.list': {
 		method: 'GET',

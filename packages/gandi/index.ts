@@ -97,14 +97,15 @@ export function gandi<const T extends GandiPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const stored = await storedValue(() => ctx.keys?.get_api_key?.());
+			// Everything comes from where the key is, so it belongs to one account.
+			const own = fallback && stored === undefined ? options : undefined;
+			const key = stored ?? own?.key;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('gandi', 'api_key');
-			const environment =
-				(await storedValue(() => ctx.keys?.get_environment?.())) ??
-				(fallback ? options.environment : undefined);
+			const environment = own
+				? own.environment
+				: await storedValue(() => ctx.keys?.get_environment?.());
 			if (environment && /[^!-~]/.test(environment))
 				throw new AuthMissingError('gandi', 'environment');
 			return JSON.stringify({ key, environment });

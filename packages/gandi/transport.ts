@@ -321,7 +321,11 @@ export async function run(
 		checked(parse(text));
 		return text;
 	}
-	if (route.empty && !text.trim()) return null;
+	const place =
+		response.headers.get('Location') ??
+		response.headers.get('Content-Location');
+	if (route.empty && !text.trim())
+		return route.method === 'POST' && place ? { location: place } : null;
 	const data = parse(text);
 	if (data === undefined)
 		throw new Error(
@@ -329,12 +333,9 @@ export async function run(
 				? `Gandi accepted ${id}, but its reply could not be read.${warning}`
 				: `Gandi ${id}: the answer was not JSON.`,
 		);
-	const place =
-		response.headers.get('Location') ??
-		response.headers.get('Content-Location');
 	const found = checked(data);
 	if (
-		!route.body ||
+		route.method === 'GET' ||
 		!place ||
 		!found ||
 		typeof found !== 'object' ||

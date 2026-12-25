@@ -17,6 +17,16 @@ const contact = {
 
 test.each([
 	['dnsRecords.replace', { ...one, rrset_values: ['192.0.2.1'] }],
+	// The same record with a value, so the refusal below is about the empty list.
+	[
+		'dnsRecords.replaceAll',
+		{
+			...at,
+			items: [
+				{ rrset_name: 'www', rrset_type: 'A', rrset_values: ['192.0.2.1'] },
+			],
+		},
+	],
 	['dnsRecords.changeValues', { ...one, add_rrset_values: ['192.0.2.1'] }],
 	['domains.register', { ...at, owner: contact, duration: 1 }],
 	['domains.updateTags', { domain: 'a.com', add: ['a'], remove: [] }],
@@ -37,7 +47,10 @@ test.each([
 	['dnsRecords.replaceAll', { ...at, items: [] }],
 	[
 		'dnsRecords.replaceAll',
-		{ ...at, items: [{ ...one, fqdn: undefined, rrset_values: [] }] },
+		{
+			...at,
+			items: [{ rrset_name: 'www', rrset_type: 'A', rrset_values: [] }],
+		},
 	],
 	['dnsRecords.replaceByName', { ...at, rrset_name: 'www', items: [] }],
 	['dnsRecords.replace', { ...one, rrset_values: [] }],

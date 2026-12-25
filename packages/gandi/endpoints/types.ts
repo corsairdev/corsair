@@ -2607,7 +2607,7 @@ export const gandiEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'To search for a domain pattern. This parameter can be used more than once. You can also use special characters ? and for pattern matching filters. ? represents a single character search and means at least one character. For example, fo?.com will find foo.com but not foobar.com and fo.com will find foo.com and foobar.com.',
+				'To search for a domain pattern. This parameter can be used more than once. You can also use special characters ? and * for pattern matching filters. ? represents a single character search and * means at least one character. For example, fo?.com will find foo.com but not foobar.com and fo*.com will find foo.com and foobar.com.',
 			),
 		zone_id: z
 			.string()
@@ -4693,7 +4693,7 @@ export const gandiEndpointOutputSchemas = {
 	'dnssecKeys.replaceAll': z.looseObject({ message: text }),
 	'dnssecKeys.delete': z.looseObject({ message: text }),
 	'glueRecords.list': z.array(domainsDomainHostInfoReply),
-	'glueRecords.create': z.null(),
+	'glueRecords.create': z.looseObject({ location: text.nullish() }).nullable(),
 	'glueRecords.get': z.looseObject({
 		fqdn: text.nullish(),
 		fqdn_unicode: text.nullish(),
@@ -4736,7 +4736,7 @@ export const gandiEndpointOutputSchemas = {
 	'domains.removeTags': z.looseObject({ message: text }),
 	'domains.setTransferLock': z.looseObject({ message: text }),
 	'webRedirects.list': z.array(domainsWebredirInfoReply),
-	'webRedirects.create': z.null(),
+	'webRedirects.create': z.looseObject({ location: text.nullish() }).nullable(),
 	'webRedirects.get': domainsWebredirInfoReply,
 	'webRedirects.update': z.looseObject({ message: text }),
 	'webRedirects.delete': z.looseObject({ message: text }),

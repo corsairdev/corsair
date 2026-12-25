@@ -96,6 +96,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					body: undefined,
 				},
 				error.message,
+				{ retryAfter: error.retryAfter },
 			);
 		throw error;
 	}
