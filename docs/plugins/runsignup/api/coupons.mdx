@@ -1,0 +1,179 @@
+---
+title: "RunSignup API: Coupons"
+sidebarTitle: "Coupons"
+description: "RunSignup API reference for Coupons: 2 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`coupons.list`
+
+List the coupons of a race.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.coupons.list({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `page` | `number` | No | Page number to get. Default: 1. |
+| `results_per_page` | `number` | No | Number of results per page. Default: 50. |
+| `coupon_code` | `string` | No | Search by coupon code. |
+| `currently_available_only` | `T \| F` | No | Only include coupons that are currently available based on date. Default: F. |
+| `created_since` | `string` | No | Searches for coupons created since the given date. |
+| `created_on_or_before` | `string` | No | Searches for coupons created on or before the given date. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## save
+
+`coupons.save`
+
+Add up to 100 coupons, or edit them by coupon_id. People can use them from start_date on. RunSignup does not say what an edit does with fields you leave out, so send the whole coupon.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.coupons.save({
+	race_id: 1234,
+	coupons: [{
+		coupon_id: null,
+		coupon_code: 'abc',
+		percentage: 25,
+		fixed_discount_in_cents: 0,
+		discount_type: 'O',
+		start_date: '2015-01-01 00:00:00',
+		end_date: '2015-01-31 23:59:59',
+		applies_to_race_fee: 'T',
+		exclude_event_cost: 'F',
+		applies_to_giveaway: 'F',
+		applies_to_addons: 'F',
+		applies_to_club_membership_discounts: 'F',
+		applies_to_race_memberships: 'F',
+		applies_to_group_setup_fees: 'F',
+		applies_to_group_special_event_costs: 'F',
+		applies_to_age_based_pricing: 'F',
+		applies_to_multi_person_pricing: 'F',
+		applies_to_extra_fee: 'F',
+		applies_with_multi_event_discount: 'F',
+		applies_to_shipping_charges: 'F',
+		applies_to_store: 'F',
+		new_customer_only: 'F',
+		minimum_amount_in_cents: 2000,
+		minimum_donation_amount_in_cents: 500,
+		limit_per_customer: 1,
+		max_uses: 10,
+		max_num_race_registrants: 10,
+		max_events_per_registration: 2,
+		event_specific: 'F',
+		applicable_event_ids: [],
+		coupon_notes: null,
+		tags: [],
+	}, {
+		coupon_id: 12345,
+		coupon_code: 'xyz',
+		percentage: null,
+		fixed_discount_in_cents: 500,
+		discount_type: 'O',
+		start_date: '2015-01-01 00:00:00',
+		end_date: null,
+		applies_to_race_fee: 'T',
+		exclude_event_cost: 'F',
+		applies_to_giveaway: 'F',
+		applies_to_addons: 'F',
+		applies_to_club_membership_discounts: 'F',
+		applies_to_race_memberships: 'F',
+		applies_to_group_setup_fees: 'F',
+		applies_to_group_special_event_costs: 'F',
+		applies_to_age_based_pricing: 'F',
+		applies_to_multi_person_pricing: 'F',
+		applies_to_extra_fee: 'F',
+		applies_with_multi_event_discount: 'F',
+		applies_to_shipping_charges: 'F',
+		applies_to_store: 'F',
+		new_customer_only: 'T',
+		minimum_amount_in_cents: 0,
+		minimum_donation_amount_in_cents: null,
+		limit_per_customer: null,
+		max_uses: null,
+		max_num_race_registrants: null,
+		max_events_per_registration: null,
+		event_specific: 'T',
+		applicable_event_ids: [123, 456],
+		coupon_notes: 'This coupons only applies to certain events.',
+		tags: ['tag1', 'tag2'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `coupons` | `object[]` | Yes | discount_type is O for the whole order, R for each registrant, or E for each registrant and event. percentage is a whole number, fixed_discount_in_cents is cents. Dates are in Eastern Time. |
+
+<AccordionGroup>
+<Accordion title="coupons full type">
+
+```text
+{
+  coupon_id?: string | number | null,
+  coupon_code?: string | null,
+  percentage?: number | null,
+  fixed_discount_in_cents?: number | null,
+  discount_type?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  applies_to_race_fee?: T | F | null,
+  exclude_event_cost?: T | F | null,
+  applies_to_giveaway?: T | F | null,
+  applies_to_addons?: T | F | null,
+  applies_to_club_membership_discounts?: T | F | null,
+  applies_to_race_memberships?: T | F | null,
+  applies_to_group_setup_fees?: T | F | null,
+  applies_to_group_special_event_costs?: T | F | null,
+  applies_to_age_based_pricing?: T | F | null,
+  applies_to_multi_person_pricing?: T | F | null,
+  applies_to_extra_fee?: T | F | null,
+  applies_with_multi_event_discount?: T | F | null,
+  applies_to_shipping_charges?: T | F | null,
+  applies_to_store?: T | F | null,
+  new_customer_only?: T | F | null,
+  minimum_amount_in_cents?: number | null,
+  minimum_donation_amount_in_cents?: number | null,
+  limit_per_customer?: number | null,
+  max_uses?: number | null,
+  max_num_race_registrants?: number | null,
+  max_events_per_registration?: number | null,
+  event_specific?: T | F | null,
+  applicable_event_ids?: (string | number)[] | null,
+  coupon_notes?: string | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

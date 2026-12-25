@@ -1,0 +1,167 @@
+---
+title: "RunSignup plugin"
+sidebarTitle: "Overview"
+description: "Run races on RunSignup: find races, manage participants, bibs, divisions, corrals, teams, coupons, questions and registration periods, post results, and read donations, fundraisers, volunteers and store purchases."
+---
+
+Use **RunSignup** through Corsair: one client, typed API calls.
+
+RunSignup is connected with OAuth. Sign in to RunSignup, open https://runsignup.com/Profile/OAuth2/DeveloperGuide and register an app with your redirect address. You get a client ID and a client secret. The plugin acts as the person who signs in, so race operations need a race director, timer or partner account.
+
+Start with races.list or races.get. A race holds events, and most operations take a race_id and an event_id. A race_event_days_id stands for all events of one year. result sets come from resultSets.list.
+
+From January 2027 RunSignup wants the token and password of an API caller registration (https://runsignup.com/API/ApiKeys) with every call. Give them as callerToken and callerSecret. The sign-in still decides what you can see.
+
+Yes and no are T and F. Event times are in the time zone of the race, other times in Eastern Time. Fields ending in _in_cents are cents, and other amounts are dollars as text, such as $55.00.
+
+Lists come in pages: give page and results_per_page or num, and go on until a page is not full. RunSignup allows two calls at a time, so the plugin queues the others.
+
+RunSignup has no webhooks. For changes, ask participants.list for modified_after_timestamp.
+
+[RunSignup API reference](https://runsignup.com/API/methods)
+
+**What you get:**
+
+- 108 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/runsignup better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/runsignup better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/runsignup better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/runsignup better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { runsignup } from '@corsair-dev/runsignup';
+
+export const corsair = createCorsair({
+	plugins: [
+		runsignup({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Sign in to RunSignup, open https://runsignup.com/Profile/OAuth2/DeveloperGuide and register an app with your redirect address. Save its client ID and client secret. If you registered as an API caller, save that token and password as caller_token and caller_secret too: RunSignup needs them from January 2027.
+
+```ts
+runsignup({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for runsignup. Until both are enabled, use your own OAuth app.
+
+```ts
+runsignup({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'runsignup',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find races near a city**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.runsignup.api.races.list({
+	city: 'Philadelphia',
+	state: 'PA',
+	start_date: '2027-03-01',
+	end_date: '2027-05-31',
+});
+```
+
+
+**Give two runners their bib numbers**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.runsignup.api.participants.assignBibs({
+	race_id: 1234,
+	event_id: 5678,
+	assignments: [{ registration_id: 123, bib_num: 1 }, { registration_id: 456, bib_num: 2 }],
+});
+```
+
+
+See the full list on the [API](/plugins/runsignup/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/runsignup/api">
+    Every `runsignup.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

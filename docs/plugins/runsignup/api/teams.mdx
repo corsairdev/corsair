@@ -1,0 +1,354 @@
+---
+title: "RunSignup API: Teams"
+sidebarTitle: "Teams"
+description: "RunSignup API reference for Teams: 7 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignBibs
+
+`teams.assignBibs`
+
+Give teams their bib numbers.
+
+**Risk:** `write`
+
+```ts
+await corsair.runsignup.api.teams.assignBibs({
+	race_id: 1234,
+	event_id: 5678,
+	assignments: [{ race_group_id: '123', bib_num: 1 }, { race_group_id: '456', bib_num: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `assignments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assignments full type">
+
+```text
+{
+  race_group_id?: string | number | null,
+  bib_num?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`teams.list`
+
+List the teams and groups of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.teams.list({ race_id: 1234, event_id: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | Id of event or list of event ids separated by commas. |
+| `modified_since` | `number` | No | Get teams modified on or after a given time. If set, groups are returned in order of last modified date. Otherwise, by group name. In seconds. |
+| `page` | `number` | No | Page number to get. Default: 1. |
+| `results_per_page` | `number` | No | Number of results per page. Default: 50. |
+| `include_group_sizes` | `T \| F` | No | Include group sizes. Default: F. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listCorporate
+
+`teams.listCorporate`
+
+List the corporate teams of a race year.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.teams.listCorporate({ race_id: 1234, race_event_days_id: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `race_event_days_id` | `string \| number` | Yes | Race event days ID. This ID groups together events, typically by year. This ID is returned with the event information in the APIs to get races or a single race. |
+| `include_team_sizes` | `T \| F` | No | Include team sizes. Default: F. |
+| `page` | `number` | No | Page number to get. Default: 1. |
+| `results_per_page` | `number` | No | Number of results per page. Default: 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `corporate_teams` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="corporate_teams full type">
+
+```text
+{
+  corporate_team_id?: string | number | null,
+  corporate_team_name?: string | number | null,
+  corporate_team_num_members?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRemoved
+
+`teams.listRemoved`
+
+List teams that were removed.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.teams.listRemoved({ race_id: 1234, event_ids: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `event_ids` | `string \| number` | Yes | ID of event or list of event IDs separated by commas. |
+| `num` | `number` | No | Number of results per page. The allowed range per page is from 1 - 500. |
+| `page` | `number` | No | Number of pages. Default: 1. |
+| `modified_after_ts` | `number` | No | Get removed teams updated strictly after the provided timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_teams` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race_teams full type">
+
+```text
+{
+  team_id?: string | number | null,
+  team_type_id?: string | number | null,
+  team_type?: string | number | null,
+  team_name?: string | number | null,
+  team_gender?: string | number | null,
+  team_bib_num?: JsonValue | null,
+  team_age_restriction_id?: string | number | null,
+  created_date?: string | number | null,
+  deleted_date?: string | number | null,
+  last_modified_ts?: number | string | null,
+  race_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`teams.listTypes`
+
+List the team types of a race year.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.teams.listTypes({ race_id: 1234, event_id: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event or list of event IDs separated by commas. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## replaceTypes
+
+`teams.replaceTypes`
+
+Set the team types of a race year. Types that are not in the request are deleted. Give team_type_id for the ones that stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.teams.replaceTypes({
+	race_id: 1234,
+	race_event_days_id: 90,
+	race_team_types: [{
+		team_type_id: 1123,
+		team_type: 'Competitive Team',
+		team_type_desc: 'Competitive Team Description',
+		min_members: 0,
+		max_members: null,
+		min_male_members: 1,
+		max_male_members: null,
+		min_female_members: 1,
+		max_female_members: null,
+		max_num_teams: null,
+		valid_event_ids: [11428, 11429],
+		require_gender_selection: 'T',
+		allow_all_male_team: 'T',
+		allow_all_female_team: 'T',
+		allow_coed_team: 'F',
+		allow_nonbinary_in_male_or_female: 'F',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `race_event_days_id` | `string \| number` | Yes | Race event days ID. This ID groups together events, typically by year. This ID is returned with the event information in the APIs to get races or a single race. |
+| `race_team_types` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race_team_types full type">
+
+```text
+{
+  team_type_id?: string | number | null,
+  team_type?: string | null,
+  team_type_desc?: string | null,
+  min_members?: number | null,
+  max_members?: JsonValue | null,
+  min_male_members?: number | null,
+  max_male_members?: JsonValue | null,
+  min_female_members?: number | null,
+  max_female_members?: JsonValue | null,
+  max_num_teams?: JsonValue | null,
+  valid_event_ids?: (string | number)[] | null,
+  require_gender_selection?: T | F | null,
+  allow_all_male_team?: T | F | null,
+  allow_all_female_team?: T | F | null,
+  allow_coed_team?: T | F | null,
+  allow_nonbinary_in_male_or_female?: T | F | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## save
+
+`teams.save`
+
+Add teams, edit them by team_id, or delete those in deleted_team_ids. Fields you leave out of a team are cleared, so send the whole team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.teams.save({
+	race_id: 1234,
+	event_ids: '5678',
+	race_teams: [{
+		team_id: 123,
+		team_name: 'API Team 1',
+		team_type_id: 456,
+		team_age_restriction_id: null,
+		team_gender: 'F',
+		team_bib_num: 1,
+	}, {
+		team_name: 'API Team 2',
+		team_type_id: 456,
+		team_age_restriction_id: null,
+		team_gender: 'M',
+		team_bib_num: 2,
+	}],
+	deleted_team_ids: [321],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `event_ids` | `string \| number` | Yes | ID of event or list of event IDs separated by commas. |
+| `race_teams` | `object[]` | No | Teams to add, or to edit by team_id. Fields you leave out are cleared. |
+| `deleted_team_ids` | `(string \| number)[]` | No | Ids of teams to delete. |
+
+<AccordionGroup>
+<Accordion title="race_teams full type">
+
+```text
+{
+  team_id?: string | number | null,
+  team_name?: string | null,
+  team_type_id?: string | number | null,
+  team_age_restriction_id?: JsonValue | null,
+  team_gender?: string | null,
+  team_bib_num?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_team_ids` | `(string \| number)[] \| null` | No | — |
+| `deleted_team_ids` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+

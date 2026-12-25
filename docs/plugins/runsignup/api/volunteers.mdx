@@ -1,0 +1,399 @@
+---
+title: "RunSignup API: Volunteers"
+sidebarTitle: "Volunteers"
+description: "RunSignup API reference for Volunteers: 7 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`volunteers.list`
+
+List the volunteers of a race with their tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.volunteers.list({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `include_question_responses` | `T \| F` | No | Should question responses be included? Default: F. |
+| `modified_since_timestamp` | `number` | No | Get race volunteers modified since a given time. |
+| `num` | `number` | No | Number of results per page. Default: 100. |
+| `page` | `number` | No | Number of pages. Default: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volunteers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volunteers full type">
+
+```text
+{
+  assignment_id?: string | number | null,
+  user_id?: string | number | null,
+  race_user_id?: string | number | null,
+  volunteer_task_id?: string | number | null,
+  assignment_ts?: number | string | null,
+  volunteer_people_resource_id?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  volunteer_session_id?: string | number | null,
+  last_modified_ts?: number | string | null,
+  checked_in?: string | number | null,
+  question_responses?: {
+    question_id?: string | number | null,
+    response_id?: string | number | null,
+    response?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCheckins
+
+`volunteers.listCheckins`
+
+List when volunteers checked in and out.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.volunteers.listCheckins({ race_id: 1234, assignment_ids: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `assignment_ids` | `string \| number` | Yes | Volunteer assignment ID or list of volunteer assignment IDs separated by commas. |
+| `modified_after_ts` | `number` | No | Get check in events recorded after a given time. |
+| `num` | `number` | No | Number of results per page. Default: 100. |
+| `page` | `number` | No | Number of pages. Default: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volunteers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volunteers full type">
+
+```text
+{
+  assignment_id?: string | number | null,
+  volunteer_checkin_events?: {
+    volunteer_checkin_event_type?: number | string | null,
+    volunteer_checkin_event_ts?: number | string | null,
+    volunteer_checkin_event_recorded_by_identifier?: string | number | null,
+    checkin_app_version?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuestions
+
+`volunteers.listQuestions`
+
+List the questions volunteers answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.volunteers.listQuestions({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `include_deleted_questions` | `T \| F` | No | Should deleted questions be included? Default: F. |
+| `include_deleted_canned_responses` | `T \| F` | No | Should deleted canned responses be included? Default: F. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  question_id?: string | number | null,
+  question?: string | number | null,
+  question_type?: string | number | null,
+  validation_type?: string | number | null,
+  deleted?: string | number | null,
+  required?: string | number | null,
+  task_specific?: string | number | null,
+  internal_question?: string | number | null,
+  responses?: {
+    response_id?: string | number | null,
+    question_id?: string | number | null,
+    response?: string | number | null,
+    deleted?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRemoved
+
+`volunteers.listRemoved`
+
+List volunteers who were removed.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.volunteers.listRemoved({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `modified_since_timestamp` | `number` | No | Get removed race volunteers modified since a given time. |
+| `num` | `number` | No | Number of results per page. Default: 100. |
+| `page` | `number` | No | Number of pages. Default: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed_volunteers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="removed_volunteers full type">
+
+```text
+{
+  assignment_id?: string | number | null,
+  user_id?: string | number | null,
+  race_user_id?: string | number | null,
+  volunteer_task_id?: string | number | null,
+  volunteer_people_resource_id?: string | number | null,
+  assignment_ts?: number | string | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  volunteer_session_id?: string | number | null,
+  last_modified_ts?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`volunteers.listTasks`
+
+List the volunteer tasks of a race.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.volunteers.listTasks({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `include_resource_info` | `T \| F` | No | Should resource info be included? Default: F. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  volunteer_task_id?: string | number | null,
+  volunteer_session_id?: string | number | null,
+  task_title?: string | number | null,
+  deleted?: string | number | null,
+  public_task?: string | number | null,
+  volunteer_category_id?: string | number | null,
+  timeslots?: string | number | null,
+  sort_order?: number | string | null,
+  volunteer_last_year_task_id?: JsonValue | null,
+  volunteer_age_minimum?: JsonValue | null,
+  volunteer_age_maximum?: JsonValue | null,
+  volunteer_people_resources?: {
+    volunteer_people_resource_id?: string | number | null,
+    min_people?: number | string | null,
+    max_people?: number | string | null,
+    start_ts?: number | string | null,
+    end_ts?: number | string | null
+  }[] | null,
+  volunteer_custom_resources?: {
+    volunteer_custom_resource_id?: string | number | null,
+    volunteer_custom_resource_name?: string | number | null,
+    min_resources?: number | string | null,
+    max_resources?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveCheckins
+
+`volunteers.saveCheckins`
+
+Check up to 250 volunteers in (type 1) or out (type 2). RunSignup sets the time.
+
+**Risk:** `write`
+
+```ts
+await corsair.runsignup.api.volunteers.saveCheckins({
+	race_id: 1234,
+	volunteer_checkin_events: [{
+		assignment_id: 71,
+		volunteer_checkin_event_type: 1,
+		volunteer_checkin_event_recorded_by_identifier: 'iOS Checkin',
+		checkin_app_version: '3.2.41',
+	}, {
+		assignment_id: 76,
+		volunteer_checkin_event_type: 2,
+		volunteer_checkin_event_recorded_by_identifier: 'iOS Checkin',
+		checkin_app_version: '3.2.41',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `volunteer_checkin_events` | `object[]` | Yes | volunteer_checkin_event_type 1 checks in, 2 checks out. Checking out needs a volunteer who is checked in. |
+
+<AccordionGroup>
+<Accordion title="volunteer_checkin_events full type">
+
+```text
+{
+  assignment_id?: string | number | null,
+  volunteer_checkin_event_type?: number | null,
+  volunteer_checkin_event_recorded_by_identifier?: string | null,
+  checkin_app_version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`volunteers.update`
+
+Mark volunteers as checked in or not, by assignment id.
+
+**Risk:** `write`
+
+```ts
+await corsair.runsignup.api.volunteers.update({
+	race_id: 1234,
+	volunteers: [{ assignment_id: 123, checked_in: 'T' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `volunteers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volunteers full type">
+
+```text
+{
+  assignment_id?: string | number | null,
+  checked_in?: T | F | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `(number \| string)[]`
+
+
+---
+

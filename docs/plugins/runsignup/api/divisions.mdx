@@ -1,0 +1,506 @@
+---
+title: "RunSignup API: Divisions"
+sidebarTitle: "Divisions"
+description: "RunSignup API reference for Divisions: 6 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`divisions.delete`
+
+Delete divisions of an event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runsignup.api.divisions.delete({
+	race_id: 1234,
+	event_id: 5678,
+	race_division_ids: [123, 456, 789],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `event_id` | `string \| number` | Yes | Event ID. |
+| `race_division_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `race_division_ids` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`divisions.list`
+
+List the divisions of an event, such as age groups, in order of priority.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.divisions.list({ race_id: 1234, event_id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `division_placement_field` | `string \| number \| null` | No | — |
+| `overall_division` | `object \| null` | No | — |
+| `race_divisions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="overall_division full type">
+
+```text
+{
+  awards_for_top_num?: number | string | null,
+  time_display_field?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="race_divisions full type">
+
+```text
+{
+  race_division_id?: string | number | null,
+  division_name?: string | number | null,
+  division_short_name?: string | number | null,
+  show_top_num?: number | string | null,
+  division_priority?: number | string | null,
+  allow_winner_of_higher_priority?: string | number | null,
+  hidden_in_main_results?: string | number | null,
+  time_display_field?: string | number | null,
+  division_external_identifier?: string | number | null,
+  individual_result_set_id?: JsonValue | null,
+  auto_selection_criteria?: {
+    min_age?: number | string | null,
+    max_age?: JsonValue | null,
+    gender?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupings
+
+`divisions.listGroupings`
+
+List how the divisions of an event are grouped into result columns.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.divisions.listGroupings({ race_id: 1234, event_id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `race_division_groupings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race_division_groupings full type">
+
+```text
+{
+  division_grouping_id?: JsonValue | null,
+  division_grouping_heading?: string | number | null,
+  race_division_ids?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceAssignments
+
+`divisions.replaceAssignments`
+
+Set the divisions of participants, by registration id. They replace all divisions a person had, and an empty list removes them. Divisions that select people by themselves cannot be assigned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.divisions.replaceAssignments({
+	race_id: 1234,
+	event_id: 5678,
+	assignments: [{
+		registration_id: 123,
+		race_division_ids: [1, 2],
+	}, {
+		registration_id: 456,
+		race_division_ids: [2],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `assignments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assignments full type">
+
+```text
+{
+  registration_id?: string | number | null,
+  race_division_ids?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## replaceGroupings
+
+`divisions.replaceGroupings`
+
+Set how divisions are grouped into result columns. All old groupings are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.divisions.replaceGroupings({
+	race_id: 1234,
+	event_id: 5678,
+	race_division_groupings: [{
+		division_grouping_id: null,
+		division_grouping_heading: 'Group Name',
+		race_division_ids: [123, 456],
+	}, {
+		division_grouping_id: null,
+		division_grouping_heading: 'Group Name 2',
+		race_division_ids: [789],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `race_division_groupings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race_division_groupings full type">
+
+```text
+{
+  division_grouping_id?: JsonValue | null,
+  division_grouping_heading?: string | null,
+  race_division_ids?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## save
+
+`divisions.save`
+
+Add divisions to an event, or edit them by race_division_id. Each needs a division_priority. Placements in the results can change with them.
+
+**Risk:** `write`
+
+```ts
+await corsair.runsignup.api.divisions.save({
+	race_id: 1234,
+	event_id: 5678,
+	race_divisions: [{
+		race_division_id: null,
+		division_name: 'Female 1-19',
+		division_short_name: 'F0119',
+		show_top_num: 3,
+		division_priority: 1,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|1',
+		auto_selection_criteria: { min_age: 1, max_age: 19, gender: 'F' },
+	}, {
+		race_division_id: null,
+		division_name: 'Female 20-29',
+		division_short_name: 'F2029',
+		show_top_num: 3,
+		division_priority: 2,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|2',
+		auto_selection_criteria: { min_age: 20, max_age: 29, gender: 'F' },
+	}, {
+		race_division_id: null,
+		division_name: 'Female 30-39',
+		division_short_name: 'F3039',
+		show_top_num: 3,
+		division_priority: 3,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|3',
+		auto_selection_criteria: { min_age: 30, max_age: 39, gender: 'F' },
+	}, {
+		race_division_id: null,
+		division_name: 'Female 40-49',
+		division_short_name: 'F4049',
+		show_top_num: 3,
+		division_priority: 4,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|4',
+		auto_selection_criteria: { min_age: 40, max_age: 49, gender: 'F' },
+	}, {
+		race_division_id: null,
+		division_name: 'Female 50-59',
+		division_short_name: 'F5059',
+		show_top_num: 3,
+		division_priority: 5,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|5',
+		auto_selection_criteria: { min_age: 50, max_age: 59, gender: 'F' },
+	}, {
+		race_division_id: null,
+		division_name: 'Female 60-69',
+		division_short_name: 'F6069',
+		show_top_num: 3,
+		division_priority: 6,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|6',
+		auto_selection_criteria: { min_age: 60, max_age: 69, gender: 'F' },
+	}, {
+		race_division_id: null,
+		division_name: 'Female 70-79',
+		division_short_name: 'F7079',
+		show_top_num: 3,
+		division_priority: 7,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|7',
+		auto_selection_criteria: { min_age: 70, max_age: 79, gender: 'F' },
+	}, {
+		race_division_id: null,
+		division_name: 'Female 80-99',
+		division_short_name: 'F8099',
+		show_top_num: 3,
+		division_priority: 8,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|8',
+		auto_selection_criteria: { min_age: 80, max_age: 99, gender: 'F' },
+	}, {
+		race_division_id: null,
+		division_name: 'Male 1-19',
+		division_short_name: 'M0119',
+		show_top_num: 3,
+		division_priority: 9,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|9',
+		auto_selection_criteria: { min_age: 1, max_age: 19, gender: 'M' },
+	}, {
+		race_division_id: null,
+		division_name: 'Male 20-29',
+		division_short_name: 'M2029',
+		show_top_num: 3,
+		division_priority: 10,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|10',
+		auto_selection_criteria: { min_age: 20, max_age: 29, gender: 'M' },
+	}, {
+		race_division_id: null,
+		division_name: 'Male 30-39',
+		division_short_name: 'M3039',
+		show_top_num: 3,
+		division_priority: 11,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|11',
+		auto_selection_criteria: { min_age: 30, max_age: 39, gender: 'M' },
+	}, {
+		race_division_id: null,
+		division_name: 'Male 40-49',
+		division_short_name: 'M4049',
+		show_top_num: 3,
+		division_priority: 12,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|12',
+		auto_selection_criteria: { min_age: 40, max_age: 49, gender: 'M' },
+	}, {
+		race_division_id: null,
+		division_name: 'Male 50-59',
+		division_short_name: 'M5059',
+		show_top_num: 3,
+		division_priority: 13,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|13',
+		auto_selection_criteria: { min_age: 50, max_age: 59, gender: 'M' },
+	}, {
+		race_division_id: null,
+		division_name: 'Male 60-69',
+		division_short_name: 'M6069',
+		show_top_num: 3,
+		division_priority: 14,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|14',
+		auto_selection_criteria: { min_age: 60, max_age: 69, gender: 'M' },
+	}, {
+		race_division_id: null,
+		division_name: 'Male 70-79',
+		division_short_name: 'M7079',
+		show_top_num: 3,
+		division_priority: 15,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|15',
+		auto_selection_criteria: { min_age: 70, max_age: 79, gender: 'M' },
+	}, {
+		race_division_id: null,
+		division_name: 'Male 80-99',
+		division_short_name: 'M8099',
+		show_top_num: 3,
+		division_priority: 16,
+		allow_winner_of_higher_priority: 'F',
+		hidden_in_main_results: 'F',
+		time_display_field: null,
+		division_external_identifier: 'rdscoring|age_group|16',
+		auto_selection_criteria: { min_age: 80, max_age: 99, gender: 'M' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `event_id` | `string \| number` | Yes | Event ID. |
+| `result_set_id` | `string \| number` | No | Result set ID to associate with all divisions in the request. |
+| `division_placement_field` | `string` | No | — |
+| `overall_division` | `object` | No | — |
+| `race_divisions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="overall_division full type">
+
+```text
+{
+  awards_for_top_num?: number | null,
+  time_display_field?: JsonValue | null
+}
+```
+</Accordion>
+
+<Accordion title="race_divisions full type">
+
+```text
+{
+  race_division_id?: JsonValue | null,
+  division_name?: string | null,
+  division_short_name?: string | null,
+  show_top_num?: number | null,
+  division_priority?: number | null,
+  allow_winner_of_higher_priority?: T | F | null,
+  hidden_in_main_results?: T | F | null,
+  time_display_field?: JsonValue | null,
+  division_external_identifier?: string | null,
+  auto_selection_criteria?: {
+    min_age?: number | null,
+    max_age?: number | null,
+    gender?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

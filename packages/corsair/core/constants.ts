@@ -791,6 +791,7 @@ export const BaseProviders = [
 	'publer',
 	'rezdy',
 	'rocketchat',
+	'runsignup',
 	'sakari',
 	'saleor',
 	'samcart',
@@ -2657,6 +2658,7 @@ export const ProviderDisplayNames = {
 	publer: 'Publer',
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
+	runsignup: 'RunSignup',
 	sakari: 'Sakari',
 	saleor: 'Saleor',
 	samcart: 'SamCart',
@@ -4530,6 +4532,7 @@ export type AllProviders =
 	| 'publer'
 	| 'rezdy'
 	| 'rocketchat'
+	| 'runsignup'
 	| 'sakari'
 	| 'saleor'
 	| 'samcart'

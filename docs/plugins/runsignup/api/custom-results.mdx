@@ -1,0 +1,179 @@
+---
+title: "RunSignup API: Custom Results"
+sidebarTitle: "Custom Results"
+description: "RunSignup API reference for Custom Results: 3 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`customResults.delete`
+
+Delete a custom result page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runsignup.api.customResults.delete({ race_id: 1234, race_custom_results_page_id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `race_custom_results_page_id` | `string \| number` | Yes | Race custom results page id. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`customResults.list`
+
+List the custom result pages of a race.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.customResults.list({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## save
+
+`customResults.save`
+
+Create a custom result page, such as awards. Everyone can see it at once. A page with the same year and id is deleted and replaced, unless metadata.update is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.customResults.save({
+	race_id: 1234,
+	year: 25,
+	metadata: {
+		id: '@awards',
+		modified: '2013-04-08 11:51:12',
+		origin: 'Optional description of software that produced the results.',
+		title: 'Custom Title',
+		year: 2013,
+		event_date: '2013-06-15',
+	},
+	segments: [{
+		header: ['Vernon XX', '06/15/2013', 'Weather: Hot and Humid, 99 deg.', '********** AWARDS LIST **************'],
+	}, {
+		header: ['********** FEMALE OVERALL RESULTS ***********'],
+		columns: ['Place', 'First Name', 'Last Name', 'Age', 'City', 'State', '1 Mile', '2 Mile', 'Finish'],
+		column_data_type: ['uint', 'string', 'string', 'int', 'string', 'string', 'time', 'time', 'time'],
+		column_notification_placeholders: ['[PLACE]', '[FIRST_NAME]', '[LAST_NAME]', null, null, null, null, null, '[CLOCK_TIME]'],
+		contains_split_time: [false, false, false, false, false, false, true, true, false],
+		row_unique_ids: [81],
+		row_registration_ids: [123456],
+		rows: [[1, 'Karen', 'Oats', '56', 'Vernon', 'NY', '6:00', '6:01', '1:04:37']],
+	}, {
+		header: ['********** MALE OVERALL RESULTS ***********'],
+		columns: ['Place', 'First Name', 'Last Name', 'Age', 'City', 'State', '1 Mile', '2 Mile', 'Finish'],
+		column_data_type: ['uint', 'string', 'string', 'int', 'string', 'string', 'time', 'time', 'time'],
+		row_unique_ids: [6],
+		rows: [[1, 'Dave', 'Derry', '48', 'Thompsonville', 'RI', '5:00', '5:01', '56:33']],
+	}, {
+		header: ['MALE AGE GROUP  40 - 49'],
+		columns: ['Place', 'Overall', 'First Name', 'Last Name', 'Age', 'City', 'State', '1 Mile', '2 Mile', 'Finish'],
+		column_data_type: ['uint', 'uint', 'string', 'string', 'int', 'string', 'string', 'time', 'time', 'time'],
+		column_notification_placeholders: ['[PLACE]', '[FIRST_NAME]', '[LAST_NAME]', null, null, null, null, null, null, '[CLOCK_TIME]'],
+		contains_split_time: [false, false, false, false, false, false, false, true, true, false],
+		row_unique_ids: [8, 22, 11, 47],
+		row_registration_ids: [111111, 222222, 333333, 444444],
+		rows: [[1, 14, 'Paul', 'Winters', '43', 'Mount Morrow', 'NY', '5:02', '5:03', '1:07:20'], [2, 17, 'Andrew', 'Olson', '43', 'Westtown', 'NY', '5:03', '5:04', '1:09:27'], [3, 28, 'John', 'Smith', '44', 'Carbondale', 'PA', '5:04', '5:05', '1:13:24'], [4, 35, 'Bob', 'Kellogg', '45', '', '', '5:05', '5:06', '1:15:47']],
+		finish_line_videos: [{
+			column_num: 9,
+			youtube_video_id: 'itpHfrH0pFg',
+			play_start_padding_sec: 5,
+			start_clock_time: '1:05:00',
+			end_clock_time: '1:15:05',
+			start_clock_time_video_offset: '0:10',
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `year` | `number` | Yes | Year that the results are for. |
+| `metadata` | `object` | Yes | — |
+| `segments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  id?: string | number | null,
+  modified?: string | null,
+  origin?: string | null,
+  title?: string | null,
+  year?: number | null,
+  event_date?: string | null,
+  update?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```text
+{
+  header?: string[] | null,
+  columns?: string[] | null,
+  column_data_type?: string[] | null,
+  column_notification_placeholders?: JsonValue[] | null,
+  contains_split_time?: boolean[] | null,
+  row_unique_ids?: (string | number)[] | null,
+  row_registration_ids?: (string | number)[] | null,
+  rows?: (number | string)[][] | null,
+  finish_line_videos?: {
+    column_num?: number | null,
+    youtube_video_id?: string | number | null,
+    play_start_padding_sec?: number | null,
+    start_clock_time?: string | null,
+    end_clock_time?: string | null,
+    start_clock_time_video_offset?: string | null
+  }[] | null,
+  final_row_indices?: Record<string, number> | null,
+  delete_last_num_rows?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,200 @@
+---
+title: "RunSignup API: Donations"
+sidebarTitle: "Donations"
+description: "RunSignup API reference for Donations: 3 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSummary
+
+`donations.getSummary`
+
+Get the donation goal and total of a race, by charity.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.donations.getSummary({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `donation_period_id` | `string \| number` | No | Donation period ID. Defaults to the current or most recent period. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_donation_summary` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race_donation_summary full type">
+
+```text
+{
+  donation_period_id?: string | number | null,
+  goal_in_cents?: number | string | null,
+  current_total_in_cents?: number | string | null,
+  charities?: {
+    charity_id?: string | number | null,
+    charity_name?: string | number | null,
+    goal_in_cents?: number | string | null,
+    current_total_in_cents?: number | string | null,
+    total_processing_fee_paid_by_race_in_cents?: number | string | null,
+    total_directly_paid_donation_profit_in_cents?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`donations.list`
+
+List the donations to a race.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.donations.list({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `page` | `number` | No | Page number to get. Default: 1. |
+| `results_per_page` | `number` | No | Number of results per page. Default: 50. |
+| `since_ts` | `number` | No | Get donations on or after the provided timestamp. |
+| `until_ts` | `number` | No | Get donations on or before the provided timestamp. |
+| `sort_direction` | `string` | No | Sort direction based on donation ID ("ASC" or "DESC"). |
+| `before_donation_id` | `string \| number` | No | Get donations strictly less than the provided ID. |
+| `after_donation_id` | `string \| number` | No | Get donations strictly greater than the provided ID. |
+| `include_on_behalf_of_labels` | `T \| F` | No | Should on behalf of labels be included? Default: F. |
+| `include_offline_payment_details` | `T \| F` | No | Should offline payment details (payment type, record type, and reference number) be included? Default: F. |
+| `include_notes` | `T \| F` | No | Should donation notes be included? Default: F. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `donations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="donations full type">
+
+```text
+{
+  donation_id?: string | number | null,
+  user?: {
+    user_id?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: JsonValue | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    address?: {
+      street?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      zipcode?: string | number | null,
+      country_code?: string | number | null
+    } | null,
+    dob?: string | number | null,
+    gender?: string | number | null,
+    phone?: string | number | null
+  } | null,
+  on_behalf_of?: string | number | null,
+  on_behalf_of_label?: string | number | null,
+  anonymous?: string | number | null,
+  donation_date_ts?: number | string | null,
+  donation_amount?: string | number | null,
+  processing_fee?: string | number | null,
+  amount_paid?: string | number | null,
+  fundraiser_id?: JsonValue | null,
+  fundraiser_name?: JsonValue | null,
+  fundraiser_user_email?: JsonValue | null,
+  team_fundraiser_id?: JsonValue | null,
+  team_fundraiser_name?: JsonValue | null,
+  rsu_transaction_id?: string | number | null,
+  transaction_id?: string | number | null,
+  associated_registration_id?: string | number | null,
+  donation_level?: string | number | null,
+  current_donation_level_amount?: string | number | null,
+  reference_number?: string | number | null,
+  payment_type?: string | number | null,
+  record_type?: string | number | null,
+  donation_notes?: string | number | null,
+  charity_details?: {
+    charity_id?: string | number | null,
+    charity_name?: string | number | null,
+    donation_amount?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPeriods
+
+`donations.listPeriods`
+
+List the donation periods of a race.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.donations.listPeriods({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `donation_periods` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="donation_periods full type">
+
+```text
+{
+  donation_period_id?: string | number | null,
+  start_ts?: number | string | null,
+  end_ts?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

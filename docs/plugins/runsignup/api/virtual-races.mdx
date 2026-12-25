@@ -1,0 +1,278 @@
+---
+title: "RunSignup API: Virtual Races"
+sidebarTitle: "Virtual Races"
+description: "RunSignup API reference for Virtual Races: 5 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addActivities
+
+`virtualRaces.addActivities`
+
+Log activities for a participant of a virtual event. They count in the results. A second call logs them again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.virtualRaces.addActivities({
+	race_id: 1234,
+	event_id: 5678,
+	activities: [{
+		tally_split_date: '2020-07-25',
+		result_split_tally_value: 1,
+		split_elevation_gain_in_mm: 1002000,
+		tally_split_comment: 'Running at the park',
+		submitted_time_in_ms: 1234556,
+		virtual_race_activity_type_id: 6,
+	}, {
+		tally_split_date: '2020-07-25',
+		result_split_tally_value: 2,
+		split_elevation_gain_in_mm: 202000,
+		tally_split_comment: 'Night walk',
+		submitted_time_in_ms: 12345562,
+		virtual_race_activity_type_id: 7,
+		validated_pace: 'F',
+	}],
+	registration_id: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `registration_id` | `string \| number` | No | Look up activities by registration ID. |
+| `bib_num` | `string \| number` | No | Look up activities by bib number for the virtual event. |
+| `activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  tally_split_date?: string | null,
+  result_split_tally_value?: number | null,
+  split_elevation_gain_in_mm?: number | null,
+  tally_split_comment?: string | null,
+  submitted_time_in_ms?: number | null,
+  virtual_race_activity_type_id?: string | number | null,
+  validated_pace?: T | F | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tally_split_nums` | `(number \| string)[]` | Yes | — |
+
+
+
+---
+
+## deleteActivity
+
+`virtualRaces.deleteActivity`
+
+Delete one activity of a participant of a virtual event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runsignup.api.virtualRaces.deleteActivity({
+	race_id: 1234,
+	event_id: 5678,
+	tally_split_num: 2,
+	registration_id: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `registration_id` | `string \| number` | No | Look up activities by registration ID. |
+| `bib_num` | `string \| number` | No | Look up activities by bib number for the virtual event. |
+| `tally_split_num` | `number` | Yes | Split number to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tally_split_nums` | `(number \| string)[]` | Yes | — |
+
+
+
+---
+
+## getSettings
+
+`virtualRaces.getSettings`
+
+Get the result settings of a virtual event.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.virtualRaces.getSettings({ race_id: 1234, event_id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_result_settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="virtual_result_settings full type">
+
+```text
+{
+  accept_results_start_ts?: number | string | null,
+  accept_results_end_ts?: number | string | null,
+  min_valid_time_in_seconds?: number | string | null,
+  max_valid_time_in_seconds?: number | string | null,
+  allow_elevation_gain_upload?: string | number | null,
+  results_require_approval?: string | number | null,
+  individual_result_set_id?: string | number | null,
+  alternate_event_ids?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`virtualRaces.listActivities`
+
+List the activities a participant logged for a virtual event.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.virtualRaces.listActivities({ race_id: 1234, event_id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `registration_id` | `string \| number` | No | Look up activities by registration ID. |
+| `bib_num` | `string \| number` | No | Look up activities by bib number for the virtual event. |
+| `page` | `number` | No | Page number to get. Default: 1. |
+| `num` | `number` | No | Number per page. Default: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  tally_split_num?: number | string | null,
+  tally_split_date?: string | number | null,
+  result_split_tally_value?: number | string | null,
+  split_elevation_gain_in_mm?: number | string | null,
+  tally_split_comment?: string | number | null,
+  submitted_time_in_ms?: number | string | null,
+  virtual_race_activity_type_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivityTypes
+
+`virtualRaces.listActivityTypes`
+
+List the activity types of a virtual event.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.virtualRaces.listActivityTypes({ race_id: 1234, event_id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `include_deleted_activity_types` | `T \| F` | No | Include deleted activity types in results. Default: F. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_types` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activity_types full type">
+
+```text
+{
+  virtual_race_activity_type_id?: string | number | null,
+  event_id?: string | number | null,
+  standard_activity_type?: JsonValue | null,
+  activity_type_text?: string | number | null,
+  entry_tally_field_type?: number | string | null,
+  max_tally_value?: JsonValue | null,
+  time_entry_type?: number | string | null,
+  total_time_split_id?: JsonValue | null,
+  total_tally_extra_field_id?: string | number | null,
+  min_num_activities?: number | string | null,
+  max_num_activities?: JsonValue | null,
+  sort_order?: number | string | null,
+  deleted?: string | number | null,
+  elevation_gain_entry_type?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

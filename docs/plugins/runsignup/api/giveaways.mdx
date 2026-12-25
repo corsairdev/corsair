@@ -1,0 +1,102 @@
+---
+title: "RunSignup API: Giveaways"
+sidebarTitle: "Giveaways"
+description: "RunSignup API reference for Giveaways: 2 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listInventory
+
+`giveaways.listInventory`
+
+List how many of each giveaway option, such as shirt sizes, are left.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.giveaways.listInventory({ race_id: 1234, event_id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `event_id` | `string \| number` | Yes | Event ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `giveaway_options` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="giveaway_options full type">
+
+```text
+{
+  giveaway_option_id?: string | number | null,
+  giveaway_option_inventory_id?: string | number | null,
+  quantity_remaining?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`giveaways.replace`
+
+Set the giveaway of an event with all its options and extra costs. Options you leave out are deleted, and no options at all switches giveaways off. Give giveaway_option_id for the ones that stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.giveaways.replace({
+	race_id: 1234,
+	event_id: 5678,
+	giveaway: 'Text of give-away shown to user. E.g. "T-Shirt"',
+	giveaway_options: [{ giveaway_option_id: 12345, giveaway_option_text: 'None', additional_cost_in_cents: -200 }, { giveaway_option_id: 12346, giveaway_option_text: 'Small', additional_cost_in_cents: 0 }, { giveaway_option_id: 12347, giveaway_option_text: 'Medium', additional_cost_in_cents: 0 }, { giveaway_option_id: 12348, giveaway_option_text: 'Large', additional_cost_in_cents: 0 }, { giveaway_option_id: 12349, giveaway_option_text: 'XLarge', additional_cost_in_cents: 500 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `giveaway` | `string` | Yes | — |
+| `giveaway_cutoff_date` | `string` | No | — |
+| `giveaway_options` | `object[]` | Yes | The whole new list, in the order people see. additional_cost_in_cents is cents. An empty list switches giveaways off. |
+
+<AccordionGroup>
+<Accordion title="giveaway_options full type">
+
+```text
+{
+  giveaway_option_id?: string | number | null,
+  giveaway_option_text?: string | null,
+  additional_cost_in_cents?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
