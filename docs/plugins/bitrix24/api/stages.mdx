@@ -1,0 +1,314 @@
+---
+title: "Bitrix24 API: Stages"
+sidebarTitle: "Stages"
+description: "Bitrix24 API reference for Stages: 6 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stages.create`
+
+Adds a stage to a pipeline and returns its fields together with the ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.stages.create({
+	entity: 'smartprocess1038',
+	fields: {
+		categoryId: 127,
+		name: 'Document review',
+		color: '#39A8EF',
+		sort: 25,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| string` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`stages.delete`
+
+Deletes a stage from a pipeline. Only a stage that has no items can be deleted. If the stage has items, move them to another stage: specify it in the stageId field with items.update. Or delete the items with items.delete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.stages.delete({ entity: 'smartprocess1038', id: 'DT1038_127:UC_WUHOJE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`stages.get`
+
+Returns the fields of a single pipeline stage by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.stages.get({ entity: 'smartprocess1038', id: 'DT1038_127:UC_WUHOJE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stages.list`
+
+Returns the stages of a single pipeline in their order.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.stages.list({
+	entity: 'smartprocess1038',
+	filter: ['categoryId', '=', 127],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| string` | Yes | — |
+| `filter` | `JsonValue[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`stages.replace`
+
+Replaces the whole set of in-progress stages of a pipeline. Stages left out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.stages.replace({
+	entity: 'smartprocess1038',
+	categoryId: 127,
+	stages: [{ stageId: 'DT1038_127:PREPARATION', name: 'Request preparation' }, { stageId: 'DT1038_127:UC_WUHOJE', name: 'Contract review' }, { name: 'Budget approval', color: '#FFA900' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| string` | Yes | — |
+| `categoryId` | `string \| number` | Yes | — |
+| `stages` | `JsonValue[]` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`stages.update`
+
+Updates the name, color, description, group, or position of a stage in a pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.stages.update({
+	entity: 'smartprocess1038',
+	id: 'DT1038_127:UC_WUHOJE',
+	fields: { name: 'Contract review', color: '#2FC6F6' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

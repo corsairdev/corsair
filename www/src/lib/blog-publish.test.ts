@@ -6,8 +6,11 @@ import {
 	imageName,
 	imageNamesOf,
 	isSaved,
+	mayPreview,
 	mayPublish,
 	parsePostInput,
+	postFromVersion,
+	previewPath,
 	refusal,
 	toPostInput,
 	versionOf,
@@ -61,6 +64,35 @@ describe('mayPublish', () => {
 	it('refuses everyone when no token is set', () => {
 		assert.equal(mayPublish(request('Bearer '), ''), false);
 		assert.equal(mayPublish(request('Bearer undefined'), undefined), false);
+	});
+});
+
+describe('mayPreview', () => {
+	const ask = (path: string) =>
+		Object.fromEntries(new URL(path, 'https://corsair.dev').searchParams);
+
+	it('takes a link for the post it was made for, for an hour', (t) => {
+		t.mock.timers.enable({ apis: ['Date'], now: 1_000 });
+		const link = ask(previewPath('oura-mcp', 'right'));
+		assert.equal(mayPreview('oura-mcp', link, 'right'), true);
+		assert.equal(mayPreview('other-post', link, 'right'), false);
+		assert.equal(mayPreview('oura-mcp', link, 'wrong'), false);
+		assert.equal(mayPreview('oura-mcp', link, ''), false);
+		assert.equal(
+			mayPreview('oura-mcp', { ...link, until: '9999999999999' }, 'right'),
+			false,
+		);
+		t.mock.timers.tick(60 * 60_000);
+		assert.equal(mayPreview('oura-mcp', link, 'right'), false);
+	});
+
+	it('refuses a visit without a link', () => {
+		assert.equal(mayPreview('oura-mcp', {}, 'right'), false);
+		const { until, key } = ask(previewPath('oura-mcp', 'right'));
+		assert.equal(
+			mayPreview('oura-mcp', { until, key: [key, key] }, 'right'),
+			false,
+		);
 	});
 });
 
@@ -219,5 +251,30 @@ describe('toPostInput', () => {
 			keywords: ['oura mcp'],
 			faqs: [{ question: 'Free?', answer: 'Yes.' }],
 		});
+	});
+});
+
+describe('postFromVersion', () => {
+	it('reads the JSON the trigger keeps as the row it was made from', () => {
+		const stored = row({ metaTitle: 'Oura MCP for Claude' });
+		// What to_jsonb() writes for that row.
+		const kept = {
+			slug: stored.slug,
+			title: stored.title,
+			description: stored.description,
+			author: stored.author,
+			body: stored.body,
+			status: stored.status,
+			published_at: '2026-12-01T10:00:00+00:00',
+			updated_at: '2026-12-02T10:00:00+00:00',
+			meta_title: 'Oura MCP for Claude',
+			meta_description: null,
+			keywords: stored.keywords,
+			faqs: [],
+			cover_image: null,
+			cover_alt: null,
+			share_image: null,
+		};
+		assert.deepEqual(postFromVersion(kept), stored);
 	});
 });
