@@ -170,6 +170,70 @@ async function before(
 	return found;
 }
 
+/** The server says done even when nobody listens, so the player is looked up first. */
+async function listening(
+	id: string,
+	target: Target,
+	{ sessionId, command }: Loose,
+) {
+	const found = await run(id, routes['sessions.list'], target, {}, problem);
+	const stop = (why: string): never => {
+		throw new Error(`Jellyfin ${id}: ${why}. Nothing was changed.`);
+	};
+	if (!Array.isArray(found)) return stop('the players could not be read');
+	const player: Loose | undefined = found
+		.filter(record)
+		.find(({ Id }) => same(Id, sessionId));
+	if (!player) return stop('there is no such player now. See sessions.list');
+	if (player.SupportsRemoteControl !== true)
+		return stop(
+			'this player does not listen now. Take one where SupportsRemoteControl is true',
+		);
+	const wanted =
+		id === 'sessions.sendMessage'
+			? 'DisplayMessage'
+			: id === 'sessions.sendCommand'
+				? command
+				: undefined;
+	const { SupportedCommands: takes } = player;
+	if (wanted !== undefined && !(Array.isArray(takes) && takes.includes(wanted)))
+		stop(`this player does not take ${wanted}`);
+}
+
+/** The server says done when a task that runs is started, and does nothing. Stopping one that does not run is a fault there. */
+async function task(
+	id: 'tasks.start' | 'tasks.stop',
+	target: Target,
+	args: Loose,
+) {
+	const found = await run(id, routes['tasks.list'], target, {}, problem);
+	const one: Loose | undefined = Array.isArray(found)
+		? found.filter(record).find(({ Id }) => same(Id, args.taskId))
+		: undefined;
+	if (typeof one?.State !== 'string')
+		throw new Error(
+			`Jellyfin ${id}: there is no such task. See tasks.list. Nothing was changed.`,
+		);
+	if ((one.State === 'Running') === (id === 'tasks.start'))
+		return { changed: false };
+	if (one.State === 'Cancelling')
+		throw new Error(
+			`Jellyfin ${id}: this task is being stopped right now. Nothing was changed.`,
+		);
+	const reply = await run(
+		id,
+		{ ...routes[id], empty: true },
+		target,
+		args,
+		problem,
+	);
+	if (reply !== null)
+		throw new Error(
+			`Jellyfin ${id}: the server gave an answer that is not known. Check the outcome before retrying.`,
+		);
+	return { changed: true };
+}
+
 const REFRESH = {
 	metadataRefreshMode: 'Default',
 	imageRefreshMode: 'Default',
@@ -303,9 +367,19 @@ export async function send(
 		...(id === 'metadata.refresh' && { query: REFRESH }),
 		...(id === 'metadata.replace' && { query: REPLACE }),
 	};
-	const reply = await inTurn(target.base, id, routes[id], args, async () =>
-		run(id, routes[id], target, await prepare(id, target, args), problem),
-	);
+	const reply = await inTurn(target.base, id, routes[id], args, async () => {
+		if (id === 'tasks.start' || id === 'tasks.stop')
+			return task(id, target, args);
+		if (/^sessions\.(play|control|send)/.test(id))
+			await listening(id, target, args);
+		return run(
+			id,
+			routes[id],
+			target,
+			await prepare(id, target, args),
+			problem,
+		);
+	});
 	return id === 'devices.list' ? withoutTokens(reply) : reply;
 }
 

@@ -341,3 +341,132 @@ test('two changes of one user wait for each other, also after a failure', async 
 		'POST',
 	]);
 });
+
+const player = {
+	Id: 'a1b2',
+	SupportsRemoteControl: true,
+	SupportedCommands: ['Mute', 'DisplayMessage'],
+};
+const remote: [Id, object, string, unknown][] = [
+	[
+		'sessions.play',
+		{ playCommand: 'PlayNow', itemIds: [ID] },
+		`/Sessions/a1b2/Playing?playCommand=PlayNow&itemIds=${ID}`,
+		undefined,
+	],
+	[
+		'sessions.control',
+		{ command: 'Pause' },
+		'/Sessions/a1b2/Playing/Pause',
+		undefined,
+	],
+	[
+		'sessions.sendCommand',
+		{ command: 'Mute' },
+		'/Sessions/a1b2/Command/Mute',
+		undefined,
+	],
+	[
+		'sessions.sendMessage',
+		{ Text: 'Dinner' },
+		'/Sessions/a1b2/Message',
+		{ Text: 'Dinner' },
+	],
+];
+test.each(remote)(
+	'%s goes only to a player that listens',
+	async (id, more, url, body) => {
+		const args = { sessionId: 'a1b2', ...more };
+		expect(inputs[id].safeParse(args).error).toBeUndefined();
+		replies = [json([{ Id: 'other' }, player]), done()];
+		expect(await run(id, args)).toBeNull();
+		expect(calls).toEqual([
+			{ method: 'GET', url: '/Sessions', body: undefined },
+			{ method: 'POST', url, body },
+		]);
+		const quiet = /send/.test(id)
+			? [
+					[{ ...player, SupportedCommands: ['Unmute'] }],
+					[{ ...player, SupportedCommands: undefined }],
+				]
+			: [];
+		for (const reply of [
+			[],
+			null,
+			{},
+			[{ ...player, Id: 'other' }],
+			[{ ...player, SupportsRemoteControl: false }],
+			...quiet,
+		]) {
+			calls = [];
+			replies = [json(reply), done()];
+			expect((await failure(run(id, args))).message).toContain(
+				'Nothing was changed',
+			);
+			expect(calls).toHaveLength(1);
+		}
+	},
+);
+
+test('a task is started or stopped only when that changes something', async () => {
+	const list = (State: string) =>
+		json([
+			{ Id: 'other', State: 'Idle' },
+			{ Id: ID, State },
+		]);
+	for (const [id, from, method] of [
+		['tasks.start', 'Idle', 'POST'],
+		['tasks.stop', 'Running', 'DELETE'],
+	] as const) {
+		calls = [];
+		replies = [list(from), done()];
+		expect(await run(id, { taskId: ID })).toEqual({ changed: true });
+		expect(calls).toEqual([
+			{ method: 'GET', url: '/ScheduledTasks', body: undefined },
+			{ method, url: `/ScheduledTasks/Running/${ID}`, body: undefined },
+		]);
+		calls = [];
+		replies = [list(from === 'Idle' ? 'Running' : 'Idle')];
+		expect(await run(id, { taskId: ID })).toEqual({ changed: false });
+		for (const reply of [json([]), json({})]) {
+			replies = [reply, done()];
+			expect((await failure(run(id, { taskId: ID }))).message).toContain(
+				'Nothing was changed',
+			);
+		}
+		expect(calls).toHaveLength(3);
+		replies = [list(from), json({ message: 'Not saved' })];
+		expect((await failure(run(id, { taskId: ID }))).message).toContain(
+			'Check the outcome before retrying',
+		);
+	}
+	calls = [];
+	replies = [list('Cancelling'), done()];
+	expect((await failure(run('tasks.start', { taskId: ID }))).message).toContain(
+		'being stopped right now',
+	);
+	replies = [list('Cancelling')];
+	expect(await run('tasks.stop', { taskId: ID })).toEqual({ changed: false });
+	expect(calls).toHaveLength(2);
+});
+
+test('an id with dashes and one without are the same user', async () => {
+	const Policy = { IsAdministrator: false };
+	replies = [
+		json({ Id: ID, Policy }),
+		done(),
+		json({ Id: ID, Policy }),
+		done(),
+	];
+	await Promise.all(
+		[ID, DASHED.toUpperCase()].map((userId) =>
+			run('users.setAccess', { userId, IsHidden: true }),
+		),
+	);
+	expect(calls.map(({ method }) => method)).toEqual([
+		'GET',
+		'POST',
+		'GET',
+		'POST',
+	]);
+});

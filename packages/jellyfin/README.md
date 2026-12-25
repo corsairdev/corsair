@@ -4,7 +4,7 @@ Work with your own Jellyfin media server: search movies, shows and music, see wh
 
 ## Connect
 
-In Jellyfin, sign in as an administrator, open Dashboard > API Keys, and add a key for Corsair. The server address is the one you open Jellyfin at, such as https://jellyfin.example.org. Corsair has to reach your own server over HTTPS. For Corsair Cloud, that means from the internet.
+In Jellyfin, sign in as an administrator, open Dashboard > API Keys, and add a key for Corsair. The server address is the one you open Jellyfin at, such as https://jellyfin.example.org. Corsair has to reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet, so a server at home or inside a company network needs a tunnel or an HTTPS proxy.
 
 Install `@corsair-dev/jellyfin` next to `corsair`. Keep credentials on your server.
 

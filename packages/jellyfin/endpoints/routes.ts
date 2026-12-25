@@ -332,7 +332,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Starts a scan of all libraries for new, changed and missing files. Files that are gone disappear from the library too. tasks.list shows how far it is.',
+			'Starts a scan of all libraries for new, changed and missing files. Files that are gone disappear from the library too. tasks.list shows how far it is. A scan that is running starts over.',
 	},
 	'libraries.list': {
 		method: 'GET',
@@ -686,18 +686,16 @@ export const routes = {
 	'tasks.start': {
 		method: 'POST',
 		path: '/ScheduledTasks/Running/{taskId}',
-		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Starts a task of the server now. What it does depends on the task: some delete old logs or caches, others read every file.',
+			'Starts a task of the server now. What it does depends on the task: some delete old logs or caches, others read every file. For one that runs already changed is false.',
 	},
 	'tasks.stop': {
 		method: 'DELETE',
 		path: '/ScheduledTasks/Running/{taskId}',
-		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Stops a task of the server that is running. For one that is not running the server reports a fault.',
+			'Stops a task of the server that is running. For one that does not run changed is false.',
 	},
 	'items.quickSearch': {
 		method: 'GET',
@@ -726,7 +724,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Turns the sound of a player up, down or off, or takes it to another page.',
+			'Turns the sound of a player up, down or off, or takes it to another page. A player that does not list the command in SupportedCommands is refused.',
 	},
 	'sessions.sendMessage': {
 		method: 'POST',
@@ -734,7 +732,8 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Shows a message on the screen of a player.',
+		description:
+			'Shows a message on the screen of a player. One that does not list DisplayMessage in SupportedCommands is refused.',
 	},
 	'sessions.play': {
 		method: 'POST',
@@ -750,7 +749,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Starts playing on a TV, phone or other player, or adds to its queue. PlayNow interrupts what is playing. The server says done even when a player does not listen, so take one where SupportsRemoteControl is true.',
+			'Starts playing on a TV, phone or other player, or adds to its queue. PlayNow interrupts what is playing. A player that does not listen is refused: take one where SupportsRemoteControl is true.',
 	},
 	'sessions.control': {
 		method: 'POST',
@@ -758,7 +757,8 @@ export const routes = {
 		query: ['seekPositionTicks'],
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Pauses, stops, skips or rewinds what a player plays.',
+		description:
+			'Pauses, stops, skips or rewinds what a player plays. A player that does not listen is refused.',
 	},
 	'studios.list': {
 		method: 'GET',

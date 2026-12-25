@@ -3371,8 +3371,8 @@ export const jellyfinEndpointOutputSchemas = {
 	}),
 	'images.setRemote': z.null(),
 	'tasks.list': z.array(taskInfoReply),
-	'tasks.start': z.null(),
-	'tasks.stop': z.null(),
+	'tasks.start': z.looseObject({ changed: flag }),
+	'tasks.stop': z.looseObject({ changed: flag }),
 	'items.quickSearch': z.looseObject({
 		SearchHints: z.array(searchHintReply),
 		TotalRecordCount: count.nullish(),
