@@ -14,7 +14,9 @@ const maxBytes = 32 * 1024 * 1024;
 export const isContact = (text: string) =>
 	/^[\x20-\x7e]{5,200}$/.test(text) &&
 	/[^\s@()<>]+@[^\s@()<>]+\.[a-z]{2,}/i.test(text) &&
-	!/@example\.(com|org|net)\b/i.test(text);
+	!/@example\.(com|org|net)\b/i.test(text) &&
+	// The name of the project, next to the address.
+	/[a-z0-9]/i.test(text.replace(/[^\s@()<>]+@[^\s@()<>]+/g, ''));
 
 function retryDelay(value: string | null) {
 	if (!value) return undefined;

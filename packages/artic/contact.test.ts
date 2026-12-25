@@ -42,6 +42,8 @@ describe('the contact', () => {
 	it.each([
 		'',
 		'Example Research',
+		'team@museum-fixture.org',
+		'(team@museum-fixture.org)',
 		'Example Research (admin@example.org)',
 		'a@b.org\nX-Other: 1',
 		'Müller team@museum-fixture.org',
@@ -146,4 +148,9 @@ it('does not call a page that is too large an access problem', async () => {
 		status: 403,
 		message: expect.stringContaining('project name and contact address'),
 	});
+});
+
+it('keeps the status of an error that has no text', async () => {
+	answer('null', 503);
+	await expect(sdk().artworks.list({})).rejects.toMatchObject({ status: 503 });
 });

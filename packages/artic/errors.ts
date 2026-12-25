@@ -2,7 +2,8 @@ type Failure = { error?: string; detail?: string };
 
 function parse(body: string): Failure {
 	try {
-		return JSON.parse(body);
+		const failure: Failure | null = JSON.parse(body);
+		return failure ?? {};
 	} catch {
 		return {};
 	}

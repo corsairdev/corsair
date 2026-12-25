@@ -105,7 +105,6 @@ const fieldsOfArtwork = [
 	'section_ids',
 	'section_titles',
 	'site_ids',
-	'catalog_based_search_keyword_titles',
 	'source_updated_at',
 	'updated_at',
 	'timestamp',
@@ -132,8 +131,6 @@ const fieldsOfAgent = [
 const fieldsOfPlace = [
 	'id',
 	'title',
-	'latitude',
-	'longitude',
 	'tgn_id',
 	'source_updated_at',
 	'updated_at',
@@ -158,7 +155,6 @@ const fieldsOfExhibition = [
 	'title',
 	'is_featured',
 	'position',
-	'is_published',
 	'short_description',
 	'web_url',
 	'image_url',
@@ -214,11 +210,16 @@ const fieldsOfImage = [
 const fieldsOfSound = [
 	'id',
 	'title',
-	'web_url',
-	'transcript',
 	'source_updated_at',
 	'updated_at',
 	'timestamp',
+	'display_title',
+	'content',
+	'type',
+	'alt_text',
+	'credit_line',
+	'artwork_ids',
+	'artwork_titles',
 ] as const;
 const fieldsOfText = [
 	'id',

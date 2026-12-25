@@ -131,7 +131,6 @@ export const Artwork = z.looseObject({
 	timestamp: z.string().nullish(),
 	suggest_autocomplete_boosted: z.string().nullish(),
 	_score: z.number().nullish(),
-	catalog_based_search_keyword_titles: open.nullish(),
 });
 const AgentSuggestAutocompleteAll = z.looseObject({
 	input: z.string().array().nullish(),
@@ -176,8 +175,6 @@ export const Place = z.looseObject({
 	updated_at: z.string().nullish(),
 	timestamp: z.string().nullish(),
 	_score: z.number().nullish(),
-	latitude: open.nullish(),
-	longitude: open.nullish(),
 });
 export const Gallery = z.looseObject({
 	id: z.number().nullish(),
@@ -227,7 +224,6 @@ export const Exhibition = z.looseObject({
 	timestamp: z.string().nullish(),
 	suggest_autocomplete_boosted: z.string().nullish(),
 	_score: z.number().nullish(),
-	is_published: open.nullish(),
 });
 export const CategoryTerm = z.looseObject({
 	id: z.string().nullish(),
@@ -368,8 +364,6 @@ export const Sound = z.looseObject({
 	updated_at: z.string().nullish(),
 	timestamp: z.string().nullish(),
 	_score: z.number().nullish(),
-	web_url: open.nullish(),
-	transcript: open.nullish(),
 });
 export const Text = z.looseObject({
 	id: z.string().nullish(),
