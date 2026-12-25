@@ -65,7 +65,9 @@ it('has a request fixture for every route', () => {
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	const spy = mock().mockResolvedValueOnce(
-		reply(c.response, c.status ? { status: c.status } : undefined),
+		byId[c.id]!.empty
+			? new Response('OK')
+			: reply(c.response, c.status ? { status: c.status } : undefined),
 	);
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
@@ -132,6 +134,17 @@ it('reports the status, code and wait of a throttled read', async () => {
 		maxRetries: 0,
 		headersRetryAfterMs: 1_416_000,
 	});
+});
+it('keeps the status and the wait of an error whose text breaks off', async () => {
+	const broken = new ReadableStream({
+		start: (stream) => stream.error(new Error('private')),
+	});
+	mock().mockResolvedValueOnce(
+		new Response(broken, { status: 429, headers: { 'Retry-After': '4' } }),
+	);
+	const error = await refusal(byRisk('read'));
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).not.toContain('private');
 });
 it('names the refused fields and keeps their messages out', async () => {
 	mock().mockResolvedValueOnce(
@@ -231,24 +244,18 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('takes any readable answer where the reply says nothing', async () => {
+it('reports a change as done only when the answer is OK', async () => {
 	const change = cases.find((c) => byId[c.id]!.empty)!;
-	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
+	mock().mockResolvedValueOnce(new Response(' OK\n'));
+	expect(await call(change.id, change.args)).toBeNull();
+	for (const body of ['', '{}', 'false', '{"id":1}']) {
 		mock().mockResolvedValueOnce(new Response(body));
-		expect(await call(change.id, change.args)).toBeNull();
-	}
-	for (const body of ['<html>', '{"id":']) {
-		mock().mockResolvedValueOnce(new Response(body));
-		expect((await refusal(change)).message).toContain(
-			'accepted ' + change.id + ", but its reply couldn't be read",
+		expect((await refusal(change)).message).toBe(
+			'Inoreader accepted ' +
+				change.id +
+				', but it did not answer OK. Check the outcome before retrying.',
 		);
 	}
-	mock().mockResolvedValueOnce(
-		Response.json({ error: { message: 'private' } }),
-	);
-	const { message } = await refusal(change);
-	expect(message).toContain(change.id + ' failed with 400');
-	expect(message).not.toContain('private');
 });
 
 it('never retries a throttled write and warns after an uncertain one', async () => {

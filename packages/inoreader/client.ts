@@ -165,15 +165,21 @@ export async function send(
 	try {
 		bytes = await readBody(response);
 	} catch {
-		throw new Error('Inoreader ' + id + ' connection failed.' + warning);
+		if (response.ok)
+			throw new Error('Inoreader ' + id + ' connection failed.' + warning);
+		// An error keeps its status and its wait, even when its text can't be read.
+		bytes = Buffer.alloc(0);
 	}
-	if (!bytes)
-		throw new Error(
-			'Inoreader ' +
-				id +
-				' reply is over 32 MB, which is more than this can read.' +
-				warning,
-		);
+	if (!bytes) {
+		if (response.ok)
+			throw new Error(
+				'Inoreader ' +
+					id +
+					' reply is over 32 MB, which is more than this can read.' +
+					warning,
+			);
+		bytes = Buffer.alloc(0);
+	}
 	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
 	let value: Unchecked = null;
 	let malformed = false;
@@ -207,13 +213,16 @@ export async function send(
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
-	if (malformed)
+	// Any other text doesn't say that the change was made.
+	if (malformed || (route.empty && text.trim() !== 'OK'))
 		throw new Error(
 			route.riskLevel === 'read'
 				? 'Inoreader ' + id + ' returned an unreadable reply.'
 				: 'Inoreader accepted ' +
 						id +
-						", but its reply couldn't be read." +
+						(malformed
+							? ", but its reply couldn't be read."
+							: ', but it did not answer OK.') +
 						warning,
 		);
 	if (route.empty) return null;
