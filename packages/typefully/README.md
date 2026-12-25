@@ -44,7 +44,7 @@ pnpm add @corsair-dev/typefully
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: an API key (`api_key`, the default) or a sign-in with Typefully through Corsair Hub (`managed`). Set `authType` on the plugin factory to pick one. A connection uses one of the two, never both.
 
 ## Webhooks
 
