@@ -2195,6 +2195,7 @@ export const portainerEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unavailableReplicas: count.nullish(),
 	}),
 	'kubernetes.scaleDeployment': z.looseObject({
 		name: text,
@@ -3039,7 +3040,6 @@ export const portainerEndpointOutputSchemas = {
 			optionNames: z.array(open).nullish(),
 			labelNames: z.array(text).nullish(),
 			ResourceID: text.nullish(),
-			stack: text.nullish(),
 			access: z
 				.looseObject({
 					Id: count.nullish(),
@@ -3050,6 +3050,7 @@ export const portainerEndpointOutputSchemas = {
 					teamIds: z.array(open).nullish(),
 				})
 				.nullish(),
+			stack: text.nullish(),
 		}),
 	),
 	'volumes.create': z.looseObject({

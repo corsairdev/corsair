@@ -552,7 +552,7 @@ test('deleting a job ends its pods', async () => {
 		replies = [json(jobs), done(), reply];
 		const error = await failure(run('kubernetes.deleteJobs', args));
 		expect(error.message).toContain(
-			'the jobs are deleted, but not all of their pods',
+			'the jobs are deleted. Not all pods of the deleted jobs are gone',
 		);
 		expect(error.message).toContain(words);
 		expect(error.message).not.toContain('private');
@@ -566,6 +566,76 @@ test('deleting a job ends its pods', async () => {
 	expect((await failure(run('kubernetes.deleteJobs', args))).message).toContain(
 		'Nothing was changed',
 	);
+});
+
+test('when only some jobs could be deleted, the pods of those are ended', async () => {
+	const args = {
+		environmentId: 2,
+		namespace: 'shop',
+		names: ['import', 'export'],
+	};
+	const [gone, left] = [
+		{ Id: 'uid-1', Name: 'import', Namespace: 'shop' },
+		{ Id: 'uid-2', Name: 'export', Namespace: 'shop' },
+	];
+	const pods = { items: [{ metadata: { name: 'import-a' } }] };
+	const busy = () =>
+		new Response(null, { status: 429, headers: { 'Retry-After': '7' } });
+	replies = [json([gone, left]), busy(), json([left]), json(pods), done()];
+	const error = await failure(run('kubernetes.deleteJobs', args));
+	expect(error).toMatchObject({
+		name: 'ApiError',
+		status: 429,
+		retryAfter: 7000,
+	});
+	expect(error.message).toContain(
+		'Gone already: import. Still there: export. The pods of those that are gone were ended too.',
+	);
+	expect(
+		calls
+			.slice(3)
+			.map(({ method, url }) => [
+				method,
+				decodeURIComponent(url).replaceAll('+', ' '),
+			]),
+	).toEqual([
+		[
+			'GET',
+			'/api/kubernetes/2/namespaces/shop/pods?labelSelector=controller-uid in (uid-1)',
+		],
+		['DELETE', '/api/kubernetes/2/namespaces/shop/pods/import-a'],
+	]);
+	replies = [
+		json([gone, left]),
+		busy(),
+		json([left]),
+		json({ message: 'private' }, 500),
+	];
+	const half = await failure(run('kubernetes.deleteJobs', args));
+	expect(half).toMatchObject({ status: 429, retryAfter: 7000 });
+	expect(half.message).toContain('Not all pods of the deleted jobs are gone');
+	expect(half.message).not.toContain('private');
+	// So they are when the answer to the deletion says something else.
+	calls = [];
+	replies = [
+		json([gone]),
+		json({ status: 'Success' }),
+		json([]),
+		json(pods),
+		done(),
+	];
+	const { message } = await failure(
+		run('kubernetes.deleteJobs', { ...args, names: ['import'] }),
+	);
+	expect(message).toContain('not known');
+	expect(message).toContain('were ended too');
+	expect(calls.at(-1)!.method).toBe('DELETE');
+	for (const list of [json([gone, left]), json({}, 500)]) {
+		calls = [];
+		replies = [json([gone, left]), json({}, 500), list];
+		await failure(run('kubernetes.deleteJobs', args));
+		expect(calls).toHaveLength(3);
+	}
 });
 
 const MINE = 'the container Portainer runs in';

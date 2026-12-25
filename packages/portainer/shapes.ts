@@ -36,7 +36,8 @@ const variables = (value: unknown) =>
 		)
 		.filter((name) => name);
 /** An address without the sign-in some people put in it. */
-const address = (value: unknown) => text(value)?.replace(/\/\/[^/@\s]*@/, '//');
+const address = (value: unknown) =>
+	text(value)?.replace(/\/\/[^/?#@\s]*@/, '//');
 
 const belongs = (labels: unknown) => {
 	const {

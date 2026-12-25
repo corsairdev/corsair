@@ -14,11 +14,14 @@ export const HIDDEN = '<hidden>';
 
 // A value that only names a variable of the stack says nothing secret.
 const NAME_ONLY = /^\$(\{[A-Za-z_]\w*\}|[A-Za-z_]\w*)$/;
-// The password in an address such as postgres://user:password@host.
+// The password in an address such as postgres://user:password@host. Programs take one with / ? or # in it as well.
 const LOGIN =
-	/(\b[a-z][a-z\d+.-]{0,30}:\/\/[^\s:/@'"]{0,200}:)([^\s'"]{1,4000})(@[^\s/@'"?#]*)/gi;
+	/(\b(?!https?:)[a-z][a-z\d+.-]{0,30}:\/\/[^\s:/?#@'"]{0,200}:)([^\s'"]{1,4000})(@[^\s/@'"?#]*)/gi;
+// In a web address a sign-in ends before the first of these, and what comes later is a path.
+const WEB_LOGIN =
+	/(\bhttps?:\/\/[^\s:/?#@'"]{0,200}:)([^\s/?#'"]{1,4000})(@[^\s/@'"?#]*)/gi;
 // A token alone, such as https://token@host.
-const TOKEN = /(\bhttps?:\/\/)([^\s:/@'"<>]{1,4000})(@[^\s/@'"?#]*)/gi;
+const TOKEN = /(\bhttps?:\/\/)([^\s:/?#@'"<>]{1,4000})(@[^\s/@'"?#]*)/gi;
 const TOKEN_HIDDEN = /(\bhttps?:\/\/)<hidden>(@[^\s/@'"?#]*)/gi;
 // kubectl keeps the whole object here as it was applied, a Secret included.
 const APPLIED = 'kubectl.kubernetes.io/last-applied-configuration';
@@ -274,7 +277,10 @@ export function hide(file: string) {
 			),
 		})),
 	);
-	return masked.replace(LOGIN, `$1${HIDDEN}$3`).replace(TOKEN, `$1${HIDDEN}$3`);
+	return masked
+		.replace(LOGIN, `$1${HIDDEN}$3`)
+		.replace(WEB_LOGIN, `$1${HIDDEN}$3`)
+		.replace(TOKEN, `$1${HIDDEN}$3`);
 }
 
 /** The values by name. One name for several values is as good as none. */
@@ -319,21 +325,25 @@ export function restore(file: string, old: string) {
 	};
 	// Only for the same user at the same host.
 	const login = known(
-		[...old.matchAll(LOGIN), ...old.matchAll(TOKEN)].map(
-			([, start, password, host]) => [`${start}${host}`, password!],
-		),
+		[LOGIN, WEB_LOGIN, TOKEN]
+			.flatMap((form) => [...old.matchAll(form)])
+			.map(([, start, password, host]) => [`${start}${host}`, password!]),
 	);
+	const signIn = (
+		whole: string,
+		start: string,
+		password: string,
+		host: string,
+	) =>
+		password === HIDDEN ? `${start}${login(`${start}${host}`)}${host}` : whole;
 	const back = put(
 		file,
 		after.found
 			.filter((spot) => spot.value === HIDDEN)
 			.map((spot) => ({ ...spot, text: again(spot) })),
 	)
-		.replace(LOGIN, (whole, start: string, password: string, host: string) =>
-			password === HIDDEN
-				? `${start}${login(`${start}${host}`)}${host}`
-				: whole,
-		)
+		.replace(LOGIN, signIn)
+		.replace(WEB_LOGIN, signIn)
 		.replace(
 			TOKEN_HIDDEN,
 			(_, start: string, host: string) =>

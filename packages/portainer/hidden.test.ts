@@ -360,3 +360,29 @@ test('hides every value of a file with a key that is used again elsewhere', () =
 	expect(hide(file)).not.toContain('private');
 	expect(() => restore(hide(file), file)).toThrow();
 });
+
+it.each([
+	'https://example.org?owner=@sam',
+	'https://example.org#@sam',
+	'https://example.org:8080/path?owner=@sam',
+	'https://example.org:8080?owner=@sam',
+	'https://example.org/a:b@c',
+	'postgres://db?user=a:b@c',
+])('leaves an address without a sign-in as it is: %s', (link) => {
+	const file = `services:\n  web:\n    labels:\n      - link=${link}\n`;
+	expect(hide(file)).toBe(file);
+});
+
+it.each([
+	[
+		'https://sam:private@example.org:8080/x?y=@z',
+		`https://sam:${HIDDEN}@example.org:8080/x?y=@z`,
+	],
+	['https://private@example.org?y=@z', `https://${HIDDEN}@example.org?y=@z`],
+	['postgres://sam:priv/ate?#x@db/shop', `postgres://sam:${HIDDEN}@db/shop`],
+	['redis://:private@cache:6379', `redis://:${HIDDEN}@cache:6379`],
+])('hides the sign-in and nothing after it: %s', (link, shown) => {
+	const file = `services:\n  web:\n    labels:\n      - link=${link}\n`;
+	expect(hide(file)).toBe(file.replace(link, shown));
+	expect(restore(hide(file), file)).toBe(file);
+});

@@ -780,6 +780,7 @@ async function remove(
 	let reply: unknown;
 	try {
 		reply = await call({ environmentId, body }, { whole: true });
+		if (jobs.length) silent(id, reply);
 	} catch (error) {
 		// Tells what is left, as some can be gone by now.
 		const left = await list().catch(() => undefined);
@@ -793,6 +794,18 @@ async function remove(
 				: gone.length
 					? ` Gone already: ${gone.join(', ')}. Still there: ${stay.join(', ') || 'none'}.`
 					: ' All of them are still there.';
+		// A new try names only the jobs that are left, so the pods of the others are ended now.
+		const over =
+			left && found.filter((item) => !left.some(({ Id }) => Id === item.Id));
+		if (jobs.length && over?.length && error instanceof Error)
+			error.message += await endPods(
+				id,
+				{ environmentId, namespace, jobs: over.map(({ Id }) => Id) },
+				{ call, read },
+			).then(
+				() => ' The pods of those that are gone were ended too.',
+				() => ` ${PODS_LEFT}`,
+			);
 		throw error;
 	}
 	if (id === 'kubernetes.deleteNamespaces') {
@@ -806,28 +819,21 @@ async function remove(
 			);
 		return null;
 	}
-	if (jobs.length) {
-		silent(id, reply);
-		await endPods(
-			id,
-			{
-				environmentId,
-				namespace,
-				labelSelector: `controller-uid in (${jobs.join(',')})`,
-			},
-			{ call, read },
-		);
-	}
+	if (jobs.length)
+		await endPods(id, { environmentId, namespace, jobs }, { call, read });
 	return reply;
 }
 
+const PODS_LEFT =
+	'Not all pods of the deleted jobs are gone, and a running one goes on. End them with kubernetes.deletePod: kubernetes.listPods finds them by the label job-name.';
 /** Kubernetes keeps the pods of a job that Portainer deletes, and a running one would go on unseen. */
 async function endPods(
 	id: Id,
-	{ environmentId, namespace, labelSelector }: Loose,
+	{ environmentId, namespace, jobs }: Loose,
 	{ call, read }: Pick<Tools, 'call' | 'read'>,
 ) {
 	try {
+		const labelSelector = `controller-uid in (${(jobs as unknown[]).join(',')})`;
 		const { items: pods } = record(
 			await read('kubernetes.listPods', {
 				environmentId,
@@ -855,7 +861,7 @@ async function endPods(
 			}
 	} catch (error) {
 		if (error instanceof Error)
-			error.message = `Portainer ${id}: the jobs are deleted, but not all of their pods, and a running one goes on. End them with kubernetes.deletePod: kubernetes.listPods finds them by the label job-name. ${error.message}`;
+			error.message = `Portainer ${id}: the jobs are deleted. ${PODS_LEFT} ${error.message}`;
 		throw error;
 	}
 }
