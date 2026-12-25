@@ -150,8 +150,9 @@ export const routes = {
 		method: 'POST',
 		path: '/absence/v1.0/accounttypes/accrued',
 		body: 'json',
-		riskLevel: 'write',
-		description: 'Create an account type that grows over time.',
+		riskLevel: 'destructive',
+		description:
+			'Create an account type that grows over time. With createAutomatically or renewAutomatically, Planday can open accounts for employees by itself.',
 	},
 	'absenceAccountTypes.delete': {
 		method: 'DELETE',
@@ -324,7 +325,7 @@ export const routes = {
 	'departments.get': {
 		method: 'GET',
 		path: '/hr/v1.0/departments/{id}',
-		query: ['includeDeleted', 'managedEmployeesOnly'],
+		query: ['includeDeleted'],
 		riskLevel: 'read',
 		description: 'Get one department.',
 	},
@@ -846,7 +847,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Get what was changed in the schedule of a period, when and by whom.',
+			'Get a report of the shifts in a period, with employee, times, breaks and whether they are approved.',
 	},
 	'budgets.list': {
 		method: 'GET',
@@ -990,7 +991,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change a position. Give all values that must stay, with positions.get as the source, because Planday does not say what happens to those left out.',
+			'Change a position. Give all values that must stay, most of which positions.get has, because Planday does not say what happens to those left out.',
 	},
 	'positions.delete': {
 		method: 'DELETE',
@@ -1101,7 +1102,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a shift, also one that employees see. Give all values that must stay, with shifts.get as the source, because Planday does not say what happens to those left out. isDraft false publishes a draft.',
+			'Change a shift, also one that employees see. Give all values that must stay, most of which shifts.get has, because Planday does not say what happens to those left out. isDraft false publishes a draft.',
 	},
 	'shifts.delete': {
 		method: 'DELETE',

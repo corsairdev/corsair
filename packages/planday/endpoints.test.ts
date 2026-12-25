@@ -291,13 +291,14 @@ it('takes no refusal inside a good status for a result', async () => {
 
 it('warns about an unclear write and hides the cause', async () => {
 	for (const c of wire.filter((v) => v.risk !== 'read')) {
-		mock.mockRejectedValueOnce(new Error('private address'));
+		mock.mockClear().mockRejectedValueOnce(new Error('private address'));
 		const error: Error = await call(c.id, c.args).then(
 			() => new Error('no failure'),
 			(e) => e,
 		);
 		expect(error.message).toContain('Check the outcome before retrying.');
 		expect(error.message).not.toContain('private');
+		expect(mock).toHaveBeenCalledTimes(1);
 	}
 });
 

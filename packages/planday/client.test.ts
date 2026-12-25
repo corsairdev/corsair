@@ -184,6 +184,10 @@ test('keeps what is risky apart, and sends nothing when it is mixed in', async (
 	await expect(employees.update(paid as never)).rejects.toThrow(
 		'no field bankAccount',
 	);
+	const custom = { employeeId: 1, customFields: { custom_1: true } };
+	await expect(employees.update(custom as never)).rejects.toThrow(
+		'no field customFields',
+	);
 	const seen = {
 		departmentId: 1,
 		employeeGroupId: 2,
@@ -209,4 +213,21 @@ test('keeps what is risky apart, and sends nothing when it is mixed in', async (
 		contractRules.assign({ employeeId: 1 } as never),
 	).rejects.toThrow('contractRuleId');
 	expect(mock).not.toHaveBeenCalled();
+});
+
+test('reads a wait that is given as a date', async () => {
+	mock.mockResolvedValueOnce(granted('session-one')).mockResolvedValueOnce(
+		new Response(null, {
+			status: 429,
+			headers: { 'Retry-After': new Date(Date.now() + 30_000).toUTCString() },
+		}),
+	);
+	const error = await app()
+		.shifts.delete({ shiftId: 1 })
+		.then(
+			() => undefined,
+			(e: { retryAfter?: number }) => e,
+		);
+	expect(error?.retryAfter).toBeGreaterThan(27_000);
+	expect(error?.retryAfter).toBeLessThanOrEqual(30_000);
 });

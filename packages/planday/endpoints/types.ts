@@ -304,37 +304,30 @@ const defaultWageInput = z.strictObject({
 		),
 });
 const manualBreakInputModelInput = z.strictObject({
-	startTime: z.string().describe('Start time of the break.'),
-	endTime: z
-		.string()
-		.describe(
-			'End time of the break. For a break that crosses midnight, use an end time earlier than the start time, for example 23:30 to 00:15.',
-		),
+	startTime: clock.describe('Start time of the break.'),
+	endTime: clock.describe(
+		'End time of the break. For a break that crosses midnight, use an end time earlier than the start time, for example 23:30 to 00:15.',
+	),
 	isPaidBreak: z.boolean().describe('Describes if the break is paid.'),
 });
 const bulkCreateShiftItemInputModelInput = z.strictObject({
 	allowConflicts: z
 		.boolean()
 		.describe(
-			'Describes if any conflicts should be respected, preventing a shift from being created or updated.',
+			'true saves the shift even when it conflicts with other shifts or rules. false refuses it then',
 		),
 	useBreaks: z
 		.boolean()
 		.describe(
-			'Describes if default breaks that has been setup in break settings should be applied to a shift.',
+			'true adds the breaks that the break settings give for this shift',
 		),
 	date: z.iso
 		.date()
 		.describe(
 			'The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate).',
 		),
-	startTime: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Start time of the shift.'),
-	endTime: z
-		.string()
+	startTime: clock.nullable().optional().describe('Start time of the shift.'),
+	endTime: clock
 		.nullable()
 		.optional()
 		.describe('End time of a shift (max 24h after startTime).'),
@@ -2058,8 +2051,12 @@ export const plandayEndpointInputSchemas = {
 	}),
 	'absenceRecords.decline': z.strictObject({
 		id: segment.describe('Absence record id'),
-		reason: z.string().nullable().optional(),
-		notify: z.boolean().nullable().optional(),
+		reason: z.string().nullable().optional().describe('Reason'),
+		notify: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe('true sends the employee a notification'),
 	}),
 	'absenceRequests.getDraft': z.strictObject({
 		startDate: z.iso
@@ -2126,15 +2123,23 @@ export const plandayEndpointInputSchemas = {
 	}),
 	'absenceRequests.approve': z.strictObject({
 		id: segment.describe('Absence request id'),
-		reason: z.string().nullable().optional(),
-		notify: z.boolean().nullable().optional(),
+		reason: z.string().nullable().optional().describe('Reason'),
+		notify: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe('true sends the employee a notification'),
 		existingShifts: existingShiftsInputModelInput.nullable().optional(),
 		coverShifts: coverShiftsInputModelInput.nullable().optional(),
 	}),
 	'absenceRequests.deny': z.strictObject({
 		id: segment.describe('Absence request id'),
-		reason: z.string().nullable().optional(),
-		notify: z.boolean().nullable().optional(),
+		reason: z.string().nullable().optional().describe('Reason'),
+		notify: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe('true sends the employee a notification'),
 	}),
 	'absenceTypes.list': z.strictObject({}),
 	'absenceAccounts.getBalance': z.strictObject({
@@ -2211,7 +2216,11 @@ export const plandayEndpointInputSchemas = {
 			.describe(
 				"The order in which an employee's accounts are used when Planday fills in an absence request: accounts of a First type are used before accounts of a Last type. Accounts of a None type come last, unless the employee chose that account for the request. Defaults to None.",
 			),
-		employeeTypes: z.array(z.number().int()).nullable().optional(),
+		employeeTypes: z
+			.array(z.number().int())
+			.nullable()
+			.optional()
+			.describe('Ids of the employee types it is for'),
 		accruingPeriod: periodInputInput,
 		spendingPeriod: periodInputInput,
 		accruingRate: accruingRateInputInput,
@@ -2225,8 +2234,16 @@ export const plandayEndpointInputSchemas = {
 		allowedNegativeBalance: amountInputNegativeBalanceInOutInput,
 		salaryCodeCompanyPaid: z.string().nullable().optional(),
 		salaryCodeCompanyPaid2: z.string().nullable().optional(),
-		renewAutomatically: z.boolean().nullable().optional(),
-		createAutomatically: z.boolean().nullable().optional(),
+		renewAutomatically: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe('true lets Planday renew accounts by itself'),
+		createAutomatically: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe('true lets Planday open accounts by itself'),
 		areShiftsRequiredForAccrual: z.boolean().nullable().optional(),
 	}),
 	'absenceAccountTypes.createAccrued': z.strictObject({
@@ -2239,7 +2256,11 @@ export const plandayEndpointInputSchemas = {
 		accruingRate: accruingRateInputInput,
 		firstMonthAccruingRate: z.enum(['Fixed', 'Calculated']),
 		maxAccruing: accruingInputInput,
-		employeeTypes: z.array(z.number().int()).nullable().optional(),
+		employeeTypes: z
+			.array(z.number().int())
+			.nullable()
+			.optional()
+			.describe('Ids of the employee types it is for'),
 		workDayLength: workDayLengthInputInput,
 		vacationEarnings: vacationEarningsInputInput,
 		allowedVacationLengthInRow: amountInputVacationLengthInRowInOutInput,
@@ -2255,8 +2276,12 @@ export const plandayEndpointInputSchemas = {
 			),
 		salaryCodeCompanyPaid: z.string().nullable().optional(),
 		salaryCodeCompanyPaid2: z.string().nullable().optional(),
-		renewAutomatically: z.boolean(),
-		createAutomatically: z.boolean(),
+		renewAutomatically: z
+			.boolean()
+			.describe('true lets Planday renew accounts by itself'),
+		createAutomatically: z
+			.boolean()
+			.describe('true lets Planday open accounts by itself'),
 		areShiftsRequiredForAccrual: z.boolean().nullable().optional(),
 	}),
 	'absenceAccountTypes.delete': z.strictObject({
@@ -2327,7 +2352,7 @@ export const plandayEndpointInputSchemas = {
 			'Id of an employee for whom the contract rule is to be assigned.',
 		),
 		contractRuleId: id.describe(
-			'Id of a contract rule which is to be assigned. Setting this value to null will cause an employee to have no contract rule assigned.',
+			'Id of a contract rule which is to be assigned.',
 		),
 	}),
 	'dataSets.list': z.strictObject({}),
@@ -2437,12 +2462,6 @@ export const plandayEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe('Include deleted departments'),
-		managedEmployeesOnly: z
-			.boolean()
-			.optional()
-			.describe(
-				'Deprecated. This parameter has no effect and will be removed in a future version.',
-			),
 	}),
 	'departments.update': z.strictObject({
 		id: segment.describe('Department id, must be a non-negative value'),
@@ -2686,7 +2705,7 @@ export const plandayEndpointInputSchemas = {
 			.describe(
 				'List of Employee Groups associated with the employee, specified as a list of Employee Groups IDs',
 			),
-		hiredFrom: z.iso.date().nullable().optional(),
+		hiredFrom: z.iso.date().nullable().optional().describe('First day of work'),
 		gender: z
 			.enum(['Male', 'Female'])
 			.nullable()
@@ -2702,7 +2721,11 @@ export const plandayEndpointInputSchemas = {
 			.optional()
 			.describe('ID of the employee type associated with the employee'),
 		bankAccount: bankAccountInputInput.nullable().optional(),
-		salaryIdentifier: z.string().nullable().optional(),
+		salaryIdentifier: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Id of the employee in the payroll system'),
 		contractRulesRuleId: id
 			.nullable()
 			.optional()
@@ -2839,14 +2862,10 @@ export const plandayEndpointInputSchemas = {
 				.optional()
 				.describe('Gender of the employee'),
 			jobTitle: z.string().nullable().optional(),
-			customFields: customFields
-				.optional()
-				.describe(
-					'Values of custom fields by name, such as {"custom_146688": true}. Send the value itself, and for a dropdown the text of the option',
-				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'employees.updateEmployment': z
@@ -2882,7 +2901,11 @@ export const plandayEndpointInputSchemas = {
 				.describe(
 					'List of Employee Groups associated with the employee, specified as a list of Employee Groups IDs',
 				),
-			hiredFrom: z.iso.date().nullable().optional(),
+			hiredFrom: z.iso
+				.date()
+				.nullable()
+				.optional()
+				.describe('First day of work'),
 			primaryDepartmentId: id
 				.nullable()
 				.optional()
@@ -2892,7 +2915,11 @@ export const plandayEndpointInputSchemas = {
 				.optional()
 				.describe('ID of the employee type associated with the employee'),
 			bankAccount: bankAccountInputInput.nullable().optional(),
-			salaryIdentifier: z.string().nullable().optional(),
+			salaryIdentifier: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Id of the employee in the payroll system'),
 			contractRulesRuleId: id
 				.nullable()
 				.optional()
@@ -2932,7 +2959,8 @@ export const plandayEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'employees.deactivate': z.strictObject({
@@ -2957,7 +2985,6 @@ export const plandayEndpointInputSchemas = {
 			),
 		keepShifts: z
 			.boolean()
-			.nullable()
 			.describe(
 				'True - keeps shifts assigned to the employee False - unassigns the employee from shifts scheduled past their deactivation date',
 			),
@@ -3063,13 +3090,17 @@ export const plandayEndpointInputSchemas = {
 	'skills.create': z.strictObject({
 		name: z.string(),
 		description: z.string().nullable().optional(),
-		isTimeLimited: z.boolean(),
+		isTimeLimited: z
+			.boolean()
+			.describe('true when an employee has the skill only for a time'),
 	}),
 	'skills.update': z.strictObject({
 		skillId: id.describe('Skill Id'),
 		name: z.string(),
 		description: z.string().nullable().optional(),
-		isTimeLimited: z.boolean(),
+		isTimeLimited: z
+			.boolean()
+			.describe('true when an employee has the skill only for a time'),
 	}),
 	'skills.delete': z.strictObject({ skillId: id.describe('Skill Id') }),
 	'terminationTypes.list': z.strictObject({}),
@@ -3305,7 +3336,6 @@ export const plandayEndpointInputSchemas = {
 			),
 		overwriteSalaries: z
 			.boolean()
-			.nullable()
 			.describe(
 				'Indicates whether the salaries in the future will be overwritten.',
 			),
@@ -3406,7 +3436,8 @@ export const plandayEndpointInputSchemas = {
 		startDateTime: z.iso
 			.datetime({ offset: true, local: true })
 			.nullable()
-			.optional(),
+			.optional()
+			.describe('Start. Now when it is left out'),
 	}),
 	'punchClock.endBreak': z.strictObject({
 		punchClockShiftId: segment,
@@ -3415,7 +3446,8 @@ export const plandayEndpointInputSchemas = {
 		endDateTime: z.iso
 			.datetime({ offset: true, local: true })
 			.nullable()
-			.optional(),
+			.optional()
+			.describe('End. Now when it is left out'),
 	}),
 	'punchClock.getBreakAccess': z.strictObject({
 		punchClockShiftId: segment,
@@ -3461,11 +3493,12 @@ export const plandayEndpointInputSchemas = {
 		employeeId: id,
 		departmentId: id,
 		comment: z.string().nullable().optional(),
-		salaryNote: z.string().nullable().optional(),
+		salaryNote: z.string().nullable().optional().describe('Note for payroll'),
 		endDateTime: z.iso
 			.datetime({ offset: true, local: true })
 			.nullable()
-			.optional(),
+			.optional()
+			.describe('End. Now when it is left out'),
 	}),
 	'punchClock.getByShift': z.strictObject({ shiftId: segment }),
 	'punchClock.punchInEmployee': z.strictObject({
@@ -3492,11 +3525,12 @@ export const plandayEndpointInputSchemas = {
 		employeeId: segment,
 		deviceCode: z.uuid().optional(),
 		comment: z.string().nullable().optional(),
-		salaryNote: z.string().nullable().optional(),
+		salaryNote: z.string().nullable().optional().describe('Note for payroll'),
 		endDateTime: z.iso
 			.datetime({ offset: true, local: true })
 			.nullable()
-			.optional(),
+			.optional()
+			.describe('End. Now when it is left out'),
 	}),
 	'reports.getSchedulingHistory': z.strictObject({
 		from: z.iso.date().describe('Start date of data range.'),
@@ -3549,7 +3583,7 @@ export const plandayEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'An optional array of department IDs to filter the budget data. If null, budgets for all departments are returned.',
+				'An optional array of department IDs to filter the budget data. If left out, budgets for all departments are returned.',
 			),
 	}),
 	'budgets.set': z.strictObject({
@@ -3670,7 +3704,7 @@ export const plandayEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Return records for employees in the given departments (repeated or comma separated, at most 50; every value must be a whole number). When omitted, all departments where the caller can edit shifts are included',
+				'Return records for employees in the given departments (at most 50; every value must be a whole number). When omitted, all departments where the caller can edit shifts are included',
 			),
 		isAvailable: z
 			.boolean()
@@ -3750,15 +3784,13 @@ export const plandayEndpointInputSchemas = {
 			.describe(
 				"Description. When the portal uses interval availability, it must be one of the portal's allowed descriptions",
 			),
-		startTime: z
-			.string()
+		startTime: clock
 			.nullable()
 			.optional()
 			.describe(
 				'Start time. Only allowed when the portal uses time-based availability. Use HH:mm format',
 			),
-		endTime: z
-			.string()
+		endTime: clock
 			.nullable()
 			.optional()
 			.describe(
@@ -3781,15 +3813,13 @@ export const plandayEndpointInputSchemas = {
 			.describe(
 				"Description. When the portal uses interval availability, it must be one of the portal's allowed descriptions",
 			),
-		startTime: z
-			.string()
+		startTime: clock
 			.nullable()
 			.optional()
 			.describe(
 				'Start time. Only allowed when the portal uses time-based availability. Use HH:mm format',
 			),
-		endTime: z
-			.string()
+		endTime: clock
 			.nullable()
 			.optional()
 			.describe(
@@ -3938,7 +3968,7 @@ export const plandayEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.describe(
-				'Departments to include (repeated or comma separated, 1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them',
+				'Departments to include (1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them',
 			),
 		offset: z
 			.number()
@@ -4086,25 +4116,20 @@ export const plandayEndpointInputSchemas = {
 		allowConflicts: z
 			.boolean()
 			.describe(
-				'Describes if any conflicts should be respected, preventing a shift from being created or updated.',
+				'true saves the shift even when it conflicts with other shifts or rules. false refuses it then',
 			),
 		useBreaks: z
 			.boolean()
 			.describe(
-				'Describes if default breaks that has been setup in break settings should be applied to a shift.',
+				'true adds the breaks that the break settings give for this shift',
 			),
 		date: z.iso
 			.date()
 			.describe(
 				'The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate).',
 			),
-		startTime: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Start time of the shift.'),
-		endTime: z
-			.string()
+		startTime: clock.nullable().optional().describe('Start time of the shift.'),
+		endTime: clock
 			.nullable()
 			.optional()
 			.describe('End time of a shift (max 24h after startTime).'),
@@ -4163,25 +4188,20 @@ export const plandayEndpointInputSchemas = {
 		allowConflicts: z
 			.boolean()
 			.describe(
-				'Describes if any conflicts should be respected, preventing a shift from being created or updated.',
+				'true saves the shift even when it conflicts with other shifts or rules. false refuses it then',
 			),
 		useBreaks: z
 			.boolean()
 			.describe(
-				'Describes if default breaks that has been setup in break settings should be applied to a shift.',
+				'true adds the breaks that the break settings give for this shift',
 			),
 		date: z.iso
 			.date()
 			.describe(
 				'The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate).',
 			),
-		startTime: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Start time of the shift.'),
-		endTime: z
-			.string()
+		startTime: clock.nullable().optional().describe('Start time of the shift.'),
+		endTime: clock
 			.nullable()
 			.optional()
 			.describe('End time of a shift (max 24h after startTime).'),
@@ -4242,25 +4262,20 @@ export const plandayEndpointInputSchemas = {
 		allowConflicts: z
 			.boolean()
 			.describe(
-				'Describes if any conflicts should be respected, preventing a shift from being created or updated.',
+				'true saves the shift even when it conflicts with other shifts or rules. false refuses it then',
 			),
 		useBreaks: z
 			.boolean()
 			.describe(
-				'Describes if default breaks that has been setup in break settings should be applied to a shift.',
+				'true adds the breaks that the break settings give for this shift',
 			),
 		date: z.iso
 			.date()
 			.describe(
 				'The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate).',
 			),
-		startTime: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Start time of the shift.'),
-		endTime: z
-			.string()
+		startTime: clock.nullable().optional().describe('Start time of the shift.'),
+		endTime: clock
 			.nullable()
 			.optional()
 			.describe('End time of a shift (max 24h after startTime).'),
@@ -4455,7 +4470,7 @@ export const plandayEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.describe(
-				'Departments to include (repeated or comma separated, 1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them',
+				'Departments to include (1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them',
 			),
 		offset: z
 			.number()
@@ -4619,7 +4634,7 @@ export const plandayEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Section color as a hex code, for example #2CD08E. Must be one of the colors returned by GET /scheduling/v2.0/sections/colors.',
+				'Section color as a hex code, for example #2CD08E. Must be one of the colors of sections.listColors',
 			),
 		type: z
 			.enum(['Position', 'Employee'])
@@ -4638,7 +4653,7 @@ export const plandayEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Section color as a hex code, for example #2CD08E. Must be one of the colors returned by GET /scheduling/v2.0/sections/colors.',
+				'Section color as a hex code, for example #2CD08E. Must be one of the colors of sections.listColors',
 			),
 	}),
 	'sections.delete': z.strictObject({

@@ -20,7 +20,7 @@ pnpm add @corsair-dev/planday
 | `absenceAccounts.listAdjustments` | `planday.api.absenceAccounts.listAdjustments` | `read` | List the manual changes to the balance of an account. |
 | `absenceAccounts.listBalances` | `planday.api.absenceAccounts.listBalances` | `read` | List the absence balances of several employees, each on a day of your choice. |
 | `absenceAccounts.listTransactions` | `planday.api.absenceAccounts.listTransactions` | `read` | List what was added to and taken from a time off in lieu account. |
-| `absenceAccountTypes.createAccrued` | `planday.api.absenceAccountTypes.createAccrued` | `write` | Create an account type that grows over time. |
+| `absenceAccountTypes.createAccrued` | `planday.api.absenceAccountTypes.createAccrued` | `destructive` | Create an account type that grows over time. With createAutomatically or renewAutomatically, Planday can open accounts for employees by itself. |
 | `absenceAccountTypes.delete` | `planday.api.absenceAccountTypes.delete` | `destructive` | Delete a type of absence accounts. |
 | `absenceAccountTypes.getAccrued` | `planday.api.absenceAccountTypes.getAccrued` | `read` | Get an account type that grows over time, with its rules. |
 | `absenceAccountTypes.list` | `planday.api.absenceAccountTypes.list` | `read` | List the types of absence accounts. |
@@ -95,7 +95,7 @@ pnpm add @corsair-dev/planday
 | `positions.delete` | `planday.api.positions.delete` | `destructive` | Delete a position. deleteOption says what happens to its shifts after today: KeepPosition, RemovePosition, ReplacePosition, or DeleteShifts, which deletes them. |
 | `positions.get` | `planday.api.positions.get` | `read` | Get one position. |
 | `positions.list` | `planday.api.positions.list` | `read` | List positions, the places that shifts fill. |
-| `positions.update` | `planday.api.positions.update` | `write` | Change a position. Give all values that must stay, with positions.get as the source, because Planday does not say what happens to those left out. |
+| `positions.update` | `planday.api.positions.update` | `write` | Change a position. Give all values that must stay, most of which positions.get has, because Planday does not say what happens to those left out. |
 | `punchClock.endBreak` | `planday.api.punchClock.endBreak` | `write` | End the break of an employee, now or at a given time. |
 | `punchClock.getBreakAccess` | `planday.api.punchClock.getBreakAccess` | `read` | See whether an employee can take breaks in a punch clock record. |
 | `punchClock.getByShift` | `planday.api.punchClock.getByShift` | `read` | Get the punch clock record of a shift. |
@@ -107,7 +107,7 @@ pnpm add @corsair-dev/planday
 | `punchClock.punchOut` | `planday.api.punchClock.punchOut` | `write` | Punch an employee out of a punch clock record, now or at a given time. The hours can count towards pay. |
 | `punchClock.punchOutEmployee` | `planday.api.punchClock.punchOutEmployee` | `write` | Punch an employee out of the shift they are punched in to, now or at a given time. |
 | `punchClock.startBreak` | `planday.api.punchClock.startBreak` | `write` | Start a break of an employee, now or at a given time. |
-| `reports.getSchedulingHistory` | `planday.api.reports.getSchedulingHistory` | `read` | Get what was changed in the schedule of a period, when and by whom. |
+| `reports.getSchedulingHistory` | `planday.api.reports.getSchedulingHistory` | `read` | Get a report of the shifts in a period, with employee, times, breaks and whether they are approved. |
 | `revenue.delete` | `planday.api.revenue.delete` | `destructive` | Delete the revenue of a revenue unit on a day. |
 | `revenue.list` | `planday.api.revenue.list` | `read` | List revenue by day and revenue unit. |
 | `revenue.set` | `planday.api.revenue.set` | `write` | Set the revenue of a revenue unit on a day. It replaces the amount that is there. |
@@ -159,7 +159,7 @@ pnpm add @corsair-dev/planday
 | `shifts.listStatuses` | `planday.api.shifts.listStatuses` | `read` | List the statuses a shift can have. |
 | `shifts.listSwaps` | `planday.api.shifts.listSwaps` | `read` | List swaps and handovers of shifts that wait for approval. |
 | `shifts.publishDrafts` | `planday.api.shifts.publishDrafts` | `destructive` | Show draft shifts to employees. |
-| `shifts.update` | `planday.api.shifts.update` | `destructive` | Change a shift, also one that employees see. Give all values that must stay, with shifts.get as the source, because Planday does not say what happens to those left out. isDraft false publishes a draft. |
+| `shifts.update` | `planday.api.shifts.update` | `destructive` | Change a shift, also one that employees see. Give all values that must stay, most of which shifts.get has, because Planday does not say what happens to those left out. isDraft false publishes a draft. |
 | `shiftTypes.create` | `planday.api.shiftTypes.create` | `write` | Create a shift type. |
 | `shiftTypes.list` | `planday.api.shiftTypes.list` | `read` | List shift types, such as normal, sick or training. |
 | `shiftTypes.update` | `planday.api.shiftTypes.update` | `destructive` | Change a shift type. Its salary code and supplements decide how shifts are paid. Send every value, because Planday does not say what happens to those left out. |

@@ -59,7 +59,10 @@ const WORDS: Record<number, string> = {
 function retryAfter({ headers }: Response) {
 	// Planday names the seconds until the limit starts again.
 	const header = headers.get('Retry-After') ?? headers.get('x-ratelimit-reset');
-	const ms = Number(header ?? undefined) * 1000;
+	const seconds = Number(header ?? undefined);
+	const ms = Number.isFinite(seconds)
+		? seconds * 1000
+		: Date.parse(header ?? '') - Date.now();
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 

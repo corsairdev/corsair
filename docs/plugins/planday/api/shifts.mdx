@@ -142,8 +142,8 @@ await corsair.planday.api.shifts.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `allowConflicts` | `boolean` | Yes | Describes if any conflicts should be respected, preventing a shift from being created or updated. |
-| `useBreaks` | `boolean` | Yes | Describes if default breaks that has been setup in break settings should be applied to a shift. |
+| `allowConflicts` | `boolean` | Yes | true saves the shift even when it conflicts with other shifts or rules. false refuses it then |
+| `useBreaks` | `boolean` | Yes | true adds the breaks that the break settings give for this shift |
 | `date` | `string` | Yes | The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate). |
 | `startTime` | `string \| null` | No | Start time of the shift. |
 | `endTime` | `string \| null` | No | End time of a shift (max 24h after startTime). |
@@ -251,8 +251,8 @@ await corsair.planday.api.shifts.createDraft({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `allowConflicts` | `boolean` | Yes | Describes if any conflicts should be respected, preventing a shift from being created or updated. |
-| `useBreaks` | `boolean` | Yes | Describes if default breaks that has been setup in break settings should be applied to a shift. |
+| `allowConflicts` | `boolean` | Yes | true saves the shift even when it conflicts with other shifts or rules. false refuses it then |
+| `useBreaks` | `boolean` | Yes | true adds the breaks that the break settings give for this shift |
 | `date` | `string` | Yes | The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate). |
 | `startTime` | `string \| null` | No | Start time of the shift. |
 | `endTime` | `string \| null` | No | End time of a shift (max 24h after startTime). |
@@ -843,7 +843,7 @@ await corsair.planday.api.shifts.listRequests({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `departmentId` | `(string \| number)[]` | Yes | Departments to include (repeated or comma separated, 1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them |
+| `departmentId` | `(string \| number)[]` | Yes | Departments to include (1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them |
 | `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
 | `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
 
@@ -962,7 +962,7 @@ await corsair.planday.api.shifts.listSwaps({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `departmentId` | `(string \| number)[]` | Yes | Departments to include (repeated or comma separated, 1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them |
+| `departmentId` | `(string \| number)[]` | Yes | Departments to include (1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them |
 | `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
 | `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
 
@@ -1071,7 +1071,7 @@ await corsair.planday.api.shifts.publishDrafts({
 
 `shifts.update`
 
-Change a shift, also one that employees see. Give all values that must stay, with shifts.get as the source, because Planday does not say what happens to those left out. isDraft false publishes a draft.
+Change a shift, also one that employees see. Give all values that must stay, most of which shifts.get has, because Planday does not say what happens to those left out. isDraft false publishes a draft.
 
 **Risk:** `destructive`
 
@@ -1090,8 +1090,8 @@ await corsair.planday.api.shifts.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `shiftId` | `string \| number` | Yes | — |
-| `allowConflicts` | `boolean` | Yes | Describes if any conflicts should be respected, preventing a shift from being created or updated. |
-| `useBreaks` | `boolean` | Yes | Describes if default breaks that has been setup in break settings should be applied to a shift. |
+| `allowConflicts` | `boolean` | Yes | true saves the shift even when it conflicts with other shifts or rules. false refuses it then |
+| `useBreaks` | `boolean` | Yes | true adds the breaks that the break settings give for this shift |
 | `date` | `string` | Yes | The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate). |
 | `startTime` | `string \| null` | No | Start time of the shift. |
 | `endTime` | `string \| null` | No | End time of a shift (max 24h after startTime). |
