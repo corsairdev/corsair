@@ -735,6 +735,7 @@ export const BaseProviders = [
 	'halopsa',
 	'handwrytten',
 	'happyscribe',
+	'hardcover',
 	'harness',
 	'harvest',
 	'harvestapi',
@@ -2578,6 +2579,7 @@ export const ProviderDisplayNames = {
 	halopsa: 'HaloPSA',
 	handwrytten: 'Handwrytten',
 	happyscribe: 'Happy Scribe',
+	hardcover: 'Hardcover',
 	harness: 'Harness',
 	harvest: 'Harvest',
 	harvestapi: 'HarvestAPI',
@@ -4428,6 +4430,7 @@ export type AllProviders =
 	| 'halopsa'
 	| 'handwrytten'
 	| 'happyscribe'
+	| 'hardcover'
 	| 'harness'
 	| 'harvest'
 	| 'harvestapi'

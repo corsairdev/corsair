@@ -1,0 +1,152 @@
+---
+title: "Hardcover plugin"
+sidebarTitle: "Overview"
+description: "Look up books and keep your Hardcover library, reading progress, journal, lists and goals up to date."
+---
+
+Use **Hardcover** through Corsair: one client, typed API calls.
+
+In Hardcover, open **Settings**, **Hardcover API**, **Developer Apps** and create a **web app (server-side)** with the redirect URL from Corsair. Hardcover asks not to paste personal access tokens into apps, so this plugin signs in with OAuth only.
+
+Find a book with catalog.search or editions.findByIsbn, then use its `book_id`. A book in your library also has an entry of its own, the `user_book_id`: library.getBook returns it, with every time you read the book. Changes take the `user_book_id`.
+
+New journal entries, lists and goals are private. To share them, use the setPrivacy operations. The plugin reads your own library only, not that of other people.
+
+Hardcover allows 60 requests a minute and 5,000 a day on a free account. Its rules don't allow using the data to train public or commercial language models.
+
+Scopes for an OAuth application: `read:catalog`, `read:me:content`, `read:library`, `read:journal`, `read:lists`, `read:goals`, `read:notifications`, `write:library`, `write:reviews`, `write:lists`, `write:goals`, `offline_access`.
+
+**What you get:**
+
+- 43 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hardcover better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hardcover better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hardcover better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hardcover better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hardcover } from '@corsair-dev/hardcover';
+
+export const corsair = createCorsair({
+	plugins: [
+		hardcover(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In Hardcover, open Settings, Hardcover API, Developer Apps and create a web app (server-side) with your Corsair redirect URL and the scopes listed in the overview. Copy its client ID and client secret.
+
+```ts
+hardcover()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for hardcover. Until both are enabled, use your own OAuth app.
+
+```ts
+hardcover({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hardcover',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the Hardcover user this connection acts as**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hardcover.api.account.get({});
+```
+
+
+**Put a book in your library**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hardcover.api.library.addBook({
+	body: { book_id: 427578, status_id: 1 },
+});
+```
+
+
+See the full list on the [API](/plugins/hardcover/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hardcover/api">
+    Every `hardcover.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
