@@ -171,13 +171,14 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Work out the price of a booking, and whether the resource is free. Nothing is booked.',
+			'Work out the price of a booking, and whether the resource is free. Nothing is booked. For a change to a booking, send its booking_id, or the credits it shows are wrong.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'bookingPreviews',
 			rel: {
 				resource_ids: ['resources', 'resources'],
 				membership_id: ['membership', 'memberships'],
+				booking_id: ['booking', 'bookings'],
 			},
 		},
 	},
@@ -187,7 +188,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Book a resource as an admin, for a member or for the space itself. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email.',
+			'Book a resource as an admin, for a member or for the space itself. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'bookings',
@@ -203,7 +204,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Book a resource as the member you are signed in as. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email.',
+			'Book a resource as the member you are signed in as. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'bookings',
@@ -215,7 +216,8 @@ export const routes = {
 		path: '/bookings/{booking_id}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Change the title, link or comments of a booking.',
+		description:
+			'Change the title, link or comments of a booking. The message to attendees that is saved with the booking is removed.',
 		lists: 'csv',
 		jsonapi: { type: 'bookings', id: 'booking_id' },
 	},
@@ -225,7 +227,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the time, resource, price or attendees of a booking. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email.',
+			'Change the time, resource, price or attendees of a booking. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'bookings',
@@ -239,7 +241,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete one booking. A member can only delete their own bookings that are still to come.',
+			'Delete one booking. Cobot emails its attendees, unless the space has turned that off. A member can only delete their own bookings that are still to come.',
 		lists: 'csv',
 		empty: true,
 	},
@@ -259,7 +261,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a booking and all that follow it in the series. What you send goes to every one of them. Look at bookings.previewSeriesChange first.',
+			'Change a booking and all that follow it in the series. What you send goes to every one of them. Cobot emails the attendees when the time changes, unless the space has turned that off. It runs in the background, and skips a booking that is in the way of another one. A new recurrence cancels this booking and all that follow and makes new ones, so skipped ones are lost. Look at bookings.previewSeriesChange first.',
 		lists: 'csv',
 		jsonapi: { type: 'bookings', id: 'booking_id' },
 	},
@@ -268,7 +270,8 @@ export const routes = {
 		path: '/recurring_bookings/{booking_id}/following',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a booking and all that follow it in the series.',
+		description:
+			'Delete a booking and all that follow it in the series. Cobot emails their attendees, unless the space has turned that off.',
 		lists: 'csv',
 	},
 	'allocations.list': {
@@ -662,9 +665,9 @@ export const routes = {
 		method: 'POST',
 		path: '/events',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create an event as a draft. Members see it after events.publish. The resources you name are booked for it.',
+			'Create an event as a draft. Members see it after events.publish, but the resources you name are booked for it at once.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'events',
@@ -680,7 +683,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an event. If it is published, members and visitors see the change at once.',
+			'Change an event. If it is published, members and visitors see the change at once, and Cobot emails everyone who signed up when the date, time or place changes. That email cannot be turned off.',
 		lists: 'csv',
 		jsonapi: { type: 'events', id: 'event_id' },
 	},
@@ -689,7 +692,8 @@ export const routes = {
 		path: '/events/{event_id}/publication',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Publish an event, so that members can see it and sign up.',
+		description:
+			'Publish an event, so that members can see it and sign up. If the event has a message with the published trigger, or the space emails about new events, every active member gets an email. Look at eventMessages.list first.',
 		lists: 'csv',
 	},
 	'events.unpublish': {
@@ -734,7 +738,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Sign up for an event as the member you are signed in as. If it has a price, the member is charged.',
+			'Sign up for an event as the member you are signed in as. If it has a price, the member is charged. Cobot emails a confirmation, unless the space has turned that off.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'eventAttendances',
@@ -826,9 +830,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/external_bookings/{external_booking_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the title or the internal comments of the booking of a visitor.',
+			'Change the title or the internal comments of the booking of a visitor. Cobot emails the visitor that their booking changed, unless the space has turned that off.',
 		lists: 'csv',
 		jsonapi: { type: 'externalBookings', id: 'external_booking_id' },
 	},
@@ -838,7 +842,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the time, price or number of people of the booking of a visitor.',
+			'Change the time, price or number of people of the booking of a visitor. Cobot emails the visitor, unless the space has turned that off. If the price goes up, the visitor is not charged for the difference by itself.',
 		lists: 'csv',
 		jsonapi: { type: 'externalBookings', id: 'external_booking_id' },
 	},
@@ -847,7 +851,8 @@ export const routes = {
 		path: '/external_bookings/{external_booking_id}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Cancel the booking of a visitor. It leaves the calendar.',
+		description:
+			'Cancel the booking of a visitor. It leaves the calendar, and Cobot emails the visitor, unless the space has turned that off.',
 		lists: 'csv',
 	},
 	'visitorBookings.requestCancellation': {
@@ -955,7 +960,8 @@ export const routes = {
 		path: '/drop_in_passes/{drop_in_passe_id}/cancellation',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Cancel a drop-in pass.',
+		description:
+			'Cancel a drop-in pass. Cobot emails the visitor, unless the space has turned that off.',
 		lists: 'csv',
 	},
 	'dropInPassTemplates.get': {
@@ -991,7 +997,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Charge a member or a team, such as for coffee. Cobot puts it on an invoice for them.',
+			'Charge a member or a team, such as for coffee. Cobot puts it on an invoice for them. The price is before tax, and a negative one is a credit.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'charges',
@@ -1083,7 +1089,8 @@ export const routes = {
 		path: '/invoices/{invoice_id}/payment_methods',
 		query: ['page_size', 'page_number'],
 		riskLevel: 'read',
-		description: 'List how an invoice can be paid.',
+		description:
+			'List the payment methods that were used to pay an invoice, for refunds.create.',
 		rename: { page_size: 'page[size]', page_number: 'page[number]' },
 		lists: 'csv',
 	},
@@ -1099,7 +1106,8 @@ export const routes = {
 			type: 'invoices',
 			rel: {
 				space_id: ['space', 'spaces'],
-				membership_id: ['membership', 'memberships'],
+				membership_id: ['debitor', 'memberships'],
+				team_id: ['debitor', 'teams'],
 				corrected_invoice_id: ['correctedInvoice', 'invoices'],
 			},
 		},
@@ -1153,7 +1161,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Refund an invoice, in part or in full. With a payment method the money goes back to the customer.',
+			'Refund an invoice, in part or in full. With a payment method the money goes back to the customer. Cobot emails the member, unless the space has turned that off.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'refunds',
@@ -1207,7 +1215,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Open a help desk issue in a space. Everyone who can see the issues of the space can read it, unless it is private.',
+			'Open a help desk issue in a space. With private false, every member can read it, so set it to true for a problem with a person.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'issues',

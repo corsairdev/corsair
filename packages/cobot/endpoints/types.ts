@@ -28,11 +28,12 @@ const day = z
 	.refine(exists, 'Use a date that exists');
 const moment = z
 	.string()
-	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?$/)
+	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)$/)
 	.refine(
 		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
 		'Use a date that exists',
-	);
+	)
+	.describe('A time with its offset, such as 2027-01-04T12:00:00Z.');
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
 const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 const emails = z
@@ -41,6 +42,12 @@ const emails = z
 		/^[^\s@*,]+@[^\s@*,.]+(\.[^\s@*,.]+)+(, ?[^\s@*,]+@[^\s@*,.]+(\.[^\s@*,.]+)+)*$/,
 		'Use email addresses with commas between them',
 	);
+const inOrder = (v: { from?: string; to?: string }) =>
+	v.from === undefined ||
+	v.to === undefined ||
+	Date.parse(v.from) < Date.parse(v.to);
+const endFirst = { path: ['to'], message: 'The end has to be after the start' };
+const price = z.string().regex(/^-?\d+(\.\d+)?$/);
 export const key = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
 const outPhoto = z.looseObject({
 	url: z.string().nullish(),
@@ -263,6 +270,34 @@ const outBookingData = z.looseObject({
 		.nullish(),
 	meta: z.record(z.string(), z.json()).nullish(),
 });
+const inRecurrence = z.strictObject({
+	rule: z
+		.strictObject({
+			frequency: z.enum(['daily', 'weekly', 'monthly', 'yearly']),
+			from: day.optional().describe('A date in the form YYYY-MM-DD.'),
+			until: day.optional().describe('A date in the form YYYY-MM-DD.'),
+			count: z
+				.number()
+				.int()
+				.min(1)
+				.optional()
+				.describe(
+					'How many times the booking should repeat. You have to provie `count` or `until` but not both.',
+				),
+			interval: z.number().int().min(1).optional(),
+			weekdays: z
+				.array(z.number().int().min(1))
+				.nullable()
+				.optional()
+				.describe(
+					'Only when frequency is weekly: Allows to repeat a booking on multiple weekdays. 1 is Monday, 7 is Sunday.',
+				),
+		})
+		.refine((v) => (v.count === undefined) !== (v.until === undefined), {
+			path: ['count'],
+			message: 'Send count or until, not both',
+		}),
+});
 const outHoursMinutesObject = z.looseObject({
 	hours: numeric.nullish(),
 	minutes: numeric.nullish(),
@@ -341,30 +376,10 @@ const outBookingPreviewData = z.looseObject({
 	meta: z.record(z.string(), z.json()).nullish(),
 });
 const inMoney = z.strictObject({
-	net: z.string().describe('A decimal number.'),
-});
-const inRecurrence = z.strictObject({
-	rule: z.strictObject({
-		frequency: z.enum(['daily', 'weekly', 'monthly', 'yearly']),
-		from: z.string().optional().describe('A date in the form YYYY-MM-DD.'),
-		until: z.string().optional().describe('A date in the form YYYY-MM-DD.'),
-		count: z
-			.number()
-			.int()
-			.min(1)
-			.optional()
-			.describe(
-				'How many times the booking should repeat. You have to provie `count` or `until` but not both.',
-			),
-		interval: z.number().int().min(1).optional(),
-		weekdays: z
-			.array(z.number().int().min(1))
-			.nullable()
-			.optional()
-			.describe(
-				'Only when frequency is weekly: Allows to repeat a booking on multiple weekdays. 1 is Monday, 7 is Sunday.',
-			),
-	}),
+	net: z
+		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
+		.describe('A decimal number.'),
 });
 const outAllocationData = z.looseObject({
 	id: reference.nullish(),
@@ -542,12 +557,21 @@ const outData = z.looseObject({
 		.nullish(),
 });
 const inPositiveNetAmountWithCurrencyAndTaxes = z.strictObject({
-	net: z.string().describe('A positive decimal number (>= 0).'),
-	currency: z.string().describe('ISO 4217 3 letter currency code.'),
+	net: z
+		.string()
+		.regex(/^\d+(\.\d+)?$/)
+		.describe('A positive decimal number (>= 0).'),
+	currency: z
+		.string()
+		.regex(/^[A-Z]{3}$/)
+		.describe('ISO 4217 3 letter currency code.'),
 	taxes: z
 		.array(
 			z.strictObject({
-				rate: z.string().describe('A positive decimal number (>= 0).'),
+				rate: z
+					.string()
+					.regex(/^\d+(\.\d+)?$/)
+					.describe('A positive decimal number (>= 0).'),
 				name: z.string(),
 			}),
 		)
@@ -560,7 +584,10 @@ const inRevenueAccount = z.strictObject({
 	number: z.string(),
 });
 const inPositiveMoney = z.strictObject({
-	net: z.string().describe('A positive decimal number (>= 0).'),
+	net: z
+		.string()
+		.regex(/^\d+(\.\d+)?$/)
+		.describe('A positive decimal number (>= 0).'),
 });
 const inHoursMinutesObject = z.strictObject({
 	hours: z.number().int().min(0),
@@ -571,7 +598,11 @@ const inFixedRate = z.strictObject({
 	maximumDuration: inHoursMinutesObject,
 });
 const inPricing2 = z.strictObject({
-	currency: z.string().optional().describe('ISO 4217 3 letter currency code.'),
+	currency: z
+		.string()
+		.regex(/^[A-Z]{3}$/)
+		.optional()
+		.describe('ISO 4217 3 letter currency code.'),
 	pricePerHour: inPositiveMoney.nullable().optional(),
 	priceCap: z
 		.strictObject({ maximumDuration: inHoursMinutesObject.optional() })
@@ -598,7 +629,10 @@ const inPricing2 = z.strictObject({
 	taxes: z
 		.array(
 			z.strictObject({
-				rate: z.string().describe('A positive decimal number (>= 0).'),
+				rate: z
+					.string()
+					.regex(/^\d+(\.\d+)?$/)
+					.describe('A positive decimal number (>= 0).'),
 				name: z.string(),
 			}),
 		)
@@ -912,12 +946,24 @@ const outEventAttendanceData = z.looseObject({
 		.nullish(),
 });
 const inNetAmountWithCurrency = z.strictObject({
-	net: z.string().describe('A decimal number.'),
-	currency: z.string().describe('ISO 4217 3 letter currency code.'),
+	net: z
+		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
+		.describe('A decimal number.'),
+	currency: z
+		.string()
+		.regex(/^[A-Z]{3}$/)
+		.describe('ISO 4217 3 letter currency code.'),
 });
 const inGrossAmountWithCurrency = z.strictObject({
-	gross: z.string().describe('A decimal number.'),
-	currency: z.string().describe('ISO 4217 3 letter currency code.'),
+	gross: z
+		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
+		.describe('A decimal number.'),
+	currency: z
+		.string()
+		.regex(/^[A-Z]{3}$/)
+		.describe('ISO 4217 3 letter currency code.'),
 });
 const outEventMessageData = z.looseObject({
 	id: reference.nullish(),
@@ -1001,12 +1047,6 @@ const outExternalBookingData = z.looseObject({
 		})
 		.nullish(),
 });
-const outPdf = z.looseObject({
-	eInvoice: z.boolean().nullish(),
-	eInvoiceStandard: z.string().nullish(),
-	url: z.string().nullish(),
-	archived: z.boolean().nullish(),
-});
 const outInvoiceData = z.looseObject({
 	id: reference.nullish(),
 	type: z.string().nullish(),
@@ -1014,7 +1054,6 @@ const outInvoiceData = z.looseObject({
 		.looseObject({
 			invoiceText: z.string().nullish(),
 			billingEmails: z.array(z.string()).nullish(),
-			publicUrl: z.string().nullish(),
 			invoiceDate: z.string().nullish(),
 			paidDate: z.string().nullish(),
 			paidStatus: z.string().nullish(),
@@ -1030,7 +1069,6 @@ const outInvoiceData = z.looseObject({
 			senderTaxId: reference.nullish(),
 			taxId: reference.nullish(),
 			taxIdName: z.string().nullish(),
-			pdf: outPdf.nullish(),
 			chargeAt: z.string().nullish(),
 			canCharge: z.boolean().nullish(),
 			canUpdate: z.boolean().nullish(),
@@ -1628,146 +1666,172 @@ export const cobotEndpointInputSchemas = {
 			.describe('The next page while currentPage is below totalPages in meta.'),
 	}),
 	'bookings.preview': z.strictObject({
-		body: z.strictObject({
-			from: moment,
-			to: moment,
-			units: z.number().int().min(1).optional(),
-			bookingExtras: z
-				.array(
-					z.union([
-						z.strictObject({
-							id: identifier.describe(
-								'ID of an existing booking extra to update. Only quantity can be changed.',
-							),
-							quantity: z.string().describe('A decimal number.'),
-						}),
-						z.strictObject({
-							productId: identifier.describe(
-								'ID of a product to create a new booking extra from.',
-							),
-							quantity: z.string().describe('A decimal number.'),
-						}),
-					]),
-				)
-				.optional()
-				.describe(
-					'Extras to be booked with this booking. They have to be linked with the associated resource.',
-				),
-			resource_ids: z.array(key).min(1),
-			membership_id: key.optional(),
-		}),
+		body: z
+			.strictObject({
+				from: moment,
+				to: moment,
+				units: z.number().int().min(1).optional(),
+				recurrence: inRecurrence.optional(),
+				bookingExtras: z
+					.array(
+						z.union([
+							z.strictObject({
+								id: identifier.describe(
+									'ID of an existing booking extra to update. Only quantity can be changed.',
+								),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
+							}),
+							z.strictObject({
+								productId: identifier.describe(
+									'ID of a product to create a new booking extra from.',
+								),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
+							}),
+						]),
+					)
+					.optional()
+					.describe(
+						'Extras to be booked with this booking. They have to be linked with the associated resource.',
+					),
+				resource_ids: z.array(key).min(1),
+				membership_id: key.optional(),
+				booking_id: key.optional().describe('The booking you want to change.'),
+			})
+			.refine(inOrder, endFirst),
 	}),
 	'bookings.create': z.strictObject({
-		body: z.strictObject({
-			units: z.number().int().min(1).optional(),
-			from: moment,
-			to: moment,
-			title: z.string().nullable().optional(),
-			url: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'Optional link related to the booking (e.g. meeting or video call).',
-				),
-			customPrice: inMoney
-				.nullable()
-				.optional()
-				.describe(
-					'When set by an admin it overwrites price calculation and uses the set price',
-				),
-			comments: z.string().nullable().optional(),
-			attendeesMessage: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'Message to be sent to additional attendees (see attendees attribute).',
-				),
-			recurrence: inRecurrence.optional(),
-			bookingExtras: z
-				.array(
-					z.union([
-						z.strictObject({
-							id: identifier.describe(
-								'ID of an existing booking extra to update. Only quantity can be changed.',
-							),
-							quantity: z.string().describe('A decimal number.'),
-						}),
-						z.strictObject({
-							productId: identifier.describe(
-								'ID of a product to create a new booking extra from.',
-							),
-							quantity: z.string().describe('A decimal number.'),
-						}),
-					]),
-				)
-				.optional()
-				.describe(
-					'Extras to be booked with this booking. They have to be linked with the associated resource.',
-				),
-			attendees: z
-				.array(z.strictObject({ email: email }))
-				.optional()
-				.describe('Optional list of additional attendees for this booking.'),
-			resource_id: key.describe('From resources.list.'),
-			membership_id: key
-				.optional()
-				.describe(
-					'The member who books. Leave it out to block the resource for the space.',
-				),
-		}),
+		body: z
+			.strictObject({
+				units: z.number().int().min(1).optional(),
+				from: moment,
+				to: moment,
+				title: z.string().nullable().optional(),
+				url: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'Optional link related to the booking (e.g. meeting or video call).',
+					),
+				customPrice: inMoney
+					.nullable()
+					.optional()
+					.describe(
+						'When set by an admin it overwrites price calculation and uses the set price',
+					),
+				comments: z.string().nullable().optional(),
+				attendeesMessage: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'Message to be sent to additional attendees (see attendees attribute).',
+					),
+				recurrence: inRecurrence.optional(),
+				bookingExtras: z
+					.array(
+						z.union([
+							z.strictObject({
+								id: identifier.describe(
+									'ID of an existing booking extra to update. Only quantity can be changed.',
+								),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
+							}),
+							z.strictObject({
+								productId: identifier.describe(
+									'ID of a product to create a new booking extra from.',
+								),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
+							}),
+						]),
+					)
+					.optional()
+					.describe(
+						'Extras to be booked with this booking. They have to be linked with the associated resource.',
+					),
+				attendees: z
+					.array(z.strictObject({ email: email }))
+					.optional()
+					.describe('Optional list of additional attendees for this booking.'),
+				resource_id: key.describe('From resources.list.'),
+				membership_id: key
+					.optional()
+					.describe(
+						'The member who books. Leave it out to block the resource for the space.',
+					),
+			})
+			.refine(inOrder, endFirst),
 	}),
 	'bookings.createAsMember': z.strictObject({
 		membership_id: key,
-		body: z.strictObject({
-			units: z.number().int().min(1).optional(),
-			from: moment,
-			to: moment,
-			title: z.string().nullable().optional(),
-			url: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'Optional link related to the booking (e.g. meeting or video call).',
-				),
-			comments: z.string().nullable().optional(),
-			attendeesMessage: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'Message to be sent to additional attendees (see attendees attribute).',
-				),
-			recurrence: inRecurrence.optional(),
-			bookingExtras: z
-				.array(
-					z.union([
-						z.strictObject({
-							id: identifier.describe(
-								'ID of an existing booking extra to update. Only quantity can be changed.',
-							),
-							quantity: z.string().describe('A decimal number.'),
-						}),
-						z.strictObject({
-							productId: identifier.describe(
-								'ID of a product to create a new booking extra from.',
-							),
-							quantity: z.string().describe('A decimal number.'),
-						}),
-					]),
-				)
-				.optional()
-				.describe(
-					'Extras to be booked with this booking. They have to be linked with the associated resource.',
-				),
-			attendees: z
-				.array(z.strictObject({ email: email }))
-				.optional()
-				.describe('Optional list of additional attendees for this booking.'),
-			resource_id: key.describe('From resources.list.'),
-		}),
+		body: z
+			.strictObject({
+				units: z.number().int().min(1).optional(),
+				from: moment,
+				to: moment,
+				title: z.string().nullable().optional(),
+				url: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'Optional link related to the booking (e.g. meeting or video call).',
+					),
+				comments: z.string().nullable().optional(),
+				attendeesMessage: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'Message to be sent to additional attendees (see attendees attribute).',
+					),
+				recurrence: inRecurrence.optional(),
+				bookingExtras: z
+					.array(
+						z.union([
+							z.strictObject({
+								id: identifier.describe(
+									'ID of an existing booking extra to update. Only quantity can be changed.',
+								),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
+							}),
+							z.strictObject({
+								productId: identifier.describe(
+									'ID of a product to create a new booking extra from.',
+								),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
+							}),
+						]),
+					)
+					.optional()
+					.describe(
+						'Extras to be booked with this booking. They have to be linked with the associated resource.',
+					),
+				attendees: z
+					.array(z.strictObject({ email: email }))
+					.optional()
+					.describe('Optional list of additional attendees for this booking.'),
+				resource_id: key.describe('From resources.list.'),
+			})
+			.refine(inOrder, endFirst),
 	}),
 	'bookings.updateText': z.strictObject({
 		booking_id: key,
@@ -1812,13 +1876,19 @@ export const cobotEndpointInputSchemas = {
 								id: identifier.describe(
 									'ID of an existing booking extra to update. Only quantity can be changed.',
 								),
-								quantity: z.string().describe('A decimal number.'),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
 							}),
 							z.strictObject({
 								productId: identifier.describe(
 									'ID of a product to create a new booking extra from.',
 								),
-								quantity: z.string().describe('A decimal number.'),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
 							}),
 						]),
 					)
@@ -1834,56 +1904,65 @@ export const cobotEndpointInputSchemas = {
 					),
 				resource_id: key.optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine((v) => Object.keys(v).length > 0, 'Send at least one field')
+			.refine(inOrder, endFirst),
 	}),
 	'bookings.delete': z.strictObject({ booking_id: key }),
 	'bookings.previewSeriesChange': z.strictObject({
 		booking_id: key,
-		body: z.strictObject({
-			from: moment
-				.optional()
-				.describe(
-					'New start time of the booking. Its time of day and the resulting duration are applied to all following bookings on their respective dates.',
-				),
-			to: moment.optional(),
-			title: z.string().nullable().optional(),
-			url: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'Optional link related to the booking (e.g. meeting or video call).',
-				),
-			comments: z.string().nullable().optional(),
-			bookingExtras: z
-				.array(
-					z.union([
-						z.strictObject({
-							id: identifier.describe(
-								'ID of an existing booking extra to update. Only quantity can be changed.',
-							),
-							quantity: z.string().describe('A decimal number.'),
-						}),
-						z.strictObject({
-							productId: identifier.describe(
-								'ID of a product to create a new booking extra from.',
-							),
-							quantity: z.string().describe('A decimal number.'),
-						}),
-					]),
-				)
-				.optional()
-				.describe(
-					'Extras applied to every following booking, replacing their current extras. They have to be linked with the associated resource.',
-				),
-			attendees: z
-				.array(z.strictObject({ email: email }))
-				.optional()
-				.describe(
-					'Optional list of additional attendees, replacing the current attendees of every following booking. Excluding the member the booking is for.',
-				),
-			recurrence: inRecurrence.optional(),
-		}),
+		body: z
+			.strictObject({
+				from: moment
+					.optional()
+					.describe(
+						'New start time of the booking. Its time of day and the resulting duration are applied to all following bookings on their respective dates.',
+					),
+				to: moment.optional(),
+				title: z.string().nullable().optional(),
+				url: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'Optional link related to the booking (e.g. meeting or video call).',
+					),
+				comments: z.string().nullable().optional(),
+				bookingExtras: z
+					.array(
+						z.union([
+							z.strictObject({
+								id: identifier.describe(
+									'ID of an existing booking extra to update. Only quantity can be changed.',
+								),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
+							}),
+							z.strictObject({
+								productId: identifier.describe(
+									'ID of a product to create a new booking extra from.',
+								),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
+							}),
+						]),
+					)
+					.optional()
+					.describe(
+						'Extras applied to every following booking, replacing their current extras. They have to be linked with the associated resource.',
+					),
+				attendees: z
+					.array(z.strictObject({ email: email }))
+					.optional()
+					.describe(
+						'Optional list of additional attendees, replacing the current attendees of every following booking. Excluding the member the booking is for.',
+					),
+				recurrence: inRecurrence.optional(),
+			})
+			.refine(inOrder, endFirst),
 	}),
 	'bookings.updateSeries': z.strictObject({
 		booking_id: key,
@@ -1911,13 +1990,19 @@ export const cobotEndpointInputSchemas = {
 								id: identifier.describe(
 									'ID of an existing booking extra to update. Only quantity can be changed.',
 								),
-								quantity: z.string().describe('A decimal number.'),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
 							}),
 							z.strictObject({
 								productId: identifier.describe(
 									'ID of a product to create a new booking extra from.',
 								),
-								quantity: z.string().describe('A decimal number.'),
+								quantity: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
 							}),
 						]),
 					)
@@ -1933,7 +2018,8 @@ export const cobotEndpointInputSchemas = {
 					),
 				recurrence: inRecurrence.optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine((v) => Object.keys(v).length > 0, 'Send at least one field')
+			.refine(inOrder, endFirst),
 	}),
 	'bookings.deleteSeries': z.strictObject({ booking_id: key }),
 	'allocations.list': z.strictObject({
@@ -2155,7 +2241,11 @@ export const cobotEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('in minutes'),
-			color: z.string().nullable().optional(),
+			color: z
+				.string()
+				.regex(/^#[a-fA-F0-9]{6}$/)
+				.nullable()
+				.optional(),
 			bookingTimesString: z
 				.string()
 				.nullable()
@@ -2174,15 +2264,6 @@ export const cobotEndpointInputSchemas = {
 					}),
 				)
 				.optional(),
-			priceCaps: z
-				.array(
-					z.strictObject({
-						price: inPositiveMoney,
-						maximumDuration: inHoursMinutesObject,
-					}),
-				)
-				.optional()
-				.describe('Deprecated. Always ignored if sent. Use priceCap instead.'),
 			pricing: inPricing2
 				.optional()
 				.describe(
@@ -2245,7 +2326,11 @@ export const cobotEndpointInputSchemas = {
 					.nullable()
 					.optional()
 					.describe('in minutes'),
-				color: z.string().nullable().optional(),
+				color: z
+					.string()
+					.regex(/^#[a-fA-F0-9]{6}$/)
+					.nullable()
+					.optional(),
 				bookingTimesString: z
 					.string()
 					.nullable()
@@ -2264,17 +2349,6 @@ export const cobotEndpointInputSchemas = {
 						}),
 					)
 					.optional(),
-				priceCaps: z
-					.array(
-						z.strictObject({
-							price: inPositiveMoney,
-							maximumDuration: inHoursMinutesObject,
-						}),
-					)
-					.optional()
-					.describe(
-						'Deprecated. Always ignored if sent. Use priceCap instead.',
-					),
 				pricing: inPricing2
 					.optional()
 					.describe(
@@ -2621,48 +2695,54 @@ export const cobotEndpointInputSchemas = {
 			.describe('The end of the time range. If omitted, now.'),
 	}),
 	'events.create': z.strictObject({
-		body: z.strictObject({
-			from: moment,
-			to: moment,
-			title: z.string(),
-			audience: z.enum(['membersOnly', 'public']),
-			description: z.string().nullable().optional(),
-			color: z.string().nullable().optional(),
-			videoUrl: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Video stream/call URL for online events.'),
-			location: z.string().nullable().optional(),
-			capacity: z
-				.number()
-				.int()
-				.min(1)
-				.nullable()
-				.optional()
-				.describe('How many people can attend/tickets will be sold.'),
-			tags: z.array(z.string()).optional(),
-			price: z
-				.union([inNetAmountWithCurrency, inGrossAmountWithCurrency])
-				.nullable()
-				.optional()
-				.describe(
-					'Price for one ticket. Can be passed either as net or gross value.',
-				),
-			visitorPrice: z
-				.union([inNetAmountWithCurrency, inGrossAmountWithCurrency])
-				.nullable()
-				.optional()
-				.describe(
-					'Price for one ticket for a visitor, if visitors should pay a different price than members. Can be passed either as net or gross value.',
-				),
-			accountingCode: z.string().nullable().optional(),
-			visitorAccountingCode: z.string().nullable().optional(),
-			costCenter: inCostCenter.nullable().optional(),
-			revenueAccount: inRevenueAccount.nullable().optional(),
-			space_id: key,
-			resource_ids: z.array(key).min(1).optional(),
-		}),
+		body: z
+			.strictObject({
+				from: moment,
+				to: moment,
+				title: z.string(),
+				audience: z.enum(['membersOnly', 'public']),
+				description: z.string().nullable().optional(),
+				color: z
+					.string()
+					.regex(/^#[a-fA-F0-9]{6}$/)
+					.nullable()
+					.optional(),
+				videoUrl: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Video stream/call URL for online events.'),
+				location: z.string().nullable().optional(),
+				capacity: z
+					.number()
+					.int()
+					.min(1)
+					.nullable()
+					.optional()
+					.describe('How many people can attend/tickets will be sold.'),
+				tags: z.array(z.string()).optional(),
+				price: z
+					.union([inNetAmountWithCurrency, inGrossAmountWithCurrency])
+					.nullable()
+					.optional()
+					.describe(
+						'Price for one ticket. Can be passed either as net or gross value.',
+					),
+				visitorPrice: z
+					.union([inNetAmountWithCurrency, inGrossAmountWithCurrency])
+					.nullable()
+					.optional()
+					.describe(
+						'Price for one ticket for a visitor, if visitors should pay a different price than members. Can be passed either as net or gross value.',
+					),
+				accountingCode: z.string().nullable().optional(),
+				visitorAccountingCode: z.string().nullable().optional(),
+				costCenter: inCostCenter.nullable().optional(),
+				revenueAccount: inRevenueAccount.nullable().optional(),
+				space_id: key,
+				resource_ids: z.array(key).min(1).optional(),
+			})
+			.refine(inOrder, endFirst),
 	}),
 	'events.update': z.strictObject({
 		event_id: key,
@@ -2673,7 +2753,11 @@ export const cobotEndpointInputSchemas = {
 				title: z.string().optional(),
 				audience: z.enum(['membersOnly', 'public']).optional(),
 				description: z.string().nullable().optional(),
-				color: z.string().nullable().optional(),
+				color: z
+					.string()
+					.regex(/^#[a-fA-F0-9]{6}$/)
+					.nullable()
+					.optional(),
 				videoUrl: z
 					.string()
 					.nullable()
@@ -2711,7 +2795,8 @@ export const cobotEndpointInputSchemas = {
 				costCenter: inCostCenter.nullable().optional(),
 				revenueAccount: inRevenueAccount.nullable().optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine((v) => Object.keys(v).length > 0, 'Send at least one field')
+			.refine(inOrder, endFirst),
 	}),
 	'events.publish': z.strictObject({ event_id: key }),
 	'events.unpublish': z.strictObject({ event_id: key }),
@@ -2880,7 +2965,8 @@ export const cobotEndpointInputSchemas = {
 					),
 				numberOfVisitors: z.number().int().min(1).optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine((v) => Object.keys(v).length > 0, 'Send at least one field')
+			.refine(inOrder, endFirst),
 	}),
 	'visitorBookings.cancel': z.strictObject({ external_booking_id: key }),
 	'visitorBookings.requestCancellation': z.strictObject({
@@ -3072,7 +3158,11 @@ export const cobotEndpointInputSchemas = {
 		body: z
 			.strictObject({
 				description: z.string(),
-				amount: inMoney,
+				amount: z.strictObject({
+					net: price.describe(
+						'Before tax, such as 10.5. A negative price is a credit.',
+					),
+				}),
 				chargeAt: day.optional().describe('A date in the form YYYY-MM-DD.'),
 				accountingCode: z.string().optional(),
 				carryOver: z
@@ -3083,7 +3173,12 @@ export const cobotEndpointInputSchemas = {
 					),
 				costCenter: inCostCenter.nullable().optional(),
 				revenueAccount: inRevenueAccount.nullable().optional(),
-				quantity: z.string().optional().describe('A decimal number.'),
+				quantity: price
+					.describe(
+						'How many, such as 2.0. Cobot does not say if the price is for one or for all, so check the invoice.',
+					)
+					.optional()
+					.describe('A decimal number.'),
 				membership_id: key.optional(),
 				team_id: key.optional(),
 				space_id: key,
@@ -3194,7 +3289,9 @@ export const cobotEndpointInputSchemas = {
 		})
 		.refine(
 			(v) =>
-				[v.query, v.paid_status, v.sent_status].some((x) => x !== undefined),
+				[v.query, v.paid_status, v.sent_status].some(
+					(x) => x !== undefined && x !== '',
+				),
 			{ path: ['query'], message: 'Send query, paid_status or sent_status' },
 		),
 	'invoices.get': z.strictObject({ invoice_id: key }),
@@ -3208,7 +3305,7 @@ export const cobotEndpointInputSchemas = {
 			.enum(['dueDate', 'invoiceDate'])
 			.optional()
 			.describe(
-				'The date that from and to look at: when the invoice was made (the default), when it is due, or when its reminder is due. remindAt gives unpaid invoices only.',
+				'The date that from and to look at: when the invoice will be made (the default), or when it is due.',
 			),
 		page_size: z
 			.number()
@@ -3241,56 +3338,76 @@ export const cobotEndpointInputSchemas = {
 			.describe('The next page while currentPage is below totalPages in meta.'),
 	}),
 	'invoices.create': z.strictObject({
-		body: z.strictObject({
-			billingEmails: z.array(email).optional(),
-			notes: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Only visible to admins. Not added to the PDF version.'),
-			taxId: identifier.nullable().optional(),
-			invoiceText: z.string().optional(),
-			invoiceDate: day.optional().describe('A date in the form YYYY-MM-DD.'),
-			recipientAddress: z.union([inStructuredAddress, inAddress2]).optional(),
-			items: z.array(
-				z.strictObject({
-					description: z.string(),
-					quantity: z.string().optional().describe('A decimal number.'),
-					accountingCode: z.string().optional(),
-					costCenter: inCostCenter.nullable().optional(),
-					revenueAccount: inRevenueAccount.nullable().optional(),
-					amount: z.strictObject({
-						net: z.string().describe('A decimal number.'),
-						taxes: z
-							.array(
-								z.strictObject({
-									rate: z
-										.string()
-										.describe('A positive decimal number (>= 0).'),
-									name: z.string(),
-								}),
-							)
-							.nullable()
-							.optional(),
-					}),
-					paid: z
-						.boolean()
-						.optional()
-						.describe(
-							"Whether the item has already been paid. Paid items do not contribute to the invoice's payable amount.",
-						),
-				}),
-			),
-			writeOffCorrectedInvoice: z
-				.boolean()
-				.optional()
-				.describe('If set, a passed correctedInvoice will be written off.'),
-			space_id: key,
-			membership_id: key.optional(),
-			corrected_invoice_id: key
-				.optional()
-				.describe('Makes this a correction of that invoice.'),
-		}),
+		body: z
+			.strictObject({
+				billingEmails: z.array(email).optional(),
+				notes: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Only visible to admins. Not added to the PDF version.'),
+				taxId: identifier.nullable().optional(),
+				invoiceText: z.string().optional(),
+				invoiceDate: day.optional().describe('A date in the form YYYY-MM-DD.'),
+				recipientAddress: z.union([inStructuredAddress, inAddress2]).optional(),
+				items: z
+					.array(
+						z.strictObject({
+							description: z.string(),
+							quantity: z
+								.string()
+								.regex(/^-?\d+(\.\d+)?$/)
+								.optional()
+								.describe('A decimal number.'),
+							accountingCode: z.string().optional(),
+							costCenter: inCostCenter.nullable().optional(),
+							revenueAccount: inRevenueAccount.nullable().optional(),
+							amount: z.strictObject({
+								net: z
+									.string()
+									.regex(/^-?\d+(\.\d+)?$/)
+									.describe('A decimal number.'),
+								taxes: z
+									.array(
+										z.strictObject({
+											rate: z
+												.string()
+												.regex(/^\d+(\.\d+)?$/)
+												.describe('A positive decimal number (>= 0).'),
+											name: z.string(),
+										}),
+									)
+									.nullable()
+									.optional(),
+							}),
+							paid: z
+								.boolean()
+								.optional()
+								.describe(
+									"Whether the item has already been paid. Paid items do not contribute to the invoice's payable amount.",
+								),
+						}),
+					)
+					.min(1),
+				writeOffCorrectedInvoice: z
+					.boolean()
+					.optional()
+					.describe('If set, a passed correctedInvoice will be written off.'),
+				space_id: key,
+				membership_id: key
+					.optional()
+					.describe(
+						'The member who owes it. Leave out both this and team_id for someone else.',
+					),
+				team_id: key.optional().describe('The team that owes it.'),
+				corrected_invoice_id: key
+					.optional()
+					.describe('Makes this a correction of that invoice.'),
+			})
+			.refine((v) => v.membership_id === undefined || v.team_id === undefined, {
+				path: ['team_id'],
+				message: 'Send membership_id or team_id',
+			}),
 	}),
 	'invoices.charge': z.strictObject({
 		body: z.strictObject({ invoice_ids: z.array(key).min(1).max(100) }),
@@ -3310,11 +3427,19 @@ export const cobotEndpointInputSchemas = {
 	'invoices.unlock': z.strictObject({ invoice_id: key }),
 	'refunds.create': z.strictObject({
 		body: z.strictObject({
-			amount: z.string(),
+			amount: z
+				.string()
+				.regex(/^\d+(\.\d+)?$/)
+				.refine((v) => Number(v) > 0, 'Send an amount above 0')
+				.describe(
+					'In the currency of the invoice, such as 20.0, with a point and not a comma.',
+				),
 			invoice_id: key,
 			payment_method_id: key
 				.optional()
-				.describe('From spaces.listPaymentMethods.'),
+				.describe(
+					'The one the invoice was paid with, from invoices.listPaymentMethods.',
+				),
 		}),
 	}),
 	'products.list': z.strictObject({
@@ -3370,7 +3495,6 @@ export const cobotEndpointInputSchemas = {
 			message: z.string(),
 			private: z
 				.boolean()
-				.optional()
 				.describe(
 					'When true, only the issuer and space admins can see the issue.',
 				),

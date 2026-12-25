@@ -13,7 +13,7 @@ Part of the [Cobot API reference](/plugins/cobot/api), which lists every operati
 
 `bookings.create`
 
-Book a resource as an admin, for a member or for the space itself. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email.
+Book a resource as an admin, for a member or for the space itself. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off.
 
 **Risk:** `destructive`
 
@@ -252,7 +252,7 @@ await corsair.cobot.api.bookings.create({
 
 `bookings.createAsMember`
 
-Book a resource as the member you are signed in as. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email.
+Book a resource as the member you are signed in as. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off.
 
 **Risk:** `destructive`
 
@@ -488,7 +488,7 @@ await corsair.cobot.api.bookings.createAsMember({
 
 `bookings.delete`
 
-Delete one booking. A member can only delete their own bookings that are still to come.
+Delete one booking. Cobot emails its attendees, unless the space has turned that off. A member can only delete their own bookings that are still to come.
 
 **Risk:** `destructive`
 
@@ -513,7 +513,7 @@ await corsair.cobot.api.bookings.delete({ booking_id: '99da6cb66b5e6b39007690854
 
 `bookings.deleteSeries`
 
-Delete a booking and all that follow it in the series.
+Delete a booking and all that follow it in the series. Cobot emails their attendees, unless the space has turned that off.
 
 **Risk:** `destructive`
 
@@ -1552,7 +1552,7 @@ await corsair.cobot.api.bookings.listSeries({ recurring_id: '99da6cb66b5e6b39007
 
 `bookings.preview`
 
-Work out the price of a booking, and whether the resource is free. Nothing is booked.
+Work out the price of a booking, and whether the resource is free. Nothing is booked. For a change to a booking, send its booking_id, or the credits it shows are wrong.
 
 **Risk:** `read`
 
@@ -1581,6 +1581,16 @@ await corsair.cobot.api.bookings.preview({
   from: string,
   to: string,
   units?: number,
+  recurrence?: {
+    rule: {
+      frequency: daily | weekly | monthly | yearly,
+      from?: string,
+      until?: string,
+      count?: number,
+      interval?: number,
+      weekdays?: number[] | null
+    }
+  },
   bookingExtras?: (
     {
       id: number | string,
@@ -1591,7 +1601,8 @@ await corsair.cobot.api.bookings.preview({
     }
   )[],
   resource_ids: string[],
-  membership_id?: string
+  membership_id?: string,
+  booking_id?: string
 }
 ```
 </Accordion>
@@ -2125,7 +2136,7 @@ await corsair.cobot.api.bookings.previewSeriesChange({
 
 `bookings.update`
 
-Change the time, resource, price or attendees of a booking. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email.
+Change the time, resource, price or attendees of a booking. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off.
 
 **Risk:** `destructive`
 
@@ -2346,7 +2357,7 @@ await corsair.cobot.api.bookings.update({
 
 `bookings.updateSeries`
 
-Change a booking and all that follow it in the series. What you send goes to every one of them. Look at bookings.previewSeriesChange first.
+Change a booking and all that follow it in the series. What you send goes to every one of them. Cobot emails the attendees when the time changes, unless the space has turned that off. It runs in the background, and skips a booking that is in the way of another one. A new recurrence cancels this booking and all that follow and makes new ones, so skipped ones are lost. Look at bookings.previewSeriesChange first.
 
 **Risk:** `destructive`
 
@@ -2584,7 +2595,7 @@ await corsair.cobot.api.bookings.updateSeries({
 
 `bookings.updateText`
 
-Change the title, link or comments of a booking.
+Change the title, link or comments of a booking. The message to attendees that is saved with the booking is removed.
 
 **Risk:** `write`
 

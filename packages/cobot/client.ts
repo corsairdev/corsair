@@ -126,6 +126,21 @@ function envelope(api: NonNullable<Route['jsonapi']>, args: Fields) {
 	};
 }
 
+// A link to an invoice works without signing in: it holds a token that is valid for
+// three years. invoices.downloadPdf gives the file.
+function withoutLinks(value: Unchecked) {
+	if (!value || typeof value !== 'object') return value;
+	const { data, included }: { data?: Unchecked; included?: Unchecked } = value;
+	for (const record of [data, included].flat()) {
+		const { type, attributes }: { type?: Unchecked; attributes?: Unchecked } =
+			Object(record);
+		if (!String(type).startsWith('invoice') || !attributes) continue;
+		for (const name of ['publicUrl', 'pdf'])
+			Reflect.deleteProperty(Object(attributes), name);
+	}
+	return value;
+}
+
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
 	if (!reader) return Buffer.alloc(0);
@@ -287,7 +302,7 @@ export async function send(
 		return null;
 	}
 
-	return value;
+	return withoutLinks(value);
 }
 
 type Caller = { key: string; _refreshAuth?: () => Promise<string> };

@@ -91,12 +91,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 });
 
 it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
 	for (const [id, args] of examples.requests) {
 		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
 it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
@@ -240,6 +242,8 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'events.create',
+	'visitorBookings.updateNotes',
 	'bookings.create',
 	'bookings.update',
 	'bookings.updateSeries',
@@ -257,6 +261,85 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'bookings.create',
+		{
+			body: {
+				from: '2027-01-04T12:00',
+				to: '2027-01-04T14:00:00Z',
+				resource_id: 'r1',
+			},
+		},
+		'body.from',
+	],
+	[
+		'bookings.create',
+		{
+			body: {
+				from: '2027-01-04T14:00:00Z',
+				to: '2027-01-04T12:00:00Z',
+				resource_id: 'r1',
+			},
+		},
+		'body.to',
+	],
+	[
+		'bookings.create',
+		{
+			body: {
+				from: '2027-01-04T12:00:00Z',
+				to: '2027-01-04T14:00:00Z',
+				resource_id: 'r1',
+				recurrence: { rule: { frequency: 'daily' } },
+			},
+		},
+		'body.recurrence.rule.count',
+	],
+	['refunds.create', { body: { amount: '', invoice_id: 'i1' } }, 'body.amount'],
+	[
+		'refunds.create',
+		{ body: { amount: '0', invoice_id: 'i1' } },
+		'body.amount',
+	],
+	[
+		'refunds.create',
+		{ body: { amount: '20,00 EUR', invoice_id: 'i1' } },
+		'body.amount',
+	],
+	['invoices.create', { body: { space_id: 's1', items: [] } }, 'body.items'],
+	[
+		'invoices.create',
+		{
+			body: {
+				space_id: 's1',
+				items: [{ description: 'Room', amount: { net: 'free' } }],
+			},
+		},
+		'body.items.0.amount.net',
+	],
+	[
+		'invoices.create',
+		{
+			body: {
+				space_id: 's1',
+				items: [{ description: 'Room', amount: { net: '20.0' } }],
+				team_id: 't1',
+				membership_id: 'm1',
+			},
+		},
+		'body.team_id',
+	],
+	[
+		'issues.create',
+		{ body: { space_id: 's1', subject: 'a', message: 'b' } },
+		'body.private',
+	],
+	['invoices.search', { space_id: 's1', query: '' }, 'query'],
+	[
+		'resources.create',
+		{ body: { name: 'a', space_id: 's1', hidden: true, priceCaps: [] } },
+		'body',
+	],
 	[
 		'bookings.updateText',
 		{ booking_id: 'b1', body: { from: '2027-01-04T12:00:00Z' } },
@@ -427,6 +510,26 @@ it('checks a long address list quickly', async () => {
 		}),
 	).rejects.toThrow('body.to');
 	expect(Date.now() - started).toBeLessThan(1000);
+});
+it('leaves the links that open an invoice out of every reply', async () => {
+	const link = 'https://demo.cobot.me/invoices/1?token=abc123';
+	const attributes = { number: '1', publicUrl: link, pdf: { url: link } };
+	mock().mockResolvedValueOnce(
+		Response.json({
+			data: { id: '1', type: 'dropInPasses', attributes: {} },
+			included: [{ id: '2', type: 'invoices', attributes }],
+		}),
+	);
+	const { args } = cases.find((c) => c.id === 'dropInPasses.get')!;
+	const shown = JSON.stringify(await call('dropInPasses.get', args));
+	expect(shown).toContain('"number":"1"');
+	expect(shown).not.toContain('token=');
+	expect(JSON.stringify(cases.map((c) => c.response))).toContain(
+		'invoices/14c12f62ac8df98d29de357180d673e1?token=',
+	);
+	expect(JSON.stringify(cases.map((c) => c.result ?? c.response))).not.toMatch(
+		/invoices\/[^"]*token=/,
+	);
 });
 it('charges a team as well as a member', async () => {
 	const spy = mock().mockResolvedValueOnce(
