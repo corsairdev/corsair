@@ -1,0 +1,274 @@
+---
+title: "Retool API: Resources"
+sidebarTitle: "Resources"
+description: "Retool API reference for Resources: 5 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`resources.create`
+
+Connect a database or an API, with its credentials. Groups with access to all resources can query it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.resources.create({
+	body: {
+		type: 'restapi',
+		display_name: 'Orders API',
+		options: { base_url: 'https://api.example.com' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: string,
+  display_name: string,
+  folder_id?: string | null,
+  options: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  display_name?: string | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  data_access_enforced?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`resources.delete`
+
+Delete a resource. Apps and workflows that use it stop working. deleteUnderlyingDB true also deletes the database behind it, with its data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.resources.delete({ resourceId: '23ba02f3-12c2-456e-826f-13b616daa5ce', deleteUnderlyingDB: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `number \| string` | Yes | The uuid or name for the resource. |
+| `deleteUnderlyingDB` | `boolean` | Yes | Whether to delete the underlying retool database when deleting the resource. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`resources.get`
+
+Read one resource, without its connection settings. resourceConfigurations.list has those.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.resources.get({ resourceId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `number \| string` | Yes | The uuid or name for the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  display_name?: string | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  data_access_enforced?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`resources.list`
+
+List the databases and APIs that apps connect to. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.resources.list({ limit: 50, resource_type: 'postgresql' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_type` | `airflow \| alloydb \| anthropic \| asana \| athena \| awsBedrock \| azureAI \| azureBlob \| basecamp \| bigid \| bigquery \| cassandra \| circleci \| clickhouse \| closeio \| cockroachdb \| cosmosdb \| couchdb \| customAIProvider \| databricks \| databricksLakebase \| datadog \| datastore \| dbServer \| denodo \| dynamodb \| elasticsearch \| firebase \| front \| gcs \| github \| googleAnalytics \| googleCalendar \| googleDocs \| googleGemini \| googleMaps \| googleSearchConsole \| googleSlides \| googleVertexAI \| googleapi \| googlesheets \| graphql \| grpc \| hubspot \| jdbc \| jira \| kafka \| lambda \| launchdarkly \| mcp \| microsoftTeams \| mongodb \| motherduck \| mssql \| mysql \| notion \| onesignal \| openAI \| openAIProvider \| openapi \| oracledb \| postgresql \| presto \| redis \| redshift \| restapi \| rethinkdb \| retoolAI \| retoolDb \| retoolEmail \| retoolFast \| retoolSdk \| retoolStorage \| s3 \| salesforce \| saphana \| sendgrid \| serviceNow \| shell \| slack \| slackopenapi \| smtp \| snowflake \| snowflakepostgres \| sns \| sqs \| stripe \| tavily \| twilio \| vertica \| gmail \| googleDrive \| microsoftGraph` | No | The type of resource. |
+| `name_contains` | `string` | No | Filter resources whose name contains this value (case-insensitive). The name is the technical identifier used in TypeScript bindings, not the display name. |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  display_name?: string | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  data_access_enforced?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`resources.rename`
+
+Give a resource another display name.
+
+**Risk:** `write`
+
+```ts
+await corsair.retool.api.resources.rename({
+	resourceId: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	body: { display_name: 'Orders API' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `number \| string` | Yes | The uuid or name for the resource. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  display_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  display_name?: string | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  data_access_enforced?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

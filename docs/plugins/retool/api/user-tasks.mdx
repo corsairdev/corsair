@@ -1,0 +1,327 @@
+---
+title: "Retool API: User Tasks"
+sidebarTitle: "User Tasks"
+description: "Retool API reference for User Tasks: 4 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`userTasks.cancel`
+
+Cancel a task in the name of a user. The workflow goes on without its answer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.userTasks.cancel({
+	taskId: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	body: { email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number \| string` | Yes | The ID of the user task. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  output?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_task?: {
+    id?: number | string | null,
+    workflow_id?: number | string | null,
+    workflow_name?: string | null,
+    workflow_run_id?: number | string | null,
+    task_name?: string | null,
+    status?: string | null,
+    context?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    completed_at?: string | null,
+    task_url?: string[] | null,
+    assignees?: {
+      type?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    workflow_release?: string | null,
+    expires_at?: string | null,
+    output?: Record<string, JsonValue> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`userTasks.list`
+
+List tasks that workflows wait for people to do. Pass next_token of the reply for the next part. Without limit it returns the first part.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.userTasks.list({
+	limit: 1,
+	statuses: ['pending'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigned_to_users` | `string` | No | Filter tasks by assignment. Provide one or more user ids. If not provided, returns all accessible tasks. |
+| `statuses` | `(submitted \| pending \| cancelled \| expired)[]` | No | A comma-separated list of statuses. |
+| `workflow_ids` | `(number \| string)[]` | No | A comma-separated list of workflow IDs. |
+| `limit` | `number` | No | The maximum number of tasks to include in the response. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+| `starting_after` | `string` | No | The ID of the task following which the response will include subsequent tasks. |
+| `ending_before` | `string` | No | The ID of the task before which the response will include preceding tasks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  workflow_id?: number | string | null,
+  workflow_name?: string | null,
+  workflow_run_id?: number | string | null,
+  task_name?: string | null,
+  status?: string | null,
+  context?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  task_url?: string[] | null,
+  assignees?: {
+    type?: string | null,
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  workflow_release?: string | null,
+  expires_at?: string | null,
+  output?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reassign
+
+`userTasks.reassign`
+
+Give a task to other people or groups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.userTasks.reassign({
+	taskId: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	body: {
+		email: 'sam@example.org',
+		assignees: [{ type: 'group', id: 251 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number \| string` | Yes | The ID of the user task. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  assignees: (
+    {
+      type: group,
+      id: number
+    } | {
+      type: user,
+      id: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_task?: {
+    id?: number | string | null,
+    workflow_id?: number | string | null,
+    workflow_name?: string | null,
+    workflow_run_id?: number | string | null,
+    task_name?: string | null,
+    status?: string | null,
+    context?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    completed_at?: string | null,
+    task_url?: string[] | null,
+    assignees?: {
+      type?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    workflow_release?: string | null,
+    expires_at?: string | null,
+    output?: Record<string, JsonValue> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`userTasks.submit`
+
+Complete a task in the name of a user. The workflow goes on with the output you give.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.userTasks.submit({
+	taskId: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	body: {
+		email: 'sam@example.org',
+		output: { approved: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number \| string` | Yes | The ID of the user task. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  output: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_task?: {
+    id?: number | string | null,
+    workflow_id?: number | string | null,
+    workflow_name?: string | null,
+    workflow_run_id?: number | string | null,
+    task_name?: string | null,
+    status?: string | null,
+    context?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    completed_at?: string | null,
+    task_url?: string[] | null,
+    assignees?: {
+      type?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    workflow_release?: string | null,
+    expires_at?: string | null,
+    output?: Record<string, JsonValue> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

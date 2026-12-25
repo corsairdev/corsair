@@ -1,0 +1,178 @@
+---
+title: "Retool API: Data Security"
+sidebarTitle: "Data Security"
+description: "Retool API reference for Data Security: 3 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPolicy
+
+`dataSecurity.getPolicy`
+
+Read one data security policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.dataSecurity.getPolicy({ policyId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number \| string` | Yes | The unique identifier for the data security policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  grants_unrestricted_access?: boolean | null,
+  assigned_group_ids?: (number | string)[] | null,
+  exempt_group_ids?: (number | string)[] | null,
+  resource_configurations?: {
+    resource_configuration_id?: number | string | null,
+    resource_id?: number | string | null,
+    environment_name?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicies
+
+`dataSecurity.listPolicies`
+
+List data security policies with status and groups. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.dataSecurity.listPolicies({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  grants_unrestricted_access?: boolean | null,
+  assigned_group_ids?: (number | string)[] | null,
+  exempt_group_ids?: (number | string)[] | null,
+  resource_configurations?: {
+    resource_configuration_id?: number | string | null,
+    resource_id?: number | string | null,
+    environment_name?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicyUsers
+
+`dataSecurity.listPolicyUsers`
+
+List the users a policy applies to. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.dataSecurity.listPolicyUsers({ policyId: '23ba02f3-12c2-456e-826f-13b616daa5ce', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number \| string` | Yes | The unique identifier for the data security policy. |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  active?: boolean | null,
+  via_group_ids?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

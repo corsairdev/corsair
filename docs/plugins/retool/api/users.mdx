@@ -1,0 +1,561 @@
+---
+title: "Retool API: Users"
+sidebarTitle: "Users"
+description: "Retool API reference for Users: 10 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create a user, who can sign in at once and takes a seat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.users.create({
+	body: {
+		email: 'sam@example.org',
+		first_name: 'Sam',
+		last_name: 'Lee',
+		active: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  first_name: string,
+  last_name: string,
+  active?: boolean,
+  metadata?: Record<string, JsonValue>,
+  user_type?: default | mobile | embed,
+  seat_type?: builder | internalUser | externalUser
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  email?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_active?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  is_admin?: boolean | null,
+  user_type?: string | null,
+  seat_type?: string | null,
+  two_factor_auth_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAttribute
+
+`users.deleteAttribute`
+
+Remove one attribute from a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.users.deleteAttribute({ userId: 'user_7dece57cfdad4aebad07f04e22374f94', attributeName: 'department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | The unique identifier for the user. |
+| `attributeName` | `number \| string` | Yes | The name of the user attribute to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disable
+
+`users.disable`
+
+Disable a user, who can no longer sign in. The user is not deleted: users.setAccess turns the account on again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.users.disable({ userId: 'user_7dece57cfdad4aebad07f04e22374f94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | The unique identifier for the user. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`users.get`
+
+Read one user.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.users.get({ userId: 'user_7dece57cfdad4aebad07f04e22374f94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | The unique identifier for the user. |
+| `includeGroups` | `boolean \| null` | No | Whether to include a list of groups for which this user is a member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  email?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_active?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  is_admin?: boolean | null,
+  user_type?: string | null,
+  seat_type?: string | null,
+  two_factor_auth_enabled?: boolean | null,
+  groups?: {
+    legacy_id?: number | string | null,
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List the users of the organization with email, seat, last activity and whether they are active. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.users.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Filter users by email address. |
+| `first_name` | `string` | No | Filter users by first name. |
+| `last_name` | `string` | No | Filter users by last name. |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  email?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_active?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  is_admin?: boolean | null,
+  user_type?: string | null,
+  seat_type?: string | null,
+  two_factor_auth_enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logout
+
+`users.logout`
+
+End every Retool session of a user. They can sign in again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.users.logout({
+	userId: 'user_7dece57cfdad4aebad07f04e22374f94',
+	body: { sso_logout: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | The unique identifier for the user. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sso_logout: false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sso_logout?: boolean | null,
+  sso_logout_url?: string | null,
+  warning?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetTwoFactor
+
+`users.resetTwoFactor`
+
+Turn off every two-factor method of a user. Until they set one up again, only the password or single sign-on protects the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.users.resetTwoFactor({ userId: 'user_7dece57cfdad4aebad07f04e22374f94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | The unique identifier for the user. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setAccess
+
+`users.setAccess`
+
+Turn a user on or off, or change the seat. A user who is off can no longer sign in. Turning one on again can take a paid seat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.users.setAccess({
+	userId: 'user_7dece57cfdad4aebad07f04e22374f94',
+	body: { active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | The unique identifier for the user. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean,
+  seat_type?: builder | internalUser | externalUser
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  email?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_active?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  is_admin?: boolean | null,
+  user_type?: string | null,
+  seat_type?: string | null,
+  two_factor_auth_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAttribute
+
+`users.setAttribute`
+
+Set one attribute of a user. Apps can use attributes to decide what someone sees. The attribute has to exist: see userAttributes.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.users.setAttribute({
+	userId: 'user_7dece57cfdad4aebad07f04e22374f94',
+	body: { name: 'department', value: 'Sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | The unique identifier for the user. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  value: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Change the name or the metadata of a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.users.update({
+	userId: 'user_7dece57cfdad4aebad07f04e22374f94',
+	body: { first_name: 'Updated', last_name: 'TestUser' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | The unique identifier for the user. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  email?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_active?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  is_admin?: boolean | null,
+  user_type?: string | null,
+  seat_type?: string | null,
+  two_factor_auth_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

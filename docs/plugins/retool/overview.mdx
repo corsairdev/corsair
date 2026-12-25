@@ -1,0 +1,143 @@
+---
+title: "Retool plugin"
+sidebarTitle: "Overview"
+description: "Manage users, groups, permissions, apps, folders, resources, environments, workflows, source control and usage of a Retool organization."
+---
+
+Use **Retool** through Corsair: one client, typed API calls.
+
+In Retool, open **Settings**, then **Retool API**, and create an access token. Only an admin can do this. Give it the scopes for what you want to do, such as Users read, and copy it: Retool shows it once.
+
+The API is part of the Enterprise plan. Business has some of the scopes, Free and Team have none.
+
+The address is the one you open Retool at, such as `https://acme.retool.com`. A space has its own address and its own tokens. For a self-hosted Retool use its own address: it has to be reachable over HTTPS from the internet and run version 3.18 or later. Newer operations need a newer version.
+
+To see who can open an app, use `permissions.getAccessList`. To see what a person can open, use `permissions.listObjects` with `include_inherited_access`. Access comes from groups, folders and roles together, so taking one away does not always close the door.
+
+Retool allows 300 points in 60 seconds. Apps, folders and users cost 2 points a call, permissions 10 and most others 5. After that it blocks calls for 60 seconds.
+
+Credentials never come back. A resource shows its host and base address only, a secret variable shows `---encrypted-on-server---`, and an invite link shows once, when you create it.
+
+The API has no call that runs a workflow or an app's query. A workflow with a webhook trigger has its own address and key for that, in Retool.
+
+**What you get:**
+
+- 128 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/retool better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/retool better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/retool better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/retool better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { retool } from '@corsair-dev/retool';
+
+export const corsair = createCorsair({
+	plugins: [
+		retool(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Retool credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+retool()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'retool',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the users of the organization with email, seat, last activity and whether they are active**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.retool.api.users.list({ limit: 50 });
+```
+
+
+**Create a folder**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.retool.api.folders.create({
+	body: { name: 'Support', folder_type: 'app', parent_folder_id: null },
+});
+```
+
+
+See the full list on the [API](/plugins/retool/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/retool/api">
+    Every `retool.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

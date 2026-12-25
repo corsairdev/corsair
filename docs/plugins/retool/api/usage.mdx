@@ -1,0 +1,485 @@
+---
+title: "Retool API: Usage"
+sidebarTitle: "Usage"
+description: "Retool API reference for Usage: 8 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getApp
+
+`usage.getApp`
+
+Read the views and saves of one app in a period, by user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.usage.getApp({
+	start_date: '2026-11-01',
+	app_name: 'Orders',
+	limit: 50,
+	end_date: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_ids` | `(number \| string)[]` | No | Only these organizations. |
+| `start_date` | `string` | Yes | The start date of the date range |
+| `end_date` | `string` | No | The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used. |
+| `app_name` | `string` | Yes | The name of the app to retrieve usage data for |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `total_viewers` | `number \| string \| null` | No | — |
+| `total_editors` | `number \| string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overall_summary?: {
+    org_id?: number | string | null,
+    app_name?: string | null,
+    count_app_saves?: number | string | null,
+    count_app_views?: number | string | null,
+    host?: string | null
+  }[] | null,
+  weekly_summary?: {
+    org_id?: number | string | null,
+    weekly_data?: {
+      week?: string | null,
+      count_app_saves?: number | string | null,
+      count_app_views?: number | string | null
+    }[] | null
+  }[] | null,
+  viewer_summary?: {
+    email?: string | null,
+    count?: number | string | null,
+    user_id?: number | string | null,
+    org_id?: number | string | null,
+    host?: string | null
+  }[] | null,
+  editor_summary?: {
+    email?: string | null,
+    count?: number | string | null,
+    user_id?: number | string | null,
+    org_id?: number | string | null,
+    host?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`usage.getSummary`
+
+Read saves, views and active users of a period, and their growth. A self-hosted Retool needs USAGE_API_TOKEN set for this.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.usage.getSummary({ start_date: '2026-11-01', end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_ids` | `(number \| string)[]` | No | Only these organizations. |
+| `start_date` | `string` | Yes | The start date of the date range |
+| `end_date` | `string` | No | The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count_current_page_saves?: number | string | null,
+  count_current_page_views?: number | string | null,
+  count_current_users?: number | string | null,
+  count_T30_users?: number | string | null,
+  percent_growth_page_saves?: number | string | null,
+  percent_growth_page_views?: number | string | null,
+  percent_growth_users?: number | string | null,
+  percent_growth_T30_users?: number | string | null,
+  daily_T30_usage?: {
+    day?: string | null,
+    maa?: number | string | null,
+    mau?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`usage.getUser`
+
+Read which apps one user viewed and saved in a period. A self-hosted Retool needs USAGE_API_TOKEN set for this.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.usage.getUser({ start_date: '2026-11-01', email: 'sam@example.org', end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_ids` | `(number \| string)[]` | No | Only these organizations. |
+| `start_date` | `string` | Yes | The start date of the date range |
+| `end_date` | `string` | No | The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used. |
+| `email` | `string` | Yes | The email of the user to retrieve usage data for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overall_summary?: {
+    org_id?: number | string | null,
+    user_id?: number | string | null,
+    host?: string | null,
+    count_app_saves?: number | string | null,
+    count_app_views?: number | string | null
+  }[] | null,
+  weekly_summary?: {
+    org_id?: number | string | null,
+    weekly_data?: {
+      week?: string | null,
+      count_app_saves?: number | string | null,
+      count_app_views?: number | string | null
+    }[] | null
+  }[] | null,
+  viewer_summary?: {
+    app_name?: string | null,
+    org_id?: number | string | null,
+    host?: string | null,
+    count?: number | string | null
+  }[] | null,
+  editor_summary?: {
+    app_name?: string | null,
+    org_id?: number | string | null,
+    host?: string | null,
+    count?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAiCredits
+
+`usage.listAiCredits`
+
+List the Retool AI credits used per day, by model and user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part. Without limit it returns 50.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.usage.listAiCredits({ start_date: '2026-11-01', limit: 50, end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_ids` | `(number \| string)[]` | No | Only these organizations. |
+| `start_date` | `string` | Yes | The start date of the date range |
+| `end_date` | `string` | No | The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used. |
+| `limit` | `number` | No | Maximum number of items to return per page. Defaults to 50. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  day?: string | null,
+  org_id?: number | string | null,
+  surface_area?: string | null,
+  model?: string | null,
+  provider_name?: string | null,
+  user_id?: number | string | null,
+  user_email?: string | null,
+  app_id?: number | string | null,
+  app_name?: string | null,
+  credits?: number | string | null,
+  credits_pool_source?: string | null,
+  additional_ai_credits_pool_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAiTokens
+
+`usage.listAiTokens`
+
+List the AI tokens used per day with your own provider keys, by model and user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part. Without limit it returns 50.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.usage.listAiTokens({ start_date: '2026-11-01', limit: 50, end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_ids` | `(number \| string)[]` | No | Only these organizations. |
+| `start_date` | `string` | Yes | The start date of the date range |
+| `end_date` | `string` | No | The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used. |
+| `limit` | `number` | No | Maximum number of items to return per page. Defaults to 50. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  day?: string | null,
+  org_id?: number | string | null,
+  surface_area?: string | null,
+  model?: string | null,
+  provider_name?: string | null,
+  input_tokens?: number | string | null,
+  output_tokens?: number | string | null,
+  cache_read_tokens?: number | string | null,
+  cache_write_tokens?: number | string | null,
+  user_id?: number | string | null,
+  user_email?: string | null,
+  app_id?: number | string | null,
+  app_name?: string | null,
+  resource_id?: number | string | null,
+  resource_display_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApps
+
+`usage.listApps`
+
+List how often each app was viewed and saved in a period, with the number of editors and viewers. A self-hosted Retool needs USAGE_API_TOKEN set for this.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.usage.listApps({ start_date: '2026-11-01', end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_ids` | `(number \| string)[]` | No | Only these organizations. |
+| `start_date` | `string` | Yes | The start date of the date range |
+| `end_date` | `string` | No | The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_name?: string | null,
+  host?: string | null,
+  count_app_views?: number | string | null,
+  count_app_saves?: number | string | null,
+  count_viewers?: number | string | null,
+  count_editors?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrganizations
+
+`usage.listOrganizations`
+
+List the organizations whose usage this token can read. A self-hosted Retool needs USAGE_API_TOKEN set for this.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.usage.listOrganizations({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  org_id?: number | string | null,
+  host?: string | null,
+  last_active?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`usage.listUsers`
+
+List what each user viewed and edited in a period, with email and last activity. A self-hosted Retool needs USAGE_API_TOKEN set for this.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.usage.listUsers({ start_date: '2026-11-01', end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_ids` | `(number \| string)[]` | No | Only these organizations. |
+| `start_date` | `string` | Yes | The start date of the date range |
+| `end_date` | `string` | No | The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  org_id?: number | string | null,
+  user_id?: number | string | null,
+  email?: string | null,
+  host?: string | null,
+  count_app_views?: number | string | null,
+  count_app_saves?: number | string | null,
+  count_unique_apps?: number | string | null,
+  last_active?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

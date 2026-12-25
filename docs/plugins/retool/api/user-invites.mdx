@@ -1,0 +1,328 @@
+---
+title: "Retool API: User Invites"
+sidebarTitle: "User Invites"
+description: "Retool API reference for User Invites: 6 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`userInvites.create`
+
+Invite someone. The reply has their sign-up link, which works for 7 days for anyone who has it. Give it to that person only. It is not shown again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.userInvites.create({
+	body: {
+		email: 'sam@example.org',
+		defaultGroupIds: [251],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  defaultGroupIds?: number[],
+  seatType?: builder | internalUser | externalUser,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  invited_by?: string | null,
+  invited_email?: string | null,
+  expires_at?: string | null,
+  claimed_by?: string | null,
+  claimed_at?: string | null,
+  user_type?: string | null,
+  seat_type?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  invite_link?: string | null,
+  groups?: {
+    legacy_id?: number | string | null,
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`userInvites.delete`
+
+Delete an invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.userInvites.delete({ userInviteId: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userInviteId` | `number \| string` | Yes | The user invite's ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAttribute
+
+`userInvites.deleteAttribute`
+
+Remove one attribute from an invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.userInvites.deleteAttribute({ userInviteId: 17, attributeName: 'department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userInviteId` | `number \| string` | Yes | The user invite's ID |
+| `attributeName` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`userInvites.get`
+
+Read one invite.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.userInvites.get({ userInviteId: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userInviteId` | `number \| string` | Yes | The user invite's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  invited_by?: string | null,
+  invited_email?: string | null,
+  expires_at?: string | null,
+  claimed_by?: string | null,
+  claimed_at?: string | null,
+  user_type?: string | null,
+  seat_type?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  invite_link?: string | null,
+  groups?: {
+    legacy_id?: number | string | null,
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`userInvites.list`
+
+List invites with who they are for and when they expire.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.userInvites.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  invited_by?: string | null,
+  invited_email?: string | null,
+  expires_at?: string | null,
+  claimed_by?: string | null,
+  claimed_at?: string | null,
+  user_type?: string | null,
+  seat_type?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  invite_link?: string | null,
+  groups?: {
+    legacy_id?: number | string | null,
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAttribute
+
+`userInvites.setAttribute`
+
+Set one attribute that the person gets when they accept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.userInvites.setAttribute({
+	userInviteId: 17,
+	body: { name: 'department', value: 'Sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userInviteId` | `number \| string` | Yes | The user invite's ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  value: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

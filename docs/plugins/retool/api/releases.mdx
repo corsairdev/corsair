@@ -1,0 +1,123 @@
+---
+title: "Retool API: Releases"
+sidebarTitle: "Releases"
+description: "Retool API reference for Releases: 2 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`releases.create`
+
+Create a release of an app or workflow. It pushes a branch to Git, or for a new kind of app a tag. It does not change the version people use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.releases.create({
+	elementUuid: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	elementType: 'APP',
+	body: { release_version: '1.2.0' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementUuid` | `number \| string` | Yes | The uuid of the element. |
+| `elementType` | `CLASSIC_APP \| APP \| WORKFLOW` | Yes | The type of element. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  release_version: string,
+  release_description?: string,
+  commit_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  commit_sha?: string | null,
+  url?: string | null,
+  branch_name?: string | null
+} | {
+  commit_sha?: string | null,
+  release_version?: string | null,
+  external_tag_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`releases.list`
+
+List the releases of one app or workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.releases.list({ elementUuid: '23ba02f3-12c2-456e-826f-13b616daa5ce', elementType: 'APP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementUuid` | `number \| string` | Yes | The uuid of the element. |
+| `elementType` | `CLASSIC_APP \| APP \| WORKFLOW` | Yes | The type of element. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  release_version?: string | null,
+  release_description?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,175 @@
+---
+title: "Retool API: Access Requests"
+sidebarTitle: "Access Requests"
+description: "Retool API reference for Access Requests: 3 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## decide
+
+`accessRequests.decide`
+
+Approve or deny a request to join. Approving lets the person into the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.accessRequests.decide({
+	accessRequestId: 5,
+	body: { status: 'APPROVED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessRequestId` | `number \| string` | Yes | The ID of the access request |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: APPROVED | DENIED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  legacy_id?: number | string | null,
+  requesting_email?: string | null,
+  updated_by_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`accessRequests.get`
+
+Read one request to join.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.accessRequests.get({ accessRequestId: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessRequestId` | `number \| string` | Yes | The access request's ID number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  legacy_id?: number | string | null,
+  requesting_email?: string | null,
+  updated_by_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accessRequests.list`
+
+List requests to join the organization. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.accessRequests.list({ limit: 50, status: 'PENDING' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `PENDING \| APPROVED \| DENIED` | No | The status of the access request |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  legacy_id?: number | string | null,
+  requesting_email?: string | null,
+  updated_by_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

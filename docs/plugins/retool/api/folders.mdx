@@ -1,0 +1,332 @@
+---
+title: "Retool API: Folders"
+sidebarTitle: "Folders"
+description: "Retool API reference for Folders: 6 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`folders.create`
+
+Create a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.retool.api.folders.create({
+	body: { name: 'Support', folder_type: 'app', parent_folder_id: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  folder_type: app | workflow | resource | agent,
+  parent_folder_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  parent_folder_id?: number | string | null,
+  is_system_folder?: boolean | null,
+  folder_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Delete a folder. With recursive true, everything inside it goes too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.folders.delete({ folderId: 'app_440', recursive: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | The id of the folder |
+| `recursive` | `boolean \| null` | Yes | Should the folder's contents also be deleted? (Only supported for app folders.) |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`folders.get`
+
+Read one folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.folders.get({ folderId: 'app_440' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | The id of the folder |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  parent_folder_id?: number | string | null,
+  is_system_folder?: boolean | null,
+  folder_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`folders.list`
+
+List the folders for apps, workflows, resources and agents. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.folders.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name_contains` | `string` | No | Filter folders whose name contains this value (case-insensitive). |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  parent_folder_id?: number | string | null,
+  is_system_folder?: boolean | null,
+  folder_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`folders.move`
+
+Move a folder into another one. Who can open its contents can change with the new place.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.folders.move({
+	folderId: 'app_440',
+	body: { parent_folder_id: 'app_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | The id of the folder |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parent_folder_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  parent_folder_id?: number | string | null,
+  is_system_folder?: boolean | null,
+  folder_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`folders.rename`
+
+Give a folder another name.
+
+**Risk:** `write`
+
+```ts
+await corsair.retool.api.folders.rename({
+	folderId: 'app_440',
+	body: { name: 'Support tools' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | The id of the folder |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  parent_folder_id?: number | string | null,
+  is_system_folder?: boolean | null,
+  folder_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,332 @@
+---
+title: "Retool API: Permissions"
+sidebarTitle: "Permissions"
+description: "Retool API reference for Permissions: 4 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAccessList
+
+`permissions.getAccessList`
+
+Read which users and groups can reach one app, folder, resource, workflow or agent, and why.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.permissions.getAccessList({ objectId: '23ba02f3-12c2-456e-826f-13b616daa5ce', objectType: 'app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectId` | `number \| string` | Yes | Object ID. Apps can be accessed by numeric id or UUID. Folders can be accessed by numeric id. Resources use the API resource id/name. |
+| `objectType` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  group?: {
+    subject?: {
+      id?: number | string | null,
+      type?: string | null
+    } | null,
+    sources?: {
+      direct?: boolean | null,
+      universal?: boolean | null,
+      groups?: {
+        id?: number | string | null,
+        type?: string | null
+      }[] | null,
+      inherited?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    accessLevel?: string | null
+  }[] | null,
+  user?: {
+    subject?: {
+      id?: number | string | null,
+      type?: string | null
+    } | null,
+    sources?: {
+      direct?: boolean | null,
+      universal?: boolean | null,
+      groups?: {
+        id?: number | string | null,
+        type?: string | null
+      }[] | null,
+      inherited?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    accessLevel?: string | null
+  }[] | null,
+  userInvite?: {
+    subject?: {
+      id?: number | string | null,
+      type?: string | null
+    } | null,
+    sources?: {
+      direct?: boolean | null,
+      universal?: boolean | null,
+      groups?: {
+        id?: number | string | null,
+        type?: string | null
+      }[] | null,
+      inherited?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    accessLevel?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grant
+
+`permissions.grant`
+
+Give a group or user access to one object. For a folder it also covers everything directly inside it, but not its subfolders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.permissions.grant({
+	body: {
+		subject: { type: 'group', id: 251 },
+		object: { type: 'folder', id: 'app_440' },
+		access_level: 'use',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: {
+    type: group,
+    id: number
+  } | {
+    type: user,
+    id: string
+  },
+  object: {
+    type: folder | app | resource | resource_configuration,
+    id: string
+  } | {
+    type: screen,
+    id: string,
+    appId: string
+  },
+  access_level: own | edit | use
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  access_level?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listObjects
+
+`permissions.listObjects`
+
+List what one group or user can reach. include_inherited_access adds what comes from folders and groups: without it the list can miss access the person has.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.permissions.listObjects({
+	body: {
+		subject: { type: 'group', id: 251 },
+		object_type: 'app',
+		include_inherited_access: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: {
+    type: group,
+    id: number
+  } | {
+    type: user,
+    id: string
+  },
+  object_type: folder | app | resource | resource_configuration,
+  include_inherited_access?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  access_level?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`permissions.revoke`
+
+Take away the access of a group or user to one object. For a folder it also covers everything directly inside it, but not its subfolders. Access from another group stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.permissions.revoke({
+	body: {
+		subject: { type: 'group', id: 251 },
+		object: { type: 'folder', id: 'app_440' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: {
+    type: group,
+    id: number
+  } | {
+    type: user,
+    id: string
+  },
+  object: {
+    type: folder | app | resource | resource_configuration,
+    id: string
+  } | {
+    type: screen,
+    id: string,
+    appId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  access_level?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

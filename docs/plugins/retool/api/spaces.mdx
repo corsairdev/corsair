@@ -1,0 +1,319 @@
+---
+title: "Retool API: Spaces"
+sidebarTitle: "Spaces"
+description: "Retool API reference for Spaces: 6 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyElements
+
+`spaces.copyElements`
+
+Copy apps, queries, resources and workflows to another space, with everything they depend on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.spaces.copyElements({
+	body: {
+		destination_space_id: 'org_76abd67884ee4c3c8ea1ef39af74abd4',
+		app_ids: ['23ba02f3-12c2-456e-826f-13b616daa5ce'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  destination_space_id: string,
+  resource_ids?: string[],
+  query_library_query_ids?: string[],
+  app_ids?: string[],
+  workflow_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resource_ids?: (number | string)[] | null,
+  query_library_query_ids?: (number | string)[] | null,
+  app_ids?: (number | string)[] | null,
+  workflow_ids?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`spaces.create`
+
+Create a space with its own users, apps and address. Retool sends its creator an invite unless create_admin_user is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.spaces.create({
+	body: { name: 'Support', domain: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  domain: string,
+  options?: {
+    copy_sso_settings?: boolean,
+    copy_branding_and_themes_settings?: boolean,
+    users_to_copy_as_admins?: string[],
+    create_admin_user?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  domain?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`spaces.delete`
+
+Delete a space with its apps, users and settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.spaces.delete({ spaceId: 'org_76abd67884ee4c3c8ea1ef39af74abd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | The id of the space to delete. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`spaces.get`
+
+Read one space.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.spaces.get({ spaceId: 'org_76abd67884ee4c3c8ea1ef39af74abd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  domain?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`spaces.list`
+
+List the child spaces of this space.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.spaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  domain?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`spaces.update`
+
+Change the name and the address of a space. Links with the old address stop working. Give both values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.spaces.update({
+	spaceId: 'org_76abd67884ee4c3c8ea1ef39af74abd4',
+	body: { name: 'Support', domain: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  domain: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  domain?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

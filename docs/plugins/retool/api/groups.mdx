@@ -1,0 +1,727 @@
+---
+title: "Retool API: Groups"
+sidebarTitle: "Groups"
+description: "Retool API reference for Groups: 9 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addInvites
+
+`groups.addInvites`
+
+Add invited people to a group, which they join when they accept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.groups.addInvites({
+	groupId: 251,
+	body: {
+		userInviteIds: [17],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userInviteIds: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  members?: {
+    id?: number | string | null,
+    email?: string | null,
+    is_group_admin?: boolean | null
+  }[] | null,
+  universal_app_access?: string | null,
+  universal_resource_access?: string | null,
+  universal_workflow_access?: string | null,
+  universal_query_library_access?: string | null,
+  user_invites?: {
+    id?: number | string | null,
+    legacy_id?: number | string | null,
+    invited_by?: string | null,
+    invited_email?: string | null,
+    expires_at?: string | null,
+    claimed_by?: string | null,
+    claimed_at?: string | null,
+    user_type?: string | null,
+    seat_type?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    invite_link?: string | null,
+    groups?: {
+      legacy_id?: number | string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  user_list_access?: boolean | null,
+  audit_log_access?: boolean | null,
+  unpublished_release_access?: boolean | null,
+  usage_analytics_access?: boolean | null,
+  theme_access?: boolean | null,
+  account_details_access?: boolean | null,
+  landing_page_app_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addMembers
+
+`groups.addMembers`
+
+Add users to a group. For users who are already in it, only is_group_admin changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.groups.addMembers({
+	groupId: 251,
+	body: {
+		members: [{ id: 'user_7dece57cfdad4aebad07f04e22374f94', is_group_admin: false }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  members: {
+    id: string,
+    is_group_admin: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  members?: {
+    id?: number | string | null,
+    email?: string | null,
+    is_group_admin?: boolean | null
+  }[] | null,
+  universal_app_access?: string | null,
+  universal_resource_access?: string | null,
+  universal_workflow_access?: string | null,
+  universal_query_library_access?: string | null,
+  user_invites?: {
+    id?: number | string | null,
+    legacy_id?: number | string | null,
+    invited_by?: string | null,
+    invited_email?: string | null,
+    expires_at?: string | null,
+    claimed_by?: string | null,
+    claimed_at?: string | null,
+    user_type?: string | null,
+    seat_type?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    invite_link?: string | null,
+    groups?: {
+      legacy_id?: number | string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  user_list_access?: boolean | null,
+  audit_log_access?: boolean | null,
+  unpublished_release_access?: boolean | null,
+  usage_analytics_access?: boolean | null,
+  theme_access?: boolean | null,
+  account_details_access?: boolean | null,
+  landing_page_app_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a permission group. Its members get the access you set for every app, resource or workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.groups.create({
+	body: { name: 'Support team', universal_app_access: 'none', universal_resource_access: 'none' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  members?: {
+    id: string,
+    is_group_admin: boolean
+  }[],
+  universal_app_access?: none | use | edit | own,
+  universal_resource_access?: none | use | edit | own,
+  universal_workflow_access?: none | use | edit | own,
+  universal_query_library_access?: none | use | edit,
+  user_list_access?: boolean,
+  audit_log_access?: boolean,
+  unpublished_release_access?: boolean,
+  usage_analytics_access?: boolean,
+  theme_access?: boolean,
+  account_details_access?: boolean,
+  landing_page_app_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  members?: {
+    id?: number | string | null,
+    email?: string | null,
+    is_group_admin?: boolean | null
+  }[] | null,
+  universal_app_access?: string | null,
+  universal_resource_access?: string | null,
+  universal_workflow_access?: string | null,
+  universal_query_library_access?: string | null,
+  user_invites?: {
+    id?: number | string | null,
+    legacy_id?: number | string | null,
+    invited_by?: string | null,
+    invited_email?: string | null,
+    expires_at?: string | null,
+    claimed_by?: string | null,
+    claimed_at?: string | null,
+    user_type?: string | null,
+    seat_type?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    invite_link?: string | null,
+    groups?: {
+      legacy_id?: number | string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  user_list_access?: boolean | null,
+  audit_log_access?: boolean | null,
+  unpublished_release_access?: boolean | null,
+  usage_analytics_access?: boolean | null,
+  theme_access?: boolean | null,
+  account_details_access?: boolean | null,
+  landing_page_app_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a permission group. Its members lose the access that came from it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.groups.delete({ groupId: 251 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | The group's ID number. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Read one permission group.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.groups.get({ groupId: 251 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `excludeDisabledUsers` | `boolean \| null` | No | Whether to exclude disabled users from the members list in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  members?: {
+    id?: number | string | null,
+    email?: string | null,
+    is_group_admin?: boolean | null
+  }[] | null,
+  universal_app_access?: string | null,
+  universal_resource_access?: string | null,
+  universal_workflow_access?: string | null,
+  universal_query_library_access?: string | null,
+  user_invites?: {
+    id?: number | string | null,
+    legacy_id?: number | string | null,
+    invited_by?: string | null,
+    invited_email?: string | null,
+    expires_at?: string | null,
+    claimed_by?: string | null,
+    claimed_at?: string | null,
+    user_type?: string | null,
+    seat_type?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    invite_link?: string | null,
+    groups?: {
+      legacy_id?: number | string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  user_list_access?: boolean | null,
+  audit_log_access?: boolean | null,
+  unpublished_release_access?: boolean | null,
+  usage_analytics_access?: boolean | null,
+  theme_access?: boolean | null,
+  account_details_access?: boolean | null,
+  landing_page_app_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List the permission groups with their members and what they can reach. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.groups.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name_contains` | `string` | No | Filter groups whose name contains this value (case-insensitive). |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  members?: {
+    id?: number | string | null,
+    email?: string | null,
+    is_group_admin?: boolean | null
+  }[] | null,
+  universal_app_access?: string | null,
+  universal_resource_access?: string | null,
+  universal_workflow_access?: string | null,
+  universal_query_library_access?: string | null,
+  user_invites?: {
+    id?: number | string | null,
+    legacy_id?: number | string | null,
+    invited_by?: string | null,
+    invited_email?: string | null,
+    expires_at?: string | null,
+    claimed_by?: string | null,
+    claimed_at?: string | null,
+    user_type?: string | null,
+    seat_type?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    invite_link?: string | null,
+    groups?: {
+      legacy_id?: number | string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  user_list_access?: boolean | null,
+  audit_log_access?: boolean | null,
+  unpublished_release_access?: boolean | null,
+  usage_analytics_access?: boolean | null,
+  theme_access?: boolean | null,
+  account_details_access?: boolean | null,
+  landing_page_app_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeInvite
+
+`groups.removeInvite`
+
+Take an invited person out of a group. The invite stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.groups.removeInvite({ groupId: 251, userInviteId: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `userInviteId` | `number \| string` | Yes | The user invite's ID number. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Remove a user from a group. They lose the access that came from it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.groups.removeMember({ groupId: 251, userId: 'user_7dece57cfdad4aebad07f04e22374f94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `userId` | `number \| string` | Yes | The unique identifier for the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  members?: {
+    id?: number | string | null,
+    email?: string | null,
+    is_group_admin?: boolean | null
+  }[] | null,
+  universal_app_access?: string | null,
+  universal_resource_access?: string | null,
+  universal_workflow_access?: string | null,
+  universal_query_library_access?: string | null,
+  user_invites?: {
+    id?: number | string | null,
+    legacy_id?: number | string | null,
+    invited_by?: string | null,
+    invited_email?: string | null,
+    expires_at?: string | null,
+    claimed_by?: string | null,
+    claimed_at?: string | null,
+    user_type?: string | null,
+    seat_type?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    invite_link?: string | null,
+    groups?: {
+      legacy_id?: number | string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  user_list_access?: boolean | null,
+  audit_log_access?: boolean | null,
+  unpublished_release_access?: boolean | null,
+  usage_analytics_access?: boolean | null,
+  theme_access?: boolean | null,
+  account_details_access?: boolean | null,
+  landing_page_app_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Change the name of a group or what all its members can reach. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.groups.update({
+	groupId: 251,
+	body: { universal_app_access: 'none' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  universal_app_access?: none | use | edit | own,
+  universal_resource_access?: none | use | edit | own,
+  universal_workflow_access?: none | use | edit | own,
+  universal_query_library_access?: none | use | edit,
+  user_list_access?: boolean,
+  audit_log_access?: boolean,
+  unpublished_release_access?: boolean,
+  usage_analytics_access?: boolean,
+  theme_access?: boolean,
+  account_details_access?: boolean,
+  landing_page_app_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  legacy_id?: number | string | null,
+  name?: string | null,
+  members?: {
+    id?: number | string | null,
+    email?: string | null,
+    is_group_admin?: boolean | null
+  }[] | null,
+  universal_app_access?: string | null,
+  universal_resource_access?: string | null,
+  universal_workflow_access?: string | null,
+  universal_query_library_access?: string | null,
+  user_invites?: {
+    id?: number | string | null,
+    legacy_id?: number | string | null,
+    invited_by?: string | null,
+    invited_email?: string | null,
+    expires_at?: string | null,
+    claimed_by?: string | null,
+    claimed_at?: string | null,
+    user_type?: string | null,
+    seat_type?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    created_at?: string | null,
+    invite_link?: string | null,
+    groups?: {
+      legacy_id?: number | string | null,
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  user_list_access?: boolean | null,
+  audit_log_access?: boolean | null,
+  unpublished_release_access?: boolean | null,
+  usage_analytics_access?: boolean | null,
+  theme_access?: boolean | null,
+  account_details_access?: boolean | null,
+  landing_page_app_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

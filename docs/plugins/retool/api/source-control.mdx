@@ -1,0 +1,507 @@
+---
+title: "Retool API: Source Control"
+sidebarTitle: "Source Control"
+description: "Retool API reference for Source Control: 9 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBranch
+
+`sourceControl.createBranch`
+
+Create a Retool branch, empty or with one app, query, workflow or agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.retool.api.sourceControl.createBranch({
+	body: { branch_name: 'fix-orders' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  branch_name: string,
+  element_id?: string,
+  element_type?: PAGE | PLAYGROUND_QUERY | WORKFLOW | PROCESS | AGENT,
+  shared?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  branch_id?: number | string | null,
+  branch_name?: string | null,
+  shared?: boolean | null,
+  element?: {
+    element_id?: number | string | null,
+    element_type?: string | null,
+    element_name?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deploy
+
+`sourceControl.deploy`
+
+Deploy the latest changes from Git to this Retool instance. Users get the new apps. It runs in the background: sourceControl.getDeployment shows the outcome.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.sourceControl.deploy({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  commit_sha?: string | null,
+  triggered_by?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  app_deployment_details?: {
+    element_uuid?: number | string | null,
+    name?: string | null,
+    status?: string | null,
+    error?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeployment
+
+`sourceControl.getDeployment`
+
+Read the status of one deployment. PARTIAL_SUCCESS means that some apps failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.sourceControl.getDeployment({ id: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The deployment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  commit_sha?: string | null,
+  triggered_by?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  app_deployment_details?: {
+    element_uuid?: number | string | null,
+    name?: string | null,
+    status?: string | null,
+    error?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`sourceControl.getSettings`
+
+Read the source control settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.sourceControl.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  auto_branch_naming_enabled?: boolean | null,
+  custom_pull_request_template_enabled?: boolean | null,
+  custom_pull_request_template?: string | null,
+  version_control_locked?: boolean | null,
+  force_uuid_mapping?: boolean | null,
+  auto_cleanup_branches_enabled?: boolean | null,
+  multi_instance_releases_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeployments
+
+`sourceControl.listDeployments`
+
+List deployments with their status, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.sourceControl.listDeployments({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deployments?: {
+    id?: number | string | null,
+    status?: string | null,
+    commit_sha?: string | null,
+    triggered_by?: string | null,
+    created_at?: string | null,
+    completed_at?: string | null,
+    app_deployment_details?: {
+      element_uuid?: number | string | null,
+      name?: string | null,
+      status?: string | null,
+      error?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceSettings
+
+`sourceControl.replaceSettings`
+
+Replace the source control settings. Read them first and give all of them: a setting you leave out can go back to its default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.sourceControl.replaceSettings({
+	body: {
+		settings: { version_control_locked: false, auto_branch_naming_enabled: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  settings: {
+    auto_branch_naming_enabled?: boolean,
+    custom_pull_request_template_enabled?: boolean,
+    version_control_locked: boolean,
+    force_uuid_mapping?: boolean,
+    auto_cleanup_branches_enabled?: boolean,
+    multi_instance_releases_enabled?: boolean,
+    custom_pull_request_template?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  auto_branch_naming_enabled?: boolean | null,
+  custom_pull_request_template_enabled?: boolean | null,
+  custom_pull_request_template?: string | null,
+  version_control_locked?: boolean | null,
+  force_uuid_mapping?: boolean | null,
+  auto_cleanup_branches_enabled?: boolean | null,
+  multi_instance_releases_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetBranch
+
+`sourceControl.resetBranch`
+
+Throw away the changes that are only on a Retool app branch, and load the branch from Git again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.sourceControl.resetBranch({
+	body: { branch_name: 'fix-orders' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  branch_name: string,
+  remote_branch_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  branch_name?: string | null,
+  remote_branch_name?: string | null,
+  status?: string | null,
+  updated_apps?: {
+    app_uuid?: number | string | null,
+    app_name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testConnection
+
+`sourceControl.testConnection`
+
+Check whether Retool can reach the Git provider. data.success has the answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.sourceControl.testConnection({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testDeploy
+
+`sourceControl.testDeploy`
+
+Try a commit without making permanent changes, to see whether it can be deployed. data has the answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.sourceControl.testDeploy({
+	body: {
+		deploy_params: { commit_sha: '9fceb02d0ae598e95dc970b74767f19372d61af8' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deploy_params: {
+    commit_sha: string,
+    is_full_sync?: boolean,
+    branch_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

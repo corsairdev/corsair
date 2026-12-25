@@ -1,0 +1,281 @@
+---
+title: "Retool API: Variables"
+sidebarTitle: "Variables"
+description: "Retool API reference for Variables: 5 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variables.create`
+
+Create a configuration variable that apps and resources can use.
+
+**Risk:** `write`
+
+```ts
+await corsair.retool.api.variables.create({
+	body: {
+		name: 'support_email',
+		secret: false,
+		values: [{ environment_id: '23ba02f3-12c2-456e-826f-13b616daa5ce', value: 'support@example.org' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  secret: boolean,
+  values: {
+    environment_id: string,
+    value: string
+  }[],
+  default_value?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  secret?: boolean | null,
+  values?: {
+    environment_id?: number | string | null,
+    value?: string | null
+  }[] | null,
+  default_value?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`variables.delete`
+
+Delete a configuration variable with its values. Apps that use it stop getting a value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.variables.delete({ id: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the configuration variable |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`variables.get`
+
+Read one configuration variable. Values of a secret one come back as ---encrypted-on-server---.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.variables.get({ id: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the configuration variable |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  secret?: boolean | null,
+  values?: {
+    environment_id?: number | string | null,
+    value?: string | null
+  }[] | null,
+  default_value?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variables.list`
+
+List configuration variables with a value for each environment. Values of secret ones come back as ---encrypted-on-server---.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.variables.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  secret?: boolean | null,
+  values?: {
+    environment_id?: number | string | null,
+    value?: string | null
+  }[] | null,
+  default_value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`variables.replace`
+
+Replace a configuration variable with its value for every environment. Apps use the new values. Give all values again, also the secret ones, which a read does not show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.variables.replace({
+	id: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	body: {
+		name: 'support_email',
+		secret: false,
+		values: [{ environment_id: '23ba02f3-12c2-456e-826f-13b616daa5ce', value: 'help@example.org' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the configuration variable |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  secret: boolean,
+  values: {
+    environment_id: string,
+    value: string
+  }[],
+  default_value?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  secret?: boolean | null,
+  values?: {
+    environment_id?: number | string | null,
+    value?: string | null
+  }[] | null,
+  default_value?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,361 @@
+---
+title: "Retool API: Workflows"
+sidebarTitle: "Workflows"
+description: "Retool API reference for Workflows: 6 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTrigger
+
+`workflows.addTrigger`
+
+Add a schedule or a webhook trigger to a workflow. It starts disabled: someone turns it on in Retool. A workflow has one webhook trigger at most.
+
+**Risk:** `write`
+
+```ts
+await corsair.retool.api.workflows.addTrigger({
+	workflowId: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	body: { type: 'cron', crontab: '0 9 * * 1', timezone: 'Europe/Berlin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number \| string` | Yes | The Workflow ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: cron | webhook,
+  crontab?: string,
+  timezone?: string,
+  environment_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  is_enabled?: boolean | null,
+  crontab?: string | null,
+  timezone?: string | null,
+  environment_id?: number | string | null,
+  created_by?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete a workflow and the results of its runs for good. It does not go to the Trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.workflows.delete({ workflowId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number \| string` | Yes | The Workflow ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`workflows.get`
+
+Read one workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.workflows.get({ workflowId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number \| string` | Yes | The Workflow ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  crontab?: string | null,
+  timezone?: string | null,
+  is_enabled?: boolean | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  created_by?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  code_executor_memory_limit_mbs?: number | string | null,
+  run_as_group?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`workflows.getRun`
+
+Read the status of one workflow run and the tasks people have in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.workflows.getRun({ id: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the workflow run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `workflow_id` | `number \| string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `trigger_type` | `string \| null` | No | — |
+| `trigger_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `user_tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user_tasks full type">
+
+```text
+{
+  id?: number | string | null,
+  workflow_id?: number | string | null,
+  workflow_name?: string | null,
+  workflow_run_id?: number | string | null,
+  task_name?: string | null,
+  status?: string | null,
+  context?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  task_url?: string[] | null,
+  assignees?: {
+    type?: string | null,
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  workflow_release?: string | null,
+  expires_at?: string | null,
+  output?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List workflows with schedule and whether they are on. An admin sees all of them, others only what they can open. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.workflows.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name_contains` | `string` | No | Filter workflows whose name contains this value (case-insensitive). |
+| `folder_id` | `number \| string` | No | Only return workflows directly in this folder. A folder that is not a workflow folder returns no workflows. |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  crontab?: string | null,
+  timezone?: string | null,
+  is_enabled?: boolean | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  created_by?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  code_executor_memory_limit_mbs?: number | string | null,
+  run_as_group?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Change the memory limit of a workflow, or the group it runs as, which decides what its runs can reach. null clears a value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.workflows.update({
+	workflowId: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	body: { run_as_group_id: 251 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number \| string` | Yes | The Workflow ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code_executor_memory_limit_mbs?: number | null,
+  run_as_group_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  crontab?: string | null,
+  timezone?: string | null,
+  is_enabled?: boolean | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  created_by?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  code_executor_memory_limit_mbs?: number | string | null,
+  run_as_group?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

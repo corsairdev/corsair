@@ -1,0 +1,376 @@
+---
+title: "Retool API: Roles"
+sidebarTitle: "Roles"
+description: "Retool API reference for Roles: 8 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create a role. It gives nobody access until roles.grant assigns it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.roles.create({
+	body: {
+		name: 'App editor',
+		object_scopes: ['apps:edit'],
+		organization_scopes: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  object_scopes: string[],
+  organization_scopes: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `is_default_role` | `boolean \| null` | No | — |
+| `is_legacy_role` | `boolean \| null` | No | — |
+| `object_scopes` | `string[] \| null` | No | — |
+| `organization_scopes` | `string[] \| null` | No | — |
+| `added_dependent_scopes` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.roles.delete({ roleId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `number \| string` | Yes | The id of the role |
+
+
+
+**Output:** `null`
+
+
+---
+
+## grant
+
+`roles.grant`
+
+Give a role to a group, user or invited person. Without object_type and object_id it counts for the whole organization, all present and future objects included.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.roles.grant({
+	body: {
+		role_id: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+		subject_type: 'group',
+		subject_id: '251',
+		object_type: 'app',
+		object_id: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role_id: string,
+  subject_type: group | user | userInvite,
+  subject_id: number | string,
+  object_type?: app | resource | workflow | agent | folder | appFolder | workflowFolder | agentFolder | resourceFolder | universalFolder | package | screen,
+  object_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`roles.list`
+
+List roles with their scopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.roles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  is_default_role?: boolean | null,
+  is_legacy_role?: boolean | null,
+  object_scopes?: string[] | null,
+  organization_scopes?: string[] | null,
+  added_dependent_scopes?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGrants
+
+`roles.listGrants`
+
+List who has which role, and on what. A grant without object_type counts for the whole organization. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.roles.listGrants({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | No | Only return grants of this role. |
+| `user_id` | `number \| string` | No | Only return grants given directly to this user. Set `include_group_grants` to also return the grants of their groups. Grants identify a user by their numeric ID in `subject_id`, not this ID. An unknown user returns 404. |
+| `include_group_grants` | `boolean` | No | With `user_id`, also return grants given to the user's groups. Archived groups are skipped. |
+| `group_id` | `number \| string` | No | Only return grants given to this group. An unknown group returns no grants. |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  role_id?: number | string | null,
+  organization_id?: number | string | null,
+  subject_type?: string | null,
+  subject_id?: number | string | null,
+  object_type?: string | null,
+  object_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeFromSubject
+
+`roles.revokeFromSubject`
+
+Take a role away from a group, user or invited person. Give the object to end the grant on that object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.roles.revokeFromSubject({
+	body: { role_id: '23ba02f3-12c2-456e-826f-13b616daa5ce', subject_type: 'user', subject_id: 'user_7dece57cfdad4aebad07f04e22374f94' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role_id: string,
+  subject_type: group | user | userInvite,
+  subject_id: number | string,
+  object_type?: app | resource | workflow | agent | folder | appFolder | workflowFolder | agentFolder | resourceFolder | universalFolder | package | screen,
+  object_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## revokeGrant
+
+`roles.revokeGrant`
+
+Take one role grant away, by its ID from roles.listGrants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.roles.revokeGrant({ roleGrantId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleGrantId` | `number \| string` | Yes | The id of the role grant |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`roles.update`
+
+Change a role. Everyone who has it gets or loses that access at once. A list of scopes replaces the old list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.roles.update({
+	roleId: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	body: {
+		object_scopes: ['apps:edit'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `number \| string` | Yes | The id of the role |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  object_scopes?: string[],
+  organization_scopes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `is_default_role` | `boolean \| null` | No | — |
+| `is_legacy_role` | `boolean \| null` | No | — |
+| `object_scopes` | `string[] \| null` | No | — |
+| `organization_scopes` | `string[] \| null` | No | — |
+| `added_dependent_scopes` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

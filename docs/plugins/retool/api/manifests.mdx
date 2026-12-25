@@ -1,0 +1,381 @@
+---
+title: "Retool API: Manifests"
+sidebarTitle: "Manifests"
+description: "Retool API reference for Manifests: 6 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`manifests.delete`
+
+Push a branch to Git that deletes a release manifest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.manifests.delete({
+	manifestName: 'production',
+	body: { commit_message: 'Remove production manifest' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifestName` | `number \| string` | Yes | Identifier for the manifest of interest |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  commit_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  commit_sha?: string | null,
+  url?: string | null,
+  branch_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`manifests.get`
+
+Read one release manifest.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.manifests.get({ manifestName: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifestName` | `number \| string` | Yes | Identifier for the manifest of interest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  manifest?: {
+    name?: string | null,
+    apps?: {
+      uuid?: number | string | null,
+      release?: string | null
+    }[] | null,
+    workflows?: {
+      uuid?: number | string | null,
+      release?: string | null
+    }[] | null,
+    apps-v2?: {
+      uuid?: number | string | null,
+      release?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`manifests.list`
+
+List the release manifests in the Git repository. A manifest says which release of each app an instance uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.manifests.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  manifests?: {
+    name?: string | null,
+    apps?: {
+      uuid?: number | string | null,
+      release?: string | null
+    }[] | null,
+    workflows?: {
+      uuid?: number | string | null,
+      release?: string | null
+    }[] | null,
+    apps-v2?: {
+      uuid?: number | string | null,
+      release?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeElement
+
+`manifests.removeElement`
+
+Push a branch to Git that takes one app or workflow out of a manifest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.manifests.removeElement({
+	elementUuid: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	manifestName: 'production',
+	elementType: 'APP',
+	body: { commit_message: 'Remove Orders' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementUuid` | `number \| string` | Yes | The uuid to specify an element of interest within the release manifest. |
+| `manifestName` | `number \| string` | Yes | Identifier for the manifest of interest |
+| `elementType` | `CLASSIC_APP \| APP \| WORKFLOW` | Yes | The type of element. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  commit_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  commit_sha?: string | null,
+  url?: string | null,
+  branch_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`manifests.replace`
+
+Push a branch to Git that creates a release manifest or replaces all of it. It counts after someone merges the branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.manifests.replace({
+	manifestName: 'production',
+	body: {
+		manifest: {
+			'apps-v2': [{ uuid: '23ba02f3-12c2-456e-826f-13b616daa5ce', release: '1.2.0' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifestName` | `number \| string` | Yes | Identifier for the manifest of interest |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  manifest: {
+    apps?: {
+      uuid: string,
+      release: latest | string
+    }[],
+    workflows?: {
+      uuid: string,
+      release: latest | string
+    }[],
+    apps-v2?: {
+      uuid: string,
+      release: latest | string
+    }[]
+  },
+  commit_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  commit_sha?: string | null,
+  url?: string | null,
+  branch_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRelease
+
+`manifests.setRelease`
+
+Push a branch to Git that sets the release of one app or workflow in a manifest. It counts after someone merges the branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.manifests.setRelease({
+	elementUuid: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	manifestName: 'production',
+	elementType: 'APP',
+	body: { release: '1.2.0' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementUuid` | `number \| string` | Yes | The uuid to specify an element of interest within the release manifest. |
+| `manifestName` | `number \| string` | Yes | Identifier for the manifest of interest |
+| `elementType` | `CLASSIC_APP \| APP \| WORKFLOW` | Yes | The type of element. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  release: latest | string,
+  commit_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  commit_sha?: string | null,
+  url?: string | null,
+  branch_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

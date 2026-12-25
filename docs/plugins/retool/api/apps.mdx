@@ -1,0 +1,251 @@
+---
+title: "Retool API: Apps"
+sidebarTitle: "Apps"
+description: "Retool API reference for Apps: 5 `retool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Retool API reference](/plugins/retool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`apps.clone`
+
+Copy an app into a folder. People who can use the folder can open the copy.
+
+**Risk:** `write`
+
+```ts
+await corsair.retool.api.apps.clone({
+	body: { app_id: '23ba02f3-12c2-456e-826f-13b616daa5ce', new_app_name: 'Orders copy', folder_id: 'app_440' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id: string,
+  new_app_name: string,
+  folder_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  app_type?: string | null,
+  published_app_identifier?: string | null,
+  published_app_url?: string | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  synced?: boolean | null,
+  shortlink?: string | null,
+  is_module?: boolean | null,
+  is_mobile_app?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  release_version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apps.delete`
+
+Delete an app. To be able to restore it, use apps.trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.apps.delete({ appId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | The app ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`apps.get`
+
+Read one app.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.apps.get({ appId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | The app ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  app_type?: string | null,
+  published_app_identifier?: string | null,
+  published_app_url?: string | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  synced?: boolean | null,
+  shortlink?: string | null,
+  is_module?: boolean | null,
+  is_mobile_app?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  release_version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+List apps with folder, address and live release. Pass next_token of the reply for the next part. Without limit it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.retool.api.apps.list({ limit: 50, name_contains: 'dashboard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `using_resource` | `string` | No | Filter only for apps that use this resource, specified by the resource's UUID. Available on Retool versions 3.176.0+. |
+| `name_contains` | `string` | No | Filter apps whose name contains this value (case-insensitive). |
+| `exclude_trashed` | `boolean` | No | When true, omits apps in the Trash, including apps inside trashed folders and personal trash folders. Defaults to false. Available on Retool versions 4.63.0+. |
+| `limit` | `number` | No | Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100. |
+| `next_token` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  app_type?: string | null,
+  published_app_identifier?: string | null,
+  published_app_url?: string | null,
+  folder_id?: number | string | null,
+  protected?: boolean | null,
+  synced?: boolean | null,
+  shortlink?: string | null,
+  is_module?: boolean | null,
+  is_mobile_app?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  release_version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trash
+
+`apps.trash`
+
+Move an app to the Trash. Nobody can use it, and its public links and shortlinks are removed. An admin can restore the app in Retool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.retool.api.apps.trash({ appId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | The app ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
