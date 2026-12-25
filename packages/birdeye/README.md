@@ -37,7 +37,7 @@ pnpm add @corsair-dev/birdeye
 | `business.setHierarchyLevel` | `birdeye.api.business.setHierarchyLevel` | `destructive` | Place a location in the hierarchy. Send the value of every level, because the ones you send replace what is there. |
 | `business.setProfileTabs` | `birdeye.api.business.setProfileTabs` | `destructive` | Set the tabs on the public profile of a business, and where each one shows. |
 | `business.setStatus` | `birdeye.api.business.setStatus` | `destructive` | Turn a business on or off. An inactive business stops working in Birdeye. |
-| `business.update` | `birdeye.api.business.update` | `destructive` | Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas. |
+| `business.update` | `birdeye.api.business.update` | `destructive` | Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Fields it can not change are accepted and left out. |
 | `campaigns.getRequestUrl` | `birdeye.api.campaigns.getRequestUrl` | `write` | Get the short link of a review or survey request for one customer. It sends nothing. |
 | `competitors.addBrand` | `birdeye.api.competitors.addBrand` | `destructive` | Start following a competitor. The API can't remove one. |
 | `competitors.addLocation` | `birdeye.api.competitors.addLocation` | `destructive` | Add a location to a competitor you follow. The API can't remove one. |
@@ -52,10 +52,10 @@ pnpm add @corsair-dev/birdeye
 | `competitors.listByLocation` | `birdeye.api.competitors.listByLocation` | `read` | List the competitors of each location. |
 | `competitors.listLocations` | `birdeye.api.competitors.listLocations` | `read` | List the locations of a competitor brand. |
 | `competitors.listReviews` | `birdeye.api.competitors.listReviews` | `read` | List competitor reviews by location, brand and date. |
-| `contacts.checkIn` | `birdeye.api.contacts.checkIn` | `destructive` | Record a visit of a customer. Birdeye can then send them a review request by text or email. |
+| `contacts.checkIn` | `birdeye.api.contacts.checkIn` | `destructive` | Record a visit of a customer at one location. Birdeye can then send them a review request by text or email. Without smsEnabled, Birdeye records that the customer agreed to texts, so send 0 if they did not. |
 | `contacts.getActivity` | `birdeye.api.contacts.getActivity` | `read` | List what happened with a contact: requests, check-ins, reviews and surveys. |
 | `contacts.listOptedOut` | `birdeye.api.contacts.listOptedOut` | `read` | List contacts who opted out or were blocked in a period. |
-| `contacts.remove` | `birdeye.api.contacts.remove` | `destructive` | Delete a contact for good. With businessIds it leaves only those locations. Without them it is gone from all locations. |
+| `contacts.remove` | `birdeye.api.contacts.remove` | `destructive` | Delete a contact for good. With businessIds it leaves only those locations. Without them it is gone from all locations. An empty list is refused. |
 | `contacts.save` | `birdeye.api.contacts.save` | `write` | Add a contact, or update the one with the same ID, email or phone. For a new one, send businessIds with an email or a phone. To change what they agreed to receive or block them, use contacts.saveWithConsent. The account's automations may message the customer. |
 | `contacts.saveWithConsent` | `birdeye.api.contacts.saveWithConsent` | `destructive` | Add or update a contact together with what they agreed to receive by email and text, or block them. Record only what the person agreed to. The account's automations may message the customer. |
 | `contacts.setPreferences` | `birdeye.api.contacts.setPreferences` | `destructive` | Change what contacts agreed to receive by email and text. Record only what each person agreed to. |
@@ -81,7 +81,7 @@ pnpm add @corsair-dev/birdeye
 | `googleServices.listMapping` | `birdeye.api.googleServices.listMapping` | `read` | List which services belong to which Google category at a location. |
 | `googleServices.remove` | `birdeye.api.googleServices.remove` | `destructive` | Delete services from Google for good, on every location that has them. |
 | `googleServices.setMapping` | `birdeye.api.googleServices.setMapping` | `destructive` | Choose which services belong to a Google category at a location. The change shows on every location that has the service. |
-| `googleServices.update` | `birdeye.api.googleServices.update` | `destructive` | Change the price, description, duration or group of a service on every location that has it. The name can't change, so send it as it is. |
+| `googleServices.update` | `birdeye.api.googleServices.update` | `destructive` | Replace a service on every location that has it. Fields you leave out are cleared, so read it with googleServices.list first and send everything back. The name can't change, so send it as it is. |
 | `insights.getExperienceBenchmark` | `birdeye.api.insights.getExperienceBenchmark` | `read` | Compare your experience, sentiment, reputation and listing scores with your industry. |
 | `insights.getExperienceByLocation` | `birdeye.api.insights.getExperienceByLocation` | `read` | Get the experience scores of each location and how they changed. |
 | `insights.getExperienceOverTime` | `birdeye.api.insights.getExperienceOverTime` | `read` | Get your experience score over time. |
@@ -113,7 +113,7 @@ pnpm add @corsair-dev/birdeye
 | `listings.listHotelAttributes` | `birdeye.api.listings.listHotelAttributes` | `read` | List the hotel attributes set up for a business. |
 | `listings.listMoreHoursTypes` | `birdeye.api.listings.listMoreHoursTypes` | `read` | List the extra kinds of opening hours a location can set. |
 | `listings.publish` | `birdeye.api.listings.publish` | `destructive` | Publish the saved details of a location again on every directory. |
-| `listings.update` | `birdeye.api.listings.update` | `destructive` | Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas. |
+| `listings.update` | `birdeye.api.listings.update` | `destructive` | Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. Fields it can not change are accepted and left out. |
 | `media.add` | `birdeye.api.media.add` | `destructive` | Publish photos or videos on the live profile of a location. |
 | `media.list` | `birdeye.api.media.list` | `read` | List the photos and videos on the profile of a location. |
 | `media.remove` | `birdeye.api.media.remove` | `destructive` | Delete photos or videos from a profile for good. |
@@ -126,7 +126,7 @@ pnpm add @corsair-dev/birdeye
 | `products.list` | `birdeye.api.products.list` | `read` | List Google Merchant products by title, status or location. |
 | `products.remove` | `birdeye.api.products.remove` | `destructive` | Delete products from Birdeye and Google Merchant for good, at every location. |
 | `products.removeFromListing` | `birdeye.api.products.removeFromListing` | `destructive` | Take products off Google without deleting them. |
-| `products.update` | `birdeye.api.products.update` | `destructive` | Replace a Google Merchant product, live or draft. Read it first and send back everything you want to keep. |
+| `products.update` | `birdeye.api.products.update` | `destructive` | Replace a Google Merchant product, live or draft. Read it with products.get first and send back everything you want to keep, plus businessNumbers, which the read leaves out. |
 | `profileCards.create` | `birdeye.api.profileCards.create` | `destructive` | Add a custom card to the public profile of a location. |
 | `profileCards.list` | `birdeye.api.profileCards.list` | `read` | List the custom cards on the public profile of a location. |
 | `profileCards.remove` | `birdeye.api.profileCards.remove` | `destructive` | Delete a custom card from a public profile for good. |
@@ -168,15 +168,15 @@ pnpm add @corsair-dev/birdeye
 | `reviewTags.remove` | `birdeye.api.reviewTags.remove` | `destructive` | Delete a review tag. It disappears from every review that has it. |
 | `reviewTags.unassign` | `birdeye.api.reviewTags.unassign` | `destructive` | Take a tag off reviews, chosen by ID or by a filter. A filter can match many reviews, so check it with reviews.list first. |
 | `reviewTags.unassignAll` | `birdeye.api.reviewTags.unassignAll` | `destructive` | Take tags off every review of the account. |
-| `social.createPost` | `birdeye.api.social.createPost` | `destructive` | Publish a post on a connected channel, or schedule it. Without scheduleTimestamp it goes live after about 5 minutes. The reply has the trackingId that the other post operations need. |
+| `social.createPost` | `birdeye.api.social.createPost` | `destructive` | Publish a post on a connected channel, or schedule it. Without scheduleTimestamp it goes live after about 5 minutes. The reply can have the trackingId that the other post operations need. If it has none, look in Birdeye before you post again. |
 | `social.getMediaUpload` | `birdeye.api.social.getMediaUpload` | `read` | Check a media upload. Repeat until pending_count is 0. |
 | `social.getPerformance` | `birdeye.api.social.getPerformance` | `read` | Get reach, engagement and other results of each social channel in a period. |
 | `social.getPost` | `birdeye.api.social.getPost` | `read` | Get the status of a post at each location by its tracking ID. |
 | `social.removePost` | `birdeye.api.social.removePost` | `destructive` | Delete a post that this API created, scheduled or live. A live one can only be deleted on Facebook, Google and LinkedIn. |
 | `social.updatePublishedPost` | `birdeye.api.social.updatePublishedPost` | `destructive` | Change the text of a live post that this API created. Facebook, Google and LinkedIn only. |
-| `social.updateScheduledPost` | `birdeye.api.social.updateScheduledPost` | `destructive` | Change a scheduled post that this API created. Locations you add get the post too. |
+| `social.updateScheduledPost` | `birdeye.api.social.updateScheduledPost` | `destructive` | Change a scheduled post that this API created. Locations you add get the post too, and it is taken off the schedule at locations you leave out. |
 | `social.uploadMedia` | `birdeye.api.social.uploadMedia` | `write` | Copy 1 to 50 images or videos from public links into the media library. It returns a batch ID for social.getMediaUpload. |
-| `subscriptions.create` | `birdeye.api.subscriptions.create` | `destructive` | Send one kind of event to an address. The event can hold customer details. Birdeye does not sign it, so add a secret header to tell its calls apart. |
+| `subscriptions.create` | `birdeye.api.subscriptions.create` | `destructive` | Send one kind of event to an address. The event can hold customer details. Birdeye does not sign it, so add a secret header to tell its calls apart. It can send the same event more than once, with the same eventId. |
 | `subscriptions.list` | `birdeye.api.subscriptions.list` | `read` | List where Birdeye sends events. Header values and passwords are hidden. |
 | `subscriptions.remove` | `birdeye.api.subscriptions.remove` | `destructive` | Stop sending events to an address. |
 | `surveys.create` | `birdeye.api.surveys.create` | `write` | Create a survey with its pages and questions. It sends nothing. |

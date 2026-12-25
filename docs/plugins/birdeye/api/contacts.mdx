@@ -13,7 +13,7 @@ Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every ope
 
 `contacts.checkIn`
 
-Record a visit of a customer. Birdeye can then send them a review request by text or email.
+Record a visit of a customer at one location. Birdeye can then send them a review request by text or email. Without smsEnabled, Birdeye records that the customer agreed to texts, so send 0 if they did not.
 
 **Risk:** `destructive`
 
@@ -30,6 +30,7 @@ await corsair.birdeye.api.contacts.checkIn({
 		emailPreferences: { marketingOptin: true, feedbackOptin: true, serviceOptin: true },
 		smsPreferences: { marketingOptin: true, feedbackOptin: true, serviceOptin: true },
 	},
+	businessNumber: 169744180007807,
 });
 ```
 
@@ -37,7 +38,7 @@ await corsair.birdeye.api.contacts.checkIn({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `businessNumber` | `string \| number` | Yes | Long business number of the location the customer visited, not of the account. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -223,7 +224,7 @@ await corsair.birdeye.api.contacts.listOptedOut({
 
 `contacts.remove`
 
-Delete a contact for good. With businessIds it leaves only those locations. Without them it is gone from all locations.
+Delete a contact for good. With businessIds it leaves only those locations. Without them it is gone from all locations. An empty list is refused.
 
 **Risk:** `destructive`
 

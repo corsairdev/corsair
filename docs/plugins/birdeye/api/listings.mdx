@@ -1265,7 +1265,7 @@ await corsair.birdeye.api.listings.listAppleAttributes({ businessNumber: 1697441
 | `crossbusiness.family_kids` | `object[] \| null` | No | — |
 | `crossbusiness.goodfor` | `object[] \| null` | No | — |
 | `crossbusiness.barservice` | `object[] \| null` | No | — |
-| `crossbusiness.cellphone_rental` | `(string \| null)[] \| null` | No | — |
+| `crossbusiness.cellphone_rental` | `JsonValue[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="crossbusiness.family_kids full type">
@@ -1507,14 +1507,14 @@ await corsair.birdeye.api.listings.listHotelAttributes({});
       checkinTime?: {
         attributeId?: string | number | null,
         attributeName?: string | null,
-        possibleValues?: (string | null)[] | null,
+        possibleValues?: JsonValue[] | null,
         columnId?: string | number | null,
         attributeValueType?: string | null
       } | null,
       checkoutTime?: {
         attributeId?: string | number | null,
         attributeName?: string | null,
-        possibleValues?: (string | null)[] | null,
+        possibleValues?: JsonValue[] | null,
         columnId?: string | number | null,
         attributeValueType?: string | null
       } | null
@@ -1559,7 +1559,7 @@ await corsair.birdeye.api.listings.listHotelAttributes({});
       meetingRoomsCount?: {
         attributeId?: string | number | null,
         attributeName?: string | null,
-        possibleValues?: (string | null)[] | null,
+        possibleValues?: JsonValue[] | null,
         columnId?: string | number | null,
         attributeValueType?: string | null
       } | null
@@ -1584,28 +1584,28 @@ await corsair.birdeye.api.listings.listHotelAttributes({});
       builtYear?: {
         attributeId?: string | number | null,
         attributeName?: string | null,
-        possibleValues?: (string | null)[] | null,
+        possibleValues?: JsonValue[] | null,
         columnId?: string | number | null,
         attributeValueType?: string | null
       } | null,
       lastRenovatedYear?: {
         attributeId?: string | number | null,
         attributeName?: string | null,
-        possibleValues?: (string | null)[] | null,
+        possibleValues?: JsonValue[] | null,
         columnId?: string | number | null,
         attributeValueType?: string | null
       } | null,
       roomsCount?: {
         attributeId?: string | number | null,
         attributeName?: string | null,
-        possibleValues?: (string | null)[] | null,
+        possibleValues?: JsonValue[] | null,
         columnId?: string | number | null,
         attributeValueType?: string | null
       } | null,
       floorsCount?: {
         attributeId?: string | number | null,
         attributeName?: string | null,
-        possibleValues?: (string | null)[] | null,
+        possibleValues?: JsonValue[] | null,
         columnId?: string | number | null,
         attributeValueType?: string | null
       } | null
@@ -1689,7 +1689,7 @@ await corsair.birdeye.api.listings.publish({
 
 `listings.update`
 
-Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas.
+Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. Fields it can not change are accepted and left out.
 
 **Risk:** `destructive`
 
@@ -2004,30 +2004,31 @@ await corsair.birdeye.api.listings.update({
 ```text
 {
   businessInfo?: {
-    name: string,
-    phone: string,
-    websiteUrl?: string,
-    emailId?: string,
-    isAddressHidden?: string | boolean,
-    isServiceAreaProvider?: string | boolean,
-    mainBusinessDescription?: string,
+    name: string | null,
+    phone: string | null,
+    websiteUrl?: string | null,
+    emailId?: string | null,
+    isAddressHidden?: string | boolean | null,
+    isServiceAreaProvider?: string | boolean | null,
+    mainBusinessDescription?: string | null,
     serviceAreas?: {
-      description?: string
-    }[],
+      description?: string | null,
+      placeId?: JsonValue
+    }[] | null,
     location?: {
-      address1?: string,
-      address2?: string,
-      city?: string,
-      state?: string,
-      countryCode?: string,
-      zip: string | number,
-      subLocality?: string
-    }
-  },
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      zip: string | number | null,
+      subLocality?: string | null
+    } | null
+  } | null,
   additionalInfo?: {
-    establishedYear?: number,
-    timezone?: string,
-    languages?: string[],
+    establishedYear?: number | null,
+    timezone?: string | null,
+    languages?: string[] | null,
     moreHours?: Record<string, {
       day?: number,
       isOpen?: number,
@@ -2035,7 +2036,7 @@ await corsair.birdeye.api.listings.update({
         startHour?: JsonValue,
         endHour?: JsonValue
       }[]
-    }[]>,
+    }[]> | null,
     appleMoreHours?: Record<string, {
       day?: number,
       isOpen?: number,
@@ -2043,148 +2044,150 @@ await corsair.birdeye.api.listings.update({
         startHour?: JsonValue,
         endHour?: JsonValue
       }[]
-    }[]>,
-    wholeWeekOperating?: number,
+    }[]> | null,
+    wholeWeekOperating?: number | null,
     hoursOfOperations: {
-      day?: number,
+      day?: number | null,
       workingHours?: {
-        startHour?: string | number,
-        endHour?: string | number
-      }[],
-      isOpen?: number,
-      comment?: string
-    }[],
+        startHour?: string | number | null,
+        endHour?: string | number | null
+      }[] | null,
+      isOpen?: number | null,
+      comment?: string | null
+    }[] | null,
     specialHours?: {
-      specialDate?: string,
-      startHour?: string | number,
-      endHour?: string | number,
-      isOpen?: number
-    }[],
-    businessStatus?: string,
-    reopenDate?: string,
-    services: string,
-    keywords?: string,
-    products?: string,
-    appointmentLink?: string,
-    reservationLink?: string,
-    menuLink?: string,
-    orderAheadLink?: string,
-    impressum?: string,
-    paymentTypes?: string[],
-    additionalPaymentTypes?: string,
-    localPhoneNumber?: string,
-    tollFreePhoneNumber?: string,
-    androidAppURL?: string,
-    iosAppURL?: string
-  },
+      specialDate?: string | null,
+      startHour?: string | number | null,
+      endHour?: string | number | null,
+      isOpen?: number | null
+    }[] | null,
+    businessStatus?: string | null,
+    reopenDate?: string | null,
+    services: string | null,
+    keywords?: string | null,
+    products?: string | null,
+    appointmentLink?: string | null,
+    reservationLink?: string | null,
+    menuLink?: string | null,
+    orderAheadLink?: string | null,
+    impressum?: string | null,
+    paymentTypes?: string[] | null,
+    additionalPaymentTypes?: string | null,
+    localPhoneNumber?: string | null,
+    tollFreePhoneNumber?: string | null,
+    androidAppURL?: string | null,
+    iosAppURL?: string | null
+  } | null,
   media?: {
-    logoUrl?: string,
-    coverImageUrl?: string,
-    gmbCover?: string,
-    facebookCover?: string
-  },
+    logoUrl?: string | null,
+    coverImageUrl?: string | null,
+    gmbCover?: string | null,
+    facebookCover?: string | null
+  } | null,
   optOut?: {
-    gmbLogoOptOut?: boolean,
-    fbLogoOptOut?: boolean,
-    gmbCoverOptOut?: boolean,
-    fbCoverOptOut?: boolean,
-    gmbProfileOptOut?: boolean,
-    businessProfileOptOut?: boolean
-  },
+    gmbLogoOptOut?: boolean | null,
+    fbLogoOptOut?: boolean | null,
+    gmbCoverOptOut?: boolean | null,
+    fbCoverOptOut?: boolean | null,
+    gmbProfileOptOut?: boolean | null,
+    businessProfileOptOut?: boolean | null
+  } | null,
   covidInfo?: {
-    postDescription?: string,
-    covid19SupportLink?: string,
-    virtualCareLink?: string
-  },
+    postDescription?: string | null,
+    covid19SupportLink?: string | null,
+    virtualCareLink?: string | null
+  } | null,
   bingListing?: {
-    primaryCategoryBing?: string,
-    bingCategories?: string[],
-    bingPhoneNumber?: string,
-    bingDescription?: string,
-    bingWebsiteUrl?: string
-  },
+    primaryCategoryBing?: string | null,
+    bingCategories?: string[] | null,
+    bingPhoneNumber?: string | null,
+    bingDescription?: string | null,
+    bingWebsiteUrl?: string | null
+  } | null,
   internalListing?: {
-    description?: string,
-    category: string,
-    subCategories: string[],
-    displayCategory?: string
-  },
+    description?: string | null,
+    category: string | null,
+    subCategories: string[] | null,
+    displayCategory?: string | null
+  } | null,
   facebookListing?: {
-    facebookPhoneNumber?: string,
-    categories?: string[],
-    facebookDescription?: string,
-    facebookPrivacyAndLegalDescription?: string
-  },
+    facebookPhoneNumber?: string | null,
+    categories?: string[] | null,
+    facebookDescription?: string | null,
+    facebookPrivacyAndLegalDescription?: string | null
+  } | null,
   gmbListing?: {
-    googleWebsiteUrl?: string,
-    googlePhoneNumber?: string,
-    googleStoreId?: string | number,
-    primaryCategoryGmb?: string,
-    additionalCategories?: string[],
-    googleDescription?: string,
-    attributes?: Record<string, JsonValue>,
-    hotelAttributes?: Record<string, JsonValue>,
-    foodDelivery?: string,
-    foodTakeout?: string,
-    whatsappBusinessLink?: string,
-    textMessageNumber?: string
-  },
+    googleWebsiteUrl?: string | null,
+    googlePhoneNumber?: string | null,
+    googleStoreId?: string | number | null,
+    primaryCategoryGmb?: string | null,
+    additionalCategories?: string[] | null,
+    googleDescription?: string | null,
+    attributes?: Record<string, JsonValue> | null,
+    hotelAttributes?: Record<string, JsonValue> | null,
+    foodDelivery?: string | null,
+    foodTakeout?: string | null,
+    whatsappBusinessLink?: string | null,
+    textMessageNumber?: string | null
+  } | null,
   appleListing?: {
-    phoneNumber?: string,
-    appleWebsiteUrl?: string,
-    primaryCategory?: string,
-    additionalCategories?: string[],
-    appleLocationAttributes?: Record<string, JsonValue>,
+    phoneNumber?: string | null,
+    appleWebsiteUrl?: string | null,
+    primaryCategory?: string | null,
+    additionalCategories?: string[] | null,
+    appleLocationAttributes?: Record<string, JsonValue> | null,
     appleActionLinks?: {
-      id?: string | number,
-      deepLinkUrl?: string,
-      appStoreUrl?: string
-    }[],
-    appleBusinessName?: string,
-    appleBusinessDescription?: string
-  },
+      id?: string | number | null,
+      deepLinkUrl?: string | null,
+      appStoreUrl?: string | null
+    }[] | null,
+    appleBusinessName?: string | null,
+    appleBusinessDescription?: string | null,
+    primaryCategoryName?: JsonValue,
+    additionalCategoriesNames?: JsonValue
+  } | null,
   thirdPartyListing?: {
-    thirdPartyCategory?: string,
-    thirdPartySubCategories?: string[]
-  },
+    thirdPartyCategory?: string | null,
+    thirdPartySubCategories?: string[] | null
+  } | null,
   socialProfileURLs?: {
-    facebookUrl?: string,
-    twitterUrl?: string,
-    linkedInUrl?: string,
-    googleUrl?: string,
-    youTubeUrl?: string,
-    instagramUrl?: string,
-    pintrestUrl?: string,
-    bbbUrl?: string,
-    lendingtreeUrl?: string,
-    linkedinUrl?: string
-  },
+    facebookUrl?: string | null,
+    twitterUrl?: string | null,
+    linkedInUrl?: string | null,
+    googleUrl?: string | null,
+    youTubeUrl?: string | null,
+    instagramUrl?: string | null,
+    pintrestUrl?: string | null,
+    bbbUrl?: string | null,
+    lendingtreeUrl?: string | null,
+    linkedinUrl?: string | null
+  } | null,
   healthcare?: {
-    doctorCategories?: string[],
-    isProvider?: boolean,
-    practiceName?: string,
-    firstName?: string,
-    middleName?: string,
-    surName?: string,
-    npi?: number,
-    credentials?: string,
+    doctorCategories?: string[] | null,
+    isProvider?: boolean | null,
+    practiceName?: string | null,
+    firstName?: string | null,
+    middleName?: string | null,
+    surName?: string | null,
+    npi?: number | null,
+    credentials?: string | null,
     educationDetails?: {
-      courseName?: string,
-      university?: string,
-      year?: number
-    }[],
+      courseName?: string | null,
+      university?: string | null,
+      year?: number | null
+    }[] | null,
     hospitalAffiliationsDetails?: {
-      organizationName?: string,
-      state?: string,
-      city?: string
-    }[],
+      organizationName?: string | null,
+      state?: string | null,
+      city?: string | null
+    }[] | null,
     insuranceDetails?: {
-      companyName?: string,
-      plan?: string
-    }[],
-    conditions?: string,
-    procedures?: string
-  }
+      companyName?: string | null,
+      plan?: string | null
+    }[] | null,
+    conditions?: string | null,
+    procedures?: string | null
+  } | null
 }
 ```
 </Accordion>

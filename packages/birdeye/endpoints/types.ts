@@ -35,11 +35,27 @@ const money = z.strictObject({
 		.describe('Decimal text, such as 1500.00.'),
 	currencyCode: z.string().length(3),
 });
-// subscriptions.list hides secrets with this word, so it can't be saved back.
+// Replies hide keys in an address with ***. Saved back, that would replace the working address.
+const masked = (value: string) => {
+	try {
+		const url = new URL(value);
+		return [url.password, ...url.searchParams.values()].some(
+			(part) => decodeURIComponent(part) === '***',
+		);
+	} catch {
+		return false;
+	}
+};
+const hiddenPart = 'A reply hid part of this. Send the full value';
 const unmasked = z
 	.string()
 	.min(1)
-	.refine((v) => v !== 'hidden', 'Send the real value');
+	.refine((v) => v !== '***', hiddenPart);
+// Comes with a read and can not be changed here. It is accepted, so a record can be sent back whole, and left out of the request.
+const fromRead = z
+	.json()
+	.optional()
+	.describe("From the read. It can't be changed here, so it is not sent.");
 export const birdeyeEndpointInputSchemas = {
 	'business.create': z.strictObject({
 		resellerId: identifier.describe('Id of the Reseller.'),
@@ -112,14 +128,18 @@ export const birdeyeEndpointInputSchemas = {
 		businessId: segment.describe('Id of the Business.'),
 	}),
 	'business.update': z.strictObject({
-		businessId: segment.describe('The Business Number'),
+		businessId: segment.describe(
+			'The ID from business.getTree. Birdeye calls it the business number here, but its example is the short ID. If it is refused as not found, try the long number.',
+		),
 		body: z.strictObject({
 			name: z
 				.string()
+				.nullable()
 				.optional()
 				.describe('Name of the Business/Product (Max 250 character long).'),
 			alias: z
 				.string()
+				.nullable()
 				.optional()
 				.describe('Alias, Your internal way of identifying this location.'),
 			isAddressHidden: z
@@ -132,48 +152,71 @@ export const birdeyeEndpointInputSchemas = {
 				.strictObject({
 					address1: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Address of the business/location.'),
 					address2: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Address of the business/location.'),
 					subLocality: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'(Char 4-80) Mandatory for: New Zealand (Enter the Suburb) Other Countries: This field is not required. Any data entered here for countries outside of New Zealand will be ignored by the system.',
 						),
 					city: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('City (Max 1000 character long).'),
 					state: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('State (2 character state code).'),
 					countryCode: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Country Code (2 character country code).'),
-					zip: z.string().describe('Zip Code.'),
+					zip: z.string().nullable().describe('Zip Code.'),
+					countryName: fromRead,
 				})
+				.nullable()
 				.optional()
 				.describe('Business address'),
-			emailId: z.string().describe('Business Email ID.'),
+			emailId: z.string().nullable().describe('Business Email ID.'),
 			phone: z
 				.string()
+				.nullable()
 				.describe('Business Phone (Required) Format is (xxx) xxx-xxxx.'),
 			fax: z
 				.string()
+				.nullable()
 				.optional()
 				.describe('Fax number Format is (xxx) xxx-xxxx.'),
-			websiteUrl: z.string().optional().describe('Business website url.'),
+			websiteUrl: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Business website url.'),
 			establishedYear: z.number().optional().describe('Year established'),
-			timezone: z.string().optional().describe('Timezone of the business.'),
-			languages: z.array(z.string()).optional().describe('Language.'),
+			timezone: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Timezone of the business.'),
+			languages: z
+				.array(z.string())
+				.nullable()
+				.optional()
+				.describe('Language.'),
 			isServiceAreaProvider: z
 				.string()
+				.nullable()
 				.optional()
 				.describe(
 					'To select whether the business is Service Area Business Type. Default value is : No.',
@@ -183,16 +226,20 @@ export const birdeyeEndpointInputSchemas = {
 					z.strictObject({
 						description: z
 							.string()
+							.nullable()
 							.optional()
 							.describe('For supported service areas,.'),
+						placeId: fromRead,
 					}),
 				)
+				.nullable()
 				.optional()
 				.describe(
 					'Service Area information. You can enter upto 10 service area addresses in one request',
 				),
 			working24x7: z
 				.number()
+				.nullable()
 				.optional()
 				.describe('Whether business is 24x7 open or not (0-false, 1-true).'),
 			hoursOfOperations: z
@@ -200,6 +247,7 @@ export const birdeyeEndpointInputSchemas = {
 					z.strictObject({
 						day: z
 							.number()
+							.nullable()
 							.optional()
 							.describe('0(Monday), 1(Tuesday), 2(Wednesday) and so on.'),
 						workingHours: z
@@ -207,26 +255,32 @@ export const birdeyeEndpointInputSchemas = {
 								z.strictObject({
 									startHour: z
 										.string()
+										.nullable()
 										.optional()
 										.describe('Start hour 9:00 (9 AM), 18:00 (6 PM)'),
 									endHour: z
 										.string()
+										.nullable()
 										.optional()
 										.describe('End hour 9:00 (9 AM), 18:00 (6 PM)'),
 								}),
 							)
+							.nullable()
 							.optional()
 							.describe('Working hours of the business'),
 						isOpen: z
 							.number()
+							.nullable()
 							.optional()
 							.describe('0 (Business closed today), 1 (open)'),
 						comment: z
 							.string()
+							.nullable()
 							.optional()
 							.describe('Add the special instruction.'),
 					}),
 				)
+				.nullable()
 				.optional()
 				.describe('Working hours of business for each day.'),
 			specialHours: z
@@ -264,11 +318,13 @@ export const birdeyeEndpointInputSchemas = {
 				),
 			services: z
 				.string()
+				.nullable()
 				.describe(
 					'Services (Comma separated list of services offered; used for SEO).',
 				),
 			keywords: z
 				.string()
+				.nullable()
 				.optional()
 				.describe(
 					'Keywords about the business. Useful in SEO. Business keyword cannot be more than 1000 characters.',
@@ -306,6 +362,7 @@ export const birdeyeEndpointInputSchemas = {
 				),
 			payment: z
 				.string()
+				.nullable()
 				.optional()
 				.describe('Payment Type (Max 250 character long).'),
 			localPhoneNumber: z.string().optional().describe('Local phone number.'),
@@ -314,6 +371,7 @@ export const birdeyeEndpointInputSchemas = {
 			iosAppURL: z.string().optional().describe('IOS app url.'),
 			logoUrl: z
 				.string()
+				.nullable()
 				.optional()
 				.describe(
 					'Logo Image. Minimum 250 x 250px. Recommended: 720 X 720 px. 10 KB min.',
@@ -344,13 +402,19 @@ export const birdeyeEndpointInputSchemas = {
 				),
 			coverImageUrl: z
 				.string()
+				.nullable()
 				.optional()
 				.describe(
 					'Cover image URL for business displayed on custom review site. Format: JPG, JPEG, PNG. Minimum 1296 x 367px.',
 				),
-			gmbCover: z.string().optional().describe('Google Cover Image Url.'),
+			gmbCover: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Google Cover Image Url.'),
 			facebookCover: z
 				.string()
+				.nullable()
 				.optional()
 				.describe('Facebook Cover Image Url.'),
 			coverBusinessInfoLayout: z
@@ -493,16 +557,39 @@ export const birdeyeEndpointInputSchemas = {
 				.describe('Provide data for gmb listing purpose.'),
 			socialProfileURLs: z
 				.strictObject({
-					facebookUrl: z.string().optional().describe('Facebook URL.'),
-					twitterUrl: z.string().optional().describe('Business Twitter URL.'),
-					linkedInUrl: z.string().optional().describe('Business LinkedId URL.'),
-					googleUrl: z.string().optional().describe('Business Google URL.'),
-					youTubeUrl: z.string().optional().describe('Business Youtube URL.'),
+					facebookUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Facebook URL.'),
+					twitterUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business Twitter URL.'),
+					linkedInUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business LinkedId URL.'),
+					googleUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business Google URL.'),
+					youTubeUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business Youtube URL.'),
+					linkedinUrl: fromRead,
 				})
+				.nullable()
 				.optional()
 				.describe('Profile URLs for business on top rated social sites'),
 			isSEOEnabled: z
 				.boolean()
+				.nullable()
 				.optional()
 				.describe(
 					'Enable/Disbale search engine indexing of business profile. Valid values are "true","false". Default is "true".',
@@ -531,6 +618,17 @@ export const birdeyeEndpointInputSchemas = {
 				.describe(
 					'Specifies the category of the business entity being created or updated.',
 				),
+			businessId: fromRead,
+			description: fromRead,
+			reviewCount: fromRead,
+			avgRating: fromRead,
+			status: fromRead,
+			type: fromRead,
+			category: fromRead,
+			websiteURL: fromRead,
+			logoURL: fromRead,
+			coverImageURL: fromRead,
+			baseUrl: fromRead,
 		}),
 	}),
 	'business.remove': z.strictObject({
@@ -572,6 +670,7 @@ export const birdeyeEndpointInputSchemas = {
 						url: z.string().optional().describe('Valid url for tab.'),
 					}),
 				)
+				.min(1)
 				.optional(),
 		}),
 	}),
@@ -1411,7 +1510,7 @@ export const birdeyeEndpointInputSchemas = {
 	'reviewTags.create': z.strictObject({
 		businessId: identifier.describe('Id of the Business.'),
 		body: z.strictObject({
-			tags: z.array(z.string()).optional().describe('List of tag name.'),
+			tags: z.array(z.string()).min(1).optional().describe('List of tag name.'),
 		}),
 	}),
 	'reviewTags.remove': z.strictObject({
@@ -1511,6 +1610,7 @@ export const birdeyeEndpointInputSchemas = {
 			businessId: identifier.describe('Id of reseller (Long).'),
 			customerId: z
 				.array(identifier)
+				.min(1)
 				.describe('List of business ids under a reseller.'),
 		}),
 	}),
@@ -1556,11 +1656,12 @@ export const birdeyeEndpointInputSchemas = {
 				),
 			businessIds: z
 				.array(identifier)
+				.min(1)
 				.optional()
 				.describe(
-					'Business Ids under enterprise account. The Business Ids field is mandatory while creating a new contact. While updating, if no business Ids are provided, the same location mappings are retained.',
+					'Business Ids under enterprise account. The Business Ids field is mandatory while creating a new contact. While updating, if no business Ids are provided, the same location mappings are retained. Long business numbers.',
 				),
-			tags: z.array(z.string()).optional().describe('List of tags'),
+			tags: z.array(z.string()).min(1).optional().describe('List of tags'),
 			customFields: z
 				.array(
 					z.strictObject({
@@ -1608,11 +1709,12 @@ export const birdeyeEndpointInputSchemas = {
 			blocked: z.boolean().optional().describe('Contact block flag.'),
 			businessIds: z
 				.array(identifier)
+				.min(1)
 				.optional()
 				.describe(
-					'Business Ids under enterprise account. The Business Ids field is mandatory while creating a new contact. While updating, if no business Ids are provided, the same location mappings are retained.',
+					'Business Ids under enterprise account. The Business Ids field is mandatory while creating a new contact. While updating, if no business Ids are provided, the same location mappings are retained. Long business numbers. Long business numbers.',
 				),
-			tags: z.array(z.string()).optional().describe('List of tags'),
+			tags: z.array(z.string()).min(1).optional().describe('List of tags'),
 			customFields: z
 				.array(
 					z.strictObject({
@@ -1667,11 +1769,9 @@ export const birdeyeEndpointInputSchemas = {
 		}),
 	}),
 	'contacts.checkIn': z.strictObject({
-		businessNumber: identifier
-			.optional()
-			.describe(
-				'Long business number. Leave it out to use the one saved with the connection.',
-			),
+		businessNumber: identifier.describe(
+			'Long business number of the location the customer visited, not of the account.',
+		),
 		body: z
 			.strictObject({
 				name: z.string().optional().describe('Name of the customer.'),
@@ -1792,9 +1892,14 @@ export const birdeyeEndpointInputSchemas = {
 					.optional()
 					.describe('SMS communication preference flags.'),
 				smsOptin: z.boolean().optional().describe('SMS communication.'),
-				email: z.array(z.string()).optional().describe('Customer email ids.'),
+				email: z
+					.array(z.string())
+					.min(1)
+					.optional()
+					.describe('Customer email ids.'),
 				phone: z
 					.array(z.string())
+					.min(1)
 					.optional()
 					.describe('Customer phone numbers.'),
 				accountNumber: identifier.describe('Location id.'),
@@ -1824,6 +1929,7 @@ export const birdeyeEndpointInputSchemas = {
 			id: identifier.describe('Id of enterprise customer.'),
 			businessIds: z
 				.array(identifier)
+				.min(1)
 				.optional()
 				.describe(
 					'List of business Ids. If businessIds are provided, mappings would be deleted from those locations only. If no businessIds are provided, the customer would be deleted from all the locations.',
@@ -2451,6 +2557,7 @@ export const birdeyeEndpointInputSchemas = {
 		body: z.strictObject({
 			media_urls: z
 				.array(z.string())
+				.min(1)
 				.max(50)
 				.describe(
 					'List of publicly accessible image or video URLs. Maximum 50 items. Supported image extensions —.jpg,.jpeg,.png,.gif,.webp. Supported video extensions —.mp4,.mov,.avi,.mkv,.webm,.wmv.',
@@ -2519,7 +2626,10 @@ export const birdeyeEndpointInputSchemas = {
 	'subscriptions.create': z.strictObject({
 		businessId: identifier.describe('Account business number.'),
 		body: z.strictObject({
-			webhookUrl: z.string().regex(/^https:\/\//),
+			webhookUrl: z
+				.string()
+				.regex(/^https:\/\//)
+				.refine((value) => !masked(value), hiddenPart),
 			eventName: z
 				.string()
 				.min(1)
@@ -4087,7 +4197,9 @@ export const birdeyeEndpointInputSchemas = {
 		body: z.strictObject({ questionId: identifier, answerId: identifier }),
 	}),
 	'googleServices.list': z.strictObject({
-		businessId: identifier.describe('Id of the account'),
+		businessId: identifier.describe(
+			'Long business number. Birdeye calls it businessId here, but its examples show the long one.',
+		),
 		startIndex: z.number().describe('start index; default 0'),
 		pageSize: z.number().describe('page size; default 25'),
 		sortBy: z
@@ -4104,10 +4216,14 @@ export const birdeyeEndpointInputSchemas = {
 		}),
 	}),
 	'googleServices.listMapping': z.strictObject({
-		businessId: identifier.describe('Id of the business'),
+		businessId: identifier.describe(
+			'Long business number. Birdeye calls it businessId here, but its examples show the long one.',
+		),
 	}),
 	'googleServices.create': z.strictObject({
-		businessId: identifier.describe('Id of the account'),
+		businessId: identifier.describe(
+			'Long business number. Birdeye calls it businessId here, but its examples show the long one.',
+		),
 		body: z.strictObject({
 			name: z.string().describe('Service name (1–140 characters)'),
 			currencyCode: z
@@ -4131,7 +4247,9 @@ export const birdeyeEndpointInputSchemas = {
 		}),
 	}),
 	'googleServices.update': z.strictObject({
-		businessId: identifier.describe('Id of the account'),
+		businessId: identifier.describe(
+			'Long business number. Birdeye calls it businessId here, but its examples show the long one.',
+		),
 		body: z.strictObject({
 			serviceId: identifier.describe('unique service identifier'),
 			name: z
@@ -4172,11 +4290,15 @@ export const birdeyeEndpointInputSchemas = {
 		}),
 	}),
 	'googleServices.remove': z.strictObject({
-		businessId: identifier.describe('Id of the account'),
+		businessId: identifier.describe(
+			'Long business number. Birdeye calls it businessId here, but its examples show the long one.',
+		),
 		body: z.strictObject({ serviceIds: z.array(z.string().min(1)).min(1) }),
 	}),
 	'googleServices.setMapping': z.strictObject({
-		businessId: identifier.describe('Id of the business'),
+		businessId: identifier.describe(
+			'Long business number. Birdeye calls it businessId here, but its examples show the long one.',
+		),
 		body: z
 			.record(
 				z.string().min(1).describe('Google category name.'),
@@ -4939,28 +5061,41 @@ export const birdeyeEndpointInputSchemas = {
 				.strictObject({
 					name: z
 						.string()
+						.nullable()
 						.describe('Name of the Business/Product (Max 250 character long).'),
 					phone: z
 						.string()
+						.nullable()
 						.describe(
 							'Your official Business Phone number. Format is (xxx) xxx-xxxx.',
 						),
-					websiteUrl: z.string().optional().describe('Business website url.'),
-					emailId: z.string().optional().describe('Business Email ID.'),
+					websiteUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business website url.'),
+					emailId: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business Email ID.'),
 					isAddressHidden: z
 						.union([z.string(), z.boolean()])
+						.nullable()
 						.optional()
 						.describe(
 							'If your business doesn’t have a place for your customers to visit, then you can hide your street address.',
 						),
 					isServiceAreaProvider: z
 						.union([z.string(), z.boolean()])
+						.nullable()
 						.optional()
 						.describe(
 							'If you deliver or provide service at customer locations.',
 						),
 					mainBusinessDescription: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Business Description is optional. If this field is included with an empty value in the API request, the existing Business Description will be cleared for the location. If a value is provided, it must contain at least 200 characters. Avoid sending URLs, phone numbers, addresses, or promotional content in this field. Facebook supports up to 255 characters for your description.',
@@ -4970,12 +5105,15 @@ export const birdeyeEndpointInputSchemas = {
 							z.strictObject({
 								description: z
 									.string()
+									.nullable()
 									.optional()
 									.describe(
 										'Area, City, State, Zip, Country. e.g. "1735 Berryessa Rd, San Jose, CA 95133, USA", “Onalaska, WI, USA”.',
 									),
+								placeId: fromRead,
 							}),
 						)
+						.nullable()
 						.optional()
 						.describe(
 							"Locations where you deliver or provide service (applicable if isServiceAreaProvider is 'Yes').NOTE: Maximum service areas that can be provided are 10.",
@@ -4984,42 +5122,65 @@ export const birdeyeEndpointInputSchemas = {
 						.strictObject({
 							address1: z
 								.string()
+								.nullable()
 								.optional()
 								.describe('Address of the business/location.'),
 							address2: z
 								.string()
+								.nullable()
 								.optional()
 								.describe('Address of the business/location.'),
 							city: z
 								.string()
+								.nullable()
 								.optional()
 								.describe('City (Max 1000 character long).'),
 							state: z
 								.string()
+								.nullable()
 								.optional()
 								.describe('State (2 character state code).'),
 							countryCode: z
 								.string()
+								.nullable()
 								.optional()
 								.describe('Country Code (2 character country code).'),
-							zip: z.union([z.string(), z.number()]).describe('Zip Code.'),
+							zip: z
+								.union([z.string(), z.number()])
+								.nullable()
+								.describe('Zip Code.'),
 							subLocality: z
 								.string()
+								.nullable()
 								.optional()
 								.describe(
 									'(Char 4-80) Mandatory for: New Zealand (Enter the Suburb) Other Countries: This field is not required. Any data entered here for countries outside of New Zealand will be ignored by the system.',
 								),
 						})
+						.nullable()
 						.optional()
 						.describe('Business address'),
 				})
+				.nullable()
 				.optional()
 				.describe('Business Information'),
 			additionalInfo: z
 				.strictObject({
-					establishedYear: z.number().optional().describe('Year established'),
-					timezone: z.string().optional().describe('Timezone of the business.'),
-					languages: z.array(z.string()).optional().describe('Languages.'),
+					establishedYear: z
+						.number()
+						.nullable()
+						.optional()
+						.describe('Year established'),
+					timezone: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Timezone of the business.'),
+					languages: z
+						.array(z.string())
+						.nullable()
+						.optional()
+						.describe('Languages.'),
 					moreHours: z
 						.record(
 							z.string(),
@@ -5038,6 +5199,7 @@ export const birdeyeEndpointInputSchemas = {
 								}),
 							),
 						)
+						.nullable()
 						.optional()
 						.describe(
 							'Google more hours for specific services you offer such as delivery, takeout, drive-through, and pickup (see: Supported More Hours). Google more hours can only be added if google primary category is added. To get specific types of more hours, please refer to Get supported more hours type api. NOTE: In more hours, day 0 denotes Monday, day 1 denotes Tuesday, …, day 6 denotes Sunday.',
@@ -5060,12 +5222,14 @@ export const birdeyeEndpointInputSchemas = {
 								}),
 							),
 						)
+						.nullable()
 						.optional()
 						.describe(
 							'Apple more hours for specific services you offer such as Dining, Bar and Delivery. Apple more hours can only be added if apple primary category is added. To get specific types of apple more hours, please refer to Get supported more hours type api. NOTE: In apple more hours, day 0 denotes Monday, day 1 denotes Tuesday, …, day 6 denotes Sunday.',
 						),
 					wholeWeekOperating: z
 						.number()
+						.nullable()
 						.optional()
 						.describe(
 							'Whether your business is open 24/7, Possible Values - 0 or 1.',
@@ -5075,6 +5239,7 @@ export const birdeyeEndpointInputSchemas = {
 							z.strictObject({
 								day: z
 									.number()
+									.nullable()
 									.optional()
 									.describe('0(Monday), 1(Tuesday), 2(Wednesday) and so on.'),
 								workingHours: z
@@ -5082,26 +5247,32 @@ export const birdeyeEndpointInputSchemas = {
 										z.strictObject({
 											startHour: z
 												.union([z.string(), z.number()])
+												.nullable()
 												.optional()
 												.describe('Start hour 9:00 (9 AM), 18:00 (6 PM)'),
 											endHour: z
 												.union([z.string(), z.number()])
+												.nullable()
 												.optional()
 												.describe('End hour 9:00 (9 AM), 18:00 (6 PM)'),
 										}),
 									)
+									.nullable()
 									.optional()
 									.describe('Working hours of the business'),
 								isOpen: z
 									.number()
+									.nullable()
 									.optional()
 									.describe('0 (Business closed today), 1 (open)'),
 								comment: z
 									.string()
+									.nullable()
 									.optional()
 									.describe('Add the special instruction.'),
 							}),
 						)
+						.nullable()
 						.describe(
 							'Regular hours: Regular working hours of the business for each day from Monday to Sunday.',
 						),
@@ -5109,179 +5280,222 @@ export const birdeyeEndpointInputSchemas = {
 						.array(
 							z.strictObject({
 								specialDate: usDate
+									.nullable()
 									.optional()
 									.describe('It should be "MM/DD/YYYY".'),
 								startHour: z
 									.union([z.string(), z.number()])
+									.nullable()
 									.optional()
 									.describe('Start hour 9:00 (9 AM), 18:00 (6 PM)'),
 								endHour: z
 									.union([z.string(), z.number()])
+									.nullable()
 									.optional()
 									.describe('End hour 9:00 (9 AM), 18:00 (6 PM)'),
 								isOpen: z
 									.number()
+									.nullable()
 									.optional()
 									.describe('0(Business closed today), 1 (open)'),
 							}),
 						)
+						.nullable()
 						.optional()
 						.describe(
 							'For special holiday days, where you may have limited hours of operation and don’t want to change your preset regular hours. These would only be applicable only for the dates they are set for.',
 						),
 					businessStatus: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							"The business status on the listing page can be set to Open, Temporarily Closed, Permanently Closed, or Opening Soon. A Reopen Date is mandatory for 'Temporarily Closed' and 'Opening Soon' statuses, while optional for 'Open'.",
 						),
 					reopenDate: usDate
+						.nullable()
 						.optional()
 						.describe(
 							"Reopen Date is required for the 'Temporarily Closed' and 'Opening Soon' statuses, and optional for 'Open.' The date must be in the 'MM/dd/yyyy' format.",
 						),
 					services: z
 						.string()
+						.nullable()
 						.describe(
 							'Services offered by the business. Useful in SEO. (Comma separated list of services offered) Business services cannot be more than 1000 characters.',
 						),
 					keywords: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Important keywords related to the business. Useful in SEO. (Comma separated list of important keywords) Business keywords cannot be more than 1000 characters.',
 						),
 					products: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Products about the business. Useful in SEO and Business products cannot be more than 1000 characters.',
 						),
 					appointmentLink: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Let customers book appointments by redirecting them to your appointments page.',
 						),
 					reservationLink: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Let customers reserve tables by linking them to your reservations page.',
 						),
 					menuLink: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Show customers what you serve by linking them to your menu.',
 						),
 					orderAheadLink: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Let customers place delivery and pick-up orders by linking them to your ordering page.',
 						),
 					impressum: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'In certain countries (like Austria, Germany and Switzerland), businesses may be required by law to include a statement of ownership on their web presence.',
 						),
 					paymentTypes: z
 						.array(z.string())
+						.nullable()
 						.optional()
 						.describe(
 							'List of payment types accepted by the business. + (Members) + China Union Pay + Bitcoin + Cash Accepted + MasterCard + PayPal + Check / Cheque + Contactless Payment + Debit Card + Diners Club + JCB + Financing + Visa + American Express + Cash Only + Rupay + Credit Card + Discover',
 						),
 					additionalPaymentTypes: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Additional Payment Type (Max 250 character long).'),
 					localPhoneNumber: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Local phone number.'),
 					tollFreePhoneNumber: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Tollfree number.'),
-					androidAppURL: z.string().optional().describe('Android app url.'),
-					iosAppURL: z.string().optional().describe('IOS app url.'),
+					androidAppURL: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Android app url.'),
+					iosAppURL: z.string().nullable().optional().describe('IOS app url.'),
 				})
+				.nullable()
 				.optional()
 				.describe('Business Additional Information'),
 			media: z
 				.strictObject({
 					logoUrl: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'This logo will pushed to your listings sites such as Google, Facebook, Bing, Birdeye and all the other secondary listings sites. Format: JPG, JPEG, PNG. Minimum 250 x 250px. Recommended: 720 X 720 px. 10 KB min.',
 						),
 					coverImageUrl: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'This cover photo will pushed to your listings sites such as Birdeye and all the other secondary listings sites. Cover image URL for business will be displayed on custom review site. Format: JPG, JPEG, PNG. Minimum 1110 x 374px. 10 KB min.',
 						),
-					gmbCover: z.string().optional().describe('Google Cover Image Url.'),
+					gmbCover: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Google Cover Image Url.'),
 					facebookCover: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Facebook Cover Image Url.'),
 				})
+				.nullable()
 				.optional()
 				.describe('Media details.'),
 			optOut: z
 				.strictObject({
 					gmbLogoOptOut: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe('Update profile photo on your google my business page.'),
 					fbLogoOptOut: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe('Update profile photo on your facebook profile.'),
 					gmbCoverOptOut: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe('Update cover photo on your google my business page.'),
 					fbCoverOptOut: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe('Update cover photo on your facebook profile.'),
 					gmbProfileOptOut: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe(
 							'Sync categories and related fields. Changes to your categories, attributes, action links, and Google More Hours sync to your Google Business Profile. Set to false to sync these changes, or true to opt out and stop syncing them.',
 						),
 					businessProfileOptOut: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe(
 							'Sync name and address. Changes to your name and address sync to your Google Business Profile. Set to false to sync these changes, or true to opt out and stop syncing them.',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe('Opt out section'),
 			covidInfo: z
 				.strictObject({
 					postDescription: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'This information is posted and updated on your Google business profile page and your FB business page.',
 						),
 					covid19SupportLink: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Should be a valid covid19 support url'),
 					virtualCareLink: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Should be a valid url virtual care link'),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'Provide this data for updating any COVID specific information you want to share with your customers.',
@@ -5290,79 +5504,97 @@ export const birdeyeEndpointInputSchemas = {
 				.strictObject({
 					primaryCategoryBing: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Primary category of bing.'),
 					bingCategories: z
 						.array(z.string())
+						.nullable()
 						.optional()
 						.describe('You can add a maximum of up to 3 categories.'),
 					bingPhoneNumber: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'You can provide a phone number which will be pushed only to your Bing listing site and will override the primary phone number set.',
 						),
 					bingDescription: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'An ‘About the business description’. Bing description cannot be more than 4096 characters.',
 						),
 					bingWebsiteUrl: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Website url will update on bing listing. This website URL will override your existing website URL on your Bing listing.',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe('This data will be used to update your Bing listing.'),
 			internalListing: z
 				.strictObject({
 					description: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Microsite Override Business Description is optional. If this field is included with an empty value in the API request, the existing Microsite Override Business Description will be cleared for the location. Avoid sending URLs, phone numbers, addresses, or promotional content in this field.',
 						),
-					category: z.string().describe('Primary category of business.'),
+					category: z
+						.string()
+						.nullable()
+						.describe('Primary category of business.'),
 					subCategories: z
 						.array(z.string())
+						.nullable()
 						.describe('You can add up to 3 subcategories.'),
 					displayCategory: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Choose one of the category either from primary category or from sub categories.',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe('Provide data for microsite listing purpose.'),
 			facebookListing: z
 				.strictObject({
 					facebookPhoneNumber: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Phone number for facebook profile. This phone number will override the main phone number on your Facebook business page',
 						),
 					categories: z
 						.array(z.string())
+						.nullable()
 						.optional()
 						.describe('You can add up to 3 categories.'),
 					facebookDescription: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'About/Bio description for your business page. Facebook description cannot be more than 255 characters.',
 						),
 					facebookPrivacyAndLegalDescription: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'This will update the description under the Privacy and Legal information of your page and cannot be more than 32000 characters.',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'This data will be used to update your Facebook business page/ listing.',
@@ -5371,68 +5603,83 @@ export const birdeyeEndpointInputSchemas = {
 				.strictObject({
 					googleWebsiteUrl: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Website url will update on google listing. This website URL will override your existing website URL on your Google business profile.',
 						),
 					googlePhoneNumber: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'You can provide a phone number which will be pushed only to your google listing site and will override the primary phone number set.',
 						),
-					googleStoreId: identifier.optional().describe('Store id for google.'),
+					googleStoreId: identifier
+						.nullable()
+						.optional()
+						.describe('Store id for google.'),
 					primaryCategoryGmb: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Primary category of google.'),
 					additionalCategories: z
 						.array(z.string())
+						.nullable()
 						.optional()
 						.describe('You can add up to 9 subcategories.'),
 					googleDescription: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'An ‘about your business’ description. Google description cannot be more than 750 characters.',
 						),
 					attributes: z
 						.record(z.string(), z.json())
+						.nullable()
 						.optional()
 						.describe(
 							'Google my business attributes are highly visible statements about your business that appear on your Google My Business listing. Supported attributes are',
 						),
 					hotelAttributes: z
 						.record(z.string(), z.json())
+						.nullable()
 						.optional()
 						.describe(
 							"Hotel attributes are key characteristics and amenities of your property that help guests discover and understand what your hotel offers. These attributes enhance your hotel's visibility and searchability across booking platforms and travel sites. Supported attribute categories are Services, Policies, FoodAndDrink, Pools, Wellness, Activities, Transportation, Families, Connectivity, Business, Accessibility, Pets, Parking, Housekeeping, HealthAndSafety, Sustainability, Property.",
 						),
 					foodDelivery: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Enter the redirect URL where customers can place delivery orders.This field is applicable for hospitality business and is category dependent.Example http://www.ubereats.com',
 						),
 					foodTakeout: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							"Enter the redirect URL where customers can place 'takeout' food orders. This field is applicable for hospitality business and is category dependent.Example : http://www.ubereats.com",
 						),
 					whatsappBusinessLink: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Enter your WhatsApp Business link to display a direct chat option on your live Google Business Profile. This allows customers to easily message you. Example https://wa.me/',
 						),
 					textMessageNumber: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Enter a valid phone number to enable a text message chat option on your live Google Business Profile, allowing customers to easily reach you via SMS.',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'This data will be used to update your Google Business Profile/ listing.',
@@ -5441,30 +5688,35 @@ export const birdeyeEndpointInputSchemas = {
 				.strictObject({
 					phoneNumber: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'This will be shown as the primary phoneNumber on your Apple maps place card and will replace/ override your business info phone number.',
 						),
 					appleWebsiteUrl: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Website url will update on apple listing. This website URL will override your existing website URL on your Apple Business Connect.',
 						),
 					primaryCategory: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Primary category of apple ,This is a mandatory field. Please pass an acceptable category name/ id by first getting the approved list using the Get category API.',
 						),
 					additionalCategories: z
 						.array(z.string())
+						.nullable()
 						.optional()
 						.describe(
 							'You can add upto 5 additional categories most suitable for your business. Please pass an acceptable category name/ id by first getting the approved list using the Get category API.',
 						),
 					appleLocationAttributes: z
 						.record(z.string(), z.json())
+						.nullable()
 						.optional()
 						.describe(
 							'Apple connect attributes are highly visible statements about your business that appear on your Apple Business listing. Few Apple Supported attributes are:',
@@ -5472,28 +5724,34 @@ export const birdeyeEndpointInputSchemas = {
 					appleActionLinks: z
 						.array(
 							z.strictObject({
-								id: identifier.optional(),
-								deepLinkUrl: z.string().optional(),
-								appStoreUrl: z.string().optional(),
+								id: identifier.nullable().optional(),
+								deepLinkUrl: z.string().nullable().optional(),
+								appStoreUrl: z.string().nullable().optional(),
 							}),
 						)
+						.nullable()
 						.optional()
 						.describe(
 							'Apple actionLinks are shown on the Apple maps place card which helps users to access or redirect to some website or app store. These are typical CTA’s that you would like to expose to your potential customers. Apple action links can only be selected from pre-defined set of action links which you can get using the GET Action links API.',
 						),
 					appleBusinessName: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Business name shown on your Apple Business listing. Must be between 3 and 250 characters.',
 						),
 					appleBusinessDescription: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Business description shown on your Apple Business listing. Must be between 20 and 500 characters.',
 						),
+					primaryCategoryName: fromRead,
+					additionalCategoriesNames: fromRead,
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'This data will be used to update your Google Business Profile/ listing.',
@@ -5502,78 +5760,116 @@ export const birdeyeEndpointInputSchemas = {
 				.strictObject({
 					thirdPartyCategory: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Primary business category for third party listings. Note: This is a Mandatory field if vendor is applicable.',
 						),
 					thirdPartySubCategories: z
 						.array(z.string())
+						.nullable()
 						.optional()
 						.describe(
 							'Additional sub categories. You can set a maximum of 3 sub categories. Note: This is a Mandatory field if thirdPartyCategory is available.',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'This data will be used to update your secondary listings sites.',
 				),
 			socialProfileURLs: z
 				.strictObject({
-					facebookUrl: z.string().optional().describe('Facebook URL.'),
-					twitterUrl: z.string().optional().describe('Business Twitter URL.'),
-					linkedInUrl: z.string().optional().describe('Business LinkedId URL.'),
-					googleUrl: z.string().optional().describe('Business Google URL.'),
-					youTubeUrl: z.string().optional().describe('Business Youtube URL.'),
+					facebookUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Facebook URL.'),
+					twitterUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business Twitter URL.'),
+					linkedInUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business LinkedId URL.'),
+					googleUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business Google URL.'),
+					youTubeUrl: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Business Youtube URL.'),
 					instagramUrl: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Business Instagram URL.'),
 					pintrestUrl: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Business Pinterest URL.'),
-					bbbUrl: z.string().optional().describe('Business BB URL.'),
+					bbbUrl: z.string().nullable().optional().describe('Business BB URL.'),
 					lendingtreeUrl: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Business Lending Tree URL.'),
-					linkedinUrl: z.string().optional(),
+					linkedinUrl: z.string().nullable().optional(),
 				})
+				.nullable()
 				.optional()
 				.describe('Profile URLs for business on top rated social sites'),
 			healthcare: z
 				.strictObject({
 					doctorCategories: z
 						.array(z.string())
+						.nullable()
 						.optional()
 						.describe(
 							'This is the doctor specific category your business belongs to. Please refer to the sheet "Doctor Specific Categories" to get the possible values.',
 						),
 					isProvider: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe(
 							'If provider then select value true. If practice then select value false. This is a true/false toggle for determining if the location is a provider or not.',
 						),
 					practiceName: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Name of the practice.Must be less than 191 characters.'),
 					firstName: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('First name of the provider.'),
 					middleName: z
 						.string()
+						.nullable()
 						.optional()
 						.describe('Middle name of the provider.'),
-					surName: z.string().optional().describe('Surname of the provider'),
+					surName: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Surname of the provider'),
 					npi: z
 						.number()
+						.nullable()
 						.optional()
 						.describe('National Provider Identifier - NPI. Must be 10 digits'),
 					credentials: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Credentials of the provider/practice. Must be less than 25 characters.',
@@ -5583,12 +5879,14 @@ export const birdeyeEndpointInputSchemas = {
 							z.strictObject({
 								courseName: z
 									.string()
+									.nullable()
 									.optional()
 									.describe(
 										'Course/qualification name. Must be exactly one of: Medical School, Internship, Residency, or Fellowship.',
 									),
 								university: z
 									.string()
+									.nullable()
 									.optional()
 									.describe(
 										'University of the provider/practice. Must not exceed 250 characters.',
@@ -5596,12 +5894,14 @@ export const birdeyeEndpointInputSchemas = {
 								year: z
 									.number()
 									.int()
+									.nullable()
 									.optional()
 									.describe(
 										'Year the course was completed. Must be a valid number between 1964 and the current year.',
 									),
 							}),
 						)
+						.nullable()
 						.optional()
 						.describe(
 							'Education details of the provider/practice. Maximum of 5 entries allowed. Each entry must include courseName, university and year.',
@@ -5611,24 +5911,28 @@ export const birdeyeEndpointInputSchemas = {
 							z.strictObject({
 								organizationName: z
 									.string()
+									.nullable()
 									.optional()
 									.describe(
 										'Name of the hospital/organization. Must not exceed 150 characters.',
 									),
 								state: z
 									.string()
+									.nullable()
 									.optional()
 									.describe(
 										'State of the hospital/organization. Must not exceed 50 characters.',
 									),
 								city: z
 									.string()
+									.nullable()
 									.optional()
 									.describe(
 										'City of the hospital/organization. Must not exceed 50 characters.',
 									),
 							}),
 						)
+						.nullable()
 						.optional()
 						.describe(
 							'Hospital affiliation details of the provider/practice. Maximum of 10 entries allowed. Each entry must include organizationName, state and city.',
@@ -5638,35 +5942,41 @@ export const birdeyeEndpointInputSchemas = {
 							z.strictObject({
 								companyName: z
 									.string()
+									.nullable()
 									.optional()
 									.describe(
 										'Name of the insurance company. Must not exceed 100 characters.',
 									),
 								plan: z
 									.string()
+									.nullable()
 									.optional()
 									.describe(
 										'Insurance plan name. Must not exceed 150 characters.',
 									),
 							}),
 						)
+						.nullable()
 						.optional()
 						.describe(
 							'Insurance details accepted by the provider/practice. Maximum of 20 entries allowed. Each entry must include companyName and plan.',
 						),
 					conditions: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Conditions treated by the provider/practice. Must not exceed 1000 characters.',
 						),
 					procedures: z
 						.string()
+						.nullable()
 						.optional()
 						.describe(
 							'Procedures performed by the provider/practice. Must not exceed 1000 characters.',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'This section is only applicable if you have purchased the health care listings plan and have been onboarded on the same.',
@@ -5934,6 +6244,14 @@ export const birdeyeEndpointInputSchemas = {
 			),
 		productId: segment.describe('Unique identifier of the product to update.'),
 		body: z.strictObject({
+			productId: fromRead,
+			productSku: fromRead,
+			locationCount: fromRead,
+			videoUrl: fromRead,
+			updatedOn: fromRead,
+			updatedBy: fromRead,
+			code: fromRead,
+			message: fromRead,
 			businessNumbers: z
 				.array(identifier)
 				.min(1)
@@ -7126,7 +7444,7 @@ export const birdeyeEndpointOutputSchemas = {
 								isRequired: z.boolean().nullish(),
 								type: z.string().nullish(),
 								reactElementId: replyId.nullish(),
-								value: z.array(z.string().nullable()).nullish(),
+								value: z.array(z.json()).nullish(),
 								choices: z
 									.array(
 										z.looseObject({
@@ -7136,9 +7454,9 @@ export const birdeyeEndpointOutputSchemas = {
 										}),
 									)
 									.nullish(),
-								rows: z.array(z.string().nullable()).nullish(),
-								skipLogic: z.array(z.string().nullable()).nullish(),
-								displayLogic: z.array(z.string().nullable()).nullish(),
+								rows: z.array(z.json()).nullish(),
+								skipLogic: z.array(z.json()).nullish(),
+								displayLogic: z.array(z.json()).nullish(),
 								maximumRateDescription: z.string().nullish(),
 								minimumRateDescription: z.string().nullish(),
 							}),
@@ -7147,7 +7465,7 @@ export const birdeyeEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		supportedLocales: z.array(z.string().nullable()).nullish(),
+		supportedLocales: z.array(z.json()).nullish(),
 		buttonTexts: z
 			.array(
 				z.looseObject({
@@ -9569,7 +9887,7 @@ export const birdeyeEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		'crossbusiness.cellphone_rental': z.array(z.string().nullable()).nullish(),
+		'crossbusiness.cellphone_rental': z.array(z.json()).nullish(),
 	}),
 	'listings.listAppleActionLinks': z.array(
 		z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
@@ -9658,7 +9976,7 @@ export const birdeyeEndpointOutputSchemas = {
 									.looseObject({
 										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
-										possibleValues: z.array(z.string().nullable()).nullish(),
+										possibleValues: z.array(z.json()).nullish(),
 										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
@@ -9667,7 +9985,7 @@ export const birdeyeEndpointOutputSchemas = {
 									.looseObject({
 										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
-										possibleValues: z.array(z.string().nullable()).nullish(),
+										possibleValues: z.array(z.json()).nullish(),
 										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
@@ -9740,7 +10058,7 @@ export const birdeyeEndpointOutputSchemas = {
 									.looseObject({
 										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
-										possibleValues: z.array(z.string().nullable()).nullish(),
+										possibleValues: z.array(z.json()).nullish(),
 										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
@@ -9781,7 +10099,7 @@ export const birdeyeEndpointOutputSchemas = {
 									.looseObject({
 										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
-										possibleValues: z.array(z.string().nullable()).nullish(),
+										possibleValues: z.array(z.json()).nullish(),
 										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
@@ -9790,7 +10108,7 @@ export const birdeyeEndpointOutputSchemas = {
 									.looseObject({
 										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
-										possibleValues: z.array(z.string().nullable()).nullish(),
+										possibleValues: z.array(z.json()).nullish(),
 										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
@@ -9799,7 +10117,7 @@ export const birdeyeEndpointOutputSchemas = {
 									.looseObject({
 										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
-										possibleValues: z.array(z.string().nullable()).nullish(),
+										possibleValues: z.array(z.json()).nullish(),
 										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})
@@ -9808,7 +10126,7 @@ export const birdeyeEndpointOutputSchemas = {
 									.looseObject({
 										attributeId: replyId.nullish(),
 										attributeName: z.string().nullish(),
-										possibleValues: z.array(z.string().nullable()).nullish(),
+										possibleValues: z.array(z.json()).nullish(),
 										columnId: replyId.nullish(),
 										attributeValueType: z.string().nullish(),
 									})

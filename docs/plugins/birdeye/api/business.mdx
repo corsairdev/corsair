@@ -667,7 +667,7 @@ await corsair.birdeye.api.business.setStatus({ businessId: 12345678, status: 'in
 
 `business.update`
 
-Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas.
+Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Fields it can not change are accepted and left out.
 
 **Risk:** `destructive`
 
@@ -687,7 +687,7 @@ await corsair.birdeye.api.business.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `businessId` | `string \| number` | Yes | The Business Number |
+| `businessId` | `string \| number` | Yes | The ID from business.getTree. Birdeye calls it the business number here, but its example is the short ID. If it is refused as not found, try the long number. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -695,39 +695,41 @@ await corsair.birdeye.api.business.update({
 
 ```text
 {
-  name?: string,
-  alias?: string,
+  name?: string | null,
+  alias?: string | null,
   isAddressHidden?: number,
   location?: {
-    address1?: string,
-    address2?: string,
-    subLocality?: string,
-    city?: string,
-    state?: string,
-    countryCode?: string,
-    zip: string
-  },
-  emailId: string,
-  phone: string,
-  fax?: string,
-  websiteUrl?: string,
+    address1?: string | null,
+    address2?: string | null,
+    subLocality?: string | null,
+    city?: string | null,
+    state?: string | null,
+    countryCode?: string | null,
+    zip: string | null,
+    countryName?: JsonValue
+  } | null,
+  emailId: string | null,
+  phone: string | null,
+  fax?: string | null,
+  websiteUrl?: string | null,
   establishedYear?: number,
-  timezone?: string,
-  languages?: string[],
-  isServiceAreaProvider?: string,
+  timezone?: string | null,
+  languages?: string[] | null,
+  isServiceAreaProvider?: string | null,
   serviceAreas?: {
-    description?: string
-  }[],
-  working24x7?: number,
+    description?: string | null,
+    placeId?: JsonValue
+  }[] | null,
+  working24x7?: number | null,
   hoursOfOperations?: {
-    day?: number,
+    day?: number | null,
     workingHours?: {
-      startHour?: string,
-      endHour?: string
-    }[],
-    isOpen?: number,
-    comment?: string
-  }[],
+      startHour?: string | null,
+      endHour?: string | null
+    }[] | null,
+    isOpen?: number | null,
+    comment?: string | null
+  }[] | null,
   specialHours?: {
     specialDate?: string,
     startHour?: string,
@@ -736,27 +738,27 @@ await corsair.birdeye.api.business.update({
   }[],
   businessStatus?: string,
   reopenDate?: string,
-  services: string,
-  keywords?: string,
+  services: string | null,
+  keywords?: string | null,
   products?: string,
   appointmentLink?: string,
   reservationLink?: string,
   menuLink?: string,
   orderAheadLink?: string,
   impressum?: string,
-  payment?: string,
+  payment?: string | null,
   localPhoneNumber?: string,
   tollFreePhoneNumber?: string,
   androidAppURL?: string,
   iosAppURL?: string,
-  logoUrl?: string,
+  logoUrl?: string | null,
   gmbLogoOptOut?: number,
   fbLogoOptOut?: number,
   gmbCoverOptOut?: number,
   fbCoverOptOut?: number,
-  coverImageUrl?: string,
-  gmbCover?: string,
-  facebookCover?: string,
+  coverImageUrl?: string | null,
+  gmbCover?: string | null,
+  facebookCover?: string | null,
   coverBusinessInfoLayout?: string,
   covidInfo?: {
     postDescription?: string,
@@ -793,13 +795,14 @@ await corsair.birdeye.api.business.update({
     foodTakeout?: string
   },
   socialProfileURLs?: {
-    facebookUrl?: string,
-    twitterUrl?: string,
-    linkedInUrl?: string,
-    googleUrl?: string,
-    youTubeUrl?: string
-  },
-  isSEOEnabled?: boolean,
+    facebookUrl?: string | null,
+    twitterUrl?: string | null,
+    linkedInUrl?: string | null,
+    googleUrl?: string | null,
+    youTubeUrl?: string | null,
+    linkedinUrl?: JsonValue
+  } | null,
+  isSEOEnabled?: boolean | null,
   externalReferenceId?: string | number,
   customFields?: {
     type?: string,
@@ -807,7 +810,18 @@ await corsair.birdeye.api.business.update({
     fieldName: string,
     id: string | number
   },
-  entityCategory?: string
+  entityCategory?: string,
+  businessId?: JsonValue,
+  description?: JsonValue,
+  reviewCount?: JsonValue,
+  avgRating?: JsonValue,
+  status?: JsonValue,
+  type?: JsonValue,
+  category?: JsonValue,
+  websiteURL?: JsonValue,
+  logoURL?: JsonValue,
+  coverImageURL?: JsonValue,
+  baseUrl?: JsonValue
 }
 ```
 </Accordion>

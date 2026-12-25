@@ -16,6 +16,7 @@ type Sample = {
 	method: string;
 	status: number;
 	risk: string;
+	full?: Record<string, unknown>[];
 };
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -294,20 +295,29 @@ it('hides the secrets of event subscriptions', async () => {
 	expect(await app.birdeye.api.subscriptions.list({})).toEqual([
 		{
 			id: 'a',
-			webhookUrl: 'https://u:hidden@example.org/hook?token=hidden',
+			webhookUrl: 'https://u:***@example.org/hook?token=***',
 			eventName: 'REVIEW_CREATED',
-			customHeaders: { 'X-Auth-Token': 'hidden' },
+			customHeaders: { 'X-Auth-Token': '***' },
 		},
 	]);
 	const body = {
 		webhookUrl: 'https://example.org',
 		eventName: 'REVIEW_CREATED',
-		customHeaders: { 'X-Auth-Token': 'hidden' },
+		customHeaders: { 'X-Auth-Token': '***' },
 	};
 	expect(
 		schemas['subscriptions.create'].input.safeParse({ businessId: 1, body })
 			.success,
 	).toBe(false);
+	const again = (webhookUrl: string) =>
+		schemas['subscriptions.create'].input.safeParse({
+			businessId: 1,
+			body: { webhookUrl, eventName: 'REVIEW_CREATED' },
+		}).success;
+	expect([
+		again('https://example.org/hook?token=***'),
+		again('https://example.org/hook?token=real'),
+	]).toEqual([false, true]);
 });
 it('never reads an empty filter or list as everything', () => {
 	const refused: [Id, object][] = [
@@ -323,6 +333,12 @@ it('never reads an empty filter or list as everything', () => {
 			),
 		),
 		['reviewTags.unassignAll', { businessId: 1, body: { tags: [] } }],
+		['contacts.remove', { businessId: 1, body: { id: 5, businessIds: [] } }],
+		[
+			'contacts.save',
+			{ businessId: 1, body: { emailId: 'a@example.org', businessIds: [] } },
+		],
+		['reviewTags.create', { businessId: 1, body: { tags: [] } }],
 		['media.remove', { businessNumber: 1, body: { mediaIds: [] } }],
 		['products.remove', { body: { productIds: [] } }],
 		['googleServices.remove', { businessId: 1, body: { serviceIds: [] } }],
@@ -422,6 +438,46 @@ it('refuses days that do not exist', () => {
 			}).success,
 		).toBe(ok);
 });
+it('refuses a check-in that names no location, so it can not land on the account', () => {
+	const { businessNumber: _, ...args } = wire.find(
+		(t) => t.id === 'contacts.checkIn',
+	)!.args;
+	expect(schemas['contacts.checkIn'].input.safeParse(args).success).toBe(false);
+	expect(
+		schemas['contacts.checkIn'].input.safeParse({ ...args, businessNumber: 1 })
+			.success,
+	).toBe(true);
+});
+it('says what a change clears, unschedules or records by itself', () => {
+	for (const [id, text] of [
+		['googleServices.update', /Fields you leave out are cleared/],
+		[
+			'social.updateScheduledPost',
+			/taken off the schedule at locations you leave out/,
+		],
+		['contacts.checkIn', /agreed to texts/],
+		['social.createPost', /If it has none/],
+	] as [Id, RegExp][])
+		expect([id, endpointMeta[id].description]).toEqual([
+			id,
+			expect.stringMatching(text),
+		]);
+});
+it('sees a refusal that comes with 200, also where the reference shows no reply', async () => {
+	for (const id of [
+		'users.create',
+		'reviewTags.create',
+		'surveys.submitResponse',
+		'social.createPost',
+		'listings.create',
+	] as Id[]) {
+		const mock = reply(Response.json({ success: false, error: 'refused' }));
+		await expect(
+			call(id, wire.find((t) => t.id === id)!.args),
+		).rejects.toMatchObject({ status: 400 });
+		mock.mockRestore();
+	}
+});
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'business.getTree')!;
@@ -437,6 +493,18 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+it('names an unexpected field in an error, but never an address or a sentence', async () => {
+	const check = wire.find((t) => t.id === 'business.getTree')!;
+	const said = (extra: object) =>
+		call(check.id, { ...check.args, ...extra }).then(
+			() => '',
+			(e: Error) => e.message,
+		);
+	expect(await said({ pageCount: 1 })).toContain('pageCount');
+	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
+	for (const key of ['jane@example.org', 'Call Jane Doe'])
+		expect(await said({ [key]: 1 })).not.toContain(key);
 });
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
@@ -562,3 +630,35 @@ it('does not take an error in a success reply for a finished change', async () =
 		await expect(call(t.id, t.args)).rejects.toThrow();
 	}
 });
+
+// These descriptions say to read the record first and send it back, so everything a read returns has to be accepted.
+it.each(wire.filter((t) => t.full))(
+	'$id takes back everything the read returns',
+	async (t) => {
+		for (const body of t.full!) {
+			expect(
+				schemas[t.id].input.safeParse({ ...t.args, body }).error?.issues ?? [],
+			).toEqual([]);
+			const mock = intercept();
+			mock.mockResolvedValueOnce(
+				t.response === null
+					? new Response(null, { status: 204 })
+					: Response.json(t.response, { status: t.status }),
+			);
+			await call(t.id, { ...t.args, body });
+			const sent = JSON.parse(
+				String(mock.mock.calls.at(-1)![1]?.body),
+			) as Record<string, unknown>;
+			const { readOnly = {} } = routes[t.id] as {
+				readOnly?: Record<string, unknown>;
+			};
+			const dropped = Object.keys(readOnly).filter(
+				(name) => readOnly[name] === 1,
+			);
+			for (const name of dropped) expect(sent).not.toHaveProperty([name]);
+			for (const name of Object.keys(body))
+				if (!(name in readOnly)) expect(sent).toHaveProperty([name]);
+			mock.mockRestore();
+		}
+	},
+);

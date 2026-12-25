@@ -31,9 +31,25 @@ export const routes = {
 		path: '/v1/business/{businessId}',
 		query: [],
 		description:
-			"Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas.",
+			"Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Fields it can not change are accepted and left out.",
 		riskLevel: 'destructive',
 		empty: false,
+		readOnly: {
+			businessId: 1,
+			description: 1,
+			serviceAreas: { placeId: 1 },
+			location: { countryName: 1 },
+			reviewCount: 1,
+			avgRating: 1,
+			status: 1,
+			type: 1,
+			category: 1,
+			socialProfileURLs: { linkedinUrl: 1 },
+			websiteURL: 1,
+			logoURL: 1,
+			coverImageURL: 1,
+			baseUrl: 1,
+		},
 	},
 	'business.remove': {
 		method: 'DELETE',
@@ -472,7 +488,7 @@ export const routes = {
 		path: '/v1/contact/external/preferences/checkin',
 		query: [],
 		description:
-			'Record a visit of a customer. Birdeye can then send them a review request by text or email.',
+			'Record a visit of a customer at one location. Birdeye can then send them a review request by text or email. Without smsEnabled, Birdeye records that the customer agreed to texts, so send 0 if they did not.',
 		riskLevel: 'destructive',
 		empty: false,
 		scope: true,
@@ -502,7 +518,7 @@ export const routes = {
 		path: '/v1/customer-v2/external/deleteCustomer',
 		query: ['businessId'],
 		description:
-			'Delete a contact for good. With businessIds it leaves only those locations. Without them it is gone from all locations.',
+			'Delete a contact for good. With businessIds it leaves only those locations. Without them it is gone from all locations. An empty list is refused.',
 		riskLevel: 'destructive',
 		empty: true,
 		rename: { businessId: 'businessId' },
@@ -705,7 +721,7 @@ export const routes = {
 		path: '/v1/social/{accountNumber}/schedule',
 		query: [],
 		description:
-			'Publish a post on a connected channel, or schedule it. Without scheduleTimestamp it goes live after about 5 minutes. The reply has the trackingId that the other post operations need.',
+			'Publish a post on a connected channel, or schedule it. Without scheduleTimestamp it goes live after about 5 minutes. The reply can have the trackingId that the other post operations need. If it has none, look in Birdeye before you post again.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -714,7 +730,7 @@ export const routes = {
 		path: '/v1/social/post/public/scheduled/edit/{accountNumber}',
 		query: [],
 		description:
-			'Change a scheduled post that this API created. Locations you add get the post too.',
+			'Change a scheduled post that this API created. Locations you add get the post too, and it is taken off the schedule at locations you leave out.',
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -792,7 +808,7 @@ export const routes = {
 		path: '/v1/subscriptions/subscribe',
 		query: ['businessId'],
 		description:
-			'Send one kind of event to an address. The event can hold customer details. Birdeye does not sign it, so add a secret header to tell its calls apart.',
+			'Send one kind of event to an address. The event can hold customer details. Birdeye does not sign it, so add a secret header to tell its calls apart. It can send the same event more than once, with the same eventId.',
 		riskLevel: 'destructive',
 		empty: false,
 		rename: { businessId: 'businessId' },
@@ -1391,7 +1407,7 @@ export const routes = {
 		path: '/v1/google-services/service/update',
 		query: ['businessId'],
 		description:
-			"Change the price, description, duration or group of a service on every location that has it. The name can't change, so send it as it is.",
+			"Replace a service on every location that has it. Fields you leave out are cleared, so read it with googleServices.list first and send everything back. The name can't change, so send it as it is.",
 		riskLevel: 'destructive',
 		empty: true,
 		rename: { businessId: 'businessId' },
@@ -1450,9 +1466,13 @@ export const routes = {
 		path: '/v1/listing/{businessNumber}/update',
 		query: [],
 		description:
-			"Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. Leave out fields this operation does not list, such as placeId in serviceAreas.",
+			"Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. Fields it can not change are accepted and left out.",
 		riskLevel: 'destructive',
 		empty: true,
+		readOnly: {
+			businessInfo: { serviceAreas: { placeId: 1 } },
+			appleListing: { primaryCategoryName: 1, additionalCategoriesNames: 1 },
+		},
 		noReply: true,
 	},
 	'listings.publish': {
@@ -1608,10 +1628,20 @@ export const routes = {
 		path: '/v1/listing/public/product/{productId}',
 		query: [],
 		description:
-			'Replace a Google Merchant product, live or draft. Read it first and send back everything you want to keep.',
+			'Replace a Google Merchant product, live or draft. Read it with products.get first and send back everything you want to keep, plus businessNumbers, which the read leaves out.',
 		riskLevel: 'destructive',
 		empty: false,
 		scope: true,
+		readOnly: {
+			productId: 1,
+			productSku: 1,
+			locationCount: 1,
+			videoUrl: 1,
+			updatedOn: 1,
+			updatedBy: 1,
+			code: 1,
+			message: 1,
+		},
 	},
 	'products.addToListing': {
 		method: 'POST',

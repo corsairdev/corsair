@@ -36,6 +36,8 @@ export async function send(
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	if ('readOnly' in route)
+		args = { ...args, body: withoutRead(args.body, route.readOnly) };
 	const fields =
 		'preset' in route
 			? { ...(args.body as object), ...route.preset }
@@ -194,11 +196,15 @@ function errorInfo(data: unknown) {
 					status?: number | string;
 					code?: number | string;
 					message?: string;
+					success?: boolean;
 					data?: { errorAttributes?: { type?: string }[] } | null;
 				})
 			: undefined;
 	const refused =
-		typeof v?.message === 'string' && v.code != null && !(Number(v.code) < 400);
+		v?.success === false ||
+		(typeof v?.message === 'string' &&
+			v.code != null &&
+			!(Number(v.code) < 400));
 	return {
 		failed: refused,
 		code: refused ? v?.code : undefined,
@@ -206,7 +212,7 @@ function errorInfo(data: unknown) {
 		status: refused ? meaning[String(v?.code)] : undefined,
 	};
 }
-export const HIDDEN = 'hidden';
+export const HIDDEN = '***';
 function maskAddress(value: string) {
 	try {
 		const url = new URL(value);
@@ -240,6 +246,25 @@ function keepDigits(text: string) {
 			!/^-?\d{16,}$/.test(part) || Number.isSafeInteger(Number(part))
 				? part
 				: '"' + part + '"',
+	);
+}
+
+// A record from a read holds fields the change does not take. The tree names them, and a list applies to each entry.
+type ReadOnly = { readonly [name: string]: 1 | ReadOnly };
+function withoutRead(value: unknown, tree: ReadOnly): unknown {
+	if (Array.isArray(value))
+		return value.map((entry) => withoutRead(entry, tree));
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => tree[name] !== 1)
+			.map(([name, part]) => {
+				const below = tree[name];
+				return [
+					name,
+					typeof below === 'object' ? withoutRead(part, below) : part,
+				];
+			}),
 	);
 }
 
