@@ -753,6 +753,7 @@ export const BaseProviders = [
 	'bitrise',
 	'confluent',
 	'hotmart',
+	'jobtread',
 	'krisp',
 	'memberful',
 	'meraki',
@@ -2567,6 +2568,7 @@ export const ProviderDisplayNames = {
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
+	jobtread: 'JobTread',
 	krisp: 'Krisp',
 	memberful: 'Memberful',
 	meraki: 'Cisco Meraki',
@@ -4388,6 +4390,7 @@ export type AllProviders =
 	| 'bitrise'
 	| 'confluent'
 	| 'hotmart'
+	| 'jobtread'
 	| 'krisp'
 	| 'memberful'
 	| 'meraki'
