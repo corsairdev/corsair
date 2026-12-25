@@ -608,6 +608,7 @@ export const BaseProviders = [
 	'formcarry',
 	'formcrafts',
 	'formdesk',
+	'formio',
 	'formsite',
 	'formstackdocuments',
 	'fortnox',
@@ -2445,6 +2446,7 @@ export const ProviderDisplayNames = {
 	formcarry: 'Formcarry',
 	formcrafts: 'Formcrafts',
 	formdesk: 'Formdesk',
+	formio: 'Form.io',
 	formsite: 'Formsite',
 	formstackdocuments: 'Formstack Documents',
 	fortnox: 'Fortnox',
@@ -4289,6 +4291,7 @@ export type AllProviders =
 	| 'formcarry'
 	| 'formcrafts'
 	| 'formdesk'
+	| 'formio'
 	| 'formsite'
 	| 'formstackdocuments'
 	| 'fortnox'

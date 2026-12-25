@@ -1,0 +1,2084 @@
+---
+title: "Form.io API reference"
+sidebarTitle: "API"
+description: "API reference for the Form.io plugin in Corsair: every `formio.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Access
+
+### get
+
+`access.get`
+
+Show all roles, and for every form which roles can do what.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.access.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object` | Yes | — |
+| `forms` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+Record<string, {
+  _id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  default?: boolean | number | string | null,
+  admin?: boolean | number | string | null,
+  machineName?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null
+}>
+```
+</Accordion>
+
+<Accordion title="forms full type">
+
+```text
+Record<string, {
+  _id?: string | number | null,
+  title?: string | number | null,
+  name?: string | number | null,
+  path?: string | number | null,
+  type?: string | number | null,
+  display?: string | number | null,
+  action?: string | number | null,
+  owner?: string | number | null,
+  machineName?: string | number | null,
+  revisions?: string | number | null,
+  submissionRevisions?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null,
+  tags?: (string | number)[] | null,
+  components?: Record<string, JsonValue>[] | null,
+  access?: {
+    type?: string | number | null,
+    roles?: (string | number)[] | null
+  }[] | null,
+  submissionAccess?: {
+    type?: string | number | null,
+    roles?: (string | number)[] | null
+  }[] | null,
+  settings?: Record<string, JsonValue> | null,
+  properties?: Record<string, JsonValue> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Actions
+
+### create
+
+`actions.create`
+
+Add an action to a form: every later entry can send an email, call a webhook, give a role or sign someone in. A password of a webhook is not shown.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formio.api.actions.create({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	name: 'webhook',
+	title: 'Webhook',
+	handler: ['after'],
+	method: ['create'],
+	settings: { url: 'https://hooks.example.org/x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `name` | `string` | Yes | Kind of action, from actions.listTypes. |
+| `title` | `string` | Yes | — |
+| `handler` | `(before \| after)[]` | Yes | When to run: before or after the entry is saved. |
+| `method` | `(create \| update \| delete \| read \| index \| form)[]` | Yes | What it reacts to. |
+| `priority` | `number` | No | Higher runs first. |
+| `settings` | `Record<string, JsonValue>` | No | Settings of the action, as actions.getType shows them. |
+| `condition` | `Record<string, JsonValue>` | No | When to run it, by the values of the entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `form` | `string \| number \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `handler` | `(string \| number)[] \| null` | No | — |
+| `method` | `(string \| number)[] \| null` | No | — |
+| `settings` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`actions.delete`
+
+Remove an action from a form. Without Save Submission a form no longer stores its entries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formio.api.actions.delete({ formId: '6b2e05fb0dc20655197b1bb8', actionId: '6b2e05fb0dc20655197b1be7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `actionId` | `string \| number` | Yes | Id of the action. |
+
+
+
+**Output:** `string`
+
+
+---
+
+### getType
+
+`actions.getType`
+
+Get one kind of action with the settings it takes.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.actions.getType({ formId: '6b2e05fb0dc20655197b1bb8', name: 'webhook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `name` | `string \| number` | Yes | Name of the kind, from actions.listTypes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `defaults` | `Record<string, JsonValue> \| null` | No | — |
+| `settingsForm` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### list
+
+`actions.list`
+
+List what a form does when an entry comes in, changes or is deleted. The open source server gives an API key no ids of actions, so _id is missing there. A password of a webhook is not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.actions.list({ formId: '6b2e05fb0dc20655197b1bb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  title?: string | number | null,
+  name?: string | number | null,
+  priority?: number | string | null,
+  form?: string | number | null,
+  machineName?: string | number | null,
+  handler?: (string | number)[] | null,
+  method?: (string | number)[] | null,
+  settings?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTypes
+
+`actions.listTypes`
+
+List the kinds of action a form can run, such as email, webhook, role and login.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.actions.listTypes({ formId: '6b2e05fb0dc20655197b1bb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  priority?: number | string | null,
+  defaults?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`actions.update`
+
+Change an action. settings is replaced as a whole, the rest stays when it is not given. A password of a webhook is not shown.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formio.api.actions.update({ formId: '6b2e05fb0dc20655197b1bb8', actionId: '6b2e05fb0dc20655197b1be7', title: 'Tell the team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `actionId` | `string \| number` | Yes | Id of the action. |
+| `title` | `string` | No | — |
+| `handler` | `(before \| after)[]` | No | When to run: before or after the entry is saved. |
+| `method` | `(create \| update \| delete \| read \| index \| form)[]` | No | What it reacts to. |
+| `priority` | `number` | No | — |
+| `settings` | `Record<string, JsonValue>` | No | Settings of the action, as actions.getType shows them. |
+| `condition` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `form` | `string \| number \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `handler` | `(string \| number)[] \| null` | No | — |
+| `method` | `(string \| number)[] \| null` | No | — |
+| `settings` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## Forms
+
+### configure
+
+`forms.configure`
+
+Change the fields, address or access of a form that people may be using. components is the complete list: a field that is left out is gone from the form, and its value is dropped when an entry is saved again. Access rules decide who can read and send entries. What is not given stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formio.api.forms.configure({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	submissionAccess: [{
+		type: 'create_own',
+		roles: ['000000000000000000000000'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `components` | `Record<string, JsonValue>[]` | No | Fields of the form, each with type, key, label and input true. Types include textfield, textarea, number, email, checkbox, select, radio, datetime, file, container, datagrid and button. Add a button with action submit. |
+| `name` | `string` | No | — |
+| `path` | `string` | No | Links to the old path stop working. |
+| `display` | `form \| wizard \| pdf` | No | — |
+| `access` | `object[]` | No | Who can read, change and delete the form itself. This is the complete list. |
+| `submissionAccess` | `object[]` | No | Who can create, read, change and delete entries. This is the complete list. |
+| `fieldMatchAccess` | `Record<string, JsonValue>` | No | Rules that depend on the value of a field. |
+| `settings` | `Record<string, JsonValue>` | No | All settings of the form. |
+| `action` | `string` | No | Address that gets the entries in place of this server. |
+| `owner` | `string` | No | — |
+| `revisions` | `current \| original` | No | Keep versions of the form, Enterprise only. |
+| `submissionRevisions` | `true` | No | Keep versions of entries, Enterprise only. |
+| `_vnote` | `string` | No | Note for the version, Enterprise only. |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  type: string,
+  roles: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="submissionAccess full type">
+
+```text
+{
+  type: string,
+  roles: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `revisions` | `string \| number \| null` | No | — |
+| `submissionRevisions` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `components` | `Record<string, JsonValue>[] \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `submissionAccess` | `object[] \| null` | No | — |
+| `settings` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submissionAccess full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`forms.create`
+
+Create a form or a resource that stores its entries. Every role can read its fields, and only administrators can send entries until forms.configure sets submissionAccess.
+
+**Risk:** `write`
+
+```ts
+await corsair.formio.api.forms.create({
+	title: 'Contact',
+	name: 'contact',
+	path: 'contact',
+	components: [{
+		type: 'textfield',
+		key: 'name',
+		label: 'Name',
+		input: true,
+		validate: { required: true },
+	}, {
+		type: 'email',
+		key: 'email',
+		label: 'Email',
+		input: true,
+	}, {
+		type: 'number',
+		key: 'age',
+		label: 'Age',
+		input: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `name` | `string` | Yes | Unique name in letters, digits, hyphens and slashes. |
+| `path` | `string` | Yes | Unique path of the form, in the same characters. |
+| `type` | `form \| resource` | No | form without it. |
+| `display` | `form \| wizard \| pdf` | No | wizard shows each panel as a page. |
+| `components` | `Record<string, JsonValue>[]` | Yes | Fields of the form, each with type, key, label and input true. Types include textfield, textarea, number, email, checkbox, select, radio, datetime, file, container, datagrid and button. Add a button with action submit. |
+| `tags` | `string[]` | No | — |
+| `properties` | `Record<string, JsonValue>` | No | Own values to keep with the form. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `revisions` | `string \| number \| null` | No | — |
+| `submissionRevisions` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `components` | `Record<string, JsonValue>[] \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `submissionAccess` | `object[] \| null` | No | — |
+| `settings` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submissionAccess full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`forms.delete`
+
+Delete a form with all its entries and actions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formio.api.forms.delete({ formId: '6b2e05fb0dc20655197b1bb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+
+
+
+**Output:** `string`
+
+
+---
+
+### get
+
+`forms.get`
+
+Get a form with its fields and access rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.forms.get({ formId: '6b2e05fb0dc20655197b1bb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `revisions` | `string \| number \| null` | No | — |
+| `submissionRevisions` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `components` | `Record<string, JsonValue>[] \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `submissionAccess` | `object[] \| null` | No | — |
+| `settings` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submissionAccess full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getDraft
+
+`forms.getDraft`
+
+Get the unpublished draft of a form. Needs the Enterprise server.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.forms.getDraft({ formId: '6b2e05fb0dc20655197b1bb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `revisions` | `string \| number \| null` | No | — |
+| `submissionRevisions` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `components` | `Record<string, JsonValue>[] \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `submissionAccess` | `object[] \| null` | No | — |
+| `settings` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submissionAccess full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFields
+
+`forms.getFields`
+
+List all fields of a form in one flat list, without the layout.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.forms.getFields({ formId: '6b2e05fb0dc20655197b1bb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | number | null,
+  type?: string | number | null,
+  label?: string | number | null,
+  input?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getVersion
+
+`forms.getVersion`
+
+Get one version of a form. Needs the Enterprise server.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.forms.getVersion({ formId: '6b2e05fb0dc20655197b1bb8', version: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `version` | `string \| number` | Yes | Number of the version, the _vid in forms.listVersions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `revisions` | `string \| number \| null` | No | — |
+| `submissionRevisions` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `components` | `Record<string, JsonValue>[] \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `submissionAccess` | `object[] \| null` | No | — |
+| `settings` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submissionAccess full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`forms.list`
+
+List forms and resources. A resource is a table of records, such as users.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.forms.list({
+	filter: { type: 'form' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many, 10 without it. |
+| `skip` | `number` | No | How many to skip. When fewer than limit come back, that was the last page. |
+| `sort` | `string` | No | Fields to sort by, comma-separated. A minus sorts downwards. |
+| `select` | `string` | No | Comma-separated fields to return, all of them without it. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | What to match, by field: title, name, path, type (form or resource), tags, display, owner, created or modified. Add __ne, __gt, __gte, __lt, __lte, __in, __nin (comma-separated values), __exists (true or false) or __regex to a name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  title?: string | number | null,
+  name?: string | number | null,
+  path?: string | number | null,
+  type?: string | number | null,
+  display?: string | number | null,
+  action?: string | number | null,
+  owner?: string | number | null,
+  machineName?: string | number | null,
+  revisions?: string | number | null,
+  submissionRevisions?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null,
+  tags?: (string | number)[] | null,
+  components?: Record<string, JsonValue>[] | null,
+  access?: {
+    type?: string | number | null,
+    roles?: (string | number)[] | null
+  }[] | null,
+  submissionAccess?: {
+    type?: string | number | null,
+    roles?: (string | number)[] | null
+  }[] | null,
+  settings?: Record<string, JsonValue> | null,
+  properties?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listVersions
+
+`forms.listVersions`
+
+List the published versions of a form. Needs the Enterprise server.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.forms.listVersions({ formId: '6b2e05fb0dc20655197b1bb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  title?: string | number | null,
+  name?: string | number | null,
+  path?: string | number | null,
+  type?: string | number | null,
+  display?: string | number | null,
+  action?: string | number | null,
+  owner?: string | number | null,
+  machineName?: string | number | null,
+  revisions?: string | number | null,
+  submissionRevisions?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null,
+  tags?: (string | number)[] | null,
+  components?: Record<string, JsonValue>[] | null,
+  access?: {
+    type?: string | number | null,
+    roles?: (string | number)[] | null
+  }[] | null,
+  submissionAccess?: {
+    type?: string | number | null,
+    roles?: (string | number)[] | null
+  }[] | null,
+  settings?: Record<string, JsonValue> | null,
+  properties?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### saveDraft
+
+`forms.saveDraft`
+
+Save a draft of a form without publishing it. An earlier draft is replaced. Publish with forms.configure. Needs the Enterprise server.
+
+**Risk:** `write`
+
+```ts
+await corsair.formio.api.forms.saveDraft({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	title: 'Contact',
+	components: [{
+		type: 'textfield',
+		key: 'name',
+		label: 'Name',
+		input: true,
+		validate: { required: true },
+	}, {
+		type: 'email',
+		key: 'email',
+		label: 'Email',
+		input: true,
+	}, {
+		type: 'number',
+		key: 'age',
+		label: 'Age',
+		input: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `title` | `string` | Yes | — |
+| `components` | `Record<string, JsonValue>[]` | Yes | Fields of the form, each with type, key, label and input true. Types include textfield, textarea, number, email, checkbox, select, radio, datetime, file, container, datagrid and button. Add a button with action submit. |
+| `_vnote` | `string` | No | Note for the draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `revisions` | `string \| number \| null` | No | — |
+| `submissionRevisions` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `components` | `Record<string, JsonValue>[] \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `submissionAccess` | `object[] \| null` | No | — |
+| `settings` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submissionAccess full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`forms.update`
+
+Change the title, tags or own values of a form. The rest stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.formio.api.forms.update({ formId: '6b2e05fb0dc20655197b1bb8', title: 'Contact us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `title` | `string` | No | — |
+| `tags` | `string[]` | No | All tags the form should have. |
+| `properties` | `Record<string, JsonValue>` | No | All own values the form should have. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `revisions` | `string \| number \| null` | No | — |
+| `submissionRevisions` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `components` | `Record<string, JsonValue>[] \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `submissionAccess` | `object[] \| null` | No | — |
+| `settings` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submissionAccess full type">
+
+```text
+{
+  type?: string | number | null,
+  roles?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Project
+
+### export
+
+`project.export`
+
+Export all forms, resources, actions and roles as one template, without entries. A password of a webhook is not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.project.export({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+| `roles` | `Record<string, JsonValue> \| null` | No | — |
+| `forms` | `Record<string, JsonValue> \| null` | No | — |
+| `resources` | `Record<string, JsonValue> \| null` | No | — |
+| `actions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### import
+
+`project.import`
+
+Put forms, resources, actions and roles from a template on the server. Those with the same name are overwritten, with their fields and access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formio.api.project.import({
+	template: {
+		title: 'Export',
+		version: '2.0.0',
+		name: 'export',
+		roles: {},
+		resources: {},
+		actions: {},
+		forms: {
+			feedback: {
+				title: 'Feedback',
+				type: 'form',
+				name: 'feedback',
+				path: 'feedback',
+				components: [],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  title: string,
+  version: string,
+  name: string,
+  roles: Record<string, JsonValue>,
+  forms: Record<string, JsonValue>,
+  resources: Record<string, JsonValue>,
+  actions: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## Reports
+
+### run
+
+`reports.run`
+
+Run a MongoDB aggregation over the entries of all forms. Stages that write, $out and $merge, are refused. Needs the Enterprise server.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.reports.run({
+	pipeline: [{
+		$match: {
+			form: {
+				$in: ['6b2e05fb0dc20655197b1bb8'],
+			},
+		},
+	}, { $limit: 10 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline` | `Record<string, JsonValue>[]` | Yes | The stages. Start with a $match on form, the id of a form. |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## Roles
+
+### create
+
+`roles.create`
+
+Create a role. It can read the fields of every form, and nothing else until a form gives it access.
+
+**Risk:** `write`
+
+```ts
+await corsair.formio.api.roles.create({ title: 'Editor', description: 'Edits forms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Unique title. |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `default` | `boolean \| number \| string \| null` | No | — |
+| `admin` | `boolean \| number \| string \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`roles.delete`
+
+Delete a role. People and forms lose the access it gave. The default and administrator roles can not be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formio.api.roles.delete({ roleId: '6b2e05fb0dc20655197b1bee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number` | Yes | Id of the role, the _id in roles.list. |
+
+
+
+**Output:** `string`
+
+
+---
+
+### get
+
+`roles.get`
+
+Get one role.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.roles.get({ roleId: '6b2e05fb0dc20655197b1bee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number` | Yes | Id of the role, the _id in roles.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `default` | `boolean \| number \| string \| null` | No | — |
+| `admin` | `boolean \| number \| string \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`roles.list`
+
+List the roles people can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.roles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many, 10 without it. |
+| `skip` | `number` | No | How many to skip. When fewer than limit come back, that was the last page. |
+| `sort` | `string` | No | Fields to sort by, comma-separated. A minus sorts downwards. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  default?: boolean | number | string | null,
+  admin?: boolean | number | string | null,
+  machineName?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`roles.update`
+
+Change a role. admin gives everyone who has it full access to the server, default is the role of visitors who are not signed in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formio.api.roles.update({ roleId: '6b2e05fb0dc20655197b1bee', description: 'Edits forms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number` | Yes | Id of the role, the _id in roles.list. |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `admin` | `boolean` | No | — |
+| `default` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `default` | `boolean \| number \| string \| null` | No | — |
+| `admin` | `boolean \| number \| string \| null` | No | — |
+| `machineName` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Submissions
+
+### check
+
+`submissions.check`
+
+Check values against the rules of a form without saving them or running its actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.submissions.check({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	data: { name: 'Ana' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `data` | `Record<string, JsonValue>` | Yes | Values by field key. forms.get shows the fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+### create
+
+`submissions.create`
+
+Add an entry to a form that only stores its entries. A form that also sends messages, gives roles or holds passwords is refused, see submissions.submit. A field the form does not have is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.formio.api.submissions.create({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	data: { name: 'Ana', email: 'ana@example.org', age: 30 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `data` | `Record<string, JsonValue>` | Yes | Values by field key. forms.get shows the fields. |
+| `metadata` | `Record<string, JsonValue>` | No | Own values to keep beside the entry, such as where it came from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `form` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `roles` | `(string \| number)[] \| null` | No | — |
+| `access` | `Record<string, JsonValue>[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### createMany
+
+`submissions.createMany`
+
+Add entries to a form that only stores its entries, in one call. Those that fail the rules of the form are listed under failures, the others are saved.
+
+**Risk:** `write`
+
+```ts
+await corsair.formio.api.submissions.createMany({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	entries: [{
+		data: { name: 'Ben' },
+	}, {
+		data: { name: 'Eva' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `entries` | `object[]` | Yes | The entries. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  data: Record<string, JsonValue>,
+  metadata?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `insertedCount` | `number \| string` | Yes | — |
+| `successes` | `object[] \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="successes full type">
+
+```text
+{
+  submission?: {
+    _id?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  originalIndex?: number | string | null,
+  errors?: Record<string, JsonValue>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`submissions.delete`
+
+Delete an entry. Actions of the form that listen to deletions run.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formio.api.submissions.delete({ formId: '6b2e05fb0dc20655197b1bb8', submissionId: '6b2e05fb0dc20655197b1bca' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `submissionId` | `string \| number` | Yes | Id of the entry, the _id in submissions.list. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### deleteAll
+
+`submissions.deleteAll`
+
+Delete every entry of a form. The form stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.formio.api.submissions.deleteAll({ formId: '6b2e05fb0dc20655197b1bb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### export
+
+`submissions.export`
+
+Export the entries of a form as a JSON or CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.submissions.export({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	filter: { 'data.age__gte': 18 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `format` | `json \| csv` | No | json without it. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | What to match, by field: data.KEY, metadata.KEY, owner, roles, created or modified. Add __ne, __gt, __gte, __lt, __lte, __in, __nin (comma-separated values), __exists (true or false) or __regex to a name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`submissions.get`
+
+Get one entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.submissions.get({ formId: '6b2e05fb0dc20655197b1bb8', submissionId: '6b2e05fb0dc20655197b1bca' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `submissionId` | `string \| number` | Yes | Id of the entry, the _id in submissions.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `form` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `roles` | `(string \| number)[] \| null` | No | — |
+| `access` | `Record<string, JsonValue>[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### list
+
+`submissions.list`
+
+List the entries of a form or the records of a resource, with filters, sorting and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.submissions.list({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	filter: { 'data.age__gte': 18 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `limit` | `number` | No | How many, 10 without it. |
+| `skip` | `number` | No | How many to skip. When fewer than limit come back, that was the last page. |
+| `sort` | `string` | No | Fields to sort by, comma-separated. A minus sorts downwards. |
+| `select` | `string` | No | Comma-separated fields to return, all of them without it. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | What to match, by field: data.KEY, such as data.email, metadata.KEY, owner, roles, created or modified. Add __ne, __gt, __gte, __lt, __lte, __in, __nin (comma-separated values), __exists (true or false) or __regex to a name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  form?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null,
+  owner?: string | number | null,
+  roles?: (string | number)[] | null,
+  access?: Record<string, JsonValue>[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  data?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listVersions
+
+`submissions.listVersions`
+
+List the versions of an entry. Needs the Enterprise server.
+
+**Risk:** `read`
+
+```ts
+await corsair.formio.api.submissions.listVersions({ formId: '6b2e05fb0dc20655197b1bb8', submissionId: '6b2e05fb0dc20655197b1bca' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `submissionId` | `string \| number` | Yes | Id of the entry, the _id in submissions.list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  form?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null,
+  owner?: string | number | null,
+  roles?: (string | number)[] | null,
+  access?: Record<string, JsonValue>[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  data?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### replace
+
+`submissions.replace`
+
+Replace all values of an entry. A value that is not given is lost. The actions of the form run: emails, webhooks, roles, sign-ins and copies into other resources. It also sets who owns an entry and who can use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formio.api.submissions.replace({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	submissionId: '6b2e05fb0dc20655197b1bca',
+	data: { name: 'Ana', age: 31 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `submissionId` | `string \| number` | Yes | Id of the entry, the _id in submissions.list. |
+| `data` | `Record<string, JsonValue>` | Yes | All values of the entry, by field key. |
+| `metadata` | `Record<string, JsonValue>` | No | All own values beside the entry. |
+| `owner` | `string` | No | — |
+| `access` | `Record<string, JsonValue>[]` | No | — |
+| `roles` | `string[]` | No | Roles the account keeps. Others are taken away, and new ones can not be added here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `form` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `roles` | `(string \| number)[] \| null` | No | — |
+| `access` | `Record<string, JsonValue>[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### replaceMany
+
+`submissions.replaceMany`
+
+Replace all values of many entries, and add those whose _id is new or missing. A value that is not given is lost. Those that fail the rules of the form are listed under failures.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formio.api.submissions.replaceMany({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	entries: [{
+		_id: '6b2e05fb0dc20655197b1bca',
+		data: { name: 'Ana B' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `entries` | `object[]` | Yes | The entries. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  _id?: string | number,
+  data: Record<string, JsonValue>,
+  metadata?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upsertedCount` | `number \| string \| null` | No | — |
+| `modifiedCount` | `number \| string` | Yes | — |
+| `upserted` | `object[] \| null` | No | — |
+| `modified` | `object[] \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upserted full type">
+
+```text
+{
+  submission?: {
+    _id?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modified full type">
+
+```text
+{
+  submission?: {
+    _id?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  originalIndex?: number | string | null,
+  errors?: Record<string, JsonValue>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### submit
+
+`submissions.submit`
+
+Send an entry in as a visitor would. The actions of the form run: emails, webhooks, roles, sign-ins and copies into other resources. Use it for accounts too, whose password goes in data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formio.api.submissions.submit({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	data: { email: 'ana@example.org', password: 'a-long-new-password' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `data` | `Record<string, JsonValue>` | Yes | Values by field key. forms.get shows the fields. |
+| `metadata` | `Record<string, JsonValue>` | No | Own values to keep beside the entry, such as where it came from. |
+| `owner` | `string` | No | Id of the entry of the person who owns it. |
+| `access` | `Record<string, JsonValue>[]` | No | Who else can use this entry, each with type and resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `form` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `roles` | `(string \| number)[] \| null` | No | — |
+| `access` | `Record<string, JsonValue>[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### update
+
+`submissions.update`
+
+Change values of an entry on a form that only stores its entries. Other values stay. A form that also sends messages or holds passwords is refused, see submissions.replace.
+
+**Risk:** `write`
+
+```ts
+await corsair.formio.api.submissions.update({
+	formId: '6b2e05fb0dc20655197b1bb8',
+	submissionId: '6b2e05fb0dc20655197b1bca',
+	data: { age: 31 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | Id of the form or resource, the _id in forms.list. |
+| `submissionId` | `string \| number` | Yes | Id of the entry, the _id in submissions.list. |
+| `data` | `Record<string, JsonValue>` | Yes | Values by field key. forms.get shows the fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `form` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `roles` | `(string \| number)[] \| null` | No | — |
+| `access` | `Record<string, JsonValue>[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## Tokens
+
+### create
+
+`tokens.create`
+
+Create a token that opens the given paths with full rights for a limited time, for a link or an app. It can not be taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formio.api.tokens.create({
+	allow: [{ method: 'GET', path: '/form/6b2e05fb0dc20655197b1bb8/export' }],
+	seconds: 600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow` | `object[]` | Yes | What the token opens. |
+| `seconds` | `number` | No | How long it works, 3600 without it. |
+
+<AccordionGroup>
+<Accordion title="allow full type">
+
+```text
+{
+  method: GET | POST | PUT | PATCH | DELETE,
+  path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| number` | Yes | — |
+
+
+
+---
+

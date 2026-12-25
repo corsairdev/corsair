@@ -1,0 +1,279 @@
+displayName: Form.io
+domain: form.io
+description: Build forms, read and change their entries, and set up actions and roles on your own Form.io server.
+category: forms
+readmeAuthLine: On the open source server, set API_KEYS in its environment to a long random key and restart it.
+  On the Enterprise server, open the project, then Settings > API Keys, and create a key. Enter the address of the
+  server, with the path of the project on Enterprise, such as https://forms.example.org/myproject. Corsair has to
+  be able to reach it over HTTPS.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://forms.example.org
+    api_key:
+      required: true
+      label: API key
+      placeholder: From API_KEYS or Settings > API Keys
+  check:
+    op: roles.list
+    args:
+      limit: 1
+overviewNote: 'On the open source server, set API_KEYS in its environment to a long random key and restart it. On
+  the Enterprise server, open the project, then Settings > API Keys, and create a key. Enter the address of the
+  server, with the path of the project on Enterprise, such as https://forms.example.org/myproject. Corsair has to
+  be able to reach it over HTTPS.
+
+
+  Works with the open source server from 4.6 and with a project of the Enterprise server. Operations that need Enterprise
+  say so. The key has full rights on the server or project. Form.io treats a key it does not know as a visitor,
+  so the plugin checks the key before it shows or saves anything a visitor could. Form.io drops values of fields
+  a form does not have, so the plugin reads the form first and refuses them. The webhooks of Form.io are not signed,
+  so this plugin has no triggers.
+
+
+  [Form.io API reference](https://apidocs.form.io/)'
+examples:
+  read:
+    path: submissions.list
+    title: Find entries
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      filter:
+        data.email: ana@example.org
+      sort: -created
+  write:
+    path: submissions.create
+    title: Add an entry
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      data:
+        name: Ana
+        email: ana@example.org
+apiExamples:
+  forms.list:
+    args:
+      filter:
+        type: form
+  forms.create:
+    args:
+      title: Contact
+      name: contact
+      path: contact
+      components:
+      - type: textfield
+        key: name
+        label: Name
+        input: true
+        validate:
+          required: true
+      - type: email
+        key: email
+        label: Email
+        input: true
+      - type: number
+        key: age
+        label: Age
+        input: true
+  forms.get:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+  forms.update:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      title: Contact us
+  forms.configure:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      submissionAccess:
+      - type: create_own
+        roles:
+        - '000000000000000000000000'
+  forms.delete:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+  forms.getFields:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+  forms.getDraft:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+  forms.saveDraft:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      title: Contact
+      components:
+      - type: textfield
+        key: name
+        label: Name
+        input: true
+        validate:
+          required: true
+      - type: email
+        key: email
+        label: Email
+        input: true
+      - type: number
+        key: age
+        label: Age
+        input: true
+  forms.listVersions:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+  forms.getVersion:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      version: '2'
+  submissions.list:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      filter:
+        data.age__gte: 18
+  submissions.check:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      data:
+        name: Ana
+  submissions.create:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      data:
+        name: Ana
+        email: ana@example.org
+        age: 30
+  submissions.submit:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      data:
+        email: ana@example.org
+        password: a-long-new-password
+  submissions.deleteAll:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+  submissions.get:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      submissionId: 6b2e05fb0dc20655197b1bca
+  submissions.replace:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      submissionId: 6b2e05fb0dc20655197b1bca
+      data:
+        name: Ana
+        age: 31
+  submissions.update:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      submissionId: 6b2e05fb0dc20655197b1bca
+      data:
+        age: 31
+  submissions.delete:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      submissionId: 6b2e05fb0dc20655197b1bca
+  submissions.export:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      filter:
+        data.age__gte: 18
+  submissions.createMany:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      entries:
+      - data:
+          name: Ben
+      - data:
+          name: Eva
+  submissions.replaceMany:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      entries:
+      - _id: 6b2e05fb0dc20655197b1bca
+        data:
+          name: Ana B
+  submissions.listVersions:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      submissionId: 6b2e05fb0dc20655197b1bca
+  actions.listTypes:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+  actions.getType:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      name: webhook
+  actions.list:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+  actions.create:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      name: webhook
+      title: Webhook
+      handler:
+      - after
+      method:
+      - create
+      settings:
+        url: https://hooks.example.org/x
+  actions.update:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      actionId: 6b2e05fb0dc20655197b1be7
+      title: Tell the team
+  actions.delete:
+    args:
+      formId: 6b2e05fb0dc20655197b1bb8
+      actionId: 6b2e05fb0dc20655197b1be7
+  roles.list:
+    args: {}
+  roles.create:
+    args:
+      title: Editor
+      description: Edits forms
+  roles.get:
+    args:
+      roleId: 6b2e05fb0dc20655197b1bee
+  roles.update:
+    args:
+      roleId: 6b2e05fb0dc20655197b1bee
+      description: Edits forms
+  roles.delete:
+    args:
+      roleId: 6b2e05fb0dc20655197b1bee
+  access.get:
+    args: {}
+  project.export:
+    args: {}
+  project.import:
+    args:
+      template:
+        title: Export
+        version: 2.0.0
+        name: export
+        roles: {}
+        resources: {}
+        actions: {}
+        forms:
+          feedback:
+            title: Feedback
+            type: form
+            name: feedback
+            path: feedback
+            components: []
+  tokens.create:
+    args:
+      allow:
+      - method: GET
+        path: /form/6b2e05fb0dc20655197b1bb8/export
+      seconds: 600
+  reports.run:
+    args:
+      pipeline:
+      - $match:
+          form:
+            $in:
+            - 6b2e05fb0dc20655197b1bb8
+      - $limit: 10
