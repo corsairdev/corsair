@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { setFileSink } from 'corsair/http';
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import {
@@ -243,6 +244,24 @@ test.each<[Edit, object, unknown, unknown]>([
 		expect(calls.at(-1)?.url).toBe('form/fields-with-coordinates');
 	},
 );
+
+test('a new file that the host keeps is looked at first', async () => {
+	setFileSink(() => () => 'held_1', { inlineMaxBytes: 1 });
+	try {
+		const names = { names: ['tenant'] };
+		expect(await edit('forms.removeFields', names, [placed], [])).toMatchObject(
+			{ fileId: 'held_1' },
+		);
+		const [seen] = calls.at(-1)?.body.file ?? [];
+		expect(seen instanceof File && (await seen.text())).toBe('%PDF-1.4');
+		const error = await failure(
+			edit('forms.removeFields', names, [placed], [placed]),
+		);
+		expect(error.message).toContain('the file is not given');
+	} finally {
+		setFileSink(() => undefined);
+	}
+});
 
 // Here the lists do not fit the request, or are no lists.
 test.each<[Edit, object, unknown, unknown]>([

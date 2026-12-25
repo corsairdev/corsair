@@ -266,9 +266,13 @@ export async function send(
 		headers: { 'X-API-KEY': key },
 		secrets: [key],
 	};
-	const call = (name: keyof typeof routes, sent: Loose) => {
+	const call = (
+		name: keyof typeof routes,
+		sent: Loose,
+		look?: (bytes: Buffer) => Promise<void>,
+	) => {
 		const route: Route = routes[name];
-		return run(id, route, target, prepare(name, sent), problem, settle);
+		return run(id, route, target, prepare(name, sent), problem, settle, look);
 	};
 	if (LOOKS.includes(id))
 		// Loaded once, so that the file that is looked at is the one that is changed.
@@ -321,10 +325,15 @@ export async function send(
 	// The input schema of forms.listPositions takes the file as any other.
 	const fields = (file: unknown) => call('forms.listPositions', { file });
 	const before = await fields(args.file);
-	const made = await call(id, args);
-	const base64 = Object(made).contentBase64;
-	edited(id, args, before, await fields({ base64, filename: 'new.pdf' }));
-	return made;
+	// Looked at before the host can put a large file away and give only its id.
+	return call(id, args, async (bytes) =>
+		edited(
+			id,
+			args,
+			before,
+			await fields(new File([new Uint8Array(bytes)], 'new.pdf')),
+		),
+	);
 }
 
 /**

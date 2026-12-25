@@ -223,6 +223,8 @@ export async function run(
 	problem: (status: number, body: unknown, id: string) => Problem,
 	/** Answers from the status and headers alone, or says that nothing was done. */
 	settle: (id: string, response: Response) => unknown = () => undefined,
+	/** Looks at the bytes of a file before they are given. */
+	look?: (bytes: Buffer) => Promise<void>,
 ): Promise<unknown> {
 	const used = new Set<string>();
 	const path = route.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
@@ -353,6 +355,7 @@ export async function run(
 		}
 		if (!bytes.length)
 			throw new Error(`Stirling PDF ${id}: the file is empty.`);
+		await look?.(bytes);
 		return toFileOutput(bytes, type || 'application/octet-stream', {
 			filename: filename(response),
 			maxBytes: 100 * MB,
