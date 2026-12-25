@@ -718,6 +718,18 @@ describe('a 0 in place of a record', () => {
 		]);
 		expect((await api.followups.list(at)).items).toEqual([wanted]);
 	});
+	it('stays in a text of your own, and hides no broken reply', async () => {
+		const api = client();
+		mock
+			.mockResolvedValueOnce(token())
+			.mockResolvedValueOnce(Response.json({ ...ticket, external_id: '0' }))
+			.mockResolvedValueOnce(Response.json([]));
+		expect(await api.tickets.get({ id: 4 })).toEqual({
+			...clean,
+			external_id: '0',
+		});
+		await expect(api.session.get({})).rejects.toThrow('shape');
+	});
 	it('is the root when it stands for an entity', async () => {
 		const api = client();
 		mock

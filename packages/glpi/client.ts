@@ -425,6 +425,9 @@ const KINDS: Record<string, z.ZodType> = {
 	Document: outputs['attachments.list'].shape.items.element,
 };
 
+/** The record an entry belongs to, which can be the root entity, and a text of the user's own. */
+const KEPT = ['items_id', 'external_id'];
+
 /** GLPI knows 0 as "no record". Only for entities is it a real one, the root. */
 // A single field of a reply that has passed no schema yet.
 const none = (value: unknown) => value === 0 || value === '0';
@@ -441,14 +444,19 @@ function unlinked(id: Id, schema: z.core.$ZodType, value: unknown): unknown {
 		return Array.isArray(value)
 			? value.map((one) => unlinked(id, schema.element, one))
 			: value;
-	if (!(schema instanceof z.ZodObject) || Object(value) !== value) return value;
+	if (
+		!(schema instanceof z.ZodObject) ||
+		Object(value) !== value ||
+		Array.isArray(value)
+	)
+		return value;
 	const { shape } = schema;
 	return Object.fromEntries(
 		// The check above leaves only objects.
 		Object.entries(value as Loose).map(([name, one]) => {
 			if (!Object.hasOwn(shape, name)) return [name, one];
 			if (!none(one)) return [name, unlinked(id, shape[name], one)];
-			if (name.endsWith('_id')) return [name, name === 'items_id' ? one : null];
+			if (name.endsWith('_id')) return [name, KEPT.includes(name) ? one : null];
 			if (!points(shape[name])) return [name, one];
 			const root =
 				name.endsWith('entity') ||
