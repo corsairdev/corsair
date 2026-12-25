@@ -1,0 +1,165 @@
+---
+title: "RepairDesk API: Inventory"
+sidebarTitle: "Inventory"
+description: "RepairDesk API reference for Inventory: 3 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOptions
+
+`inventory.getOptions`
+
+Get the conditions and physical locations of stock.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.inventory.getOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditions?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  physical_locations?: {
+    name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChanges
+
+`inventory.listChanges`
+
+List changes of stock and trade-ins since a moment.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.inventory.listChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_since` | `string` | No | Entries since this time. Unix timestamp, YYYY-MM-DD or YYYYMMDD (also YYYY-MM-DD HH:MM[:SS]), in the store's timezone. Invalid values return statusCode 400. |
+| `since_id` | `string \| number` | No | Entries with an id greater than this; pass the last id you received to resume. One of updated_since or since_id is required. |
+| `page` | `number` | No | Page number, default 1. |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  changes?: {
+    id?: string | number | null,
+    date?: number | string | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    action?: string | number | null,
+    field?: string | number | null,
+    employee_id?: string | number | null,
+    employee_name?: string | number | null,
+    description?: string | number | null,
+    inventory_id?: string | number | null,
+    is_tradein?: number | string | null
+  }[] | null,
+  pagination?: {
+    page?: number | string | null,
+    per_page?: number | string | null,
+    total_records?: number | string | null,
+    total_pages?: number | string | null,
+    next_page_exist?: number | string | null,
+    next_page?: number | string | null,
+    previous_page_exist?: number | string | null,
+    previous_page?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuppliers
+
+`inventory.listSuppliers`
+
+List suppliers.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.inventory.listSuppliers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

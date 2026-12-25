@@ -1,0 +1,1739 @@
+---
+title: "RepairDesk API: Tickets"
+sidebarTitle: "Tickets"
+description: "RepairDesk API reference for Tickets: 29 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`tickets.addNote`
+
+Add an internal or diagnostic note to a ticket. type 0 is internal, 1 is diagnostic.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tickets.addNote({ id: 2327, type: 0, note: 'Customer called' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `number` | Yes | — |
+| `deviceId` | `string \| number` | No | — |
+| `note` | `string` | Yes | — |
+| `is_flag` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tittle?: string | number | null,
+  deviceId?: string | number | null,
+  id?: string | number | null,
+  type?: number | string | null,
+  user?: string | number | null,
+  msg_text?: string | number | null,
+  image?: string | number | null,
+  created_on?: number | string | null,
+  devicename?: string | number | null,
+  parent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## claimPartWarranty
+
+`tickets.claimPartWarranty`
+
+Claim the warranty of a part used on a ticket line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.tickets.claimPartWarranty({ ticket_id: 25, item_id: 25, part_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number` | Yes | — |
+| `part_id` | `string \| number` | Yes | — |
+| `rma_part` | `number` | No | — |
+| `claim_status` | `string` | No | — |
+| `reason` | `string` | No | — |
+| `vendor` | `number` | No | — |
+| `rma_status` | `string` | No | — |
+| `price` | `number` | No | — |
+| `tax` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  part_id?: string | number | null,
+  claimed?: boolean | number | string | null,
+  status?: string | number | null,
+  claim_reason?: string | number | null,
+  rma_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## convertToInvoice
+
+`tickets.convertToInvoice`
+
+Turn a ticket into an invoice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.tickets.convertToInvoice({ ticket_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  invoice?: {
+    id?: string | number | null,
+    order_id?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Create a ticket for a customer, with a line for each device. summary.customer_id names the customer. The store can have texts and emails set up that go to the customer by themselves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.tickets.create({
+	summary: { customer_id: '376' },
+	devices: [{ device: '1', status: 'In Progress', price: 120 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[]` | No | — |
+| `customFields` | `object[]` | No | — |
+| `summary` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  imei?: string,
+  public_comments?: string,
+  public_comment_flag?: number,
+  PreConditions?: string[],
+  status?: string,
+  PostPreCategory?: string,
+  task_type?: number,
+  gst?: number,
+  device?: string,
+  staff_comments?: string,
+  warranty?: string,
+  lineItemId?: string | number,
+  repairProdItems?: {
+    id?: string | number,
+    name?: string
+  }[],
+  line_discount?: number,
+  taxclass?: number,
+  device_location?: string,
+  warranty_timeframe?: string,
+  Parts?: {
+    product_id?: string | number,
+    name?: string,
+    price?: string,
+    quantity?: number,
+    supplier?: string,
+    warranty_timeframe?: string,
+    warrenty?: string,
+    serials?: Record<string, string>,
+    sku?: string
+  }[],
+  supplied?: string[],
+  security_code?: string,
+  network?: string,
+  serial?: string,
+  price?: number,
+  due_on?: number,
+  tax_inclusive?: string,
+  assigned_to?: number,
+  repairCategId?: string | number,
+  images?: string[],
+  pre_image_urls?: string[],
+  post_image_urls?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  racknumber?: {
+    label?: string,
+    value?: string
+  },
+  shipmentnum?: {
+    label?: string,
+    value?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  signature?: string,
+  how_did_u_find_us?: string,
+  customer_id?: string | number,
+  estimate_id?: string | number,
+  employee_id?: string | number,
+  ticket_tag_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  customer_id?: string | number | null,
+  ticketLabels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  devicesRepairItems?: {
+    id?: string | number | null,
+    ticketId?: string | number | null,
+    lineItemId?: string | number | null
+  }[] | null,
+  notification_message?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteItem
+
+`tickets.deleteItem`
+
+Remove a line from a ticket.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.tickets.deleteItem({ ticket_id: 25, item_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteNote
+
+`tickets.deleteNote`
+
+Delete a note of a ticket.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.tickets.deleteNote({ ticket_id: 25, note_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `note_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTimeLog
+
+`tickets.deleteTimeLog`
+
+Delete a time log.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.tickets.deleteTimeLog({ ticket_id: 25, item_id: 25, time_log_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number` | Yes | — |
+| `time_log_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tickets.get`
+
+Get one ticket with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.get({ ticket_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  customer_id?: string | number | null,
+  created_date?: string | number | null,
+  received_date?: string | number | null,
+  location?: string | number | null,
+  how_did_u_find_us?: string | number | null,
+  source?: number | string | null,
+  rush_job?: number | string | null,
+  estimate_id?: string | number | null,
+  subtotal?: string | number | null,
+  discount?: string | number | null,
+  total_tax?: string | number | null,
+  total?: string | number | null,
+  paid?: string | number | null,
+  customer?: {
+    id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    mobile?: string | number | null,
+    phone?: string | number | null
+  } | null,
+  items?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    name?: string | number | null,
+    category_name?: string | number | null,
+    manufacturer_name?: string | number | null,
+    device_id?: string | number | null,
+    device_name?: string | number | null,
+    imei?: string | number | null,
+    serial?: string | number | null,
+    status?: string | number | null,
+    quantity?: number | string | null,
+    price?: string | number | null,
+    line_discount?: string | number | null,
+    gst?: string | number | null,
+    due_on?: string | number | null,
+    assigned_to?: number | string | null,
+    timer_duration?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`tickets.getHistory`
+
+List what happened to a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.getHistory({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Ticket id (summary.id). |
+| `page` | `number` | No | Page number, default 1. |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  history?: {
+    id?: string | number | null,
+    date?: number | string | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    action?: string | number | null,
+    field?: string | number | null,
+    employee_id?: string | number | null,
+    employee_name?: string | number | null,
+    description?: string | number | null,
+    ticket_id?: string | number | null
+  }[] | null,
+  pagination?: {
+    page?: number | string | null,
+    per_page?: number | string | null,
+    total_records?: number | string | null,
+    total_pages?: number | string | null,
+    next_page_exist?: number | string | null,
+    next_page?: number | string | null,
+    previous_page_exist?: number | string | null,
+    previous_page?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinkedRecords
+
+`tickets.getLinkedRecords`
+
+Get the invoices, estimates and other records linked to a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.getLinkedRecords({ ticket_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  invoices?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    created_date?: string | number | null,
+    due_date?: string | number | null,
+    total?: string | number | null,
+    due_amount?: string | number | null,
+    status?: string | number | null
+  }[] | null,
+  estimates?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    created_date?: string | number | null,
+    total?: string | number | null,
+    status?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+List or filter tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `id \| order_id \| created_date \| due_date \| total \| customer_name` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `order_id` | `string \| number` | No | Partial match on the ticket number. |
+| `customer_name` | `string` | No | Partial match on the customer name. |
+| `customer_email` | `string` | No | Partial match on the customer email. |
+| `customer_mobile` | `string` | No | Partial match on the customer mobile. |
+| `imei` | `string` | No | Partial match on a line's IMEI. |
+| `serial` | `string` | No | Partial match on a line's serial. |
+| `status` | `string[]` | No | Tickets with a line in one of these statuses: status[]=Waiting&status[]=Repaired. |
+| `customer_id` | `string \| number` | No | Customer ID. |
+| `from_date` | `string` | No | Created on or after this date, YYYY-MM-DD. |
+| `to_date` | `string` | No | Created on or before this date, YYYY-MM-DD. |
+| `due_from_date` | `string` | No | Due on or after this date. |
+| `due_to_date` | `string` | No | Due on or before this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    customer_id?: string | number | null,
+    customer_name?: string | number | null,
+    customer_email?: string | number | null,
+    customer_mobile?: string | number | null,
+    created_date?: string | number | null,
+    due_date?: string | number | null,
+    subtotal?: string | number | null,
+    discount?: string | number | null,
+    total_tax?: string | number | null,
+    total?: string | number | null,
+    amount_paid?: string | number | null,
+    amount_due?: string | number | null,
+    invoice_id?: string | number | null,
+    rush_job?: number | string | null,
+    status_list?: (string | number)[] | null,
+    items?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      status?: string | number | null,
+      device_id?: string | number | null,
+      device_name?: string | number | null,
+      imei?: string | number | null,
+      serial?: string | number | null,
+      price?: string | number | null,
+      total?: string | number | null,
+      due_on?: string | number | null
+    }[] | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBundles
+
+`tickets.listBundles`
+
+List the bundles on a ticket line.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.listBundles({ ticket_id: 25, item_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bundle_id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null,
+  price?: string | number | null,
+  retail_price?: string | number | null,
+  items?: {
+    product_id?: string | number | null,
+    item_no?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    quantity?: number | string | null,
+    price?: string | number | null,
+    serial?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChanges
+
+`tickets.listChanges`
+
+List ticket changes since a moment, for all tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.listChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_since` | `string` | No | Entries since this time. Unix timestamp, YYYY-MM-DD or YYYYMMDD (also YYYY-MM-DD HH:MM[:SS]), in the store's timezone. Invalid values return statusCode 400. |
+| `since_id` | `string \| number` | No | Entries with an id greater than this; pass the last id you received to resume. One of updated_since or since_id is required. |
+| `page` | `number` | No | Page number, default 1. |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  changes?: {
+    id?: string | number | null,
+    date?: number | string | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    action?: string | number | null,
+    field?: string | number | null,
+    employee_id?: string | number | null,
+    employee_name?: string | number | null,
+    description?: string | number | null,
+    ticket_id?: string | number | null
+  }[] | null,
+  pagination?: {
+    page?: number | string | null,
+    per_page?: number | string | null,
+    total_records?: number | string | null,
+    total_pages?: number | string | null,
+    next_page_exist?: number | string | null,
+    next_page?: number | string | null,
+    previous_page_exist?: number | string | null,
+    previous_page?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForCustomer
+
+`tickets.listForCustomer`
+
+List the repairs of a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.listForCustomer({ customer_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ticket_id?: string | number | null,
+  order_id?: string | number | null,
+  item_id?: string | number | null,
+  name?: string | number | null,
+  device?: string | number | null,
+  status?: string | number | null,
+  imei?: string | number | null,
+  serial?: string | number | null,
+  total_price?: string | number | null,
+  created_date?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`tickets.listMessages`
+
+List the emails and texts sent about a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.listMessages({ ticket_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  via?: string | number | null,
+  to?: string | number | null,
+  subject?: string | number | null,
+  message?: string | number | null,
+  created_on?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessageTemplates
+
+`tickets.listMessageTemplates`
+
+List the email and text templates for tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.listMessageTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  content_type?: string | number | null,
+  module?: string | number | null,
+  language?: string | number | null,
+  subject?: string | number | null,
+  content_html?: string | number | null,
+  content_text?: string | number | null,
+  content_sms?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`tickets.listNotes`
+
+List the attachment notes of a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.listNotes({ ticket_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_id?: string | number | null,
+  file_name?: string | number | null,
+  notes?: string | number | null,
+  on_customer_portal?: number | string | null,
+  created_on?: string | number | null,
+  source?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`tickets.listStatuses`
+
+List the ticket statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.listStatuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`tickets.listTags`
+
+List the ticket tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeLogs
+
+`tickets.listTimeLogs`
+
+List the time logged on a ticket line.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tickets.listTimeLogs({ ticket_id: 25, item_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_id?: string | number | null,
+  date?: string | number | null,
+  hours?: number | string | null,
+  minutes?: number | string | null,
+  seconds?: number | string | null,
+  user_id?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logTime
+
+`tickets.logTime`
+
+Log time on a ticket line.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tickets.logTime({ ticket_id: 25, item_id: 25, minutes: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number` | Yes | — |
+| `hours` | `number` | No | — |
+| `minutes` | `number` | No | — |
+| `seconds` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_id?: string | number | null,
+  date?: string | number | null,
+  hours?: number | string | null,
+  minutes?: number | string | null,
+  seconds?: number | string | null,
+  user_id?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markMessagesRead
+
+`tickets.markMessagesRead`
+
+Mark the messages of the customer on a ticket as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tickets.markMessagesRead({ ticket_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`tickets.sendEmail`
+
+Email a customer from a ticket. The email shows in the activity of the ticket.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.tickets.sendEmail({ ticketId: 12345, subject: 'Your repair order update', body: '<p>Hi, your device repair is in progress. We will notify you when it is ready.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Ticket ID (must belong to your account) |
+| `subject` | `string` | Yes | Email subject. Required for custom emails. |
+| `body` | `string` | Yes | Email body (HTML allowed). Required for custom emails. |
+| `recipient` | `string` | No | Override recipient. Default: ticket customer's email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## sendSms
+
+`tickets.sendSms`
+
+Text a customer from a ticket. The message shows in the activity of the ticket.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.tickets.sendSms({ ticketId: 12345, content: 'Hi, your repair is ready for pickup. Order #TKT-001.', mobile: '+1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Ticket ID (must belong to your account) |
+| `content` | `string` | Yes | SMS message text |
+| `mobile` | `string` | Yes | Recipient phone number (e.g. +1234567890) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## setStatus
+
+`tickets.setStatus`
+
+Move lines of a ticket to a status, from tickets.listStatuses. The store can have texts and emails set up that go to the customer by themselves.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tickets.setStatus({
+	ticket_id: 25,
+	status: 'Repaired & Collected',
+	item_ids: [3932],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `status` | `string` | Yes | One of the business's ticket statuses. |
+| `item_ids` | `(string \| number)[]` | Yes | Lines of this ticket to move to the status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startTimer
+
+`tickets.startTimer`
+
+Start the repair timer of a ticket line.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tickets.startTimer({ ticket_id: 25, item_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  started_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopTimer
+
+`tickets.stopTimer`
+
+Stop the repair timer of a ticket line and log the time.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tickets.stopTimer({ ticket_id: 25, item_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `item_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time_log?: {
+    id?: string | number | null,
+    item_id?: string | number | null,
+    date?: string | number | null,
+    hours?: number | string | null,
+    minutes?: number | string | null,
+    seconds?: number | string | null,
+    user_id?: string | number | null,
+    created_at?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tickets.update`
+
+Change a ticket with its lines and totals. Send summary with the ticket id, and each line with its id; a line without a known id is added. RepairDesk does not say what happens to values left out, so read the ticket first and send them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.tickets.update({
+	summary: {
+		id: 2327,
+		customer_id: 376,
+		discount: 20,
+		subtotal: 250,
+		total_tax: 15,
+		total: 145,
+		ticket_tag_id: 12,
+	},
+	devices: [{
+		id: 3932,
+		name: 'Mobile Repair',
+		device: 1,
+		gst: 50,
+		price: 200.5,
+		status: 'test updated',
+		due_on: 1735689600,
+		imei: '123456789012313',
+		repair_prod_id: '55852717',
+		additional_notes: 'Handle with care - premium screen',
+		PreConditions: [{ name: 'Power Button', result: 1 }, { name: 'Volume Button', result: 0 }, { name: 'Touch Functionality', result: 1 }],
+		PostConditions: [{ name: 'Power Button', result: 1 }, { name: 'Volume Button', result: 1 }, { name: 'Touch Functionality', result: 1 }],
+		supplied: [{ name: 'Battery', result: '1' }, { name: 'Charger', result: '1' }, { name: 'Sim Card', result: '1' }, { name: 'Memory Card', result: '0' }],
+		repairProdItems: [{ id: '19445611', name: 'New device mob updated' }, { id: '7702241', name: 'Mic Replacement updated' }],
+		Parts: [{
+			id: 604,
+			product_id: 55844369,
+			sku: '1055997',
+			name: 'test inventory part updated',
+			price: 225,
+			gst: 2.5,
+			quantity: 100,
+			is_special: 0,
+			warranty: 10,
+			status: 'Used (updated)',
+		}],
+		pre_image_urls: ['https://example.com/new-pre-image.jpg'],
+		post_image_urls: [],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object` | Yes | — |
+| `devices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  id: string | number,
+  customer_id?: string | number,
+  discount?: number,
+  subtotal?: number,
+  total_tax?: number,
+  total?: number,
+  ticket_tag_id?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="devices full type">
+
+```text
+{
+  id: string | number,
+  name: string,
+  device: number,
+  gst?: number,
+  price?: number,
+  status?: string,
+  due_on?: number,
+  imei?: string,
+  repair_prod_id?: string | number,
+  additional_notes?: string,
+  PreConditions?: {
+    name?: string,
+    result?: number
+  }[],
+  PostConditions?: {
+    name?: string,
+    result?: number
+  }[],
+  supplied?: {
+    name?: string,
+    result?: string
+  }[],
+  repairProdItems?: {
+    id?: string | number,
+    name?: string
+  }[],
+  Parts?: {
+    id?: string | number,
+    product_id?: string | number,
+    sku?: string,
+    name?: string,
+    price?: number,
+    gst?: number,
+    quantity?: number,
+    is_special?: number,
+    warranty?: number,
+    status?: string
+  }[],
+  pre_image_urls?: string[],
+  post_image_urls?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## uploadAttachment
+
+`tickets.uploadAttachment`
+
+Add a file to a ticket. It stays internal and does not show on the customer portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tickets.uploadAttachment({
+	ticket_id: 2222,
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | The ticket ID. Also accepts 'id' as alias. |
+| `file` | `string \| object` | Yes | The file, up to 15 MB. |
+| `notes` | `string` | No | Optional note stored on each attachment row. |
+| `ticket_inv_id` | `string \| number` | No | Optional ticket device / line item ID; must belong to the same ticket. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  ticket_id?: string | number | null,
+  ticket_inv?: number | string | null,
+  filename?: string | number | null,
+  notes?: string | number | null,
+  created_on?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

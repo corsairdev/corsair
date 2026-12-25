@@ -1,0 +1,829 @@
+displayName: RepairDesk
+domain: repairdesk.co
+description: 'Run a repair shop in RepairDesk: tickets with their lines, notes and timers, customers and their devices,
+  stock with serials, trade-ins and special orders, invoices and payments, purchase orders, appointments, calls,
+  texts and reports.'
+category: crm
+readmeAuthLine: In RepairDesk, open Settings > Store > API Access > API Tokens and choose Generate API Token. Pick
+  what it may view, update and delete. It works for one year unless you choose up to three. Give it at least the
+  right to view tickets.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API token
+      placeholder: abc123
+  check:
+    op: tickets.listMessageTemplates
+overviewNote: 'In RepairDesk, open Settings > Store > API Access > API Tokens and choose Generate API Token. Pick
+  what it may view, update and delete. It works for one year unless you choose up to three. Give it at least the
+  right to view tickets.
+
+
+  A token belongs to one store. A call the token has no permission for is refused with 403.
+
+
+  Lists take page and pagesize, at most 100 rows. Dates in filters are YYYY-MM-DD, and a period is a list of two
+  days: the first and the last. RepairDesk allows 180 calls a minute for a store.
+
+
+  A ticket has lines, one for each device or repair. tickets.create makes a ticket; tickets.setStatus, tickets.setPrice
+  and the other small operations change one thing on it. Moving a line to another status can send the customer a
+  text or email when the store has set that up.
+
+
+  Security codes that customers leave for their devices, access PINs of employees and signatures are left out of
+  replies. RepairDesk has no webhooks in its API, so this plugin has no events: poll the lists with updated_since,
+  or tickets.listChanges and inventory.listChanges.
+
+
+  [RepairDesk API reference](https://api-docs.repairdesk.co/)'
+examples:
+  read:
+    path: tickets.list
+    title: List the tickets of a customer
+    args:
+      customer_name: Ana Ruiz
+      pagesize: 25
+  write:
+    path: customers.create
+    title: Add a customer
+    args:
+      first_name: Ana
+      last_name: Ruiz
+      mobile: '+14155550100'
+apiExamples:
+  purchaseOrders.list:
+    args: {}
+  purchaseOrders.create:
+    args:
+      supplier_id: 12
+      items:
+      - product_id: 501
+        quantity: 2
+        price: 100
+        tax_class: 2
+  purchaseOrders.getTotals:
+    args: {}
+  purchaseOrders.listStatuses:
+    args: {}
+  purchaseOrders.createStatus:
+    args:
+      status_name: Awaiting supplier
+  goodsReceived.list:
+    args: {}
+  goodsReceived.getFilters:
+    args: {}
+  goodsReceived.export:
+    args: {}
+  tickets.list:
+    args: {}
+  tickets.listForCustomer:
+    args:
+      customer_id: 25
+  tickets.get:
+    args:
+      ticket_id: 25
+  tickets.getLinkedRecords:
+    args:
+      ticket_id: 25
+  tickets.listNotes:
+    args:
+      ticket_id: 25
+  tickets.listMessages:
+    args:
+      ticket_id: 25
+  tickets.setStatus:
+    args:
+      ticket_id: 25
+      status: Repaired & Collected
+      item_ids:
+      - 3932
+  tickets.listTimeLogs:
+    args:
+      ticket_id: 25
+      item_id: 25
+  tickets.logTime:
+    args:
+      ticket_id: 25
+      item_id: 25
+      minutes: 30
+  tickets.deleteTimeLog:
+    args:
+      ticket_id: 25
+      item_id: 25
+      time_log_id: 25
+  tickets.startTimer:
+    args:
+      ticket_id: 25
+      item_id: 25
+  tickets.stopTimer:
+    args:
+      ticket_id: 25
+      item_id: 25
+  tickets.listMessageTemplates:
+    args: {}
+  tickets.deleteItem:
+    args:
+      ticket_id: 25
+      item_id: 25
+  tickets.claimPartWarranty:
+    args:
+      ticket_id: 25
+      item_id: 25
+      part_id: 25
+  tickets.markMessagesRead:
+    args:
+      ticket_id: 25
+  tickets.deleteNote:
+    args:
+      ticket_id: 25
+      note_id: 25
+  products.list:
+    args: {}
+  products.getTotals:
+    args: {}
+  products.search:
+    args: {}
+  products.get:
+    args:
+      product_id: 25
+  products.delete:
+    args:
+      product_id: 25
+  products.listImages:
+    args:
+      product_id: 25
+  products.getHistory:
+    args:
+      product_id: 25
+  products.getStock:
+    args:
+      product_id: 25
+  products.getStockInStores:
+    args:
+      product_id: 25
+  products.getValuation:
+    args:
+      product_id: 25
+  serials.list:
+    args:
+      product_id: 25
+  serials.add:
+    args:
+      product_id: 25
+      vendor_id: 25
+      serials:
+      - example
+      format_type: 25
+  serials.getFilters:
+    args:
+      product_id: 25
+  serials.deleteMany:
+    args:
+      product_id: 25
+      ids:
+      - 4711
+  serials.resetSold:
+    args:
+      product_id: 25
+      ids:
+      - 4711
+  serials.setRetailPrice:
+    args:
+      product_id: 25
+      retail_price: 25
+  serials.delete:
+    args:
+      product_id: 25
+      serial_id: 25
+  serials.setField:
+    args:
+      product_id: 25
+      serial_id: 25
+      field: vendor_id
+      value: example
+  serials.getHistory:
+    args:
+      product_id: 25
+      serial_id: 25
+  serials.returnLost:
+    args:
+      product_id: 25
+      serial_id: 25
+  products.listSupplierSkus:
+    args:
+      product_id: 25
+  products.restore:
+    args:
+      ids:
+      - 4711
+  products.setField:
+    args:
+      product_id: 25
+      model: inventory
+      field: name
+      value: example
+  products.adjustStock:
+    args:
+      product_id: 25
+      type: 25
+      quantity: 25
+      in_stock: 25
+      cost_price: 25
+      created_on: '2026-12-01'
+  tradeIns.list:
+    args: {}
+  tradeIns.getTotals:
+    args: {}
+  tradeIns.getFilters:
+    args: {}
+  tradeIns.resetSoldMany:
+    args:
+      ids:
+      - 4711
+  tradeIns.listStatuses:
+    args: {}
+  tradeIns.createStatus:
+    args:
+      ss_name: example
+  tradeIns.updateStatus:
+    args:
+      status_id: 25
+      ss_name: In repair
+  tradeIns.deleteStatus:
+    args:
+      status_id: 25
+  tradeIns.delete:
+    args:
+      trade_in_id: 25
+  tradeIns.markInStock:
+    args:
+      trade_in_id: 25
+  tradeIns.resetSold:
+    args:
+      trade_in_id: 25
+  tradeIns.setStatus:
+    args:
+      trade_in_id: 25
+      sale_status: example
+  tradeIns.checkSerial:
+    args:
+      trade_in_id: 25
+      type: imei
+      value: example
+  specialOrders.list:
+    args: {}
+  specialOrders.getFilters:
+    args: {}
+  specialOrders.archiveMany:
+    args:
+      ids:
+      - 4711
+  specialOrders.archive:
+    args:
+      special_order_id: 25
+  specialOrders.markReceived:
+    args:
+      special_order_id: 25
+      receive_date: '2026-12-01'
+  specialOrders.delete:
+    args:
+      special_order_id: 25
+  variantAttributes.list:
+    args: {}
+  variantAttributes.create:
+    args:
+      attribute_name: example
+      attribute_values:
+      - example
+  variantAttributes.replace:
+    args:
+      attribute_id: 25
+      attribute_name: example
+      attribute_values:
+      - example
+  variantAttributes.delete:
+    args:
+      attribute_id: 25
+  variantAttributes.checkUse:
+    args:
+      attribute_id: 25
+      value: example
+  variants.list:
+    args:
+      product_id: 25
+  variants.create:
+    args:
+      product_id: 25
+      in_stock: 25
+      cost_price: 25
+      retail_price: 25
+      attributes:
+      - variant_attribute_id: 25
+        attribute_value: example
+      retail_margin: 25
+  variants.getFilters:
+    args:
+      product_id: 25
+  variants.getAveragePrices:
+    args:
+      product_id: 25
+  variants.createMany:
+    args:
+      product_id: 25
+      variants:
+      - upc: example
+        upc_code: example
+        in_stock: 25
+        cost_price: 25
+        retail_price: 25
+        attributes:
+        - variant_attribute_id: 25
+          attribute_value: example
+        retail_margin: 25
+        stock_warning: 25
+        reorder_level: 25
+  variants.moveSerials:
+    args:
+      product_id: 25
+      serials:
+      - serial_id: 25
+        variant_product_id: 25
+  variants.update:
+    args:
+      product_id: 25
+      variant_id: 25
+      in_stock: 25
+      cost_price: 25
+      retail_price: 25
+      retail_margin: 25
+      online_price: 25
+      sale_price: 25
+      minimum_price: 25
+  services.list:
+    args: {}
+  services.create:
+    args:
+      name: Screen replacement
+      devices:
+      - device_id: 12017984
+        manufacturer_id: 838531
+        category_id: 128108
+        retail_price: 120
+        cost_price: 45
+        tax_class: 56013
+        warranty: 90
+        warranty_timeframe: 1
+        part_ids:
+        - 113527298
+  services.findForDevice:
+    args: {}
+  services.get:
+    args:
+      service_id: 25
+  services.replace:
+    args:
+      service_id: 25
+      name: Screen replacement
+      devices:
+      - device_id: 12017984
+        manufacturer_id: 838531
+        category_id: 128108
+        retail_price: 120
+        tax_class: 56013
+        warranty: 90
+        warranty_timeframe: 1
+        part_ids:
+        - 113527298
+  services.addDevice:
+    args:
+      service_id: 25
+      deviceId: 25
+  services.setParts:
+    args:
+      service_id: 25
+      part_ids:
+      - 25
+  devices.listParts:
+    args:
+      device_id: 25
+  tickets.listBundles:
+    args:
+      ticket_id: 25
+      item_id: 25
+  customers.list:
+    args: {}
+  customers.create:
+    args:
+      first_name: Ana
+      last_name: Ruiz
+      mobile: '+14155550100'
+  customers.search:
+    args:
+      term: example
+  customers.findByEmail:
+    args:
+      email: sam@example.org
+  customers.findByPhone:
+    args:
+      number: example
+  customers.get:
+    args:
+      customer_id: 25
+  customers.update:
+    args:
+      customer_id: 25
+      first_name: Ana
+      last_name: Ruiz
+      mobile: '+14155550100'
+      email: ana@example.com
+  customers.delete:
+    args:
+      customer_id: 25
+  customers.listAssets:
+    args:
+      customer_id: 25
+  assets.create:
+    args:
+      customer_id: 25
+      asset_name: example
+  customers.findAsset:
+    args:
+      customer_id: 25
+  assets.get:
+    args:
+      asset_id: 25
+  assets.update:
+    args:
+      asset_id: 25
+      asset_name: example
+  customers.listGroups:
+    args: {}
+  customers.getGroup:
+    args:
+      group_id: 25
+  customers.getLoyalty:
+    args:
+      customer_id: 25
+  customers.adjustLoyalty:
+    args:
+      customer_id: 25
+      type: 1
+      amount: 25
+  customers.getStoreCredit:
+    args:
+      customer_id: 25
+  customers.adjustStoreCredit:
+    args:
+      customer_id: 25
+      type: 6
+      amount: 25
+  invoices.list:
+    args: {}
+  invoices.listDeleted:
+    args: {}
+  invoices.getTotals:
+    args: {}
+  invoices.getFilters:
+    args: {}
+  invoices.countImported:
+    args:
+      order_ids:
+      - abc123
+  invoices.restoreMany:
+    args:
+      ids:
+      - 4711
+  invoices.get:
+    args:
+      invoice_id: 25
+  invoices.restore:
+    args:
+      invoice_id: 25
+  subscriptions.get:
+    args:
+      subscription_id: 25
+  estimates.list:
+    args: {}
+  estimates.listStatuses:
+    args: {}
+  estimates.get:
+    args:
+      estimate_id: 25
+  transfers.list:
+    args: {}
+  transfers.getTotals:
+    args: {}
+  transfers.listStatuses:
+    args: {}
+  transfers.get:
+    args:
+      transfer_id: 25
+  reports.getSalesSummary:
+    args:
+      from_date: '2026-12-01'
+      to_date: '2026-12-01'
+  reports.listSales:
+    args:
+      from_date: '2026-12-01'
+      to_date: '2026-12-01'
+  reports.listInventory:
+    args: {}
+  reports.getInventoryTotals:
+    args: {}
+  reports.listInventoryAging:
+    args: {}
+  reports.getInventoryAgingTotals:
+    args: {}
+  reports.listAdjustments:
+    args: {}
+  reports.getAdjustment:
+    args:
+      adjustment_id: 25
+  reports.listCustom:
+    args: {}
+  reports.getCustom:
+    args:
+      reference: example
+  reports.runCustom:
+    args:
+      reference: example
+  reports.getCustomTotals:
+    args:
+      reference: example
+  calls.list:
+    args: {}
+  calls.getTotals:
+    args: {}
+  calls.get:
+    args:
+      call_id: 25
+  calls.listNotes:
+    args:
+      call_id: 25
+  sms.listLogs:
+    args: {}
+  sms.getUnread:
+    args: {}
+  sms.listConversations:
+    args: {}
+  sms.getConversation:
+    args:
+      conversation_id: 25
+  sms.listMessages:
+    args:
+      conversation_id: 25
+  employees.list:
+    args: {}
+  employees.get:
+    args:
+      employee_id: 25
+  employees.listHourlyRates:
+    args:
+      employee_id: 25
+  purchaseOrders.get:
+    args:
+      po_id: 42690
+  purchaseOrders.update:
+    args:
+      po_id: 42690
+      notes: Deliver to the back door
+  purchaseOrders.setItems:
+    args:
+      po_id: 42690
+      items:
+      - id: 31
+        quantity: 5
+  purchaseOrders.delete:
+    args:
+      po_id: 42690
+  purchaseOrders.listOpenForSupplier:
+    args:
+      supplier_id: 138
+  purchaseOrders.updateStatus:
+    args:
+      status_id: 12
+      status_name: Ordered
+  purchaseOrders.deleteStatus:
+    args:
+      status_id: 12
+  appointments.list:
+    args: {}
+  appointments.create:
+    args:
+      summary:
+        firstName: Ana
+        lastName: Ruiz
+        mobile: '+14155550100'
+      devices:
+      - device: '1'
+        startTime: 2027-06-01 10:00
+        endTime: 2027-06-01 10:30
+  appointments.listDeviceOptions:
+    args: {}
+  appointments.listLocations:
+    args: {}
+  appointments.listRepairTypes:
+    args: {}
+  appointments.listServiceTypes:
+    args: {}
+  appointments.listTimeSlots:
+    args:
+      date: '2027-06-01'
+  devices.createBrand:
+    args:
+      name: Samsung
+  devices.createModel:
+    args:
+      manufacturerId: 2001
+      name: Galaxy S21
+  devices.list:
+    args: {}
+  employees.getShiftReport:
+    args: {}
+  employees.getPayrollReport:
+    args: {}
+  inventory.getOptions:
+    args: {}
+  products.create:
+    args:
+      name: iPhone 15 screen
+      cost_price: 60
+      price: 120
+  products.uploadImages:
+    args:
+      inventory_id: 12345
+      images:
+      - base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  tradeIns.create:
+    args:
+      summary:
+        customer_id: 123314
+      tradein:
+        item_name: OPPO F21 Pro 5G
+        imei: '433521235642122'
+        serial: '123121412312'
+        manufacturer: 12231
+        device: 44221
+        color: Black
+        size: 128 GB
+        network: ''
+        cond: Used
+        sku: '122124112412'
+        admin_notes: ''
+        retail_price: 520.0
+        cost_price: 480.0
+        tax_inclusive: 0
+        description: ''
+        condition_on_sale: ''
+  tradeIns.update:
+    args:
+      id: abc123
+      retail_price: 199
+  tradeIns.convertToProduct:
+    args:
+      type: 1
+      tradein_id: 12345
+  invoices.create:
+    args:
+      summary:
+        customer_id: '376'
+      items:
+      - product_id: '55852717'
+        quantity: '1'
+        price: '19.99'
+  invoices.getDueAmount:
+    args:
+      invoice_id: abc123
+  invoices.addPayment:
+    args:
+      invoice_id: abc123
+      amount: 50
+      method: Cash
+  devices.listNetworks:
+    args: {}
+  invoices.listPaymentMethods:
+    args: {}
+  customers.listReferralSources:
+    args: {}
+  devices.listCategories:
+    args: {}
+  reports.listTransactions:
+    args: {}
+  tickets.listStatuses:
+    args: {}
+  invoices.listTaxClasses:
+    args: {}
+  tickets.addNote:
+    args:
+      id: 2327
+      type: 0
+      note: Customer called
+  tickets.update:
+    args:
+      summary:
+        id: 2327
+        customer_id: 376
+        discount: 20.0
+        subtotal: 250.0
+        total_tax: 15.0
+        total: 145.0
+        ticket_tag_id: 12
+      devices:
+      - id: 3932
+        name: Mobile Repair
+        device: 1
+        gst: 50.0
+        price: 200.5
+        status: test updated
+        due_on: 1735689600
+        imei: '123456789012313'
+        repair_prod_id: '55852717'
+        additional_notes: Handle with care - premium screen
+        PreConditions:
+        - name: Power Button
+          result: 1
+        - name: Volume Button
+          result: 0
+        - name: Touch Functionality
+          result: 1
+        PostConditions:
+        - name: Power Button
+          result: 1
+        - name: Volume Button
+          result: 1
+        - name: Touch Functionality
+          result: 1
+        supplied:
+        - name: Battery
+          result: '1'
+        - name: Charger
+          result: '1'
+        - name: Sim Card
+          result: '1'
+        - name: Memory Card
+          result: '0'
+        repairProdItems:
+        - id: '19445611'
+          name: New device mob updated
+        - id: '7702241'
+          name: Mic Replacement updated
+        Parts:
+        - id: 604
+          product_id: 55844369
+          sku: '1055997'
+          name: test inventory part updated
+          price: 225.0
+          gst: 2.5
+          quantity: 100
+          is_special: 0
+          warranty: 10
+          status: Used (updated)
+        pre_image_urls:
+        - https://example.com/new-pre-image.jpg
+        post_image_urls: []
+  tickets.create:
+    args:
+      summary:
+        customer_id: '376'
+      devices:
+      - device: '1'
+        status: In Progress
+        price: 120
+  tickets.listTags:
+    args: {}
+  tickets.convertToInvoice:
+    args:
+      ticket_id: abc123
+  reports.getCashDrawer:
+    args: {}
+  tickets.sendEmail:
+    args:
+      ticketId: 12345
+      subject: Your repair order update
+      body: <p>Hi, your device repair is in progress. We will notify you when it is ready.</p>
+  tickets.sendSms:
+    args:
+      ticketId: 12345
+      content: 'Hi, your repair is ready for pickup. Order #TKT-001.'
+      mobile: '+1234567890'
+  tickets.uploadAttachment:
+    args:
+      ticket_id: 2222
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  tickets.getHistory:
+    args:
+      id: 25
+  tickets.listChanges:
+    args: {}
+  inventory.listChanges:
+    args: {}
+  inventory.listSuppliers:
+    args: {}

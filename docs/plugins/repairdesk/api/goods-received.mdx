@@ -1,0 +1,185 @@
+---
+title: "RepairDesk API: Goods Received"
+sidebarTitle: "Goods Received"
+description: "RepairDesk API reference for Goods Received: 3 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`goodsReceived.export`
+
+Get goods received notes as an Excel file.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.goodsReceived.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grn_id` | `string \| number` | No | Partial match on the GRN number. |
+| `po_id` | `string \| number` | No | Partial match on the PO number the GRN belongs to. |
+| `pb_id` | `string \| number` | No | Partial match on the purchase bill number. |
+| `supplier` | `number` | No | Supplier ID. |
+| `grn_created_dates` | `string[]` | No | Received date range: two dates, YYYY-MM-DD, from then to: grn_created_dates[]=2025-10-01&grn_created_dates[]=2025-10-31. |
+| `selectedIds` | `(string \| number)[]` | No | Export only these GRN IDs (up to 1000). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getFilters
+
+`goodsReceived.getFilters`
+
+Get the values the filters for goods received notes take.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.goodsReceived.getFilters({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  vendors?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    vendor_code?: string | number | null,
+    website?: string | number | null,
+    marketplace_name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`goodsReceived.list`
+
+List goods received notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.goodsReceived.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_column` | `grn_id \| po_id \| pb_id \| created_date \| amount` | No | Field to sort by: GRN number, PO number, purchase bill number, received date or total. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `grn_id` | `string \| number` | No | Partial match on the GRN number. |
+| `po_id` | `string \| number` | No | Partial match on the PO number the GRN belongs to. |
+| `pb_id` | `string \| number` | No | Partial match on the purchase bill number. |
+| `supplier` | `number` | No | Supplier ID. |
+| `grn_created_dates` | `string[]` | No | Received date range: two dates, YYYY-MM-DD, from then to: grn_created_dates[]=2025-10-01&grn_created_dates[]=2025-10-31. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  lastPage?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  records?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    po_id?: string | number | null,
+    po_order_id?: string | number | null,
+    vendor?: number | string | null,
+    received_by?: number | string | null,
+    employee_id?: string | number | null,
+    subtotal?: string | number | null,
+    total_tax?: string | number | null,
+    total?: string | number | null,
+    shipping_cost?: string | number | null,
+    notes?: string | number | null,
+    received_date?: string | number | null,
+    date?: string | number | null,
+    pb_id?: string | number | null,
+    pb_createdate?: string | number | null,
+    pb_createdby?: string | number | null,
+    is_qbo?: number | string | null,
+    qbo_id?: string | number | null,
+    is_xero?: number | string | null,
+    xero_id?: string | number | null,
+    names?: string | number | null,
+    items?: {
+      product_id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null,
+      received_quantity?: number | string | null,
+      serialize?: number | string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

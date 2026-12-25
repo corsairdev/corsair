@@ -1,0 +1,873 @@
+---
+title: "RepairDesk API: Invoices"
+sidebarTitle: "Invoices"
+description: "RepairDesk API reference for Invoices: 13 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPayment
+
+`invoices.addPayment`
+
+Record a payment on an invoice. The amount counts as received. method is a name from invoices.listPaymentMethods.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.invoices.addPayment({ invoice_id: 'abc123', amount: 50, method: 'Cash' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string \| number` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `method` | `string` | Yes | — |
+| `notes` | `string` | No | — |
+| `payment_date` | `number` | No | — |
+| `transaction_id` | `string \| number` | No | — |
+| `type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## countImported
+
+`invoices.countImported`
+
+Count how many of these order ids are invoices already.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.invoices.countImported({
+	order_ids: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Create an invoice for a customer. It counts in the books of the store. The store can have texts and emails set up that go to the customer by themselves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.invoices.create({
+	summary: { customer_id: '376' },
+	items: [{ product_id: '55852717', quantity: '1', price: '19.99' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object` | No | — |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  customer_id?: string | number,
+  due_on?: string,
+  created_date?: string
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  product_id?: string | number,
+  sku?: string,
+  name?: string,
+  quantity?: string,
+  description?: string,
+  notes?: string,
+  line_discount?: string,
+  price?: string,
+  gst?: string,
+  taxclass?: string,
+  serials?: JsonValue[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  customer_id?: string | number | null,
+  GiftCardList?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get one invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.invoices.get({ invoice_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  customer?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  employee_id?: string | number | null,
+  employee_name?: string | number | null,
+  ticket_id?: string | number | null,
+  subtotal?: string | number | null,
+  discount?: string | number | null,
+  discount_reason?: string | number | null,
+  total_tax?: string | number | null,
+  total?: string | number | null,
+  amount_paid?: string | number | null,
+  amount_due?: string | number | null,
+  payment_status?: string | number | null,
+  order_date?: string | number | null,
+  due_date?: string | number | null,
+  po_so?: string | number | null,
+  notes?: string | number | null,
+  footer?: string | number | null,
+  is_refunded?: boolean | number | string | null,
+  refund_for?: number | string | null,
+  is_deposit_invoice?: boolean | number | string | null,
+  is_recurring?: boolean | number | string | null,
+  subscription_id?: string | number | null,
+  transfer_order_id?: string | number | null,
+  items?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    product_type?: number | string | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    item_code?: string | number | null,
+    imei?: string | number | null,
+    serials?: string | number | null,
+    quantity?: number | string | null,
+    price?: string | number | null,
+    original_price?: string | number | null,
+    line_discount?: string | number | null,
+    line_discount_reason?: string | number | null,
+    tax_class?: number | string | null,
+    tax_class_2?: number | string | null,
+    tax?: string | number | null,
+    tax_2?: string | number | null,
+    tax_inclusive?: boolean | number | string | null,
+    warranty?: string | number | null,
+    warranty_timeframe?: string | number | null,
+    ticket_item_id?: string | number | null,
+    is_refunded?: boolean | number | string | null,
+    notes?: string | number | null
+  }[] | null,
+  payments?: {
+    id?: string | number | null,
+    method?: string | number | null,
+    method_id?: string | number | null,
+    amount?: string | number | null,
+    change?: string | number | null,
+    tip?: string | number | null,
+    surcharge?: string | number | null,
+    reference?: string | number | null,
+    card_brand?: string | number | null,
+    notes?: string | number | null,
+    employee_id?: string | number | null,
+    payment_date?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDueAmount
+
+`invoices.getDueAmount`
+
+Get what is still due on an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.invoices.getDueAmount({ invoice_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount_due?: string | number | null,
+  is_paid?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilters
+
+`invoices.getFilters`
+
+Get the values the invoice filters take.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.invoices.getFilters({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stores?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  employees?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  customer_groups?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  ticket_statuses?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  bill_payment_networks?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  bill_payment_providers?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  subscription_plans?: {
+    label?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  coupon_codes?: (string | number)[] | null,
+  payment_statuses?: {
+    label?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  product_types?: {
+    label?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  is_recurring_enabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotals
+
+`invoices.getTotals`
+
+Get the totals of the invoices that match a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.invoices.getTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | No | Partial match on the order id. |
+| `keyword` | `string` | No | Matches order id, customer, item names and more. |
+| `customer_name` | `string` | No | Partial match on the customer name. |
+| `customer_email` | `string` | No | — |
+| `mobile` | `string` | No | Customer mobile. |
+| `organization` | `string` | No | Customer organisation. |
+| `invoice_dates` | `string[]` | No | Order date range, YYYY-MM-DD, from then to: invoice_dates[]=2025-10-01&invoice_dates[]=2025-10-31. |
+| `date_preset` | `today \| yesterday \| seven \| this \| last \| year` | No | Order date preset; ignored when invoice_dates is given. |
+| `payment_status` | `(0 \| 1 \| 2 \| 3 \| 4)[]` | No | Payment status: 0 paid, 1 unpaid, 2 partial, 3 overpaid, 4 refunded. |
+| `customer_group_id` | `(string \| number)[]` | No | Customer group ids. |
+| `employee_id` | `(string \| number)[]` | No | Ids of the employees who created the invoices. |
+| `has_ticket` | `0 \| 1` | No | 1 lists invoices with a ticket, 0 those without. |
+| `subscription_id` | `string \| number` | No | Id of the subscription. |
+| `is_deposit_invoice` | `0 \| 1` | No | 1 lists deposit invoices only. |
+| `is_unsaved` | `0 \| 1` | No | 1 lists unsaved (draft) invoices instead of saved ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_sales?: number | string | null,
+  total_sales_without_tax?: number | string | null,
+  total_invoices?: number | string | null,
+  total_tax?: number | string | null,
+  total_refunds?: number | string | null,
+  total_number_of_refunds?: number | string | null,
+  account_receivable?: number | string | null,
+  total_account_receivable?: number | string | null,
+  total_tips?: number | string | null,
+  total_paid_invoices?: number | string | null,
+  total_unpaid_invoices?: number | string | null,
+  total_partial?: number | string | null,
+  total_tax_payable_amount?: number | string | null,
+  total_non_tax_payable_amount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List or filter invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `id \| order_id \| total \| deleted_date` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `order_id` | `string \| number` | No | Partial match on the order id. |
+| `keyword` | `string` | No | Matches order id, customer, item names and more. |
+| `customer_name` | `string` | No | Partial match on the customer name. |
+| `customer_email` | `string` | No | — |
+| `mobile` | `string` | No | Customer mobile. |
+| `organization` | `string` | No | Customer organisation. |
+| `invoice_dates` | `string[]` | No | Order date range, YYYY-MM-DD, from then to: invoice_dates[]=2025-10-01&invoice_dates[]=2025-10-31. |
+| `date_preset` | `today \| yesterday \| seven \| this \| last \| year` | No | Order date preset; ignored when invoice_dates is given. |
+| `payment_status` | `(0 \| 1 \| 2 \| 3 \| 4)[]` | No | Payment status: 0 paid, 1 unpaid, 2 partial, 3 overpaid, 4 refunded. |
+| `customer_group_id` | `(string \| number)[]` | No | Customer group ids. |
+| `employee_id` | `(string \| number)[]` | No | Ids of the employees who created the invoices. |
+| `has_ticket` | `0 \| 1` | No | 1 lists invoices with a ticket, 0 those without. |
+| `subscription_id` | `string \| number` | No | Id of the subscription. |
+| `is_deposit_invoice` | `0 \| 1` | No | 1 lists deposit invoices only. |
+| `is_unsaved` | `0 \| 1` | No | 1 lists unsaved (draft) invoices instead of saved ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    customer_id?: string | number | null,
+    customer_name?: string | number | null,
+    organization?: string | number | null,
+    mobile?: string | number | null,
+    customer_group?: string | number | null,
+    store_name?: string | number | null,
+    ticket_id?: string | number | null,
+    ticket_order_id?: string | number | null,
+    subtotal?: string | number | null,
+    discount?: string | number | null,
+    total_tax?: string | number | null,
+    total?: string | number | null,
+    amount_paid?: string | number | null,
+    amount_due?: string | number | null,
+    payment_status?: string | number | null,
+    payment_count?: number | string | null,
+    last_payment_date?: string | number | null,
+    order_date?: string | number | null,
+    due_date?: string | number | null,
+    deleted_date?: string | number | null,
+    po_so?: string | number | null,
+    is_refunded?: boolean | number | string | null,
+    refund_for?: number | string | null,
+    is_deposit_invoice?: boolean | number | string | null,
+    is_recurring?: boolean | number | string | null,
+    subscription_id?: string | number | null,
+    transfer_order_id?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`invoices.listDeleted`
+
+List deleted invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.invoices.listDeleted({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_dates` | `string[]` | No | Deletion date range, YYYY-MM-DD, from then to: deleted_dates[]=2025-10-01&deleted_dates[]=2025-10-31. |
+| `sort_column` | `id \| order_id \| total \| deleted_date` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `order_id` | `string \| number` | No | Partial match on the order id. |
+| `keyword` | `string` | No | Matches order id, customer, item names and more. |
+| `customer_name` | `string` | No | Partial match on the customer name. |
+| `customer_email` | `string` | No | — |
+| `mobile` | `string` | No | Customer mobile. |
+| `organization` | `string` | No | Customer organisation. |
+| `invoice_dates` | `string[]` | No | Order date range, YYYY-MM-DD, from then to: invoice_dates[]=2025-10-01&invoice_dates[]=2025-10-31. |
+| `date_preset` | `today \| yesterday \| seven \| this \| last \| year` | No | Order date preset; ignored when invoice_dates is given. |
+| `payment_status` | `(0 \| 1 \| 2 \| 3 \| 4)[]` | No | Payment status: 0 paid, 1 unpaid, 2 partial, 3 overpaid, 4 refunded. |
+| `customer_group_id` | `(string \| number)[]` | No | Customer group ids. |
+| `employee_id` | `(string \| number)[]` | No | Ids of the employees who created the invoices. |
+| `has_ticket` | `0 \| 1` | No | 1 lists invoices with a ticket, 0 those without. |
+| `subscription_id` | `string \| number` | No | Id of the subscription. |
+| `is_deposit_invoice` | `0 \| 1` | No | 1 lists deposit invoices only. |
+| `is_unsaved` | `0 \| 1` | No | 1 lists unsaved (draft) invoices instead of saved ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    customer_id?: string | number | null,
+    customer_name?: string | number | null,
+    organization?: string | number | null,
+    mobile?: string | number | null,
+    customer_group?: string | number | null,
+    store_name?: string | number | null,
+    ticket_id?: string | number | null,
+    ticket_order_id?: string | number | null,
+    subtotal?: string | number | null,
+    discount?: string | number | null,
+    total_tax?: string | number | null,
+    total?: string | number | null,
+    amount_paid?: string | number | null,
+    amount_due?: string | number | null,
+    payment_status?: string | number | null,
+    payment_count?: number | string | null,
+    last_payment_date?: string | number | null,
+    order_date?: string | number | null,
+    due_date?: string | number | null,
+    deleted_date?: string | number | null,
+    po_so?: string | number | null,
+    is_refunded?: boolean | number | string | null,
+    refund_for?: number | string | null,
+    is_deposit_invoice?: boolean | number | string | null,
+    is_recurring?: boolean | number | string | null,
+    subscription_id?: string | number | null,
+    transfer_order_id?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentMethods
+
+`invoices.listPaymentMethods`
+
+List payment methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.invoices.listPaymentMethods({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  is_accumulative?: number | string | null,
+  type?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  token?: string | number | null,
+  merchant_id?: string | number | null,
+  default_location_id?: string | number | null,
+  payment_type?: string | number | null,
+  Currency?: string | number | null,
+  publish_key?: string | number | null,
+  environment?: string | number | null,
+  is_show_on_checkout?: number | string | null,
+  TerminalName?: string | number | null,
+  ApiKey?: string | number | null,
+  BerearToken?: string | number | null,
+  SignatureKey?: string | number | null,
+  collectTicketSignature?: number | string | null,
+  collectInvoiceSignature?: number | string | null,
+  TicketTittle?: string | number | null,
+  TicketTerms?: string | number | null,
+  InvoiceTittle?: string | number | null,
+  InvoiceTerms?: string | number | null,
+  Tipping?: number | string | null,
+  multipleTerminal?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaxClasses
+
+`invoices.listTaxClasses`
+
+List tax classes.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.invoices.listTaxClasses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  tax_class?: string | number | null,
+  tax_percent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`invoices.restore`
+
+Take a deleted invoice out of the recycle bin.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.invoices.restore({ invoice_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  restored_ids?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreMany
+
+`invoices.restoreMany`
+
+Take several deleted invoices out of the recycle bin.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.invoices.restoreMany({
+	ids: [4711],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  restored_ids?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

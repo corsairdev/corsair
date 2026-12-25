@@ -1,0 +1,973 @@
+---
+title: "RepairDesk API: Trade Ins"
+sidebarTitle: "Trade Ins"
+description: "RepairDesk API reference for Trade Ins: 16 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkSerial
+
+`tradeIns.checkSerial`
+
+Check whether an IMEI or serial number is used once.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tradeIns.checkSerial({ trade_in_id: 25, type: 'imei', value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trade_in_id` | `string \| number` | Yes | — |
+| `type` | `imei \| serial` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  is_unique?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## convertToProduct
+
+`tradeIns.convertToProduct`
+
+Turn a trade-in into stock. type 1 makes a new product; 2, 3 and 4 add it to an existing one, which product_id names.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.tradeIns.convertToProduct({ type: 1, tradein_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `1 \| 2 \| 3 \| 4` | Yes | How to convert the trade-in: 1 = create a new serialized item, 2 = add to an existing serialized item, 3 = create a new non-serialized item, 4 = add to an existing non-serialized item |
+| `tradein_id` | `string \| number` | Yes | ID of the trade-in item to convert |
+| `product_id` | `string \| number` | No | ID of the existing inventory item to add to. Required when type is 2 or 4. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_no?: string | number | null,
+  tradein_id?: string | number | null,
+  type?: number | string | null,
+  is_serialize?: number | string | null,
+  serial?: string | number | null,
+  sale_status?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tradeIns.create`
+
+Record devices bought from a customer. It makes a purchase in the books of the store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.tradeIns.create({
+	summary: { customer_id: 123314 },
+	tradein: {
+		item_name: 'OPPO F21 Pro 5G',
+		imei: '433521235642122',
+		serial: '123121412312',
+		manufacturer: 12231,
+		device: 44221,
+		color: 'Black',
+		size: '128 GB',
+		network: '',
+		cond: 'Used',
+		sku: '122124112412',
+		admin_notes: '',
+		retail_price: 520,
+		cost_price: 480,
+		tax_inclusive: 0,
+		description: '',
+		condition_on_sale: '',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object` | Yes | — |
+| `tradein` | `object \| object[]` | Yes | Single trade-in object, or an array of trade-in objects for multiple items under one transaction |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  customer_id?: string | number,
+  subtotal?: number
+}
+```
+</Accordion>
+
+<Accordion title="tradein full type">
+
+```text
+{
+  item_name?: string,
+  imei?: string,
+  serial?: string,
+  manufacturer?: number,
+  device?: number,
+  color?: string,
+  size?: string,
+  network?: string,
+  cond?: string,
+  sku?: string,
+  admin_notes?: string,
+  retail_price?: number,
+  cost_price?: number,
+  tax_inclusive?: number,
+  description?: string,
+  condition_on_sale?: string
+} | {
+  item_name?: string,
+  imei?: string,
+  serial?: string,
+  manufacturer?: number,
+  device?: number,
+  color?: string,
+  size?: string,
+  network?: string,
+  cond?: string,
+  sku?: string,
+  admin_notes?: string,
+  retail_price?: number,
+  cost_price?: number,
+  tax_inclusive?: number,
+  description?: string,
+  condition_on_sale?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusCode?: number | string | null,
+  message?: string | number | null,
+  data?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    transaction_id?: string | number | null,
+    inv_id?: string | number | null,
+    imei?: string | number | null,
+    item_id?: string | number | null,
+    price?: string | number | null,
+    description?: string | number | null
+  } | null
+} | {
+  success?: boolean | number | string | null,
+  statusCode?: number | string | null,
+  message?: string | number | null,
+  data?: {
+    id?: string | number | null,
+    transaction_id?: string | number | null,
+    items?: Record<string, {
+      errors?: JsonValue | null,
+      data?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        sku?: string | number | null,
+        transaction_id?: string | number | null,
+        inv_id?: string | number | null,
+        imei?: string | number | null,
+        item_id?: string | number | null,
+        price?: string | number | null,
+        description?: string | number | null
+      } | JsonValue[] | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createStatus
+
+`tradeIns.createStatus`
+
+Add a trade-in status.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tradeIns.createStatus({ ss_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ss_name` | `string` | Yes | — |
+| `ss_color` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_default?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tradeIns.delete`
+
+Delete a trade-in.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.tradeIns.delete({ trade_in_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trade_in_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteStatus
+
+`tradeIns.deleteStatus`
+
+Delete a trade-in status that no trade-in has.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.tradeIns.deleteStatus({ status_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilters
+
+`tradeIns.getFilters`
+
+Get the statuses, sizes, colors and more of trade-ins.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tradeIns.getFilters({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  statuses?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    is_active?: boolean | number | string | null,
+    is_default?: boolean | number | string | null
+  }[] | null,
+  sizes?: (string | number)[] | null,
+  colors?: (string | number)[] | null,
+  networks?: (string | number)[] | null,
+  conditions_on_purchase?: (string | number)[] | null,
+  conditions_on_sale?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotals
+
+`tradeIns.getTotals`
+
+Get the totals of the trade-ins that match a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tradeIns.getTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_no` | `string` | No | Partial match on the item number. |
+| `name` | `string` | No | Partial match on the name. |
+| `transaction_id` | `string \| number` | No | The trade-in transaction ID. |
+| `serial_no` | `string` | No | Partial match on the serial. |
+| `imei` | `string` | No | Partial match on the IMEI. |
+| `sku` | `string` | No | Partial match on the SKU. |
+| `size` | `string` | No | — |
+| `color` | `string` | No | — |
+| `network` | `string` | No | — |
+| `condition_on_purchase` | `string` | No | — |
+| `condition_on_sale` | `string` | No | — |
+| `status` | `string` | No | A trade-in status name (see the trade-in metadata). |
+| `manufacturer` | `number[]` | No | Manufacturer IDs: manufacturer[]=1&manufacturer[]=2. |
+| `device` | `number[]` | No | Device IDs: device[]=1&device[]=2. |
+| `employee` | `number[]` | No | Employee IDs who took the trade-in in. |
+| `seller` | `number` | No | Customer ID of the seller. |
+| `buyer` | `number` | No | Customer ID of the buyer. |
+| `from_date` | `string` | No | Purchased on or after (YYYY-MM-DD). |
+| `to_date` | `string` | No | Purchased on or before (YYYY-MM-DD). |
+| `last_status_update_from` | `string` | No | Status last changed on or after (YYYY-MM-DD). |
+| `last_status_update_to` | `string` | No | Status last changed on or before (YYYY-MM-DD). |
+| `additional_fields` | `string` | No | Matches a custom field value. |
+| `hide_sold` | `0 \| 1` | No | 1 hides sold trade-ins. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_sold?: number | string | null,
+  total_in_stock?: number | string | null,
+  total_pending_refurb?: number | string | null,
+  total_pending_purchase?: number | string | null,
+  total_transferred?: number | string | null,
+  total_leads?: number | string | null,
+  total_active_leads?: number | string | null,
+  total_won_leads?: number | string | null,
+  total_lost_leads?: number | string | null,
+  most_profitable?: {
+    name?: string | number | null,
+    profit?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tradeIns.list`
+
+List or filter trade-ins.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tradeIns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `id \| name \| retail_price \| cost_price \| last_status_update` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `item_no` | `string` | No | Partial match on the item number. |
+| `name` | `string` | No | Partial match on the name. |
+| `transaction_id` | `string \| number` | No | The trade-in transaction ID. |
+| `serial_no` | `string` | No | Partial match on the serial. |
+| `imei` | `string` | No | Partial match on the IMEI. |
+| `sku` | `string` | No | Partial match on the SKU. |
+| `size` | `string` | No | — |
+| `color` | `string` | No | — |
+| `network` | `string` | No | — |
+| `condition_on_purchase` | `string` | No | — |
+| `condition_on_sale` | `string` | No | — |
+| `status` | `string` | No | A trade-in status name (see the trade-in metadata). |
+| `manufacturer` | `number[]` | No | Manufacturer IDs: manufacturer[]=1&manufacturer[]=2. |
+| `device` | `number[]` | No | Device IDs: device[]=1&device[]=2. |
+| `employee` | `number[]` | No | Employee IDs who took the trade-in in. |
+| `seller` | `number` | No | Customer ID of the seller. |
+| `buyer` | `number` | No | Customer ID of the buyer. |
+| `from_date` | `string` | No | Purchased on or after (YYYY-MM-DD). |
+| `to_date` | `string` | No | Purchased on or before (YYYY-MM-DD). |
+| `last_status_update_from` | `string` | No | Status last changed on or after (YYYY-MM-DD). |
+| `last_status_update_to` | `string` | No | Status last changed on or before (YYYY-MM-DD). |
+| `additional_fields` | `string` | No | Matches a custom field value. |
+| `hide_sold` | `0 \| 1` | No | 1 hides sold trade-ins. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    item_no?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    imei?: string | number | null,
+    serial?: string | number | null,
+    manufacturer_id?: string | number | null,
+    device_id?: string | number | null,
+    color?: string | number | null,
+    network?: string | number | null,
+    size?: string | number | null,
+    condition_on_purchase?: string | number | null,
+    condition_on_sale?: string | number | null,
+    sale_status?: string | number | null,
+    transaction_id?: string | number | null,
+    transaction_status?: string | number | null,
+    purchase_date?: string | number | null,
+    sold_date?: string | number | null,
+    cost_price?: string | number | null,
+    retail_price?: string | number | null,
+    refurb_cost?: string | number | null,
+    is_from_widget?: boolean | number | string | null,
+    additional_details?: string | number | null,
+    last_status_update?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`tradeIns.listStatuses`
+
+List trade-in statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.tradeIns.listStatuses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_column` | `string` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    is_active?: boolean | number | string | null,
+    is_default?: boolean | number | string | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markInStock
+
+`tradeIns.markInStock`
+
+Mark a trade-in as in stock.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tradeIns.markInStock({ trade_in_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trade_in_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetSold
+
+`tradeIns.resetSold`
+
+Put a sold trade-in back in stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.tradeIns.resetSold({ trade_in_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trade_in_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  selected?: number | string | null,
+  updated?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetSoldMany
+
+`tradeIns.resetSoldMany`
+
+Put several sold trade-ins back in stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.tradeIns.resetSoldMany({
+	ids: [4711],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  selected?: number | string | null,
+  updated?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`tradeIns.setStatus`
+
+Set the status of a trade-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tradeIns.setStatus({ trade_in_id: 25, sale_status: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trade_in_id` | `string \| number` | Yes | — |
+| `sale_status` | `string` | Yes | A trade-in status name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tradeIns.update`
+
+Change a trade-in. Send every value you want to keep, because RepairDesk does not say what happens to those left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.tradeIns.update({ id: 'abc123', retail_price: 199 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Trade-in item ID. This is inv_id from the create trade-in response. |
+| `item_name` | `string` | No | The name of the item |
+| `imei` | `string` | No | — |
+| `serial` | `string` | No | — |
+| `manufacturer` | `number` | No | — |
+| `device` | `number` | No | — |
+| `color` | `string` | No | — |
+| `size` | `string` | No | — |
+| `network` | `string` | No | — |
+| `cond` | `string` | No | — |
+| `sku` | `string` | No | — |
+| `admin_notes` | `string` | No | — |
+| `retail_price` | `number` | No | — |
+| `cost_price` | `number` | No | — |
+| `tax_inclusive` | `number` | No | — |
+| `status` | `string` | No | — |
+| `description` | `string` | No | — |
+| `condition_on_sale` | `string` | No | — |
+| `payment_method` | `string` | No | Payment method of the trade-in purchase (plain text, max 30 characters). Shared by every item bought in the same transaction. |
+| `employee_id` | `string \| number` | No | Employee who made the purchase; must be an active employee of the business, otherwise statusCode 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null,
+  price?: string | number | null,
+  description?: string | number | null,
+  symbol_total?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`tradeIns.updateStatus`
+
+Change a trade-in status you added.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.tradeIns.updateStatus({ status_id: 25, ss_name: 'In repair' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `string \| number` | Yes | — |
+| `is_active` | `number` | No | — |
+| `ss_name` | `string` | No | — |
+| `ss_color` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
