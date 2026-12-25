@@ -34,12 +34,10 @@ it('lists broader terms as ancestors and narrower ones as descendants', async ()
 });
 
 it('waits as long as Ensembl asks, also when it sends a fraction', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(
-			async () =>
-				new Response('{}', { status: 429, headers: { 'retry-after': '90.5' } }),
-		);
+	jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response('{}', { status: 429, headers: { 'retry-after': '90.5' } }),
+	);
 	await expect(
 		ontologies.listAncestors({ id: 'GO:0005667' }),
 	).rejects.toMatchObject({ status: 429, retryAfter: 90_500 });
@@ -54,16 +52,16 @@ it('asks the older genome on its own server', async () => {
 	expect(url().host).toBe('rest.ensembl.org');
 });
 
-it('sends switches as 1 or 0, and scores under their own names', async () => {
+it('sends switches as 1 or 0, and AlphaMissense under its own name', async () => {
 	reply('[]');
 	await variants.predictById({
 		species: 'human',
 		ids: ['rs7412'],
 		alpha_missense: true,
-		splice_ai: true,
+		variant_class: true,
 		pick: false,
 	});
-	expect(url().search).toBe('?AlphaMissense=1&SpliceAI=1');
+	expect(url().search).toBe('?variant_class=1&AlphaMissense=1');
 	reply('{"id":"ENSG00000157764"}');
 	await genes.lookup({ id: 'ENSG00000157764', expand: false });
 	expect(url().search).toBe('?expand=0');

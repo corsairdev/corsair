@@ -7,9 +7,11 @@ readmeAuthLine: "Public access. No credentials are required."
 overviewNote: |
   [Ensembl](https://www.ensembl.org/) holds the genomes of humans and thousands of other animals, plants, fungi and microbes, with their genes, variants and the relations between them. The plugin covers its [REST API](https://rest.ensembl.org/). No account or key is needed.
 
-  Start with `genes.findBySymbol` to turn a gene name into an Ensembl ID, then use the ID in `sequences.get`, `homology.listByGene` or `genes.listPhenotypes`. The `variants.predict` operations take HGVS names, known IDs or positions, and say what a variant does to each transcript. These are research data and not medical advice. The makers of CADD, REVEL and SpliceAI allow free use of their scores for non-commercial work only.
+  Start with `genes.findBySymbol` to turn a gene name into an Ensembl ID, then use the ID in `sequences.get`, `homology.listByGene` or `genes.listPhenotypes`. The `variants.predict` operations take HGVS names, known IDs or positions, and say what a variant does to each transcript. These are research data and not medical advice. `alpha_missense` adds the AlphaMissense scores of Google DeepMind, which are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-  Human positions are on GRCh38. Operations with an `assembly` input can also ask GRCh37, and `coordinates.convertAssembly` converts between them. Species go by a name such as `homo_sapiens` or an alias such as `human`.
+  Human positions are on GRCh38. Operations with an `assembly` input can also ask GRCh37, and `coordinates.convertAssembly` converts between them. Ensembl does not notice a position from the other genome, so check where yours comes from. `variants.predictByPosition` compares the reference allele and lists the ones that differ. Species go by a name such as `homo_sapiens` or an alias such as `human`.
+
+  Lists are in `results`. A `note` says why a list may be empty, and operations that take many IDs name the ones without an answer in `missing`.
 
   Ensembl allows 55,000 requests an hour for each IP address, and answers 429 with a wait time after that. The data is open. EMBL-EBI [expects attribution](https://www.ebi.ac.uk/about/terms-of-use/), and Ensembl says [how to cite it](https://www.ensembl.org/info/about/publications.html).
 examples:
@@ -79,7 +81,7 @@ apiExamples:
   variants.predictById:
     args: {"species": "human", "ids": ["rs56116432"]}
   variants.predictByPosition:
-    args: {"species": "homo_sapiens", "variants": ["21 26960070 rs116645811 G A . . ."]}
+    args: {"species": "homo_sapiens", "variants": ["21 25587758 rs116645811 G A"]}
   linkage.listAround:
     args: {"species": "human", "id": "rs1042779", "population": "1000GENOMES:phase_3:KHV", "window_size": 50, "r2": 0.85}
   linkage.getPair:

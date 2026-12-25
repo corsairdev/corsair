@@ -2,7 +2,7 @@
 const known: [RegExp, string][] = [
 	[
 		/species/i,
-		'The species was not recognised. species.list has the names, such as homo_sapiens.',
+		'The species was not recognised. species.list has the names, such as homo_sapiens. With assembly GRCh37 only human works.',
 	],
 	[
 		/greater than the maximum|maximum (?:allowed|length)|too (?:large|long|many)/i,
@@ -14,7 +14,7 @@ const known: [RegExp, string][] = [
 	],
 	[
 		/not found|no valid lookup|cannot find|can not find|no \w+ found/i,
-		'Nothing was found under that name or ID. Check the spelling and the species.',
+		'Nothing was found under that name or ID. Check the spelling and the species, leave out the version at the end of an ID, and use genes.findByReference for a synonym.',
 	],
 ];
 

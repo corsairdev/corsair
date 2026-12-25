@@ -1,4 +1,5 @@
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import { explain } from './errors';
 
 type QueryValue = string | number | boolean | undefined;
@@ -10,7 +11,12 @@ export type Request = {
 	query?: Record<string, QueryValue | string[]>;
 	/** A list of IDs or names. It only reads. */
 	body?: object;
+	/** Puts the reply under this name, so that there is room for what it leaves out. */
+	wrap?: string;
+	/** The bases that each variant expects in the genome. */
+	check?: Reference[];
 };
+type Reference = { variant: string; place: string; bases: string };
 
 const base = 'https://rest.ensembl.org';
 const olderBase = 'https://grch37.rest.ensembl.org';
@@ -51,8 +57,52 @@ async function read(response: Response) {
 	return Buffer.concat(chunks);
 }
 
+const Sequences = z
+	.looseObject({ query: z.string(), seq: z.string() })
+	.array();
+
+/** Ensembl predicts an effect even when the reference allele is not in the genome. This finds those variants. */
+async function wrongReferences(asked: Request, references: Reference[]) {
+	const path = asked.path.replace(/^\/vep\/([^/]+)\/region$/, '/sequence/region/$1');
+	const wrong: string[] = [];
+	// One call takes 50 places.
+	for (let i = 0; i < references.length; i += 50) {
+		const some = references.slice(i, i + 50);
+		const regions = [...new Set(some.map(({ place }) => place))];
+		const { assembly } = asked;
+		const found = Sequences.safeParse(
+			await send({ path, assembly, body: { regions } }),
+		);
+		if (!found.success)
+			throw new Error('Ensembl sent an unexpected reply at sequence.');
+		const bases = new Map(found.data.map(({ query, seq }) => [query, seq.toUpperCase()]));
+		for (const one of some) {
+			const real = bases.get(one.place);
+			// A place without bases in the reply does not exist, and the predictor leaves it out itself.
+			if (real !== undefined && real !== one.bases) wrong.push(one.variant);
+		}
+	}
+	return wrong;
+}
+
 // The reply can be any JSON. Each operation checks it with its own output schema.
-export async function request({
+export async function request(asked: Request): Promise<unknown> {
+	const { wrap, check, ...rest } = asked;
+	if (!check || !wrap) {
+		const reply = await send(rest);
+		return wrap ? { [wrap]: reply } : reply;
+	}
+	const wrong = await wrongReferences(rest, check);
+	const variants = check
+		.map(({ variant }) => variant)
+		.filter((variant) => !wrong.includes(variant));
+	return {
+		[wrap]: variants.length ? await send({ ...rest, body: { variants } }) : [],
+		wrong_reference: wrong,
+	};
+}
+
+async function send({
 	path,
 	assembly,
 	query = {},
@@ -68,6 +118,7 @@ export async function request({
 					String(typeof one === 'boolean' ? Number(one) : one),
 				);
 	const method = body ? 'POST' : 'GET';
+	const signal = AbortSignal.timeout(60_000);
 	let response: Response;
 	let bytes: Buffer;
 	try {
@@ -81,11 +132,13 @@ export async function request({
 			},
 			credentials: 'omit',
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal,
 		});
 		bytes = await read(response);
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
+		if (signal.aborted)
+			throw new Error('Ensembl did not answer within 60 seconds. Ask for a smaller region, fewer IDs or a more exact term.');
 		throw new Error('Could not reach Ensembl. Try again in a moment.');
 	}
 	if (!response.ok) {

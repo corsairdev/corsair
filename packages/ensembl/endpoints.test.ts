@@ -12,14 +12,16 @@ type Wire = {
 	body?: object;
 	headers?: Record<string, string>;
 	reply: unknown;
+	/** What the call before it answers, where the plugin checks something first. */
+	first?: unknown;
+	/** How many requests it takes, when it is more than one. */
+	calls?: number;
 	/** Only where the plugin adds to the reply. */
 	result?: unknown;
 };
 // Real replies of the public API, with long lists cut short. `unknown` because each one has its operation's own shape.
 const wire: Record<Operation, Wire> = require('./wire.json');
-const docs: {
-	apiExamples: Record<string, { args: object }>;
-} = require('./plugin-docs.yaml');
+const docs: { apiExamples: Record<string, { args: object }> } = require('./plugin-docs.yaml');
 const operations = Object.keys(wire) as Operation[];
 
 const plugin = ensembl({ permissions: { mode: 'open' } });
@@ -50,11 +52,16 @@ it('has a recorded reply and a documented example for every operation', () => {
 describe.each(operations)('%s', (id) => {
 	it('calls the documented address and returns the whole reply', async () => {
 		const sent = reply(wire[id].reply, { headers: wire[id].headers });
+		const { first } = wire[id];
+		if (first)
+			sent.mockImplementationOnce(
+				async () => new Response(JSON.stringify(first)),
+			);
 		await expect(call(id, wire[id].args)).resolves.toEqual(
 			wire[id].result ?? wire[id].reply,
 		);
-		expect(sent).toHaveBeenCalledTimes(1);
-		const [url, init] = sent.mock.calls[0] ?? [];
+		expect(sent).toHaveBeenCalledTimes(wire[id].calls ?? 1);
+		const [url, init] = sent.mock.lastCall ?? [];
 		expect(String(url)).toBe(wire[id].url);
 		const { body } = wire[id];
 		expect(init).toMatchObject({
@@ -64,9 +71,7 @@ describe.each(operations)('%s', (id) => {
 		expect(init?.body && JSON.parse(String(init.body))).toEqual(body);
 		const headers = new Headers(init?.headers);
 		expect(headers.get('accept')).toBe(wire[id].accept ?? 'application/json');
-		expect(headers.get('user-agent')).toBe(
-			'Corsair-Ensembl/0.1.0 (+https://corsair.dev)',
-		);
+		expect(headers.get('user-agent')).toBe('Corsair-Ensembl/0.1.0 (+https://corsair.dev)');
 	});
 	it('takes its documented example and refuses unknown inputs', () => {
 		const { input } = ensemblEndpointSchemas[id];
@@ -95,10 +100,7 @@ describe('failures', () => {
 		const error = (seconds: string) => {
 			reply('', { status: 429, headers: { 'Retry-After': seconds } });
 			const [group = '', action = ''] = id.split('.');
-			const run = Reflect.get(
-				Reflect.get(plugin.endpoints ?? {}, group),
-				action,
-			);
+			const run = Reflect.get(Reflect.get(plugin.endpoints ?? {}, group), action);
 			return run({}, args).catch((e: Error) => e);
 		};
 		const { handler, match } = errorHandlers.RATE_LIMIT_ERROR;
@@ -115,6 +117,11 @@ describe('failures', () => {
 		await expect(call(id, args)).rejects.toThrow('not valid JSON');
 		jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('secret'));
 		await expect(call(id, args)).rejects.toThrow('Could not reach Ensembl');
+	});
+	it('says when the service takes too long', async () => {
+		jest.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
+		jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('aborted'));
+		await expect(call(id, args)).rejects.toThrow('within 60 seconds');
 	});
 	it('stops reading a reply that is too large', async () => {
 		const chunk = new Uint8Array(8 * 1024 * 1024).fill(32);
