@@ -1,0 +1,260 @@
+---
+title: "Zammad API: Roles"
+sidebarTitle: "Roles"
+description: "Zammad API reference for Roles: 5 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Add a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.roles.create({
+	name: 'Reader',
+	permission_ids: ['55'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `permission_ids` | `(string \| number)[]` | No | Ids of all permissions it gives, as other roles list them |
+| `group_ids` | `Record<string, (full \| read \| create \| change \| overview)[]>` | No | Rights by group id |
+| `default_at_signup` | `boolean` | No | New users get it |
+| `active` | `boolean` | No | — |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `permission_ids` | `JsonValue[] \| null` | No | — |
+| `permissions` | `JsonValue[] \| null` | No | — |
+| `group_ids` | `JsonValue \| null` | No | — |
+| `default_at_signup` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Get one role.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.roles.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `permission_ids` | `JsonValue[] \| null` | No | — |
+| `permissions` | `JsonValue[] \| null` | No | — |
+| `group_ids` | `JsonValue \| null` | No | — |
+| `default_at_signup` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`roles.list`
+
+List roles with the rights they give.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.roles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  permission_ids?: JsonValue[] | null,
+  permissions?: JsonValue[] | null,
+  group_ids?: JsonValue | null,
+  default_at_signup?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  preferences?: JsonValue | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`roles.search`
+
+Find roles with the rights they give by text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.roles.search({ query: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to look for |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 50 without it, 200 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  permission_ids?: JsonValue[] | null,
+  permissions?: JsonValue[] | null,
+  group_ids?: JsonValue | null,
+  default_at_signup?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  preferences?: JsonValue | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`roles.update`
+
+Change a role. Fields you leave out keep their value. permission_ids and group_ids replace the whole list, for everyone who has the role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.roles.update({ id: '5', name: 'Reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `permission_ids` | `(string \| number)[]` | No | Ids of all permissions it gives, as other roles list them |
+| `group_ids` | `Record<string, (full \| read \| create \| change \| overview)[]>` | No | Rights by group id |
+| `default_at_signup` | `boolean` | No | New users get it |
+| `active` | `boolean` | No | — |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `permission_ids` | `JsonValue[] \| null` | No | — |
+| `permissions` | `JsonValue[] \| null` | No | — |
+| `group_ids` | `JsonValue \| null` | No | — |
+| `default_at_signup` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

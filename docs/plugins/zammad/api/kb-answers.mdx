@@ -1,0 +1,351 @@
+---
+title: "Zammad API: Kb Answers"
+sidebarTitle: "Kb Answers"
+description: "Zammad API reference for Kb Answers: 10 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachment
+
+`kbAnswers.addAttachment`
+
+Attach a file to an answer. When the answer is published, visitors can download it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbAnswers.addAttachment({
+	kb: '1',
+	answer: '4',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `answer` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## archive
+
+`kbAnswers.archive`
+
+Take an answer off the help pages. kbAnswers.unarchive brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbAnswers.archive({ kb: '1', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`kbAnswers.create`
+
+Add an answer as a draft, which only editors see.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.kbAnswers.create({
+	kb: '1',
+	translations: [{ kb_locale_id: '1', title: 'Refunds', body: '<p>Within 30 days.</p>' }],
+	category_id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `translations` | `object[]` | Yes | Title and text in each language |
+| `category_id` | `string \| number` | Yes | — |
+| `promoted` | `boolean` | No | Shown on the first page |
+| `internal_note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  kb_locale_id: string | number,
+  title: string,
+  body: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `assets` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`kbAnswers.delete`
+
+Delete an answer in every language.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.kbAnswers.delete({ kb: '1', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAttachment
+
+`kbAnswers.deleteAttachment`
+
+Delete a file of an answer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.kbAnswers.deleteAttachment({ kb: '1', answer: '4', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `answer` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`kbAnswers.get`
+
+Get one answer. For its text, give the ids of its contents, which are in content_id of its translations.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.kbAnswers.get({ kb: '1', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+| `include_contents` | `string[]` | No | Ids of contents to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `assets` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## makeInternal
+
+`kbAnswers.makeInternal`
+
+Show a draft answer to the people with a reader role, not to visitors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbAnswers.makeInternal({ kb: '1', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## publish
+
+`kbAnswers.publish`
+
+Publish an answer for all visitors of the help pages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbAnswers.publish({ kb: '1', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## unarchive
+
+`kbAnswers.unarchive`
+
+Bring an archived answer back. One that was published is public again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbAnswers.unarchive({ kb: '1', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`kbAnswers.update`
+
+Change an answer. When it is published, visitors see the change at once. Fields you leave out keep their value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbAnswers.update({ kb: '1', id: '2', promoted: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+| `translations` | `object[]` | No | Title and text in each language |
+| `category_id` | `string \| number` | No | — |
+| `promoted` | `boolean` | No | Shown on the first page |
+| `internal_note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  id?: string | number,
+  kb_locale_id?: string | number,
+  title?: string,
+  body?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `assets` | `JsonValue \| null` | No | — |
+
+
+
+---
+

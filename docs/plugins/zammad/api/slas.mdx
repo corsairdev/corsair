@@ -1,0 +1,222 @@
+---
+title: "Zammad API: Slas"
+sidebarTitle: "Slas"
+description: "Zammad API reference for Slas: 5 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`slas.create`
+
+Add a SLA. Tickets that match get new deadlines, and agents are warned when one is near.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.slas.create({ name: 'Two hours', calendar_id: '1', first_response_time: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `calendar_id` | `string \| number` | Yes | Business hours from calendars.list |
+| `first_response_time` | `number` | No | Minutes until the first answer |
+| `response_time` | `number` | No | Minutes for each further answer. Not together with update_time |
+| `update_time` | `number` | No | Minutes between updates |
+| `solution_time` | `number` | No | Minutes until it is closed |
+| `condition` | `Record<string, JsonValue>` | No | Which tickets it is for. Without it, all tickets that no other SLA covers. Fields with an operator and a value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `first_response_time` | `number \| string \| null` | No | — |
+| `response_time` | `number \| string \| null` | No | — |
+| `update_time` | `number \| string \| null` | No | — |
+| `solution_time` | `number \| string \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`slas.delete`
+
+Delete a SLA.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.slas.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`slas.get`
+
+Get one SLA.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.slas.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `first_response_time` | `number \| string \| null` | No | — |
+| `response_time` | `number \| string \| null` | No | — |
+| `update_time` | `number \| string \| null` | No | — |
+| `solution_time` | `number \| string \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`slas.list`
+
+List SLAs with their times in minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.slas.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  calendar_id?: string | number | null,
+  first_response_time?: number | string | null,
+  response_time?: number | string | null,
+  update_time?: number | string | null,
+  solution_time?: number | string | null,
+  condition?: JsonValue | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`slas.update`
+
+Change a SLA. Fields you leave out keep their value. An object or list you give replaces the whole old one. Tickets that match get new deadlines.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.slas.update({ id: '5', first_response_time: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `calendar_id` | `string \| number` | No | Business hours from calendars.list |
+| `first_response_time` | `number` | No | Minutes until the first answer |
+| `response_time` | `number` | No | Minutes for each further answer. Not together with update_time |
+| `update_time` | `number` | No | Minutes between updates |
+| `solution_time` | `number` | No | Minutes until it is closed |
+| `condition` | `Record<string, JsonValue>` | No | Which tickets it is for. Without it, all tickets that no other SLA covers. Fields with an operator and a value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `first_response_time` | `number \| string \| null` | No | — |
+| `response_time` | `number \| string \| null` | No | — |
+| `update_time` | `number \| string \| null` | No | — |
+| `solution_time` | `number \| string \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

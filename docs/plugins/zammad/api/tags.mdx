@@ -1,0 +1,242 @@
+---
+title: "Zammad API: Tags"
+sidebarTitle: "Tags"
+description: "Zammad API reference for Tags: 8 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`tags.add`
+
+Add a tag to a ticket or an answer. A tag that is new to the account is created when that is allowed. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.tags.add({ object: 'Ticket', o_id: 'abc123', item: 'billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `Ticket \| KnowledgeBaseAnswer` | Yes | — |
+| `o_id` | `string \| number` | Yes | Id of the ticket or answer |
+| `item` | `string` | Yes | One tag |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`tags.create`
+
+Add a tag to the account without using it yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.tags.create({ name: 'billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag from the account and from everything that has it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.tags.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags of a ticket or a knowledge base answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.tags.list({ object: 'Ticket', o_id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `Ticket \| KnowledgeBaseAnswer` | Yes | Kind of record |
+| `o_id` | `string \| number` | Yes | Id of the ticket or answer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## listAll
+
+`tags.listAll`
+
+List every tag of the account and how often it is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.tags.listAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`tags.remove`
+
+Take a tag off a ticket or an answer. The same reply comes back when it was not there. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.tags.remove({ object: 'Ticket', o_id: 'abc123', item: 'billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `Ticket \| KnowledgeBaseAnswer` | Yes | — |
+| `o_id` | `string \| number` | Yes | Id of the ticket or answer |
+| `item` | `string` | Yes | One tag |
+
+
+
+**Output:** `null`
+
+
+---
+
+## rename
+
+`tags.rename`
+
+Rename a tag everywhere. When the new name exists already, the two become one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.tags.rename({ id: '5', name: 'billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## search
+
+`tags.search`
+
+Find tags that contain a text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.tags.search({ term: 'bill' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | Part of the tag |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

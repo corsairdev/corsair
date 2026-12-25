@@ -1,0 +1,315 @@
+---
+title: "Zammad API: Groups"
+sidebarTitle: "Groups"
+description: "Zammad API reference for Groups: 6 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Add a group. Nobody sees its tickets until users.setGroups or a role gives someone rights.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.groups.create({ name: 'Sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, with its parents as in Sales::Europe |
+| `email_address_id` | `string \| number` | No | Address it sends from, from emailAddresses.list |
+| `signature_id` | `string \| number` | No | Signature from signatures.list |
+| `assignment_timeout` | `number` | No | Minutes until an untouched ticket is free again |
+| `follow_up_possible` | `yes \| no \| new_ticket \| new_ticket_after_certain_time` | No | What an answer to a closed ticket does |
+| `reopen_time_in_days` | `number` | No | — |
+| `follow_up_assignment` | `boolean` | No | The last agent keeps a ticket that is opened again |
+| `shared_drafts` | `boolean` | No | — |
+| `active` | `boolean` | No | — |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `name_last` | `string \| number \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `signature_id` | `string \| number \| null` | No | — |
+| `email_address_id` | `string \| number \| null` | No | — |
+| `assignment_timeout` | `number \| string \| null` | No | — |
+| `follow_up_possible` | `string \| number \| null` | No | — |
+| `reopen_time_in_days` | `number \| string \| null` | No | — |
+| `follow_up_assignment` | `boolean \| number \| string \| null` | No | — |
+| `shared_drafts` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `user_ids` | `JsonValue[] \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group. Zammad refuses this while something uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.groups.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Get one group.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.groups.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `name_last` | `string \| number \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `signature_id` | `string \| number \| null` | No | — |
+| `email_address_id` | `string \| number \| null` | No | — |
+| `assignment_timeout` | `number \| string \| null` | No | — |
+| `follow_up_possible` | `string \| number \| null` | No | — |
+| `reopen_time_in_days` | `number \| string \| null` | No | — |
+| `follow_up_assignment` | `boolean \| number \| string \| null` | No | — |
+| `shared_drafts` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `user_ids` | `JsonValue[] \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List groups, the teams that work on tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  name_last?: string | number | null,
+  parent_id?: string | number | null,
+  signature_id?: string | number | null,
+  email_address_id?: string | number | null,
+  assignment_timeout?: number | string | null,
+  follow_up_possible?: string | number | null,
+  reopen_time_in_days?: number | string | null,
+  follow_up_assignment?: boolean | number | string | null,
+  shared_drafts?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  user_ids?: JsonValue[] | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`groups.search`
+
+Find groups, the teams that work on tickets by text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.groups.search({ query: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to look for |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 50 without it, 200 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  name_last?: string | number | null,
+  parent_id?: string | number | null,
+  signature_id?: string | number | null,
+  email_address_id?: string | number | null,
+  assignment_timeout?: number | string | null,
+  follow_up_possible?: string | number | null,
+  reopen_time_in_days?: number | string | null,
+  follow_up_assignment?: boolean | number | string | null,
+  shared_drafts?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  user_ids?: JsonValue[] | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Change a group. Fields you leave out keep their value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.groups.update({ id: '5', name: 'Sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | Name, with its parents as in Sales::Europe |
+| `email_address_id` | `string \| number` | No | Address it sends from, from emailAddresses.list |
+| `signature_id` | `string \| number` | No | Signature from signatures.list |
+| `assignment_timeout` | `number` | No | Minutes until an untouched ticket is free again |
+| `follow_up_possible` | `yes \| no \| new_ticket \| new_ticket_after_certain_time` | No | What an answer to a closed ticket does |
+| `reopen_time_in_days` | `number` | No | — |
+| `follow_up_assignment` | `boolean` | No | The last agent keeps a ticket that is opened again |
+| `shared_drafts` | `boolean` | No | — |
+| `active` | `boolean` | No | — |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `name_last` | `string \| number \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `signature_id` | `string \| number \| null` | No | — |
+| `email_address_id` | `string \| number \| null` | No | — |
+| `assignment_timeout` | `number \| string \| null` | No | — |
+| `follow_up_possible` | `string \| number \| null` | No | — |
+| `reopen_time_in_days` | `number \| string \| null` | No | — |
+| `follow_up_assignment` | `boolean \| number \| string \| null` | No | — |
+| `shared_drafts` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `user_ids` | `JsonValue[] \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

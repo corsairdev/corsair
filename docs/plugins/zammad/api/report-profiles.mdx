@@ -1,0 +1,266 @@
+---
+title: "Zammad API: Report Profiles"
+sidebarTitle: "Report Profiles"
+description: "Zammad API reference for Report Profiles: 6 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reportProfiles.create`
+
+Add a report profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.reportProfiles.create({
+	name: 'Open tickets',
+	condition: {
+		'ticket.state_id': {
+			operator: 'is',
+			value: ['1', '2'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `condition` | `Record<string, JsonValue>` | Yes | Which tickets it counts. Fields with an operator and a value |
+| `role_ids` | `(string \| number)[]` | No | Who may use it. Replaces the list |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `role_ids` | `JsonValue[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`reportProfiles.delete`
+
+Delete a report profile.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.reportProfiles.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`reportProfiles.get`
+
+Get one report profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.reportProfiles.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `role_ids` | `JsonValue[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reportProfiles.list`
+
+List report profiles, the ticket filters for reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.reportProfiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  condition?: JsonValue | null,
+  role_ids?: JsonValue[] | null,
+  active?: boolean | number | string | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`reportProfiles.search`
+
+Find report profiles, the ticket filters for reports by text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.reportProfiles.search({ query: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to look for |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 50 without it, 200 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  condition?: JsonValue | null,
+  role_ids?: JsonValue[] | null,
+  active?: boolean | number | string | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reportProfiles.update`
+
+Change a report profile. Fields you leave out keep their value. An object or list you give replaces the whole old one.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.reportProfiles.update({ id: '5', name: 'Open tickets' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `condition` | `Record<string, JsonValue>` | No | Which tickets it counts. Fields with an operator and a value |
+| `role_ids` | `(string \| number)[]` | No | Who may use it. Replaces the list |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `role_ids` | `JsonValue[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

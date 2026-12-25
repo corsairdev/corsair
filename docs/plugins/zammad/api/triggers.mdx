@@ -1,0 +1,309 @@
+---
+title: "Zammad API: Triggers"
+sidebarTitle: "Triggers"
+description: "Zammad API reference for Triggers: 6 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`triggers.create`
+
+Add a trigger. It is on at once unless active is false, and can email customers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.triggers.create({
+	name: 'Tag big orders',
+	condition: {
+		'ticket.title': { operator: 'contains', value: 'order' },
+	},
+	perform: {
+		'ticket.tags': { operator: 'add', value: 'order' },
+	},
+	active: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `condition` | `Record<string, JsonValue>` | Yes | Which tickets it is for. Fields with an operator and a value |
+| `perform` | `Record<string, JsonValue>` | Yes | What it does, by field or action |
+| `activator` | `action \| time` | No | action: on a change. time: when a reminder or escalation is due |
+| `execution_condition_mode` | `selective \| always` | No | selective: only when a field of the condition changed |
+| `disable_notification` | `boolean` | No | — |
+| `localization` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `active` | `boolean` | No | true without it, so it starts at once |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `perform` | `JsonValue \| null` | No | — |
+| `activator` | `string \| number \| null` | No | — |
+| `execution_condition_mode` | `string \| number \| null` | No | — |
+| `disable_notification` | `boolean \| number \| string \| null` | No | — |
+| `localization` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`triggers.delete`
+
+Delete a trigger.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.triggers.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`triggers.get`
+
+Get one trigger.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.triggers.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `perform` | `JsonValue \| null` | No | — |
+| `activator` | `string \| number \| null` | No | — |
+| `execution_condition_mode` | `string \| number \| null` | No | — |
+| `disable_notification` | `boolean \| number \| string \| null` | No | — |
+| `localization` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`triggers.list`
+
+List triggers, which act on tickets by themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.triggers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  condition?: JsonValue | null,
+  perform?: JsonValue | null,
+  activator?: string | number | null,
+  execution_condition_mode?: string | number | null,
+  disable_notification?: boolean | number | string | null,
+  localization?: string | number | null,
+  timezone?: string | number | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`triggers.search`
+
+Find triggers, which act on tickets by themselves by text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.triggers.search({ query: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to look for |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 50 without it, 200 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  condition?: JsonValue | null,
+  perform?: JsonValue | null,
+  activator?: string | number | null,
+  execution_condition_mode?: string | number | null,
+  disable_notification?: boolean | number | string | null,
+  localization?: string | number | null,
+  timezone?: string | number | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`triggers.update`
+
+Change a trigger. Fields you leave out keep their value. An object or list you give replaces the whole old one. It applies at once, and can email customers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.triggers.update({ id: '5', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `condition` | `Record<string, JsonValue>` | No | Which tickets it is for. Fields with an operator and a value |
+| `perform` | `Record<string, JsonValue>` | No | What it does, by field or action |
+| `activator` | `action \| time` | No | action: on a change. time: when a reminder or escalation is due |
+| `execution_condition_mode` | `selective \| always` | No | selective: only when a field of the condition changed |
+| `disable_notification` | `boolean` | No | — |
+| `localization` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `active` | `boolean` | No | true without it, so it starts at once |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `perform` | `JsonValue \| null` | No | — |
+| `activator` | `string \| number \| null` | No | — |
+| `execution_condition_mode` | `string \| number \| null` | No | — |
+| `disable_notification` | `boolean \| number \| string \| null` | No | — |
+| `localization` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

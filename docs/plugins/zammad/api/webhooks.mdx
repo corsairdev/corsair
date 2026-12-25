@@ -1,0 +1,345 @@
+---
+title: "Zammad API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Zammad API reference for Webhooks: 7 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Add a webhook. It sends nothing until a trigger or a scheduler job uses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.webhooks.create({ name: 'Orders', endpoint: 'https://example.org/hook', signature_token: 'a-long-random-secret' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `endpoint` | `string` | Yes | Address that gets the data |
+| `http_method` | `post \| put \| patch \| delete` | No | — |
+| `signature_token` | `string` | No | Secret that signs each delivery |
+| `ssl_verify` | `boolean` | No | Check the certificate. true without it |
+| `basic_auth_username` | `string` | No | — |
+| `basic_auth_password` | `string` | No | — |
+| `bearer_token` | `string` | No | — |
+| `customized_payload` | `boolean` | No | Send custom_payload in place of the standard data |
+| `custom_payload` | `string` | No | JSON text with placeholders |
+| `active` | `boolean` | No | — |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `endpoint` | `string \| number \| null` | No | — |
+| `http_method` | `string \| number \| null` | No | — |
+| `signature_token` | `string \| number \| null` | No | — |
+| `ssl_verify` | `boolean \| number \| string \| null` | No | — |
+| `basic_auth_username` | `string \| number \| null` | No | — |
+| `basic_auth_password` | `string \| number \| null` | No | — |
+| `bearer_token` | `string \| number \| null` | No | — |
+| `pre_defined_webhook_type` | `string \| number \| null` | No | — |
+| `customized_payload` | `boolean \| number \| string \| null` | No | — |
+| `custom_payload` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Zammad refuses this while a trigger or a scheduler job uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.webhooks.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.webhooks.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `endpoint` | `string \| number \| null` | No | — |
+| `http_method` | `string \| number \| null` | No | — |
+| `signature_token` | `string \| number \| null` | No | — |
+| `ssl_verify` | `boolean \| number \| string \| null` | No | — |
+| `basic_auth_username` | `string \| number \| null` | No | — |
+| `basic_auth_password` | `string \| number \| null` | No | — |
+| `bearer_token` | `string \| number \| null` | No | — |
+| `pre_defined_webhook_type` | `string \| number \| null` | No | — |
+| `customized_payload` | `boolean \| number \| string \| null` | No | — |
+| `custom_payload` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Secrets are shown as **********.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  endpoint?: string | number | null,
+  http_method?: string | number | null,
+  signature_token?: string | number | null,
+  ssl_verify?: boolean | number | string | null,
+  basic_auth_username?: string | number | null,
+  basic_auth_password?: string | number | null,
+  bearer_token?: string | number | null,
+  pre_defined_webhook_type?: string | number | null,
+  customized_payload?: boolean | number | string | null,
+  custom_payload?: string | number | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`webhooks.preview`
+
+Show the standard data a webhook sends, with the newest ticket as the example.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.webhooks.preview({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `JsonValue` | Yes | — |
+| `article` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## search
+
+`webhooks.search`
+
+Find webhooks. Secrets are shown as ********** by text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.webhooks.search({ query: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to look for |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 50 without it, 200 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  endpoint?: string | number | null,
+  http_method?: string | number | null,
+  signature_token?: string | number | null,
+  ssl_verify?: boolean | number | string | null,
+  basic_auth_username?: string | number | null,
+  basic_auth_password?: string | number | null,
+  bearer_token?: string | number | null,
+  pre_defined_webhook_type?: string | number | null,
+  customized_payload?: boolean | number | string | null,
+  custom_payload?: string | number | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook. Fields you leave out keep their value. Triggers that use it send ticket data to the new address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.webhooks.update({ id: '5', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `endpoint` | `string` | No | Address that gets the data |
+| `http_method` | `post \| put \| patch \| delete` | No | — |
+| `signature_token` | `string` | No | Secret that signs each delivery |
+| `ssl_verify` | `boolean` | No | Check the certificate. true without it |
+| `basic_auth_username` | `string` | No | — |
+| `basic_auth_password` | `string` | No | — |
+| `bearer_token` | `string` | No | — |
+| `customized_payload` | `boolean` | No | Send custom_payload in place of the standard data |
+| `custom_payload` | `string` | No | JSON text with placeholders |
+| `active` | `boolean` | No | — |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `endpoint` | `string \| number \| null` | No | — |
+| `http_method` | `string \| number \| null` | No | — |
+| `signature_token` | `string \| number \| null` | No | — |
+| `ssl_verify` | `boolean \| number \| string \| null` | No | — |
+| `basic_auth_username` | `string \| number \| null` | No | — |
+| `basic_auth_password` | `string \| number \| null` | No | — |
+| `bearer_token` | `string \| number \| null` | No | — |
+| `pre_defined_webhook_type` | `string \| number \| null` | No | — |
+| `customized_payload` | `boolean \| number \| string \| null` | No | — |
+| `custom_payload` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

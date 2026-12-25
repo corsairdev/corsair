@@ -1,0 +1,224 @@
+---
+title: "Zammad API: States"
+sidebarTitle: "States"
+description: "Zammad API reference for States: 5 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`states.create`
+
+Add a ticket state.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.states.create({ name: 'waiting for supplier', state_type_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `state_type_id` | `string \| number` | Yes | Kind of state, as other states have it |
+| `next_state_id` | `string \| number` | No | State a pending ticket gets when its time is over |
+| `ignore_escalation` | `boolean` | No | Stops the clock of the SLA |
+| `note` | `string` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `state_type_id` | `string \| number \| null` | No | — |
+| `next_state_id` | `string \| number \| null` | No | — |
+| `ignore_escalation` | `boolean \| number \| string \| null` | No | — |
+| `default_create` | `boolean \| number \| string \| null` | No | — |
+| `default_follow_up` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`states.delete`
+
+Delete a ticket state. Zammad refuses this while tickets use it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.states.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`states.get`
+
+Get one ticket state.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.states.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `state_type_id` | `string \| number \| null` | No | — |
+| `next_state_id` | `string \| number \| null` | No | — |
+| `ignore_escalation` | `boolean \| number \| string \| null` | No | — |
+| `default_create` | `boolean \| number \| string \| null` | No | — |
+| `default_follow_up` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`states.list`
+
+List ticket states.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.states.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  state_type_id?: string | number | null,
+  next_state_id?: string | number | null,
+  ignore_escalation?: boolean | number | string | null,
+  default_create?: boolean | number | string | null,
+  default_follow_up?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`states.update`
+
+Change a ticket state. Fields you leave out keep their value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.states.update({ id: '5', name: 'waiting for supplier' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `state_type_id` | `string \| number` | No | Kind of state, as other states have it |
+| `next_state_id` | `string \| number` | No | State a pending ticket gets when its time is over |
+| `ignore_escalation` | `boolean` | No | Stops the clock of the SLA |
+| `note` | `string` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `state_type_id` | `string \| number \| null` | No | — |
+| `next_state_id` | `string \| number \| null` | No | — |
+| `ignore_escalation` | `boolean \| number \| string \| null` | No | — |
+| `default_create` | `boolean \| number \| string \| null` | No | — |
+| `default_follow_up` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
