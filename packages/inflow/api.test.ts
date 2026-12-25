@@ -3,7 +3,7 @@ import { inflow } from './index';
 
 const key = process.env.INFLOW_API_KEY;
 const companyId = process.env.INFLOW_COMPANY_ID;
-if (!key && companyId)
+if (!(key && companyId))
 	process.stderr.write(
 		'Skipping live inFlow Inventory check. Set INFLOW_API_KEY and INFLOW_COMPANY_ID to enable it.\n',
 	);

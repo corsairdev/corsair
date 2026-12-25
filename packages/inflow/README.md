@@ -1,6 +1,6 @@
 # @corsair-dev/inflow
 
-Run inventory in inFlow: products, stock, sales orders, purchase orders, manufacturing, customers, vendors and signed webhooks.
+Run inventory in inFlow: products, stock, sales orders, purchase orders, manufacturing, customers and vendors.
 
 ## Install
 
@@ -31,14 +31,14 @@ pnpm add @corsair-dev/inflow
 | `customers.get` | `inflow.api.customers.get` | `read` | Read one customer. |
 | `customers.list` | `inflow.api.customers.list` | `read` | List customers. |
 | `customers.update` | `inflow.api.customers.update` | `destructive` | Change any field of a customer, including discount, prices, payment terms, taxes and whether it is active. New orders use them. Only the fields you send change. |
-| `customers.updateDetails` | `inflow.api.customers.updateDetails` | `write` | Change the name, contacts, addresses, remarks or custom fields of a customer. Only the fields you send change. |
+| `customers.updateDetails` | `inflow.api.customers.updateDetails` | `write` | Change the name, contacts, addresses, remarks or custom fields of a customer. Only the fields you send change. Send all addresses when you change them. |
 | `customFields.createDefinition` | `inflow.api.customFields.createDefinition` | `write` | Add a custom field. |
-| `customFields.getPrintLabels` | `inflow.api.customFields.getPrintLabels` | `read` | Read the names that custom fields have on printed documents. |
+| `customFields.getPrintLabels` | `inflow.api.customFields.getPrintLabels` | `read` | Read which custom fields show on printed documents. |
 | `customFields.listDefinitions` | `inflow.api.customFields.listDefinitions` | `read` | List the custom fields with their name, type and the record they belong to. |
 | `customFields.listDropdownOptions` | `inflow.api.customFields.listDropdownOptions` | `read` | List the choices of the dropdown custom fields of a kind of record. |
 | `customFields.replaceDropdownOptions` | `inflow.api.customFields.replaceDropdownOptions` | `destructive` | Set the choices of a dropdown custom field. The list you send replaces the old one. |
 | `customFields.updateDefinition` | `inflow.api.customFields.updateDefinition` | `write` | Change a custom field. An ID that does not exist adds a new field, so take it from customFields.listDefinitions. Only the fields you send change. |
-| `customFields.updatePrintLabels` | `inflow.api.customFields.updatePrintLabels` | `write` | Change the names that custom fields have on printed documents. customFieldsId is your company ID. |
+| `customFields.updatePrintLabels` | `inflow.api.customFields.updatePrintLabels` | `write` | Set which custom fields show on printed documents. customFieldsId is your company ID. |
 | `locations.create` | `inflow.api.locations.create` | `write` | Add a location. |
 | `locations.get` | `inflow.api.locations.get` | `read` | Read one location. |
 | `locations.list` | `inflow.api.locations.list` | `read` | List locations, such as warehouses and stores. |
@@ -93,9 +93,9 @@ pnpm add @corsair-dev/inflow
 | `purchaseOrders.list` | `inflow.api.purchaseOrders.list` | `read` | List purchase orders. |
 | `purchaseOrders.markPaid` | `inflow.api.purchaseOrders.markPaid` | `destructive` | Mark a purchase order as paid. No money moves. |
 | `purchaseOrders.unfulfill` | `inflow.api.purchaseOrders.unfulfill` | `destructive` | Take the receipt of a purchase order back, which removes its products from stock. |
-| `purchaseOrders.update` | `inflow.api.purchaseOrders.update` | `destructive` | Change any field of a purchase order: lines, prices, payments, picking, shipping, returns or its state. Only the fields you send change. Send all lines when you change them. |
+| `purchaseOrders.update` | `inflow.api.purchaseOrders.update` | `destructive` | Change any field of a purchase order: lines, prices, payments, receiving, returns or its state. Only the fields you send change. Send all lines when you change them. |
 | `purchaseOrders.updateDetails` | `inflow.api.purchaseOrders.updateDetails` | `write` | Change the remarks, custom fields or the person assigned to a purchase order. Only the fields you send change. |
-| `reports.generate` | `inflow.api.reports.generate` | `read` | Start a saved report as JSON, PDF or CSV. reports.getResult returns it once it is ready. |
+| `reports.generate` | `inflow.api.reports.generate` | `write` | Start a saved report as JSON, PDF or CSV. reports.getResult returns it once it is ready. |
 | `reports.getResult` | `inflow.api.reports.getResult` | `read` | Read whether a report is ready, and its result. |
 | `reports.list` | `inflow.api.reports.list` | `read` | List the reports that were saved in inFlow. |
 | `salesOrders.cancel` | `inflow.api.salesOrders.cancel` | `destructive` | Cancel a sales order. |
@@ -147,12 +147,12 @@ pnpm add @corsair-dev/inflow
 | `vendors.get` | `inflow.api.vendors.get` | `read` | Read one vendor. |
 | `vendors.list` | `inflow.api.vendors.list` | `read` | List vendors. |
 | `vendors.update` | `inflow.api.vendors.update` | `destructive` | Change any field of a vendor, including discount, prices, payment terms, taxes and whether it is active. New orders use them. Only the fields you send change. |
-| `vendors.updateDetails` | `inflow.api.vendors.updateDetails` | `write` | Change the name, contacts, addresses, remarks or custom fields of a vendor. Only the fields you send change. |
+| `vendors.updateDetails` | `inflow.api.vendors.updateDetails` | `write` | Change the name, contacts, addresses, remarks or custom fields of a vendor. Only the fields you send change. Send all addresses when you change them. |
 | `webhooks.create` | `inflow.api.webhooks.create` | `destructive` | Send changes in inFlow to an address of yours. The reply holds the signing secret, which is shown only this once. |
 | `webhooks.delete` | `inflow.api.webhooks.delete` | `destructive` | Delete a webhook. |
 | `webhooks.get` | `inflow.api.webhooks.get` | `read` | Read one webhook. |
 | `webhooks.list` | `inflow.api.webhooks.list` | `read` | List the webhooks with their events and failures. |
-| `webhooks.update` | `inflow.api.webhooks.update` | `destructive` | Change the address or the events of a webhook. Send both. |
+| `webhooks.update` | `inflow.api.webhooks.update` | `destructive` | Change the address or the events of a webhook. Send both: replies show only the host of the address. |
 
 ## Auth
 

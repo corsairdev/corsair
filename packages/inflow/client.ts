@@ -165,7 +165,7 @@ export async function send(
 		const idField = route.create ?? route.update;
 		const content = idField
 			? {
-					[idField]: route.create ? crypto.randomUUID() : args.id,
+					[idField]: args.newId ?? args.id,
 					// The schema of each operation with an ID made this an object.
 					...(given as object),
 				}
@@ -256,25 +256,58 @@ export async function sendAuthorized(
 	args: Fields,
 ): Promise<Unchecked> {
 	const route: Route = routes[id];
-	// inFlow adds a record when the ID of an update does not exist. So look first.
-	if (route.exists)
-		await send(
-			ctx.key,
-			id,
-			{ id: args.id },
-			{
-				method: 'GET',
-				path: route.exists + '/{id}',
-				query: [],
-				riskLevel: 'read',
-				description: '',
-			},
-		);
-	const reply = await send(ctx.key, id, args, route);
-	// The signing secret is for whoever makes the webhook, and only then.
-	if (id.startsWith('webhooks.') && id !== 'webhooks.create')
+	if (route.exists) await find(ctx.key, id, args.id, route);
+	const newId = route.create ? crypto.randomUUID() : undefined;
+	const reply = await send(ctx.key, id, { ...args, newId }, route).catch(
+		(error) => {
+			// The new record may be there, so whoever checks gets the ID to look for.
+			const lost = !(error instanceof ApiError) || error.status >= 500;
+			if (newId && lost && error instanceof Error)
+				error.message += ' It would have the ID ' + newId + '.';
+			throw error;
+		},
+	);
+	if (id.startsWith('webhooks.'))
 		for (const item of Array.isArray(reply) ? reply : [reply])
-			if (item && typeof item === 'object')
-				Reflect.deleteProperty(item, 'secret');
+			if (item && typeof item === 'object') {
+				hideAddress(item, 'url');
+				// The signing secret is for whoever makes the webhook, and only then.
+				if (id !== 'webhooks.create') Reflect.deleteProperty(item, 'secret');
+			}
 	return reply;
+}
+// inFlow adds a record when the ID of an update does not exist. So this looks
+// first, and anything but that very record stops the update.
+async function find(key: string, id: Id, recordId: Unchecked, route: Route) {
+	const found = await send(
+		key,
+		id,
+		{ id: recordId },
+		{
+			method: 'GET',
+			path: route.exists + '/{id}',
+			query: [],
+			riskLevel: 'read',
+			description: '',
+		},
+	);
+	const seen: Unchecked =
+		found && typeof found === 'object'
+			? Reflect.get(found, route.update ?? '')
+			: undefined;
+	if (String(seen).toLowerCase() !== String(recordId).toLowerCase())
+		throw new Error(
+			'inFlow Inventory ' +
+				id +
+				' did not find the record. Nothing was changed.',
+		);
+}
+
+// The path and the query of a saved address can hold a key, so replies show only
+// its host. Every input refuses that form.
+function hideAddress(record: object, field: string) {
+	const address: Unchecked = Reflect.get(record, field);
+	if (typeof address !== 'string' || !address) return;
+	const host = /^\w+:\/\/[^/?#@]+/.exec(address)?.[0] ?? '';
+	Reflect.set(record, field, host + '/***');
 }

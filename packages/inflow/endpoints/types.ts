@@ -11,6 +11,8 @@ const segment = identifier.refine(
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
+// Below, z.json() and open records stand where the reference gives no fixed shape,
+// or where the keys are the customer's own.
 // 2026-02-30 would otherwise become March 2.
 const exists = (v: string) => {
 	const date = new Date(v.slice(0, 10) + 'T00:00:00Z');
@@ -2102,7 +2104,9 @@ const outBatchJob = z.looseObject({
 	status: z.string().nullish(),
 });
 const hookBody = z.strictObject({
-	url: z.url({ protocol: /^https$/ }),
+	url: z
+		.url({ protocol: /^https$/ })
+		.refine((v) => !v.includes('***'), 'Send the real address'),
 	events: z
 		.array(
 			z.enum([
@@ -7145,7 +7149,9 @@ const reportsGenerateOutput = outBatchJob;
 const reportsGetResultOutput = outBatchJob;
 const webhooksListOutput = z.array(outWebHookSubscription);
 const webhooksGetOutput = outWebHookSubscription;
-const webhooksCreateOutput = outWebHookSubscription;
+const webhooksCreateOutput = outWebHookSubscription.extend({
+	secret: z.string().min(1),
+});
 const webhooksUpdateOutput = outWebHookSubscription;
 const webhooksDeleteOutput = z.null();
 export const inflowEndpointOutputSchemas: {

@@ -260,7 +260,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the name, contacts, addresses, remarks or custom fields of a customer. Only the fields you send change.',
+			'Change the name, contacts, addresses, remarks or custom fields of a customer. Only the fields you send change. Send all addresses when you change them.',
 		update: 'customerId',
 		exists: '/customers',
 	},
@@ -314,7 +314,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the name, contacts, addresses, remarks or custom fields of a vendor. Only the fields you send change.',
+			'Change the name, contacts, addresses, remarks or custom fields of a vendor. Only the fields you send change. Send all addresses when you change them.',
 		update: 'vendorId',
 		exists: '/vendors',
 	},
@@ -457,7 +457,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change any field of a purchase order: lines, prices, payments, picking, shipping, returns or its state. Only the fields you send change. Send all lines when you change them.',
+			'Change any field of a purchase order: lines, prices, payments, receiving, returns or its state. Only the fields you send change. Send all lines when you change them.',
 		update: 'purchaseOrderId',
 		exists: '/purchase-orders',
 	},
@@ -1229,7 +1229,7 @@ export const routes = {
 		path: '/custom-fields',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read the names that custom fields have on printed documents.',
+		description: 'Read which custom fields show on printed documents.',
 	},
 	'customFields.updatePrintLabels': {
 		method: 'PUT',
@@ -1237,7 +1237,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the names that custom fields have on printed documents. customFieldsId is your company ID.',
+			'Set which custom fields show on printed documents. customFieldsId is your company ID.',
 	},
 	'reports.list': {
 		method: 'GET',
@@ -1251,7 +1251,7 @@ export const routes = {
 		method: 'POST',
 		path: '/report/generate-saved-report/{id}',
 		query: ['generateReportType'],
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Start a saved report as JSON, PDF or CSV. reports.getResult returns it once it is ready.',
 	},
@@ -1290,7 +1290,8 @@ export const routes = {
 		path: '/webhooks',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Change the address or the events of a webhook. Send both.',
+		description:
+			'Change the address or the events of a webhook. Send both: replies show only the host of the address.',
 		update: 'webHookSubscriptionId',
 		exists: '/webhooks',
 	},

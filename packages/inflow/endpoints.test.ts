@@ -76,7 +76,10 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	const spy = mock();
 	// An update looks first whether the record is there.
 	const looks = byId[c.id]!.exists;
-	if (looks) spy.mockResolvedValueOnce(Response.json({ id: 1 }));
+	if (looks)
+		spy.mockResolvedValueOnce(
+			Response.json({ [byId[c.id]!.update!]: String(c.args.id).toUpperCase() }),
+		);
 	spy.mockResolvedValueOnce(
 		reply(c.response, c.status ? { status: c.status } : undefined),
 	);
@@ -382,16 +385,24 @@ it('sends ranges and lists of values as JSON', async () => {
 	});
 });
 it('takes amounts as numbers or text, and never as a rounded number', async () => {
-	const spy = mock()
-		.mockResolvedValueOnce(Response.json({}))
-		.mockResolvedValueOnce(Response.json({ discount: '12.5' }));
-	await call('customers.update', { id, body: { discount: 12.5 } });
-	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body)).discount).toBe('12.5');
+	const exact = '0.10000000000000001';
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ customerId: id, discount: exact }),
+	);
+	for (const [given, sent] of [
+		[12.5, '12.5'],
+		[exact, exact],
+	] as const) {
+		await call('customers.update', { id, body: { discount: given } });
+		const { body } = spy.mock.calls.at(-1)![1]!;
+		expect(JSON.parse(String(body)).discount).toBe(sent);
+	}
 });
 it('shows the signing secret once, to whoever makes the webhook', async () => {
 	mock().mockImplementation(async () =>
 		Response.json({
-			url: 'https://example.org/hook',
+			webHookSubscriptionId: id,
+			url: 'https://example.org/hook/key-in-path?key=1',
 			events: [],
 			secret: 'private',
 		}),
@@ -412,4 +423,46 @@ it('returns remarks and custom fields exactly as they are', async () => {
 	};
 	mock().mockResolvedValueOnce(Response.json(product));
 	expect(await call('products.get', { id })).toEqual(product);
+});
+it.each([null, {}, [], { productId: 'another' }, 'text'])(
+	'does not update after an odd answer: %j',
+	async (found) => {
+		const spy = mock().mockResolvedValueOnce(Response.json(found));
+		await expect(
+			call('products.updateDetails', { id, body: { name: 'Shirt' } }),
+		).rejects.toThrow('Nothing was changed');
+		expect(spy).toHaveBeenCalledTimes(1);
+	},
+);
+it('names the ID of a new record when its answer is lost', async () => {
+	const spy = mock()
+		.mockRejectedValueOnce(new Error('private'))
+		.mockResolvedValueOnce(Response.json({}, { status: 502 }))
+		.mockResolvedValueOnce(Response.json({}, { status: 422 }));
+	const messages: string[] = [];
+	for (let i = 0; i < 3; i++)
+		messages.push(
+			await call('categories.create', { body: { name: 'A' } }).then(
+				() => '',
+				(error: Error) => error.message,
+			),
+		);
+	const sent = spy.mock.calls.map(
+		([, init]) => JSON.parse(String(init?.body)).categoryId,
+	);
+	expect(messages[0]).toContain(sent[0]);
+	expect(messages[1]).toContain(sent[1]);
+	expect(messages[2]).not.toContain(sent[2]);
+});
+it('shows only the host of a webhook address, and refuses that form back', async () => {
+	mock().mockImplementation(async () =>
+		Response.json({ url: 'https://example.org/hook/key?token=1', events: [] }),
+	);
+	expect(await call('webhooks.get', { id })).toMatchObject({
+		url: 'https://example.org/***',
+	});
+	const body = { url: 'https://example.org/***', events: ['product.created'] };
+	await expect(call('webhooks.create', { body })).rejects.toThrow(
+		'input at body.url',
+	);
 });
