@@ -109,7 +109,7 @@ await corsair.openobserve.api.alerts.create({
 	stream_type: 'logs',
 	is_real_time: false,
 	enabled: true,
-	query_condition: { type: 'sql', sql: 'SELECT count(*) AS errors FROM shop WHERE level = \'error\'' },
+	query_condition: { type: 'sql', sql: 'SELECT _timestamp, message FROM shop WHERE level = \'error\'' },
 	trigger_condition: {
 		period: 10,
 		frequency: 5,
@@ -272,6 +272,7 @@ await corsair.openobserve.api.alerts.get({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQP
 | `version` | `number \| string \| null` | No | — |
 | `folder_id` | `string \| number \| null` | No | — |
 | `folder_name` | `string \| number \| null` | No | — |
+| `context_attributes` | `Record<string, JsonValue> \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="query_condition full type">
@@ -381,6 +382,13 @@ await corsair.openobserve.api.alerts.list({});
   last_triggered_at?: number | string | null,
   is_real_time?: boolean | number | string | null,
   referenced_by_composite_count?: number | string | null,
+  last_satisfied_at?: number | string | null,
+  last_outcome?: string | number | null,
+  last_outcome_at?: number | string | null,
+  last_outcome_since?: number | string | null,
+  level?: string | number | null,
+  level_since?: number | string | null,
+  firing_started_at?: number | string | null,
   tags?: (string | number)[] | null
 }[]
 ```
@@ -453,7 +461,7 @@ await corsair.openobserve.api.alerts.listHistory({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `alert_id` | `string` | No | Only this alert, from alerts.list |
-| `start_time` | `string` | No | Only after this time. Left out, 15 minutes ago |
+| `start_time` | `string` | No | Only after this time. Left out, 7 days ago |
 | `end_time` | `string` | No | Only before this time. Left out, now |
 | `from` | `number` | No | How many to leave out from the start, for the next page |
 | `size` | `number` | No | Most to give, up to 1000. Left out, 100 |
@@ -712,7 +720,7 @@ Changes an alert and keeps what is left out. A change made by someone else at th
 await corsair.openobserve.api.alerts.update({
 	alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb',
 	trigger_condition: { threshold: 5 },
-	query_condition: { type: 'sql', sql: 'SELECT count(*) AS errors FROM shop WHERE level = \'error\'' },
+	query_condition: { type: 'sql', sql: 'SELECT _timestamp, message FROM shop WHERE level = \'error\'' },
 });
 ```
 

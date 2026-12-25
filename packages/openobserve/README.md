@@ -28,6 +28,6 @@ const result = await corsair.openobserve.api.search.run({"sql": "SELECT service,
 
 ## Good to know
 
-Tested with OpenObserve 1.3.0, open source edition. One connection works in one organization. Start and end times are given as dates with a timezone; times in replies are microseconds since 1970 in UTC, and nanoseconds in traces. A stream holds logs, metrics or traces; when type is left out, it is logs. Secrets in alert destinations, such as header values and the path of a webhook address, are hidden.
+Tested with OpenObserve 1.3.0, open source edition. One connection works in one organization. Start and end times are given as dates with a timezone; times in replies are microseconds since 1970 in UTC, and nanoseconds in traces. A stream holds logs, metrics or traces; when type is left out, it is logs. Secrets come back as [hidden]: what an alert destination sends along, the path of a webhook address, and values that are named like a password, token or key, in log records too. A value under another name, or one that a query renames, cannot be recognised.
 
 [OpenObserve API reference](https://openobserve.ai/docs/api/)

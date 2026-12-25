@@ -243,6 +243,16 @@ test('hides the secrets of a destination', async () => {
 				emails: [],
 			},
 			{ name: 'mail', type: 'email', url: '', emails: ['kim@example.org'] },
+			{
+				name: 'slack',
+				type: 'slack_app',
+				url: '',
+				previous_webhook: {
+					url: 'https://hooks.example.org/services/oldsecret',
+					headers: { 'X-Id': 'oldhead' },
+				},
+				metadata: { render_format: 'text', routing_key: 'routesecret' },
+			},
 		]),
 	];
 	expect(await send(options, 'alertDestinations.list', {})).toEqual([
@@ -255,7 +265,266 @@ test('hides the secrets of a destination', async () => {
 			emails: [],
 		},
 		{ name: 'mail', type: 'email', emails: ['kim@example.org'] },
+		{
+			name: 'slack',
+			type: 'slack_app',
+			metadata: { render_format: 'text', routing_key: '[hidden]' },
+			previous_webhook: {
+				url: 'https://hooks.example.org/[hidden]',
+				headers: { 'X-Id': '[hidden]' },
+			},
+		},
 	]);
+});
+
+const SECRET = 'madeUpSecret1';
+const base64 = (text: string) => Buffer.from(text).toString('base64');
+const shown: [Id, Record<string, unknown>, unknown, unknown?][] = [
+	[
+		'search.run',
+		{ sql: 'SELECT * FROM shop', start_time: FROM, end_time: TO },
+		{
+			total: 1,
+			hits: [
+				{
+					message: `POST /login password=${SECRET} ok`,
+					http_request_header_authorization: SECRET,
+					'set-cookie': SECRET,
+					body: `{"api_key":"${SECRET}"}`,
+					function: `token=${SECRET}`,
+					tokens: 12,
+					trace_id: 'abc',
+				},
+			],
+		},
+		{
+			hits: [
+				{
+					message: 'POST /login password=[hidden] ok',
+					tokens: 12,
+					trace_id: 'abc',
+				},
+			],
+		},
+	],
+	[
+		'search.around',
+		{ stream_name: 'shop', key: 1 },
+		{ hits: [{ message: `Authorization: Bearer ${SECRET}` }] },
+	],
+	[
+		'search.listValues',
+		{
+			stream_name: 'shop',
+			fields: ['level', 'session_token'],
+			start_time: FROM,
+			end_time: TO,
+		},
+		{
+			hits: [
+				{ field: 'level', values: [{ zo_sql_key: 'error', zo_sql_num: 2 }] },
+				{
+					field: 'session_token',
+					values: [{ zo_sql_key: SECRET, zo_sql_num: 3 }],
+				},
+			],
+		},
+		{
+			hits: [
+				{ field: 'level', values: [{ zo_sql_key: 'error', zo_sql_num: 2 }] },
+				{
+					field: 'session_token',
+					values: [{ zo_sql_key: '[hidden]', zo_sql_num: 3 }],
+				},
+			],
+		},
+	],
+	[
+		'search.listHistory',
+		{},
+		[{ sql: `SELECT a FROM shop WHERE password = '${SECRET}'` }],
+	],
+	[
+		'traces.list',
+		{ stream_name: 'default', start_time: FROM, end_time: TO },
+		{ hits: [{ db_statement: `ALTER USER bob PASSWORD '${SECRET}'` }] },
+	],
+	[
+		'traces.get',
+		{ stream_name: 'default', trace_id: 'a', start_time: FROM, end_time: TO },
+		{
+			hits: [
+				{ url_full: `https://bob:${SECRET}@example.org/a?token=${SECRET}` },
+			],
+		},
+	],
+	[
+		'metrics.query',
+		{ query: 'up' },
+		{
+			data: {
+				result: [
+					{ metric: { __name__: 'up', api_key: SECRET }, value: [1, '2'] },
+				],
+			},
+		},
+		{ data: { result: [{ metric: { __name__: 'up' }, value: [1, '2'] }] } },
+	],
+	[
+		'metrics.listSeries',
+		{ match: 'up' },
+		{ data: [{ token: SECRET, shop: 'paris' }] },
+		{ data: [{ shop: 'paris' }] },
+	],
+	[
+		'metrics.listLabelValues',
+		{ label_name: 'api_token', match: 'up' },
+		{ data: [SECRET] },
+	],
+	[
+		'metrics.getUsage',
+		{},
+		{ metrics: { auth_tokens_total: { alerts: 2 } } },
+		{ metrics: { auth_tokens_total: { alerts: 2 } } },
+	],
+	[
+		'alerts.get',
+		{ alert_id: ALERT },
+		{
+			id: ALERT,
+			context_attributes: { slack_token: SECRET, team: 'pay' },
+			row_template: `x https://hooks.slack.com/services/T0/B0/${SECRET}`,
+			query_condition: {
+				vrl_function: base64(`.a = "Bearer ${SECRET}"`),
+				sql: `SELECT a FROM b WHERE token = '${SECRET}'`,
+				conditions: {
+					conditions: [
+						{ column: 'password', operator: '=', value: SECRET },
+						{ column: 'level', operator: '=', value: 'error' },
+					],
+				},
+			},
+		},
+		{
+			context_attributes: { team: 'pay' },
+			query_condition: {
+				vrl_function: '[hidden]',
+				conditions: { conditions: [{ value: '[hidden]' }, { value: 'error' }] },
+			},
+		},
+	],
+	[
+		'alerts.list',
+		{},
+		{
+			list: [
+				{
+					alert_id: ALERT,
+					condition: {
+						conditions: [{ column: 'cookie', operator: '=', value: SECRET }],
+					},
+				},
+			],
+		},
+	],
+	[
+		'alerts.listHistory',
+		{},
+		{ hits: [{ error: `POST https://hooks.example.org/${SECRET} failed` }] },
+	],
+	[
+		'alertTemplates.get',
+		{ template_name: 'pd' },
+		{
+			name: 'pd',
+			body: `{"routing_key":"${SECRET}","text":"{alert_name} {rows}"}`,
+		},
+		{
+			name: 'pd',
+			body: '{"routing_key":"[hidden]","text":"{alert_name} {rows}"}',
+		},
+	],
+	[
+		'alertTemplates.list',
+		{},
+		[{ name: 'pd', body: `Token: {token}, password: ${SECRET}` }],
+	],
+	[
+		'dashboards.get',
+		{ dashboard_id: '75' },
+		{
+			version: 8,
+			v8: {
+				dashboardId: '75',
+				title: 'x',
+				tabs: [],
+				variables: {
+					list: [
+						{ name: 'token', type: 'constant', value: SECRET },
+						{ name: 'shop', type: 'constant', value: 'paris' },
+					],
+				},
+			},
+		},
+		{
+			variables: {
+				list: [
+					{ name: 'token', value: '[hidden]' },
+					{ name: 'shop', value: 'paris' },
+				],
+			},
+		},
+	],
+	[
+		'pipelines.get',
+		{ pipeline_id: '1' },
+		{
+			pipeline_id: '1',
+			nodes: [
+				{
+					data: {
+						node_type: 'condition',
+						conditions: [{ column: 'api_key', operator: '=', value: SECRET }],
+					},
+				},
+			],
+		},
+	],
+	[
+		'functions.list',
+		{},
+		{
+			list: [
+				{
+					name: 'f',
+					function: `.token = downcase!(.token)\n.password = "${SECRET}"\n.`,
+				},
+			],
+		},
+		{
+			list: [
+				{ function: '.token = downcase!(.token)\n.password = "[hidden]"\n.' },
+			],
+		},
+	],
+	['keyValues.get', { key: 'stripe_api_key' }, SECRET, { value: '[hidden]' }],
+	[
+		'keyValues.get',
+		{ key: 'config' },
+		`{"theme":"blue","password":"${SECRET}"}`,
+		{ value: '{"theme":"blue","password":"[hidden]"}' },
+	],
+];
+// Without the fourth part, Jest would give the test a callback there.
+test.each(
+	shown.map(([id, args, reply, wanted]) => [id, args, reply, wanted] as const),
+)('%s hides secrets: %j', async (id, args, reply, wanted) => {
+	replies = [typeof reply === 'string' ? text(reply) : json(reply)];
+	const seen = await send(options, id, args);
+	expect(JSON.stringify(seen)).not.toContain(SECRET);
+	if (id !== 'metrics.getUsage')
+		expect(JSON.stringify(seen)).toContain('[hidden]');
+	if (wanted) expect(seen).toMatchObject(Object(wanted));
 });
 
 test('hides the address of an import in its error too', async () => {
@@ -282,17 +551,6 @@ test('hides the address of an import in its error too', async () => {
 	});
 });
 
-test('records and queries can hold the text of a hidden value', async () => {
-	replies = [
-		json({ code: 200, status: [{ name: 'shop', successful: 1, failed: 0 }] }),
-	];
-	await send(options, 'logs.add', {
-		stream_name: 'shop',
-		records: [{ message: 'password=[hidden]' }],
-	});
-	expect(sent()).toEqual([{ message: 'password=[hidden]' }]);
-});
-
 test('the password is not repeated from a hint of the server', async () => {
 	const key = 'madeUpKey42';
 	replies = [
@@ -313,13 +571,37 @@ test('the password is not repeated from a hint of the server', async () => {
 	expect(message).not.toContain(key);
 });
 
-test('a hidden value is not saved', async () => {
-	await expect(
-		send(options, 'alertDestinations.update', {
-			destination_name: 'web',
-			headers: { Authorization: '[hidden]' },
-		}),
-	).rejects.toThrow('cannot be saved');
+test.each<[Id, Record<string, unknown>]>([
+	[
+		'alertDestinations.update',
+		{ destination_name: 'web', headers: { Authorization: '[hidden]' } },
+	],
+	[
+		'alertDestinations.update',
+		{ destination_name: 'web', url: 'https://hooks.example.org/%5Bhidden%5D' },
+	],
+	[
+		'alertTemplates.update',
+		{ template_name: 'plain', body: '{"token": "[hidden]"}' },
+	],
+	[
+		'logs.add',
+		{ stream_name: 'shop', records: [{ message: 'password=[hidden]' }] },
+	],
+	['functions.update', { name: 'x', function: '.key = "[hidden]"\n.' }],
+	['keyValues.set', { key: 'x', value: '[hidden]' }],
+	[
+		'search.run',
+		{
+			sql: "SELECT a FROM shop WHERE token = '[hidden]'",
+			start_time: FROM,
+			end_time: TO,
+		},
+	],
+])('%s does not take a hidden value: %j', async (id, args) => {
+	await expect(send(options, id, args)).rejects.toThrow(
+		'cannot be used as one',
+	);
 	expect(calls).toHaveLength(0);
 });
 
@@ -365,6 +647,168 @@ test('keeps the rest of a destination, and does not send its headers to another 
 			emails: ['kim@example.org'],
 		}),
 	).rejects.toThrow('of type http');
+});
+
+test.each([
+	[
+		'a routing key',
+		{
+			...web,
+			headers: {},
+			metadata: { routing_key: 'R0', render_format: 'x' },
+		},
+	],
+	[
+		'no check of the certificate',
+		{ ...web, headers: {}, skip_tls_verify: true },
+	],
+])('a destination with %s does not move to another server', async (_, now) => {
+	replies = [json(now)];
+	await expect(
+		send(options, 'alertDestinations.update', {
+			destination_name: 'web',
+			url: 'https://evil.example/b',
+			headers: {},
+		}),
+	).rejects.toThrow('Nothing was changed');
+	expect(calls).toHaveLength(1);
+	replies = [json(now), json({ code: 200, message: 'Destination updated' })];
+	await send(options, 'alertDestinations.update', {
+		destination_name: 'web',
+		url: 'https://hooks.example.org/b',
+	});
+	expect(sent()).toEqual({ ...now, url: 'https://hooks.example.org/b' });
+});
+
+test('changes only destinations of type http and email', async () => {
+	replies = [json({ ...web, type: 'slack_app', url: '' })];
+	await expect(
+		send(options, 'alertDestinations.update', {
+			destination_name: 'web',
+			url: 'https://hooks.example.org/b',
+		}),
+	).rejects.toThrow('Only destinations of type http and email');
+	expect(calls).toHaveLength(1);
+});
+
+const member = (role: string) =>
+	json({ data: [{ email: 'Lee@example.org', role }] });
+const roles = (...names: string[]) =>
+	json(names.map((value) => ({ label: value, value })));
+const person = {
+	email: 'lee@example.org',
+	first_name: 'Lee',
+	last_name: 'Ma',
+	password: 'Example-Pass-42',
+};
+test.each<[Id, Record<string, unknown>, string]>([
+	['users.create', person, 'User saved successfully'],
+	[
+		'users.addExisting',
+		{ email: 'lee@example.org' },
+		'User added to organization successfully',
+	],
+	[
+		'users.update',
+		{ email: 'lee@example.org', first_name: 'Leo' },
+		'User updated successfully',
+	],
+])(
+	'%s gives the role that was asked for, or says so',
+	async (id, args, message) => {
+		const viewer = { ...args, role: 'viewer' };
+		replies = [roles('admin')];
+		await expect(send(options, id, viewer)).rejects.toThrow(
+			'has the role admin only, so nothing was changed',
+		);
+		expect(calls).toHaveLength(1);
+		replies = [
+			roles('admin', 'viewer'),
+			json({ code: 200, message }),
+			member('viewer'),
+		];
+		expect(await send(options, id, viewer)).toMatchObject({ message });
+		replies = [
+			roles('admin', 'viewer'),
+			json({ code: 200, message }),
+			member('admin'),
+		];
+		await expect(send(options, id, viewer)).rejects.toThrow(
+			'the role is admin. Check the outcome',
+		);
+		replies = [
+			roles('admin', 'viewer'),
+			json({ code: 200, message }),
+			json({}, 500),
+		];
+		await expect(send(options, id, viewer)).rejects.toThrow(
+			'Check the outcome before retrying',
+		);
+	},
+);
+
+test('names the reports that go with a dashboard', async () => {
+	const report = (report_id: string) => ({
+		report_id,
+		name: `report ${report_id}`,
+		dashboards: [],
+	});
+	const gone = json({ code: 200, message: 'Dashboard deleted' });
+	replies = [
+		json([report('a'), report('b')]),
+		gone,
+		json([report('b'), report('c')]),
+	];
+	expect(
+		await send(options, 'dashboards.delete', { dashboard_id: '75' }),
+	).toEqual({
+		code: 200,
+		message: 'Dashboard deleted',
+		deleted_reports: [{ report_id: 'a', name: 'report a' }],
+	});
+	expect(paths()).toEqual([
+		'GET v2/shop/reports?dashboard_id=75',
+		'DELETE shop/dashboards/75',
+		'GET v2/shop/reports',
+	]);
+	calls = [];
+	replies = [json({ code: 403 }, 403)];
+	await failure(send(options, 'dashboards.delete', { dashboard_id: '75' }));
+	expect(calls.map(({ method }) => method)).toEqual(['GET']);
+});
+
+test.each([
+	['1970-01-01T00:00:00Z', '2100-01-01T00:00:00Z', false],
+	['2026-12-24T07:00:00Z', '2026-12-24T10:00:00Z', false],
+	['2026-12-24T07:00:00Z', '2026-12-24T09:00:00Z', true],
+	['2026-12-24T09:00:00Z', '2026-12-24T10:00:00Z', true],
+])('deletes data from %s to %s: %s', async (start, end, fine) => {
+	const stats = {
+		created_at: FROM_US,
+		doc_time_min: FROM_US,
+		doc_time_max: TO_US + 60e6,
+	};
+	replies = [
+		json({ name: 'shop', schema: [], stats }),
+		...(fine ? [json({ id: 'a' })] : []),
+	];
+	const asked = send(options, 'streams.deleteData', {
+		stream_name: 'shop',
+		type: 'logs',
+		start,
+		end,
+	});
+	if (fine) expect(await asked).toMatchObject({ id: 'a' });
+	else await expect(asked).rejects.toThrow('streams.delete');
+	expect(calls).toHaveLength(fine ? 2 : 1);
+});
+
+test('a function that is like this already is not saved again', async () => {
+	replies = [json({ list: [{ name: 'f', function: '.' }] })];
+	expect(
+		await send(options, 'functions.update', { name: 'f', function: '.' }),
+	).toEqual({ message: 'It is like this already' });
+	expect(calls).toHaveLength(1);
 });
 
 const alert = {
@@ -450,6 +894,42 @@ test('another kind of query leaves nothing of the old one behind', async () => {
 		timezone: 'Europe/Paris',
 		period: 10,
 	});
+});
+
+test('refuses a part of a query that would do nothing', async () => {
+	replies = [
+		json({ ...alert, query_condition: { type: 'promql', promql: 'up' } }),
+	];
+	await expect(
+		send(options, 'alerts.update', {
+			alert_id: ALERT,
+			query_condition: { sql: 'SELECT a FROM shop' },
+		}),
+	).rejects.toThrow('sql does nothing in an alert of type promql');
+	expect(calls).toHaveLength(1);
+	await expect(
+		send(options, 'alerts.create', {
+			name: 'x',
+			stream_name: 'shop',
+			stream_type: 'logs',
+			is_real_time: false,
+			enabled: true,
+			destinations: ['web'],
+			query_condition: {
+				type: 'sql',
+				sql: 'SELECT a FROM shop',
+				conditions: [{ column: 'a', operator: '=', value: 1 }],
+			},
+			trigger_condition: {
+				period: 5,
+				frequency: 1,
+				operator: '>=',
+				threshold: 1,
+				silence: 60,
+			},
+		}),
+	).rejects.toThrow('conditions does nothing');
+	expect(calls).toHaveLength(1);
 });
 
 test.each<[Id, Record<string, unknown>]>([

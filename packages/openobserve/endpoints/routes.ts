@@ -211,7 +211,8 @@ export const routes = {
 		body: 'json',
 		whole: true,
 		riskLevel: 'destructive',
-		description: 'Changes a report and keeps what is left out.',
+		description:
+			'Changes a report and keeps what is left out. A change someone else makes at the same moment can be lost, so a person they took out can get the mail again.',
 	},
 	'reports.delete': {
 		method: 'DELETE',
@@ -239,7 +240,8 @@ export const routes = {
 		body: 'json',
 		whole: true,
 		riskLevel: 'read',
-		description: 'Searches logs, metrics or traces with SQL in a time range.',
+		description:
+			'Searches logs, metrics or traces with SQL in a time range. total counts the rows of this answer, not all that match: as many rows as size means there can be more. A stream can have a longest time range. The server then searches a shorter one, and says so in function_error, new_start_time and new_end_time. Passwords, tokens and the like in the rows come back as [hidden].',
 	},
 	'alertDestinations.list': {
 		method: 'GET',
@@ -270,7 +272,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes a destination and keeps what is left out. A change someone else makes at the same moment can be lost. Alerts that use it send to the new one at once.',
+			'Changes a destination of type http or email and keeps what is left out. An address on another server is refused while headers, metadata or a certificate setting of the old one would go along. A change someone else makes at the same moment can be lost. Alerts that use it send to the new one at once.',
 	},
 	'alertDestinations.delete': {
 		method: 'DELETE',
@@ -375,7 +377,8 @@ export const routes = {
 		path: '/{org_id}/dashboards/{dashboard_id}',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a dashboard with its panels for good.',
+		description:
+			'Deletes a dashboard with its panels for good, takes back its public links, and deletes the reports that have no other dashboard. The answer names those reports.',
 	},
 	'dashboards.listAnnotations': {
 		method: 'GET',
@@ -510,7 +513,8 @@ export const routes = {
 		reply: 'text',
 		accept: 'text/plain',
 		riskLevel: 'read',
-		description: 'Gives the value of a key.',
+		description:
+			'Gives the value of a key. The value of a key that is called a password, token or the like comes back as [hidden].',
 	},
 	'keyValues.set': {
 		method: 'POST',
@@ -760,7 +764,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes all data of a stream in a time range for good. It works in the background: see streams.getDeletion.',
+			'Deletes all data of a stream in a time range for good. A range that covers everything is refused: that is what streams.delete is for. It works in the background: see streams.getDeletion.',
 	},
 	'streams.getDeletion': {
 		method: 'GET',
@@ -792,7 +796,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes settings of a stream and keeps the others. A shorter data_retention deletes older data for good.',
+			'Changes settings of a stream and keeps the others. A shorter data_retention deletes older data for good, and 0 can be shorter than what it was.',
 	},
 	'organizations.getSummary': {
 		method: 'GET',
@@ -813,7 +817,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a new user in the organization, who can sign in at once. It sends no mail. Someone who has a user on this server already keeps the old password.',
+			'Makes a new user in the organization, who can sign in at once. It sends no mail. Someone who has a user on this server already keeps the old password. OpenObserve Cloud refuses this: people are invited there.',
 	},
 	'users.listRoles': {
 		method: 'GET',
@@ -826,7 +830,8 @@ export const routes = {
 		path: '/{org_id}/users/{email}',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Gives a user of the server access to this organization.',
+		description:
+			'Gives a user of the server access to this organization. OpenObserve Cloud refuses this: people are invited there.',
 	},
 	'users.update': {
 		method: 'PUT',
@@ -834,7 +839,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the name or role of a member. The role of the user of this connection is refused.',
+			'Changes the name or role of a member, and checks the role afterwards. The role of the user of this connection is refused.',
 	},
 	'users.remove': {
 		method: 'DELETE',

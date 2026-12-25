@@ -1,13 +1,5 @@
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
-const segment = z
-	.union([z.string().min(1), z.number()])
-	.refine(
-		(value) =>
-			!/^\.{1,2}$|^\s|\s$|[\\/%?#\u0000-\u001f\u007f]/.test(String(value)),
-		'Not a valid id',
-	);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
 const text = z.union([z.string(), z.number()]);
 const count = z.union([z.number(), z.string()]);
@@ -206,7 +198,9 @@ export const openobserveEndpointInputSchemas = {
 						.string()
 						.min(1)
 						.optional()
-						.describe('The query. It names its columns, SELECT is refused'),
+						.describe(
+							'The query. It names its columns, a star in their place is refused. The number of rows it gives is compared with threshold, not a value in them. A plain count always gives one row, so add HAVING to it',
+						),
 					promql: z.string().min(1).optional().describe('Query in PromQL'),
 					promql_condition: z
 						.strictObject({
@@ -253,7 +247,9 @@ export const openobserveEndpointInputSchemas = {
 						.number()
 						.int()
 						.min(1)
-						.describe('How many rows make it fire'),
+						.describe(
+							'How many rows make it fire. It is not compared with the values in the rows',
+						),
 					silence: z
 						.number()
 						.int()
@@ -334,7 +330,7 @@ export const openobserveEndpointInputSchemas = {
 		alert_id: ksuid.optional().describe('Only this alert, from alerts.list'),
 		start_time: moment
 			.optional()
-			.describe('Only after this time. Left out, 15 minutes ago'),
+			.describe('Only after this time. Left out, 7 days ago'),
 		end_time: moment
 			.optional()
 			.describe('Only before this time. Left out, now'),
@@ -389,7 +385,9 @@ export const openobserveEndpointInputSchemas = {
 						.string()
 						.min(1)
 						.optional()
-						.describe('The query. It names its columns, SELECT is refused'),
+						.describe(
+							'The query. It names its columns, a star in their place is refused. The number of rows it gives is compared with threshold, not a value in them. A plain count always gives one row, so add HAVING to it',
+						),
 					promql: z.string().min(1).optional().describe('Query in PromQL'),
 					promql_condition: z
 						.strictObject({
@@ -440,7 +438,9 @@ export const openobserveEndpointInputSchemas = {
 						.int()
 						.min(1)
 						.optional()
-						.describe('How many rows make it fire'),
+						.describe(
+							'How many rows make it fire. It is not compared with the values in the rows',
+						),
 					silence: z
 						.number()
 						.int()
@@ -541,20 +541,28 @@ export const openobserveEndpointInputSchemas = {
 		alert_id: ksuid.describe('Alert, from alerts.list'),
 	}),
 	'folders.list': z.strictObject({
-		folder_type: segment.describe('What the folder holds'),
+		folder_type: z
+			.enum(['dashboards', 'alerts', 'reports'])
+			.describe('What the folder holds: dashboards, alerts or reports'),
 	}),
 	'folders.create': z.strictObject({
-		folder_type: segment.describe('What the folder holds'),
+		folder_type: z
+			.enum(['dashboards', 'alerts', 'reports'])
+			.describe('What the folder holds: dashboards, alerts or reports'),
 		name: z.string().min(1).describe('Name'),
 		description: z.string().optional().describe('More about it'),
 	}),
 	'folders.get': z.strictObject({
-		folder_type: segment.describe('What the folder holds'),
+		folder_type: z
+			.enum(['dashboards', 'alerts', 'reports'])
+			.describe('What the folder holds: dashboards, alerts or reports'),
 		folder_id: folderId.describe('Folder, from folders.list'),
 	}),
 	'folders.update': z
 		.strictObject({
-			folder_type: segment.describe('What the folder holds'),
+			folder_type: z
+				.enum(['dashboards', 'alerts', 'reports'])
+				.describe('What the folder holds: dashboards, alerts or reports'),
 			folder_id: folderId.describe('Folder, from folders.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			description: z.string().optional().describe('More about it'),
@@ -565,7 +573,9 @@ export const openobserveEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'folders.delete': z.strictObject({
-		folder_type: segment.describe('What the folder holds'),
+		folder_type: z
+			.enum(['dashboards', 'alerts', 'reports'])
+			.describe('What the folder holds: dashboards, alerts or reports'),
 		folder_id: folderId.describe('Folder, from folders.list'),
 	}),
 	'reports.list': z.strictObject({
@@ -1303,7 +1313,7 @@ export const openobserveEndpointInputSchemas = {
 			.describe('Only this pipeline, from pipelines.list'),
 		start_time: moment
 			.optional()
-			.describe('Only after this time. Left out, 15 minutes ago'),
+			.describe('Only after this time. Left out, 7 days ago'),
 		end_time: moment
 			.optional()
 			.describe('Only before this time. Left out, now'),
@@ -1523,7 +1533,7 @@ export const openobserveEndpointInputSchemas = {
 			.max(36500)
 			.optional()
 			.describe(
-				'Days to keep the data. 0 follows the setting of the organization',
+				'Days to keep the data. Older data is deleted. 0 follows the organization, for as long as inherited_retention_days in streams.get says',
 			),
 	}),
 	'streams.delete': z.strictObject({
@@ -1600,7 +1610,7 @@ export const openobserveEndpointInputSchemas = {
 				.max(36500)
 				.optional()
 				.describe(
-					'Days to keep the data. 0 follows the setting of the organization',
+					'Days to keep the data. Older data is deleted. 0 follows the organization, for as long as inherited_retention_days in streams.get says',
 				),
 			max_query_range: z
 				.number()
@@ -1715,11 +1725,13 @@ export const openobserveEndpointInputSchemas = {
 			.string()
 			.min(8)
 			.max(128)
-			.describe('First password. Give it to the person in a safe way'),
+			.describe(
+				'First password. A server usually wants a small letter, a capital, a digit and a special character. Give it to the person in a safe way',
+			),
 		role: z
 			.enum(['admin', 'editor', 'viewer', 'user'])
 			.describe(
-				'What the person can do. The open source edition has admin only',
+				'What the person can do. It has to be one of users.listRoles; the open source edition has admin only',
 			),
 	}),
 	'users.listRoles': z.strictObject({}),
@@ -1728,7 +1740,7 @@ export const openobserveEndpointInputSchemas = {
 		role: z
 			.enum(['admin', 'editor', 'viewer', 'user'])
 			.describe(
-				'What the person can do. The open source edition has admin only',
+				'What the person can do. It has to be one of users.listRoles; the open source edition has admin only',
 			),
 	}),
 	'users.update': z
@@ -1740,7 +1752,7 @@ export const openobserveEndpointInputSchemas = {
 				.enum(['admin', 'editor', 'viewer', 'user'])
 				.optional()
 				.describe(
-					'What the person can do. The open source edition has admin only',
+					'What the person can do. It has to be one of users.listRoles; the open source edition has admin only',
 				),
 		})
 		.refine(
@@ -1925,6 +1937,13 @@ export const openobserveEndpointOutputSchemas = {
 				last_triggered_at: count.nullish(),
 				is_real_time: flag.nullish(),
 				referenced_by_composite_count: count.nullish(),
+				last_satisfied_at: count.nullish(),
+				last_outcome: text.nullish(),
+				last_outcome_at: count.nullish(),
+				last_outcome_since: count.nullish(),
+				level: text.nullish(),
+				level_since: count.nullish(),
+				firing_started_at: count.nullish(),
 				tags: z.array(text).nullish(),
 			}),
 		),
@@ -1993,6 +2012,7 @@ export const openobserveEndpointOutputSchemas = {
 		version: count.nullish(),
 		folder_id: text.nullish(),
 		folder_name: text.nullish(),
+		context_attributes: map.nullish(),
 	}),
 	'alerts.update': z.looseObject({
 		code: count.nullish(),
@@ -2116,8 +2136,6 @@ export const openobserveEndpointOutputSchemas = {
 			org_id: text.nullish(),
 			is_cached: flag.nullish(),
 			last_triggered_at: count.nullish(),
-			last_run_at: count.nullish(),
-			last_run_status: text.nullish(),
 			next_run_at: count.nullish(),
 		}),
 	),
@@ -2225,12 +2243,15 @@ export const openobserveEndpointOutputSchemas = {
 	}),
 	'search.run': z.looseObject({
 		took: count.nullish(),
-		hits: open.nullish(),
+		hits: open,
 		total: count.nullish(),
 		from: count.nullish(),
 		size: count.nullish(),
 		scan_records: count.nullish(),
 		is_partial: flag.nullish(),
+		function_error: z.array(text).nullish(),
+		new_start_time: count.nullish(),
+		new_end_time: count.nullish(),
 	}),
 	'alertDestinations.list': z.array(
 		z.looseObject({
@@ -2452,6 +2473,9 @@ export const openobserveEndpointOutputSchemas = {
 	'dashboards.delete': z.looseObject({
 		code: count.nullish(),
 		message: text.nullish(),
+		deleted_reports: z
+			.array(z.looseObject({ report_id: text.nullish(), name: text.nullish() }))
+			.nullish(),
 	}),
 	'dashboards.listAnnotations': z.array(
 		z.looseObject({
@@ -2501,7 +2525,6 @@ export const openobserveEndpointOutputSchemas = {
 				append_data: flag.nullish(),
 				last_byte_position: count.nullish(),
 				supports_range: flag.nullish(),
-				error_message: text.nullish(),
 			}),
 		),
 	),
@@ -2768,7 +2791,7 @@ export const openobserveEndpointOutputSchemas = {
 				settings: z
 					.looseObject({
 						partition_keys: map.nullish(),
-						full_text_search_keys: z.array(text).nullish(),
+						full_text_search_keys: z.array(open).nullish(),
 						index_fields: z.array(text).nullish(),
 						bloom_filter_fields: z.array(text).nullish(),
 						distinct_value_fields: z.array(open).nullish(),
@@ -2787,9 +2810,6 @@ export const openobserveEndpointOutputSchemas = {
 						enable_log_patterns_extraction: flag.nullish(),
 						is_llm_stream: flag.nullish(),
 						storage_type: text.nullish(),
-						index_fields_updated_at: z
-							.looseObject({ message: count.nullish() })
-							.nullish(),
 					})
 					.nullish(),
 				total_fields: count.nullish(),
@@ -2801,8 +2821,6 @@ export const openobserveEndpointOutputSchemas = {
 						unit: text.nullish(),
 					})
 					.nullish(),
-				is_derived: flag.nullish(),
-				is_internal: flag.nullish(),
 			}),
 		),
 		total: count.nullish(),

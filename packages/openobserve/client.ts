@@ -1,5 +1,13 @@
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
+import {
+	HIDDEN,
+	hide,
+	hideAddress,
+	hideText,
+	refuseMarks,
+	secretName,
+} from './hide';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
 
@@ -87,6 +95,10 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 	[/no changes to update/i, 'it is like this already'],
 	[/not_firing|not firing/i, 'this alert does not fire at the moment'],
 	[
+		/^password must be/i,
+		'the password needs 8 to 128 characters, with a small letter, a capital, a digit and a special character',
+	],
+	[
 		/custom roles not allowed/i,
 		'this edition of OpenObserve has the role admin only',
 	],
@@ -142,22 +154,42 @@ function problem(_status: number, body: unknown): Problem {
 	};
 }
 
-const HIDDEN = '[hidden]';
-const hideAll = (value: unknown) =>
-	Object.fromEntries(Object.keys(Object(value)).map((name) => [name, HIDDEN]));
-
-/** The address of a webhook is often its password, so only the server is shown. */
-function hideUrl(value: unknown) {
-	if (!value) return value;
-	try {
-		const url = new URL(String(value));
-		return (
-			url.origin + (url.pathname === '/' && !url.search ? '' : `/${HIDDEN}`)
-		);
-	} catch {
-		return HIDDEN;
-	}
+/** Code can be saved as base64. When there is a secret in it, all of it is hidden. */
+function codeText(value: string) {
+	const text = Buffer.from(value, 'base64').toString('utf8');
+	const plain = Buffer.from(text).toString('base64') === value ? text : value;
+	return hideText(plain, undefined, true) === plain ? value : HIDDEN;
 }
+
+/** Hides the value of a condition on a secret column, and secrets in code that is saved as base64. */
+function conditionsOf(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(conditionsOf);
+	if (!value || typeof value !== 'object') return value;
+	const secret =
+		'value' in value && secretName(String(Object(value).column ?? ''));
+	return Object.fromEntries(
+		Object.entries(value).map(([name, item]) => [
+			name,
+			secret && name === 'value'
+				? HIDDEN
+				: name === 'vrl_function' && typeof item === 'string'
+					? codeText(item)
+					: conditionsOf(item),
+		]),
+	);
+}
+
+/** Records of the customer. A field called function is text there, no code. */
+const rows = (value: unknown): unknown =>
+	Array.isArray(value)
+		? value.map((item) => {
+				const { function: text, ...row } = Object(item);
+				return {
+					...Object(hide(row)),
+					...(text !== undefined && { function: hide(text) }),
+				};
+			})
+		: value;
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
@@ -204,13 +236,24 @@ function dashboard(reply: unknown, short = false): Loose {
 	};
 }
 
+/** What a destination sends along can all be secret, and its address, too. */
+const covered = (value: unknown) =>
+	Object.fromEntries(
+		Object.entries(Object(value)).map(([name, item]) => [
+			name,
+			name === 'render_format' ? item : HIDDEN,
+		]),
+	);
 const destination = (value: unknown): Loose => {
-	const { url, headers, metadata, ...rest } = Object(value);
+	const { url, headers, metadata, previous_webhook, ...rest } = Object(value);
 	return {
-		...rest,
-		...(url && { url: hideUrl(url) }),
-		...(headers && { headers: hideAll(headers) }),
-		...(metadata && { metadata: hideAll(metadata) }),
+		...Object(hide(rest)),
+		...(url && { url: hideAddress(String(url), true) }),
+		...(headers && { headers: covered(headers) }),
+		...(metadata && { metadata: covered(metadata) }),
+		...(previous_webhook && {
+			previous_webhook: destination(previous_webhook),
+		}),
 	};
 };
 
@@ -254,39 +297,91 @@ const SETTINGS = [
 	'data_retention',
 ];
 
+/** The reply, with its secrets hidden. */
 // The reply has passed no schema yet.
-function show(id: Id, reply: unknown): unknown {
+function show(id: Id, args: Loose, reply: unknown): unknown {
 	switch (id) {
 		case 'keyValues.get':
-			return { value: reply };
+			return { value: hide(reply, String(args.key)) };
+		// The values of one label.
+		case 'metrics.listLabelValues':
+			return {
+				...Object(reply),
+				data: hide(Object(reply).data, String(args.label_name)),
+			};
+		// These are named after metrics, and a name such as tokens_total is no secret.
+		case 'metrics.list':
+		case 'metrics.getUsage':
+		case 'streams.getDeletion':
+		// The caller gave the values in this query.
+		case 'alerts.previewSql':
+			return reply;
+		case 'search.listValues':
+			return {
+				...found(reply),
+				hits: list(Object(reply).hits, 'values').map(({ field, values }) => ({
+					field,
+					values: list(values, 'values').map((item) => ({
+						...item,
+						zo_sql_key: hide(item.zo_sql_key, String(field)),
+					})),
+				})),
+			};
+		case 'search.run':
+		case 'search.around':
+		case 'traces.list':
+		case 'traces.get':
+			return { ...found(reply), hits: rows(Object(reply).hits) };
+		case 'alertDestinations.list':
+			return list(reply, 'destinations').map(destination);
+		case 'alertDestinations.get':
+			return destination(reply);
+		case 'enrichmentTables.listImports':
+			return Object.fromEntries(
+				Object.entries(Object(reply)).map(([table_name, jobs]) => [
+					table_name,
+					list(jobs, 'imports').map((job) => ({
+						...Object(hide(job)),
+						url: hideAddress(String(job.url ?? ''), true),
+						// The reason repeats the address.
+						...(typeof job.error_message === 'string' && {
+							error_message: hideText(
+								job.error_message.replace(
+									/\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s"'<>()]+/gi,
+									(address) => hideAddress(address, true),
+								),
+							),
+						}),
+					})),
+				]),
+			);
+	}
+	return hide(conditionsOf(shape(id, reply)));
+}
+
+const found = (reply: unknown) =>
+	pick(reply, [
+		'total',
+		'from',
+		'size',
+		'is_partial',
+		'function_error',
+		'took',
+		'scan_records',
+		'new_start_time',
+		'new_end_time',
+		'has_more',
+		'next_after',
+	]);
+
+// The reply has passed no schema yet.
+function shape(id: Id, reply: unknown): unknown {
+	switch (id) {
 		case 'keyValues.set':
 			return { message: 'Saved' };
 		case 'keyValues.delete':
 		case 'dashboards.deleteAnnotations':
 			return { message: 'Deleted' };
-		case 'search.run':
-		case 'search.listValues':
-		case 'search.around':
-		case 'traces.list':
-		case 'traces.get':
-			return pick(reply, [
-				'hits',
-				'total',
-				'from',
-				'size',
-				'is_partial',
-				'function_error',
-				'took',
-				'scan_records',
-				'new_start_time',
-				'new_end_time',
-				'has_more',
-				'next_after',
-			]);
-		case 'alertDestinations.list':
-			return list(reply, 'destinations').map(destination);
-		case 'alertDestinations.get':
-			return destination(reply);
 		case 'alerts.get':
 		case 'alerts.copy':
 			return alert(reply);
@@ -312,23 +407,6 @@ function show(id: Id, reply: unknown): unknown {
 					({ token: _, ...rest }) => rest,
 				),
 			};
-		case 'enrichmentTables.listImports':
-			return Object.fromEntries(
-				Object.entries(Object(reply)).map(([table_name, jobs]) => [
-					table_name,
-					list(jobs, 'imports').map((job) => ({
-						...job,
-						url: hideUrl(job.url),
-						// The reason repeats the address.
-						...(typeof job.error_message === 'string' && {
-							error_message: job.error_message.replace(
-								/\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s"'<>()]+/gi,
-								(found) => String(hideUrl(found)),
-							),
-						}),
-					})),
-				]),
-			);
 		case 'organizations.getServerConfig':
 			return pick(reply, CONFIG);
 		case 'logs.add':
@@ -523,6 +601,23 @@ function lookFor(given: unknown, now: unknown = {}) {
 	};
 }
 
+const PARTS: Record<string, readonly string[]> = {
+	sql: ['sql'],
+	promql: ['promql', 'promql_condition'],
+	custom: ['conditions'],
+};
+/** The server takes parts of another kind of query, and does nothing with them. */
+function fitting(given: unknown, saved?: unknown) {
+	const { type = saved, ...parts } = Object(given) as Loose;
+	const odd = Object.keys(filled(parts)).find(
+		(name) => !PARTS[String(type)]?.includes(name),
+	);
+	if (odd)
+		throw new Error(
+			`${odd} does nothing in an alert of type ${type}, so nothing was changed. Give type as well to make it another kind.`,
+		);
+}
+
 function schedule(given: unknown, now: unknown = {}) {
 	const when = Object(given) as Loose;
 	return {
@@ -609,11 +704,7 @@ const filled = (args: Loose) =>
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, organization, email, key } = JSON.parse(resolved);
-	// Records and queries can hold this text, an address and its headers cannot.
-	if (JSON.stringify([args.url, args.headers]).includes(HIDDEN))
-		throw new Error(
-			`${HIDDEN} stands for a value this plugin does not show, so it cannot be saved.`,
-		);
+	refuseMarks(args);
 	if (!/^[\w-]+$/.test(organization) || organization === 'v2')
 		throw new Error(
 			'The organization is its identifier: letters, digits, _ and -.',
@@ -674,7 +765,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		return reply;
 	};
 	const finish = async (sent: Loose, headers?: Record<string, string>) =>
-		show(id, await call(id, sent, headers));
+		show(id, args, await call(id, sent, headers));
 	/** Reads what is about to change, and makes sure that it is the right one. */
 	const current = async (
 		name: Id,
@@ -713,15 +804,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 		return found.folder_id;
 	};
-	const fieldsOf = async () => {
-		const { schema } = await current(
+	const stream = () =>
+		current(
 			'streams.get',
 			{ stream_name: args.stream_name, type: args.type, limit: 10000 },
 			'name',
 			args.stream_name,
 		);
-		return list(schema ?? [], 'fields').map(({ name }) => name);
-	};
 	const own = (nodes: unknown) =>
 		(nodes as Loose[]).map((node) => ({
 			...node,
@@ -734,6 +823,40 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		...Object(given),
 		org_id: organization,
 	});
+	/** Reads again what a change was for. When that fails, the change itself can still be there. */
+	const after = async <T>(read: () => Promise<T>) => {
+		try {
+			return await read();
+		} catch (error) {
+			throw new Error(
+				`OpenObserve ${id}: the server said that it is done, but it could not be read again. Check the outcome before retrying. ${error instanceof Error ? error.message : ''}`.trim(),
+			);
+		}
+	};
+	/** The open source edition says yes to any role, and makes an admin. */
+	const member = async () => {
+		if (args.role !== undefined) {
+			const roles = list(await call('users.listRoles', {}), 'roles').map(
+				({ value }) => String(value),
+			);
+			if (!roles.includes(String(args.role)))
+				throw new Error(
+					`This server has the role ${roles.join(', ')} only, so nothing was changed.`,
+				);
+		}
+		const reply = await finish(args);
+		const now = await after(async () =>
+			list(Object(await call('users.list', {})).data, 'members').find(
+				(one) =>
+					String(one.email).toLowerCase() === String(args.email).toLowerCase(),
+			),
+		);
+		if (!now || (args.role !== undefined && now.role !== args.role))
+			throw new Error(
+				`OpenObserve ${id}: the server said yes, but ${now ? `the role is ${now.role}` : 'this person is no member'}. Check the outcome before retrying.`,
+			);
+		return reply;
+	};
 	switch (id) {
 		case 'search.run':
 		case 'search.describe': {
@@ -774,7 +897,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		}
 		case 'streams.deleteFields': {
 			// The server says yes, too, for a stream or field that is not there.
-			const known = await fieldsOf();
+			const known = list((await stream()).schema ?? [], 'fields').map(
+				({ name }) => name,
+			);
 			const missing = (args.fields as string[]).find(
 				(name) => !known.includes(name),
 			);
@@ -784,13 +909,25 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				);
 			break;
 		}
-		case 'streams.deleteData':
-			if (micro(args.start) >= micro(args.end))
-				throw new Error('start has to be before end.');
-			await fieldsOf();
+		case 'streams.deleteData': {
+			const [start, end] = [micro(args.start), micro(args.end)];
+			if (start >= end) throw new Error('start has to be before end.');
+			const stats = Object((await stream()).stats) as Loose;
+			// New data is not counted yet: then the stream itself says since when there is any.
+			const first =
+				Number(stats.doc_time_min) ||
+				Number(stats.created_at) ||
+				micro('2000-01-01T00:00:00Z');
+			const last = Number(stats.doc_time_max) || Date.now() * 1000;
+			if (start <= first && end >= last)
+				throw new Error(
+					'This range covers all data of the stream, so nothing was deleted. Use streams.delete to delete the stream, or give a shorter range.',
+				);
 			break;
+		}
 		case 'alerts.create': {
 			const { folder, query_condition, trigger_condition, ...rest } = args;
+			fitting(query_condition);
 			const {
 				id: alert_id,
 				name,
@@ -818,6 +955,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'An alert that checks each record needs type custom, so nothing was changed.',
 				);
+			fitting(query_condition, Object(now.query_condition).type);
 			const { version } = now;
 			return finish(
 				{
@@ -869,22 +1007,36 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				'name',
 				destination_name,
 			);
+			if (now.type !== 'http' && now.type !== 'email')
+				throw new Error(
+					'Only destinations of type http and email can be changed here, so nothing was changed.',
+				);
 			const mail = now.type === 'email';
 			if (mail ? args.url || args.headers || args.method : args.emails)
 				throw new Error(
-					`This destination is of type ${mail ? 'email' : 'http'}, so nothing was changed. Make a new one for the other type.`,
+					`This destination is of type ${now.type}, so nothing was changed. Make a new one for the other type.`,
 				);
-			const moved =
-				args.url !== undefined &&
-				new URL(String(args.url)).origin !== new URL(String(now.url)).origin;
 			if (
-				moved &&
-				args.headers === undefined &&
-				Object.keys(Object(now.headers)).length
-			)
-				throw new Error(
-					'The address is on another server, which would get the headers of the old one. Give headers as well, {} for none.',
-				);
+				args.url !== undefined &&
+				new URL(String(args.url)).origin !== new URL(String(now.url)).origin
+			) {
+				if (
+					args.headers === undefined &&
+					Object.keys(Object(now.headers)).length
+				)
+					throw new Error(
+						'The address is on another server, which would get the headers of the old one, so nothing was changed. Give headers as well, {} for none.',
+					);
+				if (
+					Object.keys(Object(now.metadata)).some(
+						(name) => name !== 'render_format',
+					) ||
+					now.skip_tls_verify === true
+				)
+					throw new Error(
+						'The address is on another server, which would get the metadata of the old one, such as a routing key, or go without a check of its certificate. Nothing was changed. Make a new destination.',
+					);
+			}
 			return finish({ destination_name, body: { ...now, ...filled(rest) } });
 		}
 		case 'alertTemplates.create':
@@ -986,6 +1138,27 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			});
 			return { message: 'Saved' };
 		}
+		case 'dashboards.delete': {
+			const { dashboard_id } = args;
+			// The server takes along what mails only this dashboard.
+			const mailed = list(
+				await call('reports.list', { dashboard_id }),
+				'reports',
+			);
+			const reply = await finish(args);
+			if (!mailed.length) return reply;
+			const left = await after(async () =>
+				list(await call('reports.list', {}), 'reports').map(
+					({ report_id }) => report_id,
+				),
+			);
+			return {
+				...Object(reply),
+				deleted_reports: mailed
+					.filter(({ report_id }) => !left.includes(report_id))
+					.map((one) => pick(one, ['report_id', 'name'])),
+			};
+		}
 		case 'dashboards.addAnnotations':
 			return finish({
 				dashboard_id: args.dashboard_id,
@@ -1030,7 +1203,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'This is the user of this connection, so nothing was changed. Another admin can do it in OpenObserve.',
 				);
+			if (id === 'users.update') return member();
 			break;
+		case 'users.create':
+		case 'users.addExisting':
+			return member();
 		case 'folders.delete':
 			if (args.folder_id === 'default')
 				throw new Error(
@@ -1128,6 +1305,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			if (!now)
 				throw new Error('There is no such function, see functions.list.');
 			if (id === 'functions.listPipelines') break;
+			// The server then answers with the function, and not with what it did.
+			if (now.function === args.function)
+				return { message: 'It is like this already' };
 			return finish({
 				name: args.name,
 				body: { ...now, function: args.function },
