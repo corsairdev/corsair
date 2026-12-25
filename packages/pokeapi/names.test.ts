@@ -40,3 +40,19 @@ it('says what to try when a name is only that of a species', async () => {
 		'such as deoxys-normal',
 	);
 });
+it('checks and types every step of an evolution', async () => {
+	const step = (name: string, evolves_to: object[]) => ({
+		species: { name, url: 'https://pokeapi.co/api/v2/pokemon-species/1/' },
+		evolves_to,
+	});
+	const read = (last: object) => {
+		const chain = step('pichu', [step('pikachu', [last])]);
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json({ id: 10, chain }));
+		return api.evolutionChains.get({ id: 10 });
+	};
+	const { chain } = await read(step('raichu', []));
+	expect(chain?.evolves_to?.[0]?.evolves_to?.[0]?.species?.name).toBe('raichu');
+	await expect(read({ species: 'raichu' })).rejects.toThrow('unexpected reply');
+});

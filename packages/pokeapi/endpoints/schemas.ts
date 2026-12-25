@@ -429,11 +429,18 @@ const PokemonEvolution = z.looseObject({
 	allowed_natures: NamedLink.array().nullish(),
 	condition_expression: EvolutionConditionExpression.nullish(),
 });
-const EvolutionChainLink = z.looseObject({
+const evolutionStep = z.looseObject({
 	is_baby: z.boolean().nullish(),
 	species: NamedLink.nullish(),
 	evolution_details: PokemonEvolution.array().nullish(),
-	evolves_to: open.array().nullish(),
+});
+// An evolution can evolve again, so a step holds more steps. A schema that contains itself needs its type written out.
+type EvolutionStep = z.output<typeof evolutionStep> & {
+	evolves_to?: EvolutionStep[] | null;
+};
+const nextStep: z.ZodType<EvolutionStep> = z.lazy(() => EvolutionChainLink);
+const EvolutionChainLink = evolutionStep.extend({
+	evolves_to: nextStep.array().nullish(),
 });
 export const EvolutionChain = z.looseObject({
 	id: z.number(),

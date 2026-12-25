@@ -72,7 +72,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -105,7 +105,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -128,7 +128,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -151,7 +151,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -174,7 +174,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -197,7 +197,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -220,7 +220,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -228,7 +228,7 @@ const operations = {
 		(query) => ({ path: '/api/v2/item/', query }),
 	),
 	'items.get': operation(
-		'Read an item: cost, category, effect text, fling power, sprite and the wild Pokémon that hold it. cost is the price in the money of the games.',
+		'Read an item: prices, category, effect text, fling power, sprite and the wild Pokémon that hold it. prices has purchase_price and sell_price for each game, in the currency it names. A price is null when the item cannot be bought or sold there.',
 		z.strictObject({
 			id: name.describe(
 				'Name in lower case with hyphens, such as master-ball, or the ID number.',
@@ -243,7 +243,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -264,7 +264,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -287,7 +287,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -310,7 +310,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -333,7 +333,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -356,7 +356,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -379,7 +379,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -402,7 +402,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -425,7 +425,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -448,7 +448,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -471,7 +471,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -494,7 +494,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -515,7 +515,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -538,7 +538,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -559,7 +559,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -582,7 +582,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -605,7 +605,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -628,7 +628,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -651,7 +651,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -674,7 +674,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -695,7 +695,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -718,7 +718,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -741,7 +741,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -764,7 +764,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -787,7 +787,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -810,7 +810,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -833,7 +833,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -854,7 +854,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -877,7 +877,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -896,7 +896,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -919,7 +919,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -942,7 +942,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -965,7 +965,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -988,7 +988,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -1011,7 +1011,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -1034,7 +1034,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -1057,7 +1057,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -1080,7 +1080,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -1103,7 +1103,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -1126,7 +1126,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -1149,7 +1149,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -1172,7 +1172,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),
@@ -1195,7 +1195,7 @@ const operations = {
 			limit: count
 				.optional()
 				.describe(
-					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. You have them all when next is null.',
+					'How many to return. The default is 20. Entries are only links, most with a name, so a high limit such as 5000 is fine. Start without offset: when next is null, you have them all.',
 				),
 			offset: count.optional().describe('How many entries to skip.'),
 		}),

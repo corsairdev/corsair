@@ -62,7 +62,7 @@ pnpm add @corsair-dev/pokeapi
 | `itemFlingEffects.list` | `pokeapi.api.itemFlingEffects.list` | `read` | List all item fling effects by name, page by page. |
 | `itemPockets.get` | `pokeapi.api.itemPockets.get` | `read` | Read an item pocket: its item categories. |
 | `itemPockets.list` | `pokeapi.api.itemPockets.list` | `read` | List all item pockets by name, page by page. |
-| `items.get` | `pokeapi.api.items.get` | `read` | Read an item: cost, category, effect text, fling power, sprite and the wild Pokémon that hold it. cost is the price in the money of the games. |
+| `items.get` | `pokeapi.api.items.get` | `read` | Read an item: prices, category, effect text, fling power, sprite and the wild Pokémon that hold it. prices has purchase_price and sell_price for each game, in the currency it names. A price is null when the item cannot be bought or sold there. |
 | `items.list` | `pokeapi.api.items.list` | `read` | List all items by name, page by page. |
 | `languages.get` | `pokeapi.api.languages.get` | `read` | Read a language: its ISO codes and names. |
 | `languages.list` | `pokeapi.api.languages.list` | `read` | List all languages by name, page by page. |
