@@ -34,12 +34,10 @@ it('lists broader terms as ancestors and narrower ones as descendants', async ()
 });
 
 it('waits as long as Ensembl asks, also when it sends a fraction', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(
-			async () =>
-				new Response('{}', { status: 429, headers: { 'retry-after': '90.5' } }),
-		);
+	jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response('{}', { status: 429, headers: { 'retry-after': '90.5' } }),
+	);
 	await expect(
 		ontologies.listAncestors({ id: 'GO:0005667' }),
 	).rejects.toMatchObject({ status: 429, retryAfter: 90_500 });

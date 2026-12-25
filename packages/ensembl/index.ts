@@ -15,10 +15,7 @@ import { errorHandlers } from './error-handlers';
 import { EnsemblSchema } from './schema';
 
 export { ensemblEndpointMeta, ensemblEndpointSchemas };
-export type {
-	EnsemblEndpointInputs,
-	EnsemblEndpointOutputs,
-} from './endpoints';
+export type { EnsemblEndpointInputs, EnsemblEndpointOutputs } from './endpoints';
 export {
 	ensemblEndpointInputSchemas,
 	ensemblEndpointOutputSchemas,
@@ -44,6 +41,7 @@ export type EnsemblPlugin<T extends EnsemblPluginOptions> = CorsairPlugin<
 >;
 
 export function ensembl<const T extends EnsemblPluginOptions>(
+	// Without options T is inferred as {}, which every caller may pass. TypeScript cannot check a default against T.
 	options: EnsemblPluginOptions & T = {} as EnsemblPluginOptions & T,
 ): EnsemblPlugin<T> {
 	const { DEFAULT, ...specific } = errorHandlers;

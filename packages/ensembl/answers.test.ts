@@ -12,7 +12,7 @@ const {
 	linkage,
 } = createCorsair({ plugins: [ensembl()] }).ensembl.api;
 
-/** Answers the calls one after the other. The last reply stays. */
+/** Answers the calls one after the other. The last reply stays. Replies are unknown, because each operation has a shape of its own. */
 function replies(...values: unknown[]) {
 	let next = 0;
 	return jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
@@ -89,10 +89,10 @@ describe('variants.predictByPosition', () => {
 			variants: many,
 		});
 		expect(missing).toHaveLength(60);
+		// No effect is asked for places that do not exist.
 		expect(sent().map(([path]) => path)).toEqual([
 			'/sequence/region/homo_sapiens',
 			'/sequence/region/homo_sapiens',
-			'/vep/homo_sapiens/region',
 		]);
 	});
 	it('goes on when none of 50 places exist, and stops on other refusals', async () => {
@@ -114,6 +114,8 @@ describe('variants.predictByPosition', () => {
 			missing: gone,
 			wrong_reference: [],
 		});
+		// Tried on 2026-12-25: for a place past the end of a chromosome, Ensembl still gives an effect.
+		expect(sent().at(-1)?.[1]).toEqual({ variants: [good] });
 		fetched.mockClear();
 		await expect(
 			variants.predictByPosition({ species, variants: [good] }),
@@ -161,9 +163,9 @@ describe('batches name what is missing', () => {
 	const GONE = 'ENSG00000999999';
 	it('genes by ID', async () => {
 		replies({ [ID]: { id: ID }, [GONE]: null });
-		await expect(genes.lookupMany({ ids: [ID, GONE] })).resolves.toMatchObject({
-			missing: [GONE],
-		});
+		await expect(
+			genes.lookupMany({ ids: [ID, GONE] }),
+		).resolves.toMatchObject({ missing: [GONE] });
 	});
 	it('genes by symbol', async () => {
 		replies({ BRCA2: { id: ID } });
@@ -179,9 +181,9 @@ describe('batches name what is missing', () => {
 	});
 	it('sequences', async () => {
 		replies([{ id: ID, query: ID, seq: 'AC' }]);
-		await expect(sequences.getMany({ ids: [ID, GONE] })).resolves.toMatchObject(
-			{ missing: [GONE] },
-		);
+		await expect(
+			sequences.getMany({ ids: [ID, GONE] }),
+		).resolves.toMatchObject({ missing: [GONE] });
 	});
 	it('places, and the ones cut at the end of a chromosome', async () => {
 		replies([bases('X:1-4', 'ACGT'), bases('X:9-20', 'ACG')]);
@@ -249,7 +251,8 @@ describe('notes', () => {
 		).resolves.toEqual({ results: [{ id: 'ENSG00000157764' }] });
 	});
 	it('says when positions lie outside a transcript', async () => {
-		replies({ mappings: [{ gap: 1, start: 9000, end: 9100 }] });
+		// The number also comes as text.
+		replies({ mappings: [{ gap: '1', start: 9000, end: 9100 }] });
 		await expect(
 			coordinates.fromCdna({ id: 'ENST00000288602', range: '9000-9100' }),
 		).resolves.toMatchObject({ note: expect.stringContaining('gap 1') });
@@ -298,9 +301,7 @@ describe('inputs that Ensembl misreads or refuses', () => {
 		async (score) => {
 			const fetched = replies([]);
 			const args = { species: 'human', ids: ['rs7412'], [score]: true };
-			await expect(variants.predictById(args)).rejects.toThrow(
-				'does not exist',
-			);
+			await expect(variants.predictById(args)).rejects.toThrow('does not exist');
 			expect(fetched).not.toHaveBeenCalled();
 		},
 	);

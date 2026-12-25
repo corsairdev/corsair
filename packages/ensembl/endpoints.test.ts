@@ -11,19 +11,19 @@ type Wire = {
 	/** Sent as JSON. Such a call is a POST that only reads. */
 	body?: object;
 	headers?: Record<string, string>;
+	/** `unknown`, because each operation has its own shape. */
 	reply: unknown;
-	/** What the call before it answers, where the plugin checks something first. */
+	/** What the first request answers, where an operation sends two. `unknown` for the same reason. */
 	first?: unknown;
 	/** How many requests it takes, when it is more than one. */
 	calls?: number;
 	/** Only where the plugin adds to the reply. */
 	result?: unknown;
 };
-// Real replies of the public API, with long lists cut short. `unknown` because each one has its operation's own shape.
+// Real replies of the public API, with long lists cut short.
 const wire: Record<Operation, Wire> = require('./wire.json');
-const docs: {
-	apiExamples: Record<string, { args: object }>;
-} = require('./plugin-docs.yaml');
+const docs: { apiExamples: Record<string, { args: object }> } = require('./plugin-docs.yaml');
+// Object.keys gives plain strings. These are the keys of the file whose type stands above.
 const operations = Object.keys(wire) as Operation[];
 
 const plugin = ensembl({ permissions: { mode: 'open' } });
@@ -34,6 +34,7 @@ function call(id: Operation, args: object): Promise<unknown> {
 	const [group = '', action = ''] = id.split('.');
 	return Reflect.get(Reflect.get(api, group), action)(args);
 }
+// Tests send every reply through here, also wrong ones, so the value can have any shape.
 function reply(value: unknown, init?: ResponseInit) {
 	const body = typeof value === 'string' ? value : JSON.stringify(value);
 	return jest
@@ -73,9 +74,7 @@ describe.each(operations)('%s', (id) => {
 		expect(init?.body && JSON.parse(String(init.body))).toEqual(body);
 		const headers = new Headers(init?.headers);
 		expect(headers.get('accept')).toBe(wire[id].accept ?? 'application/json');
-		expect(headers.get('user-agent')).toBe(
-			'Corsair-Ensembl/0.1.0 (+https://corsair.dev)',
-		);
+		expect(headers.get('user-agent')).toBe('Corsair-Ensembl/0.1.0 (+https://corsair.dev)');
 	});
 	it('takes its documented example and refuses unknown inputs', () => {
 		const { input } = ensemblEndpointSchemas[id];
@@ -104,10 +103,7 @@ describe('failures', () => {
 		const error = (seconds: string) => {
 			reply('', { status: 429, headers: { 'Retry-After': seconds } });
 			const [group = '', action = ''] = id.split('.');
-			const run = Reflect.get(
-				Reflect.get(plugin.endpoints ?? {}, group),
-				action,
-			);
+			const run = Reflect.get(Reflect.get(plugin.endpoints ?? {}, group), action);
 			return run({}, args).catch((e: Error) => e);
 		};
 		const { handler, match } = errorHandlers.RATE_LIMIT_ERROR;
