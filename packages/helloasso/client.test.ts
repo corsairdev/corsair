@@ -252,6 +252,58 @@ it('gets an uploaded file from the server for files', async () => {
 	expect(sent(1).url).toBe('https://docs.helloasso.com/customFieldsAnswer/5');
 });
 
+it('gives back an uploaded JSON file as it is, also one that speaks of an error', async () => {
+	const api = connect();
+	token();
+	const contents = [
+		'{"success":false}',
+		'{"error":"example"}',
+		'{"errors":[{"code":"x"}]}',
+		'false',
+	];
+	for (const content of contents) {
+		mock.mockResolvedValueOnce(
+			new Response(content, {
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		expect(await api.files.getAnswer({ id: 5 })).toMatchObject({
+			text: content,
+			byteLength: content.length,
+		});
+	}
+	// A status says that a download failed.
+	answer({ errors: [{ code: 'NotFound' }] }, 404);
+	await expect(api.files.getAnswer({ id: 5 })).rejects.toMatchObject({
+		status: 404,
+	});
+});
+
+it.each([
+	[200, ['client_credentials', 'refresh_token']],
+	[400, ['client_credentials', 'refresh_token', 'client_credentials']],
+])(
+	'tries the refresh token first after a refused token, answered with %i',
+	async (status, kinds) => {
+		const api = connect();
+		token('old', { refresh_token: 'later' });
+		answer({}, 401);
+		if (status === 200) token('new', { refresh_token: 'next' });
+		else {
+			answer({}, status);
+			token('new');
+		}
+		answer([]);
+		expect(await api.organizations.listMine({})).toEqual([]);
+		const asked = mock.mock.calls
+			.filter(([address]) => String(address).endsWith('/oauth2/token'))
+			.map(([, init]) => new URLSearchParams(String(init?.body)));
+		expect(asked.map((fields) => fields.get('grant_type'))).toEqual(kinds);
+		expect(asked[1]!.get('refresh_token')).toBe('later');
+		expect(sent(mock.mock.calls.length - 1).auth).toBe('Bearer new');
+	},
+);
+
 it('says who may refund when HelloAsso refuses the key of an association', async () => {
 	const api = connect();
 	token();

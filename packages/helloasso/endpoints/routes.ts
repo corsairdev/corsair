@@ -18,7 +18,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Send the notifications of one association to an address. It replaces the one that is set for that type. The reply has the signing key. Only with a partner app, through the sign-in of the association.',
+			'Send the notifications of one association to an address. It replaces the one that is set for that type, also one that Corsair set: its events stop then. The reply has the signing key. Only with a partner app, through the sign-in of the association.',
 	},
 	'partner.deleteOrganizationNotifications': {
 		method: 'DELETE',
@@ -36,7 +36,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Send the notifications of all linked associations to an address. It replaces the one that is set for that type. The reply has the signing key. Only with the key of a partner.',
+			'Send the notifications of all linked associations to an address. It replaces the one that is set for that type, also one that Corsair set: its events stop then. The reply has the signing key. Only with the key of a partner.',
 	},
 	'partner.deleteNotifications': {
 		method: 'DELETE',

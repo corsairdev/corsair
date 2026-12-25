@@ -321,9 +321,7 @@ export async function run(
 		);
 	};
 	if (file) {
-		// A file has a name; JSON without one can be a refusal.
-		if (type === 'application/json' && !filename(response))
-			checked(parse(bytes.toString('utf8')));
+		// What the file says is its own: JSON with an "error" in it is still the file.
 		if (!bytes.length) throw new Error(`HelloAsso ${id}: the file is empty.`);
 		return toFileOutput(bytes, type || 'application/octet-stream', {
 			filename: filename(response),
