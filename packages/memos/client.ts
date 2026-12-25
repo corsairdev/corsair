@@ -172,6 +172,7 @@ export async function send(
 const MENTION = /(?:^|[^A-Za-z0-9-])@[A-Za-z0-9]/;
 
 /** A share link opens a memo with these. The server itself refuses SPACE for a memo with links. */
+// Asked about values from replies, which have passed no schema yet.
 const CLOSED = new Set<unknown>(['PRIVATE', 'PROTECTED']);
 
 /** Every visibility but PUBLIC. */
@@ -200,7 +201,9 @@ const changed = ({ path }: Route, args: Loose) =>
 // Lists of names that the input schema has checked, or nothing.
 const each = <T>(list: unknown, make: (name: string) => T) =>
 	Array.isArray(list) ? list.map(make) : undefined;
+// Arguments are looked up by name here. The input schema has checked them, and a list can be left out.
 const files = (list: unknown) => each(list, (name) => ({ name }));
+// Arguments are looked up by name here. The input schema has checked them, and a list can be left out.
 const references = (list: unknown) =>
 	each(list, (name) => ({ relatedMemo: { name }, type: 'REFERENCE' }));
 

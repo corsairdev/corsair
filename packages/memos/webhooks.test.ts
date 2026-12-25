@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { createCorsair, processWebhook } from 'corsair';
 import { memos } from './index';
 
 const plugin = memos();
@@ -146,6 +147,84 @@ it('leaves alone what is not one of its events', () => {
 	expect(matches(headers, sample)).toBe(true);
 	expect(matches({}, sample)).toBe(false);
 	expect(matches(headers, { hello: 'world' })).toBe(false);
+});
+
+describe('hooks of your own', () => {
+	type Hooks = NonNullable<
+		NonNullable<
+			NonNullable<Parameters<typeof memos>[0]>['webhookHooks']
+		>['comment']
+	>['created'];
+	const receive = (created: Hooks, by = secret) => {
+		const corsair = createCorsair({
+			plugins: [
+				memos({
+					webhookSecret: secret,
+					webhookHooks: { comment: { created } },
+				}),
+			],
+		});
+		const { headers, rawBody } = delivery(sample, by);
+		return processWebhook(corsair, headers, rawBody);
+	};
+	const named = {
+		event: 'memos.memo.comment.created',
+		memo: sample.memo.name,
+		parent: sample.memo.parent,
+		creator: 'users/sam',
+	};
+
+	it('get the named fields, and hand on what they change', async () => {
+		const seen = jest.fn();
+		const after = jest.fn();
+		const result = await receive({
+			before: (ctx, args) => {
+				seen(args.payload);
+				const payload = { ...args.payload, creator: 'users/robin' };
+				return {
+					ctx,
+					args: { ...args, payload },
+					continue: true,
+					passToAfter: 'note',
+				};
+			},
+			after: (_ctx, response, note) => after(response.data, note),
+		});
+		expect(seen).toHaveBeenCalledTimes(1);
+		expect(seen.mock.calls[0][0]).toMatchObject(named);
+		// The text of a memo is for memos.get, not for a hook.
+		expect(JSON.stringify(seen.mock.calls)).not.toContain('May');
+		const changed = { ...named, creator: 'users/robin' };
+		expect(after).toHaveBeenCalledTimes(1);
+		expect(after).toHaveBeenCalledWith(
+			expect.objectContaining(changed),
+			'note',
+		);
+		expect(result).toMatchObject({
+			plugin: 'memos',
+			action: 'comment.created',
+			response: { success: true },
+		});
+	});
+
+	it('can skip a delivery', async () => {
+		const after = jest.fn();
+		const result = await receive({
+			before: (ctx, args) => ({ ctx, args, continue: false }),
+			after,
+		});
+		expect(result.response).toEqual({ success: true });
+		expect(after).not.toHaveBeenCalled();
+	});
+
+	it('never see a delivery with a wrong signature', async () => {
+		const before = jest.fn();
+		const after = jest.fn();
+		const result = await receive({ before, after }, 'another');
+		expect(result.response).toMatchObject({ success: false, statusCode: 401 });
+		expect(before).not.toHaveBeenCalled();
+		expect(after).not.toHaveBeenCalled();
+	});
 });
 
 describe('setting up a webhook', () => {
