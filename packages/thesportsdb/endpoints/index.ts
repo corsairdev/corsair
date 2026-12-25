@@ -417,14 +417,17 @@ const operations = {
 		z.strictObject({
 			date: z.iso.date().describe('Day, such as 2024-10-12.'),
 			sport: words.optional().describe('Sport, such as Soccer or Ice Hockey.'),
-			league: words
+			league_id: z.coerce
+				.number()
+				.int()
+				.positive()
 				.optional()
-				.describe('ID or name of the league, such as English Premier League.'),
+				.describe('ID of the league, from leagues.search.'),
 		}),
 		listOf('events', Event),
-		({ date, sport, league }) => ({
+		({ date, sport, league_id }) => ({
 			v1: 'eventsday.php',
-			query: { d: date, s: sport, l: league },
+			query: { d: date, s: sport, l: league_id },
 			list: 'events',
 		}),
 	),
@@ -433,12 +436,17 @@ const operations = {
 		z.strictObject({
 			date: z.iso.date().describe('Day, such as 2024-07-07.'),
 			sport: words.optional().describe('Sport, such as Motorsport.'),
-			league: words.optional().describe('ID or name of the league.'),
+			league_id: z.coerce
+				.number()
+				.int()
+				.positive()
+				.optional()
+				.describe('ID of the league, from leagues.search.'),
 		}),
 		listOf('tvhighlights', Highlight),
-		({ date, sport, league }) => ({
+		({ date, sport, league_id }) => ({
 			v1: 'eventshighlights.php',
-			query: { d: date, s: sport, l: league },
+			query: { d: date, s: sport, l: league_id },
 			list: 'tvhighlights',
 		}),
 	),

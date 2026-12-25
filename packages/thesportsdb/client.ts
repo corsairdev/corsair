@@ -97,8 +97,12 @@ export async function request(
 		throw new Error('TheSportsDB sent a reply that is not valid JSON.');
 	}
 	const rows = nothing || !text ? null : reply?.[list];
-	if (rows === undefined && message) throw refuse(400, explain(400, message));
-	const empty = rows === null || (Array.isArray(rows) && !rows.length);
-	if (empty && one) throw refuse(404, explain(404, ''));
-	return empty ? { [list]: [] } : reply;
+	const empty =
+		rows === undefined ||
+		rows === null ||
+		(Array.isArray(rows) && !rows.length);
+	// Next to an empty list, any other message is a refusal.
+	if (empty && message && !nothing) throw refuse(400, explain(400, message));
+	if (empty && one && rows !== undefined) throw refuse(404, explain(404, ''));
+	return empty && rows !== undefined ? { [list]: [] } : reply;
 }

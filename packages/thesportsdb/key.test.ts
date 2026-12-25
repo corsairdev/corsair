@@ -70,6 +70,13 @@ it('keeps the key and the address out of errors', async () => {
 		expect(text).not.toContain('SECRET1');
 	}
 });
+it('catches a refusal next to an empty list', async () => {
+	// Recorded on 2026-12-25.
+	answer({ events: [], Message: 'Invalid League ID passed' });
+	await expect(
+		sdk().events.listByDay({ date: '2024-07-07', league_id: 1 }),
+	).rejects.toMatchObject({ status: 400 });
+});
 it('catches a refusal inside a 200', async () => {
 	answer({ Message: 'Something is wrong' });
 	await expect(sdk().teams.search({ name: 'x1' })).rejects.toThrow(
