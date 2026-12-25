@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { ApiError, FileInputSchema, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
-import { sendAuthorized } from '../client';
+import { retryAfter, sendAuthorized } from '../client';
 import type { SharetribeContext } from '../index';
 import type { Route } from './routes';
 import { sharetribeEndpointOutputSchemas as outputs } from './types';
@@ -168,11 +168,21 @@ export const uploadFile: CorsairEndpoint<
 		redirect: 'manual',
 		signal: AbortSignal.timeout(60_000),
 	}).catch(() => undefined);
-	if (!stored?.ok)
-		throw new Error(
+	if (!stored?.ok) {
+		const text =
 			'Sharetribe made file ' +
-				data.id +
-				' but did not get its content. Upload it again. Sharetribe removes the empty one itself.',
+			data.id +
+			' but did not get its content. Upload it again. Sharetribe removes the empty one itself.';
+		if (!stored) throw new Error(text);
+		// The status and the wait stay, without the signed address. Our own sign-in
+		// has nothing to do with a 401 here.
+		const status = stored.status === 401 ? 403 : stored.status;
+		throw new ApiError(
+			{ method: 'PUT', url: name },
+			{ status, ok: false, statusText: 'Request failed', url: name, body: {} },
+			text + ' The storage answered ' + stored.status + '.',
+			{ retryAfter: retryAfter(stored.headers) },
 		);
+	}
 	return data;
 };

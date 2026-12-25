@@ -89,8 +89,15 @@ it('takes the ID and the secret from the same place', async () => {
 		);
 		expect(spy).not.toHaveBeenCalled();
 		await app.sharetribe.keys.set_client_id('client-d');
+		// The same secret in the options changes nothing.
+		await app.sharetribe.keys.set_api_key('option');
 		await app.sharetribe.api.marketplace.get({});
-		const body = new URLSearchParams(String(tokens(spy)[0]![1]?.body));
+		expect(
+			new URLSearchParams(String(tokens(spy)[0]![1]?.body)).get('client_id'),
+		).toBe('client-d');
+		await app.sharetribe.keys.set_api_key('stored');
+		await app.sharetribe.api.marketplace.get({});
+		const body = new URLSearchParams(String(tokens(spy)[1]![1]?.body));
 		expect(body.get('client_id')).toBe('client-d');
 		expect(body.get('client_secret')).toBe('stored');
 	} finally {

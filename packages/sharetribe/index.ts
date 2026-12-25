@@ -100,16 +100,14 @@ export function sharetribe<const T extends SharetribePluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await stored(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const saved = await stored(() => ctx.keys?.get_api_key?.());
+			const key = saved ?? (fallback ? options.key : undefined);
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('sharetribe', 'api_key');
 			// Both from the same place: a secret works only with its own ID.
-			const clientId =
-				fallback && key === options.key
-					? options.clientId
-					: await stored(() => ctx.keys?.get_client_id?.());
+			const clientId = saved
+				? await stored(() => ctx.keys?.get_client_id?.())
+				: options.clientId;
 			if (!clientId || /[^!-~]/.test(clientId))
 				throw new AuthMissingError('sharetribe', 'client_id');
 			const credential: Credential = { clientId, clientSecret: key };

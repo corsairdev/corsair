@@ -95,7 +95,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Approve a user who waits for approval, so they can publish listings and start transactions. Sharetribe emails the user, unless that notification is switched off.',
+			'Approve a user who waits for approval, so they are active. What they may post, buy or read still follows their permissions, see users.updatePermissions. Sharetribe emails the user, unless that notification is switched off.',
 		lists: 'csv',
 	},
 	'users.updatePermissions': {

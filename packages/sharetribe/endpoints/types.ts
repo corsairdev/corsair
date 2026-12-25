@@ -1,14 +1,7 @@
 import { z } from 'zod';
 
-// IDs appear as numbers in some replies and as text in others. Take either.
-const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
-const segment = identifier.refine(
-	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
-);
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
 // Below, z.json() and open records stand where the reference gives no fixed shape,
@@ -348,21 +341,23 @@ export const sharetribeEndpointInputSchemas = {
 		publicData: filter
 			.optional()
 			.describe(
-				'Fields of the public data that have a data schema of their own.',
+				'Fields of the public data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one.',
 			),
 		protectedData: filter
 			.optional()
 			.describe(
-				'Fields of the protected data that have a data schema of their own.',
+				'Fields of the protected data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one.',
 			),
 		privateData: filter
 			.optional()
 			.describe(
-				'Fields of the private data that have a data schema of their own.',
+				'Fields of the private data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one.',
 			),
 		metadata: filter
 			.optional()
-			.describe('Fields of the metadata that have a data schema of their own.'),
+			.describe(
+				'Fields of the metadata that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one.',
+			),
 		sort: z
 			.string()
 			.optional()
@@ -483,10 +478,13 @@ export const sharetribeEndpointInputSchemas = {
 				initiateTransactions: permission.optional(),
 				read: permission.optional(),
 			})
-			.refine((v) => Object.keys(v).length > 1, {
-				path: ['postListings'],
-				message: 'Send at least one permission',
-			}),
+			.refine(
+				(v) =>
+					[v.postListings, v.initiateTransactions, v.read].some(
+						(x) => x !== undefined,
+					),
+				{ path: ['postListings'], message: 'Send at least one permission' },
+			),
 	}),
 	'users.verifyEmail': z.strictObject({
 		body: z.strictObject({ id: guid, email }),
@@ -545,12 +543,12 @@ export const sharetribeEndpointInputSchemas = {
 			publicData: filter
 				.optional()
 				.describe(
-					'Fields of the public data that have a data schema of their own.',
+					'Fields of the public data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one.',
 				),
 			metadata: filter
 				.optional()
 				.describe(
-					'Fields of the metadata that have a data schema of their own.',
+					'Fields of the metadata that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one.',
 				),
 			sort: z
 				.string()
@@ -802,11 +800,13 @@ export const sharetribeEndpointInputSchemas = {
 		protectedData: filter
 			.optional()
 			.describe(
-				'Fields of the protected data that have a data schema of their own.',
+				'Fields of the protected data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one.',
 			),
 		metadata: filter
 			.optional()
-			.describe('Fields of the metadata that have a data schema of their own.'),
+			.describe(
+				'Fields of the metadata that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one.',
+			),
 		sort: z
 			.string()
 			.optional()

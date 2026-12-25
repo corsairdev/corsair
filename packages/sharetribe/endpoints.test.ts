@@ -92,6 +92,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
+	// The mock takes anything. A real fetch refuses a GET with a body, for example.
+	for (const [address, options] of spy.mock.calls)
+		expect(() => new Request(address, options)).not.toThrow();
 	const headers = new Headers(init?.headers);
 	expect(headers.get('Authorization')).toBe('Bearer ' + key);
 	expect(headers.get('Accept')).toBe('application/json');
@@ -106,12 +109,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 });
 
 it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
 	for (const [id, args] of examples.requests) {
 		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
 it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);

@@ -75,10 +75,14 @@ it('says which file stayed empty when the storage refuses it', async () => {
 	mock()
 		.mockResolvedValueOnce(made())
 		.mockResolvedValueOnce(target())
-		.mockResolvedValueOnce(new Response('private', { status: 403 }));
+		.mockResolvedValueOnce(
+			new Response('private', { status: 429, headers: { 'Retry-After': '4' } }),
+		);
 	const error = await endpoints.files
 		.upload(ctx, { ownerId, file })
 		.catch((e) => e);
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).not.toContain('some.storage');
 	expect(error.message).toContain(id + ' but did not get its content');
 	expect(error.message).not.toContain('private');
 });
