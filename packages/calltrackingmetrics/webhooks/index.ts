@@ -1,0 +1,311 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type {
+	BeforeHookResult,
+	CorsairWebhook,
+	PluginWebhookContract,
+	RawWebhookRequest,
+	WebhookRequest,
+	WebhookResponse,
+} from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import { send, sendRaw } from '../client';
+
+import type {
+	CallTrackingMetricsContext,
+	CallTrackingMetricsPlugin,
+	CallTrackingMetricsPluginOptions,
+} from '../index';
+
+const events = {
+	inbound: 'call.inbound',
+	outbound: 'call.outbound',
+	msg_inbound: 'text.inbound',
+	msg_outbound: 'text.outbound',
+	form: 'form.submitted',
+} as const;
+type Event = keyof typeof events;
+const about: Record<Event, string> = {
+	inbound: 'Someone called a tracking number. It comes when the call is over.',
+	outbound:
+		'Someone in the account made a call. It comes when the call is over.',
+	msg_inbound: 'A text message came in.',
+	msg_outbound: 'A text message was sent.',
+	form: 'Someone sent a web form.',
+};
+const ref = z.union([z.number(), z.string()]);
+const maybeId = ref.nullish().catch(undefined);
+
+// The record calls.get returns. It grows with the features of the account.
+const incoming = z.looseObject({
+	id: ref,
+	direction: z.string(),
+	sid: maybeId,
+	account_id: maybeId,
+	status: maybeId,
+	unix_time: maybeId,
+	duration: maybeId,
+	talk_time: maybeId,
+	tracking_number_id: maybeId,
+	tracking_number_sid: maybeId,
+	agent_id: maybeId,
+	source_id: maybeId,
+});
+const optionalId = ref.nullish();
+const normalized = z.object({
+	kind: z.enum(Object.keys(events) as Event[]),
+	id: z.string(),
+	sid: optionalId,
+	accountId: optionalId,
+	status: optionalId,
+	startedAt: optionalId,
+	durationSeconds: optionalId,
+	talkSeconds: optionalId,
+	trackingNumberId: optionalId,
+	agentId: optionalId,
+	sourceId: optionalId,
+});
+
+type Payload = z.output<typeof normalized>;
+type Incoming = z.input<typeof incoming>;
+// JSON may arrive raw from the receiver or already decoded by the SDK.
+function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
+	try {
+		const v = incoming.parse(
+			typeof body === 'string' ? JSON.parse(body) : body,
+		);
+		if (!Object.hasOwn(events, v.direction)) return;
+		const kind = v.direction as Event;
+		return normalized.parse({
+			kind,
+			id: String(v.id),
+			sid: v.sid,
+			accountId: v.account_id,
+			status: v.status,
+			startedAt: v.unix_time,
+			durationSeconds: v.duration,
+			talkSeconds: v.talk_time,
+			trackingNumberId: v.tracking_number_sid ?? v.tracking_number_id,
+			agentId: v.agent_id,
+			sourceId: v.source_id,
+		});
+	} catch {
+		return;
+	}
+}
+function header(headers: RawWebhookRequest['headers'], key: string) {
+	const matches = Object.entries(headers).filter(
+		([n]) => n.toLowerCase() === key,
+	);
+	const value = matches[0]?.[1];
+	return matches.length === 1 && typeof value === 'string' ? value : undefined;
+}
+function verify(
+	request: { headers: RawWebhookRequest['headers']; rawBody?: string },
+	secret: string,
+) {
+	const { headers, rawBody } = request;
+
+	// https://calltrackingmetrics.zendesk.com/hc/en-us/articles/6021057338125-Webhooks-API-Integration
+	// Neither the form of the time nor how it changes for a retry is documented, so its age is not checked.
+	const time = header(headers, 'x-ctm-time'),
+		given = Buffer.from(
+			header(headers, 'x-ctm-signature')?.trim() ?? '',
+			'base64',
+		);
+	if (!rawBody || !time || !secret || given.length !== 20) return false;
+	return timingSafeEqual(
+		given,
+		createHmac('sha1', secret)
+			.update(time + rawBody)
+			.digest(),
+	);
+}
+export function match(req: RawWebhookRequest) {
+	return Boolean(header(req.headers, 'x-ctm-signature') && parse(req.body));
+}
+// Requests protectHooks already verified. A slow before hook must not make them look stale.
+const transformed = new WeakMap<WebhookRequest, Payload>();
+function receive(
+	event: Event,
+): CorsairWebhook<CallTrackingMetricsContext, Incoming, Payload> {
+	return {
+		match: (req) => match(req) && parse(req.body)?.kind === event,
+		handler: async (ctx, request) => {
+			if (
+				request.hubVerified !== true &&
+				!transformed.has(request) &&
+				!verify(request, ctx.key)
+			)
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid CallTrackingMetrics signature',
+				};
+			const data = transformed.has(request)
+				? normalized.safeParse(transformed.get(request)).data
+				: parse(request.rawBody ?? request.payload, request.headers);
+			if (!data || data.kind !== event)
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Invalid CallTrackingMetrics event',
+				};
+			return { success: true, data };
+		},
+	};
+}
+export const webhooks = {
+	call: { inbound: receive('inbound'), outbound: receive('outbound') },
+	text: { inbound: receive('msg_inbound'), outbound: receive('msg_outbound') },
+	form: { submitted: receive('form') },
+};
+// A before hook gets this flat record, never the delivery itself.
+export const webhookSchemas = Object.fromEntries(
+	Object.entries(events).map(([event, path]) => [
+		path,
+		{
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
+			response: normalized,
+			description: about[event as Event],
+		},
+	]),
+);
+// One webhook fires at one moment. At the end of a call, chat or form its record is complete.
+const positions = ['end', 'inbound_text', 'outbound_text'];
+const made = z.looseObject({
+	webhook: z.looseObject({ id: ref, position: z.string() }),
+});
+const gone = (e: unknown) => {
+	if (e instanceof ApiError && e.status === 404) return null;
+	throw e;
+};
+async function removeAll(key: string, ids: string[]) {
+	for (const webhook_id of ids)
+		await send(key, 'webhooks.remove', { webhook_id }).catch(gone);
+}
+export const webhookContract: PluginWebhookContract = {
+	verify,
+	eventName(req) {
+		const p = parse(req.rawBody);
+		return p ? events[p.kind] : null;
+	},
+	async subscribe(ctx: { key: string }, { target, current }) {
+		const { secretKey } = JSON.parse(ctx.key) as { secretKey: string };
+		const old = current?.vendorId.split(',').filter(Boolean) ?? [];
+		if (old.length === positions.length) {
+			const found = await Promise.all(
+				old.map((webhook_id) =>
+					sendRaw(ctx.key, 'webhooks.get', { webhook_id }).catch(gone),
+				),
+			);
+			// The reply of webhooks.get is not documented, so the address is looked for in its text.
+			if (
+				found.every(
+					(hook) =>
+						hook !== null &&
+						JSON.stringify(hook).includes(JSON.stringify(target).slice(1, -1)),
+				)
+			)
+				return { vendorId: old.join(','), secret: secretKey };
+		}
+		const ids: string[] = [];
+		try {
+			for (const position of positions) {
+				const { webhook } = made.parse(
+					await sendRaw(ctx.key, 'webhooks.create', {
+						body: {
+							name: 'Corsair ' + position,
+							weburl: target,
+							position,
+							hooktype: 'call',
+						},
+					}),
+				);
+				ids.push(String(webhook.id));
+				if (webhook.position !== position)
+					throw new Error(
+						'CallTrackingMetrics made a webhook for another moment than ' +
+							position +
+							'.',
+					);
+			}
+		} catch (e) {
+			await Promise.allSettled(ids.map((id) => removeAll(ctx.key, [id])));
+			throw e;
+		}
+		await removeAll(ctx.key, old);
+		// CallTrackingMetrics signs with the secret key of the account.
+		return { vendorId: ids.join(','), secret: secretKey };
+	},
+	async unsubscribe(ctx: { key: string }, { vendorId }) {
+		await removeAll(ctx.key, vendorId.split(',').filter(Boolean));
+	},
+};
+type Result = BeforeHookResult<
+	CallTrackingMetricsContext,
+	WebhookRequest<Payload>
+>;
+type SafeHook = {
+	before?: (
+		ctx: CallTrackingMetricsContext,
+		request: WebhookRequest<Payload>,
+	) => Result | Promise<Result>;
+	after?: (
+		ctx: CallTrackingMetricsContext,
+		response: WebhookResponse<Payload>,
+		passToAfter?: string,
+	) => void | Promise<void>;
+};
+export type SafeHooks = {
+	[G in keyof typeof webhooks]?: {
+		[K in keyof (typeof webhooks)[G]]?: SafeHook;
+	};
+};
+type Hooks =
+	CallTrackingMetricsPlugin<CallTrackingMetricsPluginOptions>['webhookHooks'];
+export function protectHooks(hooks: SafeHooks | undefined): Hooks {
+	if (!hooks) return hooks;
+	return Object.fromEntries(
+		Object.entries(hooks).map(([group, actions]) => [
+			group,
+			Object.fromEntries(
+				Object.entries(actions ?? {}).map(([action, hook]) => {
+					const before = hook?.before;
+					if (!before) return [action, hook];
+					return [
+						action,
+						{
+							...hook,
+							async before(
+								ctx: CallTrackingMetricsContext,
+								request: WebhookRequest<Incoming>,
+							) {
+								if (request.hubVerified === true || verify(request, ctx.key)) {
+									const payload = parse(
+										request.rawBody ?? request.payload,
+										request.headers,
+									);
+									if (
+										payload &&
+										events[payload.kind] === group + '.' + action
+									) {
+										const next = await before(ctx, {
+											headers: {},
+											query: request.query,
+											payload,
+										});
+										const args = { ...request };
+										transformed.set(args, next.args.payload);
+										return { ...next, args };
+									}
+								}
+								return { ctx, args: request, continue: true };
+							},
+						},
+					];
+				}),
+			),
+		]),
+	) as Hooks;
+}

@@ -1,0 +1,258 @@
+---
+title: "CallTrackingMetrics API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "CallTrackingMetrics API reference for Webhooks: 5 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send data about calls to a web address from now on. Whoever owns the address gets it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.webhooks.create({
+	body: {
+		weburl: 'https://example.org/hooks',
+		position: 'end',
+		name: 'CRM',
+		hooktype: 'call',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  weburl: string,
+  position?: start | start_outbound | answered | hangup | session | end_immediate | end | end_delayed | update | sale | form | paid | geokey | inbound_text | outbound_text,
+  name?: string,
+  description?: string,
+  hooktype?: call | ref | pixel,
+  username?: string,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `webhook` | `object \| null` | No | — |
+| `warnings` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  weburl?: string | null,
+  with_resource_url?: boolean | null,
+  position?: string | null,
+  username?: string | null,
+  client_type?: string | null,
+  client_id?: string | number | null,
+  webhook_conditions?: (string | null)[] | null,
+  account_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook. Its password is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.webhooks.get({ webhook_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `webhook_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Passwords are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`webhooks.remove`
+
+Delete a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.webhooks.remove({ webhook_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `webhook_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change where or when a webhook sends data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.webhooks.update({
+	webhook_id: '7',
+	body: { weburl: 'https://example.org/hooks', position: 'end' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `webhook_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  weburl: string,
+  position?: start | start_outbound | answered | hangup | session | end_immediate | end | end_delayed | update | sale | form | paid | geokey | inbound_text | outbound_text
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

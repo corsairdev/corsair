@@ -1,0 +1,176 @@
+---
+title: "CallTrackingMetrics API: Tracking Script"
+sidebarTitle: "Tracking Script"
+description: "CallTrackingMetrics API reference for Tracking Script: 3 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`trackingScript.get`
+
+Get the script that swaps numbers on your website.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.trackingScript.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking` | `string` | Yes | — |
+| `google_adwords` | `string \| null` | No | — |
+
+
+
+---
+
+## getSettings
+
+`trackingScript.getSettings`
+
+Get the settings of the tracking script.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.trackingScript.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `tracking_code` | `object \| null` | No | — |
+| `warnings` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracking_code full type">
+
+```text
+{
+  account_id?: string | number | null,
+  cookie_duration?: number | string | null,
+  use_third_party_cookies?: boolean | null,
+  score_default_threshold?: number | string | null,
+  exclusion_rules?: {
+    id?: string | number | null,
+    rule?: string | null
+  }[] | null,
+  blockips?: (string | null)[] | null,
+  custom_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`trackingScript.updateSettings`
+
+Change the tracking script on your live website. custom_code runs in the browser of every visitor. Send whole lists, because Corsair can't tell whether they add to the saved ones.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.trackingScript.updateSettings({
+	body: {
+		tracking_code_setting: { cookie_duration: 30 },
+		blockips: ['203.0.113.7'],
+		exclusion_rules: [{ field: 'referrer', match: 'staging.example.org', rule: 'contains' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tracking_code_setting?: {
+    cookie_duration?: number,
+    use_third_party_cookies?: 0 | 1,
+    score_default_threshold?: number,
+    custom_code?: string
+  },
+  blockips?: string[],
+  exclusion_rules?: {
+    field: string,
+    match: string,
+    rule: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `tracking_code` | `object \| null` | No | — |
+| `warnings` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracking_code full type">
+
+```text
+{
+  account_id?: string | number | null,
+  cookie_duration?: number | string | null,
+  use_third_party_cookies?: boolean | null,
+  score_default_threshold?: number | string | null,
+  exclusion_rules?: {
+    id?: string | number | null,
+    rule?: string | null
+  }[] | null,
+  blockips?: (string | null)[] | null,
+  custom_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,311 @@
+---
+title: "CallTrackingMetrics API: Voice Menus"
+sidebarTitle: "Voice Menus"
+description: "CallTrackingMetrics API reference for Voice Menus: 5 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`voiceMenus.create`
+
+Make a voice menu. To send calls to it, use numbers.setMenuOrAgentRoute.
+
+**Risk:** `write`
+
+```ts
+await corsair.calltrackingmetrics.api.voiceMenus.create({
+	body: {
+		voice_menu: {
+			name: 'Voicemail',
+			play_message: 'say:man:en:',
+			items: [{
+				keypress: '1',
+				voice_action_type: 'message',
+				default_action: '1',
+				play_message: 'say:alice:en-US:Please leave a message',
+				play_beep: '1',
+				recording: '1',
+				timer: '120',
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  voice_menu: {
+    name: string,
+    play_message?: string,
+    default_number_id?: string,
+    input_maxkeys?: string,
+    input_timeout?: string,
+    prompt_retries?: string,
+    schedule_id?: string,
+    after_hours_action_label?: string,
+    after_hours_action_id?: string,
+    after_hours_action_type?: string,
+    items?: {
+      id?: string,
+      keypress?: string,
+      default_action?: 0 | 1,
+      voice_action_type?: call_agent | dial | call_queue | conditional_router | dialer | geo | menu | message | sms | collect_input | fire_pixel | hangup | configured | conference | do_not_call,
+      play_message?: string,
+      whisper_message?: string,
+      physical_phone_number_id?: string,
+      dial_number_id?: string | number,
+      call_agent_id?: string | number,
+      call_queue_id?: string | number,
+      dialer_id?: string | number,
+      geo_config_id?: string | number,
+      next_voice_menu_id?: string | number,
+      play_beep?: 0 | 1,
+      recording?: 0 | 1,
+      timer?: string,
+      transcribe?: 0 | 1,
+      tag_id?: string,
+      assign_agent_id?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`voiceMenus.get`
+
+Get one voice menu.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.voiceMenus.get({ voice_menu_id: 'VOM93F974B7707B24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `voice_menu_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`voiceMenus.list`
+
+List voice menus.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.voiceMenus.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`voiceMenus.remove`
+
+Delete a voice menu.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.voiceMenus.remove({ voice_menu_id: 'VOM93F974B7707B24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `voice_menu_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`voiceMenus.update`
+
+Change a voice menu that callers hear. items can replace the saved ones, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.voiceMenus.update({
+	voice_menu_id: 'VOM93F974B7707B24',
+	body: {
+		voice_menu: { name: 'Voicemail' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `voice_menu_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  voice_menu: {
+    name?: string,
+    play_message?: string,
+    default_number_id?: string,
+    input_maxkeys?: string,
+    input_timeout?: string,
+    prompt_retries?: string,
+    schedule_id?: string,
+    after_hours_action_label?: string,
+    after_hours_action_id?: string,
+    after_hours_action_type?: string,
+    items?: {
+      id?: string,
+      keypress?: string,
+      default_action?: 0 | 1,
+      voice_action_type?: call_agent | dial | call_queue | conditional_router | dialer | geo | menu | message | sms | collect_input | fire_pixel | hangup | configured | conference | do_not_call,
+      play_message?: string,
+      whisper_message?: string,
+      physical_phone_number_id?: string,
+      dial_number_id?: string | number,
+      call_agent_id?: string | number,
+      call_queue_id?: string | number,
+      dialer_id?: string | number,
+      geo_config_id?: string | number,
+      next_voice_menu_id?: string | number,
+      play_beep?: 0 | 1,
+      recording?: 0 | 1,
+      timer?: string,
+      transcribe?: 0 | 1,
+      tag_id?: string,
+      assign_agent_id?: string
+    }[],
+    tracking_numbers?: (string | number)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

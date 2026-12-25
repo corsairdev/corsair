@@ -1,0 +1,589 @@
+---
+title: "CallTrackingMetrics API: Accounts"
+sidebarTitle: "Accounts"
+description: "CallTrackingMetrics API reference for Accounts: 13 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`accounts.cancel`
+
+Cancel a sub-account. It gives up all its tracking numbers for good. Needs agency keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.cancel({ account_id: '12347' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | The account to change, always named here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`accounts.create`
+
+Open a sub-account that the agency pays for. Names can repeat, so look for it with accounts.listNames first. Needs agency keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.create({
+	body: {
+		account: { name: 'North office', timezone_hint: 'America/New_York' },
+		billing_type: 'existing',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account: {
+    name: string,
+    timezone_hint?: string,
+    website_url?: string,
+    contact_number?: string
+  },
+  billing_type: existing,
+  external_billing?: {
+    type: stripe,
+    price_schedule_id: string | number,
+    stripe_customer_id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## disableAutoRedaction
+
+`accounts.disableAutoRedaction`
+
+Stop erasing personal details from calls by themselves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.disableAutoRedaction({
+	body: { I_Understand_That_This_Has_Permanent_Data_Retention_Implications: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  I_Understand_That_This_Has_Permanent_Data_Retention_Implications: 1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## enableAutoRedaction
+
+`accounts.enableAutoRedaction`
+
+Erase personal details from calls by themselves after some days. What is erased is gone for good. Needs agency keys and redaction turned on for the agency.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.enableAutoRedaction({
+	body: { retention_period: 90, I_Understand_That_This_Has_Permanent_Data_Retention_Implications: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  retention_period: 0 | 30 | 60 | 90,
+  I_Understand_That_This_Has_Permanent_Data_Retention_Implications: 1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get one account with its call numbers per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `agency_id` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `canceled` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_role` | `JsonValue \| null` | No | — |
+| `website` | `JsonValue \| null` | No | — |
+| `phone_number` | `JsonValue \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `voice_menus_url` | `string \| null` | No | — |
+| `numbers_url` | `string \| null` | No | — |
+| `user_licenses_url` | `string \| null` | No | — |
+| `receiving_numbers_url` | `string \| null` | No | — |
+| `sources_url` | `string \| null` | No | — |
+| `users_url` | `string \| null` | No | — |
+| `webhooks_url` | `string \| null` | No | — |
+| `calls_url` | `string \| null` | No | — |
+| `queues_url` | `string \| null` | No | — |
+| `schedules_url` | `string \| null` | No | — |
+| `call_settings_url` | `string \| null` | No | — |
+| `geo_routes_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  calls?: {
+    2020-03-23?: number | string | null,
+    2020-03-25?: number | string | null,
+    2020-04-08?: number | string | null,
+    2020-04-09?: number | string | null,
+    2020-04-10?: number | string | null
+  } | null,
+  tracking_numbers?: number | string | null,
+  user_licenses?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`accounts.getStatus`
+
+See whether an account is active, paused or stopped.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `account_status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List the accounts this key reaches. A key of one account sees only that one.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.list({ status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+| `status` | `active \| canceled \| paused` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `next_page` | `JsonValue \| null` | No | — |
+| `previous_page` | `JsonValue \| null` | No | — |
+| `accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  user_role?: string | null,
+  status?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  canceled?: string | null,
+  voice_menus_url?: string | null,
+  numbers_url?: string | null,
+  user_licenses_url?: string | null,
+  receiving_numbers_url?: string | null,
+  sources_url?: string | null,
+  users_url?: string | null,
+  webhooks_url?: string | null,
+  calls_url?: string | null,
+  queues_url?: string | null,
+  schedules_url?: string | null,
+  geo_routes_url?: string | null,
+  url?: string | null,
+  agency_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNames
+
+`accounts.listNames`
+
+List the ID and name of every active account.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.listNames({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`accounts.pause`
+
+Pause an account. Websites stop swapping numbers, and calls still work.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.pause({ account_id: '12347' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | The account to change, always named here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `account_status` | `string \| null` | No | — |
+
+
+
+---
+
+## resume
+
+`accounts.resume`
+
+Resume a paused account, so websites swap numbers again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.resume({ account_id: '12347' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | The account to change, always named here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `account_status` | `string \| null` | No | — |
+
+
+
+---
+
+## start
+
+`accounts.start`
+
+Start an account again. Its tracking numbers take calls and websites swap numbers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.start({ account_id: '12347' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | The account to change, always named here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `account_status` | `string \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`accounts.stop`
+
+Stop an account. Its tracking numbers no longer take calls and websites stop swapping numbers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.stop({ account_id: '12347' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | The account to change, always named here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `account_status` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Change the name, website, phone number or time zone of a sub-account. A new time zone changes how reports count days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accounts.update({
+	account_id: '12347',
+	body: {
+		account: { name: 'North office' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | The account to change, always named here. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account: {
+    name?: string,
+    timezone_hint?: string,
+    website?: string,
+    contact_number?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `account_status` | `string \| null` | No | — |
+| `contact_number` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1155 @@
+displayName: CallTrackingMetrics
+domain: calltrackingmetrics.com
+description: 'Track and route calls and texts in CallTrackingMetrics: numbers, the call log, queues, dialers, routing, reports
+  and users.'
+category: marketing
+readmeAuthLine: In CallTrackingMetrics, open Settings, then Account Settings, turn on API Integration, and copy the Access
+  Key and Secret Key. The account ID is the number at the start of the address in your tracking code, such as 12345 in 12345.tctm.co.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Access key
+      required: true
+    secret_key:
+      label: Secret key
+      required: true
+    account_id:
+      label: Account ID
+      required: true
+      example: "12345"
+  check:
+    op: accounts.getStatus
+overviewNote: 'In CallTrackingMetrics, open Settings, then Account Settings, turn on API Integration, and copy the Access
+  Key and Secret Key. The account ID is the number at the start of the address in your tracking code, such as 12345 in 12345.tctm.co.
+
+
+  Calls work on the account you connected. A key from Agency Settings reaches all your accounts: pass `account_id` to use
+  another one, and find it with `accounts.listNames`.
+
+
+  **The call log** holds calls, texts, chats and forms together. `calls.list` returns one page at a time: pass `after` from
+  the last reply to get the next. Other lists use `page`.
+
+
+  **Phone numbers** are written with a plus and the country code, such as +14105551212.
+
+
+  **Messages for callers** start with `say:` and a voice and language, such as `say:alice:en-US:Thank you for calling`, or
+  with `play:` and a link to a sound file.
+
+
+  **Events.** They need an account key, not an agency key, because CallTrackingMetrics signs each one with the secret key
+  of the account.
+
+
+  The limit is 10 calls a second.
+
+
+  [API reference](https://postman.calltrackingmetrics.com/)'
+examples:
+  read:
+    path: accounts.getStatus
+    title: Check the connection
+    args: {}
+apiExamples:
+  accounts.list:
+    args:
+      status: active
+  accounts.listNames:
+    args: {}
+  accounts.get:
+    args: {}
+  accounts.getStatus:
+    args: {}
+  accounts.create:
+    args:
+      body:
+        account:
+          name: North office
+          timezone_hint: America/New_York
+        billing_type: existing
+  accounts.cancel:
+    args:
+      account_id: "12347"
+  accounts.update:
+    args:
+      account_id: "12347"
+      body:
+        account:
+          name: North office
+  accounts.start:
+    args:
+      account_id: "12347"
+  accounts.stop:
+    args:
+      account_id: "12347"
+  accounts.pause:
+    args:
+      account_id: "12347"
+  accounts.resume:
+    args:
+      account_id: "12347"
+  accounts.enableAutoRedaction:
+    args:
+      body:
+        retention_period: 90
+        I_Understand_That_This_Has_Permanent_Data_Retention_Implications: 1
+  accounts.disableAutoRedaction:
+    args:
+      body:
+        I_Understand_That_This_Has_Permanent_Data_Retention_Implications: 1
+  agency.get:
+    args: {}
+  trackingScript.get:
+    args: {}
+  trackingScript.getSettings:
+    args: {}
+  trackingScript.updateSettings:
+    args:
+      body:
+        tracking_code_setting:
+          cookie_duration: 30
+        blockips:
+        - "203.0.113.7"
+        exclusion_rules:
+        - field: referrer
+          match: staging.example.org
+          rule: contains
+  accessGroups.list:
+    args: {}
+  accessGroups.get:
+    args:
+      access_group_id: ACS2B62EBDF764D40D0
+  accessGroups.create:
+    args:
+      body:
+        name: Sales
+        tracking_numbers:
+        - "+13236939222"
+        users:
+        - jane@example.org
+  accessGroups.update:
+    args:
+      access_group_id: ACS2B62EBDF764D40D0
+      body:
+        name: Sales
+  accessGroups.remove:
+    args:
+      access_group_id: ACS2B62EBDF764D40D0
+  agents.list:
+    args: {}
+  agents.getStatus:
+    args:
+      agent_id: USR043E46722529BCB5
+  agents.listByStatus:
+    args:
+      status: online,lunch
+  agents.setStatus:
+    args:
+      agent_id: USR043E46722529BCB5
+      body:
+        status: lunch
+  agents.getUtilization:
+    args:
+      start_time: 1592752204
+      end_time: 1592838604
+  agents.listEvents:
+    args:
+      start_time: 1592798400
+      end_time: 1592884740
+  agents.assignCall:
+    args:
+      agent_id: USR043E46722529BCB5
+      call_id: "629"
+  agents.unassignCall:
+    args:
+      agent_id: USR043E46722529BCB5
+      call_id: "629"
+  callSettings.list:
+    args: {}
+  callSettings.get:
+    args:
+      call_setting_id: NCF5B75DB2863BDEA0
+  callSettings.getDefault:
+    args: {}
+  callSettings.listNumbers:
+    args:
+      call_setting_id: NCF5B75DB2863BDEA0
+  callSettings.create:
+    args:
+      body:
+        name: Support line
+        description: Records support calls
+        recordings_on: true
+        outbound_recording_on: true
+  callSettings.update:
+    args:
+      call_setting_id: NCF5B75DB2863BDEA0
+      body:
+        recordings_on: false
+  callSettings.setDefault:
+    args:
+      call_setting_id: NCF5B75DB2863BDEA0
+  callSettings.remove:
+    args:
+      call_setting_id: NCF5B75DB2863BDEA0
+  calls.list:
+    args:
+      filter: source:Website
+      start_date: "2026-12-01"
+      end_date: "2026-12-31"
+      direction:
+      - inbound
+  calls.search:
+    args:
+      body:
+        filter: source:Website
+        per_page: 25
+        start_date: "2026-12-01"
+        end_date: "2026-12-31"
+        direction:
+        - inbound
+  calls.get:
+    args:
+      call_id: "629"
+  calls.getTranscript:
+    args:
+      call_id: "629"
+  calls.getMapping:
+    args: {}
+  calls.getSchema:
+    args: {}
+  calls.update:
+    args:
+      call_id: "629"
+      body:
+        custom_fields:
+          model: Mini
+  calls.updateAndTrigger:
+    args:
+      call_id: "629"
+      body:
+        tag_list: vip,callback
+  calls.addComment:
+    args:
+      call_id: "629"
+      body:
+        note: Asked for a quote
+        user: jane@example.org
+  calls.updateComment:
+    args:
+      call_id: "629"
+      body:
+        note_id: "46845"
+        note: Asked for two quotes
+  calls.removeComment:
+    args:
+      call_id: "629"
+      body:
+        note_id: "46845"
+  calls.addTag:
+    args:
+      call_id: "629"
+      tag: vip
+  calls.removeTag:
+    args:
+      call_id: "629"
+      tag: vip
+  calls.getSale:
+    args:
+      call_id: "629"
+  calls.setSale:
+    args:
+      call_id: "629"
+      body:
+        name: Jane Doe
+        score: 5
+        conversion: 1
+        value: 250
+        sale_date: "2026-12-01"
+  calls.removeSale:
+    args:
+      call_id: "629"
+  calls.markSpam:
+    args:
+      call_id: "629"
+  calls.unmarkSpam:
+    args:
+      call_id: "629"
+  calls.redact:
+    args:
+      call_id: "629"
+      body:
+        redact_related: false
+  calls.removeRecording:
+    args:
+      call_id: "629"
+      body:
+        I_Understand_That_This_Can_Not_Be_Reversed: "1"
+  calls.removeTranscript:
+    args:
+      call_id: "629"
+      body:
+        I_Understand_That_This_Can_Not_Be_Reversed: "1"
+  calls.start:
+    args:
+      body:
+        from_number: "+18885551234"
+        call_number: "+14107031212"
+  calls.end:
+    args:
+      call_id: "629"
+  calls.startRecording:
+    args:
+      call_id: "629"
+  calls.stopRecording:
+    args:
+      call_id: "629"
+  calls.transferToNumber:
+    args:
+      call_id: "629"
+      body:
+        to_number: "+18885551212"
+        message: Caller asks about billing
+  calls.transferToAgent:
+    args:
+      call_id: "629"
+      body:
+        agent_id: USR043E46722529BCB5
+        message: Caller asks about billing
+  calls.blockCaller:
+    args:
+      call_id: "629"
+      body:
+        exclude: 1
+  calls.unblockCaller:
+    args:
+      call_id: "629"
+  blockedNumbers.list:
+    args: {}
+  blockedNumbers.add:
+    args:
+      body:
+        number: "+14105550000"
+  blockedNumbers.remove:
+    args:
+      body:
+        number: "+14105550000"
+  doNotCall.list:
+    args: {}
+  doNotCall.add:
+    args:
+      body:
+        number: "+14105554444"
+  doNotCall.remove:
+    args:
+      do_not_call_number: "14105554444"
+  contactLists.list:
+    args: {}
+  contactLists.get:
+    args:
+      contact_list_id: CL0123
+  contactLists.create:
+    args:
+      body:
+        contact_list:
+          name: Customers
+  contactLists.update:
+    args:
+      contact_list_id: CL0123
+      body:
+        contact_list:
+          name: Customers
+  contactLists.remove:
+    args:
+      contact_list_id: CL0123
+  contactLists.listContacts:
+    args:
+      contact_list_id: CL0123
+  contactLists.contains:
+    args:
+      contact_list_id: CL0123
+      phone_number: "+13214005002"
+  contactLists.addContact:
+    args:
+      contact_list_id: CL0123
+      body:
+        contact:
+          number: "+13214005002"
+          first_name: Jane
+  contactLists.removeContacts:
+    args:
+      contact_list_id: CL0123
+      body:
+        contacts_list:
+        - "+13214005002"
+  contactLists.clear:
+    args:
+      contact_list_id: CL0123
+  customFields.list:
+    args: {}
+  customFields.listByType:
+    args: {}
+  customFields.get:
+    args:
+      custom_field_id: "55"
+  customFields.create:
+    args:
+      body:
+        custom_field:
+          name: Model
+          api_name: model
+          field_type: text
+          object_type: Contact
+  customFields.update:
+    args:
+      custom_field_id: "55"
+      body:
+        custom_field:
+          name: Car model
+  customFields.setOptions:
+    args:
+      custom_field_id: "55"
+      body:
+        options: 'Small:small
+
+          Large:large'
+  customFields.remove:
+    args:
+      custom_field_id: "55"
+  customPanels.list:
+    args: {}
+  customPanels.get:
+    args:
+      custom_panel_id: "7"
+  customPanels.save:
+    args:
+      body:
+        panels:
+        - name: Car
+          icon: user
+          description: About the car
+          id: _0
+          log_type: none
+        fields:
+        - name: Model
+          api_name: model
+          field_type: text
+          object_type: Caller
+          panel: _0
+          released: false
+  dialers.list:
+    args:
+      filter: Winter
+  dialers.get:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+  dialers.getStatus:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+  dialers.listNumbers:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+  dialers.create:
+    args:
+      body:
+        name: Winter calls
+        dialer_mode: progressive
+        call_queue_id: 72
+  dialers.update:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+      body:
+        name: Winter calls
+        dialer_mode: progressive
+  dialers.start:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+      body:
+        I_Accept_Outbound_Call_and_Text_Compliance: true
+  dialers.stop:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+  dialers.addNumbers:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+      body:
+        numbers_list:
+        - "+18885551111"
+        new_only: 1
+        I_Accept_Outbound_Call_and_Text_Compliance: true
+  dialers.importContactList:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+      body:
+        contact_list_id: CLS96B439815AF3EDF
+        I_Accept_Outbound_Call_and_Text_Compliance: true
+  dialers.removeNumbers:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+      body:
+        numbers_list:
+        - "+18885551212"
+  dialers.clear:
+    args:
+      dialer_id: DIL0131BF8D9BEF37FA
+  dialers.removeFromAll:
+    args:
+      number: "+18885551212"
+  divisions.list:
+    args: {}
+  divisions.listAccounts:
+    args:
+      division_id: "9"
+  divisions.listUsers:
+    args:
+      division_id: "9"
+  divisions.listAdmins:
+    args:
+      division_id: "9"
+  formReactors.list:
+    args: {}
+  formReactors.get:
+    args:
+      form_reactor_id: FRT0123
+  formReactors.submit:
+    args:
+      unique_form_id: quote-form
+      body:
+        caller_name: Jane Doe
+        country_code: "1"
+        phone_number: "4105551212"
+        email: jane@example.org
+        custom_color: blue
+  formReactors.lookup:
+    args:
+      body:
+        ref_ids:
+        - FRT123
+  formReactors.grantConsent:
+    args:
+      body:
+        email: owner@example.org
+  geoRouters.list:
+    args:
+      filter: North
+  geoRouters.get:
+    args:
+      geo_router_id: GEO1880123
+  geoRouters.create:
+    args:
+      body:
+        name: Stores
+        play_message: say:alice:en-US:Please enter your zip code
+        route_by: zipcode
+        default_state: prompt
+  geoRouters.update:
+    args:
+      geo_router_id: GEO1880123
+      body:
+        name: Stores
+        play_message: say:alice:en-US:Please enter your zip code
+        route_by: zipcode
+  geoRouters.runCommands:
+    args:
+      geo_router_id: GEO1880123
+      post_back_email: jane@example.org
+      body: 'create +15555553232 Store
+
+        addzip +15555553232 21146 21144'
+  geoRouters.pauseNumber:
+    args:
+      geo_router_id: GEO1880123
+      ppn_id: "40147"
+  geoRouters.resumeNumber:
+    args:
+      geo_router_id: GEO1880123
+      ppn_id: "40147"
+  googleAnalytics.getLink:
+    args: {}
+  googleAnalytics.listLinks:
+    args: {}
+  googleAnalytics.sendEvent:
+    args:
+      call_id: "629"
+      body:
+        ga_category: Calls
+        ga_action: Booked
+        ga_label: North
+        ga_value: "1"
+        uacode: UA-12345-98
+  numbers.list:
+    args:
+      number: "4105931874"
+      name: Website
+  numbers.get:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+  numbers.getRoutes:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+  numbers.search:
+    args:
+      country: US
+      searchby: area
+      areacode: "443"
+  numbers.buy:
+    args:
+      body:
+        phone_number: "+14102051558"
+        test: true
+  numbers.buyByAreaCode:
+    args:
+      body:
+        area_code: "+410"
+        test: true
+  numbers.update:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      body:
+        name: Website
+        custom_fields:
+          contract_id: "123"
+  numbers.setRoute:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      body:
+        dial_route: number
+        numbers_id:
+        - RPN34D8AC3F61E8848F
+  numbers.setMenuOrAgentRoute:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      body:
+        virtual_phone_number:
+          dial_route: voice_menu
+          voice_menu_id: VOM93F974B7707B24
+  numbers.setStatus:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      body:
+        status: paused
+  numbers.addReceivingNumber:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      receiving_number_id: RPN34D8AC3F61E8848F
+  numbers.removeReceivingNumber:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      receiving_number_id: RPN34D8AC3F61E8848F
+  numbers.enableSms:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      long_outgoing: 1
+  numbers.disableSms:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      long_outgoing: 0
+  numbers.release:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+  numbers.getAddress:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+  numbers.setAddress:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      body:
+        address_sid: AD0123456789
+  numbers.addTargetNumber:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      target_number_id: TNI0123
+  numbers.removeTargetNumber:
+    args:
+      tracking_number_id: TPNC3C4B23C348AEC2E
+      target_number_id: TNI0123
+  addresses.list:
+    args: {}
+  addresses.create:
+    args:
+      body:
+        name: Example Company
+        street: "123 Main St"
+        city: Munich
+        region: Bayern
+        postal_code: "80335"
+        country: Germany
+  addresses.remove:
+    args:
+      address_sid: AD0123456789
+  receivingNumbers.list:
+    args:
+      number: "4104445555"
+      name: Front desk
+  receivingNumbers.get:
+    args:
+      receiving_number_id: RPN34D8AC3F61E8848F
+  receivingNumbers.create:
+    args:
+      body:
+        number: "+14104445555"
+        name: Front desk
+  receivingNumbers.update:
+    args:
+      receiving_number_id: RPN34D8AC3F61E8848F
+      body:
+        number: "+14104445555"
+        name: Front desk
+  receivingNumbers.remove:
+    args:
+      receiving_number_id: RPN34D8AC3F61E8848F
+  targetNumbers.list:
+    args:
+      number: "4104445555"
+      name: Header
+  targetNumbers.get:
+    args:
+      target_number_id: TNI0123
+  targetNumbers.create:
+    args:
+      body:
+        number: "+14104445555"
+        name: Header
+  targetNumbers.remove:
+    args:
+      target_number_id: TNI0123
+  lookup.find:
+    args:
+      object_type: tag
+      search: vip
+  paymentMethods.list:
+    args: {}
+  paymentMethods.get:
+    args:
+      payment_method_id: PAPE64E7B114DE7263E
+  paymentMethods.setPrimary:
+    args:
+      payment_method_id: PAPE64E7B114DE7263E
+  paymentMethods.toggleBackup:
+    args:
+      payment_method_id: PAPE64E7B114DE7263E
+  paymentMethods.remove:
+    args:
+      payment_method_id: PAPE64E7B114DE7263E
+  priceSchedules.list:
+    args: {}
+  priceSchedules.get:
+    args:
+      price_schedule_id: "12"
+  priceSchedules.create:
+    args:
+      body:
+        price_schedule:
+          name: Standard
+          billing_style: usage
+          cost_call_markup:
+            charges_enabled: "1"
+            price_type: mmp
+            markup_percentage: "10"
+  priceSchedules.update:
+    args:
+      price_schedule_id: "12"
+      body:
+        price_schedule:
+          name: Standard
+          billing_style: usage
+  priceSchedules.remove:
+    args:
+      price_schedule_id: "12"
+  priceSchedules.addAccount:
+    args:
+      price_schedule_id: "12"
+      body:
+        account_id: "12345"
+  priceSchedules.removeAccount:
+    args:
+      price_schedule_id: "12"
+      body:
+        account_id: "12345"
+  priceSettings.list:
+    args: {}
+  priceSettings.get:
+    args:
+      price_setting_id: "14"
+  priceSettings.create:
+    args:
+      body:
+        price_setting:
+          name: Standard
+          billing_style: usage
+          cost_sms_markup:
+            charges_enabled: "1"
+            price_type: cpt
+            cost_per_call_in_cents: "2"
+  priceSettings.update:
+    args:
+      price_setting_id: "14"
+      body:
+        price_setting:
+          start_date: "2026-12-01"
+          type: CostCallMarkup
+          price_type: mmp
+          markup_percentage: 1
+  priceSettings.remove:
+    args:
+      price_setting_id: "14"
+  queues.list:
+    args:
+      name: Support
+  queues.create:
+    args:
+      name: Support
+      description: Support calls
+      routing: roundrobin
+      seconds_to_answer: 60
+      seconds_per_agent: 20
+  queues.addAgent:
+    args:
+      call_queue_id: CQ0123
+      agent_id: USR043E46722529BCB5
+  queues.removeAgent:
+    args:
+      call_queue_id: CQ0123
+      agent_id: USR043E46722529BCB5
+  reports.getSeries:
+    args:
+      start_date: "2026-12-01"
+      end_date: "2026-12-31"
+      by: source
+      direction: inbound
+  reports.getUsage:
+    args:
+      start_date: "2026-12-01"
+      end_date: "2026-12-31"
+      group: number
+  sms.list:
+    args:
+      filter: Website
+      start_time: "2026-12-01 00:00:00"
+      end_time: "2026-12-31 23:59:59"
+      direction: inbound
+  sms.get:
+    args:
+      sms_id: "730"
+  sms.send:
+    args:
+      body:
+        from: TPNC3C4B23C348AEC2E
+        to: "+14105551212"
+        msg: Your table is booked.
+  smsOptOuts.list:
+    args:
+      filter: "4107023400"
+  smsOptOuts.get:
+    args:
+      message_id: "731"
+  smsOptOuts.add:
+    args:
+      body:
+        number: "+14107023400"
+  smsOptOuts.remove:
+    args:
+      number: "+14107023400"
+  schedules.list:
+    args: {}
+  schedules.get:
+    args:
+      schedule_id: SCH0123
+  schedules.create:
+    args:
+      body:
+        schedule:
+          name: Office
+          timezone: Eastern Time (US & Canada)
+          times:
+          - start_time: "540"
+            end_time: "1080"
+            position: "0"
+            days:
+              mon: true
+              tue: true
+              wed: true
+              thu: true
+              fri: true
+              sat: false
+              sun: false
+  schedules.remove:
+    args:
+      schedule_id: SCH0123
+  smartRouters.list:
+    args: {}
+  smartRouters.get:
+    args:
+      conditional_router_id: COR0123
+  smartRouters.create:
+    args:
+      body:
+        conditional_router:
+          name: By tag
+          play_message: 'say:man:en:'
+        voice: man
+        lang: en
+  smartRouters.update:
+    args:
+      conditional_router_id: COR0123
+      body:
+        conditional_router:
+          name: By tag
+          routing_rules:
+          - conditions:
+            - position: 0
+              field_name: tag
+              match_value: vip
+              match_join: or
+            route_dest_type: VoiceMenu
+            route_dest_id: VOM93F974B7707B24
+  smartRouters.remove:
+    args:
+      conditional_router_id: COR0123
+  sources.list:
+    args:
+      name: Google
+  sources.get:
+    args:
+      tracking_source_id: TS0123
+  sources.create:
+    args:
+      body:
+        name: Google Ads
+        online: "1"
+        landing_url: gclid=.+
+        position: "1"
+  sources.update:
+    args:
+      tracking_source_id: TS0123
+      body:
+        name: Google Ads
+  sources.pause:
+    args:
+      tracking_source_id: TS0123
+  sources.unpause:
+    args:
+      tracking_source_id: TS0123
+  sources.addNumber:
+    args:
+      tracking_source_id: TS0123
+      tracking_number_id: TPNC3C4B23C348AEC2E
+  sources.removeNumber:
+    args:
+      tracking_source_id: TS0123
+      tracking_number_id: TPNC3C4B23C348AEC2E
+  sources.remove:
+    args:
+      tracking_source_id: TS0123
+  triggers.list:
+    args: {}
+  triggers.get:
+    args:
+      trigger_id: ATO0123
+  triggers.create:
+    args:
+      body:
+        automator:
+          name: Tag long calls
+          position: end
+          routing_rules:
+          - actions:
+            - type: ga_event
+              category_name: Calls
+              action_name: '{{source}}'
+  triggers.update:
+    args:
+      trigger_id: ATO0123
+      body:
+        automator:
+          name: Tag long calls
+  triggers.remove:
+    args:
+      trigger_id: ATO0123
+  users.list:
+    args:
+      email: jane@example.org
+      filter: Jane
+  users.get:
+    args:
+      user_id: USR043E46722529BCB5
+  users.create:
+    args:
+      body:
+        first_name: Barney
+        last_name: Rubble
+        email: brubble@example.org
+        role: agent
+        number: "+14105551212"
+        country_code: "1"
+        send_instructions: 1
+  users.setRole:
+    args:
+      user_id: USR043E46722529BCB5
+      body:
+        role: agent
+  users.setOutboundNumber:
+    args:
+      user_id: USR043E46722529BCB5
+      body:
+        vid: TPNC3C4B23C348AEC2E
+  users.setReceivingNumber:
+    args:
+      user_id: USR043E46722529BCB5
+      body:
+        number: "+18885550001"
+  users.remove:
+    args:
+      user_id: USR043E46722529BCB5
+  userGroups.list:
+    args: {}
+  userGroups.create:
+    args:
+      body:
+        name: Support
+        user_ids:
+        - 30
+        - 43
+  userGroups.update:
+    args:
+      user_group_id: "3"
+      body:
+        name: Support
+        user_ids:
+        - 43
+  userGroups.remove:
+    args:
+      user_group_id: "3"
+  voiceMenus.list:
+    args: {}
+  voiceMenus.get:
+    args:
+      voice_menu_id: VOM93F974B7707B24
+  voiceMenus.create:
+    args:
+      body:
+        voice_menu:
+          name: Voicemail
+          play_message: 'say:man:en:'
+          items:
+          - keypress: "1"
+            voice_action_type: message
+            default_action: "1"
+            play_message: say:alice:en-US:Please leave a message
+            play_beep: "1"
+            recording: "1"
+            timer: "120"
+  voiceMenus.update:
+    args:
+      voice_menu_id: VOM93F974B7707B24
+      body:
+        voice_menu:
+          name: Voicemail
+  voiceMenus.remove:
+    args:
+      voice_menu_id: VOM93F974B7707B24
+  voiceMenuItems.list:
+    args:
+      voice_menu_id: VOM93F974B7707B24
+  voiceMenuItems.get:
+    args:
+      voice_menu_id: VOM93F974B7707B24
+      voice_menu_item_id: VMI0123
+  voiceMenuItems.create:
+    args:
+      voice_menu_id: VOM93F974B7707B24
+      body:
+        item:
+          keypress: "3"
+          voice_action_type: dial
+          default_action: "1"
+          physical_phone_number_id: "40109"
+  voiceMenuItems.update:
+    args:
+      voice_menu_id: VOM93F974B7707B24
+      voice_menu_item_id: VMI0123
+      body:
+        item:
+          keypress: "5"
+  voiceMenuItems.remove:
+    args:
+      voice_menu_id: VOM93F974B7707B24
+      voice_menu_item_id: VMI0123
+  webhooks.list:
+    args: {}
+  webhooks.get:
+    args:
+      webhook_id: "7"
+  webhooks.create:
+    args:
+      body:
+        weburl: https://example.org/hooks
+        position: end
+        name: CRM
+        hooktype: call
+  webhooks.update:
+    args:
+      webhook_id: "7"
+      body:
+        weburl: https://example.org/hooks
+        position: end
+  webhooks.remove:
+    args:
+      webhook_id: "7"
+  changeNotifications.list:
+    args: {}
+  changeNotifications.create:
+    args:
+      body:
+        change_notification:
+          name: Numbers
+          delivery_type: webhook
+          deliver_to: https://example.org/changes
+          included_data:
+          - PhysicalPhoneNumber
+  changeNotifications.remove:
+    args:
+      change_notification_id: CHN569DC68262EBC6A
+  trustCenter.list:
+    args: {}
+  trustCenter.listCampaigns:
+    args: {}
+  trustCenter.listCampaignsOf:
+    args:
+      trust_center_id: TC0123
+  trustCenter.listTollFree:
+    args: {}
+  leadReactors.create:
+    args:
+      body:
+        name: New leads
+        default_route_id: CQ0123
+        virtual_phone_number_id: TPN0123
+        max_dials: 1
+  leadReactors.update:
+    args:
+      lead_reactor_id: LDR0123
+      body:
+        max_dials: 2
+  leadReactors.remove:
+    args:
+      lead_reactor_id: LDR0123
+  leadReactors.addTask:
+    args:
+      lead_reactor_id: LDR0123
+      body:
+        phone_number: "+14105551212"
+        name: Jane Doe
+        reason: Asked for a quote
+  leadReactors.updateTask:
+    args:
+      lead_reactor_id: LDR0123
+      task_id: LRT0123
+      body:
+        reason: Asked for two quotes
+  leadReactors.removeTask:
+    args:
+      lead_reactor_id: LDR0123
+      task_id: LRT0123
