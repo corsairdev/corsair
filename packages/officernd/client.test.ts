@@ -51,6 +51,34 @@ test('signs in once for each scope and shares the request', async () => {
 	expect(body.get('scope')).toBe('flex.community.members.read');
 });
 
+test('shares one new token after the old one ran out', async () => {
+	const api = connect();
+	reply({ access_token: 'old', expires_in: 1 });
+	reply({ _id: 'f1' });
+	await api.floors.get({ floorId: 'f1' });
+	mock.mockClear();
+	mock.mockImplementation(async (address) =>
+		String(address).includes('identity')
+			? Response.json({ access_token: 'new', expires_in: 3599 })
+			: Response.json({ _id: 'f1' }),
+	);
+	await Promise.all([1, 2, 3].map(() => api.floors.get({ floorId: 'f1' })));
+	expect(urls().filter((url) => url.includes('identity'))).toHaveLength(1);
+	expect(urls()).toHaveLength(4);
+});
+
+test('keeps the wait of a refused sign-in', async () => {
+	const api = connect();
+	mock.mockResolvedValueOnce(
+		new Response('{}', { status: 429, headers: { 'Retry-After': '120' } }),
+	);
+	await expect(api.floors.get({ floorId: 'f1' })).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 120_000,
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
 test('replaces a refused token once, for a change too', async () => {
 	const api = connect();
 	token('old');

@@ -21,7 +21,12 @@ type Token = { value: string; until: number };
 /** One token for each application and scope. Calls that need the same one wait for the same request. */
 const tokens = new Map<string, Promise<Token>>();
 
-const failure = (id: string, status: number, words: string) =>
+const failure = (
+	id: string,
+	status: number,
+	words: string,
+	wait?: string | null,
+) =>
 	new ApiError(
 		{ method: 'POST', url: id },
 		{
@@ -32,6 +37,9 @@ const failure = (id: string, status: number, words: string) =>
 			body: undefined,
 		},
 		`OfficeRnD Flex ${id} failed (${status}): ${words}.`,
+		{
+			retryAfter: wait && /^\d+$/.test(wait) ? Number(wait) * 1000 : undefined,
+		},
 	);
 
 async function signIn(id: Id, account: Account, scope: string): Promise<Token> {
@@ -60,6 +68,7 @@ async function signIn(id: Id, account: Account, scope: string): Promise<Token> {
 				id,
 				response.status,
 				'the sign-in server refused for now. Nothing was changed, so try again later',
+				response.headers.get('Retry-After'),
 			);
 		if (/scope/.test(String(Object(body).error)))
 			throw failure(
@@ -87,18 +96,21 @@ const place = ({ clientId, clientSecret }: Account, scope: string) =>
 
 async function tokenFor(id: Id, account: Account, scope: string) {
 	const key = place(account, scope);
-	const saved = await tokens.get(key)?.catch(() => undefined);
-	if (saved && saved.until > Date.now()) return saved.value;
-	const waiting = tokens.get(key);
-	// Another call may have asked for a new one while this one waited.
-	if (waiting && (await waiting.catch(() => undefined)) !== saved)
-		return (await waiting).value;
-	const next = signIn(id, account, scope);
-	tokens.set(key, next);
-	next.catch(() => {
-		if (tokens.get(key) === next) tokens.delete(key);
-	});
-	return (await next).value;
+	for (;;) {
+		const waiting = tokens.get(key);
+		if (waiting) {
+			const saved = await waiting;
+			if (saved.until > Date.now()) return saved.value;
+			// Another call replaced the old one while this one waited.
+			if (tokens.has(key) && tokens.get(key) !== waiting) continue;
+		}
+		const next = signIn(id, account, scope);
+		tokens.set(key, next);
+		next.catch(() => {
+			if (tokens.get(key) === next) tokens.delete(key);
+		});
+		return (await next).value;
+	}
 }
 
 /** Forgets a refused token, unless another call has replaced it already. */

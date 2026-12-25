@@ -1258,8 +1258,8 @@ const opportunityResultReplySchema = z.looseObject({
 	startDate: text.nullish(),
 	dealSize: count.nullish(),
 	membersCount: count.nullish(),
-	resources: text.nullish(),
-	requestedPlans: text.nullish(),
+	resources: z.array(text).nullish(),
+	requestedPlans: z.array(text).nullish(),
 	createdAt: text.nullish(),
 	createdBy: text.nullish(),
 	modifiedAt: text.nullish(),
@@ -1274,7 +1274,7 @@ const opportunityStatusResultReply = z.looseObject({
 	name: text.nullish(),
 	description: text.nullish(),
 	probability: count.nullish(),
-	isSystem: text.nullish(),
+	isSystem: flag.nullish(),
 });
 const organizationsResultReply = z.looseObject({
 	_id: text.nullish(),
@@ -1288,7 +1288,7 @@ const passesResultReplySchema = z.looseObject({
 	_id: text.nullish(),
 	count: count.nullish(),
 	usedCount: count.nullish(),
-	intervalLength: count.nullish(),
+	intervalLength: text.nullish(),
 	startDate: text.nullish(),
 	endDate: text.nullish(),
 	renewDate: text.nullish(),
@@ -1342,7 +1342,7 @@ const paymentDetailsResultReply = z.looseObject({
 	method: text.nullish(),
 	paymentCustomer: text.nullish(),
 	paymentSource: text.nullish(),
-	locations: text.nullish(),
+	locations: z.array(text).nullish(),
 	createdAt: text.nullish(),
 	createdBy: text.nullish(),
 });
@@ -2246,9 +2246,7 @@ export const officerndEndpointInputSchemas = {
 		company: id
 			.optional()
 			.describe('Filter by the company associated with the check-in.'),
-		member: id
-			.optional()
-			.describe('Filter by the company associated with the check-in.'),
+		member: id.optional().describe('Filter by the member of the check-in.'),
 		location: id
 			.optional()
 			.describe('Filter by the location associated with the check-in.'),
@@ -2287,9 +2285,7 @@ export const officerndEndpointInputSchemas = {
 		company: id
 			.optional()
 			.describe('Filter by the company associated with the check-in.'),
-		member: id
-			.optional()
-			.describe('Filter by the company associated with the check-in.'),
+		member: id.optional().describe('Filter by the member of the check-in.'),
 		location: id
 			.optional()
 			.describe('Filter by the location associated with the check-in.'),
@@ -3842,9 +3838,9 @@ export const officerndEndpointInputSchemas = {
 		),
 		count: z.number().describe('The number of passes granted.'),
 		intervalLength: z
-			.number()
+			.enum(['month', 'once'])
 			.describe(
-				'Determines the recurrence of the passes. Can be either "month" or "once". If unspecified the credits issued will be set as "once".',
+				'month gives the passes again each month, once gives them one time.',
 			),
 		endDate: instant
 			.optional()
@@ -3871,7 +3867,7 @@ export const officerndEndpointInputSchemas = {
 		.strictObject({
 			passesId: segment.describe('passes id'),
 			count: z
-				.string()
+				.number()
 				.optional()
 				.describe('The updated number of passes granted.'),
 		})
@@ -4022,17 +4018,25 @@ export const officerndEndpointInputSchemas = {
 			.describe('The accounting data of the overpayment.'),
 	}),
 	'invoices.count': z.strictObject({}),
-	'invoices.listEInvoices': z.strictObject({
-		payment: id.describe(
-			'The ids of the invoices or credit notes to get the e-invoices of, at most 10.',
+	'invoices.listEInvoices': z
+		.strictObject({
+			payment: id
+				.optional()
+				.describe(
+					'The id of the invoice or credit note. Use paymentIn for several.',
+				),
+			paymentIn: z
+				.array(z.string())
+				.min(1)
+				.max(10)
+				.optional()
+				.describe('One or more of these.'),
+		})
+		.refine(
+			(value) =>
+				(value.payment !== undefined) !== (value.paymentIn !== undefined),
+			'Give payment or paymentIn, not both',
 		),
-		paymentIn: z
-			.array(z.string())
-			.min(1)
-			.max(50)
-			.optional()
-			.describe('One or more of these.'),
-	}),
 	'invoices.get': z.strictObject({
 		paymentId: segment.describe('invoice/overpayment/credit note id'),
 	}),
