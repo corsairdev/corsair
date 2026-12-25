@@ -77,6 +77,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
+	// The mock takes anything. A real fetch refuses a GET with a body, for example.
+	for (const [address, options] of spy.mock.calls)
+		expect(() => new Request(address, options)).not.toThrow();
 	const headers = new Headers(init?.headers);
 	expect(headers.get('Authorization')).toBe('Bearer ' + key);
 	expect(headers.get('Accept')).toBe('application/json');
@@ -91,12 +94,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 });
 
 it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
 	for (const [id, args] of examples.requests) {
 		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
 it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
@@ -117,7 +122,18 @@ it('keeps path values inside their segment', async () => {
 	const spy = mock();
 	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
 	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', ''])
+	for (const bad of [
+		'..',
+		'a/b',
+		'a\\b',
+		'',
+		'a?b',
+		'a#b',
+		'a b',
+		'%2e%2e',
+		'a%2Fb',
+		'a%252Fb',
+	])
 		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
 			field,
 		);
@@ -224,25 +240,66 @@ it.each(['nodes.delete', 'nodes.deleteMirror'] as const)(
 	},
 );
 it.each<[string, Json, string]>([
+	[
+		'nodes.delete',
+		{ id: 'https://workflowy.com/#/d8754237b505/aaaaaaaaaaaa' },
+		'id',
+	],
+	['nodes.delete', { id: 'https://workflowy.com/#/d8754237b505?q=x' }, 'id'],
+	[
+		'nodes.delete',
+		{ id: 'https://workflowy.com/#/d8754237b505/../../x' },
+		'id',
+	],
 	['nodes.delete', { id: 'today' }, 'id'],
 	['nodes.move', { id: 'today', body: { parent_id: 'inbox' } }, 'id'],
 	['nodes.update', { id: 'today', body: { name: 'a' } }, 'id'],
 	['nodes.complete', { id: 'today' }, 'id'],
+	['nodes.uncomplete', { id: 'today' }, 'id'],
+	[
+		'nodes.mirror',
+		{
+			id: 'today',
+			body: { parent_id: '5b401959-4740-4e1a-905a-62a961daa8c9' },
+		},
+		'id',
+	],
 	['nodes.deleteMirror', { id: 'today' }, 'id'],
 	['nodes.delete', { id: 'calendar' }, 'id'],
 	['nodes.move', { id: 'calendar', body: { parent_id: 'inbox' } }, 'id'],
 	['nodes.update', { id: 'calendar', body: { name: 'a' } }, 'id'],
 	['nodes.complete', { id: 'calendar' }, 'id'],
+	['nodes.uncomplete', { id: 'calendar' }, 'id'],
+	[
+		'nodes.mirror',
+		{
+			id: 'calendar',
+			body: { parent_id: '5b401959-4740-4e1a-905a-62a961daa8c9' },
+		},
+		'id',
+	],
 	['nodes.deleteMirror', { id: 'calendar' }, 'id'],
 	['nodes.delete', { id: 'None' }, 'id'],
 	['nodes.move', { id: 'None', body: { parent_id: 'inbox' } }, 'id'],
 	['nodes.update', { id: 'None', body: { name: 'a' } }, 'id'],
 	['nodes.complete', { id: 'None' }, 'id'],
+	['nodes.uncomplete', { id: 'None' }, 'id'],
+	[
+		'nodes.mirror',
+		{ id: 'None', body: { parent_id: '5b401959-4740-4e1a-905a-62a961daa8c9' } },
+		'id',
+	],
 	['nodes.deleteMirror', { id: 'None' }, 'id'],
 	['nodes.delete', { id: '2026' }, 'id'],
 	['nodes.move', { id: '2026', body: { parent_id: 'inbox' } }, 'id'],
 	['nodes.update', { id: '2026', body: { name: 'a' } }, 'id'],
 	['nodes.complete', { id: '2026' }, 'id'],
+	['nodes.uncomplete', { id: '2026' }, 'id'],
+	[
+		'nodes.mirror',
+		{ id: '2026', body: { parent_id: '5b401959-4740-4e1a-905a-62a961daa8c9' } },
+		'id',
+	],
 	['nodes.deleteMirror', { id: '2026' }, 'id'],
 	['nodes.delete', { id: 'https://workflowy.com/#/today' }, 'id'],
 	[
@@ -256,6 +313,15 @@ it.each<[string, Json, string]>([
 		'id',
 	],
 	['nodes.complete', { id: 'https://workflowy.com/#/today' }, 'id'],
+	['nodes.uncomplete', { id: 'https://workflowy.com/#/today' }, 'id'],
+	[
+		'nodes.mirror',
+		{
+			id: 'https://workflowy.com/#/today',
+			body: { parent_id: '5b401959-4740-4e1a-905a-62a961daa8c9' },
+		},
+		'id',
+	],
 	['nodes.deleteMirror', { id: 'https://workflowy.com/#/today' }, 'id'],
 	[
 		'nodes.mirror',
