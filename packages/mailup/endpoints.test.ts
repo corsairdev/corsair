@@ -287,6 +287,29 @@ it.each<[string, Json, string]>([
 	],
 	['messages.create', { list_id: 1, body: { Subject: 'a' } }, 'body.Content'],
 	['lists.create', { body: { Name: 'x' } }, 'body.Business'],
+	[
+		'messages.sendToList',
+		{ list_id: 1, message_id: 2, datetime: 'undefined' },
+		'datetime',
+	],
+	['lists.delete', { list_id: 1 }, 'list_guid'],
+	[
+		'recipients.importToList',
+		{ list_id: 1, body: [{ Email: 'a@example.com' }] },
+		'body.0.Name',
+	],
+	[
+		'recipients.update',
+		{
+			body: {
+				idRecipient: 1,
+				Email: 'a@example.com',
+				Name: '',
+				Fields: [{ Id: 1, Value: 'a' }],
+			},
+		},
+		'body.MobileNumber',
+	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -298,6 +321,12 @@ it('takes any readable answer where the reply says nothing', async () => {
 	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
+	}
+	for (const body of ['false', '0', '"Failed"']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'in a way it does not document. Check the outcome before retrying',
+		);
 	}
 	for (const body of ['<html>', '{"id":']) {
 		mock().mockResolvedValueOnce(new Response(body));
@@ -389,6 +418,43 @@ describe('sending to groups of a list', () => {
 		await expect(send({ notInGroups: [89] })).rejects.toThrow('sent nothing');
 		expect(spy).toHaveBeenCalledTimes(1);
 	});
+});
+it.each<[string, Json]>([
+	['messages.sendToList', { list_id: 1, message_id: 2 }],
+	['smsMessages.sendToGroup', { group_id: 1, message_id: 2 }],
+])(
+	'%s keeps a sending on hold, and never by leaving out the time',
+	async (id, args) => {
+		const spy = mock().mockResolvedValueOnce(
+			Response.json({ Id: 74, Sent: 0 }),
+		);
+		await call(id, { ...args, datetime: 'hold' });
+		const { searchParams } = new URL(String(spy.mock.calls[0]![0]));
+		expect(searchParams.get('datetime')).toBe('"undefined"');
+	},
+);
+it.each<[string, Json, Json]>([
+	[
+		'recipients.deleteFromList',
+		{ list_id: 1, recipient_id: 2 },
+		{ Deleted: false, IdList: 1, Message: 'private' },
+	],
+	['sendings.delete', { sending_id: 1 }, { IsDeleted: false }],
+])('%s says so when nothing was deleted', async (id, args, reply) => {
+	mock().mockResolvedValueOnce(Response.json(reply));
+	await expect(call(id, args)).rejects.toThrow(
+		'MailUp ' + id + ' deleted nothing',
+	);
+});
+it('says for each list whether a person was removed', async () => {
+	const reply = [
+		{ Deleted: true, IdList: 1, Message: null },
+		{ Deleted: false, IdList: 2, Message: null },
+	];
+	mock().mockResolvedValueOnce(Response.json(reply));
+	expect(
+		await call('recipients.deleteEverywhere', { recipient_id: 2 }),
+	).toEqual(reply);
 });
 it('puts filters, sort orders and names in double quotes', async () => {
 	const spy = mock().mockImplementation(async () =>

@@ -169,7 +169,7 @@ await corsair.mailup.api.recipients.addWithConfirmation({
 
 `recipients.deleteEverywhere`
 
-Remove a person from every list, with the record that they joined or left. To stop emails, unsubscribe them instead.
+Remove a person from every list, with the record that they joined or left. The reply says for each list whether it worked. To stop emails, unsubscribe them instead.
 
 **Risk:** `destructive`
 
@@ -427,7 +427,7 @@ await corsair.mailup.api.recipients.importToGroup({
 ```text
 {
   Email: string,
-  Name?: string,
+  Name: string,
   MobileNumber?: string | null,
   MobilePrefix?: string | null,
   Fields?: {
@@ -464,6 +464,7 @@ await corsair.mailup.api.recipients.importToList({
 		Fields: [{ Id: 1, Value: 'Peter' }],
 	}, {
 		Email: 'mary@example.com',
+		Name: 'Mary',
 		Fields: [{ Id: 1, Value: 'Mary' }],
 	}],
 });
@@ -482,7 +483,7 @@ await corsair.mailup.api.recipients.importToList({
 ```text
 {
   Email: string,
-  Name?: string,
+  Name: string,
   MobileNumber?: string | null,
   MobilePrefix?: string | null,
   Fields?: {
@@ -936,7 +937,7 @@ await corsair.mailup.api.recipients.unsubscribeFromLists({
 
 `recipients.update`
 
-Change the fields of a person on every list. MailUp does not say what happens to a mobile number you leave out, so send the present one.
+Change the fields of a person on every list. Send the present name and mobile number to keep them. null means there is none.
 
 **Risk:** `write`
 
@@ -946,6 +947,8 @@ await corsair.mailup.api.recipients.update({
 		idRecipient: 23,
 		Email: 'peter@example.com',
 		Name: '',
+		MobileNumber: '3351234567',
+		MobilePrefix: '0039',
 		Fields: [{ Id: 8, Description: 'Region', Value: 'England' }],
 	},
 });
@@ -964,9 +967,9 @@ await corsair.mailup.api.recipients.update({
 {
   idRecipient: number,
   Email: string,
-  Name?: string | null,
-  MobileNumber?: string | null,
-  MobilePrefix?: string | null,
+  Name: string | null,
+  MobileNumber: string | null,
+  MobilePrefix: string | null,
   Fields: {
     Id: number,
     Description?: string | null,

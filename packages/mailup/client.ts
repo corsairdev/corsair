@@ -254,7 +254,15 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
+	if (route.empty) {
+		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
+		if (value !== null && value !== true && typeof value !== 'object')
+			throw new Error(
+				'MailUp answered ' + id + ' in a way it does not document.' + warning,
+			);
+		return null;
+	}
+
 	return value;
 }
 
@@ -307,5 +315,18 @@ async function checkGroups(key: string, args: Fields) {
 export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
 	withRenewal(ctx, routes[id].riskLevel, async (key) => {
 		if (id === 'messages.sendToList') await checkGroups(key, args);
-		return send(key, id, args, routes[id]);
+		// MailUp takes the word undefined for a sending without a time.
+		const sent =
+			args.datetime === 'hold' ? { ...args, datetime: 'undefined' } : args;
+		const reply = await send(key, id, sent, routes[id]);
+		if (keptIt(reply) && routes[id].riskLevel !== 'read')
+			throw new Error('MailUp ' + id + ' deleted nothing. MailUp refused it.');
+		return reply;
 	});
+// Deleting can answer 200 and still say that nothing was deleted.
+const keptIt = (reply: Unchecked) =>
+	Boolean(reply) &&
+	typeof reply === 'object' &&
+	['Deleted', 'IsDeleted'].some(
+		(k) => Reflect.get(reply as object, k) === false,
+	);

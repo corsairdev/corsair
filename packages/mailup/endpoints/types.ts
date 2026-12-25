@@ -89,6 +89,11 @@ const person = z.strictObject({
 	...mobile,
 	Fields: fieldValues.optional(),
 });
+// MailUp wants the name of each person in an import. It may be empty.
+const people = z
+	.array(person.extend({ Name: z.string() }))
+	.min(1)
+	.max(5000);
 const texter = z.strictObject({
 	MobileNumber: z.string().regex(/^\d{4,15}$/),
 	MobilePrefix: z.string().regex(/^(00|\+)?\d{1,4}$/),
@@ -163,12 +168,19 @@ const utc = z
 	.regex(/^\d{4}-\d\d-\d\d ([01]\d|2[0-3]):[0-5]\d:[0-5]\dZ$/)
 	.refine(exists, 'Use a date that exists')
 	.describe('A time in UTC, such as 2026-12-31 09:00:00Z.');
-const when = z
-	.union([z.literal('undefined'), utc])
-	.optional()
-	.describe(
-		'A time in UTC, such as 2026-12-31 09:00:00Z. undefined keeps the sending on hold until sendings.schedule or sendings.start. Leave it out to send now.',
-	);
+const hold = (group: string) =>
+	z
+		.union([z.literal('hold'), utc])
+		.optional()
+		.describe(
+			'A time in UTC, such as 2026-12-31 09:00:00Z, or the word hold. hold keeps the sending waiting until ' +
+				group +
+				'.schedule or ' +
+				group +
+				'.start. Leave it out to send now.',
+		);
+const when = hold('sendings');
+const whenSms = hold('smsSendings');
 const groups = z.array(z.number().int().positive()).min(1).optional();
 const sender = {
 	SenderName: expression.optional(),
@@ -231,7 +243,10 @@ export const mailupEndpointInputSchemas = {
 				},
 			),
 	}),
-	'lists.delete': z.strictObject({ list_id: id }),
+	'lists.delete': z.strictObject({
+		list_id: id,
+		list_guid: z.guid().describe('ListGuid of the same list, from lists.list.'),
+	}),
 	'lists.listCountries': z.strictObject({}),
 	'lists.listTimezones': z.strictObject({}),
 	'lists.listTemplates': z.strictObject({
@@ -330,14 +345,8 @@ export const mailupEndpointInputSchemas = {
 		body: person,
 	}),
 	'recipients.addToGroup': z.strictObject({ group_id: id, body: person }),
-	'recipients.importToList': z.strictObject({
-		list_id: id,
-		body: z.array(person).min(1).max(5000),
-	}),
-	'recipients.importToGroup': z.strictObject({
-		group_id: id,
-		body: z.array(person).min(1).max(5000),
-	}),
+	'recipients.importToList': z.strictObject({ list_id: id, body: people }),
+	'recipients.importToGroup': z.strictObject({ group_id: id, body: people }),
 	'recipients.importAsUnsubscribed': z.strictObject({
 		list_id: id,
 		body: z
@@ -349,8 +358,9 @@ export const mailupEndpointInputSchemas = {
 		body: z.strictObject({
 			idRecipient: z.number().int().positive(),
 			Email: email,
-			Name: z.string().nullable().optional(),
-			...mobile,
+			Name: z.string().nullable(),
+			MobileNumber: mobile.MobileNumber.unwrap(),
+			MobilePrefix: mobile.MobilePrefix.unwrap(),
 			Fields: fieldValues.min(1),
 		}),
 	}),
@@ -583,12 +593,12 @@ export const mailupEndpointInputSchemas = {
 	'smsMessages.sendToList': z.strictObject({
 		list_id: id,
 		message_id: id,
-		datetime: when,
+		datetime: whenSms,
 	}),
 	'smsMessages.sendToGroup': z.strictObject({
 		group_id: id,
 		message_id: id,
-		datetime: when,
+		datetime: whenSms,
 	}),
 	'smsMessages.sendToRecipient': z.strictObject({
 		body: z.strictObject({

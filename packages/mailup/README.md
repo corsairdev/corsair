@@ -25,8 +25,8 @@ pnpm add @corsair-dev/mailup
 | `imports.getStatus` | `mailup.api.imports.getStatus` | `read` | Read how far an import is, and how many people it added, changed or refused. |
 | `imports.list` | `mailup.api.imports.list` | `read` | List the imports of recipients. |
 | `lists.countRecipients` | `mailup.api.lists.countRecipients` | `read` | Count who is subscribed to a list. |
-| `lists.create` | `mailup.api.lists.create` | `write` | Create a list. MailUp advises against a list per campaign: use groups for that. Every setting you leave out comes from the default list, or from the list in IdSettings. |
-| `lists.delete` | `mailup.api.lists.delete` | `destructive` | Delete a list. MailUp does not say what happens to its messages and groups, so expect to lose them. |
+| `lists.create` | `mailup.api.lists.create` | `write` | Create a list. MailUp advises against a list per campaign: use groups for that. The other settings come from the list in IdSettings, or from the default list with UseDefaultSettings true. Send one of the two, not both. |
+| `lists.delete` | `mailup.api.lists.delete` | `destructive` | Delete a list. MailUp checks the list_guid against the list. It does not say what happens to the messages and groups, so expect to lose them. |
 | `lists.get` | `mailup.api.lists.get` | `read` | Read one list with all its settings. |
 | `lists.getTemplate` | `mailup.api.lists.getTemplate` | `read` | Read one email template with its HTML. |
 | `lists.list` | `mailup.api.lists.list` | `read` | List the mailing lists the user can work with. |
@@ -47,7 +47,7 @@ pnpm add @corsair-dev/mailup
 | `messages.listPublished` | `mailup.api.messages.listPublished` | `read` | List the messages of a list that anyone can read online, with their addresses. |
 | `messages.listSendHistory` | `mailup.api.messages.listSendHistory` | `read` | List when a message was sent, by which sender and to how many people. |
 | `messages.sendToGroup` | `mailup.api.messages.sendToGroup` | `destructive` | Email a message to everyone in a group who is subscribed. |
-| `messages.sendToList` | `mailup.api.messages.sendToList` | `destructive` | Email a message to everyone who is subscribed to the list, or to some groups of it. Before it sends, it checks that the groups belong to the list, because MailUp would ignore a wrong one and send to everyone. |
+| `messages.sendToList` | `mailup.api.messages.sendToList` | `destructive` | Email a message to everyone who is subscribed to the list, or to some groups of it. Before it sends, it checks that the groups belong to the list, because MailUp would ignore a wrong one and send to everyone. Do not delete groups of the list while it sends: MailUp has no way to check and send in one step. |
 | `messages.sendToRecipient` | `mailup.api.messages.sendToRecipient` | `destructive` | Email a message to one person, such as a test to yourself. |
 | `messages.setOnlineVisibility` | `mailup.api.messages.setOnlineVisibility` | `destructive` | Publish a message on the public web page of the list, or take it off. |
 | `messages.update` | `mailup.api.messages.update` | `destructive` | Replace the content and settings of an email message. Read it with messages.get and send everything back with your changes. A sending on hold goes out with the new text. With an empty Tags the old tags stay. |
@@ -71,7 +71,7 @@ pnpm add @corsair-dev/mailup
 | `recipients.add` | `mailup.api.recipients.add` | `write` | Subscribe a person to a list. Someone who left the list stays unsubscribed, but the fields you send are saved in every case. The reply is the recipient ID. Automatic emails of the account can go to the person. |
 | `recipients.addToGroup` | `mailup.api.recipients.addToGroup` | `write` | Subscribe a person to the list of a group, and put them in the group. The fields you send are saved in every case. Automatic emails of the account can go to the person. |
 | `recipients.addWithConfirmation` | `mailup.api.recipients.addWithConfirmation` | `destructive` | Add a person to a list as pending, and email them a request to confirm. This is the only way back for someone who left the list. |
-| `recipients.deleteEverywhere` | `mailup.api.recipients.deleteEverywhere` | `destructive` | Remove a person from every list, with the record that they joined or left. To stop emails, unsubscribe them instead. |
+| `recipients.deleteEverywhere` | `mailup.api.recipients.deleteEverywhere` | `destructive` | Remove a person from every list, with the record that they joined or left. The reply says for each list whether it worked. To stop emails, unsubscribe them instead. |
 | `recipients.deleteFromList` | `mailup.api.recipients.deleteFromList` | `destructive` | Remove a person from a list, with the record that they joined or left. To stop emails, unsubscribe them instead. |
 | `recipients.find` | `mailup.api.recipients.find` | `read` | Find a person by email address or by mobile number, whether subscribed or not. |
 | `recipients.get` | `mailup.api.recipients.get` | `read` | Read one person with their fields, and the lists they are on, left or have to confirm. |
@@ -88,7 +88,7 @@ pnpm add @corsair-dev/mailup
 | `recipients.subscribe` | `mailup.api.recipients.subscribe` | `write` | Subscribe a person who is in the account to one more list. It does not bring back someone who left that list. Automatic emails of the account can go to the person. |
 | `recipients.unsubscribe` | `mailup.api.recipients.unsubscribe` | `destructive` | Unsubscribe a person from a list. Only they can come back, by confirming an email. |
 | `recipients.unsubscribeFromLists` | `mailup.api.recipients.unsubscribeFromLists` | `destructive` | Unsubscribe a person from several lists. Only they can come back, by confirming an email. |
-| `recipients.update` | `mailup.api.recipients.update` | `write` | Change the fields of a person on every list. MailUp does not say what happens to a mobile number you leave out, so send the present one. |
+| `recipients.update` | `mailup.api.recipients.update` | `write` | Change the fields of a person on every list. Send the present name and mobile number to keep them. null means there is none. |
 | `recipientStats.listBounces` | `mailup.api.recipientStats.listBounces` | `read` | List the messages that bounced for a person. MailUp keeps this for at most 12 months. After that a count is 0 and a list is empty. |
 | `recipientStats.listClicks` | `mailup.api.recipientStats.listClicks` | `read` | List the messages a person clicked in. MailUp keeps this for at most 12 months. After that a count is 0 and a list is empty. |
 | `recipientStats.listDeliveries` | `mailup.api.recipientStats.listDeliveries` | `read` | List the messages a person got. MailUp keeps this for at most 12 months. After that a count is 0 and a list is empty. |

@@ -25,8 +25,17 @@ export type Route = {
 	empty?: true;
 	/** Credentials in the reply, left out by path. * stands for every item or key. */
 	hide?: readonly string[];
+	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
+	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** JSON:API: the type of the record, the path field with its ID, and the input
+	 * fields that name other records, each with its relationship and type. */
+	jsonapi?: {
+		type: string;
+		id?: string;
+		rel?: Readonly<Record<string, readonly [name: string, type: string]>>;
+	};
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -68,7 +77,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a list. MailUp advises against a list per campaign: use groups for that. Every setting you leave out comes from the default list, or from the list in IdSettings.',
+			'Create a list. MailUp advises against a list per campaign: use groups for that. The other settings come from the list in IdSettings, or from the default list with UseDefaultSettings true. Send one of the two, not both.',
 	},
 	'lists.delete': {
 		method: 'DELETE',
@@ -76,7 +85,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a list. MailUp does not say what happens to its messages and groups, so expect to lose them.',
+			'Delete a list. MailUp checks the list_guid against the list. It does not say what happens to the messages and groups, so expect to lose them.',
+		headers: { 'If-Match': 'list_guid' },
 		empty: true,
 	},
 	'lists.listCountries': {
@@ -264,7 +274,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the fields of a person on every list. MailUp does not say what happens to a mobile number you leave out, so send the present one.',
+			'Change the fields of a person on every list. Send the present name and mobile number to keep them. null means there is none.',
 	},
 	'recipients.subscribe': {
 		method: 'POST',
@@ -323,7 +333,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Remove a person from every list, with the record that they joined or left. To stop emails, unsubscribe them instead.',
+			'Remove a person from every list, with the record that they joined or left. The reply says for each list whether it worked. To stop emails, unsubscribe them instead.',
 	},
 	'recipientFields.list': {
 		method: 'GET',
@@ -502,7 +512,7 @@ export const routes = {
 		],
 		riskLevel: 'destructive',
 		description:
-			'Email a message to everyone who is subscribed to the list, or to some groups of it. Before it sends, it checks that the groups belong to the list, because MailUp would ignore a wrong one and send to everyone.',
+			'Email a message to everyone who is subscribed to the list, or to some groups of it. Before it sends, it checks that the groups belong to the list, because MailUp would ignore a wrong one and send to everyone. Do not delete groups of the list while it sends: MailUp has no way to check and send in one step.',
 		quoted: ['datetime', 'SenderName', 'SenderAddress', 'replyto'],
 		lists: 'csv',
 	},
