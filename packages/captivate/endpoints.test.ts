@@ -1,0 +1,294 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta } from './endpoints';
+import { captivate, captivateEndpointSchemas as schemas } from './index';
+
+type Id = keyof typeof schemas;
+// The fixtures span different operations. Each uses its own schema below.
+type Sample = {
+	id: Id;
+	args: Record<string, unknown>;
+	response: unknown;
+	url: string;
+	method: string;
+	status: number;
+	risk: string;
+	expected?: unknown;
+	sent?: string;
+	type?: string | null;
+	accept?: string;
+	file?: string;
+	form?: Record<string, string>;
+};
+const wire: Sample[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+);
+const opts = { key: 'fixture', userId: 'u1' };
+const plugin = captivate({ ...opts, permissions: { mode: 'open' } });
+const app = createCorsair({ plugins: [plugin] });
+// Each operation has a distinct signature. Dynamic lookup is limited to the test harness.
+const api = app.captivate.api as unknown as Record<
+	string,
+	Record<string, (args: object) => Promise<unknown>>
+>;
+function call(id: Id, args: object) {
+	const [g, v] = id.split('.');
+	return api[g!]![v!]!(args);
+}
+function intercept() {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected request'));
+
+	return mock;
+}
+it('covers each registered operation once', () =>
+	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
+it.each(wire)('$id sends the documented request', async (t) => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		t.file
+			? new Response(Buffer.from(t.file, 'base64'), { status: t.status })
+			: t.response === null
+				? new Response(null, { status: t.status })
+				: Response.json(t.response, { status: t.status }),
+	);
+	const result = await call(t.id, t.args);
+	expect(result).toEqual(t.expected === undefined ? t.response : t.expected);
+	expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
+	const [url, init] = mock.mock.calls.at(-1)!;
+	expect(String(url)).toBe(t.url);
+	expect(init).toMatchObject({ method: t.method, redirect: 'error' });
+	const headers = new Headers(init?.headers);
+	expect(headers.get('accept')).toBe(t.accept ?? 'application/json');
+	expect(headers.get('content-type')).toBe(
+		t.type !== undefined
+			? t.type
+			: t.args.body === undefined
+				? null
+				: 'application/json',
+	);
+	expect(headers.get('authorization')).toBe('Bearer session');
+	if (t.form) {
+		if (!(init?.body instanceof FormData)) throw new Error('Expected a form');
+		expect(
+			Object.fromEntries(
+				[...init.body].map(([k, v]) => [
+					k,
+					typeof v === 'string' ? v : v.name + ' ' + v.type + ' ' + v.size,
+				]),
+			),
+		).toEqual(t.form);
+	} else if (t.sent !== undefined) expect(String(init?.body)).toBe(t.sent);
+	else
+		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+			t.args.body,
+		);
+});
+const first = wire.find((t) => t.id === 'users.me')!;
+it('does not turn malformed lists into empty accounts', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(first.id, {})).rejects.toThrow();
+});
+it('keeps the status and retry delay without echoing the error body', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ success: false, error: 'slow_down', message: 'private' },
+			{ status: 429, headers: { 'Retry-After': '90' } },
+		),
+	);
+	const e = await call(first.id, {}).catch((err) => err);
+	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
+	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
+	expect(e.message).toContain('slow_down');
+	expect(e.message).not.toContain('private');
+});
+it('does not replay or expose an ambiguous change', async () => {
+	const mock = intercept();
+	const t = wire.find((x) => x.risk !== 'read')!;
+	mock.mockRejectedValueOnce(new Error('private'));
+	await expect(call(t.id, t.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
+	expect(mock.mock.calls.filter(([url]) => String(url) === t.url)).toHaveLength(
+		1,
+	);
+});
+it('honors stored fields and permits per-field fallback only in confirmed default scope', async () => {
+	const build = plugin.keyBuilder!;
+	const keys = {
+		get_api_key: async () => 'stored',
+		get_user_id: async () => null,
+	};
+	const ctx = {
+		tenantId: 'default',
+		hasExplicitAccount: false,
+		keys,
+		authType: 'api_key',
+	};
+	expect(JSON.parse(await build(ctx as never, 'endpoint'))).toMatchObject({
+		...opts,
+		key: 'stored',
+	});
+	for (const c of [
+		{ tenantId: 'default' },
+		{ tenantId: 'default', hasExplicitAccount: true },
+		{ tenantId: 'other', hasExplicitAccount: false },
+	]) {
+		await expect(build(c as never, 'endpoint')).rejects.toThrow();
+	}
+	for (const key of ['', '\nprivate', 'é', 'has space']) {
+		await expect(
+			build(
+				{ ...ctx, keys: { ...keys, get_api_key: async () => key } } as never,
+				'endpoint',
+			),
+		).rejects.toThrow();
+	}
+});
+
+const login = () => Response.json({ user: { id: 'u1', token: 'session' } });
+// Every test shares one session, as calls of one account do.
+beforeAll(async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(login())
+		.mockResolvedValueOnce(Response.json(first.response));
+	await call('users.me', {});
+	const [url, init] = mock.mock.calls[0]!;
+	expect(String(url)).toBe('https://api.captivate.fm/authenticate/token');
+	expect(Object.fromEntries(init?.body as FormData)).toEqual({
+		username: 'u1',
+		token: 'fixture',
+	});
+	expect(new Headers(init?.headers).get('authorization')).toBeNull();
+	mock.mockRestore();
+});
+it('signs in again once when the session ran out, and tells a second refusal', async () => {
+	const mock = intercept();
+	const before = mock.mock.calls.length;
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ error: 'Unauthorized' }, { status: 401 }),
+		)
+		.mockResolvedValueOnce(login())
+		.mockResolvedValueOnce(Response.json({ hits: 5 }));
+	expect(await call('analytics.getTotal', { show_id: 's1' })).toEqual({
+		hits: 5,
+	});
+	expect(mock.mock.calls.length - before).toBe(3);
+	const no = () => Response.json({ error: 'Unauthorized' }, { status: 401 });
+	mock
+		.mockResolvedValueOnce(no())
+		.mockResolvedValueOnce(login())
+		.mockResolvedValueOnce(no());
+	await expect(
+		call('analytics.getTotal', { show_id: 's1' }),
+	).rejects.toMatchObject({ status: 401 });
+});
+it('shares one sign-in between calls, and reads a refused one as a wrong key', async () => {
+	const other = createCorsair({
+		plugins: [captivate({ key: 'other', userId: 'u2' })],
+	});
+	const mock = intercept();
+	const before = mock.mock.calls.length;
+	mock
+		.mockResolvedValueOnce(login())
+		.mockResolvedValueOnce(Response.json({ hits: 1 }))
+		.mockResolvedValueOnce(Response.json({ hits: 1 }));
+	await Promise.all(
+		[1, 2].map(() => other.captivate.api.analytics.getTotal({ show_id: 's1' })),
+	);
+	expect(mock.mock.calls.length - before).toBe(3);
+	const wrong = createCorsair({
+		plugins: [captivate({ key: 'wrong', userId: 'u3' })],
+	});
+	mock.mockResolvedValueOnce(new Response('Unauthorized', { status: 401 }));
+	await expect(wrong.captivate.api.shows.list({})).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('down', { status: 503 }));
+	await expect(wrong.captivate.api.shows.list({})).rejects.toMatchObject({
+		status: 503,
+	});
+});
+it('never publishes a draft and takes only times of the show', async () => {
+	await expect(
+		call('episodes.saveDraft', {
+			show_id: 's1',
+			title: 'x',
+			status: 'Published',
+		}),
+	).rejects.toThrow('Invalid Captivate');
+	for (const date of [
+		'2026-02-30T09:00:00',
+		'2026-12-31T09:00:00Z',
+		'2026-12-31',
+	])
+		await expect(
+			call('episodes.schedule', {
+				show_id: 's1',
+				title: 'x',
+				media_id: 'm1',
+				date,
+			}),
+		).rejects.toThrow('date');
+});
+it('sees a refusal inside a success reply, and names the field', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({
+			success: false,
+			errors: ['private'],
+			errfor: { title: 'private' },
+		}),
+	);
+	await expect(
+		call('episodes.saveDraft', { show_id: 's1', title: 'x' }),
+	).rejects.toThrow(
+		'Captivate episodes.saveDraft invalid request 400 (field title)',
+	);
+});
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'users.me')!;
+	const mock = intercept();
+	for (const reply of [
+		Response.json({ error: 'Unauthorized' }, { status: 401 }),
+		login(),
+		Response.json({ error: 'Unauthorized' }, { status: 401 }),
+	])
+		mock.mockResolvedValueOnce(reply);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) => !schemas[t.id].output.safeParse([[]]).success,
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
+});

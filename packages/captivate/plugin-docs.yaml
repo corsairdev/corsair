@@ -1,0 +1,205 @@
+displayName: Captivate
+domain: captivate.fm
+description: Publish and schedule podcast episodes on Captivate, upload audio, edit your shows and read download numbers.
+category: social
+readmeAuthLine: In Captivate, open your account settings and go to the API section. It shows your user ID and your API token,
+  and you need both.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API token
+      required: true
+    user_id:
+      label: User ID
+      required: true
+      example: 2f7e1c0a-5b6d-4e8f-9a1b-3c4d5e6f7a8b
+  check:
+    op: users.me
+overviewNote: 'In Captivate, open your account settings and go to the API section. It shows your user ID and your API token,
+  and you need both.
+
+
+  To publish an episode, upload the audio with `media.upload`, then call `episodes.publish` or `episodes.schedule` with its
+  ID. `episodes.saveDraft` prepares one without publishing it.
+
+
+  Dates of episodes are in the time zone of the show, which `shows.get` returns as `time_zone`. Podcast apps read the feed
+  on their own schedule, so a change can take some hours to show there.
+
+
+  Captivate doesn''t say what happens to fields you leave out of an update. Read the show or episode first and send everything
+  you want to keep.
+
+
+  Analytics count downloads as `hits`.
+
+
+  [API reference](https://docs.captivate.fm/)'
+examples:
+  read:
+    path: users.me
+    title: Check the connection
+    args: {}
+apiExamples:
+  users.me:
+    args: {}
+  shows.list:
+    args: {}
+  shows.listManaged:
+    args: {}
+  shows.get:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+  shows.getFeedUrl:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+  shows.update:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      title: My Demo Show
+      author: Demo User
+      categories:
+      - '01.00'
+      explicit: clean
+      limit: 100
+  shows.setArtwork:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      file:
+        base64: iVBORw0KGgo=
+        filename: cover.png
+        contentType: image/png
+  episodes.list:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+  episodes.listScheduled:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+  episodes.get:
+    args:
+      episode_id: 1b2c3d4e-1111-4222-8333-444455556666
+  episodes.saveDraft:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      title: My Demo Episode
+      shownotes: Notes to follow
+  episodes.publish:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      title: My Demo Episode
+      media_id: 9c8d7e6f-1111-4222-8333-444455556666
+      date: '2026-12-01T09:00:00'
+      shownotes: In this episode
+      episode_type: full
+      episode_season: 1
+  episodes.schedule:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      title: My Demo Episode
+      media_id: 9c8d7e6f-1111-4222-8333-444455556666
+      date: '2026-12-31T09:00:00'
+  episodes.update:
+    args:
+      episode_id: 1b2c3d4e-1111-4222-8333-444455556666
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      title: My Demo Episode
+      media_id: 9c8d7e6f-1111-4222-8333-444455556666
+      date: '2026-12-31T09:00:00'
+      status: Scheduled
+  media.get:
+    args:
+      media_id: 9c8d7e6f-1111-4222-8333-444455556666
+  media.list:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      offset: 0
+      order: created_at
+      sort: DESC
+  media.search:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      search: interview
+      offset: 0
+  media.upload:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      file:
+        base64: SUQzBA==
+        filename: episode-1.mp3
+        contentType: audio/mpeg
+  analytics.getOverview:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      start: '2026-11-01'
+      end: '2026-11-30'
+      includeTopEpisodes: true
+  analytics.getEpisodeOverview:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      episode_id: 1b2c3d4e-1111-4222-8333-444455556666
+      start: '2026-11-01'
+      end: '2026-11-30'
+  analytics.getAverage:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      intervalDays: 28
+  analytics.getTotal:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+  analytics.getEpisodeTotal:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      episode_id: 1b2c3d4e-1111-4222-8333-444455556666
+  analytics.getMonthly:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+  analytics.getEpisodeMonthly:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      episode_id: 1b2c3d4e-1111-4222-8333-444455556666
+  analytics.getRange:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      body:
+        start: '2026-11-01'
+        end: '2026-11-30'
+        interval: 1d
+        timezone: America/New_York
+        countryCode: null
+        types:
+        - byLocation
+        - byUserAgentDevice
+  analytics.getEpisodeRange:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      episode_id: 1b2c3d4e-1111-4222-8333-444455556666
+      body:
+        start: '2026-11-01'
+        end: '2026-11-30'
+        interval: 1d
+        timezone: America/New_York
+        countryCode: null
+        types:
+        - byLocation
+        - byUserAgentDevice
+  analytics.compareEpisodes:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      body:
+      - id: 1b2c3d4e-1111-4222-8333-444455556666
+        title: My Episode Title
+        published_date: '2026-11-30'
+      - id: 9c8d7e6f-1111-4222-8333-444455556666
+        title: My Episode Title 2
+        published_date: '2026-11-01'
+  analytics.getWebPlayer:
+    args:
+      show_id: 8a7b6c5d-1111-4222-8333-444455556666
+      episode_id: 1b2c3d4e-1111-4222-8333-444455556666
+      body:
+        dateRange:
+          gte: '2026-11-01'
+          lte: '2026-11-30'
+        duration: '1700'
+        timezone: America/New_York
