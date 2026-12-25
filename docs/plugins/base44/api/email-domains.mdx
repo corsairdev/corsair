@@ -1,0 +1,308 @@
+---
+title: "Base44 API: Email Domains"
+sidebarTitle: "Email Domains"
+description: "Base44 API reference for Email Domains: 6 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disable
+
+`emailDomains.disable`
+
+Stop sending email from a domain and remove its setup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.emailDomains.disable({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain` | `string` | No | Domain to delete. Required when multiple domains exist. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## enable
+
+`emailDomains.enable`
+
+Let an app send email from its own domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.emailDomains.enable({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { domain: 'example.com', sender_name: 'Nordwind Furniture', from_email: 'no-reply@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  sender_name: string,
+  from_email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email_domain_id` | `string \| number \| null` | No | — |
+| `external` | `boolean \| null` | No | — |
+| `dns_records` | `object[] \| null` | No | — |
+| `provider_id` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  value?: string | null,
+  ttl?: number | string | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emailDomains.list`
+
+List the domains an app sends email from.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.emailDomains.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_domains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="email_domains full type">
+
+```text
+{
+  id?: string | number | null,
+  domain?: string | null,
+  sender_name?: string | null,
+  from_email?: string | null,
+  configuration_status?: string | null,
+  enabled_at?: string | null | null,
+  suspended_reason?: string | null | null,
+  external?: boolean | null,
+  dns_records?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null,
+    ttl?: number | string | null,
+    status?: string | null | null
+  }[] | null,
+  provider_id?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`emailDomains.replace`
+
+Move the emails of an app to another domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.emailDomains.replace({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { domain: 'mail.example.com', sender_name: 'Nordwind Furniture', from_email: 'no-reply@mail.example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  sender_name: string,
+  from_email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email_domain_id` | `string \| number \| null` | No | — |
+| `external` | `boolean \| null` | No | — |
+| `dns_records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  value?: string | null,
+  ttl?: number | string | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`emailDomains.retry`
+
+Try the setup of an email domain again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.emailDomains.retry({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain` | `string` | No | Domain to configure. Required when multiple domains exist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `configuration_status` | `string \| null` | No | — |
+| `last_check` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## update
+
+`emailDomains.update`
+
+Change the sender name and address of the emails of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.emailDomains.update({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { sender_name: 'Nordwind Furniture', from_email: 'hello@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sender_name: string,
+  from_email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_name` | `string \| null` | No | — |
+| `from_email` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `configuration_status` | `string \| null` | No | — |
+
+
+
+---
+
