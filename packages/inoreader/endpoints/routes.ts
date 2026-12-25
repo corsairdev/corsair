@@ -11,6 +11,8 @@ export type Route = {
 	/** Input field, and the name the vendor gives it in the query. */
 	rename?: Readonly<Record<string, string>>;
 	/** Values this operation always sends, so a riskier one can't be passed. */
+	/** Text that goes before a value. */
+	prefix?: Readonly<Record<string, string>>;
 	fixed?: Readonly<Record<string, string | number | boolean | null>>;
 	host?: string;
 	/** Media type of a reply that is not JSON. It comes back as text. */
@@ -142,7 +144,7 @@ export const routes = {
 		query: ['add', 'remove', 'articles'],
 		riskLevel: 'write',
 		description:
-			'Add a tag to articles or take one off. The read, starred and like tags mark articles as read, star them or like them.',
+			'Add a tag to articles or take one off. The read, starred and like tags mark articles as read, star them or like them. Rules and automations that watch a tag, such as in IFTTT, can run, and a team tag is shared with the team.',
 		rename: { articles: 'i', add: 'a', remove: 'r' },
 		empty: true,
 	},
@@ -182,6 +184,7 @@ export const routes = {
 		description:
 			'Rename a folder or tag. Choose a name you do not use yet: Inoreader does not say what happens to the other one.',
 		rename: { tag: 's', name: 'dest' },
+		prefix: { name: 'user/-/label/' },
 		empty: true,
 	},
 	'tags.delete': {
@@ -189,7 +192,8 @@ export const routes = {
 		path: '/disable-tag',
 		query: ['tag'],
 		riskLevel: 'destructive',
-		description: 'Delete a folder or tag. Articles and feeds lose it.',
+		description:
+			'Delete a folder, a tag or an active search, shared ones of a team included. Inoreader does not say what happens to the feeds inside a folder.',
 		rename: { tag: 's' },
 		empty: true,
 	},

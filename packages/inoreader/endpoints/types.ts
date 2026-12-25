@@ -26,6 +26,11 @@ const feed = z
 	.string()
 	.regex(/^feed\/https?:\/\/\S+$/)
 	.describe(FEED);
+// A feed you follow, by the ID that feeds.list returns.
+const followed = z
+	.string()
+	.regex(/^feed\/.+$/)
+	.describe(FEED);
 const mark = z
 	.string()
 	.regex(
@@ -47,11 +52,18 @@ const article = z
 			.regex(/^(-?\d+|tag:google\.com,2005:reader\/item\/[0-9a-fA-F]+)$/),
 	])
 	.describe('The id of an article, long or short.');
+// Seconds have up to 11 digits and microseconds 16. Milliseconds would be read as
+// a time far in the future. One minute allows for a clock that runs ahead.
+const seconds = (v: number) => (v < 1e11 ? v : v >= 1e15 ? v / 1e6 : Infinity);
 const time = z
 	.number()
 	.int()
 	.min(1)
-	.describe('Unix time in seconds or microseconds.');
+	.refine(
+		(v) => seconds(v) <= Date.now() / 1000 + 60,
+		'Send a time that has passed, in seconds or microseconds',
+	)
+	.describe('Unix time in seconds or microseconds, not milliseconds.');
 const flag = z.literal('1').optional();
 const reading = {
 	stream: stream
@@ -163,7 +175,7 @@ export const inoreaderEndpointInputSchemas = {
 	}),
 	'feeds.update': z
 		.strictObject({
-			feed: stream.describe(FEED),
+			feed: followed,
 			title: z.string().min(1).optional(),
 			add_folder: folder.optional().describe(LABEL),
 			remove_folder: folder.optional().describe(LABEL),
@@ -172,7 +184,7 @@ export const inoreaderEndpointInputSchemas = {
 			path: ['title'],
 			message: 'Send a title or a folder',
 		}),
-	'feeds.unfollow': z.strictObject({ feed: stream.describe(FEED) }),
+	'feeds.unfollow': z.strictObject({ feed: followed }),
 	'articles.list': z.strictObject({
 		...reading,
 		count: z

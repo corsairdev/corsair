@@ -217,6 +217,20 @@ it.each([
 });
 it.each<[string, Json, string]>([
 	[
+		'articles.markAllRead',
+		{ stream: 'user/-/label/a', before: 1618212570000 },
+		'before',
+	],
+	[
+		'articles.markAllRead',
+		{ stream: 'user/-/label/a', before: 99999999999 },
+		'before',
+	],
+	['articles.listIds', { since: 1618212570000 }, 'since'],
+	['feeds.unfollow', { feed: 'user/-/label/Tech' }, 'feed'],
+	['feeds.unfollow', { feed: 'user/-/state/com.google/reading-list' }, 'feed'],
+	['feeds.update', { feed: 'user/-/label/Tech', title: 'a' }, 'feed'],
+	[
 		'articles.updateTags',
 		{ articles: [1], add: 'user/-/state/com.google/broadcast' },
 		'add',
@@ -301,6 +315,19 @@ it('takes OK for a finished change and Error= for a refused one', async () => {
 		expect(error).toMatchObject({ status: 400 });
 		expect(error.message).not.toContain('private');
 	}
+});
+it('takes seconds and microseconds for a time', async () => {
+	const spy = mock().mockImplementation(async () => new Response('OK'));
+	for (const before of [1618212570, 1618212570146918])
+		await call('articles.markAllRead', { stream: 'user/-/label/a', before });
+	expect(spy).toHaveBeenCalledTimes(2);
+});
+it('sends the full name when it renames a tag', async () => {
+	const spy = mock().mockResolvedValueOnce(new Response('OK'));
+	await call('tags.rename', { tag: 'user/-/label/Tech', name: 'New tech' });
+	expect(new URL(String(spy.mock.calls[0]![0])).searchParams.get('dest')).toBe(
+		'user/-/label/New tech',
+	);
 });
 it('says how to get write access', async () => {
 	mock().mockResolvedValueOnce(

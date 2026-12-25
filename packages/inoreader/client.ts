@@ -132,7 +132,8 @@ export async function send(
 		const value = args[field];
 		if (value === undefined) continue;
 		const name = route.rename?.[field] ?? field;
-		if (!Array.isArray(value)) url.searchParams.set(name, String(value));
+		if (!Array.isArray(value))
+			url.searchParams.set(name, (route.prefix?.[field] ?? '') + String(value));
 		else if (route.lists === 'csv') url.searchParams.set(name, value.join(','));
 		else
 			for (const item of value)
