@@ -1,0 +1,295 @@
+---
+title: "Mealie API: Tags"
+sidebarTitle: "Tags"
+description: "Mealie API reference for Tags: 7 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Adds a tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.tags.create({ name: 'Quick' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Deletes a tag and takes it off its recipes. The recipes stay. Filters of cookbooks and meal plan rules that name it are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.tags.delete({ tagId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | Id of the tag, from tags.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tags.get`
+
+Reads one tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.tags.get({ tagId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | Id of the tag, from tags.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeCount` | `number \| string \| null` | No | — |
+| `recipes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipes full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  householdId?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  recipeServings?: number | string | null,
+  recipeYieldQuantity?: number | string | null,
+  prepTime?: string | number | null,
+  prepTimeSeconds?: number | string | null,
+  description?: string | number | null,
+  recipeCategory?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  tools?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  rating?: number | string | null,
+  dateAdded?: string | number | null,
+  dateUpdated?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  image?: string | number | null,
+  recipeYield?: string | number | null,
+  totalTimeSeconds?: number | string | null,
+  performTimeSeconds?: number | string | null,
+  orgURL?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Lists the tags, 50 at a time if perPage is left out. For the recipes with one, use recipes.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `name \| created_at \| updated_at` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+| `search` | `string` | No | Words in the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  recipeCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnused
+
+`tags.listUnused`
+
+Lists the tags without a recipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.tags.listUnused({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  recipeCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`tags.merge`
+
+Puts one tag in the place of another on all recipes, and deletes the other one. Filters of cookbooks and meal plan rules that name the deleted one are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.tags.merge({ fromId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', toId: 'c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromId` | `string` | Yes | The tag that is deleted, from tags.list |
+| `toId` | `string` | Yes | The tag that stays |
+
+
+
+**Output:** `null`
+
+
+---
+
+## rename
+
+`tags.rename`
+
+Gives a tag a new name for all its recipes. Its slug changes too. Filters of cookbooks and meal plan rules that name the old name are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.tags.rename({ tagId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', name: 'Example tag' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | Id of the tag, from tags.list |
+| `name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeCount` | `number \| string \| null` | No | — |
+| `recipes` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,248 @@
+---
+title: "Mealie API: Categories"
+sidebarTitle: "Categories"
+description: "Mealie API reference for Categories: 7 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`categories.create`
+
+Adds a category.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.categories.create({ name: 'Breakfast' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`categories.delete`
+
+Deletes a category and takes it off its recipes. The recipes stay. Filters of cookbooks and meal plan rules that name it are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.categories.delete({ categoryId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string` | Yes | Id of the category, from categories.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`categories.get`
+
+Reads one category.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.categories.get({ categoryId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string` | Yes | Id of the category, from categories.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`categories.list`
+
+Lists the recipe categories, 50 at a time if perPage is left out. For the recipes in one, use recipes.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.categories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `name \| created_at \| updated_at` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+| `search` | `string` | No | Words in the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  recipeCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnused
+
+`categories.listUnused`
+
+Lists the categories without a recipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.categories.listUnused({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  recipeCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`categories.merge`
+
+Moves all recipes of one category into another, and deletes the first. Filters of cookbooks and meal plan rules that name the deleted one are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.categories.merge({ fromId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', toId: 'c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromId` | `string` | Yes | The category that is deleted, from categories.list |
+| `toId` | `string` | Yes | The category that stays |
+
+
+
+**Output:** `null`
+
+
+---
+
+## rename
+
+`categories.rename`
+
+Gives a category a new name for all its recipes. Its slug changes too. Filters of cookbooks and meal plan rules that name the old name are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.categories.rename({ categoryId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', name: 'Example category' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string` | Yes | Id of the category, from categories.list |
+| `name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
