@@ -1,0 +1,450 @@
+displayName: Jellyfin
+domain: jellyfin.org
+description: 'Work with your own Jellyfin media server: search movies, shows and music, see what people are watching,
+  mark things as played, build playlists and collections, correct metadata, control players, and manage libraries,
+  users and TV recordings.'
+category: entertainment
+readmeAuthLine: In Jellyfin, sign in as an administrator, open Dashboard > API Keys, and add a key for Corsair.
+  The server address is the one you open Jellyfin at, such as https://jellyfin.example.org. Corsair has to reach
+  your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet,
+  so a server at home or inside a company network needs an address there, for example through a tunnel or an HTTPS
+  proxy.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://jellyfin.example.org
+    api_key:
+      required: true
+      label: API key
+      placeholder: From Dashboard > API Keys
+  check:
+    op: server.getInfo
+overviewNote: 'In Jellyfin, sign in as an administrator, open Dashboard > API Keys, and add a key for Corsair. The
+  server address is the one you open Jellyfin at, such as https://jellyfin.example.org. Corsair has to reach your
+  own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet, so a
+  server at home or inside a company network needs an address there, for example through a tunnel or an HTTPS proxy.
+
+
+  Made for Jellyfin 12.4 and later. An API key acts as an administrator of the whole server and belongs to no user,
+  so calls about favorites, watched items and suggestions ask for a userId from users.list. What people watch is
+  personal data: share it only with those it concerns. items.delete also deletes the files on the disk, for a film
+  in a folder of its own the whole folder, and metadata.replace writes over edits made by hand. Times in ticks count
+  10,000 to a millisecond, so one minute is 600,000,000 ticks. A list that takes limit gives 100 items unless you
+  set it, and TotalRecordCount says how many there are, except in items.listLatest. Other lists, such as users.list,
+  come whole. Playing or streaming a file, plugins, server settings and SyncPlay are not covered. A change of access
+  reads the rights of the user first and sends them back whole, so do not change the same user in Jellyfin at that
+  moment. The right to change lyrics cannot be read, so it is off after such a change unless EnableLyricManagement
+  is true. A playlist can only be renamed or shared by its owner in Jellyfin, because a key owns no playlists.
+
+
+  [Jellyfin API reference](https://api.jellyfin.org/)'
+examples:
+  read:
+    path: items.search
+    title: Find a movie
+    args:
+      searchTerm: Harbour
+      includeItemTypes:
+      - Movie
+      recursive: true
+      limit: 10
+  write:
+    path: metadata.update
+    title: Correct the year of a movie
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      ProductionYear: 2021
+apiExamples:
+  activity.list:
+    args: {}
+  artists.list:
+    args: {}
+  collections.create:
+    args:
+      name: Harbour films
+      ids:
+      - 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  collections.addItems:
+    args:
+      collectionId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      ids:
+      - 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  collections.removeItems:
+    args:
+      collectionId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      ids:
+      - 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  devices.list:
+    args: {}
+  devices.delete:
+    args:
+      id:
+      - TW96aWxsYS81LjA
+  items.getFilters:
+    args: {}
+  genres.list:
+    args: {}
+  images.list:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  images.get:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      imageType: Primary
+  images.upload:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      imageType: Primary
+      image:
+        base64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOonmcPAALwAVlPd+gmAAAAAElFTkSuQmCC
+        filename: cover.png
+        contentType: image/png
+  images.delete:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      imageType: Backdrop
+      imageIndex: 0
+  items.listInstantMix:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  metadata.identify:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      replaceAllImages: false
+      ProviderIds:
+        Tmdb: '603'
+  metadata.searchMovies:
+    args:
+      Name: Glass Harbour
+      Year: 2021
+  metadata.searchShows:
+    args:
+      Name: Glass Harbour
+      Year: 2021
+  metadata.refresh:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  metadata.replace:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      replaceAllImages: false
+  items.search:
+    args: {}
+  items.getUserData:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  items.setUserData:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+      PlaybackPositionTicks: 600000000
+  items.listResumable:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  items.get:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  metadata.update:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      ForcedSortName: Glass Harbour 1
+  metadata.setRatingAndTags:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      OfficialRating: PG-13
+  items.delete:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  items.listAncestors:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  items.listCollections:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  items.download:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  items.listSimilar:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  items.count:
+    args: {}
+  libraries.scan:
+    args: {}
+  libraries.list:
+    args: {}
+  libraries.create:
+    args:
+      name: Harbour archive
+      collectionType: homevideos
+      paths:
+      - /srv/harbour-archive
+  libraries.delete:
+    args:
+      name: Harbour archive
+  libraries.rename:
+    args:
+      name: Harbour archive
+      newName: Harbour films
+      refreshLibrary: true
+  libraries.addPath:
+    args:
+      Name: Harbour archive
+      Path: /srv/harbour-archive/more
+  libraries.removePath:
+    args:
+      name: Harbour archive
+      path: /srv/harbour-archive/more
+  liveTv.listChannels:
+    args: {}
+  liveTv.getGuideInfo:
+    args: {}
+  liveTv.getInfo:
+    args: {}
+  liveTv.listPrograms:
+    args: {}
+  liveTv.getProgram:
+    args:
+      programId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  liveTv.listRecommended:
+    args: {}
+  liveTv.listRecordings:
+    args: {}
+  liveTv.listSeriesTimers:
+    args: {}
+  liveTv.recordSeries:
+    args:
+      ProgramId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  liveTv.updateSeriesTimer:
+    args:
+      timerId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      PrePaddingSeconds: 60
+  liveTv.cancelSeriesTimer:
+    args:
+      timerId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  liveTv.listTimers:
+    args: {}
+  liveTv.recordProgram:
+    args:
+      ProgramId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  liveTv.getTimer:
+    args:
+      timerId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  liveTv.updateTimer:
+    args:
+      timerId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      PrePaddingSeconds: 60
+  liveTv.cancelTimer:
+    args:
+      timerId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  lyrics.get:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  lyrics.delete:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  lyrics.search:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  lyrics.download:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      lyricId: 5d8e_77
+  items.listSegments:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  movies.listRecommendations:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  people.list:
+    args: {}
+  playlists.create:
+    args:
+      Name: Friday evening
+      UserId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  playlists.listItems:
+    args:
+      playlistId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  playlists.addItems:
+    args:
+      playlistId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      ids:
+      - 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  playlists.removeItems:
+    args:
+      playlistId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      entryIds:
+      - 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  items.markPlayed:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  items.markUnplayed:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  plugins.list:
+    args: {}
+  images.searchRemote:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  images.setRemote:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      type: Primary
+      imageUrl: https://image.example.org/poster.jpg
+  tasks.list:
+    args: {}
+  tasks.start:
+    args:
+      taskId: c41d8e02b75f4a9386e17f0a2bd9c563
+  tasks.stop:
+    args:
+      taskId: c41d8e02b75f4a9386e17f0a2bd9c563
+  items.quickSearch:
+    args:
+      searchTerm: harb
+  sessions.list:
+    args: {}
+  sessions.sendCommand:
+    args:
+      sessionId: 5f2d9c1e8b7a4d60
+      command: Mute
+  sessions.sendMessage:
+    args:
+      sessionId: 5f2d9c1e8b7a4d60
+      Text: Dinner is ready
+  sessions.play:
+    args:
+      sessionId: 5f2d9c1e8b7a4d60
+      playCommand: PlayNow
+      itemIds:
+      - 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  sessions.control:
+    args:
+      sessionId: 5f2d9c1e8b7a4d60
+      command: Pause
+  studios.list:
+    args: {}
+  subtitles.search:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      language: eng
+  subtitles.download:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      subtitleId: 3f1b6c0e_123
+  subtitles.upload:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      Language: eng
+      Format: srt
+      content: '1
+
+        00:00:01,000 --> 00:00:02,000
+
+        Hello
+
+        '
+  subtitles.delete:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      index: 2
+  subtitles.get:
+    args:
+      routeItemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      routeMediaSourceId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      routeIndex: 2
+      routeFormat: srt
+  items.suggest:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  server.getInfo:
+    args: {}
+  server.getStorage:
+    args: {}
+  server.listLogs:
+    args: {}
+  server.getLog:
+    args:
+      name: log_20261225.log
+  server.restart:
+    args: {}
+  shows.listEpisodes:
+    args:
+      seriesId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  shows.listSeasons:
+    args:
+      seriesId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  shows.listNextUp:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  shows.listUpcoming:
+    args: {}
+  users.list:
+    args: {}
+  users.get:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  users.delete:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  users.setAccess:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+      EnableAllFolders: false
+      EnabledFolders:
+      - 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  users.create:
+    args:
+      Name: kim
+      Password: made-up-Pass-2
+  users.setPassword:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+      NewPw: made-up-Pass-3
+  items.listSpecialFeatures:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  items.listLatest:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  items.addFavorite:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  items.removeFavorite:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  items.setLike:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+      likes: true
+  items.clearLike:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  libraries.listForUser:
+    args:
+      userId: 7a1c3d9be0f24d6c8e5b2f4a6c8d0e13
+  videos.splitVersions:
+    args:
+      itemId: 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+  videos.mergeVersions:
+    args:
+      ids:
+      - 6a0f4c1d9b7e42f5a83c2e7d15b90f68
+      - 0b1c2d3e4f5061728394a5b6c7d8e9f0
+  years.list:
+    args: {}
