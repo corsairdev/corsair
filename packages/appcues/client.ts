@@ -47,9 +47,11 @@ export async function send(
 	// Imports are one JSON object per line. Calls without input still send an empty JSON body.
 	const lines = 'lines' in route;
 	const body = lines
-		? (args.rows as object[]).map((row) => JSON.stringify(row)).join('\n')
+		? (args.rows as Ids[]).map((row) => JSON.stringify(textIds(row))).join('\n')
 		: args.body !== undefined
-			? JSON.stringify(args.body)
+			? JSON.stringify(
+					id.endsWith('.updateProfile') ? args.body : textIds(args.body as Ids),
+				)
 			: method === 'POST'
 				? ''
 				: undefined;
@@ -163,7 +165,7 @@ export async function send(
 			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 			if ('noReply' in route) {
-				// Any other JSON means it worked, because the vendor documents no reply here.
+				// The vendor documents no reply here. Blank, true or a record without an error is a finished change; false, 0 or a word isn't.
 				const said =
 					data && typeof data === 'object'
 						? (data as {
@@ -171,12 +173,13 @@ export async function send(
 								errors?: object;
 								success?: boolean;
 							})
-						: {};
-				if (
-					said.error ||
-					said.success === false ||
-					(Array.isArray(said.errors) && said.errors.length)
-				) {
+						: undefined;
+				const failed =
+					said &&
+					(said.error ||
+						said.success === false ||
+						(Array.isArray(said.errors) ? said.errors.length : said.errors));
+				if (failed || (!said && data !== true && data !== null)) {
 					accepted = false;
 					throw new Error();
 				}
@@ -214,6 +217,22 @@ function parseJson(text: string): unknown {
 	} catch {
 		return undefined;
 	}
+}
+// Appcues matches user and group IDs as text, so a number would point at nobody.
+type Ids = {
+	user_id?: string | number;
+	group_id?: string | number;
+	user_ids?: (string | number)[];
+	users?: (string | number)[];
+};
+function textIds<T extends Ids>(row: T): T {
+	return {
+		...row,
+		...(row.user_id !== undefined && { user_id: String(row.user_id) }),
+		...(row.group_id !== undefined && { group_id: String(row.group_id) }),
+		...(row.user_ids && { user_ids: row.user_ids.map(String) }),
+		...(row.users && { users: row.users.map(String) }),
+	};
 }
 // Any field may follow in a later version, so only the key is named.
 function withoutKey(item: unknown) {

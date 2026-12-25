@@ -11,11 +11,12 @@ type Sample = {
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
+	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
+	expected?: unknown;
 	url: string;
 	method: string;
 	status: number;
 	risk: string;
-	expected?: unknown;
 	sent?: string;
 	type?: string | null;
 	accept?: string;
@@ -176,6 +177,77 @@ it('uses the EU host, and takes a pasted API address as the region', async () =>
 		}).appcues.api.flows.list({}),
 	).rejects.toThrow('region');
 	expect(mock.mock.calls).toHaveLength(calls);
+});
+it('sends every user and group ID as text, because Appcues matches them as text', async () => {
+	const said: [Id, object, string][] = [
+		[
+			'users.requestGdprDeletion',
+			{ body: { users: [123, 'a'] } },
+			'{"users":["123","a"]}',
+		],
+		[
+			'segments.addUsers',
+			{ segment_id: 's', body: { user_ids: [123] } },
+			'{"user_ids":["123"]}',
+		],
+		[
+			'segments.removeUsers',
+			{ segment_id: 's', body: { user_ids: [123] } },
+			'{"user_ids":["123"]}',
+		],
+		[
+			'groups.addUsers',
+			{ group_id: 7, body: { user_ids: [123] } },
+			'{"user_ids":["123"]}',
+		],
+		[
+			'users.trackEvent',
+			{
+				user_id: 5,
+				body: { name: 'Paid', timestamp: '2026-01-01T00:00:00Z', group_id: 7 },
+			},
+			'{"name":"Paid","timestamp":"2026-01-01T00:00:00Z","group_id":"7"}',
+		],
+		[
+			'imports.profiles',
+			{ rows: [{ user_id: 123, seats: 4 }] },
+			'{"user_id":"123","seats":4}',
+		],
+		[
+			'imports.groups',
+			{ rows: [{ group_id: 7, seats: 4 }] },
+			'{"group_id":"7","seats":4}',
+		],
+		[
+			'imports.events',
+			{
+				rows: [
+					{
+						user_id: 1,
+						group_id: 7,
+						name: 'Paid',
+						timestamp: '2026-01-01T00:00:00Z',
+					},
+				],
+			},
+			'{"user_id":"1","group_id":"7","name":"Paid","timestamp":"2026-01-01T00:00:00Z"}',
+		],
+		[
+			'users.updateProfile',
+			{ user_id: 5, body: { group_id: 7, users: [1] } },
+			'{"group_id":7,"users":[1]}',
+		],
+	];
+	for (const [id, args, sent] of said) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(
+			Response.json(wire.find((t) => t.id === id)!.response),
+		);
+		await call(id, args);
+		expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual(
+			JSON.parse(sent),
+		);
+	}
 });
 it('works without a region', async () => {
 	const mock = intercept();

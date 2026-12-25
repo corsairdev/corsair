@@ -21,7 +21,7 @@ export const routes = {
 		path: '/flows/{flow_id}/publish',
 		query: [],
 		description:
-			'Publish a classic Flow, so users who match its targeting see it. Publishing one that is already live is harmless.',
+			"Publish a classic Flow, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -56,7 +56,7 @@ export const routes = {
 		path: '/flows-v2/{flow_id}/publish',
 		query: [],
 		description:
-			'Publish a Flow 2.0, so users who match its targeting see it. Publishing one that is already live is harmless.',
+			"Publish a Flow 2.0, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -90,7 +90,7 @@ export const routes = {
 		path: '/pins/{pin_id}/publish',
 		query: [],
 		description:
-			'Publish a Pin, so users who match its targeting see it. Publishing one that is already live is harmless.',
+			"Publish a Pin, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -124,7 +124,7 @@ export const routes = {
 		path: '/mobile/{mobile_id}/publish',
 		query: [],
 		description:
-			'Publish a mobile experience, so users who match its targeting see it. Publishing one that is already live is harmless.',
+			"Publish a mobile experience, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -158,7 +158,7 @@ export const routes = {
 		path: '/launchpads/{launchpad_id}/publish',
 		query: [],
 		description:
-			'Publish a Launchpad, so users who match its targeting see it. Publishing one that is already live is harmless.',
+			"Publish a Launchpad, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -192,7 +192,7 @@ export const routes = {
 		path: '/banners/{banner_id}/publish',
 		query: [],
 		description:
-			'Publish a Banner, so users who match its targeting see it. Publishing one that is already live is harmless.',
+			"Publish a Banner, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -226,7 +226,7 @@ export const routes = {
 		path: '/embeds/{embed_id}/publish',
 		query: [],
 		description:
-			'Publish an embed, so users who match its targeting see it. Publishing one that is already live is harmless.',
+			"Publish an embed, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -260,7 +260,7 @@ export const routes = {
 		path: '/nps/{nps_id}/publish',
 		query: [],
 		description:
-			'Publish an NPS 2.0 survey, so users who match its targeting see it. Publishing one that is already live is harmless.',
+			"Publish an NPS 2.0 survey, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -294,7 +294,7 @@ export const routes = {
 		path: '/checklists/{checklist_id}/publish',
 		query: [],
 		description:
-			'Publish a Checklist, so users who match its targeting see it. Publishing one that is already live is harmless.',
+			"Publish a Checklist, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -415,7 +415,7 @@ export const routes = {
 		path: '/users/{user_id}/profile',
 		query: [],
 		description:
-			"Set properties on a user's profile. They count for targeting at once. An ID that doesn't exist yet creates a new user. The account's workflows and live experiences may react, and can message the user.",
+			"Set properties on a user's profile. A property that exists is overwritten. They count for targeting at once. An ID that doesn't exist yet creates a new user. The account's workflows and live experiences may react, and can message the user.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -469,7 +469,7 @@ export const routes = {
 		path: '/groups/{group_id}/profile',
 		query: [],
 		description:
-			"Set properties on a group's profile. They count for targeting at once. An ID that doesn't exist yet creates a new group. The account's workflows and live experiences may react, and can message the user.",
+			"Set properties on a group's profile. A property that exists is overwritten. They count for targeting at once. An ID that doesn't exist yet creates a new group. The account's workflows and live experiences may react, and can message the user.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -487,8 +487,8 @@ export const routes = {
 		path: '/import/profiles',
 		query: [],
 		description:
-			"Set properties on many users at once, one row per user. IDs that don't exist yet create new users. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.",
-		riskLevel: 'write',
+			"Set properties on many users at once, one row per user. A property that exists is overwritten, and Appcues can't bring the old value back. IDs that don't exist yet create new users. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.",
+		riskLevel: 'destructive',
 		empty: false,
 		lines: true,
 	},
@@ -497,8 +497,8 @@ export const routes = {
 		path: '/import/groups',
 		query: [],
 		description:
-			"Set properties on many groups at once, one row per group. IDs that don't exist yet create new groups. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.",
-		riskLevel: 'write',
+			"Set properties on many groups at once, one row per group. A property that exists is overwritten, and Appcues can't bring the old value back. IDs that don't exist yet create new groups. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.",
+		riskLevel: 'destructive',
 		empty: false,
 		lines: true,
 	},
@@ -635,7 +635,8 @@ export const routes = {
 		method: 'POST',
 		path: '/secure_data_ingest/enable',
 		query: [],
-		description: 'Turn on secure data ingest for the account.',
+		description:
+			"Turn on secure data ingest for the account. Appcues doesn't say what this does to apps that already send data, so ask your developers first.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -644,7 +645,8 @@ export const routes = {
 		method: 'POST',
 		path: '/secure_data_ingest/disable',
 		query: [],
-		description: 'Turn off secure data ingest for the account.',
+		description:
+			"Turn off secure data ingest for the account. Appcues doesn't say what this does to apps that already send data, so ask your developers first.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
