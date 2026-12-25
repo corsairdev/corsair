@@ -621,8 +621,9 @@ export const portainerEndpointInputSchemas = {
 		})
 		.refine(
 			(v) =>
-				v.Authentication ===
-				(v.Username !== undefined && v.Password !== undefined),
+				[v.Username, v.Password].every(
+					(one) => (one !== undefined) === v.Authentication,
+				),
 			'With Authentication give Username and Password, without it neither',
 		),
 	'registries.update': z

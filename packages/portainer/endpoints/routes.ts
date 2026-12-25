@@ -266,7 +266,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes scheduled jobs of a namespace with the jobs they started and the pods of those. One that runs right now ends. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
+			'Deletes scheduled jobs of a namespace with the jobs they started and the pods of those. One that runs right now ends. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone, or that the list has to be read again.',
 	},
 	'kubernetes.getSummary': {
 		method: 'GET',
@@ -290,7 +290,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes ingresses of a namespace. Their host names no longer lead to an application. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
+			'Deletes ingresses of a namespace. Their host names no longer lead to an application. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone, or that the list has to be read again.',
 	},
 	'kubernetes.listJobs': {
 		method: 'GET',
@@ -308,7 +308,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes jobs of a namespace, and then their pods with the logs. A running job ends. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
+			'Deletes jobs of a namespace, and then their pods with the logs. A running job ends. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone, or that the list has to be read again.',
 	},
 	'kubernetes.getNodeUsage': {
 		method: 'GET',
@@ -340,7 +340,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'DELETES NAMESPACES WITH EVERYTHING IN THEM: applications, settings, secrets and volumes with their data. Stacks deployed there leave Portainer too. If one of the names is not there, or is default or a namespace of the cluster or of Portainer, nothing is deleted. If the server fails halfway, the error says which are gone. The cluster goes on deleting after the answer: see kubernetes.listNamespaces.',
+			'DELETES NAMESPACES WITH EVERYTHING IN THEM: applications, settings, secrets and volumes with their data. Stacks deployed there leave Portainer too. If one of the names is not there, or is default or a namespace of the cluster or of Portainer, nothing is deleted. If the server fails halfway, the error says which are gone, or that the list has to be read again. The cluster goes on deleting after the answer: see kubernetes.listNamespaces.',
 	},
 	'kubernetes.listDeployments': {
 		method: 'GET',
@@ -429,7 +429,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'DELETES STORAGE OF A NAMESPACE. With most storage classes the data is gone too. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
+			'DELETES STORAGE OF A NAMESPACE. With most storage classes the data is gone too. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone, or that the list has to be read again.',
 	},
 	'kubernetes.listSecrets': {
 		method: 'GET',
@@ -453,7 +453,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes services of a namespace. Whoever reaches an application through one can no longer do so. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
+			'Deletes services of a namespace. Whoever reaches an application through one can no longer do so. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone, or that the list has to be read again.',
 	},
 	'kubernetes.getVersion': {
 		method: 'GET',

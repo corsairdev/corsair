@@ -15,15 +15,22 @@ export const HIDDEN = '<hidden>';
 
 // A value that only names a variable of the stack says nothing secret.
 const NAME_ONLY = /^\$(\{[A-Za-z_]\w*\}|[A-Za-z_]\w*)$/;
-// The password in an address such as postgres://user:password@host. Programs take one with / ? or # in it as well.
-const LOGIN =
-	/(\b(?!https?:)[a-z][a-z\d+.-]{0,30}:\/\/[^\s:/?#@'"]{0,200}:)([^\s'"]{1,4000})(@[^\s/@'"?#]*)/gi;
-// In a web address a sign-in ends before the first of these, and what comes later is a path.
-const WEB_LOGIN =
-	/(\bhttps?:\/\/[^\s:/?#@'"]{0,200}:)([^\s/?#'"]{1,4000})(@[^\s/@'"?#]*)/gi;
-// A token alone, such as https://token@host.
-const TOKEN = /(\bhttps?:\/\/)([^\s:/?#@'"<>]{1,4000})(@[^\s/@'"?#]*)/gi;
-const TOKEN_HIDDEN = /(\bhttps?:\/\/)<hidden>(@[^\s/@'"?#]*)/gi;
+/** The sign-ins in addresses: what comes before the secret, the secret, and the host. */
+const forms = (quotes: string) =>
+	[
+		// The password in an address such as postgres://user:password@host. Programs take one with / ? or # in it as well.
+		String.raw`(\b(?!https?:)[a-z][a-z\d+.-]{0,30}:(?:\\?\/){2}[^\s:/?#@Q]{0,200}:)([^\sQ]{1,4000})(@[^\s/@Q?#]*)`,
+		// In a web address a sign-in ends before the first of these, and what comes later is a path.
+		String.raw`(\bhttps?:(?:\\?\/){2}[^\s:/?#@Q]{0,200}:)([^\s/?#Q]{1,4000})(@[^\s/@Q?#]*)`,
+		// A token alone, such as https://token@host.
+		String.raw`(\bhttps?:(?:\\?\/){2})([^\s:/?#@Q<>]{1,4000})(@[^\s/@Q?#]*)`,
+	].map((form) => new RegExp(form.replaceAll('Q', quotes), 'gi'));
+// In the text of a file a quote ends an address. In a value read from it an apostrophe can be part of the password.
+const WRITTEN = forms(`'"`);
+const READ = forms('"');
+const TOKEN_HIDDEN = /(\bhttps?:(?:\\?\/){2})<hidden>(@[^\s/@'"?#]*)/gi;
+const mask = (text: string, all: RegExp[]) =>
+	all.reduce((masked, form) => masked.replace(form, `$1${HIDDEN}$3`), text);
 // kubectl keeps the whole object here as it was applied, a Secret included.
 const APPLIED = 'kubectl.kubernetes.io/last-applied-configuration';
 // A small file can name one part of itself so often that reading it takes forever.
@@ -253,8 +260,31 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 	return { found: [...found.values()].sort((a, b) => a.from - b.from), sure };
 }
 
+/** The names and values of a file as a program reads them: with escapes an address looks different there. */
+function scalars(file: string) {
+	const documents = parseAllDocuments(file, {
+		uniqueKeys: false,
+		logLevel: 'silent',
+	});
+	const found: { from: number; to: number; value: string }[] = [];
+	if (!Array.isArray(documents)) return found;
+	for (const document of documents) {
+		if (document.errors.length) throw new Unreadable();
+		visit(document, {
+			Scalar(_, { range, value }) {
+				if (range && typeof value === 'string')
+					found.push({ from: range[0], to: range[1], value });
+			},
+		});
+	}
+	return found.sort((a, b) => a.from - b.from);
+}
+
 /** Puts new text in the places found. */
-function put(file: string, changes: readonly (Spot & { text: string })[]) {
+function put(
+	file: string,
+	changes: readonly { from: number; to: number; text: string }[],
+) {
 	let out = '';
 	let at = 0;
 	for (const { from, to, text } of changes) {
@@ -278,15 +308,43 @@ export function hide(file: string) {
 			),
 		})),
 	);
-	return masked
-		.replace(LOGIN, `$1${HIDDEN}$3`)
-		.replace(WEB_LOGIN, `$1${HIDDEN}$3`)
-		.replace(TOKEN, `$1${HIDDEN}$3`);
+	const shown = mask(masked, WRITTEN);
+	return put(
+		shown,
+		scalars(shown).flatMap(({ value, ...place }) => {
+			const clean = mask(value, READ);
+			return clean === value ? [] : [{ ...place, text: JSON.stringify(clean) }];
+		}),
+	);
+}
+
+/** The secrets of the addresses, by address. One that is written in another way than it is read has none. */
+function logins(file: string): [string, string | undefined][] {
+	const all = (text: string, by: RegExp[]) =>
+		by
+			.flatMap((form) => [...text.matchAll(form)])
+			.map(([, start, secret, host]): [string, string] => [
+				`${start}${host}`.replaceAll('\\', ''),
+				secret!,
+			]);
+	const written = all(file, WRITTEN);
+	const same = new Set(written.map((one) => JSON.stringify(one)));
+	const read = scalars(file).flatMap(({ value }) => all(value, READ));
+	return [
+		...written,
+		...read.map(([name, secret]): [string, string | undefined] => [
+			name,
+			same.has(JSON.stringify([name, secret])) ? secret : undefined,
+		]),
+	];
 }
 
 /** The values by name. One name for several values is as good as none. */
 function known(
-	all: readonly (readonly [name: string | undefined, value: string])[],
+	all: readonly (readonly [
+		name: string | undefined,
+		value: string | undefined,
+	])[],
 ) {
 	const values = new Map<string, string | undefined>();
 	for (const [name, value] of all)
@@ -325,30 +383,27 @@ export function restore(file: string, old: string) {
 		return bare ? text : JSON.stringify(text);
 	};
 	// Only for the same user at the same host.
-	const login = known(
-		[LOGIN, WEB_LOGIN, TOKEN]
-			.flatMap((form) => [...old.matchAll(form)])
-			.map(([, start, password, host]) => [`${start}${host}`, password!]),
-	);
+	const login = known(logins(old));
+	const secret = (start: string, host: string) =>
+		login(`${start}${host}`.replaceAll('\\', ''));
 	const signIn = (
 		whole: string,
 		start: string,
 		password: string,
 		host: string,
-	) =>
-		password === HIDDEN ? `${start}${login(`${start}${host}`)}${host}` : whole;
+	) => (password === HIDDEN ? `${start}${secret(start, host)}${host}` : whole);
 	const back = put(
 		file,
 		after.found
 			.filter((spot) => spot.value === HIDDEN)
 			.map((spot) => ({ ...spot, text: again(spot) })),
 	)
-		.replace(LOGIN, signIn)
-		.replace(WEB_LOGIN, signIn)
+		.replace(WRITTEN[0]!, signIn)
+		.replace(WRITTEN[1]!, signIn)
 		.replace(
 			TOKEN_HIDDEN,
 			(_, start: string, host: string) =>
-				`${start}${login(`${start}${host}`)}${host}`,
+				`${start}${secret(start, host)}${host}`,
 		);
 	if (back.includes(HIDDEN)) throw new Unreadable();
 	return back;

@@ -1159,6 +1159,27 @@ test('a download that fails later than its first yes is a failure', async () => 
 		).toBe(false);
 });
 
+test('a line that cannot be read is a failure, and is not shown', async () => {
+	const lines = (...all: string[]) => bytes(Buffer.from(all.join('\n')));
+	replies = [lines('{"Type":"container"}', 'fixture-secret')];
+	const events = await failure(
+		run('docker.listEvents', {
+			environmentId: 1,
+			since: '2026-01-01T00:00:00Z',
+		}),
+	);
+	replies = [
+		lines('{"status":"Status: Image is up to date for nginx:1"}', '{"status":'),
+	];
+	const pull = await failure(
+		run('images.pull', { environmentId: 1, image: 'nginx:1' }),
+	);
+	for (const { message } of [events, pull])
+		expect(message).toContain('could not be read');
+	expect(events.message).not.toContain('fixture');
+	expect(pull.message).toContain('Check the outcome');
+});
+
 test('events name no commands and keep the period', async () => {
 	replies = [
 		new Response(
@@ -1923,14 +1944,27 @@ test('ids and names stay in their place', () => {
 			Authentication: false,
 		}).success,
 	).toBe(false);
-	expect(
-		inputs['registries.create'].safeParse({
-			Name: 'a',
-			Type: 3,
-			URL: 'x.org',
-			Authentication: true,
-		}).success,
-	).toBe(false);
+	for (const [Authentication, given, right] of [
+		[true, {}, false],
+		[true, { Username: 'kim' }, false],
+		[true, { Password: 'x' }, false],
+		[true, { Username: 'kim', Password: 'x' }, true],
+		[false, {}, true],
+		[false, { Username: 'kim' }, false],
+		[false, { Password: 'x' }, false],
+		[false, { Username: 'kim', Password: 'x' }, false],
+	] as const)
+		expect([
+			Authentication,
+			given,
+			inputs['registries.create'].safeParse({
+				Name: 'a',
+				Type: 3,
+				URL: 'x.org',
+				Authentication,
+				...given,
+			}).success,
+		]).toEqual([Authentication, given, right]);
 	expect(
 		inputs['accessControls.update'].safeParse({
 			controlId: 1,

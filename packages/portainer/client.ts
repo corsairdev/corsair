@@ -183,7 +183,7 @@ const framed = (bytes: Buffer) =>
 type Bytes = { type?: string; bytes: Buffer };
 
 /** One JSON value per line. */
-const parts = ({ bytes }: Bytes) =>
+const parts = (id: Id, { bytes }: Bytes) =>
 	bytes
 		.toString('utf8')
 		.split('\n')
@@ -192,7 +192,9 @@ const parts = ({ bytes }: Bytes) =>
 			try {
 				return record(JSON.parse(line));
 			} catch {
-				return {};
+				throw new Error(
+					`Portainer ${id}: a part of the answer could not be read.${id === 'images.pull' ? ' Check the outcome with images.list before retrying.' : ''}`,
+				);
 			}
 		});
 
@@ -374,6 +376,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			// Up to a later moment the server would wait for it.
 			const now = Math.floor(Date.now() / 1000);
 			return parts(
+				id,
 				(await call(
 					{
 						environmentId,
@@ -534,6 +537,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'images.pull': {
 			const { image, registryId } = args;
 			const steps = parts(
+				id,
 				(await call(
 					{ environmentId, fromImage: image },
 					{ query: ['fromImage'], reply: 'bytes' },

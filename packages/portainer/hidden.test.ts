@@ -1,4 +1,4 @@
-import { HIDDEN, hide, restore } from './hidden';
+import { HIDDEN, hide, restore, Unreadable } from './hidden';
 
 const COMPOSE = `# our shop
 x-common: &common
@@ -385,4 +385,54 @@ it.each([
 	const file = `services:\n  web:\n    labels:\n      - link=${link}\n`;
 	expect(hide(file)).toBe(file.replace(link, shown));
 	expect(restore(hide(file), file)).toBe(file);
+});
+
+const label = (value: string) =>
+	`services:\n  web:\n    image: nginx\n    labels:\n      link: ${value}\n`;
+it.each([
+	['escaped slashes', String.raw`"https:\/\/sam:private@example.org/x"`],
+	['an escaped colon', String.raw`"https\x3a//sam:private@example.org/x"`],
+	['an escaped sign', String.raw`"https://sam:private\u0040example.org/x"`],
+	['a line that goes on', '"https://sam:\\\n        private@example.org/x"'],
+	[
+		'a token behind escaped slashes',
+		String.raw`"https:\/\/private@example.org/x"`,
+	],
+	[
+		'a database with an escaped scheme',
+		String.raw`"postg\x72es:\/\/sam:private@db/shop"`,
+	],
+	['an apostrophe', `https://sam:it's-private@example.org/x`],
+	['a doubled apostrophe', `'https://sam:it''s-private@example.org/x'`],
+	[
+		'JSON in a value',
+		String.raw`'{"link":"https:\/\/sam:private@example.org"}'`,
+	],
+	['a comment', String.raw`x # https:\/\/sam:private@example.org`],
+	['an anchor', String.raw`&link "https\x3a//sam:private@example.org/x"`],
+])('hides a sign-in written with %s', (_, value) => {
+	const shown = hide(label(value));
+	expect(shown).not.toContain('private');
+	expect(shown).toContain(HIDDEN);
+	expect(shown).toContain('image: nginx');
+	// Hiding what is hidden changes nothing.
+	expect(hide(shown)).toBe(shown);
+	// It comes back as it was, or not at all.
+	let back: string | undefined;
+	try {
+		back = restore(shown, label(value));
+	} catch (error) {
+		expect(error).toBeInstanceOf(Unreadable);
+	}
+	if (back !== undefined) expect(back).toBe(label(value));
+});
+
+test('hides a sign-in in a name, and never gives one address the password of another', () => {
+	const named = String.raw`services: { web: { labels: { "https\x3a//sam:private@example.org": x } } }`;
+	expect(hide(named)).not.toContain('private');
+	const two =
+		label(String.raw`"https\x3a//sam:private-one@example.org/x"`) +
+		'      other: https://sam:private-two@example.org/x\n';
+	expect(hide(two)).not.toContain('private');
+	expect(() => restore(hide(two), two)).toThrow(Unreadable);
 });
