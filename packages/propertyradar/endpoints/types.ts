@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -15,13 +15,26 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Values the API reference leaves open: search values differ per criterion, and some fields hold a record or a list.
 const open = z.json();
-// Named values the API reference does not list.
-const map = z.record(z.string(), z.json());
 
 /** A field or a fieldset. A minus in front leaves it out. */
 const field = z
 	.string()
 	.regex(/^-?[A-Za-z0-9_]+$/, 'Give the name of a field or fieldset');
+/** Listing data can come from an MLS, and PropertyRadar's agreement keeps that away from AI. */
+const listing =
+	/^-?(ListingsTab|ValueTab|All|isListedForSale|isListedForSaleByOwner|isExpiredListing|wasListed|ListedOn|ListingPrice|ListingPricePerSqFt|ListingDate|ListingStatus|ListingStatusDate|ListingType|DaysOnMarket|LikelyListingScore|CompsListingsForSale)$/;
+/** A field or fieldset of a property, without the listings. */
+const propertyField = field.refine(
+	(name) => name.startsWith('-') || !listing.test(name),
+	'Listing fields are left out: PropertyRadar does not allow using MLS data with AI',
+);
+/** The parts of a criterion. */
+const part = z
+	.record(z.string(), z.json())
+	.refine(
+		(value) => Object.keys(value).length > 0,
+		'Give a value to search by',
+	);
 
 export const propertyradarEndpointInputSchemas = {
 	'documents.get': z.strictObject({
@@ -56,15 +69,17 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 100, and with Purchase 1 one call can buy that many.',
+			),
 		Start: z
 			.number()
 			.int()
+			.min(0)
 			.optional()
-			.describe(
-				'Offset from which to begin returning records. Used for paging.',
-			),
+			.describe('How many records to skip. Left out, PropertyRadar uses 0.'),
 		Purchase: z
 			.literal([0, 1])
 			.describe(
@@ -195,18 +210,23 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 1000, and what comes after that is left out without a word.',
+			),
 		Sort: z
 			.string()
 			.optional()
 			.describe(
-				'Fields to sort by, with commas between them. Sortable fields are ListName, TotalCount, and DisplayOrder.',
+				'Fields to sort by, with commas between them. Sortable fields are ListName, TotalCount, and DisplayOrder. Left out, PropertyRadar uses TotalCount.',
 			),
 		Dir: z
 			.string()
 			.optional()
-			.describe('asc or desc, one for each field in Sort.'),
+			.describe(
+				'asc or desc, one for each field in Sort. Left out, PropertyRadar uses desc.',
+			),
 	}),
 	'lists.create': z
 		.strictObject({
@@ -214,7 +234,7 @@ export const propertyradarEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						name: z.string().min(1),
-						value: z.union([z.array(open).min(1), map]),
+						value: z.union([z.array(open).min(1), part]),
 					}),
 				)
 				.min(1)
@@ -273,7 +293,7 @@ export const propertyradarEndpointInputSchemas = {
 			.literal([0, 1])
 			.optional()
 			.describe(
-				'When true, returns at most one person per property: the primary contact, or the highest-ranked owner when none is marked primary. Charges and cost previews count only that person. When omitted or false, all associated persons are returned.',
+				'When true, returns at most one person per property: the primary contact, or the highest-ranked owner when none is marked primary. Charges and cost previews count only that person. When omitted or false, all associated persons are returned. Left out, PropertyRadar uses false.',
 			),
 	}),
 	'persons.listBankruptcies': z.strictObject({
@@ -288,15 +308,17 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 100, and with Purchase 1 one call can buy that many.',
+			),
 		Start: z
 			.number()
 			.int()
+			.min(0)
 			.optional()
-			.describe(
-				'Offset from which to begin returning records. Used for paging.',
-			),
+			.describe('How many records to skip. Left out, PropertyRadar uses 0.'),
 		Purchase: z
 			.literal([0, 1])
 			.describe(
@@ -315,15 +337,17 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 100, and with Purchase 1 one call can buy that many.',
+			),
 		Start: z
 			.number()
 			.int()
+			.min(0)
 			.optional()
-			.describe(
-				'Offset from which to begin returning records. Used for paging.',
-			),
+			.describe('How many records to skip. Left out, PropertyRadar uses 0.'),
 		Purchase: z
 			.literal([0, 1])
 			.describe(
@@ -342,8 +366,11 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 500, and with Purchase 1 one call can buy that many.',
+			),
 		Purchase: z
 			.literal([0, 1])
 			.describe(
@@ -362,15 +389,17 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 100, and with Purchase 1 one call can buy that many.',
+			),
 		Start: z
 			.number()
 			.int()
+			.min(0)
 			.optional()
-			.describe(
-				'Offset from which to begin returning records. Used for paging.',
-			),
+			.describe('How many records to skip. Left out, PropertyRadar uses 0.'),
 		Purchase: z
 			.literal([0, 1])
 			.describe(
@@ -382,11 +411,11 @@ export const propertyradarEndpointInputSchemas = {
 			'Unique ID for locating properties within PropertyRadar.',
 		),
 		Fields: z
-			.array(field)
+			.array(propertyField)
 			.min(1)
 			.optional()
 			.describe(
-				'Fields or fieldsets to return. A minus in front of one leaves it out. Default: Overview.',
+				'Fields or fieldsets to return, a minus in front leaves one out. Left out, you get the fieldset Overview without listings, the estimated value (AVM) and what is calculated from it. Listing fields and the fieldsets ListingsTab, ValueTab, All are refused, and other fieldsets come without their listing fields.',
 			),
 		Purchase: z
 			.literal([0, 1])
@@ -471,8 +500,11 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 500, and what comes after that is left out without a word.',
+			),
 		Sort: z
 			.string()
 			.optional()
@@ -487,7 +519,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.union([z.array(open).min(1), map]),
+					value: z.union([z.array(open).min(1), part]),
 				}),
 			)
 			.min(1)
@@ -499,13 +531,16 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'How many records you would buy. totalCost is the price of at most this many, 500 when left out.',
+			),
 		Criteria: z
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.union([z.array(open).min(1), map]),
+					value: z.union([z.array(open).min(1), part]),
 				}),
 			)
 			.min(1)
@@ -515,20 +550,26 @@ export const propertyradarEndpointInputSchemas = {
 	}),
 	'properties.search': z.strictObject({
 		Fields: z
-			.array(field)
+			.array(propertyField)
 			.min(1)
 			.optional()
 			.describe(
-				'Fields or fieldsets to return. A minus in front of one leaves it out. Default: Overview.',
+				'Fields or fieldsets to return, a minus in front leaves one out. Left out, you get the fieldset Overview without listings, the estimated value (AVM) and what is calculated from it. Listing fields and the fieldsets ListingsTab, ValueTab, All are refused, and other fieldsets come without their listing fields.',
 			),
 		TopLevelFields: z
 			.array(field)
 			.min(1)
 			.optional()
 			.describe(
-				'Fields or fieldsets to return. A minus in front of one leaves it out. Default: .',
+				'Fields or fieldsets to return. A minus in front of one leaves it out.',
 			),
-		Limit: z.number().int().describe('Maximum number of records to return.'),
+		Limit: z
+			.number()
+			.int()
+			.min(1)
+			.describe(
+				'Most records to buy. Every record returned is charged: at the list price of 2 cents, 500 records are about $10.',
+			),
 		Sort: z
 			.string()
 			.optional()
@@ -543,7 +584,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.union([z.array(open).min(1), map]),
+					value: z.union([z.array(open).min(1), part]),
 				}),
 			)
 			.min(1)
@@ -584,8 +625,11 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 10, and with Purchase 1 one call can buy that many.',
+			),
 		PType: z
 			.array(
 				z.enum([
@@ -656,7 +700,9 @@ export const propertyradarEndpointInputSchemas = {
 			)
 			.min(1)
 			.optional()
-			.describe('The transfer type of the most recent ownership change.'),
+			.describe(
+				'The transfer type of the most recent ownership change. Left out, PropertyRadar uses Market,MarketFlip,ShortSale,ShortSaleFlip,ShortSaleForeclosure,REOResale,REOFlip,3rdResale.',
+			),
 	}),
 	'fields.listPropertyFields': z.strictObject({
 		Fields: z
@@ -699,23 +745,29 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 100, and what comes after that is left out without a word. Go on with Start.',
+			),
 		Sort: z
 			.string()
 			.optional()
-			.describe('Fields to sort by, with commas between them.'),
+			.describe(
+				'Fields to sort by, with commas between them. Left out, PropertyRadar uses ListImportItemID.',
+			),
 		Dir: z
 			.string()
 			.optional()
-			.describe('asc or desc, one for each field in Sort.'),
+			.describe(
+				'asc or desc, one for each field in Sort. Left out, PropertyRadar uses asc.',
+			),
 		Start: z
 			.number()
 			.int()
+			.min(0)
 			.optional()
-			.describe(
-				'Offset from which to begin returning records. Used for paging.',
-			),
+			.describe('How many records to skip. Left out, PropertyRadar uses 0.'),
 		MatchScore: z
 			.number()
 			.int()
@@ -812,15 +864,17 @@ export const propertyradarEndpointInputSchemas = {
 		Start: z
 			.number()
 			.int()
+			.min(0)
 			.optional()
-			.describe(
-				'Offset from which to begin returning records. Used for paging.',
-			),
+			.describe('How many records to skip. Left out, PropertyRadar uses 0.'),
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 1000, and what comes after that is left out without a word. Go on with Start.',
+			),
 		InterestLevel: z
 			.array(z.literal([0, 1, 2, 3, 4, 5]))
 			.min(1)
@@ -932,7 +986,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.union([z.array(open).min(1), map]),
+					value: z.union([z.array(open).min(1), part]),
 				}),
 			)
 			.min(1)
@@ -982,15 +1036,17 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
+			.max(25)
 			.optional()
 			.describe(
-				'Maximum number of suggestions to return. Values from 0 through 25 are accepted.',
+				'Most suggestions to return, up to 25. Left out, PropertyRadar uses 25.',
 			),
 		Criteria: z
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.union([z.array(open).min(1), map]),
+					value: z.union([z.array(open).min(1), part]),
 				}),
 			)
 			.min(1)
@@ -1009,7 +1065,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.union([z.array(open).min(1), map]),
+					value: z.union([z.array(open).min(1), part]),
 				}),
 			)
 			.min(1)
@@ -1028,7 +1084,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.union([z.array(open).min(1), map]),
+					value: z.union([z.array(open).min(1), part]),
 				}),
 			)
 			.min(1)
@@ -1047,7 +1103,7 @@ export const propertyradarEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z.string().min(1),
-					value: z.union([z.array(open).min(1), map]),
+					value: z.union([z.array(open).min(1), part]),
 				}),
 			)
 			.min(1)
@@ -1075,7 +1131,9 @@ export const propertyradarEndpointInputSchemas = {
 		Filter: z
 			.enum(['CurrentOwner', 'All'])
 			.optional()
-			.describe('Filter by CurrentOwner or All'),
+			.describe(
+				'Filter by CurrentOwner or All. Left out, PropertyRadar uses All.',
+			),
 		DocType: z
 			.string()
 			.optional()
@@ -1109,8 +1167,11 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 500, and with Purchase 1 one call can buy that many.',
+			),
 		DocumentID: id
 			.optional()
 			.describe(
@@ -1128,23 +1189,29 @@ export const propertyradarEndpointInputSchemas = {
 		Limit: z
 			.number()
 			.int()
+			.min(1)
 			.optional()
-			.describe('Maximum number of records to return.'),
+			.describe(
+				'Most records to return. Left out, PropertyRadar uses 100, and what comes after that is left out without a word. Go on with Start.',
+			),
 		Sort: z
 			.string()
 			.optional()
-			.describe('Fields to sort by, with commas between them.'),
+			.describe(
+				'Fields to sort by, with commas between them. Left out, PropertyRadar uses WebhookID.',
+			),
 		Dir: z
 			.string()
 			.optional()
-			.describe('asc or desc, one for each field in Sort.'),
+			.describe(
+				'asc or desc, one for each field in Sort. Left out, PropertyRadar uses asc.',
+			),
 		Start: z
 			.number()
 			.int()
+			.min(0)
 			.optional()
-			.describe(
-				'Offset from which to begin returning records. Used for paging.',
-			),
+			.describe('How many records to skip. Left out, PropertyRadar uses 0.'),
 	}),
 	'webhooks.create': z.strictObject({
 		HookUrl: z

@@ -77,7 +77,7 @@ test.each([
 			Change1: 'Listing Status:Active:Pending',
 			Change2: 'Owner:BANK PHILIP A : INIS BRAE LLC',
 		},
-		{ changed: ['Listing Status', 'Owner'] },
+		{ changed: ['Owner'] },
 	],
 	['Export', 'property.exported', { NewRecordType: '' }, {}],
 ])(

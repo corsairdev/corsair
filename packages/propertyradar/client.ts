@@ -1,5 +1,6 @@
 import { hidden } from './address';
 import { routes } from './endpoints/routes';
+import { plainFields, withoutListings } from './listings';
 import type { Problem, Target } from './transport';
 import { run } from './transport';
 
@@ -12,7 +13,7 @@ function problem(status: number, body: unknown): Problem {
 	return {
 		text:
 			status === 402
-				? 'the balance of the account does not cover this. Nothing was bought'
+				? 'the balance of the account does not cover this'
 				: undefined,
 		code: Object(body).eventid,
 	};
@@ -47,6 +48,21 @@ export async function request(resolved: string, id: Id, args: Loose) {
 
 /** Sends one operation with an API key. */
 export async function send(resolved: string, id: Id, args: Loose) {
-	const reply = await request(resolved, id, args);
-	return id.startsWith('webhooks.') ? masked(reply) : reply;
+	// The free answer of properties.get has fixed fields, whatever is asked for.
+	const free = id === 'properties.previewSearch' || args.Purchase === 0;
+	const property = id === 'properties.get' || id === 'properties.search';
+	const reply = await request(resolved, id, {
+		...args,
+		...(property &&
+			!free && {
+				// The input schema for Fields is a list of names.
+				Fields: plainFields(args.Fields as string[] | undefined),
+			}),
+	});
+	if (id.startsWith('webhooks.')) return masked(reply);
+	// Estimates come only when someone names what to return.
+	return withoutListings(
+		reply,
+		!free && (!property || args.Fields !== undefined),
+	);
 }

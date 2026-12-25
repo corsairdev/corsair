@@ -43,7 +43,7 @@ await corsair.propertyradar.api.properties.findIds({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Limit` | `number` | No | Maximum number of records to return. |
+| `Limit` | `number` | No | Most records to return. Left out, PropertyRadar uses 500, and what comes after that is left out without a word. |
 | `Sort` | `string` | No | Fields to sort by, with commas between them. |
 | `PageToken` | `string` | No | Opaque token used to retrieve the next page of results. Use nextPageToken from the previous response. |
 | `Criteria` | `object[]` | Yes | What to search by: a list of name and value, such as &#123;"name":"ZipFive","value":[97202]&#125;. All of them have to fit. |
@@ -402,12 +402,12 @@ Record<string, number | string | {
 
 `properties.get`
 
-Get the record of one property. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. That answer has a few basic fields too.
+Get the record of one property. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. That answer has a few basic fields too. Listing data is left out of the answer, also of the free one.
 
 **Risk:** `read`
 
 ```ts
-await corsair.propertyradar.api.properties.get({ RadarID: 'P81BA0E2', Purchase: 1 });
+await corsair.propertyradar.api.properties.get({ RadarID: 'P81BA0E2', Purchase: 0 });
 ```
 
 **Input**
@@ -415,7 +415,7 @@ await corsair.propertyradar.api.properties.get({ RadarID: 'P81BA0E2', Purchase: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `RadarID` | `string \| number` | Yes | Unique ID for locating properties within PropertyRadar. |
-| `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. Default: Overview. |
+| `Fields` | `string[]` | No | Fields or fieldsets to return, a minus in front leaves one out. Left out, you get the fieldset Overview without listings, the estimated value (AVM) and what is calculated from it. Listing fields and the fieldsets ListingsTab, ValueTab, All are refused, and other fieldsets come without their listing fields. |
 | `Purchase` | `0 \| 1` | Yes | 0 only tells the cost. 1 charges the account for every record returned, without refund. |
 
 
@@ -753,7 +753,7 @@ Get the shape of the land of a property. It can have several parts. With Purchas
 **Risk:** `read`
 
 ```ts
-await corsair.propertyradar.api.properties.getParcels({ RadarID: 'P81BA0E2', Purchase: 1 });
+await corsair.propertyradar.api.properties.getParcels({ RadarID: 'P81BA0E2', Purchase: 0 });
 ```
 
 **Input**
@@ -800,7 +800,7 @@ List recent sales of comparable properties. With Purchase 1 it is charged and ca
 **Risk:** `read`
 
 ```ts
-await corsair.propertyradar.api.properties.listComparableSales({ RadarID: 'P81BA0E2', Purchase: 1 });
+await corsair.propertyradar.api.properties.listComparableSales({ RadarID: 'P81BA0E2', Purchase: 0 });
 ```
 
 **Input**
@@ -810,7 +810,7 @@ await corsair.propertyradar.api.properties.listComparableSales({ RadarID: 'P81BA
 | `RadarID` | `string \| number` | Yes | Unique ID for locating properties within PropertyRadar. |
 | `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. Default: default. |
 | `Purchase` | `0 \| 1` | Yes | 0 only tells the cost. 1 charges the account for every record returned, without refund. |
-| `Limit` | `number` | No | Maximum number of records to return. |
+| `Limit` | `number` | No | Most records to return. Left out, PropertyRadar uses 10, and with Purchase 1 one call can buy that many. |
 | `PType` | `(SFR \| CND \| MFR \| APT \| RES \| COM \| IND \| AGR \| LND \| GOV \| REC \| TRA \| UTL \| OTH \| UNK)[]` | No | Override the basic property type of the subject property |
 | `Beds` | `number` | No | The number of bedrooms in the primary structure. |
 | `Baths` | `string` | No | The number of bathrooms in the primary structure (.5 is toilet and sink only, .75 adds shower but no tub). |
@@ -818,7 +818,7 @@ await corsair.propertyradar.api.properties.listComparableSales({ RadarID: 'P81BA
 | `SqFt` | `number` | No | The square footage of the primary structure. |
 | `LotSize` | `number` | No | The size of the lot in square feet. |
 | `YearBuilt` | `string` | No | The year the property was built. Note that many counties will only have this data for newer properties after whatever date they began tracking it. |
-| `TransferType` | `(Market \| MarketFlip \| REOFlip \| REOResale \| 3rdResale \| ShortSale \| ShortSaleForeclosure \| ShortSaleFlip)[]` | No | The transfer type of the most recent ownership change. |
+| `TransferType` | `(Market \| MarketFlip \| REOFlip \| REOResale \| 3rdResale \| ShortSale \| ShortSaleForeclosure \| ShortSaleFlip)[]` | No | The transfer type of the most recent ownership change. Left out, PropertyRadar uses Market,MarketFlip,ShortSale,ShortSaleFlip,ShortSaleForeclosure,REOResale,REOFlip,3rdResale. |
 
 
 
@@ -879,7 +879,7 @@ List the evictions at a property. With Purchase 1 it is charged and cannot be re
 **Risk:** `read`
 
 ```ts
-await corsair.propertyradar.api.properties.listEvictions({ RadarID: 'P81BA0E2', Purchase: 1 });
+await corsair.propertyradar.api.properties.listEvictions({ RadarID: 'P81BA0E2', Purchase: 0 });
 ```
 
 **Input**
@@ -888,8 +888,8 @@ await corsair.propertyradar.api.properties.listEvictions({ RadarID: 'P81BA0E2', 
 |------|------|----------|-------------|
 | `RadarID` | `string \| number` | Yes | A unique identifier for the property. |
 | `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. |
-| `Limit` | `number` | No | Maximum number of records to return. |
-| `Start` | `number` | No | Offset from which to begin returning records. Used for paging. |
+| `Limit` | `number` | No | Most records to return. Left out, PropertyRadar uses 100, and with Purchase 1 one call can buy that many. |
+| `Start` | `number` | No | How many records to skip. Left out, PropertyRadar uses 0. |
 | `Purchase` | `0 \| 1` | Yes | 0 only tells the cost. 1 charges the account for every record returned, without refund. |
 
 
@@ -933,7 +933,7 @@ List the owners of a property, with their PersonKey. With Purchase 1 it is charg
 **Risk:** `read`
 
 ```ts
-await corsair.propertyradar.api.properties.listOwners({ RadarID: 'P81BA0E2', Purchase: 1 });
+await corsair.propertyradar.api.properties.listOwners({ RadarID: 'P81BA0E2', Purchase: 0 });
 ```
 
 **Input**
@@ -943,7 +943,7 @@ await corsair.propertyradar.api.properties.listOwners({ RadarID: 'P81BA0E2', Pur
 | `RadarID` | `string \| number` | Yes | Unique ID for locating properties within PropertyRadar. |
 | `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. Default: default. |
 | `Purchase` | `0 \| 1` | Yes | 0 only tells the cost. 1 charges the account for every record returned, without refund. |
-| `PrimaryOnly` | `0 \| 1` | No | When true, returns at most one person per property: the primary contact, or the highest-ranked owner when none is marked primary. Charges and cost previews count only that person. When omitted or false, all associated persons are returned. |
+| `PrimaryOnly` | `0 \| 1` | No | When true, returns at most one person per property: the primary contact, or the highest-ranked owner when none is marked primary. Charges and cost previews count only that person. When omitted or false, all associated persons are returned. Left out, PropertyRadar uses false. |
 
 
 
@@ -1030,7 +1030,7 @@ List the sales, loans and notices recorded for a property. With Purchase 1 it is
 **Risk:** `read`
 
 ```ts
-await corsair.propertyradar.api.properties.listTransactions({ RadarID: 'P81BA0E2', Purchase: 1 });
+await corsair.propertyradar.api.properties.listTransactions({ RadarID: 'P81BA0E2', Purchase: 0 });
 ```
 
 **Input**
@@ -1040,11 +1040,11 @@ await corsair.propertyradar.api.properties.listTransactions({ RadarID: 'P81BA0E2
 | `RadarID` | `string \| number` | Yes | Unique identifier for the Property. Unique ID for locating properties within PropertyRadar. |
 | `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. Default: Standard. |
 | `Purchase` | `0 \| 1` | Yes | 0 only tells the cost. 1 charges the account for every record returned, without refund. |
-| `Filter` | `CurrentOwner \| All` | No | Filter by CurrentOwner or All |
+| `Filter` | `CurrentOwner \| All` | No | Filter by CurrentOwner or All. Left out, PropertyRadar uses All. |
 | `DocType` | `string` | No | One or more comma-separated raw three-letter document type codes. Applied before counting, limiting, and billing. |
 | `DocGroup` | `(Mortgage \| Deed \| Foreclosure \| Lien \| Notice \| Release \| Other)[]` | No | One or more comma-separated product DocGroup values. Applied before counting, limiting, and billing. |
 | `RecDate` | `string[]` | No | Recording date filter using RelativeDate grammar (for example, from: 01/01/2020 to: 12/31/2020). Applied before counting, limiting, and billing. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027. |
-| `Limit` | `number` | No | Maximum number of records to return. |
+| `Limit` | `number` | No | Most records to return. Left out, PropertyRadar uses 500, and with Purchase 1 one call can buy that many. |
 | `DocumentID` | `string \| number` | No | Document identifier scoped to RadarID. Returns at most one row and bypasses Limit. |
 
 
@@ -1183,7 +1183,7 @@ await corsair.propertyradar.api.properties.listTransactions({ RadarID: 'P81BA0E2
 
 `properties.previewSearch`
 
-Get the number of properties a search finds and what the records would cost. Nothing is charged. PropertyRadar allows this only to check the cost before buying.
+Get the number of properties a search finds and what the records would cost. Nothing is charged. PropertyRadar allows this only to check the cost before buying. totalCost is for at most Limit records, 500 when left out; totalResultCount is the whole search.
 
 **Risk:** `read`
 
@@ -1212,7 +1212,7 @@ await corsair.propertyradar.api.properties.previewSearch({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Limit` | `number` | No | Maximum number of records to return. |
+| `Limit` | `number` | No | How many records you would buy. totalCost is the price of at most this many, 500 when left out. |
 | `Criteria` | `object[]` | Yes | What to search by: a list of name and value, such as &#123;"name":"ZipFive","value":[97202]&#125;. All of them have to fit. |
 
 <AccordionGroup>
@@ -1575,7 +1575,7 @@ Search properties and buy their records. Every record returned is charged and ca
 
 ```ts
 await corsair.propertyradar.api.properties.search({
-	Limit: 25,
+	Limit: 1,
 	Criteria: [{
 		name: 'ZipFive',
 		value: [97202, 97212],
@@ -1592,7 +1592,6 @@ await corsair.propertyradar.api.properties.search({
 			value: ['SFR'],
 		}],
 	}],
-	Fields: ['Overview', 'Persons'],
 });
 ```
 
@@ -1600,9 +1599,9 @@ await corsair.propertyradar.api.properties.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. Default: Overview. |
-| `TopLevelFields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. Default: . |
-| `Limit` | `number` | Yes | Maximum number of records to return. |
+| `Fields` | `string[]` | No | Fields or fieldsets to return, a minus in front leaves one out. Left out, you get the fieldset Overview without listings, the estimated value (AVM) and what is calculated from it. Listing fields and the fieldsets ListingsTab, ValueTab, All are refused, and other fieldsets come without their listing fields. |
+| `TopLevelFields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. |
+| `Limit` | `number` | Yes | Most records to buy. Every record returned is charged: at the list price of 2 cents, 500 records are about $10. |
 | `Sort` | `string` | No | Fields to sort by, with commas between them. |
 | `PageToken` | `string` | No | Opaque token used to retrieve the next page of results. Use nextPageToken from the previous response. |
 | `Criteria` | `object[]` | Yes | What to search by: a list of name and value, such as &#123;"name":"ZipFive","value":[97202]&#125;. All of them have to fit. |

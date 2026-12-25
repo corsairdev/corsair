@@ -91,7 +91,7 @@ test('takes every criterion of the reference', () => {
 	);
 	expect(all.length).toBeGreaterThan(200);
 	expect(refused).toEqual([]);
-	for (const value of [[], null, 'x'])
+	for (const value of [[], null, 'x', {}])
 		expect(
 			inputs['properties.findIds'].safeParse({
 				Criteria: [{ name: 'City', value }],
@@ -106,7 +106,9 @@ test('sends fields with commas, and a minus to leave one out', async () => {
 		Purchase: 1,
 		Fields: ['Overview', '-ListingPrice'],
 	});
-	expect(address().searchParams.get('Fields')).toBe('Overview,-ListingPrice');
+	expect(address().searchParams.get('Fields')).toMatch(
+		/^Overview,-ListingPrice,-isListedForSale,/,
+	);
 });
 
 test('a new list is not monitored', async () => {
@@ -169,7 +171,7 @@ test('says when the balance is too low, with the code for support', async () => 
 		.catch((error: Error) => error);
 	expect(refusal).toMatchObject({ status: 402 });
 	expect(String(refusal)).toContain('(402 abc-123-def)');
-	expect(String(refusal)).toContain('Nothing was bought');
+	expect(String(refusal)).not.toContain('Nothing was bought');
 	expect(String(refusal)).not.toContain('private');
 });
 
@@ -193,4 +195,109 @@ test('a webhook needs a secret, and shows neither it nor its path', async () => 
 	await expect(api.webhooks.list({})).resolves.toEqual({
 		results: [{ WebhookID: 1, HookUrl: 'https://crm.example/[set]' }],
 	});
+});
+
+test('buying takes a limit above 0', async () => {
+	for (const Limit of [0, -1, 1.5])
+		expect(
+			inputs['properties.search'].safeParse({ Criteria, Limit }).success,
+		).toBe(false);
+	expect(
+		inputs['properties.search'].safeParse({ Criteria, Limit: 1 }).success,
+	).toBe(true);
+	expect(
+		inputs['properties.listTransactions'].safeParse({
+			RadarID: 'P1',
+			Purchase: 1,
+			Limit: 0,
+		}).success,
+	).toBe(false);
+	expect(
+		inputs['lists.addProperties'].safeParse({
+			ListID: 1,
+			Criteria: [{ name: 'ZipFive', value: {} }],
+		}).success,
+	).toBe(false);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('no listing is asked for or handed on', async () => {
+	for (const name of [
+		'ListingPrice',
+		'isListedForSale',
+		'DaysOnMarket',
+		'ListingsTab',
+		'ValueTab',
+		'All',
+	]) {
+		expect([
+			name,
+			inputs['properties.get'].safeParse({
+				RadarID: 'P1',
+				Purchase: 1,
+				Fields: [name],
+			}).success,
+		]).toEqual([name, false]);
+		expect([
+			name,
+			inputs['properties.search'].safeParse({
+				Criteria,
+				Limit: 1,
+				Fields: ['Overview', name],
+			}).success,
+		]).toEqual([name, false]);
+	}
+	const listed = {
+		isListedForSale: 1,
+		isListedForSaleByOwner: 0,
+		isExpiredListing: 0,
+		ListingPrice: 500000,
+		DaysOnMarket: 12,
+	};
+	const row = { RadarID: 'P1', Beds: 3 };
+	mock.mockImplementation(async () =>
+		Response.json({
+			results: [{ ...row, AVM: 450000, ...listed }],
+			totalCost: '0.02',
+		}),
+	);
+	const asked = () => address().searchParams.get('Fields')?.split(',') ?? [];
+
+	const plain = await api.properties.get({ RadarID: 'P1', Purchase: 1 });
+	expect(asked()).toContain('RadarID');
+	for (const name of [
+		'Overview',
+		'AVM',
+		'AvailableEquity',
+		...Object.keys(listed),
+	])
+		expect(asked()).not.toContain(name);
+	expect(plain.results).toEqual([row]);
+
+	const named = await api.properties.search({
+		Criteria,
+		Limit: 1,
+		Fields: ['Overview', 'AVM'],
+	});
+	expect(asked()).toEqual(
+		expect.arrayContaining([
+			'Overview',
+			'AVM',
+			'-isListedForSale',
+			'-ListingPrice',
+		]),
+	);
+	expect(named.results).toEqual([{ ...row, AVM: 450000 }]);
+
+	const free = await api.properties.get({ RadarID: 'P1', Purchase: 0 });
+	expect(free).toEqual({ results: [row], totalCost: '0.02' });
+	expect((await api.properties.previewSearch({ Criteria })).results).toEqual([
+		row,
+	]);
+});
+
+test('no example in the docs buys more than one record', () => {
+	const docs = readFileSync(join(__dirname, 'plugin-docs.yaml'), 'utf8');
+	expect(docs.match(/Purchase: 0/g)?.length).toBeGreaterThan(10);
+	expect(docs).not.toContain('Purchase: 1');
 });

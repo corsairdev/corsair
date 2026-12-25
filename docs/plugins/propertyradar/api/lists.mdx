@@ -243,7 +243,7 @@ Match people or addresses with properties and put them in an import list. With P
 ```ts
 await corsair.propertyradar.api.lists.importItems({
 	ListID: 353795,
-	Purchase: 1,
+	Purchase: 0,
 	body: [{
 		FirstName: 'Ana',
 		LastName: 'Ruiz',
@@ -336,9 +336,9 @@ await corsair.propertyradar.api.lists.list({});
 | `ImportType` | `property \| person` | No | For Import lists indicates if the list is focused on matching by property or by person. |
 | `GroupName` | `string` | No | Name of the list group. |
 | `DisplayOrder` | `number` | No | Display order of the list within its group. |
-| `Limit` | `number` | No | Maximum number of records to return. |
-| `Sort` | `string` | No | Fields to sort by, with commas between them. Sortable fields are ListName, TotalCount, and DisplayOrder. |
-| `Dir` | `string` | No | asc or desc, one for each field in Sort. |
+| `Limit` | `number` | No | Most records to return. Left out, PropertyRadar uses 1000, and what comes after that is left out without a word. |
+| `Sort` | `string` | No | Fields to sort by, with commas between them. Sortable fields are ListName, TotalCount, and DisplayOrder. Left out, PropertyRadar uses TotalCount. |
+| `Dir` | `string` | No | asc or desc, one for each field in Sort. Left out, PropertyRadar uses desc. |
 
 
 
@@ -388,10 +388,10 @@ await corsair.propertyradar.api.lists.listImportedItems({ ListID: 353795 });
 |------|------|----------|-------------|
 | `ListID` | `string \| number` | Yes | Unique identifier for the list. |
 | `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. |
-| `Limit` | `number` | No | Maximum number of records to return. |
-| `Sort` | `string` | No | Fields to sort by, with commas between them. |
-| `Dir` | `string` | No | asc or desc, one for each field in Sort. |
-| `Start` | `number` | No | Offset from which to begin returning records. Used for paging. |
+| `Limit` | `number` | No | Most records to return. Left out, PropertyRadar uses 100, and what comes after that is left out without a word. Go on with Start. |
+| `Sort` | `string` | No | Fields to sort by, with commas between them. Left out, PropertyRadar uses ListImportItemID. |
+| `Dir` | `string` | No | asc or desc, one for each field in Sort. Left out, PropertyRadar uses asc. |
+| `Start` | `number` | No | How many records to skip. Left out, PropertyRadar uses 0. |
 | `MatchScore` | `number` | No | Matching score between 0 and 100. |
 | `PropertyStatus` | `Selected \| Matched \| Pending \| Not Found` | No | Property import status between Selected, Matched, Pending, Not Found. |
 | `PersonStatus` | `Matched Primary \| Matched Set as Primary \| Added as Primary \| Matched \| Selected as Primary \| Selected \| Not Found \| No Longer at Property` | No | Person import status between Matched Primary, Matched Set as Primary, Added as Primary, Matched, Selected as Primary, Selected, Not Found, No Longer at Property. |
@@ -453,8 +453,8 @@ await corsair.propertyradar.api.lists.listProperties({ ListID: 353795 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ListID` | `string \| number` | Yes | Unique identifier for the list |
-| `Start` | `number` | No | Offset from which to begin returning records. Used for paging. |
-| `Limit` | `number` | No | Maximum number of records to return. |
+| `Start` | `number` | No | How many records to skip. Left out, PropertyRadar uses 0. |
+| `Limit` | `number` | No | Most records to return. Left out, PropertyRadar uses 1000, and what comes after that is left out without a word. Go on with Start. |
 | `InterestLevel` | `(0 \| 1 \| 2 \| 3 \| 4 \| 5)[]` | No | Zero can be used to filter to properties that are not starred, but have other saved data. The level of interest you selected for the property, from 1 to 5 stars. |
 | `StatusLevel` | `number` | No | The enumerated list below shows the default statuses, which you may have adjusted. Use the View status level labels endpoint to see the labels for your statuses. Status values begin with 1, not 0. The status you assigned to the property. You can define possible values for status by selecting Edit Status Settings. |
 | `hasPhotos` | `0 \| 1` | No | Whether or not you have added any photos of the property. |

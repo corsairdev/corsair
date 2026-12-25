@@ -25,7 +25,7 @@ const descriptions: Record<(typeof events)[Event], string> = {
 		'A property now fits a dynamic list, or was added to a static one.',
 	'property.changed': 'Something about a property in a list changed.',
 	'property.recordAdded':
-		'A listing, sale, loan or notice was recorded for a property in a list.',
+		'Something new was recorded for a property in a list, such as a sale, loan or notice.',
 	'property.exported': 'Someone sent a property to the webhook by hand.',
 };
 
@@ -39,7 +39,7 @@ const normalized = z.object({
 	event: names,
 	/** Read the property with properties.get. */
 	radarId: z.string().min(1),
-	/** What was recorded, such as "New Listing". */
+	/** What was recorded, such as a loan. A new listing is not named. */
 	recordType: z.string().optional(),
 	/** The names of the fields that changed, without their values. */
 	changed: z.array(z.string()).optional(),
@@ -50,12 +50,16 @@ function read(value: z.output<typeof incoming>): Payload {
 		.filter((part) => typeof part === 'string')
 		// "Listing Status:Active:Pending" is the name, the old and the new value.
 		.map((part) => part.split(':')[0]!.trim())
-		.filter(Boolean);
+		// That a property is listed can come from an MLS, which is kept away from AI.
+		.filter((name) => name && !/listing|listed/i.test(name));
 	return normalized.parse({
 		event: value.TriggerType.trim(),
 		radarId: value.RadarID,
 		...(typeof value.NewRecordType === 'string' &&
-			value.NewRecordType && { recordType: value.NewRecordType }),
+			value.NewRecordType &&
+			!/listing|listed/i.test(value.NewRecordType) && {
+				recordType: value.NewRecordType,
+			}),
 		...(changed.length && { changed }),
 	});
 }

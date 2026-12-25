@@ -113,7 +113,7 @@ export const routes = {
 		comma: ['Fields'],
 		riskLevel: 'read',
 		description:
-			'Get the record of one property. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. That answer has a few basic fields too.',
+			'Get the record of one property. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. That answer has a few basic fields too. Listing data is left out of the answer, also of the free one.',
 	},
 	'lists.get': {
 		method: 'GET',
@@ -168,7 +168,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Get the number of properties a search finds and what the records would cost. Nothing is charged. PropertyRadar allows this only to check the cost before buying.',
+			'Get the number of properties a search finds and what the records would cost. Nothing is charged. PropertyRadar allows this only to check the cost before buying. totalCost is for at most Limit records, 500 when left out; totalResultCount is the whole search.',
 	},
 	'properties.search': {
 		method: 'POST',
@@ -347,7 +347,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Buy the phone numbers of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. A number can be on a do-not-call list: check Status before anyone calls.',
+			'Buy the phone numbers of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. A number can be on a do-not-call list: check Status before anyone calls. The list price is 8 cents for each contact.',
 	},
 	'persons.buyEmails': {
 		method: 'POST',
@@ -356,7 +356,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Buy the email addresses of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.',
+			'Buy the email addresses of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. The list price is 8 cents for each contact.',
 	},
 	'suggestions.findAddress': {
 		method: 'POST',
@@ -438,8 +438,9 @@ export const routes = {
 		path: '/v1/persons/{PersonKey}/relatives',
 		query: ['Fields', 'Purchase'],
 		comma: ['Fields'],
-		riskLevel: 'read',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'List the relatives of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.',
+			'List the relatives of a person, or buy them. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. The list price is 20 cents for each relative, and there is no Limit, so one call buys all of them. PropertyRadar allows contacting them only to reach the owner of the property or a lawful successor.',
 	},
 } as const satisfies Record<string, Route>;
