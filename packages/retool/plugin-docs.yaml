@@ -1,0 +1,585 @@
+displayName: Retool
+domain: retool.com
+description: Manage users, groups, permissions, apps, folders, resources, environments, workflows, source control and usage of a Retool organization.
+category: developer
+docsUrl: https://docs.retool.com/org-users/concepts/retool-api
+readmeAuthLine: An API access token that an admin creates under Settings, Retool API, and the address you open Retool at.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Retool address
+      placeholder: https://acme.retool.com
+      example: https://acme.retool.com
+    api_key:
+      required: true
+      label: API access token
+      placeholder: retool_…
+  check:
+    op: users.list
+    args:
+      limit: 1
+overviewNote: 'In Retool, open **Settings**, then **Retool API**, and create an access token. Only an admin can do this. Give it the scopes for what you want to do, such as
+  Users read, and copy it: Retool shows it once.
+
+
+  The API is part of the Enterprise plan. Business has some of the scopes, Free and Team have none.
+
+
+  The address is the one you open Retool at, such as `https://acme.retool.com`. A space has its own address and its own tokens. For a self-hosted Retool use its own address:
+  it has to be reachable over HTTPS from the internet and run version 3.18 or later. Newer operations need a newer version.
+
+
+  To see who can open an app, use `permissions.getAccessList`. To see what a person can open, use `permissions.listObjects` with `include_inherited_access`. Access comes from
+  groups, folders and roles together, so taking one away does not always close the door. It can also open one: a data security policy that limits people through a group stops
+  doing so when the group is deleted or they leave it.
+
+
+  A new user or invite takes a seat, which can cost money.
+
+
+  Retool allows 300 points in 60 seconds. Apps, folders and users cost 2 points a call, permissions 10 and most others 5. After that it blocks calls for 60 seconds.
+
+
+  Credentials never come back. A resource shows its host and base address only, a secret variable shows `---encrypted-on-server---`, and an invite link shows once, when you
+  create it. Neither `---encrypted-on-server---` nor an address that ends in `/***` can be saved back.
+
+
+  The API has no call that runs a workflow or an app''s query. A workflow with a webhook trigger has its own address and key for that, in Retool.'
+examples:
+  read:
+    path: users.list
+    title: List the users of the organization with email, seat, last activity and whether they are active
+    args:
+      limit: 50
+  write:
+    path: folders.create
+    title: Create a folder
+    args:
+      body:
+        name: Support
+        folder_type: app
+        parent_folder_id: null
+apiExamples:
+  users.list:
+    args:
+      limit: 50
+  users.get:
+    args:
+      userId: user_7dece57cfdad4aebad07f04e22374f94
+  users.create:
+    args:
+      body:
+        email: sam@example.invalid
+        first_name: Sam
+        last_name: Example
+        active: false
+  users.update:
+    args:
+      userId: example-user-id
+      body:
+        first_name: Updated
+        last_name: TestUser
+  users.setAccess:
+    args:
+      userId: example-user-id
+      body:
+        active: false
+  users.disable:
+    args:
+      userId: example-user-id
+  users.resetTwoFactor:
+    args:
+      userId: example-user-id
+  users.logout:
+    args:
+      userId: example-user-id
+      body:
+        sso_logout: false
+  users.setAttribute:
+    args:
+      userId: example-user-id
+      body:
+        name: department
+        value: Sales
+  users.deleteAttribute:
+    args:
+      userId: example-user-id
+      attributeName: example_attribute
+  groups.list:
+    args:
+      limit: 50
+  groups.get:
+    args:
+      groupId: 251
+  groups.create:
+    args:
+      body:
+        name: Support team
+        universal_app_access: none
+        universal_resource_access: none
+        universal_workflow_access: none
+        universal_query_library_access: none
+  groups.update:
+    args:
+      groupId: 999999999
+      body:
+        universal_app_access: none
+  groups.delete:
+    args:
+      groupId: 999999999
+  groups.addMembers:
+    args:
+      groupId: 999999999
+      body:
+        members:
+        - id: example-id
+          is_group_admin: false
+  groups.removeMember:
+    args:
+      groupId: 999999999
+      userId: example-user-id
+  groups.addInvites:
+    args:
+      groupId: 999999999
+      body:
+        userInviteIds:
+        - 999999999
+  groups.removeInvite:
+    args:
+      groupId: 999999999
+      userInviteId: 999999999
+  folders.list:
+    args:
+      limit: 50
+  folders.get:
+    args:
+      folderId: app_440
+  folders.create:
+    args:
+      body:
+        name: Support
+        folder_type: app
+        parent_folder_id: null
+  folders.rename:
+    args:
+      folderId: example-folder-id
+      body:
+        name: Support tools
+  folders.move:
+    args:
+      folderId: example-folder-id
+      body:
+        parent_folder_id: example-parent-folder-id
+  folders.delete:
+    args:
+      folderId: example-folder-id
+      recursive: false
+  apps.list:
+    args:
+      limit: 50
+      name_contains: dashboard
+  apps.get:
+    args:
+      appId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  apps.clone:
+    args:
+      body:
+        app_id: example-app-id
+        new_app_name: Orders copy
+        folder_id: example-folder-id
+  apps.trash:
+    args:
+      appId: example-app-id
+  apps.delete:
+    args:
+      appId: example-app-id
+  spaces.get:
+    args:
+      spaceId: org_76abd67884ee4c3c8ea1ef39af74abd4
+  spaces.create:
+    args:
+      body:
+        name: Example space
+        domain: example-space
+        options:
+          create_admin_user: true
+  spaces.update:
+    args:
+      spaceId: example-space-id
+      body:
+        name: Support
+        domain: support
+  spaces.delete:
+    args:
+      spaceId: example-space-id
+  spaces.copyElements:
+    args:
+      body:
+        destination_space_id: example-destination-space-id
+        app_ids:
+        - example-app-ids
+  userAttributes.create:
+    args:
+      body:
+        name: department
+        label: Department
+        dataType: string
+        defaultValue: null
+  userAttributes.delete:
+    args:
+      id: example-id
+      update_existing_users: false
+  userInvites.get:
+    args:
+      userInviteId: 17
+  userInvites.create:
+    args:
+      body:
+        email: sam@example.invalid
+        seatType: internalUser
+  userInvites.delete:
+    args:
+      userInviteId: 999999999
+  userInvites.setAttribute:
+    args:
+      userInviteId: 999999999
+      body:
+        name: department
+        value: Sales
+  userInvites.deleteAttribute:
+    args:
+      userInviteId: 999999999
+      attributeName: example_attribute
+  accessRequests.list:
+    args:
+      limit: 50
+      status: PENDING
+  accessRequests.get:
+    args:
+      accessRequestId: 5
+  accessRequests.decide:
+    args:
+      accessRequestId: 999999999
+      body:
+        status: DENIED
+  accessTokens.get:
+    args:
+      accessTokenId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  permissions.getAccessList:
+    args:
+      objectId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+      objectType: app
+  permissions.listObjects:
+    args:
+      body:
+        subject:
+          type: group
+          id: 251
+        object_type: app
+        include_inherited_access: true
+  permissions.grant:
+    args:
+      body:
+        subject:
+          type: group
+          id: 999999999
+        object:
+          type: folder
+          id: example-id
+        access_level: use
+  permissions.revoke:
+    args:
+      body:
+        subject:
+          type: group
+          id: 999999999
+        object:
+          type: folder
+          id: example-id
+  roles.create:
+    args:
+      body:
+        name: App editor
+        object_scopes:
+        - apps:edit
+        organization_scopes: []
+  roles.update:
+    args:
+      roleId: example-role-id
+      body:
+        object_scopes:
+        - apps:edit
+  roles.delete:
+    args:
+      roleId: example-role-id
+  roles.listGrants:
+    args:
+      limit: 50
+  roles.grant:
+    args:
+      body:
+        role_id: example-role-id
+        subject_type: group
+        subject_id: example-subject-id
+        object_type: app
+        object_id: example-object-id
+  roles.revokeGrant:
+    args:
+      roleGrantId: example-role-grant-id
+  roles.revokeFromSubject:
+    args:
+      body:
+        role_id: example-role-id
+        subject_type: user
+        subject_id: example-subject-id
+        object_type: app
+        object_id: example-object-id
+  resources.list:
+    args:
+      limit: 50
+      resource_type: postgresql
+  resources.get:
+    args:
+      resourceId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  resources.create:
+    args:
+      body:
+        type: restapi
+        display_name: Orders API
+        options:
+          base_url: https://api.example.com
+  resources.rename:
+    args:
+      resourceId: example-resource-id
+      body:
+        display_name: Orders API
+  resources.delete:
+    args:
+      resourceId: example-resource-id
+      deleteUnderlyingDB: false
+  resourceConfigurations.list:
+    args:
+      limit: 50
+      resource_id: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  resourceConfigurations.get:
+    args:
+      configurationId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  resourceConfigurations.create:
+    args:
+      body:
+        resource_id: example-resource-id
+        environment_id: example-environment-id
+        options:
+          base_url: https://api.example.com
+  resourceConfigurations.replaceOptions:
+    args:
+      configurationId: example-configuration-id
+      body:
+        options:
+          base_url: https://api.example.com
+  resourceConfigurations.delete:
+    args:
+      configurationId: example-configuration-id
+  resourceConfigurations.listImpactedUsers:
+    args:
+      configurationId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+      limit: 50
+  environments.get:
+    args:
+      environmentId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  environments.create:
+    args:
+      body:
+        name: qa
+        color: '#3C92DC'
+  environments.update:
+    args:
+      environmentId: example-environment-id
+      body:
+        color: '#00FF00'
+  environments.delete:
+    args:
+      environmentId: example-environment-id
+  variables.get:
+    args:
+      id: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  variables.create:
+    args:
+      body:
+        name: support_email
+        secret: false
+        values:
+        - environment_id: example-environment-id
+          value: support@example.org
+  variables.replace:
+    args:
+      id: example-id
+      body:
+        name: support_email
+        secret: false
+        values:
+        - environment_id: example-environment-id
+          value: help@example.org
+  variables.delete:
+    args:
+      id: example-id
+  workflows.list:
+    args:
+      limit: 50
+  workflows.get:
+    args:
+      workflowId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  workflows.update:
+    args:
+      workflowId: example-workflow-id
+      body:
+        run_as_group_id: 999999999
+  workflows.addTrigger:
+    args:
+      workflowId: example-workflow-id
+      body:
+        type: cron
+        crontab: 0 9 * * 1
+        timezone: Europe/Berlin
+  workflows.delete:
+    args:
+      workflowId: example-workflow-id
+  workflows.getRun:
+    args:
+      id: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  userTasks.list:
+    args:
+      limit: 1
+      statuses:
+      - pending
+  userTasks.submit:
+    args:
+      taskId: example-task-id
+      body:
+        email: sam@example.org
+        output:
+          approved: true
+  userTasks.cancel:
+    args:
+      taskId: example-task-id
+      body:
+        email: sam@example.org
+  userTasks.reassign:
+    args:
+      taskId: example-task-id
+      body:
+        email: sam@example.org
+        assignees:
+        - type: group
+          id: 999999999
+  sourceControl.testDeploy:
+    args:
+      body:
+        deploy_params:
+          commit_sha: 9fceb02d0ae598e95dc970b74767f19372d61af8
+  sourceControl.getDeployment:
+    args:
+      id: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  sourceControl.createBranch:
+    args:
+      body:
+        branch_name: fix-orders
+  sourceControl.resetBranch:
+    args:
+      body:
+        branch_name: example-branch
+  releases.list:
+    args:
+      elementUuid: 23ba02f3-12c2-456e-826f-13b616daa5ce
+      elementType: APP
+  releases.create:
+    args:
+      elementUuid: example-element-uuid
+      elementType: APP
+      body:
+        release_version: '1.2.0'
+  manifests.get:
+    args:
+      manifestName: production
+  manifests.replace:
+    args:
+      manifestName: example-manifest
+      body:
+        manifest:
+          apps-v2:
+          - uuid: example-app-uuid
+            release: '1.2.0'
+  manifests.setRelease:
+    args:
+      manifestName: example-manifest
+      elementUuid: example-app-uuid
+      elementType: APP
+      body:
+        release: '1.2.0'
+  manifests.removeElement:
+    args:
+      manifestName: example-manifest
+      elementUuid: example-app-uuid
+      elementType: APP
+      body:
+        commit_message: Remove example app
+  manifests.delete:
+    args:
+      manifestName: example-manifest
+      body:
+        commit_message: Remove example manifest
+  themes.get:
+    args:
+      id: 3
+  themes.delete:
+    args:
+      id: 999999999
+  usage.getSummary:
+    args:
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  usage.listApps:
+    args:
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  usage.getApp:
+    args:
+      start_date: '2026-11-01'
+      app_name: Orders
+      limit: 50
+      end_date: '2026-11-30'
+  usage.listUsers:
+    args:
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  usage.getUser:
+    args:
+      start_date: '2026-11-01'
+      email: sam@example.org
+      end_date: '2026-11-30'
+  usage.listAiTokens:
+    args:
+      start_date: '2026-11-01'
+      limit: 50
+      end_date: '2026-11-30'
+  usage.listAiCredits:
+    args:
+      start_date: '2026-11-01'
+      limit: 50
+      end_date: '2026-11-30'
+  organization.updateSettings:
+    args:
+      body:
+        ai_support_bot_disabled: true
+  dataSecurity.listPolicies:
+    args:
+      limit: 50
+  dataSecurity.getPolicy:
+    args:
+      policyId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+  dataSecurity.listPolicyUsers:
+    args:
+      policyId: 23ba02f3-12c2-456e-826f-13b616daa5ce
+      limit: 50

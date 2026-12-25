@@ -1,0 +1,74 @@
+---
+title: "ContentStudio webhooks"
+sidebarTitle: "Webhooks"
+description: "ContentStudio incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The ContentStudio plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/contentstudio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `automations`
+  - [`bulkCompleted`](/plugins/contentstudio/webhooks/automations#bulk-completed) (`automations.bulkCompleted`)
+- `inbox`
+  - [`archived`](/plugins/contentstudio/webhooks/inbox#archived) (`inbox.archived`)
+  - [`assigned`](/plugins/contentstudio/webhooks/inbox#assigned) (`inbox.assigned`)
+  - [`commentReceived`](/plugins/contentstudio/webhooks/inbox#comment-received) (`inbox.commentReceived`)
+  - [`completed`](/plugins/contentstudio/webhooks/inbox#completed) (`inbox.completed`)
+  - [`messageReceived`](/plugins/contentstudio/webhooks/inbox#message-received) (`inbox.messageReceived`)
+  - [`noteCreated`](/plugins/contentstudio/webhooks/inbox#note-created) (`inbox.noteCreated`)
+  - [`reviewReceived`](/plugins/contentstudio/webhooks/inbox#review-received) (`inbox.reviewReceived`)
+- `posts`
+  - [`approved`](/plugins/contentstudio/webhooks/posts#approved) (`posts.approved`)
+  - [`commented`](/plugins/contentstudio/webhooks/posts#commented) (`posts.commented`)
+  - [`failed`](/plugins/contentstudio/webhooks/posts#failed) (`posts.failed`)
+  - [`inReview`](/plugins/contentstudio/webhooks/posts#in-review) (`posts.inReview`)
+  - [`published`](/plugins/contentstudio/webhooks/posts#published) (`posts.published`)
+  - [`rejected`](/plugins/contentstudio/webhooks/posts#rejected) (`posts.rejected`)
+  - [`scheduled`](/plugins/contentstudio/webhooks/posts#scheduled) (`posts.scheduled`)
+- `videos`
+  - [`completed`](/plugins/contentstudio/webhooks/videos#completed) (`videos.completed`)
+  - [`failed`](/plugins/contentstudio/webhooks/videos#failed) (`videos.failed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+ContentStudio has 17 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Automations | 1 | [Automations](/plugins/contentstudio/webhooks/automations) |
+| Inbox | 7 | [Inbox](/plugins/contentstudio/webhooks/inbox) |
+| Posts | 7 | [Posts](/plugins/contentstudio/webhooks/posts) |
+| Videos | 2 | [Videos](/plugins/contentstudio/webhooks/videos) |
