@@ -2501,6 +2501,7 @@ export const openobserveEndpointOutputSchemas = {
 				append_data: flag.nullish(),
 				last_byte_position: count.nullish(),
 				supports_range: flag.nullish(),
+				error_message: text.nullish(),
 			}),
 		),
 	),
@@ -2767,7 +2768,7 @@ export const openobserveEndpointOutputSchemas = {
 				settings: z
 					.looseObject({
 						partition_keys: map.nullish(),
-						full_text_search_keys: z.array(open).nullish(),
+						full_text_search_keys: z.array(text).nullish(),
 						index_fields: z.array(text).nullish(),
 						bloom_filter_fields: z.array(text).nullish(),
 						distinct_value_fields: z.array(open).nullish(),
@@ -2786,6 +2787,9 @@ export const openobserveEndpointOutputSchemas = {
 						enable_log_patterns_extraction: flag.nullish(),
 						is_llm_stream: flag.nullish(),
 						storage_type: text.nullish(),
+						index_fields_updated_at: z
+							.looseObject({ message: count.nullish() })
+							.nullish(),
 					})
 					.nullish(),
 				total_fields: count.nullish(),
@@ -2797,6 +2801,8 @@ export const openobserveEndpointOutputSchemas = {
 						unit: text.nullish(),
 					})
 					.nullish(),
+				is_derived: flag.nullish(),
+				is_internal: flag.nullish(),
 			}),
 		),
 		total: count.nullish(),

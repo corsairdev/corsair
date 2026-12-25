@@ -1186,3 +1186,29 @@ test.each([
 		);
 	},
 );
+
+test.each([
+	['users.remove', { email: 'Kim@example.org' }, 'user of this connection'],
+	[
+		'users.update',
+		{ email: 'kim@example.org', role: 'admin' },
+		'user of this connection',
+	],
+	[
+		'serviceAccounts.delete',
+		{ email: 'kim@example.org' },
+		'user of this connection',
+	],
+	[
+		'folders.delete',
+		{ folder_type: 'alerts', folder_id: 'default' },
+		'folder default',
+	],
+] as [Id, Record<string, unknown>, string][])(
+	'%s does not cut off the connection: %j',
+	async (id, args, words) => {
+		replies = [];
+		await expect(send(options, id, args)).rejects.toThrow(words);
+		expect(calls).toHaveLength(0);
+	},
+);

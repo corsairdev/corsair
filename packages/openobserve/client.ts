@@ -1010,6 +1010,25 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				);
 			break;
 		}
+		// These would cut the connection off.
+		case 'users.update':
+		case 'users.remove':
+		case 'serviceAccounts.delete':
+			if (
+				String(args.email).toLowerCase() ===
+					String(email).trim().toLowerCase() &&
+				(id !== 'users.update' || args.role !== undefined)
+			)
+				throw new Error(
+					'This is the user of this connection, so nothing was changed. Another admin can do it in OpenObserve.',
+				);
+			break;
+		case 'folders.delete':
+			if (args.folder_id === 'default')
+				throw new Error(
+					'Everything without a folder of its own goes into the folder default, so it was not deleted.',
+				);
+			break;
 		case 'folders.create':
 			return finish({ description: '', ...args });
 		case 'folders.update': {

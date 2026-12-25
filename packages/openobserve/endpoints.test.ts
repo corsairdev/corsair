@@ -285,10 +285,14 @@ it('says what went wrong without repeating the reply', async () => {
 });
 
 it('warns about an unclear write and hides the cause', async () => {
-	for (const c of wire.filter((v) => v.risk !== 'read')) {
+	const writes = requests.filter((c) => c.risk !== 'read');
+	expect(writes.length).toBeGreaterThan(0);
+	for (const c of writes) {
+		mock.mockReset().mockRejectedValue(new Error('offline'));
+		if ('looks' in c) answer({ ...c, looks: c.looks.slice(0, c.at) });
 		mock.mockRejectedValueOnce(new Error('private address'));
 		const error: Error = await call(c.id, c.args).then(
-			() => new Error('no failure'),
+			() => new Error(`no failure ${c.id}`),
 			(e) => e,
 		);
 		expect(error.message).toContain('Check the outcome before retrying.');

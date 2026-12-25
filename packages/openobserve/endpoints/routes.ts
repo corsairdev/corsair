@@ -166,7 +166,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes an empty folder. The server refuses it while something is in it.',
+			'Deletes an empty folder. Refused while something is in it, and for the folder default.',
 	},
 	'reports.list': {
 		method: 'GET',
@@ -711,7 +711,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a service account. What uses its token stops working at once.',
+			'Deletes a service account. What uses its token stops working at once. The one of this connection is refused.',
 	},
 	'organizations.getSettings': {
 		method: 'GET',
@@ -833,7 +833,8 @@ export const routes = {
 		path: '/{org_id}/users/{email}',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Changes the name or role of a member.',
+		description:
+			'Changes the name or role of a member. The role of the user of this connection is refused.',
 	},
 	'users.remove': {
 		method: 'DELETE',
@@ -841,7 +842,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Takes a member out of the organization. A user without another organization is deleted.',
+			'Takes a member out of the organization. A user without another organization is deleted. The user of this connection is refused.',
 	},
 	'search.around': {
 		method: 'GET',
