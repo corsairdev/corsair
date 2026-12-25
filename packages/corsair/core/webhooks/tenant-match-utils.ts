@@ -66,7 +66,13 @@ export function extractMicrosoftGraphValidationToken(
 		const value = firstString(
 			Array.isArray(candidate) ? candidate : [candidate],
 		);
-		if (value) return decodeURIComponent(value);
+		if (value) {
+			try {
+				return decodeURIComponent(value);
+			} catch {
+				continue;
+			}
+		}
 	}
 
 	const queryToken = readQueryParam(
