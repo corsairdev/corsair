@@ -111,6 +111,7 @@ export const endpoints = {
 		get: operation('contacts.get'),
 		createMany: operation('contacts.createMany'),
 		update: operation('contacts.update'),
+		setIdentity: operation('contacts.setIdentity'),
 		remove: operation('contacts.remove'),
 	},
 	contactAttributes: {
@@ -176,6 +177,7 @@ export const endpoints = {
 		listBreakdowns: operation('analytics.listBreakdowns'),
 		listTopics: operation('analytics.listTopics'),
 		listActiveUsers: operation('analytics.listActiveUsers'),
+		listWidgets: operation('analytics.listWidgets'),
 		listCredits: operation('analytics.listCredits'),
 		listHelpdesk: operation('analytics.listHelpdesk'),
 		listHelpdeskChannels: operation('analytics.listHelpdeskChannels'),

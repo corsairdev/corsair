@@ -17,13 +17,13 @@ overviewNote: |
 
   `agents.chat` talks to an agent. Pass `conversationId` from the reply to go on. Each answer uses message credits, and the agent can run its actions, so it is destructive.
 
-  Texts, links and files you add teach the live agent within seconds. That is why adding one is destructive, as changes to the agent, its look, actions and procedures do. Replies to customers, WhatsApp templates and mission events ask too. Notes, contacts and ticket details don't.
+  Texts, links and files you add teach the live agent within seconds. That is why adding one is destructive, as changes to the agent, its look, actions and procedures are. So are replies to customers, WhatsApp templates, mission events, deletes, and changes to a ticket's status or a contact's identity. Notes and other contact and ticket details are plain writes.
 
   `conversations.list` and `conversations.get` only know conversations made through the API. Use `conversations.search` and `conversations.export` for the website, WhatsApp, Slack and the rest.
 
   Events come from webhooks you add in Chatbase: under **Destinations** in a Collect Leads or Collect Data action, in **Settings > Webhooks** for custom forms, and in **Phone > Connections** for call summaries. Paste the Corsair webhook address there and store the webhook's secret as `webhook_signature`. With several webhooks, store all their secrets there, separated by spaces.
 
-  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
+  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
 
   [API reference](https://www.chatbase.com/docs/api-reference/v2/overview)
 examples:
@@ -92,6 +92,8 @@ apiExamples:
     args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "users": [{"external_id": "user_42", "name": "Jane", "email": "jane@example.com", "custom_attributes": {"plan": "pro"}}]}
   contacts.update:
     args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "contactId": "con_123", "data": {"name": "Jane Doe"}}
+  contacts.setIdentity:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "contactId": "con_123", "data": {"external_id": "user_42", "stripe_accounts": [{"label": "Main", "stripe_id": "cus_123"}]}}
   contacts.remove:
     args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "contactId": "con_123"}
   contactAttributes.list:
@@ -185,6 +187,8 @@ apiExamples:
   analytics.listTopics:
     args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
   analytics.listActiveUsers:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  analytics.listWidgets:
     args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
   analytics.listCredits:
     args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}

@@ -27,7 +27,8 @@ export const routes = {
 	'agents.clone': {
 		method: 'POST',
 		path: '/api/v2/agents/{agentId}/clone',
-		description: 'Copy an agent with its sources. The copy is a new agent.',
+		description:
+			"Copy an agent with its sources. The copy is a new agent. Chatbase doesn't say if the copy of a public agent is public too.",
 		riskLevel: 'write',
 	},
 	'agents.update': {
@@ -229,7 +230,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/chatbots/{agentId}/contacts',
 		description:
-			"Add up to 1,000 contacts to an agent. The account's automations may message the customer.",
+			"Add up to 1,000 contacts to an agent. For their Stripe accounts use contacts.setIdentity. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -237,8 +238,16 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/v1/chatbots/{agentId}/contacts/{contactId}',
 		description:
-			"Change a contact's details. The account's automations may message the customer. The reference does not say if custom attributes and Stripe accounts you leave out are kept, so send the ones you want to keep.",
+			"Change a contact's name, email, phone number or custom attributes. For the external ID and Stripe accounts use contacts.setIdentity. The account's automations may message the customer. Chatbase keeps fields you leave out when a sign-in token updates a contact. The API page does not say so, also not for single custom attributes, so send the ones you want to keep.",
 		riskLevel: 'write',
+		type: 'application/json',
+	},
+	'contacts.setIdentity': {
+		method: 'PATCH',
+		path: '/api/v1/chatbots/{agentId}/contacts/{contactId}',
+		description:
+			"Change a contact's external ID or Stripe accounts. They decide whose billing a signed-in customer sees and changes through Stripe Actions. Chatbase does not say if Stripe accounts you leave out are kept, so send all of them.",
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'contacts.remove': {
@@ -607,6 +616,14 @@ export const routes = {
 		description: 'Read daily and weekly active users per agent.',
 		riskLevel: 'read',
 		query: ['cursor', 'limit', 'startDate', 'endDate', 'agentId'],
+	},
+	'analytics.listWidgets': {
+		method: 'GET',
+		path: '/api/v2/analytics/widgets',
+		description:
+			'Read how often Widgets were shown, seen and used, per agent and day. It needs a plan with advanced analytics.',
+		riskLevel: 'read',
+		query: ['cursor', 'limit', 'startDate', 'endDate', 'agentId', 'timeZone'],
 	},
 	'analytics.listCredits': {
 		method: 'GET',

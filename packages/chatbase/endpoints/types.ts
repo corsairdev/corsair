@@ -446,14 +446,6 @@ const contactRecord = z.looseObject({
 	created_at: z.number().nullish(),
 	updated_at: z.number().nullish(),
 });
-const stripeAccountInputInput = z.strictObject({
-	label: z.string().describe('Label identifier for the Stripe account'),
-	stripe_id: z.string().min(1).describe('Stripe customer ID'),
-	stripe_email: z
-		.string()
-		.optional()
-		.describe('Email address associated with the Stripe account'),
-});
 const dataRecord = z.looseObject({
 	name: z.string().nullish(),
 	label: z.string().nullish(),
@@ -2000,10 +1992,6 @@ export const chatbaseEndpointInputSchemas = {
 					name: z.string().optional().describe("Contact's name"),
 					email: z.string().optional().describe("Contact's email address"),
 					phonenumber: z.string().optional().describe("Contact's phone number"),
-					stripe_accounts: z
-						.array(stripeAccountInputInput)
-						.optional()
-						.describe('Array of Stripe accounts associated with this contact'),
 					custom_attributes: map
 						.optional()
 						.describe('Custom attributes for the contact'),
@@ -2016,21 +2004,40 @@ export const chatbaseEndpointInputSchemas = {
 		contactId: z.string().min(1).describe('Contact ID, from contacts.list'),
 		data: z
 			.strictObject({
+				name: z.string().optional().describe("Contact's name"),
+				email: z.string().optional().describe("Contact's email address"),
+				phonenumber: z.string().optional().describe("Contact's phone number"),
+				custom_attributes: map
+					.optional()
+					.describe('Custom attributes for the contact'),
+			})
+			.describe('The fields to change'),
+	}),
+	'contacts.setIdentity': z.strictObject({
+		agentId: z.string().min(1).describe('Agent ID, from agents.list'),
+		contactId: z.string().min(1).describe('Contact ID, from contacts.list'),
+		data: z
+			.strictObject({
 				external_id: z
 					.string()
 					.min(1)
 					.optional()
 					.describe('External contact identifier'),
-				name: z.string().optional().describe("Contact's name"),
-				email: z.string().optional().describe("Contact's email address"),
-				phonenumber: z.string().optional().describe("Contact's phone number"),
 				stripe_accounts: z
-					.array(stripeAccountInputInput)
+					.array(
+						z.strictObject({
+							label: z
+								.string()
+								.describe('Label identifier for the Stripe account'),
+							stripe_id: z.string().min(1).describe('Stripe customer ID'),
+							stripe_email: z
+								.string()
+								.optional()
+								.describe('Email address associated with the Stripe account'),
+						}),
+					)
 					.optional()
 					.describe('Array of Stripe accounts associated with this contact'),
-				custom_attributes: map
-					.optional()
-					.describe('Custom attributes for the contact'),
 			})
 			.describe('The fields to change'),
 	}),
@@ -3021,6 +3028,40 @@ export const chatbaseEndpointInputSchemas = {
 				'Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another.',
 			),
 	}),
+	'analytics.listWidgets': z.strictObject({
+		cursor: z
+			.string()
+			.optional()
+			.describe(
+				'pagination.cursor from the reply before. Keep the other fields the same.',
+			),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe(
+				'Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true.',
+			),
+		startDate: when.describe('First day to return (YYYY-MM-DD).'),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
+		),
+		agentId: z
+			.string()
+			.min(1)
+			.optional()
+			.describe(
+				'Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another.',
+			),
+		timeZone: z
+			.string()
+			.optional()
+			.describe(
+				'IANA time zone that decides where each day starts and ends, e.g. America/New_York. Defaults to UTC.',
+			),
+	}),
 	'analytics.listCredits': z.strictObject({
 		cursor: z
 			.string()
@@ -3631,6 +3672,10 @@ export const chatbaseEndpointOutputSchemas = {
 		data: z.array(contactRecord),
 	}),
 	'contacts.update': z.looseObject({
+		message: z.string().nullish(),
+		data: contactRecord,
+	}),
+	'contacts.setIdentity': z.looseObject({
 		message: z.string().nullish(),
 		data: contactRecord,
 	}),
@@ -4370,6 +4415,20 @@ export const chatbaseEndpointOutputSchemas = {
 				date: z.string().nullish(),
 				dailyActiveUsers: z.number().nullish(),
 				weeklyActiveUsers: z.number().nullish(),
+			}),
+		),
+		pagination: leadsPaginationMetaRecord,
+	}),
+	'analytics.listWidgets': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				agentId: z.string().nullish(),
+				date: z.string().nullish(),
+				widgetId: z.string().nullish(),
+				trackingId: z.string().nullish(),
+				appearances: z.number().nullish(),
+				impressions: z.number().nullish(),
+				interactions: z.number().nullish(),
 			}),
 		),
 		pagination: leadsPaginationMetaRecord,

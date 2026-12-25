@@ -1,7 +1,7 @@
 ---
 title: "Chatbase API: Contacts"
 sidebarTitle: "Contacts"
-description: "Chatbase API reference for Contacts: 5 `chatbase.api.*` operations with input and output types."
+description: "Chatbase API reference for Contacts: 6 `chatbase.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every o
 
 `contacts.createMany`
 
-Add up to 1,000 contacts to an agent. The account's automations may message the customer.
+Add up to 1,000 contacts to an agent. For their Stripe accounts use contacts.setIdentity. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -45,11 +45,6 @@ await corsair.chatbase.api.contacts.createMany({
   name?: string,
   email?: string,
   phonenumber?: string,
-  stripe_accounts?: {
-    label: string,
-    stripe_id: string,
-    stripe_email?: string
-  }[],
   custom_attributes?: Record<string, JsonValue>
 }[]
 ```
@@ -271,11 +266,90 @@ await corsair.chatbase.api.contacts.remove({ agentId: '5QHA6VB-DIAbBhxwqxfdi', c
 
 ---
 
+## setIdentity
+
+`contacts.setIdentity`
+
+Change a contact's external ID or Stripe accounts. They decide whose billing a signed-in customer sees and changes through Stripe Actions. Chatbase does not say if Stripe accounts you leave out are kept, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.contacts.setIdentity({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	contactId: 'con_123',
+	data: {
+		external_id: 'user_42',
+		stripe_accounts: [{ label: 'Main', stripe_id: 'cus_123' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `contactId` | `string` | Yes | Contact ID, from contacts.list |
+| `data` | `object` | Yes | The fields to change |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_id?: string,
+  stripe_accounts?: {
+    label: string,
+    stripe_id: string,
+    stripe_email?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  external_id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phonenumber?: string | null,
+  stripe_accounts?: {
+    label?: string | null,
+    stripe_id?: string | null,
+    stripe_email?: string | null
+  }[] | null,
+  custom_attributes?: Record<string, JsonValue> | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `contacts.update`
 
-Change a contact's details. The account's automations may message the customer. The reference does not say if custom attributes and Stripe accounts you leave out are kept, so send the ones you want to keep.
+Change a contact's name, email, phone number or custom attributes. For the external ID and Stripe accounts use contacts.setIdentity. The account's automations may message the customer. Chatbase keeps fields you leave out when a sign-in token updates a contact. The API page does not say so, also not for single custom attributes, so send the ones you want to keep.
 
 **Risk:** `write`
 
@@ -300,15 +374,9 @@ await corsair.chatbase.api.contacts.update({
 
 ```text
 {
-  external_id?: string,
   name?: string,
   email?: string,
   phonenumber?: string,
-  stripe_accounts?: {
-    label: string,
-    stripe_id: string,
-    stripe_email?: string
-  }[],
   custom_attributes?: Record<string, JsonValue>
 }
 ```

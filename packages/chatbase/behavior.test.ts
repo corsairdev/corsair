@@ -127,3 +127,48 @@ it('pages with the cursor from the reply', async () => {
 	await api.leads.list({ agentId, cursor: first.pagination!.cursor! });
 	expect(new URL(sent(1).url).searchParams.get('cursor')).toBe('eyJ0Ijo9fQ==');
 });
+
+const refusesUnapproved = async (
+	run: (careful: typeof api) => Promise<unknown>,
+) => {
+	const { api: careful } = createCorsair({
+		plugins: [chatbase({ key: 'secret', permissions: { mode: 'cautious' } })],
+	}).chatbase;
+	mock.mockClear();
+	await expect(run(careful)).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+};
+
+it('changes whose billing a contact reaches only in an operation that needs approval', async () => {
+	const accounts = [{ label: 'Main', stripe_id: 'cus_1' }];
+	for (const data of [
+		{ stripe_accounts: accounts },
+		{ external_id: 'user_7' },
+	]) {
+		await expect(
+			api.contacts.update({
+				agentId,
+				contactId: 'con_1',
+				data: data as object,
+			}),
+		).rejects.toThrow(Object.keys(data)[0]);
+		await refusesUnapproved((careful) =>
+			careful.contacts.setIdentity({ agentId, contactId: 'con_1', data }),
+		);
+	}
+	const users = [{ external_id: 'user_7', stripe_accounts: accounts }];
+	await expect(api.contacts.createMany({ agentId, users })).rejects.toThrow(
+		'stripe_accounts',
+	);
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(Response.json({ message: 'Success', data: {} }));
+	await api.contacts.setIdentity({
+		agentId,
+		contactId: 'con_1',
+		data: { stripe_accounts: accounts },
+	});
+	expect(sent().init?.method).toBe('PATCH');
+	expect(JSON.parse(String(sent().body))).toEqual({
+		data: { stripe_accounts: accounts },
+	});
+});
