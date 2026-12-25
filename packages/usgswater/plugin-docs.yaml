@@ -1,0 +1,68 @@
+displayName: "USGS Water"
+domain: usgs.gov
+category: data
+description: "Read river levels, streamflow, groundwater and water quality from the monitoring stations of the U.S. Geological Survey."
+readmeAuthLine: "Works without credentials. A free USGS API key raises the hourly limit."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: USGS Water Data API key, needed_for: 'more requests an hour' }
+  check:
+    op: locations.get
+    args: { location_id: USGS-01646500 }
+overviewNote: |
+  The U.S. Geological Survey measures water at more than a million places across the United States. The plugin covers its [Water Data APIs](https://api.waterdata.usgs.gov/docs/ogcapi/): sensor readings, daily values, field visits, yearly peaks and the results of water samples.
+
+  No key is needed to start. USGS limits how many requests an hour it answers, and a [free API key](https://api.waterdata.usgs.gov/signup/) raises that limit. Add it when you see 429 errors.
+
+  Start with `locations.search` to find a station such as `USGS-01646500`. Then use `readings.listLatest` for its present flow and level, `readings.listDaily` for a longer time, or `quality.getSummary` for what was sampled there. `series.list` shows what a station measures and since when.
+
+  Lists return 10 results unless you raise `limit`. Pass `next_cursor` as `cursor`, with the same filters, for the next page. Values with `approval_status` Provisional can still change. Earthquakes are in the separate USGS Earthquakes plugin.
+
+  USGS data is in the public domain in the United States. USGS asks to be [named as the source](https://www.usgs.gov/information-policies-and-instructions/crediting-usgs).
+examples:
+  read:
+    path: readings.listLatest
+    title: "Read the present flow and level of the Potomac"
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060", "00065"], "limit": 5}
+apiExamples:
+  locations.search:
+    args: {"text": "potomac", "site_type": "ST", "limit": 2}
+  locations.get:
+    args: {"location_id": "USGS-01646500"}
+  readings.listLatest:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060", "00065"], "limit": 5}
+  readings.listContinuous:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"], "time": "2024-05-01T00:00:00Z/2024-05-01T03:00:00Z", "limit": 3}
+  readings.listDaily:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"], "statistic": "00003", "time": "2024-05-01/2024-05-31", "limit": 3}
+  readings.listLatestDaily:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"], "limit": 2}
+  readings.listField:
+    args: {"location_ids": ["USGS-425957088141001"], "parameters": ["72019"], "limit": 3}
+  readings.listLatestField:
+    args: {"location_ids": ["USGS-425957088141001"], "limit": 2}
+  readings.listAnnualPeaks:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"], "limit": 3}
+  readings.listChannels:
+    args: {"location_ids": ["USGS-01646500"], "limit": 2}
+  series.list:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"], "limit": 3}
+  series.listField:
+    args: {"location_ids": ["USGS-425957088141001"], "limit": 3}
+  series.search:
+    args: {"state": "Colorado", "county": "Boulder County", "parameters": ["00060"], "limit": 2}
+  parameters.search:
+    args: {"text": "nitrate", "limit": 2}
+  reference.listCodes:
+    args: {"list": "site-types", "limit": 3}
+  quality.getResults:
+    args: {"location_ids": ["USGS-04183500"], "parameters": ["00665"], "from": "2024-06-01", "to": "2024-06-30", "detail": "basicphyschem"}
+  quality.getSamples:
+    args: {"location_ids": ["USGS-04183500"], "parameters": ["00665"], "from": "2024-06-01", "to": "2024-06-30", "detail": "sampact"}
+  quality.getProjects:
+    args: {"location_ids": ["USGS-04183500"], "detail": "project"}
+  quality.getSummary:
+    args: {"location_id": "USGS-04183500"}
+  quality.listLocations:
+    args: {"area": {"west": -84.9, "south": 41, "east": -84.5, "north": 41.3}, "limit": 2}
