@@ -27,19 +27,19 @@ pnpm add @corsair-dev/planday
 | `absenceAccountTypes.updateAccrued` | `planday.api.absenceAccountTypes.updateAccrued` | `destructive` | Replace the rules of an account type that grows over time. It can change what employees earn. Give all its rules, with absenceAccountTypes.getAccrued as the source. |
 | `absenceRecords.decline` | `planday.api.absenceRecords.decline` | `destructive` | Decline absence that is registered. notify true tells the employee. |
 | `absenceRecords.list` | `planday.api.absenceRecords.list` | `read` | List registered absence of employees. |
-| `absenceRequests.approve` | `planday.api.absenceRequests.approve` | `destructive` | Approve an absence request. existingShifts says what happens to the employee's shifts in that period: NoAction keeps them, Delete deletes them, ChangeShiftType changes them. coverShifts is about shifts to cover for them. notify true tells the employee. |
-| `absenceRequests.create` | `planday.api.absenceRequests.create` | `write` | Submit an absence request for an employee. Get the values from absenceRequests.getDraft first. |
+| `absenceRequests.approve` | `planday.api.absenceRequests.approve` | `destructive` | Approve an absence request. existingShifts says what happens to the employee's shifts in that period: NoAction keeps them, Delete deletes them, ChangeShiftType changes them. coverShifts says whether open shifts are made to cover for them. notify true tells the employee. |
+| `absenceRequests.create` | `planday.api.absenceRequests.create` | `write` | Submit an absence request for an employee. Get the values from absenceRequests.getDraft first. status in the reply says whether it still waits or is approved already. |
 | `absenceRequests.deny` | `planday.api.absenceRequests.deny` | `destructive` | Deny an absence request that is pending. notify true tells the employee. |
 | `absenceRequests.getDraft` | `planday.api.absenceRequests.getDraft` | `read` | Get a draft of an absence request, with the days and hours filled in. Pass its values to absenceRequests.create. |
 | `absenceRequests.list` | `planday.api.absenceRequests.list` | `read` | List absence requests, or filter by employee, status, period or change date. |
 | `absenceTypes.list` | `planday.api.absenceTypes.list` | `read` | List the types of absence. |
-| `availabilities.create` | `planday.api.availabilities.create` | `write` | Set whether an employee can work on a day. A day takes only one entry. |
+| `availabilities.create` | `planday.api.availabilities.create` | `destructive` | Set whether an employee can work on a day. It replaces the entry that the day already has, also one the employee made. Look with availabilities.listForEmployee first. |
 | `availabilities.delete` | `planday.api.availabilities.delete` | `destructive` | Delete an availability entry of an employee. |
 | `availabilities.list` | `planday.api.availabilities.list` | `read` | List when employees can and cannot work. |
 | `availabilities.listForEmployee` | `planday.api.availabilities.listForEmployee` | `read` | List when one employee can and cannot work. |
-| `availabilities.update` | `planday.api.availabilities.update` | `write` | Change whether an employee can work on a day. Send the description and times too, because Planday does not say what happens to those left out. |
+| `availabilities.update` | `planday.api.availabilities.update` | `destructive` | Replace whether an employee can work on a day, with the description and times. null clears one of them. The lock stays unless locked is given. |
 | `budgets.list` | `planday.api.budgets.list` | `read` | List daily budgets. |
-| `budgets.set` | `planday.api.budgets.set` | `write` | Create daily budgets, or change those whose id you give. |
+| `budgets.set` | `planday.api.budgets.set` | `destructive` | Create daily budgets, or replace those whose id you give. Send every value of a budget you change, as budgets.list has them. |
 | `contractRules.assign` | `planday.api.contractRules.assign` | `destructive` | Give an employee another contract rule. It replaces the one they have. |
 | `contractRules.get` | `planday.api.contractRules.get` | `read` | Get one contract rule. |
 | `contractRules.getForEmployee` | `planday.api.contractRules.getForEmployee` | `read` | Get the contract rule of an employee. |
@@ -47,8 +47,8 @@ pnpm add @corsair-dev/planday
 | `countries.list` | `planday.api.countries.list` | `read` | List countries with the ids that employees use. |
 | `dataSets.list` | `planday.api.dataSets.list` | `read` | List the data sets of the data center. |
 | `dataSets.listValues` | `planday.api.dataSets.listValues` | `read` | List the values of a data set in a period. |
-| `dataSets.replaceValues` | `planday.api.dataSets.replaceValues` | `destructive` | Replace all values of a data set in a period. Planday clears every value in that time frame first, also those of other departments, and then stores yours. |
-| `dataSets.setValues` | `planday.api.dataSets.setValues` | `destructive` | Store values in a data set. A value that is there for the same time is replaced. |
+| `dataSets.replaceValues` | `planday.api.dataSets.replaceValues` | `destructive` | Replace all values of a data set in a period. Planday accepts them and stores them later, so read dataSets.listValues afterwards. Planday clears every value in that time frame first, also those of other departments, and then stores yours. |
+| `dataSets.setValues` | `planday.api.dataSets.setValues` | `destructive` | Store values in a data set. A value that is there for the same time is replaced. Planday accepts them and stores them later, so read dataSets.listValues afterwards. |
 | `departments.create` | `planday.api.departments.create` | `write` | Create a department. |
 | `departments.delete` | `planday.api.departments.delete` | `destructive` | Delete a department. Planday says to use this with caution. |
 | `departments.get` | `planday.api.departments.get` | `read` | Get one department. |
@@ -78,7 +78,7 @@ pnpm add @corsair-dev/planday
 | `employees.reactivate` | `planday.api.employees.reactivate` | `destructive` | Give a deactivated employee access again, at once. |
 | `employees.sendPasswordReset` | `planday.api.employees.sendPasswordReset` | `destructive` | Email an employee a link to reset their password. |
 | `employees.update` | `planday.api.employees.update` | `write` | Change the name, phone, address, birth date, gender or job title of an employee. For departments, groups, pay details, contract, supervisor and custom fields use employees.updateEmployment, and for the login employees.changeUsername. |
-| `employees.updateEmployment` | `planday.api.employees.updateEmployment` | `destructive` | Change departments, employee groups, bank account, salary identifier, contract, hours, skills, supervisor or custom fields of an employee. departments, employeeGroups and skillIds are whole lists, so send the ones to keep too. It can change what they see and how they are paid. |
+| `employees.updateEmployment` | `planday.api.employees.updateEmployment` | `destructive` | Change departments, employee groups, employee type, bank account, social security number, salary identifier, contract, hours, first day of work, skills, supervisor or custom fields of an employee, whether they are a supervisor (isSupervisor), and whether other employees see their details (isPublic). For the email, which is their login, use employees.changeUsername. departments, employeeGroups and skillIds are whole lists, so send the ones to keep too. It can change what they see and how they are paid. |
 | `employeeTypes.list` | `planday.api.employeeTypes.list` | `read` | List employee types. |
 | `metrics.getValues` | `planday.api.metrics.getValues` | `read` | Calculate a metric for a department and period. |
 | `metrics.list` | `planday.api.metrics.list` | `read` | List the metrics of the data center. |
@@ -110,7 +110,7 @@ pnpm add @corsair-dev/planday
 | `reports.getSchedulingHistory` | `planday.api.reports.getSchedulingHistory` | `read` | Get a report of the shifts in a period, with employee, times, breaks and whether they are approved. |
 | `revenue.delete` | `planday.api.revenue.delete` | `destructive` | Delete the revenue of a revenue unit on a day. |
 | `revenue.list` | `planday.api.revenue.list` | `read` | List revenue by day and revenue unit. |
-| `revenue.set` | `planday.api.revenue.set` | `write` | Set the revenue of a revenue unit on a day. It replaces the amount that is there. |
+| `revenue.set` | `planday.api.revenue.set` | `destructive` | Set the revenue of a revenue unit on a day. It replaces the amount that is there. |
 | `revenueUnits.create` | `planday.api.revenueUnits.create` | `write` | Create a revenue unit. |
 | `revenueUnits.list` | `planday.api.revenueUnits.list` | `read` | List revenue units, the places where a department earns money. |
 | `revenueUnits.listForDepartment` | `planday.api.revenueUnits.listForDepartment` | `read` | List the revenue units of a department. |
@@ -136,18 +136,18 @@ pnpm add @corsair-dev/planday
 | `sections.delete` | `planday.api.sections.delete` | `destructive` | Delete a section. |
 | `sections.list` | `planday.api.sections.list` | `read` | List the sections of the schedule. |
 | `sections.listColors` | `planday.api.sections.listColors` | `read` | List the colors a section can have. |
-| `sections.update` | `planday.api.sections.update` | `write` | Change the name and color of a section. Send both, because Planday does not say what happens to a color that is left out. |
+| `sections.update` | `planday.api.sections.update` | `write` | Change the name or color of a section. The color stays when it is left out. |
 | `securityGroups.list` | `planday.api.securityGroups.list` | `read` | List security groups, which decide what administrators may do. |
 | `securityGroups.listMemberships` | `planday.api.securityGroups.listMemberships` | `read` | List the security groups of an employee. |
 | `securityGroups.removeMember` | `planday.api.securityGroups.removeMember` | `destructive` | Take an employee out of security groups, which takes away the rights they got there. |
-| `securityGroups.setMember` | `planday.api.securityGroups.setMember` | `destructive` | Give an employee the rights of a security group, for all departments or for some. |
+| `securityGroups.setMember` | `planday.api.securityGroups.setMember` | `destructive` | Give an employee the rights of a security group, for all departments or for those you list. For someone who is in the group already, it changes the departments they have. |
 | `shifts.approve` | `planday.api.shifts.approve` | `destructive` | Approve a shift for payroll. |
 | `shifts.approveRequest` | `planday.api.shifts.approveRequest` | `destructive` | Give an open shift to an employee who asked for it. The employee gets a message or a text only when notifyByMessage or notifyBySms is true. |
 | `shifts.approveSwap` | `planday.api.shifts.approveSwap` | `destructive` | Approve a swap or handover of a shift. Both employees get a message or a text only when notifyByMessage or notifyBySms is true. |
 | `shifts.assign` | `planday.api.shifts.assign` | `destructive` | Give a shift to an employee, or make it open with employeeId null. |
 | `shifts.create` | `planday.api.shifts.create` | `destructive` | Create a shift that is visible to employees at once. Without employeeId it is an open shift. allowConflicts true creates it even when it conflicts with other shifts or rules. For a shift nobody sees yet, use shifts.createDraft. |
 | `shifts.createDraft` | `planday.api.shifts.createDraft` | `write` | Create a draft of a shift. Employees do not see it until shifts.publishDrafts. |
-| `shifts.createMany` | `planday.api.shifts.createMany` | `destructive` | Create up to 50 shifts in one department. If one of them fails, none is created. Each is visible to employees at once unless its isDraft is true. |
+| `shifts.createMany` | `planday.api.shifts.createMany` | `destructive` | Create up to 50 shifts in one department. If one of them fails, none is created. isDraft false shows a shift to employees at once. |
 | `shifts.declineRequest` | `planday.api.shifts.declineRequest` | `destructive` | Decline the request of one employee for a shift. The employee gets a message or a text only when notifyByMessage or notifyBySms is true. |
 | `shifts.declineSwap` | `planday.api.shifts.declineSwap` | `destructive` | Decline a swap or handover of a shift. Both employees get a message or a text only when notifyByMessage or notifyBySms is true. |
 | `shifts.delete` | `planday.api.shifts.delete` | `destructive` | Delete a shift. |
@@ -159,7 +159,7 @@ pnpm add @corsair-dev/planday
 | `shifts.listStatuses` | `planday.api.shifts.listStatuses` | `read` | List the statuses a shift can have. |
 | `shifts.listSwaps` | `planday.api.shifts.listSwaps` | `read` | List swaps and handovers of shifts that wait for approval. |
 | `shifts.publishDrafts` | `planday.api.shifts.publishDrafts` | `destructive` | Show draft shifts to employees. |
-| `shifts.update` | `planday.api.shifts.update` | `destructive` | Change a shift, also one that employees see. Give all values that must stay, most of which shifts.get has, because Planday does not say what happens to those left out. isDraft false publishes a draft. |
+| `shifts.update` | `planday.api.shifts.update` | `destructive` | Change a shift, also one that employees see. manualBreaks replaces all manual breaks, an empty list removes them, and breaks that no longer fit after new times are removed too. Give all values that must stay, most of which shifts.get has, because Planday does not say what happens to those left out. isDraft false publishes a draft. |
 | `shiftTypes.create` | `planday.api.shiftTypes.create` | `write` | Create a shift type. |
 | `shiftTypes.list` | `planday.api.shiftTypes.list` | `read` | List shift types, such as normal, sick or training. |
 | `shiftTypes.update` | `planday.api.shiftTypes.update` | `destructive` | Change a shift type. Its salary code and supplements decide how shifts are paid. Send every value, because Planday does not say what happens to those left out. |

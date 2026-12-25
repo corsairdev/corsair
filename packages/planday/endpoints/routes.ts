@@ -56,7 +56,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Submit an absence request for an employee. Get the values from absenceRequests.getDraft first.',
+			'Submit an absence request for an employee. Get the values from absenceRequests.getDraft first. status in the reply says whether it still waits or is approved already.',
 	},
 	'absenceRequests.approve': {
 		method: 'PUT',
@@ -65,7 +65,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			"Approve an absence request. existingShifts says what happens to the employee's shifts in that period: NoAction keeps them, Delete deletes them, ChangeShiftType changes them. coverShifts is about shifts to cover for them. notify true tells the employee.",
+			"Approve an absence request. existingShifts says what happens to the employee's shifts in that period: NoAction keeps them, Delete deletes them, ChangeShiftType changes them. coverShifts says whether open shifts are made to cover for them. notify true tells the employee.",
 	},
 	'absenceRequests.deny': {
 		method: 'PUT',
@@ -245,7 +245,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Replace all values of a data set in a period. Planday clears every value in that time frame first, also those of other departments, and then stores yours.',
+			'Replace all values of a data set in a period. Planday accepts them and stores them later, so read dataSets.listValues afterwards. Planday clears every value in that time frame first, also those of other departments, and then stores yours.',
 	},
 	'dataSets.setValues': {
 		method: 'PUT',
@@ -255,7 +255,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Store values in a data set. A value that is there for the same time is replaced.',
+			'Store values in a data set. A value that is there for the same time is replaced. Planday accepts them and stores them later, so read dataSets.listValues afterwards.',
 	},
 	'metrics.list': {
 		method: 'GET',
@@ -437,7 +437,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change departments, employee groups, bank account, salary identifier, contract, hours, skills, supervisor or custom fields of an employee. departments, employeeGroups and skillIds are whole lists, so send the ones to keep too. It can change what they see and how they are paid.',
+			'Change departments, employee groups, employee type, bank account, social security number, salary identifier, contract, hours, first day of work, skills, supervisor or custom fields of an employee, whether they are a supervisor (isSupervisor), and whether other employees see their details (isPublic). For the email, which is their login, use employees.changeUsername. departments, employeeGroups and skillIds are whole lists, so send the ones to keep too. It can change what they see and how they are paid.',
 	},
 	'employees.deactivate': {
 		method: 'PUT',
@@ -861,8 +861,9 @@ export const routes = {
 		path: '/revenue/v1.0/budgets',
 		body: 'json',
 		whole: true,
-		riskLevel: 'write',
-		description: 'Create daily budgets, or change those whose id you give.',
+		riskLevel: 'destructive',
+		description:
+			'Create daily budgets, or replace those whose id you give. Send every value of a budget you change, as budgets.list has them.',
 	},
 	'revenue.list': {
 		method: 'GET',
@@ -875,7 +876,7 @@ export const routes = {
 		method: 'POST',
 		path: '/revenue/v1.0/revenue',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Set the revenue of a revenue unit on a day. It replaces the amount that is there.',
 	},
@@ -945,17 +946,17 @@ export const routes = {
 		method: 'POST',
 		path: '/scheduling/v1.0/employees/{employeeId}/availabilities',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Set whether an employee can work on a day. A day takes only one entry.',
+			'Set whether an employee can work on a day. It replaces the entry that the day already has, also one the employee made. Look with availabilities.listForEmployee first.',
 	},
 	'availabilities.update': {
 		method: 'PUT',
 		path: '/scheduling/v1.0/employees/{employeeId}/availabilities/{availabilityId}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change whether an employee can work on a day. Send the description and times too, because Planday does not say what happens to those left out.',
+			'Replace whether an employee can work on a day, with the description and times. null clears one of them. The lock stays unless locked is given.',
 	},
 	'availabilities.delete': {
 		method: 'DELETE',
@@ -1102,7 +1103,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a shift, also one that employees see. Give all values that must stay, most of which shifts.get has, because Planday does not say what happens to those left out. isDraft false publishes a draft.',
+			'Change a shift, also one that employees see. manualBreaks replaces all manual breaks, an empty list removes them, and breaks that no longer fit after new times are removed too. Give all values that must stay, most of which shifts.get has, because Planday does not say what happens to those left out. isDraft false publishes a draft.',
 	},
 	'shifts.delete': {
 		method: 'DELETE',
@@ -1142,7 +1143,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create up to 50 shifts in one department. If one of them fails, none is created. Each is visible to employees at once unless its isDraft is true.',
+			'Create up to 50 shifts in one department. If one of them fails, none is created. isDraft false shows a shift to employees at once.',
 	},
 	'shifts.publishDrafts': {
 		method: 'POST',
@@ -1265,7 +1266,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the name and color of a section. Send both, because Planday does not say what happens to a color that is left out.',
+			'Change the name or color of a section. The color stays when it is left out.',
 	},
 	'sections.delete': {
 		method: 'DELETE',
@@ -1295,7 +1296,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Give an employee the rights of a security group, for all departments or for some.',
+			'Give an employee the rights of a security group, for all departments or for those you list. For someone who is in the group already, it changes the departments they have.',
 	},
 	'securityGroups.removeMember': {
 		method: 'DELETE',

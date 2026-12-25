@@ -8,6 +8,7 @@ beforeEach(() => {
 afterAll(() => {
 	mock.mockRestore();
 });
+// A reply can be anything, also what Planday never documents.
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), {
 		status,
@@ -208,6 +209,32 @@ test('keeps what is risky apart, and sends nothing when it is mixed in', async (
 	await expect(
 		positions.delete({ positionId: 1, deleteOption: 'ReplacePosition' }),
 	).rejects.toThrow('replacementPositionId');
+	for (const nothing of [{}, { useValidation: true }]) {
+		await expect(
+			employees.update({ employeeId: 1, ...nothing }),
+		).rejects.toThrow('at least one value');
+		await expect(
+			employees.updateEmployment({ employeeId: 1, ...nothing }),
+		).rejects.toThrow('at least one value');
+	}
+	const member = { userId: 1, roleId: 2, manageAllDepartments: false };
+	for (const departments of [undefined, null, []])
+		await expect(
+			securityGroups.setMember({ ...member, departments }),
+		).rejects.toThrow('Give departments');
+	// Planday clears what is left out of an availability.
+	const { absenceRequests, availabilities } = app();
+	await expect(
+		availabilities.update({
+			employeeId: 1,
+			availabilityId: 2,
+			status: 'Available',
+		} as never),
+	).rejects.toThrow('description');
+	// One of the choices deletes the shifts of the employee.
+	await expect(absenceRequests.approve({ id: 1 } as never)).rejects.toThrow(
+		'existingShifts',
+	);
 	// Without a rule, Planday would take the present one away.
 	await expect(
 		contractRules.assign({ employeeId: 1 } as never),
@@ -216,10 +243,12 @@ test('keeps what is risky apart, and sends nothing when it is mixed in', async (
 });
 
 test('reads a wait that is given as a date', async () => {
+	const now = Date.parse('2027-01-15T10:00:00Z');
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
 	mock.mockResolvedValueOnce(granted('session-one')).mockResolvedValueOnce(
 		new Response(null, {
 			status: 429,
-			headers: { 'Retry-After': new Date(Date.now() + 30_000).toUTCString() },
+			headers: { 'Retry-After': new Date(now + 30_000).toUTCString() },
 		}),
 	);
 	const error = await app()
@@ -228,6 +257,48 @@ test('reads a wait that is given as a date', async () => {
 			() => undefined,
 			(e: { retryAfter?: number }) => e,
 		);
-	expect(error?.retryAfter).toBeGreaterThan(27_000);
-	expect(error?.retryAfter).toBeLessThanOrEqual(30_000);
+	clock.mockRestore();
+	expect(error?.retryAfter).toBe(30_000);
+});
+
+test('takes false for no success, also where Planday documents a yes or no', async () => {
+	const { employeeImages, employees, shifts, salaries, absenceAccounts } =
+		app();
+	const field = { employeeId: 1, customPropertyName: 'custom_171203' };
+	mock
+		.mockResolvedValueOnce(granted('session-one'))
+		.mockResolvedValueOnce(json(false))
+		.mockResolvedValueOnce(json(false))
+		.mockResolvedValueOnce(json(0))
+		.mockResolvedValueOnce(json(true));
+	for (const change of [
+		() => employeeImages.delete(field),
+		() => employees.invite({ employeeId: 1 }),
+		() => shifts.approve({ shiftId: 1 }),
+	])
+		await expect(change()).rejects.toThrow(
+			'Check the outcome before retrying.',
+		);
+	await expect(employeeImages.delete(field)).resolves.toBe(true);
+	// One entry or a list of them.
+	const salary = {
+		createdAt: '2027-01-01',
+		createdByEmployeeId: 1,
+		employeeId: 2,
+	};
+	for (const history of [salary, [salary]]) {
+		mock.mockResolvedValueOnce(json(history));
+		await expect(salaries.listHistory({ employeeId: 2 })).resolves.toEqual(
+			history,
+		);
+	}
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await absenceAccounts.addTransaction({
+		accountId: 1,
+		externalId: 42,
+		amounts: [],
+	});
+	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).externalId).toBe(
+		'42',
+	);
 });

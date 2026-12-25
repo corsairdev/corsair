@@ -13,9 +13,9 @@ Part of the [Planday API reference](/plugins/planday/api), which lists every ope
 
 `availabilities.create`
 
-Set whether an employee can work on a day. A day takes only one entry.
+Set whether an employee can work on a day. It replaces the entry that the day already has, also one the employee made. Look with availabilities.listForEmployee first.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.planday.api.availabilities.create({ employeeId: 614517, status: 'Unavailable', date: '2027-03-01' });
@@ -225,12 +225,19 @@ await corsair.planday.api.availabilities.listForEmployee({ employeeId: 614517, f
 
 `availabilities.update`
 
-Change whether an employee can work on a day. Send the description and times too, because Planday does not say what happens to those left out.
+Replace whether an employee can work on a day, with the description and times. null clears one of them. The lock stays unless locked is given.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.planday.api.availabilities.update({ employeeId: 614517, availabilityId: 4410, status: 'Unavailable' });
+await corsair.planday.api.availabilities.update({
+	employeeId: 614517,
+	availabilityId: 4410,
+	status: 'Available',
+	description: null,
+	startTime: '08:00',
+	endTime: '16:00',
+});
 ```
 
 **Input**
@@ -240,9 +247,9 @@ await corsair.planday.api.availabilities.update({ employeeId: 614517, availabili
 | `employeeId` | `string \| number` | Yes | Employee Id |
 | `availabilityId` | `string \| number` | Yes | Availability Id |
 | `status` | `Unavailable \| Available` | Yes | Whether the employee is available or unavailable |
-| `description` | `string \| null` | No | Description. When the portal uses interval availability, it must be one of the portal's allowed descriptions |
-| `startTime` | `string \| null` | No | Start time. Only allowed when the portal uses time-based availability. Use HH:mm format |
-| `endTime` | `string \| null` | No | End time. Only allowed when the portal uses time-based availability. Use HH:mm format |
+| `description` | `string \| null` | Yes | Description. When the portal uses interval availability, it must be one of the portal's allowed descriptions |
+| `startTime` | `string \| null` | Yes | Start time. Only allowed when the portal uses time-based availability. Use HH:mm format |
+| `endTime` | `string \| null` | Yes | End time. Only allowed when the portal uses time-based availability. Use HH:mm format |
 | `locked` | `boolean \| null` | No | Whether the availability is locked. When omitted, the current lock state is kept |
 
 

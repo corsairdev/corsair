@@ -13,12 +13,16 @@ Part of the [Planday API reference](/plugins/planday/api), which lists every ope
 
 `absenceRequests.approve`
 
-Approve an absence request. existingShifts says what happens to the employee's shifts in that period: NoAction keeps them, Delete deletes them, ChangeShiftType changes them. coverShifts is about shifts to cover for them. notify true tells the employee.
+Approve an absence request. existingShifts says what happens to the employee's shifts in that period: NoAction keeps them, Delete deletes them, ChangeShiftType changes them. coverShifts says whether open shifts are made to cover for them. notify true tells the employee.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.planday.api.absenceRequests.approve({ id: 1201 });
+await corsair.planday.api.absenceRequests.approve({
+	id: 1201,
+	existingShifts: { action: 'NoAction' },
+	coverShifts: { action: 'DoNotCreate' },
+});
 ```
 
 **Input**
@@ -28,8 +32,8 @@ await corsair.planday.api.absenceRequests.approve({ id: 1201 });
 | `id` | `string \| number` | Yes | Absence request id |
 | `reason` | `string \| null` | No | Reason |
 | `notify` | `boolean \| null` | No | true sends the employee a notification |
-| `existingShifts` | `object \| null` | No | — |
-| `coverShifts` | `object \| null` | No | — |
+| `existingShifts` | `object` | Yes | — |
+| `coverShifts` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="existingShifts full type">
@@ -40,7 +44,7 @@ await corsair.planday.api.absenceRequests.approve({ id: 1201 });
   change?: {
     shiftTypeId?: string | number | null
   } | null
-} | null
+}
 ```
 </Accordion>
 
@@ -49,7 +53,7 @@ await corsair.planday.api.absenceRequests.approve({ id: 1201 });
 ```text
 {
   action: DoNotCreate | CreateOpen
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -65,7 +69,7 @@ await corsair.planday.api.absenceRequests.approve({ id: 1201 });
 
 `absenceRequests.create`
 
-Submit an absence request for an employee. Get the values from absenceRequests.getDraft first.
+Submit an absence request for an employee. Get the values from absenceRequests.getDraft first. status in the reply says whether it still waits or is approved already.
 
 **Risk:** `write`
 

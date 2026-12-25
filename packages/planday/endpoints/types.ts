@@ -9,7 +9,9 @@ const segment = z
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
-const id = z.union([z.string().min(1), z.number()]);
+const id = z
+	.union([z.string().min(1), z.number()])
+	.refine((value) => Number(value) !== 0, 'There is no id 0');
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
 const text = z.union([z.string(), z.number()]);
 const count = z.union([z.number(), z.string()]);
@@ -309,82 +311,6 @@ const manualBreakInputModelInput = z.strictObject({
 		'End time of the break. For a break that crosses midnight, use an end time earlier than the start time, for example 23:30 to 00:15.',
 	),
 	isPaidBreak: z.boolean().describe('Describes if the break is paid.'),
-});
-const bulkCreateShiftItemInputModelInput = z.strictObject({
-	allowConflicts: z
-		.boolean()
-		.describe(
-			'true saves the shift even when it conflicts with other shifts or rules. false refuses it then',
-		),
-	useBreaks: z
-		.boolean()
-		.describe(
-			'true adds the breaks that the break settings give for this shift',
-		),
-	date: z.iso
-		.date()
-		.describe(
-			'The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate).',
-		),
-	startTime: clock.nullable().optional().describe('Start time of the shift.'),
-	endTime: clock
-		.nullable()
-		.optional()
-		.describe('End time of a shift (max 24h after startTime).'),
-	employeeId: id
-		.nullable()
-		.optional()
-		.describe('Planday id of the employee assigned to a shift.'),
-	employeeGroupId: id
-		.nullable()
-		.describe('Planday id of the employee group a shift is related to.'),
-	positionId: id
-		.nullable()
-		.optional()
-		.describe('Planday id of the schedule position a shift is related to.'),
-	shiftTypeId: id
-		.nullable()
-		.optional()
-		.describe('Planday id of the shift type set to a shift.'),
-	defaultWage: defaultWageInput
-		.nullable()
-		.optional()
-		.describe('Default Wage for shift.'),
-	comment: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'The comment set by a manager on a shift. Can be seen by managers and employees.',
-		),
-	skillIds: z
-		.array(id)
-		.nullable()
-		.optional()
-		.describe(
-			'Skill ids required for the employee to have to be assigned this shift.',
-		),
-	timeZone: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Time zone of the shift - if left null, the time zone of the department will be used.',
-		),
-	manualBreaks: z
-		.array(manualBreakInputModelInput)
-		.nullable()
-		.optional()
-		.describe(
-			'Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks.',
-		),
-	isDraft: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe(
-			'Describes if the shift should be created as a draft. Defaults to false when omitted.',
-		),
 });
 const departmentRequestInput = z.strictObject({
 	id: id.describe('Id of the department'),
@@ -2129,8 +2055,8 @@ export const plandayEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe('true sends the employee a notification'),
-		existingShifts: existingShiftsInputModelInput.nullable().optional(),
-		coverShifts: coverShiftsInputModelInput.nullable().optional(),
+		existingShifts: existingShiftsInputModelInput,
+		coverShifts: coverShiftsInputModelInput,
 	}),
 	'absenceRequests.deny': z.strictObject({
 		id: segment.describe('Absence request id'),
@@ -2634,12 +2560,16 @@ export const plandayEndpointInputSchemas = {
 			.date()
 			.nullable()
 			.optional()
-			.describe('Birthdate of the employee'),
+			.describe(
+				'Birthdate of the employee. Needs the scope birthdate:create, which an OAuth sign-in through this plugin does not ask for',
+			),
 		ssn: z
 			.string()
 			.nullable()
 			.optional()
-			.describe('Social security number of the employee'),
+			.describe(
+				'Social security number of the employee. Needs the scope ssn:create, which an OAuth sign-in through this plugin does not ask for',
+			),
 		cellPhoneCountryCode: z
 			.string()
 			.nullable()
@@ -2720,7 +2650,12 @@ export const plandayEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe('ID of the employee type associated with the employee'),
-		bankAccount: bankAccountInputInput.nullable().optional(),
+		bankAccount: bankAccountInputInput
+			.nullable()
+			.optional()
+			.describe(
+				'Needs the scope bankaccount:create, which an OAuth sign-in through this plugin does not ask for',
+			),
 		salaryIdentifier: z
 			.string()
 			.nullable()
@@ -2802,7 +2737,9 @@ export const plandayEndpointInputSchemas = {
 				.date()
 				.nullable()
 				.optional()
-				.describe('Birthdate of the employee'),
+				.describe(
+					'Birthdate of the employee. Needs the scope birthdate:update, which an OAuth sign-in through this plugin does not ask for',
+				),
 			cellPhoneCountryCode: z
 				.string()
 				.nullable()
@@ -2865,7 +2802,11 @@ export const plandayEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) =>
+						item !== undefined &&
+						!['employeeId', 'useValidation'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'employees.updateEmployment': z
@@ -2888,12 +2829,9 @@ export const plandayEndpointInputSchemas = {
 				.string()
 				.nullable()
 				.optional()
-				.describe('Social security number of the employee'),
-			email: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Primary email address of the employee'),
+				.describe(
+					'Social security number of the employee. Needs the scope ssn:update, which an OAuth sign-in through this plugin does not ask for',
+				),
 			employeeGroups: z
 				.array(z.number().int())
 				.nullable()
@@ -2914,7 +2852,12 @@ export const plandayEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('ID of the employee type associated with the employee'),
-			bankAccount: bankAccountInputInput.nullable().optional(),
+			bankAccount: bankAccountInputInput
+				.nullable()
+				.optional()
+				.describe(
+					'Needs the scope bankaccount:update, which an OAuth sign-in through this plugin does not ask for',
+				),
 			salaryIdentifier: z
 				.string()
 				.nullable()
@@ -2960,7 +2903,11 @@ export const plandayEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) =>
+						item !== undefined &&
+						!['employeeId', 'useValidation'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'employees.deactivate': z.strictObject({
@@ -3809,19 +3756,16 @@ export const plandayEndpointInputSchemas = {
 		description: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				"Description. When the portal uses interval availability, it must be one of the portal's allowed descriptions",
 			),
 		startTime: clock
 			.nullable()
-			.optional()
 			.describe(
 				'Start time. Only allowed when the portal uses time-based availability. Use HH:mm format',
 			),
 		endTime: clock
 			.nullable()
-			.optional()
 			.describe(
 				'End time. Only allowed when the portal uses time-based availability. Use HH:mm format',
 			),
@@ -4178,7 +4122,7 @@ export const plandayEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks.',
+				'Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. A list replaces all existing manual breaks, and an empty list removes them. Manual breaks that no longer fit within the shift after its times change are removed.',
 			),
 		departmentId: id.describe(
 			'Planday id of the department a shift is related to.',
@@ -4250,7 +4194,7 @@ export const plandayEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks.',
+				'Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. A list replaces all existing manual breaks, and an empty list removes them. Manual breaks that no longer fit within the shift after its times change are removed.',
 			),
 		departmentId: id.describe(
 			'Planday id of the department a shift is related to.',
@@ -4324,7 +4268,7 @@ export const plandayEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks.',
+				'Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. A list replaces all existing manual breaks, and an empty list removes them. Manual breaks that no longer fit within the shift after its times change are removed.',
 			),
 		isDraft: z
 			.boolean()
@@ -4441,7 +4385,89 @@ export const plandayEndpointInputSchemas = {
 			'Planday id of the department the shifts are related to.',
 		),
 		shifts: z
-			.array(bulkCreateShiftItemInputModelInput)
+			.array(
+				z.strictObject({
+					allowConflicts: z
+						.boolean()
+						.describe(
+							'true saves the shift even when it conflicts with other shifts or rules. false refuses it then',
+						),
+					useBreaks: z
+						.boolean()
+						.describe(
+							'true adds the breaks that the break settings give for this shift',
+						),
+					date: z.iso
+						.date()
+						.describe(
+							'The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate).',
+						),
+					startTime: clock
+						.nullable()
+						.optional()
+						.describe('Start time of the shift.'),
+					endTime: clock
+						.nullable()
+						.optional()
+						.describe('End time of a shift (max 24h after startTime).'),
+					employeeId: id
+						.nullable()
+						.optional()
+						.describe('Planday id of the employee assigned to a shift.'),
+					employeeGroupId: id
+						.nullable()
+						.describe(
+							'Planday id of the employee group a shift is related to.',
+						),
+					positionId: id
+						.nullable()
+						.optional()
+						.describe(
+							'Planday id of the schedule position a shift is related to.',
+						),
+					shiftTypeId: id
+						.nullable()
+						.optional()
+						.describe('Planday id of the shift type set to a shift.'),
+					defaultWage: defaultWageInput
+						.nullable()
+						.optional()
+						.describe('Default Wage for shift.'),
+					comment: z
+						.string()
+						.nullable()
+						.optional()
+						.describe(
+							'The comment set by a manager on a shift. Can be seen by managers and employees.',
+						),
+					skillIds: z
+						.array(id)
+						.nullable()
+						.optional()
+						.describe(
+							'Skill ids required for the employee to have to be assigned this shift.',
+						),
+					timeZone: z
+						.string()
+						.nullable()
+						.optional()
+						.describe(
+							'Time zone of the shift - if left null, the time zone of the department will be used.',
+						),
+					manualBreaks: z
+						.array(manualBreakInputModelInput)
+						.nullable()
+						.optional()
+						.describe(
+							'Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. A list replaces all existing manual breaks, and an empty list removes them. Manual breaks that no longer fit within the shift after its times change are removed.',
+						),
+					isDraft: z
+						.boolean()
+						.describe(
+							'true makes a draft, false shows the shift to employees at once',
+						),
+				}),
+			)
 			.min(1)
 			.max(50)
 			.describe(
@@ -4664,20 +4690,25 @@ export const plandayEndpointInputSchemas = {
 	}),
 	'securityGroups.list': z.strictObject({}),
 	'securityGroups.listMemberships': z.strictObject({ userId: segment }),
-	'securityGroups.setMember': z.strictObject({
-		userId: id.describe('Id of the employee'),
-		roleId: id.describe('Id of the security group'),
-		manageAllDepartments: z
-			.boolean()
-			.describe(
-				'If true, the membership applies to all departments in the portal; otherwise only the departments listed in Departments',
-			),
-		departments: z
-			.array(departmentRequestInput)
-			.nullable()
-			.optional()
-			.describe('Departments the membership applies to'),
-	}),
+	'securityGroups.setMember': z
+		.strictObject({
+			userId: id.describe('Id of the employee'),
+			roleId: id.describe('Id of the security group'),
+			manageAllDepartments: z
+				.boolean()
+				.describe(
+					'If true, the membership applies to all departments in the portal; otherwise only the departments listed in Departments',
+				),
+			departments: z
+				.array(departmentRequestInput)
+				.nullable()
+				.optional()
+				.describe('Departments the membership applies to'),
+		})
+		.refine(
+			(value) => value.manageAllDepartments || value.departments?.length,
+			'Give departments, or manageAllDepartments true',
+		),
 	'securityGroups.removeMember': z.strictObject({
 		userId: id.describe('Id of the employee'),
 		roleIds: z
@@ -4804,7 +4835,7 @@ export const plandayEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Punch-clock component identifier: required when approving a combined shift. Use the punchClockShiftId from the approval details response. Leave null for standalone scheduled or punch-clock shifts.',
+				'Punch-clock component identifier: required when approving a combined shift. Use the punchClockShiftId from timesheets.list. Leave null for standalone scheduled or punch-clock shifts.',
 			),
 		start: z.iso
 			.datetime({ offset: true, local: true })
@@ -4912,7 +4943,7 @@ export const plandayEndpointOutputSchemas = {
 	'employeeImages.get': FileOutputSchema,
 	'employeeImages.create': text,
 	'employeeImages.update': text,
-	'employeeImages.delete': flag,
+	'employeeImages.delete': z.literal(true),
 	'departments.list': z.looseObject({
 		data: z.array(departmentOutputReply),
 		paging: pagingReply.nullish(),
@@ -5014,7 +5045,10 @@ export const plandayEndpointOutputSchemas = {
 	'payRates.listDefaults': z.array(employeeGroupDefaultPayRateOutputReply),
 	'payRates.getDefault': employeeGroupDefaultPayRateOutputReply,
 	'payRates.setDefault': updateDefaultPayRateOutputReply,
-	'salaries.listHistory': employeeSalaryOutputReply,
+	'salaries.listHistory': z.union([
+		z.array(employeeSalaryOutputReply),
+		employeeSalaryOutputReply,
+	]),
 	'salaries.get': employeeSalaryOutputReply.nullable(),
 	'salaries.set': employeeSalaryOutputReply,
 	'payRates.get': employeePayRateOutputReply,

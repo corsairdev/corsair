@@ -155,7 +155,7 @@ await corsair.planday.api.shifts.create({
 | `comment` | `string \| null` | No | The comment set by a manager on a shift. Can be seen by managers and employees. |
 | `skillIds` | `(string \| number)[] \| null` | No | Skill ids required for the employee to have to be assigned this shift. |
 | `timeZone` | `string \| null` | No | Time zone of the shift - if left null, the time zone of the department will be used. |
-| `manualBreaks` | `object[] \| null` | No | Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. |
+| `manualBreaks` | `object[] \| null` | No | Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. A list replaces all existing manual breaks, and an empty list removes them. Manual breaks that no longer fit within the shift after its times change are removed. |
 | `departmentId` | `string \| number` | Yes | Planday id of the department a shift is related to. |
 
 <AccordionGroup>
@@ -264,7 +264,7 @@ await corsair.planday.api.shifts.createDraft({
 | `comment` | `string \| null` | No | The comment set by a manager on a shift. Can be seen by managers and employees. |
 | `skillIds` | `(string \| number)[] \| null` | No | Skill ids required for the employee to have to be assigned this shift. |
 | `timeZone` | `string \| null` | No | Time zone of the shift - if left null, the time zone of the department will be used. |
-| `manualBreaks` | `object[] \| null` | No | Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. |
+| `manualBreaks` | `object[] \| null` | No | Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. A list replaces all existing manual breaks, and an empty list removes them. Manual breaks that no longer fit within the shift after its times change are removed. |
 | `departmentId` | `string \| number` | Yes | Planday id of the department a shift is related to. |
 
 <AccordionGroup>
@@ -339,7 +339,7 @@ await corsair.planday.api.shifts.createDraft({
 
 `shifts.createMany`
 
-Create up to 50 shifts in one department. If one of them fails, none is created. Each is visible to employees at once unless its isDraft is true.
+Create up to 50 shifts in one department. If one of them fails, none is created. isDraft false shows a shift to employees at once.
 
 **Risk:** `destructive`
 
@@ -399,7 +399,7 @@ await corsair.planday.api.shifts.createMany({
     endTime: string,
     isPaidBreak: boolean
   }[] | null,
-  isDraft?: boolean | null
+  isDraft: boolean
 }[]
 ```
 </Accordion>
@@ -1071,7 +1071,7 @@ await corsair.planday.api.shifts.publishDrafts({
 
 `shifts.update`
 
-Change a shift, also one that employees see. Give all values that must stay, most of which shifts.get has, because Planday does not say what happens to those left out. isDraft false publishes a draft.
+Change a shift, also one that employees see. manualBreaks replaces all manual breaks, an empty list removes them, and breaks that no longer fit after new times are removed too. Give all values that must stay, most of which shifts.get has, because Planday does not say what happens to those left out. isDraft false publishes a draft.
 
 **Risk:** `destructive`
 
@@ -1103,7 +1103,7 @@ await corsair.planday.api.shifts.update({
 | `comment` | `string \| null` | No | The comment set by a manager on a shift. Can be seen by managers and employees. |
 | `skillIds` | `(string \| number)[] \| null` | No | Skill ids required for the employee to have to be assigned this shift. |
 | `timeZone` | `string \| null` | No | Time zone of the shift - if left null, the time zone of the department will be used. |
-| `manualBreaks` | `object[] \| null` | No | Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. |
+| `manualBreaks` | `object[] \| null` | No | Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. A list replaces all existing manual breaks, and an empty list removes them. Manual breaks that no longer fit within the shift after its times change are removed. |
 | `isDraft` | `boolean \| null` | No | Describes if the shift should be updated as a draft. Leave unset to keep the shift's current draft state unchanged. |
 
 <AccordionGroup>

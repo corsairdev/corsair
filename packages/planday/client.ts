@@ -57,6 +57,7 @@ const TOKEN: Route = {
 };
 
 /** A wrong Token is answered with 400 here. For a caller it is a refused sign-in like any other. */
+// Anything can be thrown.
 function refusedSignIn(error: unknown): never {
 	if (
 		error instanceof ApiError &&
@@ -114,6 +115,8 @@ async function prepare(id: Id, args: Loose): Promise<Loose> {
 		const { [list]: body, ...rest } = args;
 		return { ...rest, body };
 	}
+	if (id === 'absenceAccounts.addTransaction' && args.externalId != null)
+		return { ...args, externalId: String(args.externalId) };
 	if (id === 'shifts.create') return { ...args, isDraft: false };
 	if (id === 'shifts.createDraft') return { ...args, isDraft: true };
 	const { image, customFields, ...rest } = args;
