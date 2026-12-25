@@ -371,9 +371,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v2/campaigns/{campaign_id}/steps/{step_id}/content/{content_id}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change parts of one version of the email of a step. What you leave out stays. Only while the campaign is a draft, paused or scheduled.',
+			'Change parts of one version of the email of a step. What you leave out stays. A campaign that is scheduled sends the new text. Only while the campaign is a draft, paused or scheduled.',
 	},
 	'steps.deleteContent': {
 		method: 'DELETE',

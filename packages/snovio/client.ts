@@ -75,12 +75,12 @@ const place = ({ clientId, clientSecret }: Account) =>
 
 async function tokenFor(id: Id, account: Account) {
 	const key = place(account);
-	const saved = await tokens.get(key)?.catch(() => undefined);
+	const kept = tokens.get(key);
+	const saved = await kept?.catch(() => undefined);
 	if (saved && saved.until > Date.now()) return saved.value;
-	const waiting = tokens.get(key);
-	// Another call may have asked for a new one while this one waited.
-	if (waiting && (await waiting.catch(() => undefined)) !== saved)
-		return (await waiting).value;
+	// Another call may have asked for a new one while this one waited. Nothing waits between here and the new entry.
+	const newer = tokens.get(key);
+	if (newer && newer !== kept) return (await newer).value;
 	const next = signIn(id, account);
 	tokens.set(key, next);
 	next.catch(() => {

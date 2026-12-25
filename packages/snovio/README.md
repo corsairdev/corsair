@@ -83,7 +83,7 @@ pnpm add @corsair-dev/snovio
 | `senders.update` | `snovio.api.senders.update` | `destructive` | Change an email account. What you leave out stays. New SMTP or IMAP settings are checked again. |
 | `steps.deleteContent` | `snovio.api.steps.deleteContent` | `destructive` | Delete one version of the email of a step. The last version cannot be deleted. Only while the campaign is a draft, paused or scheduled. |
 | `steps.getContent` | `snovio.api.steps.getContent` | `read` | Get one version of the email of a step. |
-| `steps.updateContent` | `snovio.api.steps.updateContent` | `write` | Change parts of one version of the email of a step. What you leave out stays. Only while the campaign is a draft, paused or scheduled. |
+| `steps.updateContent` | `snovio.api.steps.updateContent` | `destructive` | Change parts of one version of the email of a step. What you leave out stays. A campaign that is scheduled sends the new text. Only while the campaign is a draft, paused or scheduled. |
 | `steps.writeContent` | `snovio.api.steps.writeContent` | `destructive` | Write one version of the email of a step. It overwrites what that version holds. Only while the campaign is a draft, paused or scheduled. |
 | `warmups.create` | `snovio.api.warmups.create` | `destructive` | Create and start a warm-up campaign. It sends emails from the account every day until it is stopped. |
 | `warmups.delete` | `snovio.api.warmups.delete` | `destructive` | Delete a warm-up campaign with its statistics. |

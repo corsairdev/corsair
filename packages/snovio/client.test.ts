@@ -21,6 +21,7 @@ const connect = () =>
 			}),
 		],
 	}).snovio.api;
+// Replies differ per operation.
 const reply = (body: unknown, status = 200) =>
 	mock.mockResolvedValueOnce(Response.json(body, { status }));
 const token = (value = 'granted') =>
@@ -28,6 +29,7 @@ const token = (value = 'granted') =>
 const url = (n: number) => String(mock.mock.calls[n]![0]);
 const bearer = (n: number) =>
 	new Headers(mock.mock.calls[n]![1]?.headers).get('Authorization');
+// Any call that should fail, whatever it returns.
 const failed = (call: Promise<unknown>) =>
 	call.then(
 		() => new Error('no failure'),
@@ -46,6 +48,26 @@ test('signs in once and keeps the token', async () => {
 		mock.mock.calls.filter(([address]) => String(address).includes('oauth')),
 	).toHaveLength(1);
 	expect(bearer(1)).toBe('Bearer granted');
+});
+
+test('calls that find an expired token share one new sign-in', async () => {
+	const api = connect();
+	reply({ access_token: 'old', expires_in: 1 });
+	reply(balance);
+	await api.account.getBalance({});
+	mock.mockClear();
+	mock.mockImplementation(async (address) =>
+		String(address).includes('oauth')
+			? Response.json({ access_token: 'new', expires_in: 3600 })
+			: Response.json(balance),
+	);
+	await Promise.all(
+		Array.from({ length: 5 }, () => api.account.getBalance({})),
+	);
+	expect(
+		mock.mock.calls.filter(([address]) => String(address).includes('oauth')),
+	).toHaveLength(1);
+	expect(mock).toHaveBeenCalledTimes(6);
 });
 
 test('replaces a refused token once, for a change too', async () => {
@@ -199,6 +221,7 @@ test('a plain create never starts a campaign, and steps can be read and sent bac
 		},
 	};
 	const at = '2027-03-25 09:00:00';
+	// Calls of different operations in one list.
 	const calls: Promise<unknown>[] = [
 		api.campaigns.create({ ...campaign, start_campaign_at: at } as never),
 		api.campaigns.createScheduled({
