@@ -833,6 +833,7 @@ export const BaseProviders = [
 	'smoobu',
 	'strapi',
 	'surveysparrow',
+	'swoogo',
 	'systemeio',
 	'tawkto',
 	'teamupcalendar',
@@ -2745,6 +2746,7 @@ export const ProviderDisplayNames = {
 	smoobu: 'Smoobu',
 	strapi: 'Strapi',
 	surveysparrow: 'SurveySparrow',
+	swoogo: 'Swoogo',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
@@ -4664,6 +4666,7 @@ export type AllProviders =
 	| 'smoobu'
 	| 'strapi'
 	| 'surveysparrow'
+	| 'swoogo'
 	| 'systemeio'
 	| 'tawkto'
 	| 'teamupcalendar'
