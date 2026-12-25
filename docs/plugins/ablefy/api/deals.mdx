@@ -1,0 +1,262 @@
+---
+title: "ablefy API: Deals"
+sidebarTitle: "Deals"
+description: "ablefy API reference for Deals: 4 `ablefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ablefy API reference](/plugins/ablefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`deals.get`
+
+Get one deal.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.deals.get({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the deal, not its deal number id_for_seller |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    state?: string | number | null,
+    id_for_seller?: number | string | null,
+    reference_id?: string | number | null,
+    deal_link?: string | number | null,
+    product_id?: string | number | null,
+    product_name?: string | number | null,
+    pricing_plan_id?: string | number | null,
+    closer_stm_id?: string | number | null,
+    additional_stm_ids?: (string | number)[] | null,
+    order_id?: string | number | null,
+    finalized_at?: string | number | null,
+    created_at?: string | number | null,
+    payer_email?: string | number | null,
+    payer_fullname?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deals.list`
+
+List deals of the sales team in every state, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.deals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_id` | `string \| number` | No | Your reference from deals.startCreation |
+| `state` | `draft \| ready \| finalized \| closed \| refunded \| unsubscribed \| cancelled` | No | State |
+| `sales_team_member_id` | `string \| number` | No | Member who closes the deal |
+| `sort` | `-created_at \| created_at` | No | Newest first is the default |
+| `page` | `number` | No | Page to return, from 1 |
+| `page_size` | `number` | No | Records on a page, at most 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    state?: string | number | null,
+    id_for_seller?: number | string | null,
+    reference_id?: string | number | null,
+    deal_link?: string | number | null,
+    product_id?: string | number | null,
+    product_name?: string | number | null,
+    pricing_plan_id?: string | number | null,
+    closer_stm_id?: string | number | null,
+    additional_stm_ids?: (string | number)[] | null,
+    order_id?: string | number | null,
+    finalized_at?: string | number | null,
+    created_at?: string | number | null,
+    payer_email?: string | number | null,
+    payer_fullname?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startChange
+
+`deals.startChange`
+
+Get a link, good for 15 minutes, with which a member of the sales team changes a deal.
+
+**Risk:** `write`
+
+```ts
+await corsair.ablefy.api.deals.startChange({ id_for_seller: 25, return_url: 'https://example.org/page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_for_seller` | `number` | Yes | Deal number, the id_for_seller in deals.list |
+| `return_url` | `string` | Yes | https address where the person goes afterwards, on a host ablefy has registered for your application |
+| `reference_id` | `string \| number` | No | Your own reference, up to 128 characters. Find the result with it later |
+| `metadata` | `Record<string, JsonValue>` | No | Any values, up to 2 KB, kept with the session only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    redirect_url?: string | number | null,
+    created_at?: string | number | null,
+    expires_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startCreation
+
+`deals.startCreation`
+
+Get a link, good for 15 minutes, with which a member of the sales team makes a deal. Nothing is sold until they save it and the buyer pays.
+
+**Risk:** `write`
+
+```ts
+await corsair.ablefy.api.deals.startCreation({ product_id: 52817, closer_stm_id: 25, return_url: 'https://example.org/page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Product the deal sells |
+| `closer_stm_id` | `string \| number` | Yes | Member who closes the deal. Take one with can_create_deal for the product from salesTeam.listMembers |
+| `additional_stm_ids` | `(string \| number)[]` | No | Setters who share the deal |
+| `payer` | `object` | No | Buyer to fill in |
+| `return_url` | `string` | Yes | https address where the person goes afterwards, on a host ablefy has registered for your application |
+| `reference_id` | `string \| number` | No | Your own reference, up to 128 characters. Find the result with it later |
+| `metadata` | `Record<string, JsonValue>` | No | Any values, up to 2 KB, kept with the session only |
+
+<AccordionGroup>
+<Accordion title="payer full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    redirect_url?: string | number | null,
+    created_at?: string | number | null,
+    expires_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

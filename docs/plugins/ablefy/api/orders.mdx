@@ -1,0 +1,349 @@
+---
+title: "ablefy API: Orders"
+sidebarTitle: "Orders"
+description: "ablefy API reference for Orders: 4 `ablefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ablefy API reference](/plugins/ablefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`orders.cancel`
+
+Stop future payments on an order. ablefy emails the customer. During a minimum term the cancellation is only scheduled, and a paid order or an instalment plan with a payment stays as it is: compare payment_state in the reply. It pays nothing back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.orders.cancel({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Order id or order token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    token?: string | number | null,
+    payment_state?: string | number | null,
+    recurring_form?: string | number | null,
+    payment_method?: string | number | null,
+    initiator?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    currency?: string | number | null,
+    payments_count?: number | string | null,
+    payments_count_expected?: JsonValue | null,
+    payment_success_dates?: (string | number)[] | null,
+    payments_schedule_next_rate_date?: string | number | null,
+    initial_order_amount_gross?: JsonValue | null,
+    initial_order_amount_net?: JsonValue | null,
+    order_amount_gross?: JsonValue | null,
+    order_amount_net?: JsonValue | null,
+    payer_id?: string | number | null,
+    payer_data?: Record<string, JsonValue> | null,
+    product_id?: string | number | null,
+    upsell_type?: string | number | null,
+    coupon_code?: JsonValue | null,
+    gift_comment?: JsonValue | null,
+    reseller?: boolean | number | string | null,
+    license_keys?: JsonValue | null,
+    access_activated_at?: string | number | null,
+    access_expiration_date?: JsonValue | null,
+    access_lifetime?: boolean | number | string | null,
+    with_test_period?: boolean | number | string | null,
+    test_period_end_date?: JsonValue | null,
+    with_custom_start?: boolean | number | string | null,
+    minimum_terms_data?: JsonValue[] | null,
+    add_id_1?: JsonValue | null,
+    add_id_2?: JsonValue | null,
+    campaign_id?: JsonValue | null,
+    publisher_id?: JsonValue | null,
+    affiliate_program_id?: JsonValue | null,
+    partner_referral_id?: JsonValue | null,
+    tracking?: Record<string, JsonValue> | null,
+    funnel_uniq_token?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get one order with its amounts, payments, access dates and next payment date.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.orders.get({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Order id, the number |
+| `include` | `(sellables \| sellables.product \| order_rate_prices)[]` | No | Related records to add. order_rate_prices gives the payment lines that orders.refund needs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    token?: string | number | null,
+    payment_state?: string | number | null,
+    recurring_form?: string | number | null,
+    payment_method?: string | number | null,
+    initiator?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    currency?: string | number | null,
+    payments_count?: number | string | null,
+    payments_count_expected?: JsonValue | null,
+    payment_success_dates?: (string | number)[] | null,
+    payments_schedule_next_rate_date?: string | number | null,
+    initial_order_amount_gross?: JsonValue | null,
+    initial_order_amount_net?: JsonValue | null,
+    order_amount_gross?: JsonValue | null,
+    order_amount_net?: JsonValue | null,
+    payer_id?: string | number | null,
+    payer_data?: Record<string, JsonValue> | null,
+    product_id?: string | number | null,
+    upsell_type?: string | number | null,
+    coupon_code?: JsonValue | null,
+    gift_comment?: JsonValue | null,
+    reseller?: boolean | number | string | null,
+    license_keys?: JsonValue | null,
+    access_activated_at?: string | number | null,
+    access_expiration_date?: JsonValue | null,
+    access_lifetime?: boolean | number | string | null,
+    with_test_period?: boolean | number | string | null,
+    test_period_end_date?: JsonValue | null,
+    with_custom_start?: boolean | number | string | null,
+    minimum_terms_data?: JsonValue[] | null,
+    add_id_1?: JsonValue | null,
+    add_id_2?: JsonValue | null,
+    campaign_id?: JsonValue | null,
+    publisher_id?: JsonValue | null,
+    affiliate_program_id?: JsonValue | null,
+    partner_referral_id?: JsonValue | null,
+    tracking?: Record<string, JsonValue> | null,
+    funnel_uniq_token?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders, newest first. Unpaid and abandoned checkouts are in the list too: ask for payment_state paying and paid to get active orders only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.orders.list({
+	payment_state: ['paying', 'paid'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_id` | `string \| number` | No | Your reference from checkout.start |
+| `payer_id` | `string \| number` | No | Id of the customer |
+| `payer_email` | `string` | No | Email of the account of the customer today, the whole address |
+| `invoice_number` | `string` | No | Number of an invoice of the order |
+| `transaction_number` | `number` | No | Number of a payment of the order |
+| `payment_state` | `(payment_waiting \| payment_pending \| paying \| paid \| payment_paused \| payment_canceled \| payment_refunded \| payment_chargebacked \| payment_not_completed)[]` | No | States to include. paying and paid are active |
+| `include` | `(sellables \| sellables.product \| order_rate_prices)[]` | No | Related records to add. order_rate_prices gives the payment lines that orders.refund needs |
+| `sort` | `-created_at \| created_at` | No | Newest first is the default |
+| `page` | `number` | No | Page to return, from 1 |
+| `page_size` | `number` | No | Records on a page, at most 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    token?: string | number | null,
+    payment_state?: string | number | null,
+    recurring_form?: string | number | null,
+    payment_method?: string | number | null,
+    initiator?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    currency?: string | number | null,
+    payments_count?: number | string | null,
+    payments_count_expected?: JsonValue | null,
+    payment_success_dates?: (string | number)[] | null,
+    payments_schedule_next_rate_date?: string | number | null,
+    initial_order_amount_gross?: JsonValue | null,
+    initial_order_amount_net?: JsonValue | null,
+    order_amount_gross?: JsonValue | null,
+    order_amount_net?: JsonValue | null,
+    payer_id?: string | number | null,
+    payer_data?: Record<string, JsonValue> | null,
+    product_id?: string | number | null,
+    upsell_type?: string | number | null,
+    coupon_code?: JsonValue | null,
+    gift_comment?: JsonValue | null,
+    reseller?: boolean | number | string | null,
+    license_keys?: JsonValue | null,
+    access_activated_at?: string | number | null,
+    access_expiration_date?: JsonValue | null,
+    access_lifetime?: boolean | number | string | null,
+    with_test_period?: boolean | number | string | null,
+    test_period_end_date?: JsonValue | null,
+    with_custom_start?: boolean | number | string | null,
+    minimum_terms_data?: JsonValue[] | null,
+    add_id_1?: JsonValue | null,
+    add_id_2?: JsonValue | null,
+    campaign_id?: JsonValue | null,
+    publisher_id?: JsonValue | null,
+    affiliate_program_id?: JsonValue | null,
+    partner_referral_id?: JsonValue | null,
+    tracking?: Record<string, JsonValue> | null,
+    funnel_uniq_token?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`orders.refund`
+
+Pay one payment of an order back, in full or in part. Only payments of the last 180 days. ablefy emails the customer and the seller. A pending status is confirmed later, so do not send it again. It does not cancel a subscription: use orders.cancel for that.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.orders.refund({
+	rate_prices: [{ id: 201734, refund_amount: 49 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rate_prices` | `object[]` | Yes | Payment lines to refund, all of one payment. Take the ids from orders.list or orders.get with include order_rate_prices |
+
+<AccordionGroup>
+<Accordion title="rate_prices full type">
+
+```text
+{
+  id: string | number,
+  refund_amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    status?: string | number | null,
+    amount?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

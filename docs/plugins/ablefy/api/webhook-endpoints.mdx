@@ -1,0 +1,408 @@
+---
+title: "ablefy API: Webhook Endpoints"
+sidebarTitle: "Webhook Endpoints"
+description: "ablefy API reference for Webhook Endpoints: 7 `ablefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ablefy API reference](/plugins/ablefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookEndpoints.create`
+
+Send events to an address, starting now. Events can hold customer data and are not signed, so use an address that is hard to guess. A second call makes a second endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.webhookEndpoints.create({ name: 'Example', url: 'https://yourapp.com/webhooks/ablefy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Label, which the seller sees in ablefy |
+| `url` | `string` | Yes | Public https address that gets the events |
+| `state` | `active \| paused \| inactive` | No | active is the default |
+| `event_form` | `all_events \| selected_events` | No | all_events sends the standard events, selected_events only those in event_ids |
+| `event_ids` | `(string \| number)[]` | No | Ids of the events for selected_events. ablefy gives them out, no call lists them. The list replaces the old one |
+| `request_format` | `x_www_form_urlencoded \| json` | No | Form fields are the default of ablefy |
+| `retry_till_successful` | `boolean` | No | true tries a failed delivery up to 8 more times, and ablefy never pauses the endpoint itself |
+| `whitelist_product_ids` | `(string \| number)[]` | No | Only events about orders with one of these products. The list replaces the old one, and an empty list means every product |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    url?: string | number | null,
+    state?: string | number | null,
+    event_form?: string | number | null,
+    event_ids?: JsonValue[] | null,
+    request_format?: string | number | null,
+    retry_till_successful?: boolean | number | string | null,
+    whitelist_product_ids?: (string | number)[] | null,
+    seller_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookEndpoints.delete`
+
+Delete a webhook endpoint. Deliveries that were not sent yet are dropped.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.webhookEndpoints.delete({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Endpoint id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhookEndpoints.get`
+
+Get one webhook endpoint and whether it is active.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.webhookEndpoints.get({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Endpoint id |
+| `include` | `seller[]` | No | Give seller to add the seller |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    url?: string | number | null,
+    state?: string | number | null,
+    event_form?: string | number | null,
+    event_ids?: JsonValue[] | null,
+    request_format?: string | number | null,
+    retry_till_successful?: boolean | number | string | null,
+    whitelist_product_ids?: (string | number)[] | null,
+    seller_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookEndpoints.list`
+
+List the webhook endpoints this application made for the seller.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.webhookEndpoints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `active \| paused \| inactive` | No | State |
+| `whitelist_product_ids` | `(string \| number)[]` | No | Endpoints whose product filter has any of these products |
+| `include` | `seller[]` | No | Give seller to add the seller |
+| `page` | `number` | No | Page to return, from 1 |
+| `page_size` | `number` | No | Records on a page, at most 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    url?: string | number | null,
+    state?: string | number | null,
+    event_form?: string | number | null,
+    event_ids?: JsonValue[] | null,
+    request_format?: string | number | null,
+    retry_till_successful?: boolean | number | string | null,
+    whitelist_product_ids?: (string | number)[] | null,
+    seller_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`webhookEndpoints.pause`
+
+Stop new events for an endpoint. Events that happen while it is paused are never sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.webhookEndpoints.pause({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Endpoint id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    url?: string | number | null,
+    state?: string | number | null,
+    event_form?: string | number | null,
+    event_ids?: JsonValue[] | null,
+    request_format?: string | number | null,
+    retry_till_successful?: boolean | number | string | null,
+    whitelist_product_ids?: (string | number)[] | null,
+    seller_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`webhookEndpoints.resume`
+
+Send new events to an endpoint again. Events from the pause are not sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.webhookEndpoints.resume({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Endpoint id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    url?: string | number | null,
+    state?: string | number | null,
+    event_form?: string | number | null,
+    event_ids?: JsonValue[] | null,
+    request_format?: string | number | null,
+    retry_till_successful?: boolean | number | string | null,
+    whitelist_product_ids?: (string | number)[] | null,
+    seller_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookEndpoints.update`
+
+Change a webhook endpoint. Values you leave out stay. event_ids and whitelist_product_ids replace the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.webhookEndpoints.update({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Endpoint id |
+| `name` | `string` | No | Label, which the seller sees in ablefy |
+| `url` | `string` | No | Public https address that gets the events |
+| `state` | `active \| paused \| inactive` | No | active is the default |
+| `event_form` | `all_events \| selected_events` | No | all_events sends the standard events, selected_events only those in event_ids |
+| `event_ids` | `(string \| number)[]` | No | Ids of the events for selected_events. ablefy gives them out, no call lists them. The list replaces the old one |
+| `request_format` | `x_www_form_urlencoded \| json` | No | Form fields are the default of ablefy |
+| `retry_till_successful` | `boolean` | No | true tries a failed delivery up to 8 more times, and ablefy never pauses the endpoint itself |
+| `whitelist_product_ids` | `(string \| number)[]` | No | Only events about orders with one of these products. The list replaces the old one, and an empty list means every product |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    url?: string | number | null,
+    state?: string | number | null,
+    event_form?: string | number | null,
+    event_ids?: JsonValue[] | null,
+    request_format?: string | number | null,
+    retry_till_successful?: boolean | number | string | null,
+    whitelist_product_ids?: (string | number)[] | null,
+    seller_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
