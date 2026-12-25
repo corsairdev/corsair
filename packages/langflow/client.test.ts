@@ -1,3 +1,4 @@
+import { strToU8, zipSync } from 'fflate';
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import { langflowEndpointInputSchemas as inputs } from './index';
@@ -392,6 +393,328 @@ test('pages through all flows, and hides what is in them', async () => {
 		pages: 2,
 	});
 	expect(calls[0]?.url).toContain('get_all=true');
+});
+
+// Saved or run as they were before: each of these starts code, prints a stored key, or keeps one in the open.
+const risky = {
+	id: F,
+	version_token: 'v1',
+	data: {
+		nodes: [
+			component('Tool-1', {
+				python_code: { type: 'str', value: '' },
+				run_this: { type: 'code', value: '' },
+				allow_dangerous_code: { type: 'bool', value: false },
+				mcp_server: { type: 'mcp', value: {} },
+				text: { type: 'str', value: 'a' },
+				params: { type: 'dict', value: {} },
+				bound: { type: 'dict', value: {}, load_from_db_keys: ['a'] },
+				rows: {
+					type: 'table',
+					value: [],
+					table_schema: [
+						{ name: 'key' },
+						{ name: 'value', load_from_db: true },
+					],
+				},
+				model: { type: 'model', value: [] },
+			}),
+		],
+		edges: [],
+	},
+};
+const unfit: [object, string][] = [
+	[{ python_code: 'print(1)' }, 'holds code'],
+	[{ run_this: 'print(1)' }, 'holds code'],
+	[{ allow_dangerous_code: true }, 'holds code'],
+	[{ mcp_server: { config: { command: 'npx' } } }, 'holds code'],
+	[
+		{ text: { value: 'OPENAI_API_KEY', load_from_db: true } },
+		'cannot name a global variable',
+	],
+	[{ text: { value: 'a' } }, 'takes no object'],
+	[
+		{
+			rows: [
+				{ key: 'a', value: 'NAME', __load_from_db_fields: { value: true } },
+			],
+		},
+		'cannot name a global variable',
+	],
+	[{ bound: { a: 'NAME' } }, 'comes from a global variable'],
+	[{ text: 'https://user:pw@h.example' }, 'login or a key'],
+	[{ text: 'https://h.example/?api_key=abc' }, 'login or a key'],
+	[{ rows: [{ key: 'Authorization', value: 'Bearer abc' }] }, 'login or a key'],
+	[{ params: { nested: { apiKey: 'k' } } }, 'login or a key'],
+];
+test.each(unfit)('saves or runs no setting like %j', async (values, words) => {
+	replies = [json(risky), json(risky)];
+	const saved = await failure(
+		send(options, 'flows.updateComponent', {
+			flow_id: F,
+			component_id: 'Tool-1',
+			values,
+		}),
+	);
+	expect(saved.message).toContain(words);
+	expect(saved.message).toContain('Nothing was changed');
+	for (const id of ['runs.run', 'runs.start'] as const) {
+		replies = [json(risky)];
+		const error = await failure(
+			send(options, id, {
+				flow_id: F,
+				input_value: 'a',
+				tweaks: { 'Tool-1': values },
+			}),
+		);
+		expect(error.message).toContain(words);
+		expect(error.message).toContain('not started');
+	}
+	expect(paths().filter((path) => /PATCH|workflows/.test(path))).toEqual([]);
+});
+
+test('saves rows as they are, not as names of global variables', async () => {
+	replies = [json(risky), json(risky), json(risky)];
+	const model = [
+		{
+			name: 'demo',
+			provider: 'OpenAI',
+			metadata: { api_key_param: 'api_key' },
+		},
+	];
+	const values = {
+		rows: [{ key: 'X-Team', value: 'OPENAI_API_KEY' }],
+		model,
+		params: { a: 1 },
+	};
+	await send(options, 'flows.updateComponent', {
+		flow_id: F,
+		component_id: 'Tool-1',
+		values,
+	});
+	expect(calls[2]?.body).toMatchObject({
+		data: {
+			nodes: [
+				{
+					data: {
+						node: {
+							template: {
+								rows: {
+									value: [
+										{
+											key: 'X-Team',
+											value: 'OPENAI_API_KEY',
+											__load_from_db_fields: { value: false },
+										},
+									],
+								},
+								model: { value: model },
+							},
+						},
+					},
+				},
+			],
+		},
+	});
+});
+
+const holding = (template: object) => ({
+	nodes: [component('Web-1', template)],
+	edges: [],
+});
+test.each([
+	{ url: { value: 'postgresql://u:p@h/db' } },
+	{ url: { value: 'https://h.example/?token=abc' } },
+	{ rows: { value: [{ key: 'Authorization', value: 'Bearer abc' }] } },
+	{ params: { value: { api_key: 'k' } } },
+	{ region: { value: 'sk-0123456789abcdef', load_from_db: true } },
+])('saves no flow with %j', async (template) => {
+	const group = {
+		nodes: [
+			{
+				id: 'Group-1',
+				data: {
+					type: 'group',
+					node: { template: {}, flow: { data: holding(template) } },
+				},
+			},
+		],
+		edges: [],
+	};
+	for (const data of [holding(template), group]) {
+		const error = await failure(
+			send(options, 'flows.create', { name: 'Echo', data }),
+		);
+		expect(error.message).toContain('Web-1 holds a secret');
+	}
+	expect(calls).toEqual([]);
+});
+
+test.each([
+	['redis://:private@h.example/0', 'redis://[hidden]@h.example/0'],
+	['https://private@h.example', 'https://[hidden]@h.example'],
+	[
+		'see postgres://u:pri/vate@h.example/db',
+		'see postgres://[hidden]@h.example/db',
+	],
+	['postgres://u:pri@vate@h.example', 'postgres://[hidden]@h.example'],
+	[
+		'https://h.example/?api_key=private&page=2',
+		'https://h.example/?api_key=[hidden]&page=2',
+	],
+	['Bearer private-token', 'Bearer [hidden]'],
+	[
+		'https://h.example:8080/@kim?mail=kim@example.org',
+		'https://h.example:8080/@kim?mail=kim@example.org',
+	],
+	[
+		'write to kim@example.org, max_tokens=5',
+		'write to kim@example.org, max_tokens=5',
+	],
+])('hides the secret part of %s', async (text, shown) => {
+	replies = [json([{ id: 'm1', text, files: '[]' }])];
+	expect(await send(options, 'messages.list', {})).toEqual([
+		{ id: 'm1', text: shown, files: [] },
+	]);
+});
+
+test('hides rows that hold a header with a key', async () => {
+	replies = [
+		json({
+			transactions: [
+				{
+					inputs: {
+						headers: [
+							{ key: 'Authorization', value: 'private' },
+							{ key: 'Accept', value: 'text/html' },
+						],
+					},
+				},
+			],
+		}),
+	];
+	const shown = await send(options, 'flows.listTransactions', { flow_id: F });
+	expect(JSON.stringify(shown)).not.toContain('private');
+	expect(JSON.stringify(shown)).toContain('text/html');
+});
+
+const upload = (body: string | Uint8Array, filename: string) => ({
+	base64: Buffer.from(body).toString('base64'),
+	filename,
+	contentType: 'application/octet-stream',
+});
+const packed = (flow: object) => ({
+	file: upload(
+		zipSync({ 'Echo.json': strToU8(JSON.stringify(flow)) }),
+		'Support.zip',
+	),
+});
+const listed = (flow: object) => ({
+	file: upload(
+		JSON.stringify({ folder_name: 'Support', flows: [flow] }),
+		'project.json',
+	),
+});
+const uploaded = async () => {
+	const [, init] = jest.mocked(fetch).mock.calls.at(-1) ?? [];
+	const file = init?.body instanceof FormData ? init.body.get('file') : null;
+	return file instanceof File ? JSON.parse(await file.text()) : undefined;
+};
+
+test.each([
+	{ access_type: 'PUBLIC' },
+	{ mcp_enabled: true },
+	{ webhook: true },
+	{ a2a_enabled: true },
+])('imports no flow with %j unless that is wanted', async (shared) => {
+	const echo = {
+		id: F,
+		name: 'Echo',
+		data: { nodes: [], edges: [] },
+		fs_path: '/etc/x',
+		...shared,
+	};
+	for (const args of [packed(echo), listed(echo)]) {
+		calls = [];
+		const error = await failure(send(options, 'projects.import', args));
+		expect(error.message).toContain('Nothing was imported');
+		expect(calls).toEqual([]);
+		replies = [json([{ id: F, name: 'Echo', data: { nodes: ['private'] } }])];
+		expect(
+			await send(options, 'projects.import', { ...args, keep_sharing: true }),
+		).toEqual([{ id: F, name: 'Echo' }]);
+		const { fs_path: _, ...kept } = echo;
+		expect(await uploaded()).toEqual({
+			folder_name: 'Support',
+			folder_description: '',
+			flows: [kept],
+		});
+	}
+});
+
+test('imports a private flow from a zip file, and nothing that holds a secret or is no project', async () => {
+	const echo = {
+		id: F,
+		name: 'Echo',
+		access_type: 'PRIVATE',
+		mcp_enabled: false,
+		data: { nodes: [], edges: [] },
+	};
+	replies = [json([{ id: F }])];
+	await send(options, 'projects.import', packed(echo));
+	expect((await uploaded()).flows).toEqual([
+		{ id: F, name: 'Echo', data: { nodes: [], edges: [] } },
+	]);
+	calls = [];
+	const secret = await failure(
+		send(
+			options,
+			'projects.import',
+			packed({ ...echo, data: holding({ api_key: { value: 'private' } }) }),
+		),
+	);
+	expect(secret.message).toContain('Web-1 holds a secret');
+	for (const file of [
+		upload('no project', 'a.json'),
+		upload('{"flows":[]}', 'a.json'),
+		upload('PK-broken', 'a.zip'),
+	])
+		expect(
+			(await failure(send(options, 'projects.import', { file }))).message,
+		).toContain('Nothing was imported');
+	expect(calls).toEqual([]);
+});
+
+test('gives the code of an exported flow as it is', async () => {
+	const code = "url = f'https://{user}:{password}@{host}' # as it is";
+	replies = [
+		json({
+			data: holding({
+				code: { value: code },
+				url: { value: 'https://u:private@h.example' },
+			}),
+		}),
+	];
+	const shown = JSON.stringify(
+		await send(options, 'flows.export', { flow_id: F }),
+	);
+	expect(shown).toContain(code);
+	expect(shown).not.toContain('private');
+});
+
+test('asks for a page of the flows of a project, without what is in them', async () => {
+	replies = [
+		json({
+			folder: { id: 'p1' },
+			flows: { items: [{ id: F, data: own.data }], total: 1 },
+		}),
+	];
+	const shown = await send(options, 'projects.get', { project_id: 'p1' });
+	expect(calls[0]?.url).toBe('api/v1/projects/p1?page=1&size=50');
+	expect(shown).toEqual({
+		folder: { id: 'p1' },
+		flows: { items: [{ id: F }], total: 1 },
+	});
 });
 
 // From the pages and the OpenAPI file of Langflow 1.14.1, as far as these operations take the fields.

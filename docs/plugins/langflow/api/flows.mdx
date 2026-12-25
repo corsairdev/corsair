@@ -13,7 +13,7 @@ Part of the [Langflow API reference](/plugins/langflow/api), which lists every o
 
 `flows.create`
 
-Makes a new private flow, empty or from what flows.export gives. It runs only when something starts it. Keys and passwords have to be added in Langflow.
+Makes a new private flow, empty or from what flows.export gives. It runs only when something starts it. Components bring their Python code along, which then runs on the server and can read global variables. Keys and passwords have to be added in Langflow.
 
 **Risk:** `write`
 
@@ -57,11 +57,9 @@ await corsair.langflow.api.flows.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `name` | `string \| number \| null` | No | — |
-| `description` | `string \| number \| null` | No | — |
 | `is_component` | `boolean \| number \| string \| null` | No | — |
 | `updated_at` | `string \| number \| null` | No | — |
 | `webhook` | `boolean \| number \| string \| null` | No | — |
-| `endpoint_name` | `string \| number \| null` | No | — |
 | `locked` | `boolean \| number \| string \| null` | No | — |
 | `mcp_enabled` | `boolean \| number \| string \| null` | No | — |
 | `access_type` | `string \| number \| null` | No | — |
@@ -100,7 +98,7 @@ await corsair.langflow.api.flows.delete({ flow_id: '85e3bffc-da09-4730-9425-f0d7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -262,7 +260,7 @@ await corsair.langflow.api.flows.list({});
 | `folder_id` | `string` | No | Only flows of this project, from projects.list |
 | `flow_type` | `workflow \| agent` | No | Only flows of this type |
 | `page` | `number` | No | Page to give, from 1 |
-| `size` | `number` | No | Records on one page |
+| `size` | `number` | No | Records on one page. Left out, 50 |
 
 
 
@@ -368,7 +366,7 @@ await corsair.langflow.api.flows.listTransactions({ flow_id: '85e3bffc-da09-4730
 |------|------|----------|-------------|
 | `flow_id` | `string` | Yes | Flow, from flows.list |
 | `page` | `number` | No | Page to give, from 1 |
-| `size` | `number` | No | Records on one page |
+| `size` | `number` | No | Records on one page. Left out, 50 |
 
 
 
@@ -450,7 +448,7 @@ await corsair.langflow.api.flows.setAccess({ flow_id: '85e3bffc-da09-4730-9425-f
 
 `flows.setMcp`
 
-Offers a flow as a tool to MCP clients, or takes it away. Clients that may use the project can then run it.
+Offers a flow as a tool to MCP clients, or takes it away. Clients that reach the address of its project can then run it. On a server that signs everyone in by itself, that address can work without any key.
 
 **Risk:** `destructive`
 
@@ -564,7 +562,7 @@ await corsair.langflow.api.flows.updateComponent({
 |------|------|----------|-------------|
 | `flow_id` | `string \| number` | Yes | Flow, from flows.list |
 | `component_id` | `string` | Yes | Component, from flows.get |
-| `values` | `Record<string, JsonValue>` | Yes | Settings to change, by the names in flows.get, with their new values. Keys, passwords and code cannot be set here |
+| `values` | `Record<string, JsonValue>` | Yes | Settings to change, by the names in flows.get, with their new values. Keys, passwords, global variables, logins inside an address, code and MCP servers cannot be set here. A new address for a model or service gets the key stored beside it |
 
 
 

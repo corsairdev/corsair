@@ -1,4 +1,6 @@
-import { ApiError } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
+import { strFromU8, unzipSync } from 'fflate';
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
 import type { Problem, Route } from './transport';
@@ -108,22 +110,79 @@ function problem(_status: number, body: unknown): Problem {
 }
 
 const HIDDEN = '[hidden]';
-const SECRET =
-	/(secret|password|passwd|api_?key|token|credentials?|authorization)$/i;
+/** Whether a name is one of a secret, by the rule Langflow leaves values out of an export. */
+function named(name: string) {
+	const text = name
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.replace(/[^a-zA-Z0-9]+/g, '_')
+		.toLowerCase();
+	return (
+		/(^|_)(access_key|api_?key|authorization|connection_string|cookie|credentials?|database_ur[il]|dsn|passwd|password|private_key|secret|subscription_key)(_|$)/.test(
+			text,
+		) ||
+		(/(secret|password|apikey|token)$/.test(text) &&
+			text !== 'version_token') ||
+		/(^|_)api_(.*_)?key(_|$)/.test(text)
+	);
+}
+// A login in front of the host, also with a slash or an @ in its password. A number after the colon is a port.
+const LOGIN =
+	/(:\/\/)(?:[^\s/?#:"'<>]*:(?!\d{1,5}(?:[/?#"'<>\s]|$))[^\s"'<>]*@|[^\s/?#"'<>]*@)/g;
+const KEYS =
+	/\b(?:sk-|gh[opsu]_|github_pat_|glpat-|hf_|xox[abps]-)[\w-]{8,}|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g;
 
-/** Leaves secrets out of a reply. */
+/** Hides logins, keys and secret parts of addresses in a text. */
+const hide = (text: string) =>
+	text
+		.replace(LOGIN, `$1${HIDDEN}@`)
+		.replace(/([?&#;])([\w.-]+)=([^&#\s"'<>]+)/g, (part, mark, name) =>
+			named(name) ? `${mark}${name}=${HIDDEN}` : part,
+		)
+		.replace(/\b(Bearer )[^\s"']{6,}/g, `$1${HIDDEN}`)
+		.replace(KEYS, HIDDEN);
+
+/** The name a value goes by: that of its row in a table, such as {key: 'Authorization', value: ...}, or its own. */
+// Tables have the columns their component gives them.
+function label(row: object, column: string, name: string) {
+	if (column !== 'value') return column;
+	const { key, name: title, header } = Object(row);
+	return (
+		[key, title, header].find((value) => typeof value === 'string') ?? name
+	);
+}
+
+/** Leaves secrets out of a reply. With `code`, a text with spaces in it stays as it is. */
 // Replies have passed no schema yet, so anything can come in.
-function clean(value: unknown, name = ''): unknown {
-	if (Array.isArray(value)) return value.map((item) => clean(item, name));
-	if (typeof value === 'string')
-		return value && name !== 'version_token' && SECRET.test(name)
-			? HIDDEN
-			: value.replace(/(:\/\/)[^\s/@:]+:[^\s/@]+@/g, `$1${HIDDEN}@`);
+function clean(value: unknown, name = '', code = false): unknown {
+	if (Array.isArray(value)) return value.map((item) => clean(item, name, code));
+	if (typeof value === 'string') {
+		// This one says which setting takes the key, and is not a key.
+		if (name === 'api_key_param' && named(value)) return value;
+		if (value && named(name)) return HIDDEN;
+		return code && /\s/.test(value) ? value : hide(value);
+	}
 	if (typeof value !== 'object' || value === null) return value;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([key]) => key !== 'auth_settings' && key !== 'optins')
-			.map(([key, item]) => [key, clean(item, key)]),
+			.map(([key, item]) => [key, clean(item, label(value, key, key), code)]),
+	);
+}
+
+/** Whether something to be saved holds a secret. The name of a global variable is none. */
+// The value is whatever the caller gives.
+function sealed(value: unknown, name: string): boolean {
+	if (typeof value === 'string') {
+		const text = value.trim();
+		if (!text || (name === 'api_key_param' && named(text))) return false;
+		return named(name) || (!/\s/.test(text) && hide(text) !== text);
+	}
+	if (Array.isArray(value)) return value.some((item) => sealed(item, name));
+	const { __load_from_db_fields: bound } = Object(value);
+	return Object.entries(Object(value)).some(
+		([key, item]) =>
+			Object(bound)[key] !== true &&
+			sealed(item, label(Object(value), key, name)),
 	);
 }
 
@@ -165,6 +224,167 @@ const isSetting = ([name, field]: [string, unknown]) =>
 	!name.startsWith('_') &&
 	typeof field === 'object' &&
 	field !== null;
+/** Settings that hold code, or decide what code may do. The server refuses them for one run and takes them in a saved flow. */
+const CODE =
+	/^(allow_dangerous_code|function_code|python_code|tool_code|filter_instruction|global_imports)$/;
+/** Why a setting cannot get this value, if there is a reason. */
+// A setting and its value are whatever the author of the flow and the caller put there.
+function unfit(name: string, field: unknown, value: unknown) {
+	const { type, password, load_from_db, load_from_db_keys } = Object(field);
+	if (type === 'code' || type === 'mcp' || CODE.test(name))
+		return `${name} holds code or a program that the server runs, so it can only be changed in Langflow.`;
+	if (
+		password ||
+		load_from_db ||
+		Object.keys(Object(load_from_db_keys)).length ||
+		named(name)
+	)
+		return `${name} holds a secret or comes from a global variable, so it can only be changed in Langflow.`;
+	if (JSON.stringify(value)?.includes('load_from_db'))
+		return `${name} cannot name a global variable here.`;
+	if (
+		typeof value === 'object' &&
+		value &&
+		!Array.isArray(value) &&
+		!['dict', 'NestedDict', 'table'].includes(type)
+	)
+		return `${name} takes no object.`;
+	if (sealed(value, name))
+		return `The value for ${name} holds a login or a key. Keep it in a global variable in Langflow.`;
+}
+/** The server reads some columns of a table as names of global variables, unless a row says that they are not. */
+// A setting is whatever the author of the flow put there.
+function literal(field: unknown, value: unknown) {
+	const { type, table_schema } = Object(field);
+	const columns = (Array.isArray(table_schema) ? table_schema : [])
+		.filter(
+			(column) =>
+				Object(column).load_from_db && typeof Object(column).name === 'string',
+		)
+		.map(({ name }) => [name, false]);
+	return type === 'table' && Array.isArray(value) && columns.length
+		? value.map((row) =>
+				typeof row === 'object' && row
+					? { ...row, __load_from_db_fields: Object.fromEntries(columns) }
+					: row,
+			)
+		: value;
+}
+
+/** Refuses a flow with a secret in it, also inside its groups. */
+// A flow is whatever the caller gives.
+function checkSecrets(flow: unknown) {
+	for (const { id: at, fields } of components(flow))
+		for (const [name, field] of Object.entries(fields).filter(isSetting)) {
+			const { password, load_from_db, value } = Object(field);
+			const text = typeof value === 'string' ? value.trim() : '';
+			if (
+				load_from_db
+					? hide(text) !== text
+					: (password && text) || sealed(value, name)
+			)
+				throw new Error(
+					`${name} in ${at} holds a secret, which can only be set in Langflow. Nothing was saved. flows.export gives a flow without its secrets.`,
+				);
+		}
+	for (const node of Object(Object(flow).data).nodes) {
+		const { flow: group } = Object(Object(Object(node).data).node);
+		if (Array.isArray(Object(Object(group).data).nodes)) checkSecrets(group);
+	}
+}
+
+const KEPT = [
+	'id',
+	'name',
+	'description',
+	'icon',
+	'icon_bg_color',
+	'gradient',
+	'data',
+	'is_component',
+	'endpoint_name',
+	'tags',
+	'locked',
+	'flow_type',
+	'action_name',
+	'action_description',
+];
+const SHARED = [
+	'access_type',
+	'mcp_enabled',
+	'webhook',
+	'a2a_enabled',
+	'a2a_card_overrides',
+];
+const MB = 1024 * 1024;
+
+/** Reads a project file here, so that what is checked is what the server gets. */
+async function project(input: unknown, sharing: boolean) {
+	// The input schema of the field is FileInputSchema.
+	const { bytes, filename } = await resolveFileInput(input as FileInput, {
+		maxBytes: 25 * MB,
+		httpsOnly: true,
+	});
+	const data = new Uint8Array(bytes);
+	let file: Loose;
+	try {
+		if (data[0] === 0x50 && data[1] === 0x4b) {
+			let left = 100 * MB;
+			const parts = unzipSync(data, {
+				filter: ({ name, originalSize }) => {
+					if (!/\.json$/i.test(name)) return false;
+					left -= originalSize;
+					if (left < 0) throw new Error('too large');
+					return true;
+				},
+			});
+			file = {
+				folder_name: filename?.replace(/\.zip$/i, '') || 'Imported Project',
+				flows: Object.values(parts).map((part) => JSON.parse(strFromU8(part))),
+			};
+		} else file = Object(JSON.parse(strFromU8(data)));
+	} catch {
+		throw new Error(
+			'The file could not be read as a project from projects.export. Nothing was imported.',
+		);
+	}
+	const { folder_name, folder_description, flows } = file;
+	if (typeof folder_name !== 'string' || !Array.isArray(flows) || !flows.length)
+		throw new Error(
+			'The file has no project with flows in it. Nothing was imported.',
+		);
+	for (const flow of flows) {
+		if (Object(flow).data) checkSecrets(flow);
+		const { access_type, mcp_enabled, webhook, a2a_enabled } = Object(flow);
+		if (
+			!sharing &&
+			((access_type ?? 'PRIVATE') !== 'PRIVATE' ||
+				mcp_enabled ||
+				webhook ||
+				a2a_enabled)
+		)
+			throw new Error(
+				'A flow in the file is public, a tool for MCP clients, an agent for others, or started by a webhook. Nothing was imported. With keep_sharing it comes back that way.',
+			);
+	}
+	const names = sharing ? [...KEPT, ...SHARED] : KEPT;
+	const text = JSON.stringify({
+		folder_name,
+		folder_description:
+			typeof folder_description === 'string' ? folder_description : '',
+		flows: flows.map((flow) =>
+			Object.fromEntries(
+				Object.entries(Object(flow)).filter(([name]) => names.includes(name)),
+			),
+		),
+	});
+	return {
+		base64: Buffer.from(text).toString('base64'),
+		filename: 'project.json',
+		contentType: 'application/json',
+	};
+}
+
 /** The server takes the secrets out of an exported flow, so a value that differs there holds one. */
 const secret = (own: Component, safe: Component | undefined, name: string) =>
 	JSON.stringify(setting(own, name)) !== JSON.stringify(setting(safe, name));
@@ -298,7 +518,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'flows.get':
 			return outline(await call(id, args), await exported(args.flow_id));
 		case 'flows.export':
-			return clean(await exported(args.flow_id));
+			// Its code comes back as it is: the server has taken the secrets out.
+			return clean(await exported(args.flow_id), '', true);
 		case 'flows.updateComponent': {
 			const { flow_id, component_id, values } = args as {
 				flow_id: string;
@@ -324,17 +545,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					throw new Error(
 						`The component has no setting ${name} that can be changed here, so nothing was changed. flows.get shows them.`,
 					);
-				const { password, load_from_db } = Object(field);
-				if (
-					password ||
-					load_from_db ||
-					SECRET.test(name) ||
-					secret(own, safe, name)
-				)
-					throw new Error(
-						`${name} holds a secret or comes from a global variable, so it can only be changed in Langflow. Nothing was changed.`,
-					);
-				Object(field).value = values[name];
+				const reason =
+					unfit(name, field, values[name]) ??
+					(secret(own, safe, name)
+						? `${name} holds a secret, so it can only be changed in Langflow.`
+						: undefined);
+				if (reason) throw new Error(`${reason} Nothing was changed.`);
+				Object(field).value = literal(field, values[name]);
 			}
 			const { version_token } = flow;
 			if (typeof version_token !== 'string')
@@ -357,18 +574,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				// The server skips a name it does not know, and runs the flow as it was.
 				const known = components(await exported(args.flow_id));
 				for (const [component, values] of Object.entries(tweaks))
-					for (const name of Object.keys(values)) {
+					for (const [name, value] of Object.entries(values)) {
 						const own = known.find((item) => item.id === component);
-						if (
-							!own ||
-							!isSetting([
-								name,
-								Object.hasOwn(own.fields, name) ? own.fields[name] : undefined,
-							])
-						)
+						const field = Object.hasOwn(own?.fields ?? {}, name)
+							? own?.fields[name]
+							: undefined;
+						if (!isSetting([name, field]))
 							throw new Error(
 								`The flow has no setting ${name} in ${component}, so it was not started. flows.get shows them.`,
 							);
+						const reason = unfit(name, field, value);
+						if (reason) throw new Error(`${reason} The flow was not started.`);
 					}
 			}
 			return answer(
@@ -415,7 +631,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			ahead(args.config);
 			return clean(await call(id, { ...args, kind: 'schedule' }));
 		case 'projects.get': {
-			const project = Object(await call(id, args));
+			// Without a page the server gives every flow with all that is in it.
+			const project = Object(await call(id, { page: 1, size: 50, ...args }));
 			const { flows } = project;
 			const { items } = Object(flows);
 			return clean({
@@ -438,21 +655,14 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'messages.delete':
 			return call(id, { body: args.message_ids }, { route: { whole: true } });
 		case 'flows.create':
-			for (const { id: at, fields } of components(args))
-				for (const [name, field] of Object.entries(fields)) {
-					const { password, load_from_db, value } = Object(field);
-					if (
-						typeof value === 'string' &&
-						value &&
-						!load_from_db &&
-						isSetting([name, field]) &&
-						(password || SECRET.test(name))
-					)
-						throw new Error(
-							`${name} in ${at} holds a secret, which can only be set in Langflow. Nothing was saved. flows.export gives a flow without its secrets.`,
-						);
-				}
+			checkSecrets(args);
 			return head(await call(id, args));
+		case 'projects.import': {
+			const made = await call(id, {
+				file: await project(args.file, args.keep_sharing === true),
+			});
+			return Array.isArray(made) ? made.map(head) : made;
+		}
 		case 'flows.update':
 		case 'flows.setAccess':
 		case 'flows.setMcp':

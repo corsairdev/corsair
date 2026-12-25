@@ -5,7 +5,8 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|^\s|\s$|[\\/%?#\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -54,7 +55,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 50'),
 	}),
 	'flows.create': z.strictObject({
 		name: z
@@ -125,7 +126,7 @@ export const langflowEndpointInputSchemas = {
 		values: z
 			.record(z.string(), open)
 			.describe(
-				'Settings to change, by the names in flows.get, with their new values. Keys, passwords and code cannot be set here',
+				'Settings to change, by the names in flows.get, with their new values. Keys, passwords, global variables, logins inside an address, code and MCP servers cannot be set here. A new address for a model or service gets the key stored beside it',
 			),
 	}),
 	'flows.setAccess': z.strictObject({
@@ -173,7 +174,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(200)
 			.optional()
-			.describe('Records to give'),
+			.describe('Records to give. Left out, 10'),
 		search: z
 			.string()
 			.min(1)
@@ -239,7 +240,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give'),
+			.describe('Records to give. Left out, all of them'),
 		offset: z
 			.number()
 			.int()
@@ -271,7 +272,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give'),
+			.describe('Records to give. Left out, all of them'),
 		offset: z
 			.number()
 			.int()
@@ -308,7 +309,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 50'),
 	}),
 	'traces.list': z.strictObject({
 		flow_id: uuid.optional().describe('Flow, from flows.list'),
@@ -341,7 +342,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(200)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 50'),
 	}),
 	'traces.deleteAll': z.strictObject({
 		flow_id: uuid.describe('Flow, from flows.list'),
@@ -369,7 +370,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 50'),
 		search: z
 			.string()
 			.min(1)
@@ -401,7 +402,15 @@ export const langflowEndpointInputSchemas = {
 		project_id: segment.describe('Project, from projects.list'),
 	}),
 	'projects.import': z.strictObject({
-		file: FileInputSchema.describe('A project file from projects.export'),
+		file: FileInputSchema.describe(
+			'A project file from projects.export, or its JSON form with folder_name and flows',
+		),
+		keep_sharing: z
+			.boolean()
+			.optional()
+			.describe(
+				'true lets flows of the file be public at once, or tools for MCP clients, agents for others and open to webhooks, as the file says. They can then run at your cost',
+			),
 	}),
 	'triggers.list': z.strictObject({
 		flow_id: uuid.optional().describe('Flow, from flows.list'),
@@ -423,7 +432,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(200)
 			.optional()
-			.describe('Records to give'),
+			.describe('Records to give. Left out, 50'),
 		offset: z
 			.number()
 			.int()
@@ -547,7 +556,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(200)
 			.optional()
-			.describe('Records to give'),
+			.describe('Records to give. Left out, 50'),
 		offset: z
 			.number()
 			.int()
@@ -583,7 +592,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(200)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 50'),
 	}),
 	'datasets.create': z.strictObject({
 		name: z.string().min(1).describe('Name, which no other dataset has'),
@@ -630,7 +639,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(500)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 50'),
 	}),
 	'datasets.addItems': z.strictObject({
 		dataset_id: segment.describe('Dataset, from datasets.list'),
@@ -700,7 +709,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(200)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 50'),
 	}),
 	'evaluations.create': z.strictObject({
 		flow_id: uuid.describe('Flow, from flows.list'),
@@ -893,7 +902,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(200)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 50'),
 	}),
 	'evaluations.start': z.strictObject({
 		evaluation_id: segment.describe('Evaluation, from evaluations.list'),
@@ -935,7 +944,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(500)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 50'),
 	}),
 	'evaluationRuns.exportCsv': z.strictObject({
 		run_id: segment.describe('Run, from evaluationRuns.list'),
@@ -974,7 +983,7 @@ export const langflowEndpointInputSchemas = {
 			.record(z.string(), z.record(z.string(), open))
 			.optional()
 			.describe(
-				'Settings for this run only: component id, then setting and value. flows.get shows the ids and settings. A name the flow does not have is refused',
+				'Settings for this run only: component id, then setting and value. flows.get shows the ids and settings. A name the flow does not have is refused, and so are keys, global variables, code and MCP servers. A new address for a model or service gets the key stored beside it',
 			),
 		output_ids: z
 			.array(z.string().min(1))
@@ -999,7 +1008,7 @@ export const langflowEndpointInputSchemas = {
 			.record(z.string(), z.record(z.string(), open))
 			.optional()
 			.describe(
-				'Settings for this run only: component id, then setting and value. flows.get shows the ids and settings. A name the flow does not have is refused',
+				'Settings for this run only: component id, then setting and value. flows.get shows the ids and settings. A name the flow does not have is refused, and so are keys, global variables, code and MCP servers. A new address for a model or service gets the key stored beside it',
 			),
 		files: z
 			.array(z.string().min(1))
@@ -1129,11 +1138,9 @@ export const langflowEndpointOutputSchemas = {
 	}),
 	'flows.create': z.looseObject({
 		name: text.nullish(),
-		description: text.nullish(),
 		is_component: flag.nullish(),
 		updated_at: text.nullish(),
 		webhook: flag.nullish(),
-		endpoint_name: text.nullish(),
 		locked: flag.nullish(),
 		mcp_enabled: flag.nullish(),
 		access_type: text.nullish(),
@@ -1245,7 +1252,9 @@ export const langflowEndpointOutputSchemas = {
 		folder_id: text.nullish(),
 		version_token: text.nullish(),
 	}),
-	'flows.delete': z.looseObject({ message: text }),
+	'flows.delete': z.looseObject({
+		message: z.string().regex(/deleted successfully/),
+	}),
 	'flows.export': z.looseObject({
 		is_component: flag.nullish(),
 		locked: flag.nullish(),
@@ -1315,10 +1324,7 @@ export const langflowEndpointOutputSchemas = {
 		create_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'users.delete': z.looseObject({
-		detail: text.nullish(),
-		request_id: text.nullish(),
-	}),
+	'users.delete': z.looseObject({ detail: text.nullish(), request_id: text }),
 	'flows.listBuilds': z.looseObject({
 		vertex_builds: z.record(
 			z.string(),
@@ -1521,7 +1527,6 @@ export const langflowEndpointOutputSchemas = {
 		z.looseObject({
 			name: text.nullish(),
 			description: text.nullish(),
-			data: map.nullish(),
 			is_component: flag.nullish(),
 			updated_at: text.nullish(),
 			webhook: flag.nullish(),
@@ -1787,7 +1792,7 @@ export const langflowEndpointOutputSchemas = {
 		total_rows: count.nullish(),
 	}),
 	'datasets.importCsv': z.looseObject({
-		imported: count.nullish(),
+		imported: count,
 		skipped: z.array(open).nullish(),
 	}),
 	'datasets.exportCsv': FileOutputSchema,
@@ -2050,7 +2055,9 @@ export const langflowEndpointOutputSchemas = {
 		path: text.nullish(),
 		size: count.nullish(),
 	}),
-	'files.delete': z.looseObject({ detail: text }),
+	'files.delete': z.looseObject({
+		detail: z.string().regex(/deleted successfully/),
+	}),
 	'runs.get': z.looseObject({
 		flow_id: text.nullish(),
 		session_id: text.nullish(),
@@ -2070,7 +2077,7 @@ export const langflowEndpointOutputSchemas = {
 	'runs.run': z.looseObject({
 		flow_id: text.nullish(),
 		session_id: text.nullish(),
-		job_id: text.nullish(),
+		job_id: text,
 		object: text.nullish(),
 		created_timestamp: text.nullish(),
 		status: text.nullish(),
@@ -2082,16 +2089,13 @@ export const langflowEndpointOutputSchemas = {
 	}),
 	'runs.start': z.looseObject({
 		flow_id: text.nullish(),
-		job_id: text.nullish(),
+		job_id: text,
 		object: text.nullish(),
 		created_timestamp: text.nullish(),
 		status: text.nullish(),
 		errors: z.array(open).nullish(),
 	}),
-	'runs.stop': z.looseObject({
-		job_id: text.nullish(),
-		message: text.nullish(),
-	}),
+	'runs.stop': z.looseObject({ job_id: text, message: text.nullish() }),
 	'runs.listPending': z.array(
 		z.looseObject({
 			job_id: text.nullish(),
@@ -2109,7 +2113,7 @@ export const langflowEndpointOutputSchemas = {
 		}),
 	),
 	'runs.resume': z.looseObject({
-		job_id: text.nullish(),
+		job_id: text,
 		status: text.nullish(),
 		message: text.nullish(),
 	}),

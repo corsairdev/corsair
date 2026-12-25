@@ -46,7 +46,7 @@ await corsair.langflow.api.projects.create({ name: 'Support' });
 
 `projects.delete`
 
-Deletes a project for good, with every flow in it and their chats and history.
+Deletes a project for good, with its evaluations and every flow in it, also those of other people, and their chats and history.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -123,7 +123,7 @@ await corsair.langflow.api.projects.get({ project_id: '6c5310da-c303-47ed-a77c-9
 |------|------|----------|-------------|
 | `project_id` | `string \| number` | Yes | Project, from projects.list |
 | `page` | `number` | No | Page to give, from 1 |
-| `size` | `number` | No | Records on one page |
+| `size` | `number` | No | Records on one page. Left out, 50 |
 | `search` | `string` | No | Only those with this text in the name |
 
 
@@ -183,13 +183,13 @@ await corsair.langflow.api.projects.get({ project_id: '6c5310da-c303-47ed-a77c-9
 
 `projects.import`
 
-Makes a new project from a file of projects.export, with its flows. They keep their ids, so flows that are on the server already are refused. Keys and passwords have to be added in Langflow.
+Makes a new project from a file of projects.export, with its flows and their code. A file with a flow that is public or offered to MCP clients, agents or webhooks is refused without keep_sharing. Flows keep their ids, so those that are on the server already are refused. Keys and passwords have to be added in Langflow.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.langflow.api.projects.import({
-	file: { base64: 'eyJmb2xkZXJfbmFtZSI6IlN1cHBvcnQiLCJmbG93cyI6W119', filename: 'project.json', contentType: 'application/json' },
+	file: { base64: 'eyJmb2xkZXJfbmFtZSI6IlN1cHBvcnQiLCJmbG93cyI6W3sibmFtZSI6IkVjaG8iLCJkYXRhIjp7Im5vZGVzIjpbXSwiZWRnZXMiOltdfX1dfQ==', filename: 'project.json', contentType: 'application/json' },
 });
 ```
 
@@ -197,7 +197,8 @@ await corsair.langflow.api.projects.import({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `file` | `string \| object` | Yes | A project file from projects.export |
+| `file` | `string \| object` | Yes | A project file from projects.export, or its JSON form with folder_name and flows |
+| `keep_sharing` | `boolean` | No | true lets flows of the file be public at once, or tools for MCP clients, agents for others and open to webhooks, as the file says. They can then run at your cost |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -227,7 +228,6 @@ string | {
 {
   name?: string | number | null,
   description?: string | number | null,
-  data?: Record<string, JsonValue> | null,
   is_component?: boolean | number | string | null,
   updated_at?: string | number | null,
   webhook?: boolean | number | string | null,

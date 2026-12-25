@@ -45,7 +45,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Makes a new private flow, empty or from what flows.export gives. It runs only when something starts it. Keys and passwords have to be added in Langflow.',
+			'Makes a new private flow, empty or from what flows.export gives. It runs only when something starts it. Components bring their Python code along, which then runs on the server and can read global variables. Keys and passwords have to be added in Langflow.',
 	},
 	'flows.get': {
 		method: 'GET',
@@ -84,7 +84,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Offers a flow as a tool to MCP clients, or takes it away. Clients that may use the project can then run it.',
+			'Offers a flow as a tool to MCP clients, or takes it away. Clients that reach the address of its project can then run it. On a server that signs everyone in by itself, that address can work without any key.',
 	},
 	'flows.delete': {
 		method: 'DELETE',
@@ -227,7 +227,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a whole chat for good, in every flow that has it. A session that is not there is no error.',
+			'Deletes a whole chat for good, in every flow that has it, and what memory bases kept from it. A session that is not there is no error.',
 	},
 	'flows.listTransactions': {
 		method: 'GET',
@@ -312,7 +312,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a project for good, with every flow in it and their chats and history.',
+			'Deletes a project for good, with its evaluations and every flow in it, also those of other people, and their chats and history.',
 	},
 	'projects.export': {
 		method: 'GET',
@@ -328,9 +328,9 @@ export const routes = {
 		path: '/api/v1/projects/upload/',
 		body: 'multipart',
 		files: ['file'],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Makes a new project from a file of projects.export, with its flows. They keep their ids, so flows that are on the server already are refused. Keys and passwords have to be added in Langflow.',
+			'Makes a new project from a file of projects.export, with its flows and their code. A file with a flow that is public or offered to MCP clients, agents or webhooks is refused without keep_sharing. Flows keep their ids, so those that are on the server already are refused. Keys and passwords have to be added in Langflow.',
 	},
 	'triggers.list': {
 		method: 'GET',
@@ -660,7 +660,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Runs a flow and waits for its answer. The flow can call models that cost money, send messages and change things elsewhere. Use runs.start for one that takes longer than two minutes.',
+			'Runs a flow and waits for its answer. The flow can call models that cost money, run code on the server, send messages and change things elsewhere. Use runs.start for one that takes longer than two minutes.',
 	},
 	'runs.start': {
 		method: 'POST',
@@ -669,7 +669,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Starts a flow and comes back at once with the id of the run, for runs.get. The flow can call models that cost money, send messages and change things elsewhere.',
+			'Starts a flow and comes back at once with the id of the run, for runs.get. The flow can call models that cost money, run code on the server, send messages and change things elsewhere.',
 	},
 	'runs.stop': {
 		method: 'POST',
