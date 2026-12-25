@@ -520,7 +520,7 @@ export const routes = {
 		path: '/v1/customer-v2/external/deleteCustomer',
 		query: ['businessId'],
 		description:
-			'Delete a contact for good. With businessIds it leaves only those locations. Without them it is gone from all locations. An empty list is refused.',
+			'Take a contact off some locations, or delete it. businessIds are the locations that lose the contact, and the others keep it. Without businessIds every location loses it, and it is deleted for good. An empty list is refused.',
 		riskLevel: 'destructive',
 		empty: true,
 		rename: { businessId: 'businessId' },
@@ -1413,6 +1413,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 		rename: { businessId: 'businessId' },
+		fromRead: { price: 'number', duration: 'number' },
 		noReply: true,
 	},
 	'googleServices.remove': {
@@ -1431,7 +1432,7 @@ export const routes = {
 		path: '/v1/google-services/services/location-mapping',
 		query: ['businessId'],
 		description:
-			'Choose which services belong to a Google category at a location. The change shows on every location that has the service.',
+			"Choose which services belong to a Google category at a location. Birdeye doesn't say whether a service you leave out loses the category, so read googleServices.listMapping first and send every service it should keep. The change shows on every location that has the service.",
 		riskLevel: 'destructive',
 		empty: true,
 		rename: { businessId: 'businessId' },
