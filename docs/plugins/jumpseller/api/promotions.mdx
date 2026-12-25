@@ -1,0 +1,601 @@
+---
+title: "Jumpseller API: Promotions"
+sidebarTitle: "Promotions"
+description: "Jumpseller API reference for Promotions: 5 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`promotions.create`
+
+Create a promotion. It is on at once unless enabled is false. The plan must be Pro or higher.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.promotions.create({
+	name: 'Summer Sale',
+	enabled: true,
+	discount_target: 'order',
+	type: 'percentage',
+	discount_amount_percent: 10,
+	buys_at_least: 'price',
+	condition_price: 50,
+	lasts: 'date',
+	begins_at: '2026-01-01',
+	expires_at: '2026-01-31',
+	coupons: [{ code: 'SUMMER10', usage_limit: 100 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the Promotion |
+| `enabled` | `boolean` | Yes | Whether the promotion is on at once. |
+| `discount_target` | `order \| shipping \| categories \| buy_x_get_y` | Yes | Where the promotion will be applied |
+| `buys_at_least` | `none \| price \| subtotal \| subtotal_exclude_selected \| qty \| single_item` | No | Controls the promotion's condition: price (amount of the order, or of each selected product in 'categories' promotions), subtotal (cart subtotal), subtotal_exclude_selected (cart subtotal without the selected products), qty (number of items, or of selected products in 'categories' promotions) or single_item (units of each selected product, 'categories' promotions) |
+| `condition_price` | `number` | No | Minimum amount to validate the promotion (requires buys_at_least 'price', 'subtotal' or 'subtotal_exclude_selected') |
+| `condition_qty` | `number` | No | Minimum quantity to validate the promotion (requires buys_at_least 'qty' or 'single_item') |
+| `quantity_x` | `number` | No | Number of sets of products_x needed to apply the promotion ('buy_x_get_y' promotions), or the maximum units of each product discounted (buys_at_least 'single_item', 0 for no maximum) |
+| `type` | `fix \| percentage` | No | Whether the discount is a fixed amount or a percentage. Any value other than fix is treated as percentage. |
+| `discount_amount_fix` | `number` | No | Fixed discount amount (requires type 'fix') |
+| `discount_amount_percent` | `number` | No | Percentage discount, 0 to 100 (requires type 'percentage') |
+| `lasts` | `none \| date \| max_times_used \| both` | No | Controls when the promotion expires |
+| `begins_at` | `string` | No | Start date, in the store's timezone (requires lasts 'date' or 'both', together with expires_at) |
+| `expires_at` | `string` | No | Expiration date, in the store's timezone (requires lasts 'date' or 'both', together with begins_at) |
+| `max_times_used` | `number` | No | Maximum amount of times the promotion can be used (requires lasts 'max_times_used' or 'both'; ignored when coupons are sent, use the coupon usage_limit) |
+| `cumulative` | `boolean` | No | True if the promotion can be combined with others. Jumpseller sets false when you give none. |
+| `customers` | `all \| loggedin \| categories \| nopurchases \| guests \| not_in_categories` | No | Customers the promotion applies to. Defaults to all. |
+| `categories` | `object[]` | No | Product Categories where the promotion will be applied ('categories' promotions) |
+| `categories_x` | `object[]` | No | Categories required to apply the promotion ('buy_x_get_y' promotions) |
+| `customer_categories` | `object[]` | No | Customer Categories the promotion applies to (requires customers 'categories' or 'not_in_categories') |
+| `products` | `object[]` | No | Products where the promotion will be applied ('categories' or 'buy_x_get_y' promotions) |
+| `products_x` | `object[]` | No | Products required to apply the promotion ('buy_x_get_y' promotions) |
+| `coupons` | `object[]` | No | Coupons associated to the promotion. |
+| `locations` | `object[]` | No | Places the promotion applies in (requires discount_target param - shipping). Leave it out, or send an empty list, for a promotion without location restriction. It replaces the countries, regions and municipalities lists: those are deprecated, still accepted in requests that do not send locations, and still returned for now. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="categories_x full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="customer_categories full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="products_x full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="coupons full type">
+
+```text
+{
+  id?: string | number,
+  code?: string,
+  usage_limit?: number,
+  customer_limit?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  country: string,
+  region?: string,
+  municipality?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="promotion full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  enabled?: boolean | number | string | null,
+  discount_target?: string | number | null,
+  type?: string | number | null,
+  buys_at_least?: string | number | null,
+  condition_price?: number | string | null,
+  condition_qty?: number | string | null,
+  quantity_x?: number | string | null,
+  discount_amount_fix?: number | string | null,
+  discount_amount_percent?: number | string | null,
+  begins_at?: string | number | null,
+  expires_at?: string | number | null,
+  times_used?: number | string | null,
+  max_times_used?: number | string | null,
+  cumulative?: boolean | number | string | null,
+  customers?: string | number | null,
+  code?: string | number | null,
+  coupons?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    usage_limit?: number | string | null,
+    times_used?: number | string | null
+  }[] | null,
+  categories?: {
+    id?: string | number | null
+  }[] | null,
+  categories_x?: {
+    id?: string | number | null
+  }[] | null,
+  customer_categories?: {
+    id?: string | number | null
+  }[] | null,
+  products?: {
+    id?: string | number | null
+  }[] | null,
+  products_x?: {
+    id?: string | number | null
+  }[] | null,
+  countries?: (string | number)[] | null,
+  regions?: (string | number)[] | null,
+  municipalities?: (string | number)[] | null,
+  locations?: {
+    country?: string | number | null,
+    region?: string | number | null,
+    municipality?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`promotions.delete`
+
+Delete a promotion with its coupons.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.promotions.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Promotion |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`promotions.get`
+
+Get one promotion with its coupons. The plan must be Pro or higher.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.promotions.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Promotion |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="promotion full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  enabled?: boolean | number | string | null,
+  discount_target?: string | number | null,
+  type?: string | number | null,
+  buys_at_least?: string | number | null,
+  condition_price?: number | string | null,
+  condition_qty?: number | string | null,
+  quantity_x?: number | string | null,
+  discount_amount_fix?: number | string | null,
+  discount_amount_percent?: number | string | null,
+  begins_at?: string | number | null,
+  expires_at?: string | number | null,
+  times_used?: number | string | null,
+  max_times_used?: number | string | null,
+  cumulative?: boolean | number | string | null,
+  customers?: string | number | null,
+  code?: string | number | null,
+  coupons?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    usage_limit?: number | string | null,
+    times_used?: number | string | null
+  }[] | null,
+  categories?: {
+    id?: string | number | null
+  }[] | null,
+  categories_x?: {
+    id?: string | number | null
+  }[] | null,
+  customer_categories?: {
+    id?: string | number | null
+  }[] | null,
+  products?: {
+    id?: string | number | null
+  }[] | null,
+  products_x?: {
+    id?: string | number | null
+  }[] | null,
+  countries?: (string | number)[] | null,
+  regions?: (string | number)[] | null,
+  municipalities?: (string | number)[] | null,
+  locations?: {
+    country?: string | number | null,
+    region?: string | number | null,
+    municipality?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`promotions.list`
+
+List promotions with their coupons. The plan must be Pro or higher.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.promotions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  promotion?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    status?: string | number | null,
+    enabled?: boolean | number | string | null,
+    discount_target?: string | number | null,
+    type?: string | number | null,
+    buys_at_least?: string | number | null,
+    condition_price?: number | string | null,
+    condition_qty?: number | string | null,
+    quantity_x?: number | string | null,
+    discount_amount_fix?: number | string | null,
+    discount_amount_percent?: number | string | null,
+    begins_at?: string | number | null,
+    expires_at?: string | number | null,
+    times_used?: number | string | null,
+    max_times_used?: number | string | null,
+    cumulative?: boolean | number | string | null,
+    customers?: string | number | null,
+    code?: string | number | null,
+    coupons?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      usage_limit?: number | string | null,
+      times_used?: number | string | null
+    }[] | null,
+    categories?: {
+      id?: string | number | null
+    }[] | null,
+    categories_x?: {
+      id?: string | number | null
+    }[] | null,
+    customer_categories?: {
+      id?: string | number | null
+    }[] | null,
+    products?: {
+      id?: string | number | null
+    }[] | null,
+    products_x?: {
+      id?: string | number | null
+    }[] | null,
+    countries?: (string | number)[] | null,
+    regions?: (string | number)[] | null,
+    municipalities?: (string | number)[] | null,
+    locations?: {
+      country?: string | number | null,
+      region?: string | number | null,
+      municipality?: string | number | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`promotions.replace`
+
+Change a promotion. Jumpseller removes all coupons and clears the products, categories, condition and use limit that are not sent, so this call asks for each of them: read the promotion first and send back what should stay. promotions.get does not show lasts, or the customer_limit of a coupon.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.promotions.replace({
+	id: 25,
+	name: 'Summer Sale',
+	discount_target: 'order',
+	buys_at_least: 'none',
+	lasts: 'none',
+	categories: [],
+	categories_x: [],
+	customer_categories: [],
+	products: [],
+	products_x: [],
+	coupons: [{ code: 'SUMMER10', usage_limit: 100 }],
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Promotion |
+| `name` | `string` | Yes | Name of the Promotion |
+| `enabled` | `boolean` | No | Set to false to temporarily disable the promotion |
+| `discount_target` | `order \| shipping \| categories \| buy_x_get_y` | Yes | Where the promotion will be applied |
+| `buys_at_least` | `none \| price \| subtotal \| subtotal_exclude_selected \| qty \| single_item` | Yes | Controls the promotion's condition: price (amount of the order, or of each selected product in 'categories' promotions), subtotal (cart subtotal), subtotal_exclude_selected (cart subtotal without the selected products), qty (number of items, or of selected products in 'categories' promotions) or single_item (units of each selected product, 'categories' promotions) Give the one the promotion has: without it the… |
+| `condition_price` | `number` | No | Minimum amount to validate the promotion (requires buys_at_least 'price', 'subtotal' or 'subtotal_exclude_selected') |
+| `condition_qty` | `number` | No | Minimum quantity to validate the promotion (requires buys_at_least 'qty' or 'single_item') |
+| `quantity_x` | `number` | No | Number of sets of products_x needed to apply the promotion ('buy_x_get_y' promotions), or the maximum units of each product discounted (buys_at_least 'single_item', 0 for no maximum) |
+| `type` | `fix \| percentage` | No | Whether the discount is a fixed amount or a percentage. Any value other than fix is treated as percentage. |
+| `discount_amount_fix` | `number` | No | Fixed discount amount (requires type 'fix') |
+| `discount_amount_percent` | `number` | No | Percentage discount, 0 to 100 (requires type 'percentage') |
+| `lasts` | `none \| date \| max_times_used \| both` | Yes | Controls when the promotion expires |
+| `begins_at` | `string` | No | Start date, in the store's timezone (requires lasts 'date' or 'both', together with expires_at) |
+| `expires_at` | `string` | No | Expiration date, in the store's timezone (requires lasts 'date' or 'both', together with begins_at) |
+| `max_times_used` | `number` | No | Maximum amount of times the promotion can be used (requires lasts 'max_times_used' or 'both'; ignored when coupons are sent, use the coupon usage_limit) |
+| `cumulative` | `boolean` | No | True if the promotion can be combined with others |
+| `customers` | `all \| loggedin \| categories \| nopurchases \| guests \| not_in_categories` | No | Customers the promotion applies to. Defaults to all. |
+| `categories` | `object[]` | Yes | The whole new list of categories, or an empty list. |
+| `categories_x` | `object[]` | Yes | The whole new list of categories to buy from, or an empty list. |
+| `customer_categories` | `object[]` | Yes | The whole new list of customer categories, or an empty list. |
+| `products` | `object[]` | Yes | The whole new list of products, or an empty list. |
+| `products_x` | `object[]` | Yes | The whole new list of products to buy, or an empty list. |
+| `coupons` | `object[]` | Yes | The whole new list of coupons, or an empty list. Give the id of each coupon that stays: the others are removed. |
+| `locations` | `object[]` | No | Places the promotion applies in (requires discount_target param - shipping). Leave it out, or send an empty list, for a promotion without location restriction. It replaces the countries, regions and municipalities lists: those are deprecated, still accepted in requests that do not send locations, and still returned for now. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="categories_x full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="customer_categories full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="products_x full type">
+
+```text
+{
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="coupons full type">
+
+```text
+{
+  id?: string | number,
+  code?: string,
+  usage_limit?: number,
+  customer_limit?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  country: string,
+  region?: string,
+  municipality?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="promotion full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  enabled?: boolean | number | string | null,
+  discount_target?: string | number | null,
+  type?: string | number | null,
+  buys_at_least?: string | number | null,
+  condition_price?: number | string | null,
+  condition_qty?: number | string | null,
+  quantity_x?: number | string | null,
+  discount_amount_fix?: number | string | null,
+  discount_amount_percent?: number | string | null,
+  begins_at?: string | number | null,
+  expires_at?: string | number | null,
+  times_used?: number | string | null,
+  max_times_used?: number | string | null,
+  cumulative?: boolean | number | string | null,
+  customers?: string | number | null,
+  code?: string | number | null,
+  coupons?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    usage_limit?: number | string | null,
+    times_used?: number | string | null
+  }[] | null,
+  categories?: {
+    id?: string | number | null
+  }[] | null,
+  categories_x?: {
+    id?: string | number | null
+  }[] | null,
+  customer_categories?: {
+    id?: string | number | null
+  }[] | null,
+  products?: {
+    id?: string | number | null
+  }[] | null,
+  products_x?: {
+    id?: string | number | null
+  }[] | null,
+  countries?: (string | number)[] | null,
+  regions?: (string | number)[] | null,
+  municipalities?: (string | number)[] | null,
+  locations?: {
+    country?: string | number | null,
+    region?: string | number | null,
+    municipality?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,181 @@
+---
+title: "Jumpseller plugin"
+sidebarTitle: "Overview"
+description: "Run a Jumpseller store: products, variants, stock, categories, orders, shipments, appointments, customers, price lists, promotions, pages, menus, taxes and shipping."
+---
+
+Use **Jumpseller** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In the Jumpseller Admin Panel, open Account &gt; Preferences. The card API and MCP shows your login. Click Show token and confirm your password to see the auth token. The token can do what that account can do in the store.
+
+Start with products.list, orders.list or customers.list. Lists return 50 records a page, or up to 100 with limit: ask for the next page until one is not full.
+
+What customers see at once needs approval: prices, stock, visibility, categories, menus, published pages, promotions. products.createHidden and pages.createDraft make something nobody sees yet.
+
+A new order status emails the customer. orders.getLinks gives the checkout and cart recovery links of an order, which other reads hide.
+
+Money is in the currency of the store, in whole units: 19.9 is 19.90. Times are in the timezone of the store.
+
+Events are signed. Corsair sets up one webhook for each of 19 events. Events carry ids: read the record for the rest. Only a contact message comes whole, because the API cannot read it later.
+
+[Jumpseller API reference](https://jumpseller.com/support/api/)
+
+**What you get:**
+
+- 203 typed API operations
+- 19 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/jumpseller better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/jumpseller better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/jumpseller better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/jumpseller better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { jumpseller } from '@corsair-dev/jumpseller';
+
+export const corsair = createCorsair({
+	plugins: [
+		jumpseller({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Jumpseller credentials for the selected tenant and account. Supply `api_key`, `login`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+jumpseller({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for jumpseller. Until both are enabled, use your own OAuth app or a login and auth token.
+
+```ts
+jumpseller({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Create an app in the Jumpseller Partners portal (https://partners.jumpseller.com), and give it the scopes of the operations you need and the redirect address you use. Until Jumpseller approves the app, only your own store can install it.
+
+```ts
+jumpseller({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'jumpseller',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find the paid orders of a week**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jumpseller.api.orders.search({ status_filters: 'paid', dateFilter: 'last7days', limit: 20 });
+```
+
+
+**Prepare a product nobody sees yet**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jumpseller.api.products.createHidden({ name: 'Linen shirt', price: 39.9, description: 'Light shirt for summer.' });
+```
+
+
+See the full list on the [API](/plugins/jumpseller/api) page.
+
+## Webhooks
+
+This plugin registers **19** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/jumpseller/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/jumpseller/api">
+    Every `jumpseller.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/jumpseller/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

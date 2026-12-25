@@ -1,0 +1,379 @@
+---
+title: "Jumpseller API: Customer Categories"
+sidebarTitle: "Customer Categories"
+description: "Jumpseller API reference for Customer Categories: 8 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCustomers
+
+`customerCategories.addCustomers`
+
+Put customers in a category, by id or email address. They can get other prices and promotions by it. Those who are in it already, or are not found, are ignored without a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.customerCategories.addCustomers({
+	customer_category_id: 25,
+	customers: [{ id: 123, email: 'customer@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_category_id` | `string \| number` | Yes | Id of the CustomerCategory |
+| `customers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  id?: string | number,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`customerCategories.create`
+
+Create a customer category.
+
+**Risk:** `write`
+
+```ts
+await corsair.jumpseller.api.customerCategories.create({ name: 'My Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the CustomerCategory |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer_category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customerCategories.delete`
+
+Delete a customer category. Price lists and promotions can be tied to it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.customerCategories.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the CustomerCategory |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`customerCategories.get`
+
+Get one customer category.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.customerCategories.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the CustomerCategory |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer_category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerCategories.list`
+
+List customer categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.customerCategories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customer_category?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCustomers
+
+`customerCategories.listCustomers`
+
+List the customers in a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.customerCategories.listCustomers({ customer_category_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_category_id` | `string \| number` | Yes | Id of the CustomerCategory |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_prefix?: string | number | null,
+    fullname?: string | number | null,
+    status?: string | number | null,
+    accepts_marketing?: boolean | number | string | null,
+    accepted_marketing_at?: string | number | null,
+    cancelled_marketing_at?: string | number | null,
+    unconfirmed_email?: string | number | null,
+    shipping_addresses?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null,
+      region?: string | number | null,
+      region_iso?: string | number | null,
+      country?: string | number | null,
+      taxid?: string | number | null,
+      default?: boolean | number | string | null
+    }[] | null,
+    billing_addresses?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null,
+      region?: string | number | null,
+      region_iso?: string | number | null,
+      country?: string | number | null,
+      taxid?: string | number | null,
+      default?: boolean | number | string | null
+    }[] | null,
+    customer_categories?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null
+    }[] | null,
+    customer_additional_fields?: {
+      id?: string | number | null,
+      label?: string | number | null,
+      value?: string | number | null,
+      area?: string | number | null,
+      customer_id?: string | number | null,
+      checkout_custom_field_id?: string | number | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeCustomer
+
+`customerCategories.removeCustomer`
+
+Take a customer out of a category. They can lose its prices and promotions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.customerCategories.removeCustomer({ customer_category_id: 25, customer_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_category_id` | `string \| number` | Yes | Id of the CustomerCategory |
+| `customer_id` | `string \| number` | Yes | Id of the Customer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## rename
+
+`customerCategories.rename`
+
+Rename a customer category.
+
+**Risk:** `write`
+
+```ts
+await corsair.jumpseller.api.customerCategories.rename({ id: 25, name: 'My Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the CustomerCategory |
+| `name` | `string` | Yes | Name of the CustomerCategory |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer_category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

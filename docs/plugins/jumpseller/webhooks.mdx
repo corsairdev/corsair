@@ -1,0 +1,1200 @@
+---
+title: "Jumpseller webhooks"
+sidebarTitle: "Webhooks"
+description: "Jumpseller incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Jumpseller plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/jumpseller/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `contact`
+  - `received` (`contact.received`)
+- `customer`
+  - `created` (`customer.created`)
+  - `deleted` (`customer.deleted`)
+  - `updated` (`customer.updated`)
+- `order`
+  - `abandoned` (`order.abandoned`)
+  - `canceled` (`order.canceled`)
+  - `inPreparation` (`order.inPreparation`)
+  - `paid` (`order.paid`)
+  - `pending` (`order.pending`)
+  - `readyForPickup` (`order.readyForPickup`)
+  - `shipped` (`order.shipped`)
+  - `updated` (`order.updated`)
+- `product`
+  - `created` (`product.created`)
+  - `deleted` (`product.deleted`)
+  - `stockUpdated` (`product.stockUpdated`)
+  - `updated` (`product.updated`)
+- `subscription`
+  - `canceled` (`subscription.canceled`)
+  - `created` (`subscription.created`)
+  - `updated` (`subscription.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Contact
+
+### Received
+
+`contact.received`
+
+Someone sent a message with the contact form of the store. contact holds it, because the API has no way to read it later.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `contact` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        contact: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Customer
+
+### Created
+
+`customer.created`
+
+A customer was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer_created` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        customer: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`customer.deleted`
+
+A customer was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        customer: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`customer.updated`
+
+The details of a customer changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer_updated` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        customer: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Order
+
+### Abandoned
+
+`order.abandoned`
+
+A customer left the checkout without an order.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_abandoned` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        order: {
+            abandoned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Canceled
+
+`order.canceled`
+
+An order was canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_canceled` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        order: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### In Preparation
+
+`order.inPreparation`
+
+An order is being prepared.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_in_preparation` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        order: {
+            inPreparation: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paid
+
+`order.paid`
+
+The payment of an order was confirmed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_paid` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        order: {
+            paid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending
+
+`order.pending`
+
+An order was placed and waits for its payment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_pending_payment` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        order: {
+            pending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ready For Pickup
+
+`order.readyForPickup`
+
+An order is ready for pickup.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_pickup_available` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        order: {
+            readyForPickup: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipped
+
+`order.shipped`
+
+An order was shipped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_shipped` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        order: {
+            shipped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`order.updated`
+
+An order changed. It also comes with each of the other order events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_updated` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        order: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Product
+
+### Created
+
+`product.created`
+
+A product was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `product_created` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        product: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`product.deleted`
+
+A product was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `product_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        product: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stock Updated
+
+`product.stockUpdated`
+
+The stock of a product changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `product_stock_updated` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        product: {
+            stockUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`product.updated`
+
+A product, its options or its variants changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `product_updated` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        product: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Canceled
+
+`subscription.canceled`
+
+A product subscription was canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_canceled` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        subscription: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`subscription.created`
+
+A customer started a product subscription.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_created` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        subscription: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`subscription.updated`
+
+A product subscription changed, such as its next order date.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_updated` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `store` | `string` | No | — |
+| `id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `contact` | `Record<string, JsonValue>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_updated | order_pending_payment | order_paid | order_shipped | order_canceled | order_abandoned | order_pickup_available | order_in_preparation | product_created | product_updated | product_deleted | product_stock_updated | customer_created | customer_updated | customer_deleted | subscription_created | subscription_updated | subscription_canceled | contact,
+  deliveryId: string,
+  store?: string,
+  id?: string,
+  status?: string,
+  customerId?: string,
+  productId?: string,
+  contact?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jumpseller({
+    webhookHooks: {
+        subscription: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

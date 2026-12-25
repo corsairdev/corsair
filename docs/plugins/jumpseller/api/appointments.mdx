@@ -1,0 +1,211 @@
+---
+title: "Jumpseller API: Appointments"
+sidebarTitle: "Appointments"
+description: "Jumpseller API reference for Appointments: 3 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`appointments.get`
+
+Get one appointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.appointments.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the appointment. |
+| `fields` | `string` | No | Comma-separated appointment fields to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="appointment full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  name?: string | number | null,
+  duration?: number | string | null,
+  store_timezone?: string | number | null,
+  timeslot?: {
+    start_date?: string | number | null,
+    start_time?: string | number | null,
+    end_date?: string | number | null,
+    end_time?: string | number | null,
+    duration?: number | string | null,
+    timezone?: string | number | null
+  } | null,
+  product_id?: string | number | null,
+  product_name?: string | number | null,
+  customer_id?: string | number | null,
+  customer_name?: string | number | null,
+  customer_email?: string | number | null,
+  order_product_id?: string | number | null,
+  order_id?: string | number | null,
+  order_number?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+List appointments, latest first, or filter them by status, product, customer and date.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.appointments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `fields` | `string` | No | Comma-separated appointment fields to include in each response. |
+| `status` | `created \| voided \| canceled \| pending \| booked \| completed \| requested \| accepted \| rejected \| expired` | No | Filter by appointment status. Use requested to list the booking requests waiting for your approval. |
+| `product_id` | `string \| number` | No | Filter by appointment product id. |
+| `customer_id` | `string \| number` | No | Filter by customer id. |
+| `start_date` | `string` | No | Inclusive lower boundary for the appointment start date. |
+| `end_date` | `string` | No | Inclusive upper boundary for the appointment start date. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  appointment?: {
+    id?: string | number | null,
+    status?: string | number | null,
+    status_name?: string | number | null,
+    name?: string | number | null,
+    duration?: number | string | null,
+    store_timezone?: string | number | null,
+    timeslot?: {
+      start_date?: string | number | null,
+      start_time?: string | number | null,
+      end_date?: string | number | null,
+      end_time?: string | number | null,
+      duration?: number | string | null,
+      timezone?: string | number | null
+    } | null,
+    product_id?: string | number | null,
+    product_name?: string | number | null,
+    customer_id?: string | number | null,
+    customer_name?: string | number | null,
+    customer_email?: string | number | null,
+    order_product_id?: string | number | null,
+    order_id?: string | number | null,
+    order_number?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`appointments.update`
+
+Confirm, cancel, complete or move an appointment, or answer a booking request. accepted emails the customer a link to pay, and rejected cancels the order. A new time needs an appointment that is booked, or becomes booked with this call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.appointments.update({ id: 25, start_time: '2026-08-26 18:49', end_time: '2026-08-26 19:16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the appointment. |
+| `status` | `booked \| canceled \| completed \| accepted \| rejected` | No | Appointment status. accepted and rejected decide a booking request (status requested) for the whole order: accepting emails the customer a link to pay, rejecting cancels the order. |
+| `start_time` | `string` | No | Appointment start date and time in the store timezone. |
+| `end_time` | `string` | No | Appointment end date and time in the store timezone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="appointment full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  name?: string | number | null,
+  duration?: number | string | null,
+  store_timezone?: string | number | null,
+  timeslot?: {
+    start_date?: string | number | null,
+    start_time?: string | number | null,
+    end_date?: string | number | null,
+    end_time?: string | number | null,
+    duration?: number | string | null,
+    timezone?: string | number | null
+  } | null,
+  product_id?: string | number | null,
+  product_name?: string | number | null,
+  customer_id?: string | number | null,
+  customer_name?: string | number | null,
+  customer_email?: string | number | null,
+  order_product_id?: string | number | null,
+  order_id?: string | number | null,
+  order_number?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

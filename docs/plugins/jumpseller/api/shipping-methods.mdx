@@ -1,0 +1,453 @@
+---
+title: "Jumpseller API: Shipping Methods"
+sidebarTitle: "Shipping Methods"
+description: "Jumpseller API reference for Shipping Methods: 5 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shippingMethods.create`
+
+Add a shipping method to the checkout: external asks your address for rates, tables uses the rates you give.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.shippingMethods.create({
+	type: 'external',
+	name: 'My Carrier',
+	callback_url: 'https://example.com/rates',
+	fetch_services_url: 'https://example.com/services',
+	token: 'secret-token',
+	state: '12',
+	city: 'Santiago',
+	postal: '8320000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `external \| tables` | Yes | Only used on create. Defaults to external. |
+| `name` | `string` | Yes | Name of the Shipping Method |
+| `callback_url` | `string` | No | URL that receives shipping data and returns rates |
+| `fetch_services_url` | `string` | No | URL that returns available shipping services |
+| `token` | `string` | No | Token sent to your URLs to authenticate the requests |
+| `state` | `string` | No | Origin state/region code |
+| `city` | `string` | No | Origin city or municipality |
+| `postal` | `string` | No | Origin postal/zip code (required for countries that use postal codes) |
+| `services` | `object[]` | No | Update only: services to enable, as returned in services |
+| `enabled` | `boolean` | No | Update only: enable or disable the Shipping Method |
+| `tables` | `object[]` | No | Shipping tables. Required on create; on update, replaces all tables. |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  service_code?: string,
+  name?: string,
+  enabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="tables full type">
+
+```text
+{
+  basedon?: weight | price | items | radius,
+  address?: number,
+  values?: {
+    amount?: number,
+    price?: number
+  }[],
+  locations?: {
+    country?: string,
+    region?: string,
+    region_iso?: string,
+    municipality?: string,
+    postal_code_range_start?: string,
+    postal_code_range_end?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_method` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shipping_method full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  enabled?: boolean | number | string | null,
+  free_shipping?: boolean | number | string | null,
+  free_shipping_minimum_purchase?: number | string | null,
+  fee?: {
+    type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  callback_url?: string | number | null,
+  fetch_services_url?: string | number | null,
+  token?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  postal?: string | number | null,
+  services?: {
+    id?: string | number | null,
+    service_name?: string | number | null,
+    service_code?: string | number | null,
+    name?: string | number | null,
+    enabled?: boolean | number | string | null,
+    original_service_name?: string | number | null
+  }[] | null,
+  tables?: {
+    basedon?: string | number | null,
+    values?: {
+      amount?: number | string | null,
+      price?: number | string | null
+    }[] | null,
+    locations?: {
+      country?: string | number | null,
+      region?: string | number | null,
+      region_iso?: string | number | null,
+      municipality?: string | number | null,
+      postal_code_range_start?: string | number | null,
+      postal_code_range_end?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shippingMethods.delete`
+
+Delete a shipping method. Customers can no longer choose it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.shippingMethods.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Shipping Method |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`shippingMethods.get`
+
+Get one shipping method. Of its addresses only the server is shown, and its token is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.shippingMethods.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Shipping Method |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_method` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shipping_method full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  enabled?: boolean | number | string | null,
+  free_shipping?: boolean | number | string | null,
+  free_shipping_minimum_purchase?: number | string | null,
+  fee?: {
+    type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  callback_url?: string | number | null,
+  fetch_services_url?: string | number | null,
+  token?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  postal?: string | number | null,
+  services?: {
+    id?: string | number | null,
+    service_name?: string | number | null,
+    service_code?: string | number | null,
+    name?: string | number | null,
+    enabled?: boolean | number | string | null,
+    original_service_name?: string | number | null
+  }[] | null,
+  tables?: {
+    basedon?: string | number | null,
+    values?: {
+      amount?: number | string | null,
+      price?: number | string | null
+    }[] | null,
+    locations?: {
+      country?: string | number | null,
+      region?: string | number | null,
+      region_iso?: string | number | null,
+      municipality?: string | number | null,
+      postal_code_range_start?: string | number | null,
+      postal_code_range_end?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shippingMethods.list`
+
+List shipping methods with their tables or services. Of their addresses only the server is shown, and their tokens are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.shippingMethods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | Only return enabled (true) or disabled (false) Shipping Methods |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shipping_method?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    enabled?: boolean | number | string | null,
+    free_shipping?: boolean | number | string | null,
+    free_shipping_minimum_purchase?: number | string | null,
+    fee?: {
+      type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    callback_url?: string | number | null,
+    fetch_services_url?: string | number | null,
+    token?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    services?: {
+      id?: string | number | null,
+      service_name?: string | number | null,
+      service_code?: string | number | null,
+      name?: string | number | null,
+      enabled?: boolean | number | string | null,
+      original_service_name?: string | number | null
+    }[] | null,
+    tables?: {
+      basedon?: string | number | null,
+      values?: {
+        amount?: number | string | null,
+        price?: number | string | null
+      }[] | null,
+      locations?: {
+        country?: string | number | null,
+        region?: string | number | null,
+        region_iso?: string | number | null,
+        municipality?: string | number | null,
+        postal_code_range_start?: string | number | null,
+        postal_code_range_end?: string | number | null
+      }[] | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`shippingMethods.update`
+
+Change a shipping method of the kind external or tables. It decides what customers pay for shipping. tables replaces every table.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.shippingMethods.update({ id: 25, name: 'My Carrier', callback_url: 'https://example.com/rates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Shipping Method |
+| `name` | `string` | No | Name of the Shipping Method |
+| `callback_url` | `string` | No | URL that receives shipping data and returns rates |
+| `fetch_services_url` | `string` | No | URL that returns available shipping services |
+| `token` | `string` | No | Token sent to your URLs to authenticate the requests |
+| `state` | `string` | No | Origin state/region code |
+| `city` | `string` | No | Origin city or municipality |
+| `postal` | `string` | No | Origin postal/zip code (required for countries that use postal codes) |
+| `services` | `object[]` | No | Update only: services to enable, as returned in services |
+| `enabled` | `boolean` | No | Update only: enable or disable the Shipping Method |
+| `tables` | `object[]` | No | Shipping tables. Required on create; on update, replaces all tables. |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  service_code?: string,
+  name?: string,
+  enabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="tables full type">
+
+```text
+{
+  basedon?: weight | price | items | radius,
+  address?: number,
+  values?: {
+    amount?: number,
+    price?: number
+  }[],
+  locations?: {
+    country?: string,
+    region?: string,
+    region_iso?: string,
+    municipality?: string,
+    postal_code_range_start?: string,
+    postal_code_range_end?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_method` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shipping_method full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  enabled?: boolean | number | string | null,
+  free_shipping?: boolean | number | string | null,
+  free_shipping_minimum_purchase?: number | string | null,
+  fee?: {
+    type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  callback_url?: string | number | null,
+  fetch_services_url?: string | number | null,
+  token?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null,
+  postal?: string | number | null,
+  services?: {
+    id?: string | number | null,
+    service_name?: string | number | null,
+    service_code?: string | number | null,
+    name?: string | number | null,
+    enabled?: boolean | number | string | null,
+    original_service_name?: string | number | null
+  }[] | null,
+  tables?: {
+    basedon?: string | number | null,
+    values?: {
+      amount?: number | string | null,
+      price?: number | string | null
+    }[] | null,
+    locations?: {
+      country?: string | number | null,
+      region?: string | number | null,
+      region_iso?: string | number | null,
+      municipality?: string | number | null,
+      postal_code_range_start?: string | number | null,
+      postal_code_range_end?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

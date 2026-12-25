@@ -1,0 +1,230 @@
+---
+title: "Jumpseller API: Documents"
+sidebarTitle: "Documents"
+description: "Jumpseller API reference for Documents: 5 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`documents.create`
+
+Add an invoice, credit note, receipt or other document to an order, by its address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.documents.create({
+	order_id: 25,
+	document_type: 1,
+	external_id: 'F-1001',
+	public_id: 'F-1001',
+	url: 'https://example.com/invoices/F-1001.pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | Yes | Id of the Order |
+| `document_type` | `0 \| 1 \| 2 \| 3` | Yes | Type of Document: 0 credit note, 1 invoice, 2 document, 3 receipt. The name (e.g. invoice) is also accepted; any other value returns 400. |
+| `external_id` | `string \| number` | Yes | Document ID on the external service |
+| `public_id` | `string \| number` | Yes | Human recognizable document ID |
+| `url` | `string` | Yes | Document url (http or https) |
+| `app_code` | `string` | No | Code of an app installed in the store to link the Document to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_document` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order_document full type">
+
+```text
+{
+  document_type?: string | number | null,
+  external_id?: string | number | null,
+  public_id?: string | number | null,
+  url?: string | number | null,
+  order_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Delete a document from an order.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.documents.delete({ order_id: 25, document_public_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | Yes | Id of the Order |
+| `document_public_id` | `string \| number` | Yes | The public_id the document has now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List the documents of all orders, such as invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  document_type?: string | number | null,
+  external_id?: string | number | null,
+  public_id?: string | number | null,
+  url?: string | number | null,
+  order_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByOrder
+
+`documents.listByOrder`
+
+List the documents of one order.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.documents.listByOrder({ order_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | Yes | Id of the Order |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  document_type?: string | number | null,
+  external_id?: string | number | null,
+  public_id?: string | number | null,
+  url?: string | number | null,
+  order_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`documents.update`
+
+Change a document of an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.documents.update({ order_id: 25, document_public_id: 'abc123', url: 'https://example.com/invoices/F-1001-v2.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | Yes | Id of the Order |
+| `document_public_id` | `string \| number` | Yes | The public_id the document has now. |
+| `document_type` | `0 \| 1 \| 2 \| 3` | No | Type of Document: 0 credit note, 1 invoice, 2 document, 3 receipt. The name (e.g. invoice) is also accepted; any other value returns 400. |
+| `external_id` | `string \| number` | No | Document ID on the external service |
+| `public_id` | `string \| number` | No | Human recognizable document ID |
+| `url` | `string` | No | Document url (http or https) |
+| `app_code` | `string` | No | Code of an app installed in the store to link the Document to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_document` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order_document full type">
+
+```text
+{
+  document_type?: string | number | null,
+  external_id?: string | number | null,
+  public_id?: string | number | null,
+  url?: string | number | null,
+  order_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,352 @@
+---
+title: "Jumpseller API: Locations"
+sidebarTitle: "Locations"
+description: "Jumpseller API reference for Locations: 5 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Add a location, such as a shop or warehouse. As a pickup point customers can choose it, and as a stock origin its stock is sold.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.locations.create({
+	name: 'Main Store',
+	email: 'store@example.com',
+	main: true,
+	pickup_point: true,
+	address: 'Av. Example 123',
+	city: 'Santiago',
+	country: 'CL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the location |
+| `email` | `string` | Yes | Email for the location |
+| `main` | `boolean` | Yes | Is the main location |
+| `pickup_point` | `boolean` | Yes | Is a pickup point |
+| `is_stock_origin` | `boolean` | No | Is a stock origin |
+| `address` | `string` | Yes | Street address of the Location |
+| `complement` | `string` | No | Address complement |
+| `city` | `string` | Yes | City of the Location |
+| `postal` | `string` | No | Postal code of the Location |
+| `country` | `string` | Yes | Country code of the Location (ISO 3166-1 alpha-2) |
+| `region` | `string` | No | FIPS region code of the Location (see http://www.geonames.org/countries/). Deprecated: send region_iso. Ignored when region_iso is sent. |
+| `region_iso` | `string` | No | ISO 3166-2 region code of the Location, without the country prefix (e.g. 11 for Lisbon in Portugal). |
+| `municipality` | `string` | No | Municipality code of the Location |
+| `latitude` | `number` | No | Latitude of the Location |
+| `longitude` | `number` | No | Longitude of the Location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  active?: boolean | number | string | null,
+  main?: boolean | number | string | null,
+  pickup_point?: boolean | number | string | null,
+  is_stock_origin?: boolean | number | string | null,
+  location_address?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    country?: string | number | null,
+    region?: string | number | null,
+    region_iso?: string | number | null,
+    type?: string | number | null,
+    taxid?: string | number | null,
+    taxid_type?: string | number | null,
+    default?: boolean | number | string | null,
+    municipality?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`locations.delete`
+
+Delete a location. Its stock moves to the other stock origins, after this call has answered.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.locations.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`locations.get`
+
+Get one location.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.locations.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  active?: boolean | number | string | null,
+  main?: boolean | number | string | null,
+  pickup_point?: boolean | number | string | null,
+  is_stock_origin?: boolean | number | string | null,
+  location_address?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    country?: string | number | null,
+    region?: string | number | null,
+    region_iso?: string | number | null,
+    type?: string | number | null,
+    taxid?: string | number | null,
+    taxid_type?: string | number | null,
+    default?: boolean | number | string | null,
+    municipality?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`locations.list`
+
+List the locations of the store.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.locations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  location?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    active?: boolean | number | string | null,
+    main?: boolean | number | string | null,
+    pickup_point?: boolean | number | string | null,
+    is_stock_origin?: boolean | number | string | null,
+    location_address?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      country?: string | number | null,
+      region?: string | number | null,
+      region_iso?: string | number | null,
+      type?: string | number | null,
+      taxid?: string | number | null,
+      taxid_type?: string | number | null,
+      default?: boolean | number | string | null,
+      municipality?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`locations.replace`
+
+Replace the details of a location. Everything but is_stock_origin, latitude and longitude is overwritten, so send all of it. locations.get does not show description and instructions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.locations.replace({
+	id: 25,
+	name: 'Main Store',
+	email: 'store@example.com',
+	description: '',
+	instructions: '',
+	pickup_point: true,
+	address: 'Av. Example 123',
+	city: 'Santiago',
+	country: 'CL',
+	is_stock_origin: true,
+	region: '12',
+	postal: '8320000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the location |
+| `name` | `string` | Yes | Name of the location |
+| `email` | `string` | Yes | Email for the location |
+| `description` | `string` | Yes | Text about the location. An empty text clears it. |
+| `instructions` | `string` | Yes | Instructions for the location, such as for pickup. An empty text clears them. |
+| `pickup_point` | `boolean` | Yes | Is a pickup point |
+| `is_stock_origin` | `boolean` | No | Is a stock origin. Kept as is when omitted. |
+| `address` | `string` | Yes | Street address of the Location |
+| `complement` | `string` | No | Address complement |
+| `city` | `string` | Yes | City of the Location |
+| `postal` | `string` | No | Postal code of the Location |
+| `country` | `string` | Yes | Country code of the Location (ISO 3166-1 alpha-2) |
+| `region` | `string` | No | FIPS region code of the Location (see http://www.geonames.org/countries/). Deprecated: send region_iso. Ignored when region_iso is sent. |
+| `region_iso` | `string` | No | ISO 3166-2 region code of the Location, without the country prefix (e.g. 11 for Lisbon in Portugal). |
+| `municipality` | `string` | No | Municipality code of the Location |
+| `latitude` | `number` | No | Latitude of the Location |
+| `longitude` | `number` | No | Longitude of the Location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  active?: boolean | number | string | null,
+  main?: boolean | number | string | null,
+  pickup_point?: boolean | number | string | null,
+  is_stock_origin?: boolean | number | string | null,
+  location_address?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    country?: string | number | null,
+    region?: string | number | null,
+    region_iso?: string | number | null,
+    type?: string | number | null,
+    taxid?: string | number | null,
+    taxid_type?: string | number | null,
+    default?: boolean | number | string | null,
+    municipality?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

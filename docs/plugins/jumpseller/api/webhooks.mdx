@@ -1,0 +1,229 @@
+---
+title: "Jumpseller API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Jumpseller API reference for Webhooks: 5 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send one kind of event to an address. The events hold orders and customer details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.webhooks.create({ event: 'order_updated', url: 'https://example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Hook name |
+| `event` | `order_updated \| order_pending_payment \| order_paid \| order_shipped \| order_canceled \| order_abandoned \| order_pickup_available \| order_in_preparation \| product_created \| product_updated \| product_deleted \| product_stock_updated \| customer_created \| customer_updated \| customer_deleted \| contact \| subscription_created \| subscription_updated \| subscription_canceled` | Yes | Event associated with Hook |
+| `url` | `string` | Yes | Hook URL to be notified. It must use https and be reachable when the Hook is saved. |
+| `token` | `string` | No | The key that signs deliveries, for OAuth apps made after 14 December 2026: 32 random characters from 0-9 and a-f. Keep it, because it is never shown again. Every other connection signs with the token of the store. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  event?: string | number | null,
+  url?: string | number | null,
+  token?: string | number | null,
+  created_at?: string | number | null,
+  application_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.webhooks.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Hook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook. Of its address only the server is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.webhooks.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Hook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  event?: string | number | null,
+  url?: string | number | null,
+  token?: string | number | null,
+  created_at?: string | number | null,
+  application_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Of their addresses only the server is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hook?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    event?: string | number | null,
+    url?: string | number | null,
+    token?: string | number | null,
+    created_at?: string | number | null,
+    application_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook, or pause it with enabled false. event is always needed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.webhooks.update({ id: 25, event: 'order_updated', url: 'https://example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Hook |
+| `name` | `string` | No | Hook name |
+| `event` | `order_updated \| order_pending_payment \| order_paid \| order_shipped \| order_canceled \| order_abandoned \| order_pickup_available \| order_in_preparation \| product_created \| product_updated \| product_deleted \| product_stock_updated \| customer_created \| customer_updated \| customer_deleted \| contact \| subscription_created \| subscription_updated \| subscription_canceled` | Yes | Event associated with Hook. Always required, even when not changing it. |
+| `url` | `string` | No | Hook URL to be notified. It must use https. |
+| `enabled` | `boolean` | No | Set to false to pause the Hook |
+| `token` | `string` | No | The key that signs deliveries, for OAuth apps made after 14 December 2026: 32 random characters from 0-9 and a-f. Keep it, because it is never shown again. Every other connection signs with the token of the store. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  event?: string | number | null,
+  url?: string | number | null,
+  token?: string | number | null,
+  created_at?: string | number | null,
+  application_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

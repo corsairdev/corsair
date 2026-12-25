@@ -1,0 +1,207 @@
+---
+title: "Jumpseller API: Digital Files"
+sidebarTitle: "Digital Files"
+description: "Jumpseller API reference for Digital Files: 5 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`digitalFiles.count`
+
+Count the files of a digital product.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.digitalFiles.count({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`digitalFiles.create`
+
+Add a file or an outside link to a digital product. Buyers get it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.digitalFiles.create({ product_id: 25, url: 'https://example.com/ebook.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+| `filename` | `string` | No | Filename of the digital product (with file extension). Required unless it is an external link |
+| `url` | `string` | Yes | Public accessible URL with the desired file contents (LIMIT: 100MB), or the link itself when external is true |
+| `external` | `boolean` | No | true if it's an external link. If not present or false, it's a file. Jumpseller sets false when you give none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `digital_product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="digital_product full type">
+
+```text
+{
+  id?: string | number | null,
+  private_url?: string | number | null,
+  expiration_seconds?: number | string | null,
+  external?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`digitalFiles.delete`
+
+Delete a file of a digital product. For an outside link give external.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.digitalFiles.delete({ product_id: 25, digital_product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+| `digital_product_id` | `string \| number` | Yes | Id of the Product DigitalProduct |
+| `external` | `boolean` | No | true if it's an external link. If not present or false, it's a file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`digitalFiles.get`
+
+Get one file of a digital product. Of its private link only the server is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.digitalFiles.get({ product_id: 25, digital_product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+| `digital_product_id` | `string \| number` | Yes | Id of the Product DigitalProduct |
+| `external` | `string` | No | true if searching for an external link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `digital_product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="digital_product full type">
+
+```text
+{
+  id?: string | number | null,
+  private_url?: string | number | null,
+  expiration_seconds?: number | string | null,
+  external?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`digitalFiles.list`
+
+List the files buyers of a digital product get. Of their private links only the server is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.digitalFiles.list({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  digital_product?: {
+    id?: string | number | null,
+    private_url?: string | number | null,
+    expiration_seconds?: number | string | null,
+    external?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

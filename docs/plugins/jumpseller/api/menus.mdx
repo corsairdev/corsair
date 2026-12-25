@@ -1,0 +1,181 @@
+---
+title: "Jumpseller API: Menus"
+sidebarTitle: "Menus"
+description: "Jumpseller API reference for Menus: 3 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`menus.get`
+
+Get one menu with its items.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.menus.get({ code: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | Menu code from the menu list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="menu full type">
+
+```text
+{
+  code?: string | number | null,
+  name?: string | number | null,
+  items?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    url?: string | number | null,
+    name_lock?: boolean | number | string | null,
+    target_blank?: boolean | number | string | null,
+    images?: (string | number)[] | null,
+    children?: JsonValue[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`menus.list`
+
+List the menus of the active theme with their items.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.menus.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  menu?: {
+    code?: string | number | null,
+    name?: string | number | null,
+    items?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      url?: string | number | null,
+      name_lock?: boolean | number | string | null,
+      target_blank?: boolean | number | string | null,
+      images?: (string | number)[] | null,
+      children?: JsonValue[] | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`menus.update`
+
+Rename a menu or replace its items. Customers see it at once. items is the whole menu: read it first, because items you leave out are deleted, and an empty list clears the menu.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.menus.update({
+	code: 'main',
+	items: [{ id: 101, name: 'Home', type: 'home' }, { name: 'Contact', type: 'contact' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | Menu code from the menu list. |
+| `name` | `string` | No | Menu name. Saving the theme configuration can reset this name. |
+| `items` | `object[]` | No | The complete item tree, in order. Omit this field to keep the existing items. Include the IDs of items to keep. Omitted items are deleted. An empty array clears the menu. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number,
+  name: string,
+  type: home | contact | cart | categories | products | pages | external_url | legal_pages | no_url | page_categories,
+  url?: string | null,
+  name_lock?: boolean | null,
+  target_blank?: boolean | null,
+  children?: JsonValue[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="menu full type">
+
+```text
+{
+  code?: string | number | null,
+  name?: string | number | null,
+  items?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    url?: string | number | null,
+    name_lock?: boolean | number | string | null,
+    target_blank?: boolean | number | string | null,
+    images?: (string | number)[] | null,
+    children?: JsonValue[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

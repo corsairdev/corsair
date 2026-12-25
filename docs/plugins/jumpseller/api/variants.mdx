@@ -1,0 +1,389 @@
+---
+title: "Jumpseller API: Variants"
+sidebarTitle: "Variants"
+description: "Jumpseller API reference for Variants: 5 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`variants.count`
+
+Count the variants of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.variants.count({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`variants.create`
+
+Add a variant to a product, by the option values that make it. Options and values that do not exist are created. Customers see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.variants.create({
+	product_id: 25,
+	options: [{ name: 'Size', value: 'M' }],
+	price: 99.99,
+	sku: 'example',
+	barcode: 'ABC123',
+	stock: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+| `price` | `number` | No | Price of the Product's Variant |
+| `sku` | `string` | No | Stock Keeping Unit of the Product's Variant |
+| `barcode` | `string` | No | Barcode of the Product's Variant |
+| `stock` | `number` | No | Quantity in stock for the Product's Variant |
+| `stock_unlimited` | `boolean` | No | True if the Product's Variant has unlimited stock |
+| `stock_threshold` | `number` | No | Low stock threshold quantity. Jumpseller sets 0 when you give none. |
+| `stock_notification` | `boolean` | No | True if the low stock threshold notification is enabled. Only applied when updating a variant. |
+| `cost_per_item` | `number` | No | Cost per item for the Product's Variant (only you can see this) |
+| `compare_at_price` | `number` | No | Used to show a sale price. Value must be higher than the price |
+| `image_id` | `string \| number` | No | Unique identifier of the product image to associate with this variant |
+| `options` | `object[]` | Yes | Option values that identify the variant. Required when creating a variant; ignored when updating one. |
+| `weight` | `number` | No | Weight of the Product's Variant |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  name: string,
+  option_type?: option | color,
+  value: string,
+  custom?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  id?: string | number | null,
+  position?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  price?: number | string | null,
+  sku?: string | number | null,
+  barcode?: string | number | null,
+  stock?: number | string | null,
+  stock_unlimited?: boolean | number | string | null,
+  stock_threshold?: number | string | null,
+  stock_notification?: boolean | number | string | null,
+  cost_per_item?: number | string | null,
+  compare_at_price?: number | string | null,
+  options?: {
+    product_option_id?: string | number | null,
+    product_option_value_id?: string | number | null,
+    option_type?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    custom?: string | number | null,
+    product_option_position?: number | string | null,
+    product_value_position?: number | string | null
+  }[] | null,
+  image?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    url?: string | number | null
+  } | null,
+  weight?: number | string | null,
+  discount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`variants.get`
+
+Get one variant.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.variants.get({ product_id: 25, variant_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+| `variant_id` | `string \| number` | Yes | Id of the Product Variant |
+| `fields` | `string` | No | Comma separated values of the fields to return for the Product Variant. Allowed values: id, position, price, cost_per_item, compare_at_price, sku, barcode, stock, stock_unlimited, stock_threshold, stock_notification, weight, options, image, discount. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  id?: string | number | null,
+  position?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  price?: number | string | null,
+  sku?: string | number | null,
+  barcode?: string | number | null,
+  stock?: number | string | null,
+  stock_unlimited?: boolean | number | string | null,
+  stock_threshold?: number | string | null,
+  stock_notification?: boolean | number | string | null,
+  cost_per_item?: number | string | null,
+  compare_at_price?: number | string | null,
+  options?: {
+    product_option_id?: string | number | null,
+    product_option_value_id?: string | number | null,
+    option_type?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    custom?: string | number | null,
+    product_option_position?: number | string | null,
+    product_value_position?: number | string | null
+  }[] | null,
+  image?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    url?: string | number | null
+  } | null,
+  weight?: number | string | null,
+  discount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variants.list`
+
+List the variants of a product, with prices and stock.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.variants.list({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+| `fields` | `string` | No | Comma separated values of the fields to return for the Product Variant. Allowed values: id, position, price, cost_per_item, compare_at_price, sku, barcode, stock, stock_unlimited, stock_threshold, stock_notification, weight, options, image, discount. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variant?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    price?: number | string | null,
+    sku?: string | number | null,
+    barcode?: string | number | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    options?: {
+      product_option_id?: string | number | null,
+      product_option_value_id?: string | number | null,
+      option_type?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null,
+      custom?: string | number | null,
+      product_option_position?: number | string | null,
+      product_value_position?: number | string | null
+    }[] | null,
+    image?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    } | null,
+    weight?: number | string | null,
+    discount?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`variants.update`
+
+Change the price, stock, codes, weight or image of a variant. Customers see it at once. New stock can email customers who asked for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.variants.update({
+	product_id: 25,
+	variant_id: 25,
+	price: 99.99,
+	sku: 'example',
+	barcode: 'ABC123',
+	stock: 1,
+	stock_unlimited: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+| `variant_id` | `string \| number` | Yes | Id of the Product Variant |
+| `price` | `number` | No | Price of the Product's Variant |
+| `sku` | `string` | No | Stock Keeping Unit of the Product's Variant |
+| `barcode` | `string` | No | Barcode of the Product's Variant |
+| `stock` | `number` | No | Quantity in stock for the Product's Variant |
+| `stock_unlimited` | `boolean` | No | True if the Product's Variant has unlimited stock |
+| `stock_threshold` | `number` | No | Low stock threshold quantity. |
+| `stock_notification` | `boolean` | No | True if the low stock threshold notification is enabled. Only applied when updating a variant. |
+| `cost_per_item` | `number` | No | Cost per item for the Product's Variant (only you can see this) |
+| `compare_at_price` | `number` | No | Used to show a sale price. Value must be higher than the price |
+| `image_id` | `string \| number` | No | Unique identifier of the product image to associate with this variant |
+| `options` | `object[]` | No | Option values that identify the variant. Required when creating a variant; ignored when updating one. |
+| `weight` | `number` | No | Weight of the Product's Variant |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  name: string,
+  option_type?: option | color,
+  value: string,
+  custom?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  id?: string | number | null,
+  position?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  price?: number | string | null,
+  sku?: string | number | null,
+  barcode?: string | number | null,
+  stock?: number | string | null,
+  stock_unlimited?: boolean | number | string | null,
+  stock_threshold?: number | string | null,
+  stock_notification?: boolean | number | string | null,
+  cost_per_item?: number | string | null,
+  compare_at_price?: number | string | null,
+  options?: {
+    product_option_id?: string | number | null,
+    product_option_value_id?: string | number | null,
+    option_type?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    custom?: string | number | null,
+    product_option_position?: number | string | null,
+    product_value_position?: number | string | null
+  }[] | null,
+  image?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    url?: string | number | null
+  } | null,
+  weight?: number | string | null,
+  discount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

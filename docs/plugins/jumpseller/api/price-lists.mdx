@@ -1,0 +1,266 @@
+---
+title: "Jumpseller API: Price Lists"
+sidebarTitle: "Price Lists"
+description: "Jumpseller API reference for Price Lists: 6 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`priceLists.create`
+
+Create a price list. A public one applies in the store. This API cannot add prices to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.priceLists.create({ name: 'Wholesale', status: 'hidden' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the Price List. Required on create. |
+| `status` | `public \| hidden` | Yes | public lists apply on the storefront, hidden ones do not. |
+| `customer_category_id` | `string \| number \| null` | No | Customer Category whose customers get these prices. null applies the list to everyone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="price_list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  customer_category_id?: string | number | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`priceLists.delete`
+
+Delete a price list and all its prices.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.priceLists.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Price List |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`priceLists.get`
+
+Get one price list.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.priceLists.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Price List |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="price_list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  customer_category_id?: string | number | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`priceLists.list`
+
+List price lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.priceLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  price_list?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    status?: string | number | null,
+    customer_category_id?: string | number | null,
+    active?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPrices
+
+`priceLists.listPrices`
+
+List the prices in a price list. The reply is empty while the list is not active, also when it holds prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.priceLists.listPrices({ price_list_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `string \| number` | Yes | Id of the Price List |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_price?: {
+    product_id?: string | number | null,
+    variant_id?: string | number | null,
+    price?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`priceLists.update`
+
+Change the name, status or customer category of a price list. It decides who pays which prices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.priceLists.update({ id: 25, name: 'Wholesale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Price List |
+| `name` | `string` | No | Name of the Price List. Required on create. |
+| `status` | `public \| hidden` | No | public lists apply on the storefront, hidden ones do not. |
+| `customer_category_id` | `string \| number \| null` | No | Customer Category whose customers get these prices. null applies the list to everyone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="price_list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  customer_category_id?: string | number | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

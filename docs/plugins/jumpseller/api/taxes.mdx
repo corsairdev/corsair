@@ -1,0 +1,288 @@
+---
+title: "Jumpseller API: Taxes"
+sidebarTitle: "Taxes"
+description: "Jumpseller API reference for Taxes: 6 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxes.create`
+
+Add a tax or fee. Customers pay it from the next checkout on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.taxes.create({
+	country: 'US',
+	tax: 1,
+	name: 'My Example',
+	region: 'example',
+	category_id: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Country code (ISO 3166-1 alpha-2) where the Tax applies |
+| `name` | `string` | No | Name that identifies tax |
+| `region` | `string` | No | FIPS region code where the Tax applies, or for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (). Ignored when region_iso is sent. |
+| `region_iso` | `string` | No | ISO 3166-2 region code where the Tax applies, without the country prefix, or for every region. |
+| `category_id` | `string \| number` | No | Unique identifier of the category of the Tax |
+| `tax` | `number` | Yes | Tax value: a percentage, or an amount when fixed is true |
+| `fixed` | `boolean` | No | True if the tax has a fixed valued amount. Jumpseller sets false when you give none. |
+| `shipping` | `boolean` | No | True if the tax should be applied to shipping costs. Jumpseller sets false when you give none. |
+| `product_type` | `physical \| digital \| gift_card \| null` | No | Product type the Tax applies to |
+| `kind` | `tax \| deposit` | No | tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name. Jumpseller sets tax when you give none. |
+| `municipality` | `string` | No | Municipality code where the Tax applies, or for every municipality. Jumpseller sets when you give none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tax` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tax full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  country?: string | number | null,
+  region?: string | number | null,
+  category_id?: string | number | null,
+  tax_amount?: number | string | null,
+  fixed?: boolean | number | string | null,
+  shipping?: boolean | number | string | null,
+  product_type?: string | number | null,
+  kind?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taxes.delete`
+
+Delete a tax or fee.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.taxes.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Tax |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`taxes.get`
+
+Get one tax.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.taxes.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Tax |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tax` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tax full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  country?: string | number | null,
+  region?: string | number | null,
+  category_id?: string | number | null,
+  tax_amount?: number | string | null,
+  fixed?: boolean | number | string | null,
+  shipping?: boolean | number | string | null,
+  product_type?: string | number | null,
+  kind?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`taxes.getSettings`
+
+Get how the store applies taxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.taxes.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `based_on` | `string \| number \| null` | No | — |
+| `tax_on_product_price` | `boolean \| number \| string \| null` | No | — |
+| `tax_on_shipping_price` | `boolean \| number \| string \| null` | No | — |
+| `tax_exempt_eu_vat` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`taxes.list`
+
+List taxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.taxes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tax?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    country?: string | number | null,
+    region?: string | number | null,
+    category_id?: string | number | null,
+    tax_amount?: number | string | null,
+    fixed?: boolean | number | string | null,
+    shipping?: boolean | number | string | null,
+    product_type?: string | number | null,
+    kind?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`taxes.update`
+
+Change a tax or fee. Jumpseller does not say what happens to fields you leave out: check the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.taxes.update({ id: 25, name: 'VAT', tax: 23 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Tax |
+| `country` | `string` | No | Country code (ISO 3166-1 alpha-2) where the Tax applies |
+| `name` | `string` | No | Name that identifies tax |
+| `region` | `string` | No | FIPS region code where the Tax applies, or for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (). Ignored when region_iso is sent. |
+| `region_iso` | `string` | No | ISO 3166-2 region code where the Tax applies, without the country prefix, or for every region. |
+| `category_id` | `string \| number` | No | Unique identifier of the category of the Tax |
+| `tax` | `number` | No | Tax value: a percentage, or an amount when fixed is true |
+| `fixed` | `boolean` | No | True if the tax has a fixed valued amount |
+| `shipping` | `boolean` | No | True if the tax should be applied to shipping costs |
+| `product_type` | `physical \| digital \| gift_card \| null` | No | Product type the Tax applies to |
+| `kind` | `tax \| deposit` | No | tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name. |
+| `municipality` | `string` | No | Municipality code where the Tax applies, or for every municipality |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tax` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tax full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  country?: string | number | null,
+  region?: string | number | null,
+  category_id?: string | number | null,
+  tax_amount?: number | string | null,
+  fixed?: boolean | number | string | null,
+  shipping?: boolean | number | string | null,
+  product_type?: string | number | null,
+  kind?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

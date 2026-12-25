@@ -1,0 +1,1938 @@
+---
+title: "Jumpseller API: Products"
+sidebarTitle: "Products"
+description: "Jumpseller API reference for Products: 15 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`products.count`
+
+Count all products.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## countByCategory
+
+`products.countByCategory`
+
+Count the products of a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.countByCategory({ category_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string \| number` | Yes | Category ID of the Product used as filter |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## countByStatus
+
+`products.countByStatus`
+
+Count the products with a status.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.countByStatus({ status: 'available' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `available \| not-available \| disabled \| featured` | Yes | Status of the Product used as filter |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`products.create`
+
+Create a product. Customers see it at once. Use status disabled, or products.createHidden, to prepare one first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.products.create({
+	name: 'My Example',
+	price: 99.99,
+	description: 'example',
+	page_title: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `name` | `string` | Yes | Name of the product |
+| `description` | `string` | No | Description of the product |
+| `page_title` | `string` | No | SEO title of the product |
+| `meta_description` | `string` | No | SEO meta description of the product |
+| `type` | `string` | No | Type of the product: physical, digital, gift_card or appointment. Sets shipping_required accordingly; gift_card requires a Premium plan or higher. |
+| `days_to_expire` | `number` | No | Number of days after the purchase date that the gift card will remain valid. Only used when type is gift_card. Jumpseller sets 365 when you give none. |
+| `price` | `number` | Yes | Price of the product |
+| `appointment_settings` | `object` | No | Appointment scheduling settings. Used when the product type is appointment. |
+| `appointment_location_id` | `string \| number` | No | Id of the appointment location. Required when appointment_settings.event_type is in_person; ignored and cleared when event_type is online. Omitting it leaves the product's existing location unchanged. |
+| `weight` | `number` | No | Weight of the product. Jumpseller sets 1 when you give none. |
+| `stock` | `number` | No | Quantity in stock for the product. Jumpseller sets 100 when you give none. |
+| `stock_unlimited` | `boolean` | No | True if the Product has unlimited stock |
+| `stock_threshold` | `number` | No | Low stock threshold quantity. Ignored when the product has variants. Jumpseller sets 0 when you give none. |
+| `stock_notification` | `boolean` | No | True if the Product has low stock threshold quantity enabled |
+| `back_in_stock_enabled` | `boolean` | No | True if email alerts for customers when this product is restocked are enabled |
+| `cost_per_item` | `number` | No | Cost per item of the product (only you can see this). |
+| `compare_at_price` | `number` | No | Used to show a sale price. Value must be higher than the price. |
+| `minimum_quantity` | `number` | No | Minimum amount of units required to proceed with the purchase. If present, must be bigger than 0. |
+| `maximum_quantity` | `number` | No | Maximum amount of units that can be purchased per order. If present, must be bigger or equal to minimum_quantity. |
+| `sku` | `string` | No | Stock Keeping Unit of the product |
+| `barcode` | `string` | No | Barcode of the product |
+| `google_product_category_text` | `string` | No | Human-readable label for the Google product taxonomy category |
+| `quotable` | `boolean` | No | True if the product can be quoted. Jumpseller sets false when you give none. |
+| `featured` | `boolean` | No | True if the product is featured. Jumpseller sets false when you give none. |
+| `shipping_required` | `boolean` | No | False if the product is digital. Jumpseller sets true when you give none. |
+| `status` | `available \| not-available \| disabled` | No | available is for sale, not-available is not, and disabled is hidden. Jumpseller sets available when you give none. |
+| `package_format` | `box \| cylinder` | No | Format the product package. Jumpseller sets box when you give none. |
+| `length` | `number` | No | Length of the product |
+| `width` | `number` | No | Width of the product |
+| `height` | `number` | No | Height of the product |
+| `diameter` | `number` | No | Diameter of the product |
+| `categories` | `object[]` | No | Categories of the product. Replaces the current categories. |
+| `variants` | `object[]` | No | — |
+| `brand` | `string` | No | Brand of the product |
+| `reviews_enabled` | `boolean` | No | True if the customer reviews are enabled for this product. Ignored when product reviews are disabled in the store. |
+| `google_product_category` | `string` | No | Google product taxonomy category id. Overridden by google_product_category_text when that one matches a category. |
+
+<AccordionGroup>
+<Accordion title="appointment_settings full type">
+
+```text
+{
+  duration?: number,
+  availability_type?: weekly_recurring | specific_dates,
+  event_type?: online | in_person,
+  timeslots?: {
+    monday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    tuesday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    wednesday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    thursday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    friday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    saturday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    sunday?: {
+      start_time?: string,
+      end_time?: string
+    }[]
+  } | {
+    start_date?: string,
+    start_time?: string,
+    end_date?: string,
+    end_time?: string
+  }[],
+  enabled_shared_calendar?: boolean,
+  shared_calendars?: number[],
+  enabled_blocked_dates?: boolean,
+  blocked_dates?: string[],
+  requires_approval?: boolean,
+  payment_window_hours?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  variant?: {
+    price?: number,
+    sku?: string,
+    barcode?: string,
+    stock?: number,
+    stock_unlimited?: boolean,
+    stock_threshold?: number,
+    stock_notification?: boolean,
+    cost_per_item?: number,
+    compare_at_price?: number,
+    image_id?: string | number,
+    options?: {
+      name: string,
+      option_type?: option | color,
+      value: string,
+      custom?: string
+    }[],
+    weight?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  page_title?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  days_to_expire?: number | string | null,
+  price?: number | string | null,
+  discount?: number | string | null,
+  weight?: number | string | null,
+  stock?: number | string | null,
+  stock_unlimited?: boolean | number | string | null,
+  stock_threshold?: number | string | null,
+  stock_notification?: boolean | number | string | null,
+  back_in_stock_enabled?: boolean | number | string | null,
+  cost_per_item?: number | string | null,
+  compare_at_price?: number | string | null,
+  sku?: string | number | null,
+  brand?: string | number | null,
+  barcode?: string | number | null,
+  google_product_category_text?: string | number | null,
+  quotable?: boolean | number | string | null,
+  featured?: boolean | number | string | null,
+  reviews_enabled?: boolean | number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  package_format?: string | number | null,
+  length?: number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  diameter?: number | string | null,
+  permalink?: string | number | null,
+  categories?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    parent_id?: string | number | null
+  }[] | null,
+  images?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    url?: string | number | null
+  }[] | null,
+  variants?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    price?: number | string | null,
+    sku?: string | number | null,
+    barcode?: string | number | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    options?: {
+      product_option_id?: string | number | null,
+      product_option_value_id?: string | number | null,
+      option_type?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null,
+      custom?: string | number | null,
+      product_option_position?: number | string | null,
+      product_value_position?: number | string | null
+    }[] | null,
+    image?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    } | null,
+    weight?: number | string | null,
+    discount?: number | string | null
+  }[] | null,
+  bundle_components?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    variant_id?: string | number | null,
+    quantity?: number | string | null
+  }[] | null,
+  meta_description?: string | number | null,
+  shipping_required?: boolean | number | string | null,
+  google_product_category?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    custom_field_id?: string | number | null,
+    type?: string | number | null,
+    label?: string | number | null,
+    value?: string | number | null,
+    value_id?: string | number | null,
+    variant_id?: string | number | null,
+    google_attribute_id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  appointment_settings?: Record<string, JsonValue> | null,
+  appointment_location_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createHidden
+
+`products.createHidden`
+
+Create a product with the status disabled, so the store does not show it. Publish it later with products.setSelling.
+
+**Risk:** `write`
+
+```ts
+await corsair.jumpseller.api.products.createHidden({
+	name: 'My Example',
+	price: 99.99,
+	description: 'example',
+	page_title: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `name` | `string` | Yes | Name of the product |
+| `description` | `string` | No | Description of the product |
+| `page_title` | `string` | No | SEO title of the product |
+| `meta_description` | `string` | No | SEO meta description of the product |
+| `type` | `string` | No | Type of the product: physical, digital, gift_card or appointment. Sets shipping_required accordingly; gift_card requires a Premium plan or higher. |
+| `days_to_expire` | `number` | No | Number of days after the purchase date that the gift card will remain valid. Only used when type is gift_card. Jumpseller sets 365 when you give none. |
+| `price` | `number` | Yes | Price of the product |
+| `appointment_settings` | `object` | No | Appointment scheduling settings. Used when the product type is appointment. |
+| `appointment_location_id` | `string \| number` | No | Id of the appointment location. Required when appointment_settings.event_type is in_person; ignored and cleared when event_type is online. Omitting it leaves the product's existing location unchanged. |
+| `weight` | `number` | No | Weight of the product. Jumpseller sets 1 when you give none. |
+| `stock` | `number` | No | Quantity in stock for the product. Jumpseller sets 100 when you give none. |
+| `stock_unlimited` | `boolean` | No | True if the Product has unlimited stock |
+| `stock_threshold` | `number` | No | Low stock threshold quantity. Ignored when the product has variants. Jumpseller sets 0 when you give none. |
+| `stock_notification` | `boolean` | No | True if the Product has low stock threshold quantity enabled |
+| `back_in_stock_enabled` | `boolean` | No | True if email alerts for customers when this product is restocked are enabled |
+| `cost_per_item` | `number` | No | Cost per item of the product (only you can see this). |
+| `compare_at_price` | `number` | No | Used to show a sale price. Value must be higher than the price. |
+| `minimum_quantity` | `number` | No | Minimum amount of units required to proceed with the purchase. If present, must be bigger than 0. |
+| `maximum_quantity` | `number` | No | Maximum amount of units that can be purchased per order. If present, must be bigger or equal to minimum_quantity. |
+| `sku` | `string` | No | Stock Keeping Unit of the product |
+| `barcode` | `string` | No | Barcode of the product |
+| `google_product_category_text` | `string` | No | Human-readable label for the Google product taxonomy category |
+| `quotable` | `boolean` | No | True if the product can be quoted. Jumpseller sets false when you give none. |
+| `featured` | `boolean` | No | True if the product is featured. Jumpseller sets false when you give none. |
+| `shipping_required` | `boolean` | No | False if the product is digital. Jumpseller sets true when you give none. |
+| `package_format` | `box \| cylinder` | No | Format the product package. Jumpseller sets box when you give none. |
+| `length` | `number` | No | Length of the product |
+| `width` | `number` | No | Width of the product |
+| `height` | `number` | No | Height of the product |
+| `diameter` | `number` | No | Diameter of the product |
+| `categories` | `object[]` | No | Categories of the product. Replaces the current categories. |
+| `variants` | `object[]` | No | — |
+| `brand` | `string` | No | Brand of the product |
+| `reviews_enabled` | `boolean` | No | True if the customer reviews are enabled for this product. Ignored when product reviews are disabled in the store. |
+| `google_product_category` | `string` | No | Google product taxonomy category id. Overridden by google_product_category_text when that one matches a category. |
+
+<AccordionGroup>
+<Accordion title="appointment_settings full type">
+
+```text
+{
+  duration?: number,
+  availability_type?: weekly_recurring | specific_dates,
+  event_type?: online | in_person,
+  timeslots?: {
+    monday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    tuesday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    wednesday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    thursday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    friday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    saturday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    sunday?: {
+      start_time?: string,
+      end_time?: string
+    }[]
+  } | {
+    start_date?: string,
+    start_time?: string,
+    end_date?: string,
+    end_time?: string
+  }[],
+  enabled_shared_calendar?: boolean,
+  shared_calendars?: number[],
+  enabled_blocked_dates?: boolean,
+  blocked_dates?: string[],
+  requires_approval?: boolean,
+  payment_window_hours?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  variant?: {
+    price?: number,
+    sku?: string,
+    barcode?: string,
+    stock?: number,
+    stock_unlimited?: boolean,
+    stock_threshold?: number,
+    stock_notification?: boolean,
+    cost_per_item?: number,
+    compare_at_price?: number,
+    image_id?: string | number,
+    options?: {
+      name: string,
+      option_type?: option | color,
+      value: string,
+      custom?: string
+    }[],
+    weight?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  page_title?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  days_to_expire?: number | string | null,
+  price?: number | string | null,
+  discount?: number | string | null,
+  weight?: number | string | null,
+  stock?: number | string | null,
+  stock_unlimited?: boolean | number | string | null,
+  stock_threshold?: number | string | null,
+  stock_notification?: boolean | number | string | null,
+  back_in_stock_enabled?: boolean | number | string | null,
+  cost_per_item?: number | string | null,
+  compare_at_price?: number | string | null,
+  sku?: string | number | null,
+  brand?: string | number | null,
+  barcode?: string | number | null,
+  google_product_category_text?: string | number | null,
+  quotable?: boolean | number | string | null,
+  featured?: boolean | number | string | null,
+  reviews_enabled?: boolean | number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  package_format?: string | number | null,
+  length?: number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  diameter?: number | string | null,
+  permalink?: string | number | null,
+  categories?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    parent_id?: string | number | null
+  }[] | null,
+  images?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    url?: string | number | null
+  }[] | null,
+  variants?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    price?: number | string | null,
+    sku?: string | number | null,
+    barcode?: string | number | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    options?: {
+      product_option_id?: string | number | null,
+      product_option_value_id?: string | number | null,
+      option_type?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null,
+      custom?: string | number | null,
+      product_option_position?: number | string | null,
+      product_value_position?: number | string | null
+    }[] | null,
+    image?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    } | null,
+    weight?: number | string | null,
+    discount?: number | string | null
+  }[] | null,
+  bundle_components?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    variant_id?: string | number | null,
+    quantity?: number | string | null
+  }[] | null,
+  meta_description?: string | number | null,
+  shipping_required?: boolean | number | string | null,
+  google_product_category?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    custom_field_id?: string | number | null,
+    type?: string | number | null,
+    label?: string | number | null,
+    value?: string | number | null,
+    value_id?: string | number | null,
+    variant_id?: string | number | null,
+    google_attribute_id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  appointment_settings?: Record<string, JsonValue> | null,
+  appointment_location_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jumpseller.api.products.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Product |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get one product with its variants, images, prices, stock and custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Product |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `fields` | `string` | No | Comma separated values of the fields to return for the Product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  page_title?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  days_to_expire?: number | string | null,
+  price?: number | string | null,
+  discount?: number | string | null,
+  weight?: number | string | null,
+  stock?: number | string | null,
+  stock_unlimited?: boolean | number | string | null,
+  stock_threshold?: number | string | null,
+  stock_notification?: boolean | number | string | null,
+  back_in_stock_enabled?: boolean | number | string | null,
+  cost_per_item?: number | string | null,
+  compare_at_price?: number | string | null,
+  sku?: string | number | null,
+  brand?: string | number | null,
+  barcode?: string | number | null,
+  google_product_category_text?: string | number | null,
+  quotable?: boolean | number | string | null,
+  featured?: boolean | number | string | null,
+  reviews_enabled?: boolean | number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  package_format?: string | number | null,
+  length?: number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  diameter?: number | string | null,
+  permalink?: string | number | null,
+  categories?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    parent_id?: string | number | null
+  }[] | null,
+  images?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    url?: string | number | null
+  }[] | null,
+  variants?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    price?: number | string | null,
+    sku?: string | number | null,
+    barcode?: string | number | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    options?: {
+      product_option_id?: string | number | null,
+      product_option_value_id?: string | number | null,
+      option_type?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null,
+      custom?: string | number | null,
+      product_option_position?: number | string | null,
+      product_value_position?: number | string | null
+    }[] | null,
+    image?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    } | null,
+    weight?: number | string | null,
+    discount?: number | string | null
+  }[] | null,
+  bundle_components?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    variant_id?: string | number | null,
+    quantity?: number | string | null
+  }[] | null,
+  meta_description?: string | number | null,
+  shipping_required?: boolean | number | string | null,
+  google_product_category?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    custom_field_id?: string | number | null,
+    type?: string | number | null,
+    label?: string | number | null,
+    value?: string | number | null,
+    value_id?: string | number | null,
+    variant_id?: string | number | null,
+    google_attribute_id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  appointment_settings?: Record<string, JsonValue> | null,
+  appointment_location_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List products with their variants, images, prices and stock, or get up to 100 of them by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `ids` | `string` | No | Comma-separated list of up to 100 product IDs. Only products in the authenticated store are returned. |
+| `fields` | `string` | No | Comma separated values of the fields to return for the Product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    page_title?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    days_to_expire?: number | string | null,
+    price?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    back_in_stock_enabled?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    sku?: string | number | null,
+    brand?: string | number | null,
+    barcode?: string | number | null,
+    google_product_category_text?: string | number | null,
+    quotable?: boolean | number | string | null,
+    featured?: boolean | number | string | null,
+    reviews_enabled?: boolean | number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    package_format?: string | number | null,
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    diameter?: number | string | null,
+    permalink?: string | number | null,
+    categories?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      parent_id?: string | number | null
+    }[] | null,
+    images?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    }[] | null,
+    variants?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      price?: number | string | null,
+      sku?: string | number | null,
+      barcode?: string | number | null,
+      stock?: number | string | null,
+      stock_unlimited?: boolean | number | string | null,
+      stock_threshold?: number | string | null,
+      stock_notification?: boolean | number | string | null,
+      cost_per_item?: number | string | null,
+      compare_at_price?: number | string | null,
+      options?: {
+        product_option_id?: string | number | null,
+        product_option_value_id?: string | number | null,
+        option_type?: string | number | null,
+        name?: string | number | null,
+        value?: string | number | null,
+        custom?: string | number | null,
+        product_option_position?: number | string | null,
+        product_value_position?: number | string | null
+      }[] | null,
+      image?: {
+        id?: string | number | null,
+        position?: number | string | null,
+        url?: string | number | null
+      } | null,
+      weight?: number | string | null,
+      discount?: number | string | null
+    }[] | null,
+    bundle_components?: {
+      id?: string | number | null,
+      product_id?: string | number | null,
+      variant_id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    meta_description?: string | number | null,
+    shipping_required?: boolean | number | string | null,
+    google_product_category?: string | number | null,
+    fields?: {
+      id?: string | number | null,
+      custom_field_id?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      value?: string | number | null,
+      value_id?: string | number | null,
+      variant_id?: string | number | null,
+      google_attribute_id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    appointment_settings?: Record<string, JsonValue> | null,
+    appointment_location_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAfter
+
+`products.listAfter`
+
+List the products with an id higher than the given one.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.listAfter({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Only Products with an id greater than this one are returned |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `fields` | `string` | No | Comma separated values of the fields to return for the Product. |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    page_title?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    days_to_expire?: number | string | null,
+    price?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    back_in_stock_enabled?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    sku?: string | number | null,
+    brand?: string | number | null,
+    barcode?: string | number | null,
+    google_product_category_text?: string | number | null,
+    quotable?: boolean | number | string | null,
+    featured?: boolean | number | string | null,
+    reviews_enabled?: boolean | number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    package_format?: string | number | null,
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    diameter?: number | string | null,
+    permalink?: string | number | null,
+    categories?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      parent_id?: string | number | null
+    }[] | null,
+    images?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    }[] | null,
+    variants?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      price?: number | string | null,
+      sku?: string | number | null,
+      barcode?: string | number | null,
+      stock?: number | string | null,
+      stock_unlimited?: boolean | number | string | null,
+      stock_threshold?: number | string | null,
+      stock_notification?: boolean | number | string | null,
+      cost_per_item?: number | string | null,
+      compare_at_price?: number | string | null,
+      options?: {
+        product_option_id?: string | number | null,
+        product_option_value_id?: string | number | null,
+        option_type?: string | number | null,
+        name?: string | number | null,
+        value?: string | number | null,
+        custom?: string | number | null,
+        product_option_position?: number | string | null,
+        product_value_position?: number | string | null
+      }[] | null,
+      image?: {
+        id?: string | number | null,
+        position?: number | string | null,
+        url?: string | number | null
+      } | null,
+      weight?: number | string | null,
+      discount?: number | string | null
+    }[] | null,
+    bundle_components?: {
+      id?: string | number | null,
+      product_id?: string | number | null,
+      variant_id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    meta_description?: string | number | null,
+    shipping_required?: boolean | number | string | null,
+    google_product_category?: string | number | null,
+    fields?: {
+      id?: string | number | null,
+      custom_field_id?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      value?: string | number | null,
+      value_id?: string | number | null,
+      variant_id?: string | number | null,
+      google_attribute_id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    appointment_settings?: Record<string, JsonValue> | null,
+    appointment_location_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCategory
+
+`products.listByCategory`
+
+List the products of a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.listByCategory({ category_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string \| number` | Yes | Category ID of the Product used as filter |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `fields` | `string` | No | Comma separated values of the fields to return for the Product. |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    page_title?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    days_to_expire?: number | string | null,
+    price?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    back_in_stock_enabled?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    sku?: string | number | null,
+    brand?: string | number | null,
+    barcode?: string | number | null,
+    google_product_category_text?: string | number | null,
+    quotable?: boolean | number | string | null,
+    featured?: boolean | number | string | null,
+    reviews_enabled?: boolean | number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    package_format?: string | number | null,
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    diameter?: number | string | null,
+    permalink?: string | number | null,
+    categories?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      parent_id?: string | number | null
+    }[] | null,
+    images?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    }[] | null,
+    variants?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      price?: number | string | null,
+      sku?: string | number | null,
+      barcode?: string | number | null,
+      stock?: number | string | null,
+      stock_unlimited?: boolean | number | string | null,
+      stock_threshold?: number | string | null,
+      stock_notification?: boolean | number | string | null,
+      cost_per_item?: number | string | null,
+      compare_at_price?: number | string | null,
+      options?: {
+        product_option_id?: string | number | null,
+        product_option_value_id?: string | number | null,
+        option_type?: string | number | null,
+        name?: string | number | null,
+        value?: string | number | null,
+        custom?: string | number | null,
+        product_option_position?: number | string | null,
+        product_value_position?: number | string | null
+      }[] | null,
+      image?: {
+        id?: string | number | null,
+        position?: number | string | null,
+        url?: string | number | null
+      } | null,
+      weight?: number | string | null,
+      discount?: number | string | null
+    }[] | null,
+    bundle_components?: {
+      id?: string | number | null,
+      product_id?: string | number | null,
+      variant_id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    meta_description?: string | number | null,
+    shipping_required?: boolean | number | string | null,
+    google_product_category?: string | number | null,
+    fields?: {
+      id?: string | number | null,
+      custom_field_id?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      value?: string | number | null,
+      value_id?: string | number | null,
+      variant_id?: string | number | null,
+      google_attribute_id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    appointment_settings?: Record<string, JsonValue> | null,
+    appointment_location_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByStatus
+
+`products.listByStatus`
+
+List the products with a status.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.listByStatus({ status: 'available' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `available \| not-available \| disabled \| featured` | Yes | Status of the Product used as filter |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `fields` | `string` | No | Comma separated values of the fields to return for the Product. |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    page_title?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    days_to_expire?: number | string | null,
+    price?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    back_in_stock_enabled?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    sku?: string | number | null,
+    brand?: string | number | null,
+    barcode?: string | number | null,
+    google_product_category_text?: string | number | null,
+    quotable?: boolean | number | string | null,
+    featured?: boolean | number | string | null,
+    reviews_enabled?: boolean | number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    package_format?: string | number | null,
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    diameter?: number | string | null,
+    permalink?: string | number | null,
+    categories?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      parent_id?: string | number | null
+    }[] | null,
+    images?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    }[] | null,
+    variants?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      price?: number | string | null,
+      sku?: string | number | null,
+      barcode?: string | number | null,
+      stock?: number | string | null,
+      stock_unlimited?: boolean | number | string | null,
+      stock_threshold?: number | string | null,
+      stock_notification?: boolean | number | string | null,
+      cost_per_item?: number | string | null,
+      compare_at_price?: number | string | null,
+      options?: {
+        product_option_id?: string | number | null,
+        product_option_value_id?: string | number | null,
+        option_type?: string | number | null,
+        name?: string | number | null,
+        value?: string | number | null,
+        custom?: string | number | null,
+        product_option_position?: number | string | null,
+        product_value_position?: number | string | null
+      }[] | null,
+      image?: {
+        id?: string | number | null,
+        position?: number | string | null,
+        url?: string | number | null
+      } | null,
+      weight?: number | string | null,
+      discount?: number | string | null
+    }[] | null,
+    bundle_components?: {
+      id?: string | number | null,
+      product_id?: string | number | null,
+      variant_id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    meta_description?: string | number | null,
+    shipping_required?: boolean | number | string | null,
+    google_product_category?: string | number | null,
+    fields?: {
+      id?: string | number | null,
+      custom_field_id?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      value?: string | number | null,
+      value_id?: string | number | null,
+      variant_id?: string | number | null,
+      google_attribute_id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    appointment_settings?: Record<string, JsonValue> | null,
+    appointment_location_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimeslots
+
+`products.listTimeslots`
+
+List the free times of an appointment product, over at most 31 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.listTimeslots({ product_id: 25, start_date: '2026-08-26', end_date: '2026-08-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the Product |
+| `start_date` | `string` | Yes | Inclusive lower boundary of the date range to check. |
+| `end_date` | `string` | Yes | Inclusive upper boundary of the date range to check. Limited to 31 days after start_date. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  start_time?: string | number | null,
+  end_date?: string | number | null,
+  end_time?: string | number | null,
+  capacity?: number | string | null,
+  remaining?: number | string | null,
+  existing_count?: number | string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`products.search`
+
+Search products by text, status and categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.products.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `query` | `string` | No | Text to query for the Product. When omitted, all Products matching the other filters are returned. |
+| `fields` | `string` | No | Comma separated values of the fields to search in. Allowed values: name, brand, description, sku, barcode, variants_sku, variants_barcode, option_name, categories, custom_fields, custom_field_selects. Defaults to all of them. The same list also restricts the Product fields returned in the response (e.g. fields=name,sku returns only name and sku). |
+| `status` | `available \| not-available \| disabled \| featured` | No | Product Status to query for the Product |
+| `categories` | `string` | No | Comma separated values of the Category IDs to query for the Product |
+| `order` | `price-asc \| price-desc \| position-asc \| position-desc \| date-asc \| date-desc` | No | Sorting order of the results |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    page_title?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    days_to_expire?: number | string | null,
+    price?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    back_in_stock_enabled?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    sku?: string | number | null,
+    brand?: string | number | null,
+    barcode?: string | number | null,
+    google_product_category_text?: string | number | null,
+    quotable?: boolean | number | string | null,
+    featured?: boolean | number | string | null,
+    reviews_enabled?: boolean | number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    package_format?: string | number | null,
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    diameter?: number | string | null,
+    permalink?: string | number | null,
+    categories?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      parent_id?: string | number | null
+    }[] | null,
+    images?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    }[] | null,
+    variants?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      price?: number | string | null,
+      sku?: string | number | null,
+      barcode?: string | number | null,
+      stock?: number | string | null,
+      stock_unlimited?: boolean | number | string | null,
+      stock_threshold?: number | string | null,
+      stock_notification?: boolean | number | string | null,
+      cost_per_item?: number | string | null,
+      compare_at_price?: number | string | null,
+      options?: {
+        product_option_id?: string | number | null,
+        product_option_value_id?: string | number | null,
+        option_type?: string | number | null,
+        name?: string | number | null,
+        value?: string | number | null,
+        custom?: string | number | null,
+        product_option_position?: number | string | null,
+        product_value_position?: number | string | null
+      }[] | null,
+      image?: {
+        id?: string | number | null,
+        position?: number | string | null,
+        url?: string | number | null
+      } | null,
+      weight?: number | string | null,
+      discount?: number | string | null
+    }[] | null,
+    bundle_components?: {
+      id?: string | number | null,
+      product_id?: string | number | null,
+      variant_id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    meta_description?: string | number | null,
+    shipping_required?: boolean | number | string | null,
+    google_product_category?: string | number | null,
+    fields?: {
+      id?: string | number | null,
+      custom_field_id?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      value?: string | number | null,
+      value_id?: string | number | null,
+      variant_id?: string | number | null,
+      google_attribute_id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    appointment_settings?: Record<string, JsonValue> | null,
+    appointment_location_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setSelling
+
+`products.setSelling`
+
+Change the price, stock, status, categories, variants, type or web address of a product. Customers see it at once. categories replaces the whole list. New stock can email customers who asked for it. Jumpseller does not say what happens to fields you leave out: check the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.products.setSelling({ id: 25, price: 99.99 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Product |
+| `type` | `string` | No | Type of the product: physical, digital, gift_card or appointment. Sets shipping_required accordingly; gift_card requires a Premium plan or higher. |
+| `days_to_expire` | `number` | No | Number of days after the purchase date that the gift card will remain valid. Only used when type is gift_card. |
+| `price` | `number` | No | Price of the product |
+| `appointment_settings` | `object` | No | Appointment scheduling settings. Used when the product type is appointment. |
+| `appointment_location_id` | `string \| number` | No | Id of the appointment location. Required when appointment_settings.event_type is in_person; ignored and cleared when event_type is online. Omitting it leaves the product's existing location unchanged. |
+| `stock` | `number` | No | Quantity in stock for the product |
+| `stock_unlimited` | `boolean` | No | True if the Product has unlimited stock |
+| `back_in_stock_enabled` | `boolean` | No | True if email alerts for customers when this product is restocked are enabled |
+| `compare_at_price` | `number` | No | Used to show a sale price. Value must be higher than the price. |
+| `minimum_quantity` | `number` | No | Minimum amount of units required to proceed with the purchase. If present, must be bigger than 0. |
+| `maximum_quantity` | `number` | No | Maximum amount of units that can be purchased per order. If present, must be bigger or equal to minimum_quantity. |
+| `quotable` | `boolean` | No | True if the product can be quoted |
+| `featured` | `boolean` | No | True if the product is featured |
+| `shipping_required` | `boolean` | No | False if the product is digital |
+| `status` | `available \| not-available \| disabled` | No | Status of the product |
+| `permalink` | `string` | No | Product unique URL path |
+| `categories` | `object[]` | No | The whole new list of categories. An empty list takes the product out of all of them. |
+| `variants` | `object[]` | No | Existing variants to update. New variants cannot be created here; use Create a new Product Variant. |
+| `reviews_enabled` | `boolean` | No | True if the customer reviews are enabled for this product. Ignored when product reviews are disabled in the store. |
+
+<AccordionGroup>
+<Accordion title="appointment_settings full type">
+
+```text
+{
+  duration?: number,
+  availability_type?: weekly_recurring | specific_dates,
+  event_type?: online | in_person,
+  timeslots?: {
+    monday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    tuesday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    wednesday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    thursday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    friday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    saturday?: {
+      start_time?: string,
+      end_time?: string
+    }[],
+    sunday?: {
+      start_time?: string,
+      end_time?: string
+    }[]
+  } | {
+    start_date?: string,
+    start_time?: string,
+    end_date?: string,
+    end_time?: string
+  }[],
+  enabled_shared_calendar?: boolean,
+  shared_calendars?: number[],
+  enabled_blocked_dates?: boolean,
+  blocked_dates?: string[],
+  requires_approval?: boolean,
+  payment_window_hours?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id: string | number,
+  price?: number,
+  sku?: string,
+  barcode?: string,
+  stock?: number,
+  stock_unlimited?: boolean,
+  stock_threshold?: number,
+  stock_notification?: boolean,
+  weight?: number,
+  cost_per_item?: number,
+  compare_at_price?: number,
+  image_id?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  page_title?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  days_to_expire?: number | string | null,
+  price?: number | string | null,
+  discount?: number | string | null,
+  weight?: number | string | null,
+  stock?: number | string | null,
+  stock_unlimited?: boolean | number | string | null,
+  stock_threshold?: number | string | null,
+  stock_notification?: boolean | number | string | null,
+  back_in_stock_enabled?: boolean | number | string | null,
+  cost_per_item?: number | string | null,
+  compare_at_price?: number | string | null,
+  sku?: string | number | null,
+  brand?: string | number | null,
+  barcode?: string | number | null,
+  google_product_category_text?: string | number | null,
+  quotable?: boolean | number | string | null,
+  featured?: boolean | number | string | null,
+  reviews_enabled?: boolean | number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  package_format?: string | number | null,
+  length?: number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  diameter?: number | string | null,
+  permalink?: string | number | null,
+  categories?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    parent_id?: string | number | null
+  }[] | null,
+  images?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    url?: string | number | null
+  }[] | null,
+  variants?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    price?: number | string | null,
+    sku?: string | number | null,
+    barcode?: string | number | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    options?: {
+      product_option_id?: string | number | null,
+      product_option_value_id?: string | number | null,
+      option_type?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null,
+      custom?: string | number | null,
+      product_option_position?: number | string | null,
+      product_value_position?: number | string | null
+    }[] | null,
+    image?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    } | null,
+    weight?: number | string | null,
+    discount?: number | string | null
+  }[] | null,
+  bundle_components?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    variant_id?: string | number | null,
+    quantity?: number | string | null
+  }[] | null,
+  meta_description?: string | number | null,
+  shipping_required?: boolean | number | string | null,
+  google_product_category?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    custom_field_id?: string | number | null,
+    type?: string | number | null,
+    label?: string | number | null,
+    value?: string | number | null,
+    value_id?: string | number | null,
+    variant_id?: string | number | null,
+    google_attribute_id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  appointment_settings?: Record<string, JsonValue> | null,
+  appointment_location_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Change the texts, codes, size, weight or cost of a product. They change in the store at once. For prices, stock, status, categories, variants and the web address use products.setSelling. Jumpseller does not say what happens to fields you leave out, and its own example sends only some: check the reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.jumpseller.api.products.update({
+	id: 25,
+	name: 'My Example',
+	description: 'example',
+	page_title: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Product |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `name` | `string` | No | Name of the product |
+| `description` | `string` | No | Description of the product |
+| `page_title` | `string` | No | SEO title of the product |
+| `meta_description` | `string` | No | SEO meta description of the product |
+| `weight` | `number` | No | Weight of the product |
+| `stock_threshold` | `number` | No | Low stock threshold quantity. Ignored when the product has variants. |
+| `stock_notification` | `boolean` | No | True if the Product has low stock threshold quantity enabled |
+| `cost_per_item` | `number` | No | Cost per item of the product (only you can see this). |
+| `sku` | `string` | No | Stock Keeping Unit of the product |
+| `barcode` | `string` | No | Barcode of the product |
+| `google_product_category_text` | `string` | No | Human-readable label for the Google product taxonomy category |
+| `package_format` | `box \| cylinder` | No | Format the product package |
+| `length` | `number` | No | Length of the product |
+| `width` | `number` | No | Width of the product |
+| `height` | `number` | No | Height of the product |
+| `diameter` | `number` | No | Diameter of the product |
+| `brand` | `string` | No | Brand of the product |
+| `google_product_category` | `string` | No | Google product taxonomy category id. Overridden by google_product_category_text when that one matches a category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  page_title?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  days_to_expire?: number | string | null,
+  price?: number | string | null,
+  discount?: number | string | null,
+  weight?: number | string | null,
+  stock?: number | string | null,
+  stock_unlimited?: boolean | number | string | null,
+  stock_threshold?: number | string | null,
+  stock_notification?: boolean | number | string | null,
+  back_in_stock_enabled?: boolean | number | string | null,
+  cost_per_item?: number | string | null,
+  compare_at_price?: number | string | null,
+  sku?: string | number | null,
+  brand?: string | number | null,
+  barcode?: string | number | null,
+  google_product_category_text?: string | number | null,
+  quotable?: boolean | number | string | null,
+  featured?: boolean | number | string | null,
+  reviews_enabled?: boolean | number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  package_format?: string | number | null,
+  length?: number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  diameter?: number | string | null,
+  permalink?: string | number | null,
+  categories?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    parent_id?: string | number | null
+  }[] | null,
+  images?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    url?: string | number | null
+  }[] | null,
+  variants?: {
+    id?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    price?: number | string | null,
+    sku?: string | number | null,
+    barcode?: string | number | null,
+    stock?: number | string | null,
+    stock_unlimited?: boolean | number | string | null,
+    stock_threshold?: number | string | null,
+    stock_notification?: boolean | number | string | null,
+    cost_per_item?: number | string | null,
+    compare_at_price?: number | string | null,
+    options?: {
+      product_option_id?: string | number | null,
+      product_option_value_id?: string | number | null,
+      option_type?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null,
+      custom?: string | number | null,
+      product_option_position?: number | string | null,
+      product_value_position?: number | string | null
+    }[] | null,
+    image?: {
+      id?: string | number | null,
+      position?: number | string | null,
+      url?: string | number | null
+    } | null,
+    weight?: number | string | null,
+    discount?: number | string | null
+  }[] | null,
+  bundle_components?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    variant_id?: string | number | null,
+    quantity?: number | string | null
+  }[] | null,
+  meta_description?: string | number | null,
+  shipping_required?: boolean | number | string | null,
+  google_product_category?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    custom_field_id?: string | number | null,
+    type?: string | number | null,
+    label?: string | number | null,
+    value?: string | number | null,
+    value_id?: string | number | null,
+    variant_id?: string | number | null,
+    google_attribute_id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  appointment_settings?: Record<string, JsonValue> | null,
+  appointment_location_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

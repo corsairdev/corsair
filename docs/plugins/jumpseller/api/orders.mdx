@@ -1,0 +1,3328 @@
+---
+title: "Jumpseller API: Orders"
+sidebarTitle: "Orders"
+description: "Jumpseller API reference for Orders: 17 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addHistory
+
+`orders.addHistory`
+
+Add a line to the history of an order.
+
+**Risk:** `write`
+
+```ts
+await corsair.jumpseller.api.orders.addHistory({ order_id: 25, message: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | Yes | Id of the Order |
+| `message` | `string` | Yes | Message of the Order History (HTML is escaped) |
+| `log` | `Record<string, JsonValue>` | No | Optional log of the Order History |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_history` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order_history full type">
+
+```text
+{
+  id?: string | number | null,
+  message?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`orders.count`
+
+Count all orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`orders.create`
+
+Create an order for an existing customer, at the prices you give. Promotions are not applied. Paid counts as money received. After an unclear answer look for it with orders.getByPaymentNotification before you try again, because a second call makes a second order. Jumpseller does not say whether the customer gets an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.orders.create({
+	status: 'Paid',
+	customer: { id: 123 },
+	products: [{ id: 456, qty: 1, price: 19.9 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `status` | `Created \| Abandoned \| Canceled \| Pending Payment \| Paid` | Yes | Created is an open cart, and Paid counts as money received. Pending Payment waits for the payment. |
+| `source` | `api \| pos` | No | Where the Order was created. Jumpseller sets api when you give none. |
+| `coupons` | `string` | No | Coupon code to apply. |
+| `shipping_method_id` | `string \| number` | No | Shipping method id |
+| `shipping_method_name` | `string` | No | Shipping method name e.g. Royal Mail |
+| `shipping_price` | `number` | No | Shipping method's price (applicable if shipping_method_name is provided instead of a shipping_method_id) |
+| `shipping_required` | `boolean` | No | Whether the Order requires shipping. Defaults to whether its products require shipping. |
+| `allow_missing_products` | `boolean` | No | Allows adding products whose status is not available. Jumpseller sets false when you give none. |
+| `payment_method_id` | `string \| number` | No | Id of a Payment Method of the store. When missing, the Order uses an external payment method named payment_method_name. |
+| `payment_method_name` | `string` | No | Payment method name, used when payment_method_id is not given. |
+| `payment_notification_id` | `string \| number` | No | Payment notification identifier, e.g. the payment provider transaction id. |
+| `additional_information` | `string` | No | Additional information for the Order |
+| `additional_fields` | `object[]` | No | Additional fields for the Order (up to 10). label, value and area are required. |
+| `customer` | `object` | Yes | — |
+| `products` | `object[]` | Yes | — |
+| `billing_information` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="additional_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string,
+  id?: string | number | null,
+  area?: contact | shipping | billing | other
+}[]
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id: string | number,
+  shipping_address?: {
+    name?: string,
+    surname?: string,
+    address?: string,
+    city?: string,
+    postal?: string,
+    municipality?: string,
+    neighbourhood?: string,
+    region?: string,
+    region_iso?: string,
+    country?: string
+  },
+  billing_address?: {
+    name?: string,
+    surname?: string,
+    taxid?: string,
+    address?: string,
+    city?: string,
+    postal?: string,
+    municipality?: string,
+    neighbourhood?: string,
+    region?: string,
+    region_iso?: string,
+    country?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id: string | number,
+  variant_id?: string | number,
+  qty?: number,
+  price?: number,
+  discount?: number,
+  start_time?: string,
+  end_time?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="billing_information full type">
+
+```text
+{
+  business_activity?: string,
+  company_name?: string,
+  taxpayer_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  source?: {
+    created_from?: string | number | null,
+    created_from_app_code?: string | number | null,
+    source_name?: string | number | null,
+    medium?: string | number | null,
+    campaign?: string | number | null,
+    term?: string | number | null,
+    content?: string | number | null,
+    referral_url?: string | number | null,
+    referral_code?: string | number | null,
+    user_agent?: string | number | null,
+    first_page_visited?: string | number | null,
+    first_page_visited_at?: string | number | null,
+    referral_source?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  currency?: string | number | null,
+  subtotal?: number | string | null,
+  tax?: number | string | null,
+  shipping_tax?: number | string | null,
+  shipping?: number | string | null,
+  shipping_required?: boolean | number | string | null,
+  total?: number | string | null,
+  discount?: number | string | null,
+  shipping_discount?: number | string | null,
+  gift_cards_discount?: number | string | null,
+  fulfillment_status?: string | number | null,
+  shipping_method_id?: string | number | null,
+  shipping_service_id?: string | number | null,
+  shipping_method_name?: string | number | null,
+  payment_method_name?: string | number | null,
+  payment_method_type?: string | number | null,
+  payment_information?: string | number | null,
+  payment_notification_id?: string | number | null,
+  additional_information?: string | number | null,
+  duplicate_url?: string | number | null,
+  recovery_url?: string | number | null,
+  review_url?: string | number | null,
+  checkout_url?: string | number | null,
+  coupons?: string | number | null,
+  promotions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null
+  }[] | null,
+  customer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_prefix?: string | number | null,
+    ip?: string | number | null,
+    fullname?: string | number | null
+  } | null,
+  shipping_branch?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  shipping_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  billing_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    taxid?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  pickup_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    pickup_place_name?: string | number | null,
+    taxid?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    order_product_id?: string | number | null,
+    bundle_order_product_id?: string | number | null,
+    variant_id?: string | number | null,
+    sku?: string | number | null,
+    name?: string | number | null,
+    qty?: number | string | null,
+    price?: number | string | null,
+    tax?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    image?: string | number | null,
+    type?: string | number | null,
+    taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      tax_on_product_price?: boolean | number | string | null,
+      amount?: number | string | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      addon_price?: number | string | null
+    }[] | null,
+    stock_locations?: {
+      location_id?: string | number | null,
+      stock?: number | string | null
+    }[] | null,
+    files?: {
+      option?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  }[] | null,
+  additional_fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    id?: string | number | null,
+    area?: string | number | null
+  }[] | null,
+  shipping_taxes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    amount?: number | string | null,
+    tax_on_shipping_price?: boolean | number | string | null
+  }[] | null,
+  fees?: {
+    id?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    order_product_id?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    quantity?: number | string | null,
+    amount?: number | string | null,
+    tax_amount?: number | string | null
+  }[] | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  tracking_url?: string | number | null,
+  tracking_company?: string | number | null,
+  tracking_number?: string | number | null,
+  shipping_option?: string | number | null,
+  same_day_delivery?: boolean | number | string | null,
+  shipment_status?: string | number | null,
+  shipment_status_enum?: string | number | null,
+  recovered_from?: number | string | null,
+  external_shipping_rate_id?: string | number | null,
+  external_shipping_rate_description?: string | number | null,
+  billing_information?: {
+    business_activity?: string | number | null,
+    company_name?: string | number | null,
+    taxpayer_type?: string | number | null
+  } | null,
+  cart_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get one order with its products, customer, addresses, payment and shipment. Links that open the checkout are hidden: orders.getLinks gives them.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Order |
+| `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  source?: {
+    created_from?: string | number | null,
+    created_from_app_code?: string | number | null,
+    source_name?: string | number | null,
+    medium?: string | number | null,
+    campaign?: string | number | null,
+    term?: string | number | null,
+    content?: string | number | null,
+    referral_url?: string | number | null,
+    referral_code?: string | number | null,
+    user_agent?: string | number | null,
+    first_page_visited?: string | number | null,
+    first_page_visited_at?: string | number | null,
+    referral_source?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  currency?: string | number | null,
+  subtotal?: number | string | null,
+  tax?: number | string | null,
+  shipping_tax?: number | string | null,
+  shipping?: number | string | null,
+  shipping_required?: boolean | number | string | null,
+  total?: number | string | null,
+  discount?: number | string | null,
+  shipping_discount?: number | string | null,
+  gift_cards_discount?: number | string | null,
+  fulfillment_status?: string | number | null,
+  shipping_method_id?: string | number | null,
+  shipping_service_id?: string | number | null,
+  shipping_method_name?: string | number | null,
+  payment_method_name?: string | number | null,
+  payment_method_type?: string | number | null,
+  payment_information?: string | number | null,
+  payment_notification_id?: string | number | null,
+  additional_information?: string | number | null,
+  duplicate_url?: string | number | null,
+  recovery_url?: string | number | null,
+  review_url?: string | number | null,
+  checkout_url?: string | number | null,
+  coupons?: string | number | null,
+  promotions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null
+  }[] | null,
+  customer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_prefix?: string | number | null,
+    ip?: string | number | null,
+    fullname?: string | number | null
+  } | null,
+  shipping_branch?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  shipping_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  billing_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    taxid?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  pickup_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    pickup_place_name?: string | number | null,
+    taxid?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    order_product_id?: string | number | null,
+    bundle_order_product_id?: string | number | null,
+    variant_id?: string | number | null,
+    sku?: string | number | null,
+    name?: string | number | null,
+    qty?: number | string | null,
+    price?: number | string | null,
+    tax?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    image?: string | number | null,
+    type?: string | number | null,
+    taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      tax_on_product_price?: boolean | number | string | null,
+      amount?: number | string | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      addon_price?: number | string | null
+    }[] | null,
+    stock_locations?: {
+      location_id?: string | number | null,
+      stock?: number | string | null
+    }[] | null,
+    files?: {
+      option?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  }[] | null,
+  additional_fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    id?: string | number | null,
+    area?: string | number | null
+  }[] | null,
+  shipping_taxes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    amount?: number | string | null,
+    tax_on_shipping_price?: boolean | number | string | null
+  }[] | null,
+  fees?: {
+    id?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    order_product_id?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    quantity?: number | string | null,
+    amount?: number | string | null,
+    tax_amount?: number | string | null
+  }[] | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  tracking_url?: string | number | null,
+  tracking_company?: string | number | null,
+  tracking_number?: string | number | null,
+  shipping_option?: string | number | null,
+  same_day_delivery?: boolean | number | string | null,
+  shipment_status?: string | number | null,
+  shipment_status_enum?: string | number | null,
+  recovered_from?: number | string | null,
+  external_shipping_rate_id?: string | number | null,
+  external_shipping_rate_description?: string | number | null,
+  billing_information?: {
+    business_activity?: string | number | null,
+    company_name?: string | number | null,
+    taxpayer_type?: string | number | null
+  } | null,
+  cart_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByPaymentNotification
+
+`orders.getByPaymentNotification`
+
+Get the order with a payment notification id, such as the transaction id of a payment provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.getByPaymentNotification({ payment_notification_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_notification_id` | `string \| number` | Yes | Payment notification identifier of the Order |
+| `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  source?: {
+    created_from?: string | number | null,
+    created_from_app_code?: string | number | null,
+    source_name?: string | number | null,
+    medium?: string | number | null,
+    campaign?: string | number | null,
+    term?: string | number | null,
+    content?: string | number | null,
+    referral_url?: string | number | null,
+    referral_code?: string | number | null,
+    user_agent?: string | number | null,
+    first_page_visited?: string | number | null,
+    first_page_visited_at?: string | number | null,
+    referral_source?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  currency?: string | number | null,
+  subtotal?: number | string | null,
+  tax?: number | string | null,
+  shipping_tax?: number | string | null,
+  shipping?: number | string | null,
+  shipping_required?: boolean | number | string | null,
+  total?: number | string | null,
+  discount?: number | string | null,
+  shipping_discount?: number | string | null,
+  gift_cards_discount?: number | string | null,
+  fulfillment_status?: string | number | null,
+  shipping_method_id?: string | number | null,
+  shipping_service_id?: string | number | null,
+  shipping_method_name?: string | number | null,
+  payment_method_name?: string | number | null,
+  payment_method_type?: string | number | null,
+  payment_information?: string | number | null,
+  payment_notification_id?: string | number | null,
+  additional_information?: string | number | null,
+  duplicate_url?: string | number | null,
+  recovery_url?: string | number | null,
+  review_url?: string | number | null,
+  checkout_url?: string | number | null,
+  coupons?: string | number | null,
+  promotions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null
+  }[] | null,
+  customer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_prefix?: string | number | null,
+    ip?: string | number | null,
+    fullname?: string | number | null
+  } | null,
+  shipping_branch?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  shipping_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  billing_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    taxid?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  pickup_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    pickup_place_name?: string | number | null,
+    taxid?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    order_product_id?: string | number | null,
+    bundle_order_product_id?: string | number | null,
+    variant_id?: string | number | null,
+    sku?: string | number | null,
+    name?: string | number | null,
+    qty?: number | string | null,
+    price?: number | string | null,
+    tax?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    image?: string | number | null,
+    type?: string | number | null,
+    taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      tax_on_product_price?: boolean | number | string | null,
+      amount?: number | string | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      addon_price?: number | string | null
+    }[] | null,
+    stock_locations?: {
+      location_id?: string | number | null,
+      stock?: number | string | null
+    }[] | null,
+    files?: {
+      option?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  }[] | null,
+  additional_fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    id?: string | number | null,
+    area?: string | number | null
+  }[] | null,
+  shipping_taxes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    amount?: number | string | null,
+    tax_on_shipping_price?: boolean | number | string | null
+  }[] | null,
+  fees?: {
+    id?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    order_product_id?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    quantity?: number | string | null,
+    amount?: number | string | null,
+    tax_amount?: number | string | null
+  }[] | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  tracking_url?: string | number | null,
+  tracking_company?: string | number | null,
+  tracking_number?: string | number | null,
+  shipping_option?: string | number | null,
+  same_day_delivery?: boolean | number | string | null,
+  shipment_status?: string | number | null,
+  shipment_status_enum?: string | number | null,
+  recovered_from?: number | string | null,
+  external_shipping_rate_id?: string | number | null,
+  external_shipping_rate_description?: string | number | null,
+  billing_information?: {
+    business_activity?: string | number | null,
+    company_name?: string | number | null,
+    taxpayer_type?: string | number | null
+  } | null,
+  cart_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinks
+
+`orders.getLinks`
+
+Get the checkout, cart recovery, duplicate and review links of an order. Whoever has a link opens that order without signing in, so give it only to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.orders.getLinks({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  source?: {
+    created_from?: string | number | null,
+    created_from_app_code?: string | number | null,
+    source_name?: string | number | null,
+    medium?: string | number | null,
+    campaign?: string | number | null,
+    term?: string | number | null,
+    content?: string | number | null,
+    referral_url?: string | number | null,
+    referral_code?: string | number | null,
+    user_agent?: string | number | null,
+    first_page_visited?: string | number | null,
+    first_page_visited_at?: string | number | null,
+    referral_source?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  currency?: string | number | null,
+  subtotal?: number | string | null,
+  tax?: number | string | null,
+  shipping_tax?: number | string | null,
+  shipping?: number | string | null,
+  shipping_required?: boolean | number | string | null,
+  total?: number | string | null,
+  discount?: number | string | null,
+  shipping_discount?: number | string | null,
+  gift_cards_discount?: number | string | null,
+  fulfillment_status?: string | number | null,
+  shipping_method_id?: string | number | null,
+  shipping_service_id?: string | number | null,
+  shipping_method_name?: string | number | null,
+  payment_method_name?: string | number | null,
+  payment_method_type?: string | number | null,
+  payment_information?: string | number | null,
+  payment_notification_id?: string | number | null,
+  additional_information?: string | number | null,
+  duplicate_url?: string | number | null,
+  recovery_url?: string | number | null,
+  review_url?: string | number | null,
+  checkout_url?: string | number | null,
+  coupons?: string | number | null,
+  promotions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null
+  }[] | null,
+  customer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_prefix?: string | number | null,
+    ip?: string | number | null,
+    fullname?: string | number | null
+  } | null,
+  shipping_branch?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  shipping_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  billing_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    taxid?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  pickup_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    pickup_place_name?: string | number | null,
+    taxid?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    order_product_id?: string | number | null,
+    bundle_order_product_id?: string | number | null,
+    variant_id?: string | number | null,
+    sku?: string | number | null,
+    name?: string | number | null,
+    qty?: number | string | null,
+    price?: number | string | null,
+    tax?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    image?: string | number | null,
+    type?: string | number | null,
+    taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      tax_on_product_price?: boolean | number | string | null,
+      amount?: number | string | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      addon_price?: number | string | null
+    }[] | null,
+    stock_locations?: {
+      location_id?: string | number | null,
+      stock?: number | string | null
+    }[] | null,
+    files?: {
+      option?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  }[] | null,
+  additional_fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    id?: string | number | null,
+    area?: string | number | null
+  }[] | null,
+  shipping_taxes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    amount?: number | string | null,
+    tax_on_shipping_price?: boolean | number | string | null
+  }[] | null,
+  fees?: {
+    id?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    order_product_id?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    quantity?: number | string | null,
+    amount?: number | string | null,
+    tax_amount?: number | string | null
+  }[] | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  tracking_url?: string | number | null,
+  tracking_company?: string | number | null,
+  tracking_number?: string | number | null,
+  shipping_option?: string | number | null,
+  same_day_delivery?: boolean | number | string | null,
+  shipment_status?: string | number | null,
+  shipment_status_enum?: string | number | null,
+  recovered_from?: number | string | null,
+  external_shipping_rate_id?: string | number | null,
+  external_shipping_rate_description?: string | number | null,
+  billing_information?: {
+    business_activity?: string | number | null,
+    company_name?: string | number | null,
+    taxpayer_type?: string | number | null
+  } | null,
+  cart_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders, or filter them by payment status, shipment and date. Links that open the checkout are hidden: orders.getLinks gives them.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `status_filters` | `string` | No | Order statuses to filter by. With commas between them. or repeat the parameter as an array (status_filters[]=paid&status_filters[]=canceled). |
+| `fulfillment_filters` | `string` | No | Comma-separated fulfillment filters. Accepted values: unfulfilled, partial, fulfilled, not applicable (orders without shipping), or a shipment status of the latest fulfillment: requested, in_transit, delivered, failed, pickup_available, in_preparation. |
+| `dateFilter` | `today \| yesterday \| last7days \| last30days \| last90days \| quarterToDate \| yearToDate \| blackFridayToCyberMonday \| customDate` | No | Filter by completion date, in the store timezone. With customDate, use initialDate and finalDate; customDate without both dates returns the last 30 days. |
+| `initialDate` | `string` | No | Start date (inclusive) in the format YYYY-MM-DD. Only used with dateFilter=customDate and finalDate. |
+| `finalDate` | `string` | No | End date (inclusive) in the format YYYY-MM-DD. Only used with dateFilter=customDate and initialDate. |
+| `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    id?: string | number | null,
+    source?: {
+      created_from?: string | number | null,
+      created_from_app_code?: string | number | null,
+      source_name?: string | number | null,
+      medium?: string | number | null,
+      campaign?: string | number | null,
+      term?: string | number | null,
+      content?: string | number | null,
+      referral_url?: string | number | null,
+      referral_code?: string | number | null,
+      user_agent?: string | number | null,
+      first_page_visited?: string | number | null,
+      first_page_visited_at?: string | number | null,
+      referral_source?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    completed_at?: string | number | null,
+    currency?: string | number | null,
+    subtotal?: number | string | null,
+    tax?: number | string | null,
+    shipping_tax?: number | string | null,
+    shipping?: number | string | null,
+    shipping_required?: boolean | number | string | null,
+    total?: number | string | null,
+    discount?: number | string | null,
+    shipping_discount?: number | string | null,
+    gift_cards_discount?: number | string | null,
+    fulfillment_status?: string | number | null,
+    shipping_method_id?: string | number | null,
+    shipping_service_id?: string | number | null,
+    shipping_method_name?: string | number | null,
+    payment_method_name?: string | number | null,
+    payment_method_type?: string | number | null,
+    payment_information?: string | number | null,
+    payment_notification_id?: string | number | null,
+    additional_information?: string | number | null,
+    duplicate_url?: string | number | null,
+    recovery_url?: string | number | null,
+    review_url?: string | number | null,
+    checkout_url?: string | number | null,
+    coupons?: string | number | null,
+    promotions?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null
+    }[] | null,
+    customer?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null,
+      phone_prefix?: string | number | null,
+      ip?: string | number | null,
+      fullname?: string | number | null
+    } | null,
+    shipping_branch?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    shipping_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    billing_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      taxid?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    pickup_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      pickup_place_name?: string | number | null,
+      taxid?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    products?: {
+      id?: string | number | null,
+      order_product_id?: string | number | null,
+      bundle_order_product_id?: string | number | null,
+      variant_id?: string | number | null,
+      sku?: string | number | null,
+      name?: string | number | null,
+      qty?: number | string | null,
+      price?: number | string | null,
+      tax?: number | string | null,
+      discount?: number | string | null,
+      weight?: number | string | null,
+      image?: string | number | null,
+      type?: string | number | null,
+      taxes?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        rate?: number | string | null,
+        fixed?: boolean | number | string | null,
+        tax_on_product_price?: boolean | number | string | null,
+        amount?: number | string | null
+      }[] | null,
+      options?: {
+        name?: string | number | null,
+        value?: string | number | null,
+        addon_price?: number | string | null
+      }[] | null,
+      stock_locations?: {
+        location_id?: string | number | null,
+        stock?: number | string | null
+      }[] | null,
+      files?: {
+        option?: string | number | null,
+        url?: string | number | null
+      }[] | null
+    }[] | null,
+    additional_fields?: {
+      label?: string | number | null,
+      value?: string | number | null,
+      id?: string | number | null,
+      area?: string | number | null
+    }[] | null,
+    shipping_taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      amount?: number | string | null,
+      tax_on_shipping_price?: boolean | number | string | null
+    }[] | null,
+    fees?: {
+      id?: string | number | null,
+      kind?: string | number | null,
+      name?: string | number | null,
+      order_product_id?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      quantity?: number | string | null,
+      amount?: number | string | null,
+      tax_amount?: number | string | null
+    }[] | null,
+    status?: string | number | null,
+    status_name?: string | number | null,
+    tracking_url?: string | number | null,
+    tracking_company?: string | number | null,
+    tracking_number?: string | number | null,
+    shipping_option?: string | number | null,
+    same_day_delivery?: boolean | number | string | null,
+    shipment_status?: string | number | null,
+    shipment_status_enum?: string | number | null,
+    recovered_from?: number | string | null,
+    external_shipping_rate_id?: string | number | null,
+    external_shipping_rate_description?: string | number | null,
+    billing_information?: {
+      business_activity?: string | number | null,
+      company_name?: string | number | null,
+      taxpayer_type?: string | number | null
+    } | null,
+    cart_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAfter
+
+`orders.listAfter`
+
+List the orders with an id higher than the given one. 0 starts at the first.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.listAfter({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Order |
+| `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    id?: string | number | null,
+    source?: {
+      created_from?: string | number | null,
+      created_from_app_code?: string | number | null,
+      source_name?: string | number | null,
+      medium?: string | number | null,
+      campaign?: string | number | null,
+      term?: string | number | null,
+      content?: string | number | null,
+      referral_url?: string | number | null,
+      referral_code?: string | number | null,
+      user_agent?: string | number | null,
+      first_page_visited?: string | number | null,
+      first_page_visited_at?: string | number | null,
+      referral_source?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    completed_at?: string | number | null,
+    currency?: string | number | null,
+    subtotal?: number | string | null,
+    tax?: number | string | null,
+    shipping_tax?: number | string | null,
+    shipping?: number | string | null,
+    shipping_required?: boolean | number | string | null,
+    total?: number | string | null,
+    discount?: number | string | null,
+    shipping_discount?: number | string | null,
+    gift_cards_discount?: number | string | null,
+    fulfillment_status?: string | number | null,
+    shipping_method_id?: string | number | null,
+    shipping_service_id?: string | number | null,
+    shipping_method_name?: string | number | null,
+    payment_method_name?: string | number | null,
+    payment_method_type?: string | number | null,
+    payment_information?: string | number | null,
+    payment_notification_id?: string | number | null,
+    additional_information?: string | number | null,
+    duplicate_url?: string | number | null,
+    recovery_url?: string | number | null,
+    review_url?: string | number | null,
+    checkout_url?: string | number | null,
+    coupons?: string | number | null,
+    promotions?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null
+    }[] | null,
+    customer?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null,
+      phone_prefix?: string | number | null,
+      ip?: string | number | null,
+      fullname?: string | number | null
+    } | null,
+    shipping_branch?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    shipping_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    billing_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      taxid?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    pickup_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      pickup_place_name?: string | number | null,
+      taxid?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    products?: {
+      id?: string | number | null,
+      order_product_id?: string | number | null,
+      bundle_order_product_id?: string | number | null,
+      variant_id?: string | number | null,
+      sku?: string | number | null,
+      name?: string | number | null,
+      qty?: number | string | null,
+      price?: number | string | null,
+      tax?: number | string | null,
+      discount?: number | string | null,
+      weight?: number | string | null,
+      image?: string | number | null,
+      type?: string | number | null,
+      taxes?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        rate?: number | string | null,
+        fixed?: boolean | number | string | null,
+        tax_on_product_price?: boolean | number | string | null,
+        amount?: number | string | null
+      }[] | null,
+      options?: {
+        name?: string | number | null,
+        value?: string | number | null,
+        addon_price?: number | string | null
+      }[] | null,
+      stock_locations?: {
+        location_id?: string | number | null,
+        stock?: number | string | null
+      }[] | null,
+      files?: {
+        option?: string | number | null,
+        url?: string | number | null
+      }[] | null
+    }[] | null,
+    additional_fields?: {
+      label?: string | number | null,
+      value?: string | number | null,
+      id?: string | number | null,
+      area?: string | number | null
+    }[] | null,
+    shipping_taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      amount?: number | string | null,
+      tax_on_shipping_price?: boolean | number | string | null
+    }[] | null,
+    fees?: {
+      id?: string | number | null,
+      kind?: string | number | null,
+      name?: string | number | null,
+      order_product_id?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      quantity?: number | string | null,
+      amount?: number | string | null,
+      tax_amount?: number | string | null
+    }[] | null,
+    status?: string | number | null,
+    status_name?: string | number | null,
+    tracking_url?: string | number | null,
+    tracking_company?: string | number | null,
+    tracking_number?: string | number | null,
+    shipping_option?: string | number | null,
+    same_day_delivery?: boolean | number | string | null,
+    shipment_status?: string | number | null,
+    shipment_status_enum?: string | number | null,
+    recovered_from?: number | string | null,
+    external_shipping_rate_id?: string | number | null,
+    external_shipping_rate_description?: string | number | null,
+    billing_information?: {
+      business_activity?: string | number | null,
+      company_name?: string | number | null,
+      taxpayer_type?: string | number | null
+    } | null,
+    cart_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCustomer
+
+`orders.listByCustomer`
+
+List the orders of a customer, newest first, without abandoned carts.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.listByCustomer({ customer_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number` | Yes | ID of the Customer |
+| `fields` | `string` | No | Comma separated list of Order fields to include in the response (e.g. id,status,total). All fields are returned when omitted. |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    id?: string | number | null,
+    source?: {
+      created_from?: string | number | null,
+      created_from_app_code?: string | number | null,
+      source_name?: string | number | null,
+      medium?: string | number | null,
+      campaign?: string | number | null,
+      term?: string | number | null,
+      content?: string | number | null,
+      referral_url?: string | number | null,
+      referral_code?: string | number | null,
+      user_agent?: string | number | null,
+      first_page_visited?: string | number | null,
+      first_page_visited_at?: string | number | null,
+      referral_source?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    completed_at?: string | number | null,
+    currency?: string | number | null,
+    subtotal?: number | string | null,
+    tax?: number | string | null,
+    shipping_tax?: number | string | null,
+    shipping?: number | string | null,
+    shipping_required?: boolean | number | string | null,
+    total?: number | string | null,
+    discount?: number | string | null,
+    shipping_discount?: number | string | null,
+    gift_cards_discount?: number | string | null,
+    fulfillment_status?: string | number | null,
+    shipping_method_id?: string | number | null,
+    shipping_service_id?: string | number | null,
+    shipping_method_name?: string | number | null,
+    payment_method_name?: string | number | null,
+    payment_method_type?: string | number | null,
+    payment_information?: string | number | null,
+    payment_notification_id?: string | number | null,
+    additional_information?: string | number | null,
+    duplicate_url?: string | number | null,
+    recovery_url?: string | number | null,
+    review_url?: string | number | null,
+    checkout_url?: string | number | null,
+    coupons?: string | number | null,
+    promotions?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null
+    }[] | null,
+    customer?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null,
+      phone_prefix?: string | number | null,
+      ip?: string | number | null,
+      fullname?: string | number | null
+    } | null,
+    shipping_branch?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    shipping_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    billing_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      taxid?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    pickup_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      pickup_place_name?: string | number | null,
+      taxid?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    products?: {
+      id?: string | number | null,
+      order_product_id?: string | number | null,
+      bundle_order_product_id?: string | number | null,
+      variant_id?: string | number | null,
+      sku?: string | number | null,
+      name?: string | number | null,
+      qty?: number | string | null,
+      price?: number | string | null,
+      tax?: number | string | null,
+      discount?: number | string | null,
+      weight?: number | string | null,
+      image?: string | number | null,
+      type?: string | number | null,
+      taxes?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        rate?: number | string | null,
+        fixed?: boolean | number | string | null,
+        tax_on_product_price?: boolean | number | string | null,
+        amount?: number | string | null
+      }[] | null,
+      options?: {
+        name?: string | number | null,
+        value?: string | number | null,
+        addon_price?: number | string | null
+      }[] | null,
+      stock_locations?: {
+        location_id?: string | number | null,
+        stock?: number | string | null
+      }[] | null,
+      files?: {
+        option?: string | number | null,
+        url?: string | number | null
+      }[] | null
+    }[] | null,
+    additional_fields?: {
+      label?: string | number | null,
+      value?: string | number | null,
+      id?: string | number | null,
+      area?: string | number | null
+    }[] | null,
+    shipping_taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      amount?: number | string | null,
+      tax_on_shipping_price?: boolean | number | string | null
+    }[] | null,
+    fees?: {
+      id?: string | number | null,
+      kind?: string | number | null,
+      name?: string | number | null,
+      order_product_id?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      quantity?: number | string | null,
+      amount?: number | string | null,
+      tax_amount?: number | string | null
+    }[] | null,
+    status?: string | number | null,
+    status_name?: string | number | null,
+    tracking_url?: string | number | null,
+    tracking_company?: string | number | null,
+    tracking_number?: string | number | null,
+    shipping_option?: string | number | null,
+    same_day_delivery?: boolean | number | string | null,
+    shipment_status?: string | number | null,
+    shipment_status_enum?: string | number | null,
+    recovered_from?: number | string | null,
+    external_shipping_rate_id?: string | number | null,
+    external_shipping_rate_description?: string | number | null,
+    billing_information?: {
+      business_activity?: string | number | null,
+      company_name?: string | number | null,
+      taxpayer_type?: string | number | null
+    } | null,
+    cart_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCustomerAndStatus
+
+`orders.listByCustomerAndStatus`
+
+List the orders of a customer with a status.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.listByCustomerAndStatus({ customer_id: 25, status: 'Abandoned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number` | Yes | ID of the Customer |
+| `status` | `string \| number` | Yes | Status of the Order used as filter (case insensitive, spaces or underscores). |
+| `fields` | `string` | No | Comma separated list of Order fields to include in the response (e.g. id,status,total). All fields are returned when omitted. |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    id?: string | number | null,
+    source?: {
+      created_from?: string | number | null,
+      created_from_app_code?: string | number | null,
+      source_name?: string | number | null,
+      medium?: string | number | null,
+      campaign?: string | number | null,
+      term?: string | number | null,
+      content?: string | number | null,
+      referral_url?: string | number | null,
+      referral_code?: string | number | null,
+      user_agent?: string | number | null,
+      first_page_visited?: string | number | null,
+      first_page_visited_at?: string | number | null,
+      referral_source?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    completed_at?: string | number | null,
+    currency?: string | number | null,
+    subtotal?: number | string | null,
+    tax?: number | string | null,
+    shipping_tax?: number | string | null,
+    shipping?: number | string | null,
+    shipping_required?: boolean | number | string | null,
+    total?: number | string | null,
+    discount?: number | string | null,
+    shipping_discount?: number | string | null,
+    gift_cards_discount?: number | string | null,
+    fulfillment_status?: string | number | null,
+    shipping_method_id?: string | number | null,
+    shipping_service_id?: string | number | null,
+    shipping_method_name?: string | number | null,
+    payment_method_name?: string | number | null,
+    payment_method_type?: string | number | null,
+    payment_information?: string | number | null,
+    payment_notification_id?: string | number | null,
+    additional_information?: string | number | null,
+    duplicate_url?: string | number | null,
+    recovery_url?: string | number | null,
+    review_url?: string | number | null,
+    checkout_url?: string | number | null,
+    coupons?: string | number | null,
+    promotions?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null
+    }[] | null,
+    customer?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null,
+      phone_prefix?: string | number | null,
+      ip?: string | number | null,
+      fullname?: string | number | null
+    } | null,
+    shipping_branch?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    shipping_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    billing_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      taxid?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    pickup_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      pickup_place_name?: string | number | null,
+      taxid?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    products?: {
+      id?: string | number | null,
+      order_product_id?: string | number | null,
+      bundle_order_product_id?: string | number | null,
+      variant_id?: string | number | null,
+      sku?: string | number | null,
+      name?: string | number | null,
+      qty?: number | string | null,
+      price?: number | string | null,
+      tax?: number | string | null,
+      discount?: number | string | null,
+      weight?: number | string | null,
+      image?: string | number | null,
+      type?: string | number | null,
+      taxes?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        rate?: number | string | null,
+        fixed?: boolean | number | string | null,
+        tax_on_product_price?: boolean | number | string | null,
+        amount?: number | string | null
+      }[] | null,
+      options?: {
+        name?: string | number | null,
+        value?: string | number | null,
+        addon_price?: number | string | null
+      }[] | null,
+      stock_locations?: {
+        location_id?: string | number | null,
+        stock?: number | string | null
+      }[] | null,
+      files?: {
+        option?: string | number | null,
+        url?: string | number | null
+      }[] | null
+    }[] | null,
+    additional_fields?: {
+      label?: string | number | null,
+      value?: string | number | null,
+      id?: string | number | null,
+      area?: string | number | null
+    }[] | null,
+    shipping_taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      amount?: number | string | null,
+      tax_on_shipping_price?: boolean | number | string | null
+    }[] | null,
+    fees?: {
+      id?: string | number | null,
+      kind?: string | number | null,
+      name?: string | number | null,
+      order_product_id?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      quantity?: number | string | null,
+      amount?: number | string | null,
+      tax_amount?: number | string | null
+    }[] | null,
+    status?: string | number | null,
+    status_name?: string | number | null,
+    tracking_url?: string | number | null,
+    tracking_company?: string | number | null,
+    tracking_number?: string | number | null,
+    shipping_option?: string | number | null,
+    same_day_delivery?: boolean | number | string | null,
+    shipment_status?: string | number | null,
+    shipment_status_enum?: string | number | null,
+    recovered_from?: number | string | null,
+    external_shipping_rate_id?: string | number | null,
+    external_shipping_rate_description?: string | number | null,
+    billing_information?: {
+      business_activity?: string | number | null,
+      company_name?: string | number | null,
+      taxpayer_type?: string | number | null
+    } | null,
+    cart_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByStatus
+
+`orders.listByStatus`
+
+List the orders with a status.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.listByStatus({ status: 'abandoned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number` | Yes | Status of the Order used as filter. Titleized values (e.g. Pending Payment) are also accepted. |
+| `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    id?: string | number | null,
+    source?: {
+      created_from?: string | number | null,
+      created_from_app_code?: string | number | null,
+      source_name?: string | number | null,
+      medium?: string | number | null,
+      campaign?: string | number | null,
+      term?: string | number | null,
+      content?: string | number | null,
+      referral_url?: string | number | null,
+      referral_code?: string | number | null,
+      user_agent?: string | number | null,
+      first_page_visited?: string | number | null,
+      first_page_visited_at?: string | number | null,
+      referral_source?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    completed_at?: string | number | null,
+    currency?: string | number | null,
+    subtotal?: number | string | null,
+    tax?: number | string | null,
+    shipping_tax?: number | string | null,
+    shipping?: number | string | null,
+    shipping_required?: boolean | number | string | null,
+    total?: number | string | null,
+    discount?: number | string | null,
+    shipping_discount?: number | string | null,
+    gift_cards_discount?: number | string | null,
+    fulfillment_status?: string | number | null,
+    shipping_method_id?: string | number | null,
+    shipping_service_id?: string | number | null,
+    shipping_method_name?: string | number | null,
+    payment_method_name?: string | number | null,
+    payment_method_type?: string | number | null,
+    payment_information?: string | number | null,
+    payment_notification_id?: string | number | null,
+    additional_information?: string | number | null,
+    duplicate_url?: string | number | null,
+    recovery_url?: string | number | null,
+    review_url?: string | number | null,
+    checkout_url?: string | number | null,
+    coupons?: string | number | null,
+    promotions?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null
+    }[] | null,
+    customer?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null,
+      phone_prefix?: string | number | null,
+      ip?: string | number | null,
+      fullname?: string | number | null
+    } | null,
+    shipping_branch?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    shipping_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    billing_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      taxid?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    pickup_address?: {
+      name?: string | number | null,
+      surname?: string | number | null,
+      address?: string | number | null,
+      city?: string | number | null,
+      postal?: string | number | null,
+      region?: string | number | null,
+      country?: string | number | null,
+      country_code?: string | number | null,
+      region_code?: string | number | null,
+      region_iso?: string | number | null,
+      street_number?: string | number | null,
+      complement?: string | number | null,
+      municipality?: string | number | null,
+      pickup_place_name?: string | number | null,
+      taxid?: string | number | null,
+      neighbourhood?: string | number | null
+    } | null,
+    products?: {
+      id?: string | number | null,
+      order_product_id?: string | number | null,
+      bundle_order_product_id?: string | number | null,
+      variant_id?: string | number | null,
+      sku?: string | number | null,
+      name?: string | number | null,
+      qty?: number | string | null,
+      price?: number | string | null,
+      tax?: number | string | null,
+      discount?: number | string | null,
+      weight?: number | string | null,
+      image?: string | number | null,
+      type?: string | number | null,
+      taxes?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        rate?: number | string | null,
+        fixed?: boolean | number | string | null,
+        tax_on_product_price?: boolean | number | string | null,
+        amount?: number | string | null
+      }[] | null,
+      options?: {
+        name?: string | number | null,
+        value?: string | number | null,
+        addon_price?: number | string | null
+      }[] | null,
+      stock_locations?: {
+        location_id?: string | number | null,
+        stock?: number | string | null
+      }[] | null,
+      files?: {
+        option?: string | number | null,
+        url?: string | number | null
+      }[] | null
+    }[] | null,
+    additional_fields?: {
+      label?: string | number | null,
+      value?: string | number | null,
+      id?: string | number | null,
+      area?: string | number | null
+    }[] | null,
+    shipping_taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      amount?: number | string | null,
+      tax_on_shipping_price?: boolean | number | string | null
+    }[] | null,
+    fees?: {
+      id?: string | number | null,
+      kind?: string | number | null,
+      name?: string | number | null,
+      order_product_id?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      quantity?: number | string | null,
+      amount?: number | string | null,
+      tax_amount?: number | string | null
+    }[] | null,
+    status?: string | number | null,
+    status_name?: string | number | null,
+    tracking_url?: string | number | null,
+    tracking_company?: string | number | null,
+    tracking_number?: string | number | null,
+    shipping_option?: string | number | null,
+    same_day_delivery?: boolean | number | string | null,
+    shipment_status?: string | number | null,
+    shipment_status_enum?: string | number | null,
+    recovered_from?: number | string | null,
+    external_shipping_rate_id?: string | number | null,
+    external_shipping_rate_description?: string | number | null,
+    billing_information?: {
+      business_activity?: string | number | null,
+      company_name?: string | number | null,
+      taxpayer_type?: string | number | null
+    } | null,
+    cart_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHistory
+
+`orders.listHistory`
+
+List the history of an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.listHistory({ order_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | Yes | Id of the Order |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order_history?: {
+    id?: string | number | null,
+    message?: string | number | null,
+    created_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShippingRates
+
+`orders.listShippingRates`
+
+Get what the shipping methods of one type cost for an order or cart, as the checkout shows it.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.listShippingRates({ id: 25, type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Order (the id returned by the Orders endpoints), or the id of a Cart |
+| `type` | `string` | Yes | Shipping Method type to calculate rates for (e.g. tables, external, flat) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  shipping_method_id?: string | number | null,
+  name?: string | number | null,
+  price?: string | number | null,
+  price_unformatted?: number | string | null,
+  position?: number | string | null,
+  shipping_method_type?: string | number | null,
+  delivery_time?: string | number | null,
+  enabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`orders.search`
+
+Search orders by id, customer email, name, address or tax id. A store has 100 searches an hour. A text of less than 3 characters is ignored, so the reply then holds every order.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.orders.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
+| `query` | `string` | No | Text to search for: an Order id, a customer email, or words matched against customer names, addresses and tax ids. Queries shorter than 3 characters are ignored. |
+| `status_filters` | `string` | No | Order statuses to filter by. With commas between them. or repeat the parameter as an array (status_filters[]=paid&status_filters[]=canceled). |
+| `fulfillment_filters` | `string` | No | Comma-separated fulfillment filters. Accepted values: unfulfilled, partial, fulfilled, not applicable (orders without shipping), or a shipment status of the latest fulfillment: requested, in_transit, delivered, failed, pickup_available, in_preparation. |
+| `dateFilter` | `today \| yesterday \| last7days \| last30days \| last90days \| quarterToDate \| yearToDate \| blackFridayToCyberMonday \| customDate` | No | Filter by completion date, in the store timezone. With customDate, use initialDate and finalDate; customDate without both dates returns the last 30 days. |
+| `initialDate` | `string` | No | Start date (inclusive) in the format YYYY-MM-DD. Only used with dateFilter=customDate and finalDate. |
+| `finalDate` | `string` | No | End date (inclusive) in the format YYYY-MM-DD. Only used with dateFilter=customDate and initialDate. |
+| `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
+| `limit` | `number` | No | Records per page, at most 100. Default: 50. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `orders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string | number | null,
+  source?: {
+    created_from?: string | number | null,
+    created_from_app_code?: string | number | null,
+    source_name?: string | number | null,
+    medium?: string | number | null,
+    campaign?: string | number | null,
+    term?: string | number | null,
+    content?: string | number | null,
+    referral_url?: string | number | null,
+    referral_code?: string | number | null,
+    user_agent?: string | number | null,
+    first_page_visited?: string | number | null,
+    first_page_visited_at?: string | number | null,
+    referral_source?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  currency?: string | number | null,
+  subtotal?: number | string | null,
+  tax?: number | string | null,
+  shipping_tax?: number | string | null,
+  shipping?: number | string | null,
+  shipping_required?: boolean | number | string | null,
+  total?: number | string | null,
+  discount?: number | string | null,
+  shipping_discount?: number | string | null,
+  gift_cards_discount?: number | string | null,
+  fulfillment_status?: string | number | null,
+  shipping_method_id?: string | number | null,
+  shipping_service_id?: string | number | null,
+  shipping_method_name?: string | number | null,
+  payment_method_name?: string | number | null,
+  payment_method_type?: string | number | null,
+  payment_information?: string | number | null,
+  payment_notification_id?: string | number | null,
+  additional_information?: string | number | null,
+  duplicate_url?: string | number | null,
+  recovery_url?: string | number | null,
+  review_url?: string | number | null,
+  checkout_url?: string | number | null,
+  coupons?: string | number | null,
+  promotions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null
+  }[] | null,
+  customer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_prefix?: string | number | null,
+    ip?: string | number | null,
+    fullname?: string | number | null
+  } | null,
+  shipping_branch?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  shipping_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  billing_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    taxid?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  pickup_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    pickup_place_name?: string | number | null,
+    taxid?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    order_product_id?: string | number | null,
+    bundle_order_product_id?: string | number | null,
+    variant_id?: string | number | null,
+    sku?: string | number | null,
+    name?: string | number | null,
+    qty?: number | string | null,
+    price?: number | string | null,
+    tax?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    image?: string | number | null,
+    type?: string | number | null,
+    taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      tax_on_product_price?: boolean | number | string | null,
+      amount?: number | string | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      addon_price?: number | string | null
+    }[] | null,
+    stock_locations?: {
+      location_id?: string | number | null,
+      stock?: number | string | null
+    }[] | null,
+    files?: {
+      option?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  }[] | null,
+  additional_fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    id?: string | number | null,
+    area?: string | number | null
+  }[] | null,
+  shipping_taxes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    amount?: number | string | null,
+    tax_on_shipping_price?: boolean | number | string | null
+  }[] | null,
+  fees?: {
+    id?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    order_product_id?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    quantity?: number | string | null,
+    amount?: number | string | null,
+    tax_amount?: number | string | null
+  }[] | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  tracking_url?: string | number | null,
+  tracking_company?: string | number | null,
+  tracking_number?: string | number | null,
+  shipping_option?: string | number | null,
+  same_day_delivery?: boolean | number | string | null,
+  shipment_status?: string | number | null,
+  shipment_status_enum?: string | number | null,
+  recovered_from?: number | string | null,
+  external_shipping_rate_id?: string | number | null,
+  external_shipping_rate_description?: string | number | null,
+  billing_information?: {
+    business_activity?: string | number | null,
+    company_name?: string | number | null,
+    taxpayer_type?: string | number | null
+  } | null,
+  cart_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setShipment
+
+`orders.setShipment`
+
+Set the shipment status and tracking of an order. requested and in_transit email the customer that the order was shipped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.orders.setShipment({
+	id: 25,
+	shipment_status: 'requested',
+	tracking_number: 'example',
+	tracking_company: 'example',
+	tracking_url: 'https://example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Order |
+| `shipment_status` | `requested \| in_transit \| delivered \| failed \| pickup_available \| in_preparation` | Yes | requested and in_transit email the customer that the order was shipped. |
+| `tracking_number` | `string` | No | Shipping Tracking Number used for the given Order |
+| `tracking_company` | `string` | No | Shipping Company used for the given Order |
+| `tracking_url` | `string` | No | URL to check delivery information for the given Order |
+| `expected_arrival_from` | `string` | No | First date expected for the shipment to arrive (YYYY-MM-DD) |
+| `expected_arrival_to` | `string` | No | Last date expected for the shipment to arrive (YYYY-MM-DD) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  source?: {
+    created_from?: string | number | null,
+    created_from_app_code?: string | number | null,
+    source_name?: string | number | null,
+    medium?: string | number | null,
+    campaign?: string | number | null,
+    term?: string | number | null,
+    content?: string | number | null,
+    referral_url?: string | number | null,
+    referral_code?: string | number | null,
+    user_agent?: string | number | null,
+    first_page_visited?: string | number | null,
+    first_page_visited_at?: string | number | null,
+    referral_source?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  currency?: string | number | null,
+  subtotal?: number | string | null,
+  tax?: number | string | null,
+  shipping_tax?: number | string | null,
+  shipping?: number | string | null,
+  shipping_required?: boolean | number | string | null,
+  total?: number | string | null,
+  discount?: number | string | null,
+  shipping_discount?: number | string | null,
+  gift_cards_discount?: number | string | null,
+  fulfillment_status?: string | number | null,
+  shipping_method_id?: string | number | null,
+  shipping_service_id?: string | number | null,
+  shipping_method_name?: string | number | null,
+  payment_method_name?: string | number | null,
+  payment_method_type?: string | number | null,
+  payment_information?: string | number | null,
+  payment_notification_id?: string | number | null,
+  additional_information?: string | number | null,
+  duplicate_url?: string | number | null,
+  recovery_url?: string | number | null,
+  review_url?: string | number | null,
+  checkout_url?: string | number | null,
+  coupons?: string | number | null,
+  promotions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null
+  }[] | null,
+  customer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_prefix?: string | number | null,
+    ip?: string | number | null,
+    fullname?: string | number | null
+  } | null,
+  shipping_branch?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  shipping_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  billing_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    taxid?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  pickup_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    pickup_place_name?: string | number | null,
+    taxid?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    order_product_id?: string | number | null,
+    bundle_order_product_id?: string | number | null,
+    variant_id?: string | number | null,
+    sku?: string | number | null,
+    name?: string | number | null,
+    qty?: number | string | null,
+    price?: number | string | null,
+    tax?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    image?: string | number | null,
+    type?: string | number | null,
+    taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      tax_on_product_price?: boolean | number | string | null,
+      amount?: number | string | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      addon_price?: number | string | null
+    }[] | null,
+    stock_locations?: {
+      location_id?: string | number | null,
+      stock?: number | string | null
+    }[] | null,
+    files?: {
+      option?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  }[] | null,
+  additional_fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    id?: string | number | null,
+    area?: string | number | null
+  }[] | null,
+  shipping_taxes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    amount?: number | string | null,
+    tax_on_shipping_price?: boolean | number | string | null
+  }[] | null,
+  fees?: {
+    id?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    order_product_id?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    quantity?: number | string | null,
+    amount?: number | string | null,
+    tax_amount?: number | string | null
+  }[] | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  tracking_url?: string | number | null,
+  tracking_company?: string | number | null,
+  tracking_number?: string | number | null,
+  shipping_option?: string | number | null,
+  same_day_delivery?: boolean | number | string | null,
+  shipment_status?: string | number | null,
+  shipment_status_enum?: string | number | null,
+  recovered_from?: number | string | null,
+  external_shipping_rate_id?: string | number | null,
+  external_shipping_rate_description?: string | number | null,
+  billing_information?: {
+    business_activity?: string | number | null,
+    company_name?: string | number | null,
+    taxpayer_type?: string | number | null
+  } | null,
+  cart_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`orders.setStatus`
+
+Set the payment status of an order. A new status emails the customer. Paid counts as money received.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.orders.setStatus({ id: 25, status: 'Abandoned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Order |
+| `status` | `Abandoned \| Canceled \| Pending Payment \| Paid` | Yes | Paid counts as money received. Canceled cancels the order. |
+| `customer` | `object` | No | Email address for an order that has none. An address that is there is kept. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  source?: {
+    created_from?: string | number | null,
+    created_from_app_code?: string | number | null,
+    source_name?: string | number | null,
+    medium?: string | number | null,
+    campaign?: string | number | null,
+    term?: string | number | null,
+    content?: string | number | null,
+    referral_url?: string | number | null,
+    referral_code?: string | number | null,
+    user_agent?: string | number | null,
+    first_page_visited?: string | number | null,
+    first_page_visited_at?: string | number | null,
+    referral_source?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  currency?: string | number | null,
+  subtotal?: number | string | null,
+  tax?: number | string | null,
+  shipping_tax?: number | string | null,
+  shipping?: number | string | null,
+  shipping_required?: boolean | number | string | null,
+  total?: number | string | null,
+  discount?: number | string | null,
+  shipping_discount?: number | string | null,
+  gift_cards_discount?: number | string | null,
+  fulfillment_status?: string | number | null,
+  shipping_method_id?: string | number | null,
+  shipping_service_id?: string | number | null,
+  shipping_method_name?: string | number | null,
+  payment_method_name?: string | number | null,
+  payment_method_type?: string | number | null,
+  payment_information?: string | number | null,
+  payment_notification_id?: string | number | null,
+  additional_information?: string | number | null,
+  duplicate_url?: string | number | null,
+  recovery_url?: string | number | null,
+  review_url?: string | number | null,
+  checkout_url?: string | number | null,
+  coupons?: string | number | null,
+  promotions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null
+  }[] | null,
+  customer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_prefix?: string | number | null,
+    ip?: string | number | null,
+    fullname?: string | number | null
+  } | null,
+  shipping_branch?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  shipping_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  billing_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    taxid?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  pickup_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    pickup_place_name?: string | number | null,
+    taxid?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    order_product_id?: string | number | null,
+    bundle_order_product_id?: string | number | null,
+    variant_id?: string | number | null,
+    sku?: string | number | null,
+    name?: string | number | null,
+    qty?: number | string | null,
+    price?: number | string | null,
+    tax?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    image?: string | number | null,
+    type?: string | number | null,
+    taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      tax_on_product_price?: boolean | number | string | null,
+      amount?: number | string | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      addon_price?: number | string | null
+    }[] | null,
+    stock_locations?: {
+      location_id?: string | number | null,
+      stock?: number | string | null
+    }[] | null,
+    files?: {
+      option?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  }[] | null,
+  additional_fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    id?: string | number | null,
+    area?: string | number | null
+  }[] | null,
+  shipping_taxes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    amount?: number | string | null,
+    tax_on_shipping_price?: boolean | number | string | null
+  }[] | null,
+  fees?: {
+    id?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    order_product_id?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    quantity?: number | string | null,
+    amount?: number | string | null,
+    tax_amount?: number | string | null
+  }[] | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  tracking_url?: string | number | null,
+  tracking_company?: string | number | null,
+  tracking_number?: string | number | null,
+  shipping_option?: string | number | null,
+  same_day_delivery?: boolean | number | string | null,
+  shipment_status?: string | number | null,
+  shipment_status_enum?: string | number | null,
+  recovered_from?: number | string | null,
+  external_shipping_rate_id?: string | number | null,
+  external_shipping_rate_description?: string | number | null,
+  billing_information?: {
+    business_activity?: string | number | null,
+    company_name?: string | number | null,
+    taxpayer_type?: string | number | null
+  } | null,
+  cart_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orders.update`
+
+Change the additional information or additional fields of an order.
+
+**Risk:** `write`
+
+```ts
+await corsair.jumpseller.api.orders.update({ id: 25, additional_information: 'Gift, please wrap' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Order |
+| `additional_information` | `string` | No | Additional information for the given Order |
+| `additional_fields` | `object[]` | No | Additional fields to create or update, matched by label and area. label, value and area are required. |
+
+<AccordionGroup>
+<Accordion title="additional_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string,
+  id?: string | number | null,
+  area?: contact | shipping | billing | other
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  source?: {
+    created_from?: string | number | null,
+    created_from_app_code?: string | number | null,
+    source_name?: string | number | null,
+    medium?: string | number | null,
+    campaign?: string | number | null,
+    term?: string | number | null,
+    content?: string | number | null,
+    referral_url?: string | number | null,
+    referral_code?: string | number | null,
+    user_agent?: string | number | null,
+    first_page_visited?: string | number | null,
+    first_page_visited_at?: string | number | null,
+    referral_source?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  currency?: string | number | null,
+  subtotal?: number | string | null,
+  tax?: number | string | null,
+  shipping_tax?: number | string | null,
+  shipping?: number | string | null,
+  shipping_required?: boolean | number | string | null,
+  total?: number | string | null,
+  discount?: number | string | null,
+  shipping_discount?: number | string | null,
+  gift_cards_discount?: number | string | null,
+  fulfillment_status?: string | number | null,
+  shipping_method_id?: string | number | null,
+  shipping_service_id?: string | number | null,
+  shipping_method_name?: string | number | null,
+  payment_method_name?: string | number | null,
+  payment_method_type?: string | number | null,
+  payment_information?: string | number | null,
+  payment_notification_id?: string | number | null,
+  additional_information?: string | number | null,
+  duplicate_url?: string | number | null,
+  recovery_url?: string | number | null,
+  review_url?: string | number | null,
+  checkout_url?: string | number | null,
+  coupons?: string | number | null,
+  promotions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null
+  }[] | null,
+  customer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_prefix?: string | number | null,
+    ip?: string | number | null,
+    fullname?: string | number | null
+  } | null,
+  shipping_branch?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  shipping_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  billing_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    taxid?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  pickup_address?: {
+    name?: string | number | null,
+    surname?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    postal?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    country_code?: string | number | null,
+    region_code?: string | number | null,
+    region_iso?: string | number | null,
+    street_number?: string | number | null,
+    complement?: string | number | null,
+    municipality?: string | number | null,
+    pickup_place_name?: string | number | null,
+    taxid?: string | number | null,
+    neighbourhood?: string | number | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    order_product_id?: string | number | null,
+    bundle_order_product_id?: string | number | null,
+    variant_id?: string | number | null,
+    sku?: string | number | null,
+    name?: string | number | null,
+    qty?: number | string | null,
+    price?: number | string | null,
+    tax?: number | string | null,
+    discount?: number | string | null,
+    weight?: number | string | null,
+    image?: string | number | null,
+    type?: string | number | null,
+    taxes?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      rate?: number | string | null,
+      fixed?: boolean | number | string | null,
+      tax_on_product_price?: boolean | number | string | null,
+      amount?: number | string | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      addon_price?: number | string | null
+    }[] | null,
+    stock_locations?: {
+      location_id?: string | number | null,
+      stock?: number | string | null
+    }[] | null,
+    files?: {
+      option?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  }[] | null,
+  additional_fields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    id?: string | number | null,
+    area?: string | number | null
+  }[] | null,
+  shipping_taxes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    amount?: number | string | null,
+    tax_on_shipping_price?: boolean | number | string | null
+  }[] | null,
+  fees?: {
+    id?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    order_product_id?: string | number | null,
+    rate?: number | string | null,
+    fixed?: boolean | number | string | null,
+    quantity?: number | string | null,
+    amount?: number | string | null,
+    tax_amount?: number | string | null
+  }[] | null,
+  status?: string | number | null,
+  status_name?: string | number | null,
+  tracking_url?: string | number | null,
+  tracking_company?: string | number | null,
+  tracking_number?: string | number | null,
+  shipping_option?: string | number | null,
+  same_day_delivery?: boolean | number | string | null,
+  shipment_status?: string | number | null,
+  shipment_status_enum?: string | number | null,
+  recovered_from?: number | string | null,
+  external_shipping_rate_id?: string | number | null,
+  external_shipping_rate_description?: string | number | null,
+  billing_information?: {
+    business_activity?: string | number | null,
+    company_name?: string | number | null,
+    taxpayer_type?: string | number | null
+  } | null,
+  cart_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

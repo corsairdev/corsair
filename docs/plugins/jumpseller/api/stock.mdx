@@ -1,0 +1,95 @@
+---
+title: "Jumpseller API: Stock"
+sidebarTitle: "Stock"
+description: "Jumpseller API reference for Stock: 2 `jumpseller.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jumpseller API reference](/plugins/jumpseller/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`stock.list`
+
+Get the stock of products at locations. Combinations that do not exist are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpseller.api.stock.list({
+	location_ids: [25],
+	product_ids: [25],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_ids` | `(string \| number)[]` | Yes | List of location IDs (comma separated) |
+| `product_ids` | `(string \| number)[]` | Yes | List of product IDs (comma separated) |
+| `variant_ids` | `(string \| number)[]` | No | List of variant IDs (comma separated) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  location_id?: string | number | null,
+  product_id?: string | number | null,
+  variant_id?: string | number | null,
+  stock?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## set
+
+`stock.set`
+
+Set the stock of a product or variant at a location. It decides what customers can buy, and new stock can email customers who asked for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpseller.api.stock.set({
+	location_id: 123,
+	product_id: 123,
+	stock_unlimited: true,
+	stock: 1,
+	variant_id: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string \| number` | Yes | — |
+| `product_id` | `string \| number` | Yes | — |
+| `variant_id` | `string \| number` | No | — |
+| `stock_unlimited` | `boolean` | Yes | — |
+| `stock` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

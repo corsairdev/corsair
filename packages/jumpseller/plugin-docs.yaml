@@ -1,0 +1,871 @@
+displayName: Jumpseller
+domain: jumpseller.com
+description: 'Run a Jumpseller store: products, variants, stock, categories, orders, shipments, appointments, customers,
+  price lists, promotions, pages, menus, taxes and shipping.'
+category: commerce
+readmeAuthLine: In the Jumpseller Admin Panel, open Account > Preferences. The card API and MCP shows your login.
+  Click Show token and confirm your password to see the auth token. The token can do what that account can do in
+  the store.
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Create an app in the Jumpseller Partners portal (https://partners.jumpseller.com), and give it the scopes
+    of the operations you need and the redirect address you use. Until Jumpseller approves the app, only your own
+    store can install it.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for jumpseller. Until both are
+    enabled, use your own OAuth app or a login and auth token.
+connect:
+  fields:
+    login:
+      required: true
+      label: Login
+      placeholder: abc123
+    api_key:
+      required: true
+      label: Auth token
+  check:
+    op: store.listLanguages
+overviewNote: 'In the Jumpseller Admin Panel, open Account > Preferences. The card API and MCP shows your login.
+  Click Show token and confirm your password to see the auth token. The token can do what that account can do in
+  the store.
+
+
+  Start with products.list, orders.list or customers.list. Lists return 50 records a page, or up to 100 with limit:
+  ask for the next page until one is not full.
+
+
+  What customers see at once needs approval: prices, stock, visibility, categories, menus, published pages, promotions.
+  products.createHidden and pages.createDraft make something nobody sees yet.
+
+
+  A new order status emails the customer. orders.getLinks gives the checkout and cart recovery links of an order,
+  which other reads hide.
+
+
+  Money is in the currency of the store, in whole units: 19.9 is 19.90. Times are in the timezone of the store.
+
+
+  Events are signed. Corsair sets up one webhook for each of 19 events. Events carry ids: read the record for the
+  rest. Only a contact message comes whole, because the API cannot read it later.
+
+
+  [Jumpseller API reference](https://jumpseller.com/support/api/)'
+examples:
+  read:
+    path: orders.search
+    title: Find the paid orders of a week
+    args:
+      status_filters: paid
+      dateFilter: last7days
+      limit: 20
+  write:
+    path: products.createHidden
+    title: Prepare a product nobody sees yet
+    args:
+      name: Linen shirt
+      price: 39.9
+      description: Light shirt for summer.
+apiExamples:
+  store.getInfo:
+    args: {}
+  store.listLanguages:
+    args: {}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      event: order_updated
+      url: https://example.com
+  webhooks.get:
+    args:
+      id: 25
+  webhooks.update:
+    args:
+      id: 25
+      event: order_updated
+      url: https://example.com
+  webhooks.delete:
+    args:
+      id: 25
+  scripts.list:
+    args: {}
+  scripts.create:
+    args:
+      url: https://test.url.com/
+      template: layout
+      element: body
+  scripts.listByApp:
+    args:
+      id: abc123
+  scripts.delete:
+    args:
+      id: 25
+  products.list:
+    args: {}
+  products.create:
+    args:
+      name: My Example
+      price: 99.99
+      description: example
+      page_title: example
+  products.createHidden:
+    args:
+      name: My Example
+      price: 99.99
+      description: example
+      page_title: example
+  products.count:
+    args: {}
+  products.listAfter:
+    args:
+      id: 25
+  products.listByStatus:
+    args:
+      status: available
+  products.listByCategory:
+    args:
+      category_id: 25
+  products.countByStatus:
+    args:
+      status: available
+  products.countByCategory:
+    args:
+      category_id: 25
+  reviews.listByProduct:
+    args:
+      product_id: 25
+  products.listTimeslots:
+    args:
+      product_id: 25
+      start_date: '2026-08-26'
+      end_date: '2026-08-31'
+  reviews.get:
+    args:
+      review_id: 25
+  reviews.list:
+    args: {}
+  products.get:
+    args:
+      id: 25
+  products.update:
+    args:
+      id: 25
+      name: My Example
+      description: example
+      page_title: example
+  products.setSelling:
+    args:
+      id: 25
+      price: 99.99
+  products.delete:
+    args:
+      id: 25
+  products.search:
+    args: {}
+  options.list:
+    args:
+      product_id: 25
+  options.create:
+    args:
+      product_id: 25
+      name: Size
+  options.count:
+    args:
+      product_id: 25
+  options.get:
+    args:
+      product_id: 25
+      option_id: 25
+  options.update:
+    args:
+      product_id: 25
+      option_id: 25
+      name: Size
+      position: 1
+  options.delete:
+    args:
+      product_id: 25
+      option_id: 25
+  optionValues.list:
+    args:
+      product_id: 25
+      option_id: 25
+  optionValues.create:
+    args:
+      product_id: 25
+      option_id: 25
+      name: Red
+  optionValues.count:
+    args:
+      product_id: 25
+      option_id: 25
+  optionValues.get:
+    args:
+      product_id: 25
+      option_id: 25
+      value_id: 25
+  optionValues.update:
+    args:
+      product_id: 25
+      option_id: 25
+      value_id: 25
+      name: Red
+      position: 1
+      custom: '#FF0000'
+  optionValues.delete:
+    args:
+      product_id: 25
+      option_id: 25
+      value_id: 25
+  variants.get:
+    args:
+      product_id: 25
+      variant_id: 25
+  variants.update:
+    args:
+      product_id: 25
+      variant_id: 25
+      price: 99.99
+      sku: example
+      barcode: ABC123
+      stock: 1
+      stock_unlimited: true
+  variants.list:
+    args:
+      product_id: 25
+  variants.create:
+    args:
+      product_id: 25
+      options:
+      - name: Size
+        value: M
+      price: 99.99
+      sku: example
+      barcode: ABC123
+      stock: 1
+  variants.count:
+    args:
+      product_id: 25
+  images.list:
+    args:
+      product_id: 25
+  images.create:
+    args:
+      product_id: 25
+      url: https://example.com/image.jpg
+  images.count:
+    args:
+      product_id: 25
+  images.get:
+    args:
+      product_id: 25
+      image_id: 25
+  images.setPosition:
+    args:
+      product_id: 25
+      image_id: 25
+      position: 25
+  images.delete:
+    args:
+      product_id: 25
+      image_id: 25
+  attachments.list:
+    args:
+      product_id: 25
+  attachments.create:
+    args:
+      product_id: 25
+      filename: manual.pdf
+      url: https://example.com/manual.pdf
+  attachments.count:
+    args:
+      product_id: 25
+  attachments.get:
+    args:
+      product_id: 25
+      attachment_id: 25
+  attachments.delete:
+    args:
+      product_id: 25
+      attachment_id: 25
+  digitalFiles.list:
+    args:
+      product_id: 25
+  digitalFiles.create:
+    args:
+      product_id: 25
+      url: https://example.com/ebook.pdf
+  digitalFiles.count:
+    args:
+      product_id: 25
+  digitalFiles.get:
+    args:
+      product_id: 25
+      digital_product_id: 25
+  digitalFiles.delete:
+    args:
+      product_id: 25
+      digital_product_id: 25
+  productFields.list:
+    args:
+      product_id: 25
+  productFields.add:
+    args:
+      product_id: 25
+      id: 123
+      value: example
+      variants:
+      - 1
+  productFields.count:
+    args:
+      product_id: 25
+  categories.list:
+    args: {}
+  categories.create:
+    args:
+      name: My Example
+  categories.count:
+    args: {}
+  categories.get:
+    args:
+      id: 25
+  categories.update:
+    args:
+      id: 25
+      name: My Example
+  categories.setDisplay:
+    args:
+      id: 25
+      parent_id: 123
+  categories.delete:
+    args:
+      id: 25
+  orders.list:
+    args: {}
+  orders.create:
+    args:
+      status: Paid
+      customer:
+        id: 123
+      products:
+      - id: 456
+        qty: 1
+        price: 19.9
+  orders.count:
+    args: {}
+  orders.listByStatus:
+    args:
+      status: abandoned
+  orders.get:
+    args:
+      id: 25
+  orders.getLinks:
+    args:
+      id: 25
+  orders.update:
+    args:
+      id: 25
+      additional_information: Gift, please wrap
+  orders.setStatus:
+    args:
+      id: 25
+      status: Abandoned
+  orders.setShipment:
+    args:
+      id: 25
+      shipment_status: requested
+      tracking_number: example
+      tracking_company: example
+      tracking_url: https://example.com
+  appointments.list:
+    args: {}
+  appointments.get:
+    args:
+      id: 25
+  appointments.update:
+    args:
+      id: 25
+      start_time: 2026-08-26 18:49
+      end_time: 2026-08-26 19:16
+  orders.search:
+    args: {}
+  orders.listAfter:
+    args:
+      id: 25
+  orders.listHistory:
+    args:
+      order_id: 25
+  orders.addHistory:
+    args:
+      order_id: 25
+      message: example
+  documents.listByOrder:
+    args:
+      order_id: 25
+  documents.create:
+    args:
+      order_id: 25
+      document_type: 1
+      external_id: F-1001
+      public_id: F-1001
+      url: https://example.com/invoices/F-1001.pdf
+  documents.update:
+    args:
+      order_id: 25
+      document_public_id: abc123
+      url: https://example.com/invoices/F-1001-v2.pdf
+  documents.delete:
+    args:
+      order_id: 25
+      document_public_id: abc123
+  fulfillments.count:
+    args: {}
+  fulfillments.getRates:
+    args: {}
+  fulfillments.getRateSettings:
+    args: {}
+  fulfillments.list:
+    args: {}
+  fulfillments.create:
+    args:
+      type: manual
+      location_id: example
+      send_email: false
+      order_id: example
+      shipping_address: {}
+  fulfillments.getLabel:
+    args:
+      fulfillment_id: 25
+  fulfillments.get:
+    args:
+      id: 25
+  fulfillments.update:
+    args:
+      id: 25
+      shipment_status: requested
+      type: manual
+  fulfillments.listByOrder:
+    args:
+      order_id: 25
+  menus.list:
+    args: {}
+  menus.get:
+    args:
+      code: main
+  menus.update:
+    args:
+      code: main
+      items:
+      - id: 101
+        name: Home
+        type: home
+      - name: Contact
+        type: contact
+  pages.list:
+    args: {}
+  pages.create:
+    args:
+      title: example
+      status: public
+  pages.createDraft:
+    args:
+      title: example
+      body: example
+      page_title: example
+      meta_description: example
+  pages.count:
+    args: {}
+  pages.get:
+    args:
+      id: 25
+  pages.update:
+    args:
+      id: 25
+      title: example
+      body: example
+      page_title: example
+      meta_description: example
+  pages.setDisplay:
+    args:
+      id: 25
+      status: public
+  pages.delete:
+    args:
+      id: 25
+  pageImages.list:
+    args:
+      page_id: 25
+  pageImages.create:
+    args:
+      page_id: 25
+      url: https://example.com
+  pageImages.count:
+    args:
+      page_id: 25
+  pageImages.get:
+    args:
+      page_id: 25
+      image_id: 25
+  pageImages.update:
+    args:
+      page_id: 25
+      image_id: 25
+      url: https://example.com
+  pageImages.delete:
+    args:
+      page_id: 25
+      image_id: 25
+  customers.list:
+    args: {}
+  customers.create:
+    args:
+      email: customer@example.com
+  customers.count:
+    args: {}
+  customers.getByEmail:
+    args:
+      email: customer@example.com
+  orders.listByCustomer:
+    args:
+      customer_id: 25
+  orders.listByCustomerAndStatus:
+    args:
+      customer_id: 25
+      status: Abandoned
+  customers.get:
+    args:
+      id: 25
+  customers.update:
+    args:
+      id: 25
+      phone: '+56912345678'
+  customers.setAccount:
+    args:
+      id: 25
+      status: approved
+      accepts_marketing: false
+      customer_category:
+      - 1
+      - 2
+  customers.delete:
+    args:
+      id: 25
+  customers.search:
+    args:
+      query: example
+  customerCategories.list:
+    args: {}
+  customerCategories.create:
+    args:
+      name: My Example
+  customerCategories.get:
+    args:
+      id: 25
+  customerCategories.rename:
+    args:
+      id: 25
+      name: My Example
+  customerCategories.delete:
+    args:
+      id: 25
+  customerCategories.listCustomers:
+    args:
+      customer_category_id: 25
+  customerCategories.addCustomers:
+    args:
+      customer_category_id: 25
+      customers:
+      - id: 123
+        email: customer@example.com
+  customerCategories.removeCustomer:
+    args:
+      customer_category_id: 25
+      customer_id: 25
+  priceLists.list:
+    args: {}
+  priceLists.create:
+    args:
+      name: Wholesale
+      status: hidden
+  priceLists.get:
+    args:
+      id: 25
+  priceLists.update:
+    args:
+      id: 25
+      name: Wholesale
+  priceLists.delete:
+    args:
+      id: 25
+  priceLists.listPrices:
+    args:
+      price_list_id: 25
+  customerFields.list:
+    args:
+      customer_id: 25
+  customerFields.add:
+    args:
+      customer_id: 25
+      value: example
+      checkout_custom_field_id: 123
+  customerFields.get:
+    args:
+      customer_id: 25
+      field_id: 25
+  customerFields.update:
+    args:
+      customer_id: 25
+      field_id: 25
+      value: example
+  customerFields.delete:
+    args:
+      customer_id: 25
+      field_id: 25
+  promotions.list:
+    args: {}
+  promotions.create:
+    args:
+      name: Summer Sale
+      enabled: true
+      discount_target: order
+      type: percentage
+      discount_amount_percent: 10
+      buys_at_least: price
+      condition_price: 50
+      lasts: date
+      begins_at: '2026-01-01'
+      expires_at: '2026-01-31'
+      coupons:
+      - code: SUMMER10
+        usage_limit: 100
+  promotions.get:
+    args:
+      id: 25
+  promotions.replace:
+    args:
+      id: 25
+      name: Summer Sale
+      discount_target: order
+      buys_at_least: none
+      lasts: none
+      categories: []
+      categories_x: []
+      customer_categories: []
+      products: []
+      products_x: []
+      coupons:
+      - code: SUMMER10
+        usage_limit: 100
+      enabled: false
+  promotions.delete:
+    args:
+      id: 25
+  paymentMethods.list:
+    args: {}
+  paymentMethods.create:
+    args:
+      name: My Example
+      payment_method_url: https://example.com
+  paymentMethods.get:
+    args:
+      id: 25
+  paymentMethods.update:
+    args:
+      id: 25
+      name: My Updated Example
+      description: updated
+      payment_method_url: https://example.com
+  shippingMethods.list:
+    args: {}
+  shippingMethods.create:
+    args:
+      type: external
+      name: My Carrier
+      callback_url: https://example.com/rates
+      fetch_services_url: https://example.com/services
+      token: secret-token
+      state: '12'
+      city: Santiago
+      postal: '8320000'
+  shippingMethods.get:
+    args:
+      id: 25
+  shippingMethods.update:
+    args:
+      id: 25
+      name: My Carrier
+      callback_url: https://example.com/rates
+  shippingMethods.delete:
+    args:
+      id: 25
+  locations.list:
+    args: {}
+  locations.create:
+    args:
+      name: Main Store
+      email: store@example.com
+      main: true
+      pickup_point: true
+      address: Av. Example 123
+      city: Santiago
+      country: CL
+  locations.get:
+    args:
+      id: 25
+  locations.replace:
+    args:
+      id: 25
+      name: Main Store
+      email: store@example.com
+      description: ''
+      instructions: ''
+      pickup_point: true
+      address: Av. Example 123
+      city: Santiago
+      country: CL
+      is_stock_origin: true
+      region: '12'
+      postal: '8320000'
+  locations.delete:
+    args:
+      id: 25
+  customFields.list:
+    args: {}
+  customFields.create:
+    args:
+      label: Material
+      type: selection
+  customFields.get:
+    args:
+      id: 25
+  customFields.replace:
+    args:
+      id: 25
+      label: Material
+      type: selection
+      product_visibility: true
+      values:
+      - Cotton
+      - Wool
+      - Silk
+  customFields.delete:
+    args:
+      id: 25
+  customFieldOptions.list:
+    args:
+      custom_field_id: 25
+  customFieldOptions.create:
+    args:
+      custom_field_id: 25
+      value: example
+  customFieldOptions.get:
+    args:
+      custom_field_id: 25
+      custom_field_select_option_id: 25
+  customFieldOptions.rename:
+    args:
+      custom_field_id: 25
+      custom_field_select_option_id: 25
+      value: example
+  customFieldOptions.delete:
+    args:
+      custom_field_id: 25
+      custom_field_select_option_id: 25
+  checkoutFields.list:
+    args: {}
+  checkoutFields.create:
+    args:
+      label: Gift wrap
+      type: selection
+      area: other
+      required: false
+  checkoutFields.get:
+    args:
+      id: 25
+  checkoutFields.update:
+    args:
+      id: 25
+      label: example
+      type: text
+      area: contact
+      required: true
+      position: 1
+  checkoutFields.delete:
+    args:
+      id: 25
+  countries.list:
+    args: {}
+  countries.get:
+    args:
+      country_code: CL
+  countries.listRegions:
+    args:
+      country_code: CL
+  countries.listMunicipalities:
+    args:
+      country_code: CL
+      region_code: '12'
+  countries.getRegion:
+    args:
+      country_code: CL
+      region_code: '12'
+  taxes.list:
+    args: {}
+  taxes.create:
+    args:
+      country: US
+      tax: 1.0
+      name: My Example
+      region: example
+      category_id: 123
+  taxes.get:
+    args:
+      id: 25
+  taxes.update:
+    args:
+      id: 25
+      name: VAT
+      tax: 23.0
+  taxes.delete:
+    args:
+      id: 25
+  carts.get:
+    args:
+      id: 25
+  documents.list:
+    args: {}
+  stock.list:
+    args:
+      location_ids:
+      - 25
+      product_ids:
+      - 25
+  stock.set:
+    args:
+      location_id: 123
+      product_id: 123
+      stock_unlimited: true
+      stock: 1
+      variant_id: 123
+  orders.getByPaymentNotification:
+    args:
+      payment_notification_id: abc123
+  fulfillments.search:
+    args: {}
+  taxes.getSettings:
+    args: {}
+  productFields.update:
+    args:
+      product_id: 25
+      field_id: 25
+      value: example
+  productFields.delete:
+    args:
+      product_id: 25
+      field_id: 25
+  customerFields.count:
+    args:
+      customer_id: 25
+  orders.listShippingRates:
+    args:
+      id: 25
+      type: example
