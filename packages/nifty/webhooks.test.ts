@@ -168,7 +168,11 @@ describe('setup', () => {
 			const body = init?.body ? JSON.parse(String(init.body)) : {};
 			if (init?.method === 'GET') {
 				expect(url.searchParams.get('url[eq]')).toBe(target);
-				return Response.json({ data: hooks });
+				const at = Number(url.searchParams.get('cursor') ?? 0);
+				return Response.json({
+					data: hooks.slice(at, at + 1),
+					nextCursor: at + 1 < hooks.length ? String(at + 1) : null,
+				});
 			}
 			if (init?.method === 'DELETE') {
 				hooks = hooks.filter((hook) => hook.id !== id);
@@ -221,11 +225,14 @@ describe('setup', () => {
 		expect(hooks[0]!.events).toHaveLength(51);
 	});
 	test('removes only the webhook at its own address', async () => {
-		hooks = [{ id: 'new', url: target, events: [], active: true }];
+		hooks = [
+			{ id: 'b', url: `${target}?t=2`, events: [], active: true },
+			{ id: 'new', url: target, events: [], active: true },
+		];
 		await contract.unsubscribe!(ctx, { vendorId: `other ${target}` } as never);
-		expect(sent).toEqual(['GET']);
+		expect(sent).toEqual(['GET', 'GET']);
 		await contract.unsubscribe!(ctx, { vendorId: `new ${target}` } as never);
-		expect(hooks).toEqual([]);
+		expect(hooks.map(({ id }) => id)).toEqual(['b']);
 	});
 	test('says which permission is missing', async () => {
 		mock.mockReset().mockResolvedValueOnce(new Response('{}', { status: 403 }));

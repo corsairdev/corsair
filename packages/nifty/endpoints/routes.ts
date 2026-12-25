@@ -2924,7 +2924,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the signing secret of a webhook. The old one stops at once, so the receiver needs the new one, which is returned only here.',
+			'Replace the signing secret of a webhook. The old one stops at once, so the receiver needs the new one, which is returned only here. Do not use it on the webhook named Corsair.',
 	},
 	'webhooks.listDeliveries': {
 		method: 'GET',

@@ -1250,20 +1250,24 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['project', 'createdBy']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		resourceType: z.enum(['task', 'project', 'list']).optional(),
 		resourceTypeIn: z
 			.array(z.enum(['task', 'project', 'list']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		resourceId: id.optional(),
 		resourceIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		action: z
@@ -1421,13 +1425,19 @@ export const niftyEndpointInputSchemas = {
 					'zoomMeetingEnd',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		field: z.string().optional(),
-		fieldIn: z.array(z.string()).optional().describe('One or more of these.'),
+		fieldIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		createdById: id.optional(),
 		createdByIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -1437,6 +1447,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Activity.'),
 		expand: z
 			.array(z.enum(['project', 'createdBy']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -1460,7 +1471,11 @@ export const niftyEndpointInputSchemas = {
 			.optional()
 			.describe('Count all matching rows too, in total.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		type: z
 			.enum([
 				'human',
@@ -1484,15 +1499,21 @@ export const niftyEndpointInputSchemas = {
 					'systemDefault',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		memberId: id.optional(),
 		memberIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		agentId: id.optional(),
-		agentIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		agentIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 	}),
 	'actors.get': z.strictObject({ id: segment.describe('Id of the Actor.') }),
 	'chats.list': z.strictObject({
@@ -1523,6 +1544,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['members', 'project']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -1531,6 +1553,7 @@ export const niftyEndpointInputSchemas = {
 		type: z.enum(['group', 'direct', 'project']).optional(),
 		typeIn: z
 			.array(z.enum(['group', 'direct', 'project']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		lastMessageAtFrom: instant.optional().describe('At or after this.'),
@@ -1576,6 +1599,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Chat.'),
 		expand: z
 			.array(z.enum(['members', 'project']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -1649,6 +1673,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['members', 'project']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -1657,6 +1682,7 @@ export const niftyEndpointInputSchemas = {
 		type: z.enum(['group', 'direct', 'project']).optional(),
 		typeIn: z
 			.array(z.enum(['group', 'direct', 'project']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		lastMessageAtFrom: instant.optional().describe('At or after this.'),
@@ -1701,6 +1727,7 @@ export const niftyEndpointInputSchemas = {
 					'requests',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -1709,18 +1736,25 @@ export const niftyEndpointInputSchemas = {
 		requestType: z.enum(['schedule', 'manual']).optional(),
 		requestTypeIn: z
 			.array(z.enum(['schedule', 'manual']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		formId: id.optional(),
-		formIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		formIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		recurringRuleId: id.optional(),
 		recurringRuleIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdByActorId: id.optional(),
 		createdByActorIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -1743,7 +1777,7 @@ export const niftyEndpointInputSchemas = {
 		requestType: z
 			.enum(['schedule', 'manual'])
 			.describe(
-				'What triggers this check-in. schedule runs it on a recurrence and REQUIRES recurringRuleId; manual runs it on demand and must omit recurringRuleId.',
+				'schedule asks at set times and needs recurringRuleId or schedule. manual asks when you create a check-in request, and takes neither.',
 			),
 		formId: id.describe(
 			"The form holding this check-in's questions. Set once when the check-in is created.",
@@ -1763,7 +1797,7 @@ export const niftyEndpointInputSchemas = {
 			.array(z.string().min(1))
 			.optional()
 			.describe(
-				'Team members who must answer this check-in. Replaces the whole set on update; use checkIns.addAssignees and checkIns.removeAssignees for a single add or remove.',
+				'Members who must answer. Change one later with checkIns.addAssignees or checkIns.removeAssignees.',
 			),
 		subscribers: z
 			.array(z.string().min(1))
@@ -1792,6 +1826,7 @@ export const niftyEndpointInputSchemas = {
 					'requests',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -1898,6 +1933,7 @@ export const niftyEndpointInputSchemas = {
 					'requests',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -1906,18 +1942,25 @@ export const niftyEndpointInputSchemas = {
 		requestType: z.enum(['schedule', 'manual']).optional(),
 		requestTypeIn: z
 			.array(z.enum(['schedule', 'manual']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		formId: id.optional(),
-		formIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		formIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		recurringRuleId: id.optional(),
 		recurringRuleIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdByActorId: id.optional(),
 		createdByActorIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -2001,11 +2044,13 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['checkIn', 'assignees', 'respondedBy']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		checkInId: id.optional(),
 		checkInIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -2023,7 +2068,7 @@ export const niftyEndpointInputSchemas = {
 			.array(z.string().min(1))
 			.optional()
 			.describe(
-				'Team members asked to respond to this request. Copied from the parent check-in when the request is created; send an assignees array on the create body to override that. Add or remove members afterwards with checkInRequests.create/:id/assignees, and use expand assignees to read them.',
+				'Members asked to answer. Copied from the check-in when left out. Change them later with checkInRequests.addAssignees and checkInRequests.removeAssignees.',
 			),
 		idempotencyKey: z
 			.string()
@@ -2038,6 +2083,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Check-in request.'),
 		expand: z
 			.array(z.enum(['checkIn', 'assignees', 'respondedBy']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -2102,13 +2148,18 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['task', 'checklistItems']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
 		createdAtTo: instant.optional().describe('At or before this.'),
 	}),
@@ -2140,6 +2191,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Checklist.'),
 		expand: z
 			.array(z.enum(['task', 'checklistItems']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -2217,6 +2269,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['checklist']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -2225,6 +2278,7 @@ export const niftyEndpointInputSchemas = {
 		checklistId: id.optional(),
 		checklistIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		completed: z.boolean().optional(),
@@ -2265,6 +2319,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Checklist Item.'),
 		expand: z
 			.array(z.enum(['checklist']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -2288,7 +2343,9 @@ export const niftyEndpointInputSchemas = {
 			completed: z
 				.boolean()
 				.optional()
-				.describe('Whether the item is checked off. Defaults to false.'),
+				.describe(
+					'Whether the item is checked off. Left out, it stays as it is.',
+				),
 			expectedUpdatedAt: instant
 				.optional()
 				.describe(
@@ -2343,6 +2400,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['options', 'hiddenFor']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -2387,12 +2445,14 @@ export const niftyEndpointInputSchemas = {
 					'datesdiff',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		inLibrary: z.boolean().optional(),
 		projectId: id.optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -2402,6 +2462,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Custom Field.'),
 		expand: z
 			.array(z.enum(['options', 'hiddenFor']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -2433,10 +2494,15 @@ export const niftyEndpointInputSchemas = {
 			.array(
 				z.enum(['project', 'author', 'parentDocument', 'deletedBy', 'labels']),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -2448,11 +2514,13 @@ export const niftyEndpointInputSchemas = {
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		parentDocumentId: id.optional(),
 		parentDocumentIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		parentDocumentIdIsNull: z
@@ -2466,17 +2534,20 @@ export const niftyEndpointInputSchemas = {
 		type: z.enum(['nifty', 'google', 'dropbox', 'microsoft']).optional(),
 		typeIn: z
 			.array(z.enum(['nifty', 'google', 'dropbox', 'microsoft']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		accessType: z.enum(['public', 'limited', 'private']).optional(),
 		accessTypeIn: z
 			.array(z.enum(['public', 'limited', 'private']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		archived: z.boolean().optional(),
 		editorVersion: z.number().optional(),
 		editorVersionIn: z
 			.array(z.number())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -2520,7 +2591,7 @@ export const niftyEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Initial document body, as Markdown. Supports headings, lists, tables, code blocks and Nifty mention syntax. Create-only: the body of an existing document is EXTENDED with the append operation and read back with the content operation: it can never be replaced or deleted, and it is not returned by list or get.',
+				'The first text of the document, as Markdown with headings, lists, tables and code blocks. Change it later with documents.append and documents.editText, and read it with documents.getContent.',
 			),
 		locked: z
 			.boolean()
@@ -2547,6 +2618,7 @@ export const niftyEndpointInputSchemas = {
 			.array(
 				z.enum(['project', 'author', 'parentDocument', 'deletedBy', 'labels']),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -2636,10 +2708,15 @@ export const niftyEndpointInputSchemas = {
 			.array(
 				z.enum(['project', 'author', 'parentDocument', 'deletedBy', 'labels']),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -2651,11 +2728,13 @@ export const niftyEndpointInputSchemas = {
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		parentDocumentId: id.optional(),
 		parentDocumentIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		parentDocumentIdIsNull: z
@@ -2669,17 +2748,20 @@ export const niftyEndpointInputSchemas = {
 		type: z.enum(['nifty', 'google', 'dropbox', 'microsoft']).optional(),
 		typeIn: z
 			.array(z.enum(['nifty', 'google', 'dropbox', 'microsoft']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		accessType: z.enum(['public', 'limited', 'private']).optional(),
 		accessTypeIn: z
 			.array(z.enum(['public', 'limited', 'private']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		archived: z.boolean().optional(),
 		editorVersion: z.number().optional(),
 		editorVersionIn: z
 			.array(z.number())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -2837,10 +2919,15 @@ export const niftyEndpointInputSchemas = {
 					'annotations',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -2853,33 +2940,43 @@ export const niftyEndpointInputSchemas = {
 		projectId: id.optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		documentId: id.optional(),
 		documentIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		messageId: id.optional(),
 		messageIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		folderId: id.optional(),
 		folderIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		annotationTaskId: id.optional(),
 		annotationTaskIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		uploaderId: id.optional(),
 		uploaderIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		processed: z.boolean().optional(),
@@ -2954,6 +3051,7 @@ export const niftyEndpointInputSchemas = {
 					'annotations',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -3042,10 +3140,15 @@ export const niftyEndpointInputSchemas = {
 					'annotations',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -3058,33 +3161,43 @@ export const niftyEndpointInputSchemas = {
 		projectId: id.optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		documentId: id.optional(),
 		documentIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		messageId: id.optional(),
 		messageIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		folderId: id.optional(),
 		folderIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		annotationTaskId: id.optional(),
 		annotationTaskIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		uploaderId: id.optional(),
 		uploaderIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		processed: z.boolean().optional(),
@@ -3223,6 +3336,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['project', 'deletedBy']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		purgeAtIsSet: z
@@ -3234,21 +3348,25 @@ export const niftyEndpointInputSchemas = {
 		automation: z.enum(['task', 'doc', 'message', 'checkin']).optional(),
 		automationIn: z
 			.array(z.enum(['task', 'doc', 'message', 'checkin']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		docAccessType: z.enum(['public', 'limited', 'private']).optional(),
 		docAccessTypeIn: z
 			.array(z.enum(['public', 'limited', 'private']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		projectId: id.optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdById: id.optional(),
 		createdByIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -3258,6 +3376,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Form.'),
 		expand: z
 			.array(z.enum(['project', 'deletedBy']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -3282,25 +3401,36 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['owner', 'goalGroup', 'members', 'tasks', 'lists']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		accessType: z.enum(['public', 'limited', 'private']).optional(),
 		accessTypeIn: z
 			.array(z.enum(['public', 'limited', 'private']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		goalGroupId: id.optional(),
 		goalGroupIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		ownerId: id.optional(),
-		ownerIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		ownerIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		endAt: instant.optional(),
 		endAtFrom: instant.optional().describe('At or after this.'),
 		endAtTo: instant.optional().describe('At or before this.'),
@@ -3353,7 +3483,7 @@ export const niftyEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Narrows goalSourceValue when goalSourceType is custom_field: the id of the dropdown option to match. Ignored for every other source type.',
+				'Narrows goalSourceValue when goalSourceType is customField: the id of the dropdown option to match. Ignored for every other source type.',
 			),
 		tasks: z
 			.array(z.string().min(1))
@@ -3378,7 +3508,7 @@ export const niftyEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'The id trackMetricType points at: for custom_field_value, the custom-field id whose values are summed. Not used by the other metric types.',
+				'The id trackMetricType points at: for customFieldValue, the custom-field id whose values are summed. Not used by the other metric types.',
 			),
 		targetType: z
 			.enum(['dynamic', 'static'])
@@ -3411,6 +3541,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Goal.'),
 		expand: z
 			.array(z.enum(['owner', 'goalGroup', 'members', 'tasks', 'lists']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -3452,7 +3583,7 @@ export const niftyEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Narrows goalSourceValue when goalSourceType is custom_field: the id of the dropdown option to match. Ignored for every other source type.',
+					'Narrows goalSourceValue when goalSourceType is customField: the id of the dropdown option to match. Ignored for every other source type.',
 				),
 			trackMetricType: z
 				.enum(['taskCount', 'trackedTime', 'customFieldValue', 'storyPoints'])
@@ -3465,7 +3596,7 @@ export const niftyEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'The id trackMetricType points at: for custom_field_value, the custom-field id whose values are summed. Not used by the other metric types.',
+					'The id trackMetricType points at: for customFieldValue, the custom-field id whose values are summed. Not used by the other metric types.',
 				),
 			targetType: z
 				.enum(['dynamic', 'static'])
@@ -3571,25 +3702,36 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['owner', 'goalGroup', 'members', 'tasks', 'lists']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		accessType: z.enum(['public', 'limited', 'private']).optional(),
 		accessTypeIn: z
 			.array(z.enum(['public', 'limited', 'private']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		goalGroupId: id.optional(),
 		goalGroupIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		ownerId: id.optional(),
-		ownerIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		ownerIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		endAt: instant.optional(),
 		endAtFrom: instant.optional().describe('At or after this.'),
 		endAtTo: instant.optional().describe('At or before this.'),
@@ -3617,6 +3759,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['goals']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -3653,6 +3796,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Goal Group.'),
 		expand: z
 			.array(z.enum(['goals']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -3729,6 +3873,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['goals']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -3758,10 +3903,15 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['deletedBy']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -3772,10 +3922,15 @@ export const niftyEndpointInputSchemas = {
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		color: z.string().optional(),
-		colorIn: z.array(z.string()).optional().describe('One or more of these.'),
+		colorIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		type: z.enum(['others', 'member']).optional(),
 		typeIn: z
 			.array(z.enum(['others', 'member']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -3828,6 +3983,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Label.'),
 		expand: z
 			.array(z.enum(['deletedBy']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -3911,10 +4067,15 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['deletedBy']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -3925,10 +4086,15 @@ export const niftyEndpointInputSchemas = {
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		color: z.string().optional(),
-		colorIn: z.array(z.string()).optional().describe('One or more of these.'),
+		colorIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		type: z.enum(['others', 'member']).optional(),
 		typeIn: z
 			.array(z.enum(['others', 'member']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -3996,10 +4162,15 @@ export const niftyEndpointInputSchemas = {
 					'tasks',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
@@ -4007,20 +4178,27 @@ export const niftyEndpointInputSchemas = {
 		isMilestone: z.boolean().optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		dependencyId: id.optional(),
 		dependencyIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		statusId: id.optional(),
 		statusIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		ruleId: id.optional(),
-		ruleIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		ruleIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		startFrom: instant.optional().describe('At or after this.'),
 		startTo: instant.optional().describe('At or before this.'),
 		endFrom: instant.optional().describe('At or after this.'),
@@ -4094,13 +4272,13 @@ export const niftyEndpointInputSchemas = {
 			.array(z.string().min(1))
 			.optional()
 			.describe(
-				'Team members assigned to this list. Replaces the whole set on update; use lists.addAssignees for a single add/remove.',
+				'Members assigned to the list. Change them later with lists.addAssignees and lists.removeAssignees.',
 			),
 		goals: z
 			.array(z.string().min(1))
 			.optional()
 			.describe(
-				'Goals this list contributes toward. Replaces the whole set on update; use lists.addGoals for a single add/remove.',
+				'Goals the list counts toward. Change them later with lists.addGoals and lists.removeGoals.',
 			),
 		customFields: z
 			.array(z.strictObject({ customFieldId: id, value: z.string() }))
@@ -4134,6 +4312,7 @@ export const niftyEndpointInputSchemas = {
 					'tasks',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -4272,10 +4451,15 @@ export const niftyEndpointInputSchemas = {
 					'tasks',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
@@ -4283,20 +4467,27 @@ export const niftyEndpointInputSchemas = {
 		isMilestone: z.boolean().optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		dependencyId: id.optional(),
 		dependencyIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		statusId: id.optional(),
 		statusIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		ruleId: id.optional(),
-		ruleIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		ruleIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		startFrom: instant.optional().describe('At or after this.'),
 		startTo: instant.optional().describe('At or before this.'),
 		endFrom: instant.optional().describe('At or after this.'),
@@ -4399,10 +4590,15 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['customFields']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
@@ -4442,6 +4638,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Team Member.'),
 		expand: z
 			.array(z.enum(['customFields']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -4589,10 +4786,15 @@ export const niftyEndpointInputSchemas = {
 					'replies',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -4602,37 +4804,55 @@ export const niftyEndpointInputSchemas = {
 		authorId: id.optional(),
 		authorIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		chatId: id.optional(),
-		chatIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		chatIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		documentId: id.optional(),
 		documentIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		fileId: id.optional(),
-		fileIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		fileIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		annotationId: id.optional(),
 		annotationIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		parentMessageId: id.optional(),
 		parentMessageIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		sharedDocumentId: id.optional(),
 		sharedDocumentIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		type: z.enum(['text', 'gif', 'document', 'audio']).optional(),
 		typeIn: z
 			.array(z.enum(['text', 'gif', 'document', 'audio']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		subtype: z
@@ -4748,6 +4968,7 @@ export const niftyEndpointInputSchemas = {
 					'taskRemoveSubscriber',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		subtypeIsNull: z
@@ -4782,10 +5003,10 @@ export const niftyEndpointInputSchemas = {
 					'External URL: used for type=gif messages (GIF source URL). Null otherwise.',
 				),
 			type: z
-				.enum(['text', 'gif', 'document', 'audio'])
+				.enum(['text', 'gif', 'audio'])
 				.optional()
 				.describe(
-					'Message kind: "text" | "gif" | "document" | "audio". Defaults to "text" when omitted on create; the non-text kinds require their own payload (url / sharedDocumentId / audioDuration), so only pass an explicit type for those. Fixed at creation: it cannot be changed afterwards.',
+					'Kind of message: text, the default, gif with url, or audio with url and audioDuration. It cannot be changed later.',
 				),
 			hideLinkPreview: z
 				.boolean()
@@ -4925,6 +5146,7 @@ export const niftyEndpointInputSchemas = {
 					'replies',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -5023,10 +5245,15 @@ export const niftyEndpointInputSchemas = {
 					'replies',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -5036,37 +5263,55 @@ export const niftyEndpointInputSchemas = {
 		authorId: id.optional(),
 		authorIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		chatId: id.optional(),
-		chatIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		chatIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		documentId: id.optional(),
 		documentIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		fileId: id.optional(),
-		fileIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		fileIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		annotationId: id.optional(),
 		annotationIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		parentMessageId: id.optional(),
 		parentMessageIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		sharedDocumentId: id.optional(),
 		sharedDocumentIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		type: z.enum(['text', 'gif', 'document', 'audio']).optional(),
 		typeIn: z
 			.array(z.enum(['text', 'gif', 'document', 'audio']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		subtype: z
@@ -5182,6 +5427,7 @@ export const niftyEndpointInputSchemas = {
 					'taskRemoveSubscriber',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		subtypeIsNull: z
@@ -5230,18 +5476,28 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		isRead: z.boolean().optional(),
 		type: z.string().optional(),
-		typeIn: z.array(z.string()).optional().describe('One or more of these.'),
+		typeIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		action: z.string().optional(),
-		actionIn: z.array(z.string()).optional().describe('One or more of these.'),
+		actionIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		projectId: id.optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		associationType: z.string().optional(),
 		associationId: id.optional(),
 		associationIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -5311,6 +5567,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['owner', 'deletedBy', 'members']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		purgeAtIsSet: z
@@ -5382,6 +5639,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Portfolio.'),
 		expand: z
 			.array(z.enum(['owner', 'deletedBy', 'members']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -5511,6 +5769,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['owner', 'deletedBy', 'members']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		purgeAtIsSet: z
@@ -5602,10 +5861,15 @@ export const niftyEndpointInputSchemas = {
 					'customFields',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -5620,11 +5884,13 @@ export const niftyEndpointInputSchemas = {
 		accessType: z.enum(['public', 'limited', 'workspace']).optional(),
 		accessTypeIn: z
 			.array(z.enum(['public', 'limited', 'workspace']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		portfolioId: id.optional(),
 		portfolioIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -5782,6 +6048,7 @@ export const niftyEndpointInputSchemas = {
 					'customFields',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -5941,7 +6208,7 @@ export const niftyEndpointInputSchemas = {
 				.enum(['public', 'limited', 'workspace'])
 				.optional()
 				.describe(
-					'Visibility: limited (default: only invited members), public (all team members auto-added) or workspace (every non-guest team member can find and open it). Omit for limited.',
+					'Who can see the project: limited keeps it to its members, public adds everyone in the workspace, workspace lets every member who is not a guest open it.',
 				),
 			hideUsersFromGuests: z
 				.boolean()
@@ -6010,10 +6277,15 @@ export const niftyEndpointInputSchemas = {
 					'customFields',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		purgeAtIsSet: z
 			.boolean()
 			.optional()
@@ -6028,11 +6300,13 @@ export const niftyEndpointInputSchemas = {
 		accessType: z.enum(['public', 'limited', 'workspace']).optional(),
 		accessTypeIn: z
 			.array(z.enum(['public', 'limited', 'workspace']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		portfolioId: id.optional(),
 		portfolioIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -6145,6 +6419,7 @@ export const niftyEndpointInputSchemas = {
 			.array(
 				z.enum(['project', 'task', 'list', 'document', 'file', 'triggeredBy']),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		type: z
@@ -6174,26 +6449,42 @@ export const niftyEndpointInputSchemas = {
 					'docCreated',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		listId: id.optional(),
-		listIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		listIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		documentId: id.optional(),
 		documentIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		fileId: id.optional(),
-		fileIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		fileIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		triggeredById: id.optional(),
 		triggeredByIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -6205,6 +6496,7 @@ export const niftyEndpointInputSchemas = {
 			.array(
 				z.enum(['project', 'task', 'list', 'document', 'file', 'triggeredBy']),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -6229,6 +6521,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['portfolio', 'projects']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -6237,6 +6530,7 @@ export const niftyEndpointInputSchemas = {
 		portfolioId: id.optional(),
 		portfolioIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -6271,6 +6565,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Project Folder.'),
 		expand: z
 			.array(z.enum(['portfolio', 'projects']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -6354,16 +6649,19 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['sourceTask', 'targetStatus']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		type: z.enum(['date', 'status', 'completion', 'checkIn']).optional(),
 		typeIn: z
 			.array(z.enum(['date', 'status', 'completion', 'checkIn']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		sourceTaskId: id.optional(),
 		sourceTaskIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		nextRecurrenceAtFrom: instant.optional().describe('At or after this.'),
@@ -6460,6 +6758,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Recurring Rule.'),
 		expand: z
 			.array(z.enum(['sourceTask', 'targetStatus']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -6586,13 +6885,19 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['task']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		type: z.enum(['overdue', 'custom']).optional(),
 		typeIn: z
 			.array(z.enum(['overdue', 'custom']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		date: instant.optional(),
@@ -6627,6 +6932,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Reminder.'),
 		expand: z
 			.array(z.enum(['task']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -6692,6 +6998,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['createdByActor']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -6871,6 +7178,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Role.'),
 		expand: z
 			.array(z.enum(['createdByActor']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -7089,6 +7397,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['createdByActor']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		name: z.string().optional(),
@@ -7142,16 +7451,22 @@ export const niftyEndpointInputSchemas = {
 					'recurringRules',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		archived: z.boolean().optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -7221,6 +7536,7 @@ export const niftyEndpointInputSchemas = {
 					'recurringRules',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -7370,16 +7686,22 @@ export const niftyEndpointInputSchemas = {
 					'recurringRules',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		archived: z.boolean().optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
@@ -7508,73 +7830,101 @@ export const niftyEndpointInputSchemas = {
 					'customFields',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		niceId: id.optional(),
 		niceIdIn: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		archived: z.boolean().optional(),
 		completed: z.boolean().optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		listId: id.optional(),
-		listIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		listIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		statusId: id.optional(),
 		statusIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		parentTaskId: id.optional(),
 		parentTaskIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		dependencyId: id.optional(),
 		dependencyIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		recurringRuleId: id.optional(),
 		recurringRuleIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdById: id.optional(),
 		createdByIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		labelId: id.optional(),
-		labelIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		labelIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		assigneeId: id.optional(),
 		assigneeIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		agentId: id.optional(),
-		agentIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		agentIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		subscriberId: id.optional(),
 		subscriberIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdByActorId: id.optional(),
 		createdByActorIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		updatedByActorId: id.optional(),
 		updatedByActorIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		startAtFrom: instant.optional().describe('At or after this.'),
@@ -7757,6 +8107,7 @@ export const niftyEndpointInputSchemas = {
 					'customFields',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -8067,73 +8418,101 @@ export const niftyEndpointInputSchemas = {
 					'customFields',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		name: z.string().optional(),
 		nameContains: z.string().optional().describe('Contains this text.'),
 		nameStartsWith: z.string().optional().describe('Starts with this text.'),
 		niceId: id.optional(),
 		niceIdIn: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		archived: z.boolean().optional(),
 		completed: z.boolean().optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		listId: id.optional(),
-		listIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		listIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		statusId: id.optional(),
 		statusIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		parentTaskId: id.optional(),
 		parentTaskIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		dependencyId: id.optional(),
 		dependencyIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		recurringRuleId: id.optional(),
 		recurringRuleIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdById: id.optional(),
 		createdByIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		labelId: id.optional(),
-		labelIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		labelIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		assigneeId: id.optional(),
 		assigneeIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		agentId: id.optional(),
-		agentIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		agentIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		subscriberId: id.optional(),
 		subscriberIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		createdByActorId: id.optional(),
 		createdByActorIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		updatedByActorId: id.optional(),
 		updatedByActorIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		startAtFrom: instant.optional().describe('At or after this.'),
@@ -8373,12 +8752,21 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['task']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		schema: z.string().optional(),
-		schemaIn: z.array(z.string()).optional().describe('One or more of these.'),
+		schemaIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		createdAtFrom: instant.optional().describe('At or after this.'),
 		createdAtTo: instant.optional().describe('At or before this.'),
 	}),
@@ -8455,7 +8843,7 @@ export const niftyEndpointInputSchemas = {
 						)
 						.optional(),
 				}),
-				z.strictObject({ schema: z.string() }),
+				z.strictObject({ schema: z.string() }).catchall(z.json()),
 			])
 			.describe(
 				'Working context for whoever picks this task up next: a person or an agent. JSON at most 20,000 UTF-8 bytes, no string over 10,000 characters. body.schema names the kind: nifty.checkpoint/1 is validated, any other . / is stored as-is (the nifty. namespace is reserved). Newest of a kind wins; never edit an old one. Put decisions WITH their reasons, checks WITH their result, and one concrete next action.',
@@ -8473,6 +8861,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Handoff.'),
 		expand: z
 			.array(z.enum(['task']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -8513,15 +8902,21 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['task']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		status: z
 			.enum(['held', 'open', 'needsInfo', 'answered', 'withdrawn'])
 			.optional(),
 		statusIn: z
 			.array(z.enum(['held', 'open', 'needsInfo', 'answered', 'withdrawn']))
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		kind: z
@@ -8547,6 +8942,7 @@ export const niftyEndpointInputSchemas = {
 					'acknowledge',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 	}),
@@ -8554,6 +8950,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Request.'),
 		expand: z
 			.array(z.enum(['task']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -9133,10 +9530,15 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['member']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		manual: z.boolean().optional(),
 		startFrom: instant.optional().describe('At or after this.'),
 		startTo: instant.optional().describe('At or before this.'),
@@ -9153,13 +9555,19 @@ export const niftyEndpointInputSchemas = {
 		projectId: id.optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		memberId: id.optional(),
 		memberIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 	}),
@@ -9200,6 +9608,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Time Entry.'),
 		expand: z
 			.array(z.enum(['member']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -9276,10 +9685,15 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['member']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		id: id.optional(),
-		idIn: z.array(z.string()).optional().describe('One or more of these.'),
+		idIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		manual: z.boolean().optional(),
 		startFrom: instant.optional().describe('At or after this.'),
 		startTo: instant.optional().describe('At or before this.'),
@@ -9296,13 +9710,19 @@ export const niftyEndpointInputSchemas = {
 		projectId: id.optional(),
 		projectIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 		taskId: id.optional(),
-		taskIdIn: z.array(z.string()).optional().describe('One or more of these.'),
+		taskIdIn: z
+			.array(z.string())
+			.min(1)
+			.optional()
+			.describe('One or more of these.'),
 		memberId: id.optional(),
 		memberIdIn: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('One or more of these.'),
 	}),
@@ -9353,6 +9773,7 @@ export const niftyEndpointInputSchemas = {
 			.describe('Count all matching rows too, in total.'),
 		expand: z
 			.array(z.enum(['createdByActor', 'updatedByActor']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 		purgeAtIsSet: z
@@ -9388,7 +9809,7 @@ export const niftyEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.describe(
-				'Which events this webhook receives. Grammar. An entry is either an exact event name such as task.created, or a pattern. In a pattern each stands for exactly ONE dot-segment, and an entry may carry at most 4 of them, so task. matches task.created and task.updated but NOT the three-segment task.assignees.added; reach those with task.., or by exact name.',
+				'Event names such as task.created, or patterns in which each * stands for one part: task.* covers task.created, and task.*.* covers task.assignees.added. A * alone stands for every event. An entry takes up to four of them.',
 			),
 		apiVersion: z
 			.enum(['latest', '2026-03-20'])
@@ -9415,6 +9836,7 @@ export const niftyEndpointInputSchemas = {
 		id: segment.describe('Id of the Webhook.'),
 		expand: z
 			.array(z.enum(['createdByActor', 'updatedByActor']))
+			.min(1)
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
@@ -9442,7 +9864,7 @@ export const niftyEndpointInputSchemas = {
 				.max(100)
 				.optional()
 				.describe(
-					'Which events this webhook receives. Grammar. An entry is either an exact event name such as task.created, or a pattern. In a pattern each stands for exactly ONE dot-segment, and an entry may carry at most 4 of them, so task. matches task.created and task.updated but NOT the three-segment task.assignees.added; reach those with task.., or by exact name.',
+					'Event names such as task.created, or patterns in which each * stands for one part: task.* covers task.created, and task.*.* covers task.assignees.added. A * alone stands for every event. An entry takes up to four of them.',
 				),
 			apiVersion: z
 				.enum(['latest', '2026-03-20'])

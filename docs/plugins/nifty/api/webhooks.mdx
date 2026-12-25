@@ -31,7 +31,7 @@ await corsair.nifty.api.webhooks.create({
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Human-readable label for this endpoint, shown in the integrations UI. |
 | `url` | `string` | Yes | The HTTPS endpoint each matching event is POSTed to. Verifying a delivery. Every request carries an X-Webhook-Signature header of the form t= ,v1= , where the hex is an HMAC-SHA256 of $&#123;t&#125;.$&#123;rawBody&#125; keyed with this webhook's secret. Reject a request whose t is more than 300 seconds away from your own clock: that window is what stops a captured request being replayed at you. Delivery semantics. |
-| `events` | `string[]` | Yes | Which events this webhook receives. Grammar. An entry is either an exact event name such as task.created, or a pattern. In a pattern each stands for exactly ONE dot-segment, and an entry may carry at most 4 of them, so task. matches task.created and task.updated but NOT the three-segment task.assignees.added; reach those with task.., or by exact name. |
+| `events` | `string[]` | Yes | Event names such as task.created, or patterns in which each * stands for one part: task.* covers task.created, and task.*.* covers task.assignees.added. A * alone stands for every event. An entry takes up to four of them. |
 | `apiVersion` | `latest \| 2026-03-20` | No | Which payload format your endpoint receives, echoed back to you as the X-Api-Version request header. Defaults to latest. latest and 2026-03-20 deliver the same body and are frozen: neither changes format. |
 | `active` | `boolean` | No | Whether deliveries are attempted. Set it false to pause the webhook without deleting it. The server also flips it false by itself after 10 consecutive failed deliveries; any success resets that counter. |
 | `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
@@ -347,7 +347,7 @@ await corsair.nifty.api.webhooks.restore({ id: 'KfS0ha8P' });
 
 `webhooks.rotateSecret`
 
-Replace the signing secret of a webhook. The old one stops at once, so the receiver needs the new one, which is returned only here.
+Replace the signing secret of a webhook. The old one stops at once, so the receiver needs the new one, which is returned only here. Do not use it on the webhook named Corsair.
 
 **Risk:** `destructive`
 
@@ -444,7 +444,7 @@ await corsair.nifty.api.webhooks.update({ id: 'KfS0ha8P', active: true });
 | `id` | `string \| number` | Yes | Id of the Webhook. |
 | `name` | `string` | No | Human-readable label for this endpoint, shown in the integrations UI. |
 | `url` | `string` | No | The HTTPS endpoint each matching event is POSTed to. Verifying a delivery. Every request carries an X-Webhook-Signature header of the form t= ,v1= , where the hex is an HMAC-SHA256 of $&#123;t&#125;.$&#123;rawBody&#125; keyed with this webhook's secret. Reject a request whose t is more than 300 seconds away from your own clock: that window is what stops a captured request being replayed at you. Delivery semantics. |
-| `events` | `string[]` | No | Which events this webhook receives. Grammar. An entry is either an exact event name such as task.created, or a pattern. In a pattern each stands for exactly ONE dot-segment, and an entry may carry at most 4 of them, so task. matches task.created and task.updated but NOT the three-segment task.assignees.added; reach those with task.., or by exact name. |
+| `events` | `string[]` | No | Event names such as task.created, or patterns in which each * stands for one part: task.* covers task.created, and task.*.* covers task.assignees.added. A * alone stands for every event. An entry takes up to four of them. |
 | `apiVersion` | `latest \| 2026-03-20` | No | Which payload format your endpoint receives, echoed back to you as the X-Api-Version request header. Defaults to latest. latest and 2026-03-20 deliver the same body and are frozen: neither changes format. |
 | `active` | `boolean` | No | Whether deliveries are attempted. Set it false to pause the webhook without deleting it. The server also flips it false by itself after 10 consecutive failed deliveries; any success resets that counter. |
 | `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |

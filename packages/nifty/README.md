@@ -239,7 +239,7 @@ pnpm add @corsair-dev/nifty
 | `webhooks.list` | `nifty.api.webhooks.list` | `read` | List webhooks. Values in the query of an address are hidden. |
 | `webhooks.listDeliveries` | `nifty.api.webhooks.listDeliveries` | `read` | List the latest delivery attempts of a webhook, kept for 30 days. |
 | `webhooks.restore` | `nifty.api.webhooks.restore` | `destructive` | Bring a deleted webhook back. It sends events again. |
-| `webhooks.rotateSecret` | `nifty.api.webhooks.rotateSecret` | `destructive` | Replace the signing secret of a webhook. The old one stops at once, so the receiver needs the new one, which is returned only here. |
+| `webhooks.rotateSecret` | `nifty.api.webhooks.rotateSecret` | `destructive` | Replace the signing secret of a webhook. The old one stops at once, so the receiver needs the new one, which is returned only here. Do not use it on the webhook named Corsair. |
 | `webhooks.test` | `nifty.api.webhooks.test` | `destructive` | Send a test event to the address of a webhook. |
 | `webhooks.update` | `nifty.api.webhooks.update` | `destructive` | Change a webhook, pause it, or switch it on again with active. The events you send become the whole list. |
 

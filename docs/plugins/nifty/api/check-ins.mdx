@@ -145,7 +145,7 @@ Create a check-in. On its schedule Nifty asks the assignees by email, message or
 await corsair.nifty.api.checkIns.create({
 	name: 'Example',
 	notifyTypes: ['email'],
-	requestType: 'schedule',
+	requestType: 'manual',
 	formId: 'Jt0ByAIi',
 });
 ```
@@ -156,11 +156,11 @@ await corsair.nifty.api.checkIns.create({
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Display name for the check-in. Capped at 100 characters. |
 | `notifyTypes` | `(email \| message \| notification)[]` | Yes | How assignees are reminded: email, message (an in-app message) or notification (a push notification). Every channel you list fires, and at least one is required. |
-| `requestType` | `schedule \| manual` | Yes | What triggers this check-in. schedule runs it on a recurrence and REQUIRES recurringRuleId; manual runs it on demand and must omit recurringRuleId. |
+| `requestType` | `schedule \| manual` | Yes | schedule asks at set times and needs recurringRuleId or schedule. manual asks when you create a check-in request, and takes neither. |
 | `formId` | `string \| number` | Yes | The form holding this check-in's questions. Set once when the check-in is created. |
 | `recurringRuleId` | `string \| number \| null` | No | Identifier of the recurrence rule that triggers this check-in, or null when requestType is manual. Create the rule first with recurringRules.create and pass its id here, or send an inline schedule object on the create body instead and one will be created for you. |
 | `schedule` | `Record<string, JsonValue>` | No | Define the recurrence inline instead of pre-creating a rule: send the same timetable object recurringRule.schedule carries and a recurringRule is created in the same transaction and linked, so a failure anywhere rolls both back. This is the one-call alternative to recurringRuleId and mutually exclusive with it. |
-| `assignees` | `string[]` | No | Team members who must answer this check-in. Replaces the whole set on update; use checkIns.addAssignees and checkIns.removeAssignees for a single add or remove. |
+| `assignees` | `string[]` | No | Members who must answer. Change one later with checkIns.addAssignees or checkIns.removeAssignees. |
 | `subscribers` | `string[]` | No | Team members notified when someone answers, without being asked themselves. Replaces the whole set on update; use checkIns.addSubscribers and checkIns.removeSubscribers for a single add or remove. |
 | `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
 

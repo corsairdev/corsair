@@ -80,8 +80,9 @@ describe('upload', () => {
 		).toMatchObject({ id: 'f1' });
 		const [ask, put, add] = mock.mock.calls;
 		expect(String(ask![0])).toMatch(/\/files\/create-upload-url$/);
-		// The same key on two different requests is refused by Nifty.
-		expect(new Headers(ask![1]?.headers).has('Idempotency-Key')).toBe(false);
+		// Nifty refuses one key on two different requests, and a repeat needs the same address again.
+		const first = new Headers(ask![1]?.headers).get('Idempotency-Key');
+		expect(first).toMatch(/^[a-f0-9]{64}$/);
 		expect(String(put![0])).toBe(ticket.uploadUrl);
 		expect(put![1]?.method).toBe('PUT');
 		expect(put![1]?.headers).toEqual(ticket.headers);
@@ -94,6 +95,20 @@ describe('upload', () => {
 			uploadKey: 'k1',
 			taskId: 't1',
 		});
+		mock.mockClear();
+		reply(ticket);
+		mock.mockResolvedValueOnce(new Response(null));
+		reply(row, 201);
+		await api.files.upload({ file, taskId: 't1', idempotencyKey: 'once-2' });
+		expect(
+			new Headers(mock.mock.calls[0]![1]?.headers).get('Idempotency-Key'),
+		).toBe(first);
+	});
+	test('takes a hand-off of a kind of its own', async () => {
+		reply({ id: 'h1', createdAt: 'x' }, 201);
+		const body = { schema: 'acme.context/1', note: 'Continue the export' };
+		await api.taskHandoffs.create({ taskId: 't1', summary: 'Export', body });
+		expect(JSON.parse(String(mock.mock.calls[0]![1]?.body)).body).toEqual(body);
 	});
 	test('says that nothing was added when the bytes could not be stored', async () => {
 		reply(ticket);

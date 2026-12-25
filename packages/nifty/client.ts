@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
@@ -83,11 +84,20 @@ async function upload(
 		httpsOnly: true,
 	});
 	const called = name ?? file.filename;
+	const key = once['Idempotency-Key'];
+	// The address is part of the second request, so a repeat has to get the same one again. A key is refused on a different request, so this call has its own.
+	const again: Record<string, string> = key
+		? {
+				'Idempotency-Key': createHash('sha256')
+					.update(`address ${key}`)
+					.digest('hex'),
+			}
+		: {};
 	const granted = ticketReply.safeParse(
 		await run(
 			id,
 			ticket,
-			target,
+			{ ...target, headers: { ...target.headers, ...again } },
 			{ name: called, contentType: file.contentType },
 			problem,
 		),
@@ -109,7 +119,6 @@ async function upload(
 		throw new Error(
 			`Nifty ${id}: the file could not be stored. Nothing was added, so it is safe to try again.`,
 		);
-	// The key belongs to the call that adds the file. A key is refused on a second, different request.
 	return run(
 		id,
 		routes[id],
@@ -135,8 +144,8 @@ async function inline(args: Loose) {
 	};
 }
 
-/** Sends one operation with a personal access token or the token of an OAuth sign-in. */
-export async function send(resolved: string, id: Id, args: Loose) {
+/** Sends one operation with a personal access token or the token of an OAuth sign-in, and returns the reply as it came. */
+export async function request(resolved: string, id: Id, args: Loose) {
 	const account: { token: string } | { key: string } = JSON.parse(resolved);
 	const token = 'token' in account ? account.token : account.key;
 	const { idempotencyKey, ...rest } = args;
@@ -150,19 +159,21 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		secrets: [token],
 	};
 	if (id === 'files.upload') return upload(target, id, rest, once);
-	const hooks = id.startsWith('webhooks.');
-	if (hooks) refuseHidden(rest.url);
-	const reply = await run(
+	return run(
 		id,
 		routes[id],
 		{ ...target, headers: { ...target.headers, ...once } },
 		id === 'taskRequests.stageUpload' ? await inline(rest) : rest,
 		problem,
 	);
+}
+
+export async function send(resolved: string, id: Id, args: Loose) {
+	if (!id.startsWith('webhooks.')) return request(resolved, id, args);
+	refuseHidden(args.url);
 	// The address that gets the events can have a token in its query.
-	return hooks
-		? JSON.parse(JSON.stringify(reply), (name, value) =>
-				name === 'url' ? hidden(value) : value,
-			)
-		: reply;
+	return JSON.parse(
+		JSON.stringify(await request(resolved, id, args)),
+		(name, value) => (name === 'url' ? hidden(value) : value),
+	);
 }

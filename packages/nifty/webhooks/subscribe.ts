@@ -5,8 +5,7 @@ import type {
 import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
-import { hidden } from '../address';
-import { send } from '../client';
+import { request } from '../client';
 import { niftyEndpointOutputSchemas as outputs } from '../endpoints/types';
 
 type Context = { key: string };
@@ -19,10 +18,10 @@ type Operation =
 async function call<K extends Operation>(
 	ctx: Context,
 	id: K,
-	args: Parameters<typeof send>[2],
+	args: Parameters<typeof request>[2],
 ): Promise<z.output<(typeof outputs)[K]>> {
 	try {
-		const reply = outputs[id].safeParse(await send(ctx.key, id, args));
+		const reply = outputs[id].safeParse(await request(ctx.key, id, args));
 		if (!reply.success)
 			throw new Error(
 				`Nifty ${id} answered in an unknown shape. Check webhooks.list before retrying.`,
@@ -41,12 +40,20 @@ async function call<K extends Operation>(
 
 /** The webhooks at an address. Each connection has an address of its own, so these are ours. */
 async function at(ctx: Context, target: string) {
-	const { data } = await call(ctx, 'webhooks.list', {
-		url: target,
-		limit: 200,
-	});
-	// The list shows an address without the values in its query.
-	return data.filter(({ url }) => url === hidden(target));
+	const found: z.output<(typeof outputs)['webhooks.list']>['data'] = [];
+	let cursor: string | number | null | undefined;
+	do {
+		const page = await call(ctx, 'webhooks.list', {
+			url: target,
+			limit: 200,
+			...(cursor && { cursor }),
+		});
+		found.push(...page.data.filter(({ url }) => url === target));
+		const next = page.nextCursor;
+		// A cursor that does not move on would never end.
+		cursor = next === cursor ? undefined : next;
+	} while (cursor);
+	return found;
 }
 
 async function remove(ctx: Context, id: string) {
