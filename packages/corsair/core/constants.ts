@@ -372,6 +372,7 @@ export const BaseProviders = [
 	'contentfulgraphql',
 	'contentsnare',
 	'contentstack',
+	'contentstudio',
 	'contextdev',
 	'contextsevenmcp',
 	'controld',
@@ -781,7 +782,9 @@ export const BaseProviders = [
 	'hetzner',
 	'aiven',
 	'bitrise',
+	'clinicaltrials',
 	'confluent',
+	'gbif',
 	'hotmart',
 	'hyros',
 	'immich',
@@ -1243,6 +1246,7 @@ export const BaseProviders = [
 	'opencage',
 	'openexchangerates',
 	'openfda',
+	'openfoodfacts',
 	'opengraph',
 	'openlayer',
 	'openlibrary',
@@ -1507,6 +1511,7 @@ export const BaseProviders = [
 	'search1api',
 	'searchapi',
 	'seatable',
+	'secedgar',
 	'securitytrails',
 	'segment',
 	'segmetrics',
@@ -1771,6 +1776,7 @@ export const BaseProviders = [
 	'unbounce',
 	'unione',
 	'unipile',
+	'uniprot',
 	'unisender',
 	'uniswapapi',
 	'unkey',
@@ -2293,6 +2299,7 @@ export const ProviderDisplayNames = {
 	contentfulgraphql: 'Contentful GraphQL',
 	contentsnare: 'Content Snare',
 	contentstack: 'Contentstack',
+	contentstudio: 'ContentStudio',
 	contextdev: 'Context.dev',
 	contextsevenmcp: 'Context7',
 	controld: 'Control D',
@@ -2702,7 +2709,9 @@ export const ProviderDisplayNames = {
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
+	clinicaltrials: 'ClinicalTrials.gov',
 	confluent: 'Confluent Cloud',
+	gbif: 'GBIF',
 	hotmart: 'Hotmart',
 	hyros: 'HYROS',
 	immich: 'Immich',
@@ -3164,6 +3173,7 @@ export const ProviderDisplayNames = {
 	opencage: 'OpenCage',
 	openexchangerates: 'OpenExchangeRates',
 	openfda: 'openFDA',
+	openfoodfacts: 'Open Food Facts',
 	opengraph: 'OpenGraph.io',
 	openlayer: 'Openlayer',
 	openlibrary: 'Open Library',
@@ -3428,6 +3438,7 @@ export const ProviderDisplayNames = {
 	search1api: 'Search1API',
 	searchapi: 'SearchAPI',
 	seatable: 'SeaTable',
+	secedgar: 'SEC EDGAR',
 	securitytrails: 'SecurityTrails',
 	segment: 'Segment',
 	segmetrics: 'SegMetrics',
@@ -3692,6 +3703,7 @@ export const ProviderDisplayNames = {
 	unbounce: 'Unbounce',
 	unione: 'Unione',
 	unipile: 'Unipile',
+	uniprot: 'UniProt',
 	unisender: 'Unisender',
 	uniswapapi: 'Uniswap',
 	unkey: 'Unkey',
@@ -4221,6 +4233,7 @@ export type AllProviders =
 	| 'contentfulgraphql'
 	| 'contentsnare'
 	| 'contentstack'
+	| 'contentstudio'
 	| 'contextdev'
 	| 'contextsevenmcp'
 	| 'controld'
@@ -4630,7 +4643,9 @@ export type AllProviders =
 	| 'hetzner'
 	| 'aiven'
 	| 'bitrise'
+	| 'clinicaltrials'
 	| 'confluent'
+	| 'gbif'
 	| 'hotmart'
 	| 'hyros'
 	| 'immich'
@@ -5092,6 +5107,7 @@ export type AllProviders =
 	| 'opencage'
 	| 'openexchangerates'
 	| 'openfda'
+	| 'openfoodfacts'
 	| 'opengraph'
 	| 'openlayer'
 	| 'openlibrary'
@@ -5356,6 +5372,7 @@ export type AllProviders =
 	| 'search1api'
 	| 'searchapi'
 	| 'seatable'
+	| 'secedgar'
 	| 'securitytrails'
 	| 'segment'
 	| 'segmetrics'
@@ -5620,6 +5637,7 @@ export type AllProviders =
 	| 'unbounce'
 	| 'unione'
 	| 'unipile'
+	| 'uniprot'
 	| 'unisender'
 	| 'uniswapapi'
 	| 'unkey'
