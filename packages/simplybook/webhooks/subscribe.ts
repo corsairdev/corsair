@@ -45,6 +45,7 @@ async function every(ctx: Context) {
 }
 
 /** The webhooks a connection made: their address by id. */
+// unknown: this is JSON from storage that nothing has checked, so each address is only compared.
 function saved(vendorId = ''): Record<string, unknown> {
 	try {
 		return Object(JSON.parse(vendorId));
@@ -74,19 +75,37 @@ export async function subscribe(
 			'secret key (Custom Features > API)',
 		);
 	const all = await every(ctx);
-	const active = all.filter((hook) => hook.is_active);
+	// The flag can come as text, where "0" would count as true.
+	const active = all.filter((hook) =>
+		['1', 'true'].includes(String(hook.is_active)),
+	);
 	// Hub gives each connection its own address, so a webhook with this one is ours.
 	const kept = EVENTS.map((event) =>
 		active.find((hook) => hook.url === target && hook.event === event),
 	);
 	const missing = EVENTS.filter((_, place) => !kept[place]);
-	if (
+	// After a new sign-in the company can be another one, where a saved id belongs to someone else. So its address has to match too.
+	const before = saved(current?.vendorId);
+	const full = (hooks: typeof active) =>
 		missing.some(
 			(event) =>
-				active.filter((hook) => hook.event === event).length >= PER_EVENT,
-		)
-	)
-		throw new WebhookSubscribeError('limit');
+				hooks.filter((hook) => hook.event === event).length >= PER_EVENT,
+		);
+	let counted = active;
+	if (full(counted))
+		// Our own webhooks at an earlier address get nothing useful anymore, so they make room first.
+		for (const hook of active) {
+			if (hook.url === target || !hook.url) continue;
+			if (before[String(hook.id)] !== hook.url) continue;
+			await remove(ctx, String(hook.id)).then(
+				() => {
+					counted = counted.filter((other) => other !== hook);
+				},
+				// It keeps its place in the count.
+				() => undefined,
+			);
+		}
+	if (full(counted)) throw new WebhookSubscribeError('limit');
 	const ours = Object.fromEntries(
 		kept.flatMap((hook) => (hook ? [[String(hook.id), target]] : [])),
 	);
@@ -102,8 +121,6 @@ export async function subscribe(
 	}
 	for (const id of made) ours[id] = target;
 	// What is left at this address was switched off or is there twice, and the old address no longer counts.
-	// After a new sign-in the company can be another one, where a saved id belongs to someone else. So its address has to match too.
-	const before = saved(current?.vendorId);
 	for (const { id, url } of all) {
 		const name = String(id);
 		if (ours[name] || !url || (url !== target && before[name] !== url))

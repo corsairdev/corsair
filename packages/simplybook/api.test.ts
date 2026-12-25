@@ -5,7 +5,7 @@ const key = process.env.SIMPLYBOOK_API_KEY;
 const companyLogin = process.env.SIMPLYBOOK_COMPANY_LOGIN;
 const userLogin = process.env.SIMPLYBOOK_USER_LOGIN;
 const baseUrl = process.env.SIMPLYBOOK_BASE_URL;
-const webhookSecret = process.env.SIMPLYBOOK_SECRET_KEY;
+const webhookSecret = process.env.SIMPLYBOOK_WEBHOOK_SIGNATURE;
 const enabled = key && companyLogin && userLogin && baseUrl;
 if (!enabled)
 	process.stderr.write(

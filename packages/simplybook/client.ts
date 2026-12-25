@@ -43,6 +43,7 @@ type Account = {
 	companyLogin: string;
 	userLogin: string;
 	baseUrl: string;
+	enterpriseHost?: string;
 };
 const HOUR = 60 * 60 * 1000;
 /** Sessions by account. SimplyBook.me limits sign-ins, so calls share one session and one sign-in. */
@@ -69,8 +70,13 @@ const refusal = (status: number, words: string, retryAfter?: number) =>
 		{ retryAfter },
 	);
 
-async function signIn({ key, companyLogin, userLogin, baseUrl }: Account) {
-	const target = { base: api(baseUrl), headers: {}, secrets: [key] };
+async function signIn(account: Account) {
+	const { key, companyLogin, userLogin, baseUrl, enterpriseHost } = account;
+	const target = {
+		base: api(baseUrl, enterpriseHost),
+		headers: {},
+		secrets: [key],
+	};
 	const args = {
 		company: company(companyLogin),
 		login: userLogin,
@@ -142,7 +148,7 @@ export async function request(
 	const hash = createHash('sha256').update(resolved).digest('hex');
 	const attempt = (token: string) => {
 		const target: Target = {
-			base: api(account.baseUrl),
+			base: api(account.baseUrl, account.enterpriseHost),
 			headers: {
 				'X-Company-Login': company(account.companyLogin),
 				'X-Token': token,

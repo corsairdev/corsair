@@ -23,9 +23,7 @@ import {
 } from './webhooks';
 
 export const simplybookAuthConfig = {
-	api_key: {
-		account: ['company_login', 'user_login', 'base_url', 'secret_key'] as const,
-	},
+	api_key: { account: ['company_login', 'user_login', 'base_url'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type SimplybookPluginOptions = {
@@ -37,6 +35,8 @@ export type SimplybookPluginOptions = {
 	webhookSecret?: string;
 	hooks?: SimplybookPlugin<SimplybookPluginOptions>['hooks'];
 	webhookHooks?: SafeHooks;
+	/** Host of a company with a domain of its own, such as user-api-v2.booking.example.com. The API User Key is sent there. */
+	enterpriseHost?: string;
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 };
@@ -120,10 +120,8 @@ export function simplybook<const T extends SimplybookPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source === 'webhook') {
-				// SimplyBook.me has one secret key for a company, so the one saved with the account counts too.
 				const secret =
 					(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ||
-					(await storedValue(() => ctx.keys?.get_secret_key?.())) ||
 					(fallback ? options.webhookSecret : undefined);
 				if (!secret?.trim())
 					throw new AuthMissingError('simplybook', 'webhook_signature');
@@ -151,16 +149,17 @@ export function simplybook<const T extends SimplybookPluginOptions>(
 			if (!baseUrl || /[^!-~]/.test(baseUrl))
 				throw new AuthMissingError('simplybook', 'base_url');
 			const webhookSecret =
-				(await storedValue(() => ctx.keys?.get_secret_key?.())) ??
+				(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ??
 				(fallback ? options.webhookSecret : undefined);
 			if (webhookSecret && /[^!-~]/.test(webhookSecret))
-				throw new AuthMissingError('simplybook', 'secret_key');
+				throw new AuthMissingError('simplybook', 'webhook_signature');
 			return JSON.stringify({
 				key,
 				companyLogin,
 				userLogin,
 				baseUrl,
 				webhookSecret,
+				enterpriseHost: options.enterpriseHost,
 			});
 		},
 	};

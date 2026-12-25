@@ -25,14 +25,18 @@ function parse(raw: string) {
 	}
 }
 
-/** The API address for the endpoint, booking page or admin address that people copy. */
-export function api(raw: string) {
+/**
+ * The API address for the endpoint, booking page or admin address that people copy.
+ * The key goes there, so it has to be a place of SimplyBook.me, or the one host the
+ * developer named as `enterpriseHost`.
+ */
+export function api(raw: string, enterpriseHost?: string) {
 	const url = parse(raw);
 	const host = url?.hostname ?? '';
 	const domain = DOMAINS.find((d) => host === d || host.endsWith(`.${d}`));
-	// Large customers have a domain of their own, which the REST API Endpoint shows.
-	const own =
-		host.startsWith(API) && /^([a-z0-9-]+\.){2,}[a-z]{2,}$/.test(host);
+	const own = Boolean(
+		enterpriseHost && host && host === parse(enterpriseHost)?.hostname,
+	);
 	if (
 		!url ||
 		url.protocol !== 'https:' ||
@@ -43,7 +47,7 @@ export function api(raw: string) {
 		(!domain && !own)
 	)
 		throw new Error(
-			'Invalid SimplyBook.me address. Copy the REST API Endpoint from Custom Features > API, such as https://user-api-v2.simplybook.me.',
+			'Invalid SimplyBook.me address. Copy the REST API Endpoint from Custom Features > API, such as https://user-api-v2.simplybook.me. A company with a domain of its own names it in the plugin option enterpriseHost.',
 		);
 	return `https://${domain ? API + domain : host}`;
 }

@@ -7,6 +7,8 @@ const segment = z
 		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+// unknown: a value from the read, of any type, that is not sent.
+const readOnly = z.unknown().optional();
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -936,7 +938,7 @@ export const simplybookEndpointInputSchemas = {
 				'Do not use membership for this booking: skips the membership check, so client_membership_id is not required for services that need a membership',
 			),
 		user_status_id: id
-			.optional()
+			.nullish()
 			.describe('Id of a status from bookings.listStatuses'),
 		recurring_settings: bookingRecurringSettingsInput
 			.optional()
@@ -957,34 +959,67 @@ export const simplybookEndpointInputSchemas = {
 			),
 		additional_fields: z
 			.array(bookingAdditionalFieldValueInput)
-			.optional()
+			.nullish()
 			.describe('Array of additional fields values.'),
 		batch_id: id.optional().describe('Multiple/group booking batch'),
 		client_time_offset: z
 			.number()
 			.int()
-			.optional()
+			.nullish()
 			.describe(
 				'Client time offset in minutes (difference between client and company time), stored on booking',
 			),
 		client_timezone: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'Client timezone stored on booking (when client timezone was set on booking)',
 			),
 		end_datetime: moment
-			.optional()
+			.nullish()
 			.describe('Date and time in format YYYY-MM-DD HH:MM:SS'),
-		location_id: id.optional().describe('Location id'),
-		category_id: id.optional().describe('Category id'),
-		client_id: id.optional().describe('Client id'),
+		location_id: id.nullish().describe('Location id'),
+		category_id: id.nullish().describe('Category id'),
+		client_id: id.nullish().describe('Client id'),
 		is_sequential: z
 			.boolean()
-			.optional()
+			.nullish()
 			.describe(
 				'Whether this booking belongs to a sequential (consecutive-services) batch',
 			),
+		provider: readOnly.describe('Read only: it is not sent'),
+		service: readOnly.describe('Read only: it is not sent'),
+		client: readOnly.describe('Read only: it is not sent'),
+		status: readOnly.describe('Read only: it is not sent'),
+		membership_id: readOnly.describe('Read only: it is not sent'),
+		invoice_id: readOnly.describe('Read only: it is not sent'),
+		invoice_status: readOnly.describe('Read only: it is not sent'),
+		invoice_payment_received: readOnly.describe('Read only: it is not sent'),
+		invoice_number: readOnly.describe('Read only: it is not sent'),
+		invoice_datetime: readOnly.describe('Read only: it is not sent'),
+		invoice_payment_processor: readOnly.describe('Read only: it is not sent'),
+		ticket_code: readOnly.describe('Read only: it is not sent'),
+		ticket_validation_datetime: readOnly.describe('Read only: it is not sent'),
+		ticket_is_used: readOnly.describe('Read only: it is not sent'),
+		testing_status: readOnly.describe('Read only: it is not sent'),
+		category: readOnly.describe('Read only: it is not sent'),
+		location: readOnly.describe('Read only: it is not sent'),
+		can_be_edited: readOnly.describe('Read only: it is not sent'),
+		can_be_canceled: readOnly.describe('Read only: it is not sent'),
+		code: readOnly.describe('Read only: it is not sent'),
+		is_confirmed: readOnly.describe('Read only: it is not sent'),
+		client_start_datetime: readOnly.describe('Read only: it is not sent'),
+		client_end_datetime: readOnly.describe('Read only: it is not sent'),
+		record_date: readOnly.describe('Read only: it is not sent'),
+		duration: readOnly.describe('Read only: it is not sent'),
+		log: readOnly.describe('Read only: it is not sent'),
+		products: readOnly.describe('Read only: it is not sent'),
+		attributes: readOnly.describe('Read only: it is not sent'),
+		invoice: readOnly.describe('Read only: it is not sent'),
+		membership: readOnly.describe('Read only: it is not sent'),
+		user_status: readOnly.describe('Read only: it is not sent'),
+		comment: readOnly.describe('Read only: it is not sent'),
+		resources: readOnly.describe('Read only: it is not sent'),
 	}),
 	'bookings.cancel': z.strictObject({ id: segment.describe('Booking id') }),
 	'bookings.approve': z.strictObject({ id: segment.describe('Booking id') }),
@@ -1175,9 +1210,9 @@ export const simplybookEndpointInputSchemas = {
 	'clients.get': z.strictObject({ id: segment.describe('Client id') }),
 	'clients.update': z.strictObject({
 		id: segment.describe('Client id'),
-		name: z.string().optional().describe('Client name'),
-		email: z.string().optional().describe('Client email'),
-		phone: z.string().optional().describe('Client phone'),
+		name: z.string().nullish().describe('Client name'),
+		email: z.string().nullish().describe('Client email'),
+		phone: z.string().nullish().describe('Client phone'),
 		address1: z
 			.string()
 			.nullable()
@@ -1218,6 +1253,10 @@ export const simplybookEndpointInputSchemas = {
 			.describe(
 				'Client state id These fields related to Client login custom feature and can be null.',
 			),
+		can_be_edited: readOnly.describe('Read only: it is not sent'),
+		is_deleted: readOnly.describe('Read only: it is not sent'),
+		email_promo_subscribed: readOnly.describe('Read only: it is not sent'),
+		sms_promo_subscribed: readOnly.describe('Read only: it is not sent'),
 	}),
 	'clients.delete': z.strictObject({ id: segment.describe('Client id') }),
 	'clients.block': z.strictObject({ id: segment.describe('Client id') }),
@@ -1278,27 +1317,27 @@ export const simplybookEndpointInputSchemas = {
 	'services.get': z.strictObject({ id: segment.describe('Service id') }),
 	'services.update': z.strictObject({
 		id: segment.describe('Service id'),
-		name: z.string().optional().describe('Service name'),
-		description: z.string().optional().describe('Service description'),
+		name: z.string().nullish().describe('Service name'),
+		description: z.string().nullish().describe('Service description'),
 		price: z
 			.number()
-			.optional()
+			.nullish()
 			.describe(
 				'Service price in company currency You can set only if accept payments custom feature is enabled.',
 			),
 		deposit_price: z
 			.number()
-			.optional()
+			.nullish()
 			.describe(
 				'Deposit price in company currency You can set only if accept payments and deposit custom features are enabled.',
 			),
 		tax_id: id
-			.optional()
+			.nullish()
 			.describe(
 				'Tax ID You can set only if accept payments custom feature is enabled.',
 			),
-		duration: z.number().int().optional().describe('Service duration'),
-		is_visible: z.boolean().optional().describe('Visibility status'),
+		duration: z.number().int().nullish().describe('Service duration'),
+		is_visible: z.boolean().nullish().describe('Visibility status'),
 		providers: z
 			.array(id)
 			.nullable()
@@ -1306,6 +1345,16 @@ export const simplybookEndpointInputSchemas = {
 			.describe(
 				'Provider IDs that can perform this service. null means "leave existing connections untouched" (patch semantic on update); [] clears all, which in SimplyBook.me effectively means "any provider can perform it".',
 			),
+		currency: readOnly.describe('Read only: it is not sent'),
+		tax: readOnly.describe('Read only: it is not sent'),
+		buffer_time_after: readOnly.describe('Read only: it is not sent'),
+		recurring_settings: readOnly.describe('Read only: it is not sent'),
+		memberships: readOnly.describe('Read only: it is not sent'),
+		picture: readOnly.describe('Read only: it is not sent'),
+		picture_preview: readOnly.describe('Read only: it is not sent'),
+		is_active: readOnly.describe('Read only: it is not sent'),
+		limit_booking: readOnly.describe('Read only: it is not sent'),
+		min_group_booking: readOnly.describe('Read only: it is not sent'),
 	}),
 	'services.delete': z.strictObject({ id: segment.describe('Service id') }),
 	'services.listProducts': z.strictObject({
@@ -1363,13 +1412,13 @@ export const simplybookEndpointInputSchemas = {
 	'providers.get': z.strictObject({ id: segment.describe('Provider id') }),
 	'providers.update': z.strictObject({
 		id: segment.describe('Provider id'),
-		name: z.string().optional().describe('Provider name'),
-		qty: z.number().int().optional().describe('Provider quantity'),
-		email: z.string().optional().describe('Provider email'),
-		description: z.string().optional().describe('Provider description'),
-		phone: z.string().optional().describe('Provider phone'),
-		is_visible: z.boolean().optional().describe('Provider visibility'),
-		color: z.string().optional().describe('Provider color'),
+		name: z.string().nullish().describe('Provider name'),
+		qty: z.number().int().nullish().describe('Provider quantity'),
+		email: z.string().nullish().describe('Provider email'),
+		description: z.string().nullish().describe('Provider description'),
+		phone: z.string().nullish().describe('Provider phone'),
+		is_visible: z.boolean().nullish().describe('Provider visibility'),
+		color: z.string().nullish().describe('Provider color'),
 		services: z
 			.array(id)
 			.nullable()
@@ -1377,6 +1426,9 @@ export const simplybookEndpointInputSchemas = {
 			.describe(
 				'Service IDs the provider can perform. null means "leave existing connections untouched" (patch semantic on update); [] clears all.',
 			),
+		picture: readOnly.describe('Read only: it is not sent'),
+		picture_preview: readOnly.describe('Read only: it is not sent'),
+		is_active: readOnly.describe('Read only: it is not sent'),
 	}),
 	'providers.delete': z.strictObject({ id: segment.describe('Provider id') }),
 	'locations.list': z.strictObject({
@@ -1419,7 +1471,7 @@ export const simplybookEndpointInputSchemas = {
 	'locations.get': z.strictObject({ id: segment.describe('Location id') }),
 	'locations.update': z.strictObject({
 		id: segment.describe('Location id'),
-		name: z.string().optional().describe('Location name'),
+		name: z.string().nullish().describe('Location name'),
 		description: z
 			.string()
 			.nullable()
@@ -1427,7 +1479,7 @@ export const simplybookEndpointInputSchemas = {
 			.describe('Location description'),
 		providers: z
 			.array(id)
-			.optional()
+			.nullish()
 			.describe('Location providers (list of ids)'),
 		address1: z.string().nullable().optional().describe('Location address 1'),
 		address2: z.string().nullable().optional().describe('Location address 2'),
@@ -1442,14 +1494,16 @@ export const simplybookEndpointInputSchemas = {
 			),
 		is_visible: z
 			.boolean()
-			.optional()
+			.nullish()
 			.describe('If location is visible on public side'),
 		is_default: z
 			.boolean()
-			.optional()
+			.nullish()
 			.describe('If location is the default location for the company'),
-		lat: z.number().optional().describe('Location latitude'),
-		lng: z.number().optional().describe('Location longitude'),
+		lat: z.number().nullish().describe('Location latitude'),
+		lng: z.number().nullish().describe('Location longitude'),
+		picture: readOnly.describe('Read only: it is not sent'),
+		picture_preview: readOnly.describe('Read only: it is not sent'),
 	}),
 	'locations.delete': z.strictObject({ id: segment.describe('Location id') }),
 	'bookings.listFields': z.strictObject({
@@ -1547,21 +1601,24 @@ export const simplybookEndpointInputSchemas = {
 	'notes.get': z.strictObject({ id: segment.describe('Note id') }),
 	'notes.update': z.strictObject({
 		id: segment.describe('Note id'),
-		provider_id: id.optional().describe('Provider id (optional)'),
-		service_id: id.optional().describe('Service id (optional)'),
+		provider_id: id.nullish().describe('Provider id (optional)'),
+		service_id: id.nullish().describe('Service id (optional)'),
 		start_date_time: moment
-			.optional()
+			.nullish()
 			.describe('Date and time in format YYYY-MM-DD HH:MM:SS'),
 		end_date_time: moment
-			.optional()
+			.nullish()
 			.describe('Date and time in format YYYY-MM-DD HH:MM:SS'),
-		note_type_id: id.optional().describe('Note type id'),
-		note: z.string().optional().describe('Note body'),
+		note_type_id: id.nullish().describe('Note type id'),
+		note: z.string().nullish().describe('Note body'),
 		mode: z
 			.enum(['service', 'provider', 'all'])
-			.optional()
+			.nullish()
 			.describe('Note mode (service/provider/all)'),
-		time_blocked: z.boolean().optional().describe('Time is blocked'),
+		time_blocked: z.boolean().nullish().describe('Time is blocked'),
+		provider: readOnly.describe('Read only: it is not sent'),
+		service: readOnly.describe('Read only: it is not sent'),
+		note_type: readOnly.describe('Read only: it is not sent'),
 	}),
 	'notes.delete': z.strictObject({ id: segment.describe('Note id') }),
 	'notes.listTypes': z.strictObject({}),

@@ -239,6 +239,51 @@ describe('setup', () => {
 		expect(hooks).toEqual(theirs);
 	});
 
+	test('removes that webhook on the next setup, before it counts', async () => {
+		const old = 'https://hooks.example.org/old';
+		hooks = [
+			hook(4, 'new_booking', old),
+			...[5, 6, 7, 8].map((id) =>
+				hook(id, 'new_booking', `https://example.org/${id}`),
+			),
+		];
+		const current = { vendorId: JSON.stringify({ 4: old }) };
+		stuck = 4;
+		await expect(
+			contract.subscribe!(ctx(), { ...request, current }),
+		).rejects.toMatchObject({ code: 'limit' });
+		expect(hooks).toHaveLength(5);
+		stuck = undefined;
+		expect(
+			await contract.subscribe!(ctx(), { ...request, current }),
+		).toMatchObject({ vendorId: ids(100, 101, 102) });
+		expect(events().slice(0, 4)).toEqual([
+			'5 new_booking',
+			'6 new_booking',
+			'7 new_booking',
+			'8 new_booking',
+		]);
+	});
+
+	test('does not take a webhook that is off for a working one', async () => {
+		for (const off of ['0', 'false', 0, false, null]) {
+			hooks = [hook(1, 'new_booking')];
+			// SimplyBook.me can send the flag as text, also in the list of active ones.
+			const list = mock.getMockImplementation()!;
+			mock.mockImplementation(async (input, init) =>
+				init?.method === 'GET'
+					? Response.json(
+							hooks.map((h) => (h.id === 1 ? { ...h, is_active: off } : h)),
+						)
+					: list(input, init),
+			);
+			const { vendorId } = await contract.subscribe!(ctx(), request);
+			expect(Object.keys(JSON.parse(vendorId))).not.toContain('1');
+			expect(Object.keys(JSON.parse(vendorId))).toHaveLength(3);
+			mock.mockImplementation(list);
+		}
+	});
+
 	test('does not push out the webhook of someone else', async () => {
 		hooks = [1, 2, 3, 4, 5].map((id) =>
 			hook(id, 'new_booking', `https://example.org/${id}`),

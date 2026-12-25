@@ -41,10 +41,6 @@ test.each([
 		'https://user-api-v2.simplybook.me',
 	],
 	['https://user-api-v2.booking.lcn.uk', 'https://user-api-v2.booking.lcn.uk'],
-	[
-		'https://user-api-v2.appointments.example.com',
-		'https://user-api-v2.appointments.example.com',
-	],
 ])('reads the place from %s', (raw, base) => {
 	expect(api(raw)).toBe(base);
 });
@@ -54,6 +50,7 @@ test.each([
 	'https://user:pass@user-api-v2.simplybook.me',
 	'https://user-api-v2.simplybook.me:8443',
 	'https://example.org',
+	'https://user-api-v2.appointments.example.com',
 	'https://simplybook.me.example.org',
 	'https://notsimplybook.me',
 	'https://user-api-v2.127.0.0.1',
@@ -263,4 +260,54 @@ test('keeps the wait of a refused sign-in, and does not retry a used-up day', as
 		);
 	await expect(app().company.get({})).rejects.toThrow('daily request limit');
 	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+test('sends the key only to SimplyBook.me, or to the host the developer named', () => {
+	for (const planted of [
+		'https://user-api-v2.attacker.example.com',
+		'https://user-api-v2.simplybook.me.example.com',
+		'https://user-api-v2.simplybok.me',
+		'https://user-api-v2.booking.example.com',
+	])
+		expect(() => api(planted)).toThrow('enterpriseHost');
+	expect(api('https://user-api-v2.simplybook.it')).toBe(
+		'https://user-api-v2.simplybook.it',
+	);
+	const own = 'user-api-v2.booking.example.com';
+	expect(api(`https://${own}/admin`, own)).toBe(`https://${own}`);
+	expect(() => api('https://user-api-v2.other.example.com', own)).toThrow();
+	expect(() => api(`http://${own}`, own)).toThrow();
+	expect(() => api('nonsense', 'nonsense also')).toThrow();
+});
+
+test('needs no secret key for calls: only the four sign-in fields are its own', () => {
+	const { authConfig } = simplybook();
+	expect(authConfig).toEqual({
+		api_key: { account: ['company_login', 'user_login', 'base_url'] },
+	});
+});
+
+test('takes a client back as it was read, and sends what can change', async () => {
+	const { clients } = app();
+	const client = {
+		id: 112,
+		name: 'Ann Example',
+		email: 'ann@example.com',
+		phone: null,
+		city: 'Delft',
+		is_deleted: false,
+		can_be_edited: true,
+	};
+	mock
+		.mockResolvedValueOnce(json({ token: 'session-client' }))
+		.mockResolvedValueOnce(json(client))
+		.mockResolvedValueOnce(json(client));
+	const read = await clients.get({ id: 112 });
+	// The read types an id as optional; it is there.
+	await clients.update({ ...read, city: 'Leiden' } as never);
+	expect(JSON.parse(String(mock.mock.calls[2]![1]?.body))).toEqual({
+		name: 'Ann Example',
+		email: 'ann@example.com',
+		city: 'Leiden',
+	});
 });
