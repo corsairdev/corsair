@@ -13,20 +13,20 @@ Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which list
 
 `shareLinks.create`
 
-Makes a public link to a document. Anyone with the link can open the file without signing in, for ever when expiration is left out.
+Makes a public link to a document. Anyone with the link can open the file without signing in, for ever when expiration is null.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.paperlessngx.api.shareLinks.create({ document: 25 });
+await corsair.paperlessngx.api.shareLinks.create({ expiration: '2027-06-30T00:00:00Z', document: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `expiration` | `string \| null` | No | When the link stops working. null or left out means never |
-| `document` | `number` | Yes | Id of the document |
+| `expiration` | `string \| null` | Yes | When the link stops working. null means never |
+| `document` | `number \| string` | Yes | Id of the document |
 | `file_version` | `archive \| original` | No | archive for the PDF made from the file, original for the file itself |
 
 
@@ -51,13 +51,14 @@ await corsair.paperlessngx.api.shareLinks.create({ document: 25 });
 
 `shareLinks.createBundle`
 
-Makes a public link to several documents in one zip file. Anyone with the link can get them without signing in, for ever when expiration_days is left out. The file is made in the background.
+Makes a public link to several documents in one zip file. Anyone with the link can get them without signing in, for ever when expiration_days is null. The file is made in the background.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.paperlessngx.api.shareLinks.createBundle({
-	document_ids: [4],
+	expiration_days: 7,
+	document_ids: [999000004],
 });
 ```
 
@@ -65,9 +66,9 @@ await corsair.paperlessngx.api.shareLinks.createBundle({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `expiration_days` | `number \| null` | No | Days until the link stops working. null or left out means never |
+| `expiration_days` | `number \| null` | Yes | Days until the link stops working. null means never |
 | `file_version` | `archive \| original` | No | archive for the PDF made from the file, original for the file itself |
-| `document_ids` | `(string \| number)[]` | Yes | Ids of the documents |
+| `document_ids` | `(number \| string)[]` | Yes | Ids of the documents |
 
 
 
@@ -100,14 +101,14 @@ Deletes a public link. It stops working at once.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.shareLinks.delete({ id: 25 });
+await corsair.paperlessngx.api.shareLinks.delete({ id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the share link |
+| `id` | `number \| string` | Yes | Id of the share link |
 
 
 
@@ -125,14 +126,14 @@ Deletes a public link to several documents. It stops working at once.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.shareLinks.deleteBundle({ id: 25 });
+await corsair.paperlessngx.api.shareLinks.deleteBundle({ id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the share link bundle |
+| `id` | `number \| string` | Yes | Id of the share link bundle |
 
 
 
@@ -157,7 +158,7 @@ await corsair.paperlessngx.api.shareLinks.get({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the share link |
+| `id` | `number \| string` | Yes | Id of the share link |
 
 
 
@@ -193,7 +194,7 @@ await corsair.paperlessngx.api.shareLinks.getBundle({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the share link bundle |
+| `id` | `number \| string` | Yes | Id of the share link bundle |
 
 
 
@@ -221,7 +222,7 @@ await corsair.paperlessngx.api.shareLinks.getBundle({ id: 25 });
 
 `shareLinks.list`
 
-Lists the public links to single documents. The slug is the last part of the link: server address, /share/, slug.
+Lists the public links to single documents. The slug is the last part of the link: server address, /share/, slug. Gives 25 at a time unless page_size says otherwise.
 
 **Risk:** `read`
 
@@ -237,9 +238,9 @@ await corsair.paperlessngx.api.shareLinks.list({});
 | `created__date__lte` | `string` | No | Made on or before this day |
 | `expiration__date__gte` | `string` | No | Stops working on or after this day |
 | `expiration__date__lte` | `string` | No | Stops working on or before this day |
-| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `ordering` | `string` | No | Sort by created, expiration, document__title. Put - in front for the other way round |
 | `page` | `number` | No | Page number, from 1 |
-| `page_size` | `number` | No | Records on one page |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
 
 
 
@@ -277,7 +278,7 @@ await corsair.paperlessngx.api.shareLinks.list({});
 
 `shareLinks.listBundles`
 
-Lists the public links to several documents in one zip file.
+Lists the public links to several documents in one zip file. Gives 25 at a time unless page_size says otherwise.
 
 **Risk:** `read`
 
@@ -293,10 +294,10 @@ await corsair.paperlessngx.api.shareLinks.listBundles({});
 | `created__date__lte` | `string` | No | Made on or before this day |
 | `expiration__date__gte` | `string` | No | Stops working on or after this day |
 | `expiration__date__lte` | `string` | No | Stops working on or before this day |
-| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `ordering` | `string` | No | Sort by created, expiration, status. Put - in front for the other way round |
 | `page` | `number` | No | Page number, from 1 |
-| `page_size` | `number` | No | Records on one page |
-| `status` | `failed \| pending \| processing \| ready` | No | — |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
+| `status` | `failed \| pending \| processing \| ready` | No | With this state |
 
 
 
@@ -343,14 +344,14 @@ Makes the zip file of a public link again with the current files.
 **Risk:** `destructive`
 
 ```ts
-await corsair.paperlessngx.api.shareLinks.rebuildBundle({ id: 25 });
+await corsair.paperlessngx.api.shareLinks.rebuildBundle({ id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the share link bundle |
+| `id` | `number \| string` | Yes | Id of the share link bundle |
 
 
 

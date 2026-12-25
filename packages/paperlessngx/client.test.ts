@@ -333,7 +333,7 @@ test('hides what a workflow sends to other services, and keeps the rest', async 
 					url: 'https://[set]@hooks.example.org/[set]',
 					headers: { Authorization: '[set]' },
 					params: { key: '[set]' },
-					body: 'password: see the note',
+					body: '[set]',
 				},
 			},
 		],
@@ -388,4 +388,202 @@ test('says no when a note could not be saved', async () => {
 		(await failure(send(options, 'documents.addNote', { id: 12, note: 'a' })))
 			.message,
 	).toContain('the answer reports an error');
+});
+
+const trigger = {
+	type: 2,
+	filter_has_tags: [],
+	filter_has_all_tags: [],
+	filter_has_not_tags: [],
+	filter_has_correspondent: null,
+	filter_has_any_correspondents: [],
+	filter_has_not_correspondents: [],
+	filter_has_document_type: null,
+	filter_has_storage_path: null,
+	filter_mailrule: null,
+};
+const flows = (id: number, filter: object, next: string | null = null) =>
+	json({
+		next,
+		results: [{ id, triggers: [{ ...trigger, ...filter }], actions: [] }],
+	});
+const page = (results: unknown[]) => json({ next: null, results });
+
+describe('a record a workflow filters on', () => {
+	const tag = () =>
+		json({ id: 4, children: [{ id: 6, children: [{ id: 8, children: [] }] }] });
+	const rules = () =>
+		page([
+			{ id: 11, account: 1 },
+			{ id: 12, account: 2 },
+		]);
+	test.each([
+		['tags.delete', 4, tag, { filter_has_tags: [4] }],
+		['tags.delete', 4, tag, { filter_has_not_tags: [8] }],
+		['correspondents.delete', 3, undefined, { filter_has_correspondent: 3 }],
+		['documentTypes.delete', 3, undefined, { filter_has_document_type: 3 }],
+		['storagePaths.delete', 3, undefined, { filter_has_storage_path: 3 }],
+		['mailRules.delete', 11, undefined, { filter_mailrule: 11 }],
+		['mailAccounts.delete', 1, rules, { filter_mailrule: 11 }],
+		// A rule this user cannot see can belong to the mailbox.
+		['mailAccounts.delete', 1, rules, { filter_mailrule: 99 }],
+	] as const)('%s %i is refused', async (id, record, before, filter) => {
+		// The workflow is on the second page.
+		replies = [
+			...(before ? [before()] : []),
+			flows(7, {}, 'more'),
+			flows(9, filter),
+		];
+		const error = await failure(send(options, id, { id: record }));
+		expect(error.message).toContain('workflow 9 filters on this');
+		expect(calls.some(({ url }) => url.includes('page=2'))).toBe(true);
+		expect(calls.every(({ body }) => body === undefined)).toBe(true);
+	});
+
+	test('goes when no workflow needs it', async () => {
+		replies = [
+			tag(),
+			flows(9, { filter_has_tags: [5] }),
+			new Response(null, { status: 204 }),
+		];
+		await expect(send(options, 'tags.delete', { id: 4 })).resolves.toBeNull();
+		replies = [
+			rules(),
+			flows(9, { filter_mailrule: 12 }),
+			new Response(null, { status: 204 }),
+		];
+		await expect(
+			send(options, 'mailAccounts.delete', { id: 1 }),
+		).resolves.toBeNull();
+	});
+
+	test.each([
+		[
+			() => json({ detail: 'You do not have permission' }, 403),
+			'does not have the permission',
+		],
+		[() => json({ results: 'none' }), 'could not be read to the end'],
+		[
+			() => page([{ id: 9, triggers: [{ type: 2 }] }]),
+			'a form this plugin does not know',
+		],
+		[() => page([{ id: 9 }]), 'a form this plugin does not know'],
+	])('stays when the workflows cannot be read (%#)', async (reply, words) => {
+		replies = [reply()];
+		const error = await failure(
+			send(options, 'correspondents.delete', { id: 3 }),
+		);
+		expect(error.message).toContain(words);
+		expect(calls).toHaveLength(1);
+	});
+});
+
+test('refuses to email or trash every document', async () => {
+	const make = (triggers: object[], type: number) =>
+		send(options, 'workflows.create', {
+			name: 'x',
+			enabled: false,
+			triggers,
+			actions: [{ type }],
+		});
+	for (const one of [
+		{ type: 4 },
+		{ type: 2, filter_filename: '*' },
+		{ type: 2, match: 'invoice' },
+		{ type: 2, filter_path: '/in/*' },
+		{ type: 1, filter_path: '*' },
+		{ type: 3, filter_has_tags: [], filter_has_correspondent: null },
+	])
+		for (const type of [3, 6])
+			expect(
+				(await failure(make([{ type: 2, filter_has_tags: [4] }, one], type)))
+					.message,
+			).toContain('Give each trigger a filter');
+	expect(calls).toEqual([]);
+	for (const one of [
+		{ type: 5 },
+		{ type: 4, filter_has_tags: [4] },
+		{ type: 2, filter_filename: '*.pdf' },
+		{ type: 2, match: 'invoice', matching_algorithm: 1 },
+		{ type: 1, filter_mailrule: 3 },
+	])
+		await make([one], 6);
+	await make([{ type: 4 }], 1);
+	expect(calls).toHaveLength(6);
+});
+
+test('looks at the part of a workflow that stays', async () => {
+	replies = [json({ id: 9, triggers: [{ type: 4 }], actions: [{ type: 1 }] })];
+	expect(
+		(
+			await failure(
+				send(options, 'workflows.update', { id: 9, actions: [{ type: 6 }] }),
+			)
+		).message,
+	).toContain('Give each trigger a filter');
+	replies = [
+		json({
+			id: 9,
+			triggers: [{ type: 2, filter_has_tags: [4] }],
+			actions: [{ type: 6 }],
+		}),
+	];
+	expect(
+		(
+			await failure(
+				send(options, 'workflows.update', { id: 9, triggers: [{ type: 2 }] }),
+			)
+		).message,
+	).toContain('Give each trigger a filter');
+	expect(calls.map(({ url }) => url)).toEqual(['workflows/9/', 'workflows/9/']);
+	await send(options, 'workflows.update', { id: 9, enabled: false });
+	expect(calls).toHaveLength(3);
+});
+
+test('asks for what the server would fill in by itself', () => {
+	const refused = (id: Id, args: object) =>
+		inputs[id].safeParse(args).success === false;
+	expect(refused('shareLinks.create', { document: 12 })).toBe(true);
+	expect(refused('shareLinks.create', { document: 12, expiration: null })).toBe(
+		false,
+	);
+	expect(refused('shareLinks.createBundle', { document_ids: [12] })).toBe(true);
+	expect(refused('mailRules.create', { name: 'x', account: 1 })).toBe(true);
+	expect(
+		refused('mailRules.create', {
+			name: 'x',
+			account: 1,
+			enabled: false,
+			action: 3,
+		}),
+	).toBe(false);
+	expect(
+		refused('workflows.create', {
+			name: 'x',
+			triggers: [{ type: 5 }],
+			actions: [{ type: 1 }],
+		}),
+	).toBe(true);
+	expect(refused('tags.update', { id: 4, parent: 6 })).toBe(true);
+	expect(refused('tags.list', { ordering: 'size' })).toBe(true);
+	expect(refused('documents.search', { ordering: '-custom_field_3' })).toBe(
+		false,
+	);
+});
+
+test('asks for the password again when a mailbox moves', () => {
+	const update = inputs['mailAccounts.update'];
+	for (const change of [
+		{ imap_server: 'other.example.org' },
+		{ imap_port: 143 },
+		{ imap_security: 1 },
+	]) {
+		const { success, error } = update.safeParse({ id: 1, ...change });
+		expect(success).toBe(false);
+		expect(error!.issues[0]!.message).toContain('Give the password again');
+		expect(
+			update.safeParse({ id: 1, ...change, password: 'mail-secret' }).success,
+		).toBe(true);
+	}
+	expect(update.safeParse({ id: 1, name: 'Bills' }).success).toBe(true);
 });

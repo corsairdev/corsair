@@ -19,7 +19,7 @@ Marks finished tasks as seen, so they leave the list in the web interface.
 
 ```ts
 await corsair.paperlessngx.api.tasks.acknowledge({
-	tasks: [7],
+	tasks: [999000007],
 });
 ```
 
@@ -27,7 +27,7 @@ await corsair.paperlessngx.api.tasks.acknowledge({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `tasks` | `(string \| number)[]` | Yes | Ids of the tasks, from tasks.list |
+| `tasks` | `(number \| string)[]` | Yes | Ids of the tasks, from tasks.list |
 
 
 
@@ -35,7 +35,7 @@ await corsair.paperlessngx.api.tasks.acknowledge({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `number \| string` | Yes | — |
+| `result` | `number` | Yes | — |
 
 
 
@@ -85,7 +85,7 @@ await corsair.paperlessngx.api.tasks.get({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the Task |
+| `id` | `number \| string` | Yes | Id of the Task |
 
 
 
@@ -120,7 +120,7 @@ await corsair.paperlessngx.api.tasks.get({ id: 25 });
 
 `tasks.list`
 
-Lists background tasks, newest first. An upload or change is found by its task_id, and result_data holds the document or the reason it failed.
+Lists background tasks, newest first. An upload or change is found by its task_id, and result_data holds the document or the reason it failed. Gives 25 at a time unless page_size says otherwise.
 
 **Risk:** `read`
 
@@ -137,14 +137,14 @@ await corsair.paperlessngx.api.tasks.list({});
 | `date_created_before` | `string` | No | Created Before |
 | `is_complete` | `boolean` | No | Is Complete |
 | `name` | `string` | No | Name |
-| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
-| `owner` | `number` | No | — |
+| `ordering` | `string` | No | Sort by date_created, date_done, status, task_type, duration_seconds, wait_time_seconds. Put - in front for the other way round |
+| `owner` | `number` | No | Started by this user |
 | `page` | `number` | No | Page number, from 1 |
-| `page_size` | `number` | No | Records on one page |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
 | `result` | `string` | No | Result |
-| `status` | `(failure \| pending \| revoked \| started \| success)[]` | No | — |
+| `status` | `(failure \| pending \| revoked \| started \| success)[]` | No | With this state |
 | `task_id` | `string \| number` | No | Filter tasks by Celery UUID |
-| `task_type` | `(apply_ai_suggestions \| build_share_link \| bulk_delete \| bulk_update \| check_workflows \| consume_file \| empty_trash \| index_optimize \| llm_index \| mail_fetch \| reprocess_document \| sanity_check \| train_classifier)[]` | No | — |
+| `task_type` | `(apply_ai_suggestions \| build_share_link \| bulk_delete \| bulk_update \| check_workflows \| consume_file \| empty_trash \| index_optimize \| llm_index \| mail_fetch \| reprocess_document \| sanity_check \| train_classifier)[]` | No | Of this kind |
 | `trigger_source` | `(api_upload \| email_consume \| folder_consume \| manual \| scheduled \| system \| web_ui)[]` | No | Trigger Source |
 
 
@@ -211,11 +211,10 @@ await corsair.paperlessngx.api.tasks.listActive({});
 | `date_created_before` | `string` | No | Created Before |
 | `is_complete` | `boolean` | No | Is Complete |
 | `name` | `string` | No | Name |
-| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
-| `owner` | `number` | No | — |
+| `owner` | `number` | No | Started by this user |
 | `result` | `string` | No | Result |
-| `status` | `(failure \| pending \| revoked \| started \| success)[]` | No | — |
-| `task_type` | `(apply_ai_suggestions \| build_share_link \| bulk_delete \| bulk_update \| check_workflows \| consume_file \| empty_trash \| index_optimize \| llm_index \| mail_fetch \| reprocess_document \| sanity_check \| train_classifier)[]` | No | — |
+| `status` | `(failure \| pending \| revoked \| started \| success)[]` | No | With this state |
+| `task_type` | `(apply_ai_suggestions \| build_share_link \| bulk_delete \| bulk_update \| check_workflows \| consume_file \| empty_trash \| index_optimize \| llm_index \| mail_fetch \| reprocess_document \| sanity_check \| train_classifier)[]` | No | Of this kind |
 | `trigger_source` | `(api_upload \| email_consume \| folder_consume \| manual \| scheduled \| system \| web_ui)[]` | No | Trigger Source |
 
 
@@ -277,7 +276,7 @@ await corsair.paperlessngx.api.tasks.run({ task_type: 'train_classifier' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `task_id` | `string \| number` | Yes | — |
+| `task_id` | `string` | Yes | — |
 
 
 
@@ -305,11 +304,10 @@ await corsair.paperlessngx.api.tasks.summarize({});
 | `days` | `number` | No | Number of days to include in aggregation (default 30, min 1, max 365) |
 | `is_complete` | `boolean` | No | Is Complete |
 | `name` | `string` | No | Name |
-| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
-| `owner` | `number` | No | — |
+| `owner` | `number` | No | Started by this user |
 | `result` | `string` | No | Result |
-| `status` | `(failure \| pending \| revoked \| started \| success)[]` | No | — |
-| `task_type` | `(apply_ai_suggestions \| build_share_link \| bulk_delete \| bulk_update \| check_workflows \| consume_file \| empty_trash \| index_optimize \| llm_index \| mail_fetch \| reprocess_document \| sanity_check \| train_classifier)[]` | No | — |
+| `status` | `(failure \| pending \| revoked \| started \| success)[]` | No | With this state |
+| `task_type` | `(apply_ai_suggestions \| build_share_link \| bulk_delete \| bulk_update \| check_workflows \| consume_file \| empty_trash \| index_optimize \| llm_index \| mail_fetch \| reprocess_document \| sanity_check \| train_classifier)[]` | No | Of this kind |
 | `trigger_source` | `(api_upload \| email_consume \| folder_consume \| manual \| scheduled \| system \| web_ui)[]` | No | Trigger Source |
 
 

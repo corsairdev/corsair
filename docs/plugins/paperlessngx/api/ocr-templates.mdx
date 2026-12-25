@@ -15,10 +15,15 @@ Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which list
 
 Adds an OCR template. A template that is on writes the values it reads into matching new documents.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.paperlessngx.api.ocrTemplates.create({ name: 'Example', source_width: 25, source_height: 25 });
+await corsair.paperlessngx.api.ocrTemplates.create({
+	name: 'Example',
+	source_width: 25,
+	source_height: 25,
+	enabled: false,
+});
 ```
 
 **Input**
@@ -31,9 +36,9 @@ await corsair.paperlessngx.api.ocrTemplates.create({ name: 'Example', source_wid
 | `is_insensitive` | `boolean` | No | true ignores upper and lower case |
 | `source_width` | `number` | Yes | Width of the image the zones were drawn on (px) |
 | `source_height` | `number` | Yes | Height of the image the zones were drawn on (px) |
-| `sample_document` | `number \| null` | No | Document used for previewing zones in the editor |
-| `enabled` | `boolean` | No | false keeps it without using it |
-| `combine_formats` | `Record<string, string>` | No | — |
+| `sample_document` | `number \| string \| null` | No | Document used for previewing zones in the editor |
+| `enabled` | `boolean` | Yes | false keeps it without using it |
+| `combine_formats` | `Record<string, string>` | No | How the values of several zones go into one field: a text with &#123;Zone name&#125; for each, by the id of a custom field, or by title, asn or created |
 | `zones` | `object[]` | No | All areas to read |
 
 <AccordionGroup>
@@ -122,14 +127,14 @@ Deletes an OCR template. Values it wrote stay.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.ocrTemplates.delete({ id: 25 });
+await corsair.paperlessngx.api.ocrTemplates.delete({ id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the OCR template |
+| `id` | `number \| string` | Yes | Id of the OCR template |
 
 
 
@@ -154,7 +159,7 @@ await corsair.paperlessngx.api.ocrTemplates.get({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the OCR template |
+| `id` | `number \| string` | Yes | Id of the OCR template |
 
 
 
@@ -224,8 +229,8 @@ await corsair.paperlessngx.api.ocrTemplates.getPageImage({ doc_id: 25, page: 25 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `doc_id` | `string \| number` | Yes | Id of the document |
-| `page` | `string \| number` | Yes | Page, from 1 |
+| `doc_id` | `number \| string` | Yes | Id of the document |
+| `page` | `number \| string` | Yes | Page, from 1 |
 
 
 
@@ -251,7 +256,7 @@ await corsair.paperlessngx.api.ocrTemplates.getPageImage({ doc_id: 25, page: 25 
 
 `ocrTemplates.list`
 
-Lists the OCR templates.
+Lists the OCR templates. Gives 25 at a time unless page_size says otherwise.
 
 **Risk:** `read`
 
@@ -263,9 +268,9 @@ await corsair.paperlessngx.api.ocrTemplates.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `ordering` | `string` | No | Sort by name. Put - in front for the other way round |
 | `page` | `number` | No | Page number, from 1 |
-| `page_size` | `number` | No | Records on one page |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
 
 
 
@@ -356,7 +361,7 @@ await corsair.paperlessngx.api.ocrTemplates.testZone({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `document` | `number` | Yes | Id of the document |
+| `document` | `number \| string` | Yes | Id of the document |
 | `zone` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -405,23 +410,23 @@ Changes an OCR template. Fields left out stay. A template that is on writes the 
 **Risk:** `destructive`
 
 ```ts
-await corsair.paperlessngx.api.ocrTemplates.update({ id: 25, name: 'Example' });
+await corsair.paperlessngx.api.ocrTemplates.update({ id: 999000025, name: 'Example' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the OCR template |
+| `id` | `number \| string` | Yes | Id of the OCR template |
 | `name` | `string` | No | Name |
 | `match` | `string` | No | What new documents have to contain to get it by themselves, read as matching_algorithm says |
 | `matching_algorithm` | `0 \| 1 \| 2 \| 3 \| 4 \| 5` | No | 0 None, 1 Any word, 2 All words, 3 Exact match, 4 Regular expression, 5 Fuzzy word |
 | `is_insensitive` | `boolean` | No | true ignores upper and lower case |
 | `source_width` | `number` | No | Width of the image the zones were drawn on (px) |
 | `source_height` | `number` | No | Height of the image the zones were drawn on (px) |
-| `sample_document` | `number \| null` | No | Document used for previewing zones in the editor |
+| `sample_document` | `number \| string \| null` | No | Document used for previewing zones in the editor |
 | `enabled` | `boolean` | No | false keeps it without using it |
-| `combine_formats` | `Record<string, string>` | No | — |
+| `combine_formats` | `Record<string, string>` | No | How the values of several zones go into one field: a text with &#123;Zone name&#125; for each, by the id of a custom field, or by title, asn or created |
 | `zones` | `object[]` | No | All areas to read |
 
 <AccordionGroup>

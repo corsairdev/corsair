@@ -56,19 +56,19 @@ await corsair.paperlessngx.api.storagePaths.create({ name: 'Example', path: 'exa
 
 `storagePaths.delete`
 
-Deletes a storage path. Documents of it stay, and their files are moved.
+Deletes a storage path. Documents of it stay, and their files are moved. The workflows of the server run for each of these documents, and they can send email. Refused while a workflow filters on it, because without that filter the workflow would run on every document.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.storagePaths.delete({ id: 25 });
+await corsair.paperlessngx.api.storagePaths.delete({ id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the storage path |
+| `id` | `number \| string` | Yes | Id of the storage path |
 
 
 
@@ -93,7 +93,7 @@ await corsair.paperlessngx.api.storagePaths.get({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the storage path |
+| `id` | `number \| string` | Yes | Id of the storage path |
 | `full_perms` | `boolean` | No | Also give who may see and change the record |
 
 
@@ -121,7 +121,7 @@ await corsair.paperlessngx.api.storagePaths.get({ id: 25 });
 
 `storagePaths.list`
 
-Lists the storage paths.
+Lists the storage paths. Gives 25 at a time unless page_size says otherwise.
 
 **Risk:** `read`
 
@@ -136,10 +136,10 @@ await corsair.paperlessngx.api.storagePaths.list({});
 | `full_perms` | `boolean` | No | Also give who may see and change the record |
 | `id__in` | `(number \| string)[]` | No | Only these ids |
 | `name__icontains` | `string` | No | Part of the name, in any case |
-| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `ordering` | `string` | No | Sort by name, path, matching_algorithm, match, document_count. Put - in front for the other way round |
 | `page` | `number` | No | Page number, from 1 |
-| `page_size` | `number` | No | Records on one page |
-| `path__icontains` | `string` | No | — |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
+| `path__icontains` | `string` | No | Part of the path, in any case |
 
 
 
@@ -193,7 +193,7 @@ await corsair.paperlessngx.api.storagePaths.test({ path: 'example', document: 25
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `path` | `string` | Yes | Where files go, such as &#123;&#123; created_year &#125;&#125;/&#123;&#123; correspondent &#125;&#125;/&#123;&#123; title &#125;&#125; |
-| `document` | `number` | Yes | Id of the document |
+| `document` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -206,19 +206,19 @@ await corsair.paperlessngx.api.storagePaths.test({ path: 'example', document: 25
 
 `storagePaths.update`
 
-Changes a storage path. Fields left out stay. A new path moves the files of every document that has it.
+Changes a storage path. Fields left out stay. A new path moves the files of every document that has it. The workflows of the server run for each of these documents, and they can send email.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.paperlessngx.api.storagePaths.update({ id: 25, name: 'Example' });
+await corsair.paperlessngx.api.storagePaths.update({ id: 999000025, name: 'Example' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the storage path |
+| `id` | `number \| string` | Yes | Id of the storage path |
 | `name` | `string` | No | Name |
 | `path` | `string` | No | Where files go, such as &#123;&#123; created_year &#125;&#125;/&#123;&#123; correspondent &#125;&#125;/&#123;&#123; title &#125;&#125; |
 | `match` | `string` | No | What new documents have to contain to get it by themselves, read as matching_algorithm says |

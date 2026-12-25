@@ -13,80 +13,18 @@ Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which list
 
 `workflows.create`
 
-Adds a workflow. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses.
+Adds a workflow. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses. A trigger without a filter takes every document, and a scheduled one also those already in the archive. Email and trash actions behind such a trigger are refused here.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.paperlessngx.api.workflows.create({
-	name: 'Example',
-	triggers: [{
-		id: 25,
-		sources: [1],
-		type: 1,
-		filter_path: 'example',
-		filter_filename: 'example',
-		filter_mailrule: 25,
-		matching_algorithm: 0,
-		match: 'example',
-		is_insensitive: true,
-		filter_has_tags: [25],
-		filter_has_all_tags: [25],
-		filter_has_not_tags: [25],
-		filter_custom_field_query: 'example',
-		filter_has_any_correspondents: [25],
-		filter_has_not_correspondents: [25],
-		filter_has_any_document_types: [25],
-		filter_has_not_document_types: [25],
-		filter_has_any_storage_paths: [25],
-		filter_has_not_storage_paths: [25],
-		filter_has_correspondent: 25,
-		filter_has_document_type: 25,
-		filter_has_storage_path: 25,
-		schedule_offset_days: 25,
-		schedule_is_recurring: true,
-		schedule_recurring_interval_days: 25,
-		schedule_date_field: 'added',
-		schedule_date_custom_field: 25,
-	}],
+	name: 'Mark invoices as unpaid',
+	enabled: false,
+	triggers: [{ type: 2, filter_filename: '*invoice*' }],
 	actions: [{
-		id: 25,
 		type: 1,
-		assign_title: 'example',
-		assign_tags: [25],
-		assign_correspondent: 25,
-		assign_document_type: 25,
-		assign_storage_path: 25,
-		assign_owner: 25,
-		assign_view_users: [25],
-		assign_view_groups: [25],
-		assign_change_users: [25],
-		assign_change_groups: [25],
-		assign_custom_fields: [25],
-		assign_custom_fields_values: { 2: 'EUR120.00' },
-		remove_all_tags: true,
-		remove_tags: [25],
-		remove_all_correspondents: true,
-		remove_correspondents: [25],
-		remove_all_document_types: true,
-		remove_document_types: [25],
-		remove_all_storage_paths: true,
-		remove_storage_paths: [25],
-		remove_custom_fields: [25],
-		remove_all_custom_fields: true,
-		remove_all_owners: true,
-		remove_owners: [25],
-		remove_all_permissions: true,
-		remove_view_users: [25],
-		remove_view_groups: [25],
-		remove_change_users: [25],
-		remove_change_groups: [25],
-		email: { subject: 'example', body: 'example', to: 'example' },
-		webhook: { url: 'https://example.org/page' },
-		passwords: ['open-sesame'],
-		ai_suggestion_fields: ['title', 'tags'],
-		ai_create_missing: true,
-		ai_overwrite_existing: true,
+		assign_tags: [999000004],
 	}],
 });
 ```
@@ -97,7 +35,7 @@ await corsair.paperlessngx.api.workflows.create({
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Name |
 | `order` | `number` | No | Lower numbers go first |
-| `enabled` | `boolean` | No | false keeps it without using it |
+| `enabled` | `boolean` | Yes | false keeps it without using it |
 | `triggers` | `object[]` | Yes | All triggers. Any one of them starts the workflow |
 | `actions` | `object[]` | Yes | All actions, in order |
 
@@ -106,33 +44,33 @@ await corsair.paperlessngx.api.workflows.create({
 
 ```text
 {
-  id?: string | number | null,
+  id?: number | string | null,
   sources?: (1 | 2 | 3 | 4)[],
   type: 1 | 2 | 3 | 4 | 5,
   filter_path?: string | null,
   filter_filename?: string | null,
-  filter_mailrule?: number | null,
+  filter_mailrule?: number | string | null,
   matching_algorithm?: 0 | 1 | 2 | 3 | 4 | 5,
   match?: string,
   is_insensitive?: boolean,
-  filter_has_tags?: number[],
-  filter_has_all_tags?: number[],
-  filter_has_not_tags?: number[],
+  filter_has_tags?: (number | string)[],
+  filter_has_all_tags?: (number | string)[],
+  filter_has_not_tags?: (number | string)[],
   filter_custom_field_query?: string | null,
-  filter_has_any_correspondents?: number[],
-  filter_has_not_correspondents?: number[],
-  filter_has_any_document_types?: number[],
-  filter_has_not_document_types?: number[],
-  filter_has_any_storage_paths?: number[],
-  filter_has_not_storage_paths?: number[],
-  filter_has_correspondent?: number | null,
-  filter_has_document_type?: number | null,
-  filter_has_storage_path?: number | null,
+  filter_has_any_correspondents?: (number | string)[],
+  filter_has_not_correspondents?: (number | string)[],
+  filter_has_any_document_types?: (number | string)[],
+  filter_has_not_document_types?: (number | string)[],
+  filter_has_any_storage_paths?: (number | string)[],
+  filter_has_not_storage_paths?: (number | string)[],
+  filter_has_correspondent?: number | string | null,
+  filter_has_document_type?: number | string | null,
+  filter_has_storage_path?: number | string | null,
   schedule_offset_days?: number,
   schedule_is_recurring?: boolean,
   schedule_recurring_interval_days?: number,
   schedule_date_field?: added | created | modified | custom_field,
-  schedule_date_custom_field?: number | null
+  schedule_date_custom_field?: number | string | null
 }[]
 ```
 </Accordion>
@@ -141,46 +79,46 @@ await corsair.paperlessngx.api.workflows.create({
 
 ```text
 {
-  id?: string | number | null,
+  id?: number | string | null,
   type?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8,
   assign_title?: string | null,
-  assign_tags?: number[],
-  assign_correspondent?: number | null,
-  assign_document_type?: number | null,
-  assign_storage_path?: number | null,
-  assign_owner?: number | null,
-  assign_view_users?: number[],
-  assign_view_groups?: number[],
-  assign_change_users?: number[],
-  assign_change_groups?: number[],
-  assign_custom_fields?: number[],
+  assign_tags?: (number | string)[],
+  assign_correspondent?: number | string | null,
+  assign_document_type?: number | string | null,
+  assign_storage_path?: number | string | null,
+  assign_owner?: number | string | null,
+  assign_view_users?: (number | string)[],
+  assign_view_groups?: (number | string)[],
+  assign_change_users?: (number | string)[],
+  assign_change_groups?: (number | string)[],
+  assign_custom_fields?: (number | string)[],
   assign_custom_fields_values?: Record<string, JsonValue> | null,
   remove_all_tags?: boolean,
-  remove_tags?: number[],
+  remove_tags?: (number | string)[],
   remove_all_correspondents?: boolean,
-  remove_correspondents?: number[],
+  remove_correspondents?: (number | string)[],
   remove_all_document_types?: boolean,
-  remove_document_types?: number[],
+  remove_document_types?: (number | string)[],
   remove_all_storage_paths?: boolean,
-  remove_storage_paths?: number[],
-  remove_custom_fields?: number[],
+  remove_storage_paths?: (number | string)[],
+  remove_custom_fields?: (number | string)[],
   remove_all_custom_fields?: boolean,
   remove_all_owners?: boolean,
-  remove_owners?: number[],
+  remove_owners?: (number | string)[],
   remove_all_permissions?: boolean,
-  remove_view_users?: number[],
-  remove_view_groups?: number[],
-  remove_change_users?: number[],
-  remove_change_groups?: number[],
+  remove_view_users?: (number | string)[],
+  remove_view_groups?: (number | string)[],
+  remove_change_users?: (number | string)[],
+  remove_change_groups?: (number | string)[],
   email?: {
-    id?: string | number | null,
+    id?: number | string | null,
     subject: string,
     body: string,
     to: string,
     include_document?: boolean
   } | null,
   webhook?: {
-    id?: string | number | null,
+    id?: number | string | null,
     url: string,
     use_params?: boolean,
     as_json?: boolean,
@@ -321,14 +259,14 @@ Deletes a workflow.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.workflows.delete({ id: 25 });
+await corsair.paperlessngx.api.workflows.delete({ id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the workflow |
+| `id` | `number \| string` | Yes | Id of the workflow |
 
 
 
@@ -353,7 +291,7 @@ await corsair.paperlessngx.api.workflows.get({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the workflow |
+| `id` | `number \| string` | Yes | Id of the workflow |
 
 
 
@@ -473,7 +411,7 @@ await corsair.paperlessngx.api.workflows.get({ id: 25 });
 
 `workflows.list`
 
-Lists the workflows.
+Lists the workflows. Gives 25 at a time unless page_size says otherwise.
 
 **Risk:** `read`
 
@@ -485,11 +423,11 @@ await corsair.paperlessngx.api.workflows.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `enabled` | `boolean` | No | — |
+| `enabled` | `boolean` | No | true for the ones that are on |
 | `id__in` | `(number \| string)[]` | No | Only these ids |
 | `page` | `number` | No | Page number, from 1 |
-| `page_size` | `number` | No | Records on one page |
-| `trigger_type` | `number` | No | — |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
+| `trigger_type` | `number` | No | With a trigger of this kind: 1 consumption started, 2 document added, 3 document updated, 4 scheduled, 5 manual |
 
 
 
@@ -607,19 +545,19 @@ await corsair.paperlessngx.api.workflows.list({});
 
 `workflows.update`
 
-Changes a workflow. Fields left out stay. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses. triggers and actions replace all the ones it has.
+Changes a workflow. Fields left out stay. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses. A trigger without a filter takes every document, and a scheduled one also those already in the archive. Email and trash actions behind such a trigger are refused here. triggers and actions replace all the ones it has.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.paperlessngx.api.workflows.update({ id: 25, name: 'Example' });
+await corsair.paperlessngx.api.workflows.update({ id: 999000005, order: 3 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the workflow |
+| `id` | `number \| string` | Yes | Id of the workflow |
 | `name` | `string` | No | Name |
 | `order` | `number` | No | Lower numbers go first |
 | `enabled` | `boolean` | No | false keeps it without using it |
@@ -631,33 +569,33 @@ await corsair.paperlessngx.api.workflows.update({ id: 25, name: 'Example' });
 
 ```text
 {
-  id?: string | number | null,
+  id?: number | string | null,
   sources?: (1 | 2 | 3 | 4)[],
   type: 1 | 2 | 3 | 4 | 5,
   filter_path?: string | null,
   filter_filename?: string | null,
-  filter_mailrule?: number | null,
+  filter_mailrule?: number | string | null,
   matching_algorithm?: 0 | 1 | 2 | 3 | 4 | 5,
   match?: string,
   is_insensitive?: boolean,
-  filter_has_tags?: number[],
-  filter_has_all_tags?: number[],
-  filter_has_not_tags?: number[],
+  filter_has_tags?: (number | string)[],
+  filter_has_all_tags?: (number | string)[],
+  filter_has_not_tags?: (number | string)[],
   filter_custom_field_query?: string | null,
-  filter_has_any_correspondents?: number[],
-  filter_has_not_correspondents?: number[],
-  filter_has_any_document_types?: number[],
-  filter_has_not_document_types?: number[],
-  filter_has_any_storage_paths?: number[],
-  filter_has_not_storage_paths?: number[],
-  filter_has_correspondent?: number | null,
-  filter_has_document_type?: number | null,
-  filter_has_storage_path?: number | null,
+  filter_has_any_correspondents?: (number | string)[],
+  filter_has_not_correspondents?: (number | string)[],
+  filter_has_any_document_types?: (number | string)[],
+  filter_has_not_document_types?: (number | string)[],
+  filter_has_any_storage_paths?: (number | string)[],
+  filter_has_not_storage_paths?: (number | string)[],
+  filter_has_correspondent?: number | string | null,
+  filter_has_document_type?: number | string | null,
+  filter_has_storage_path?: number | string | null,
   schedule_offset_days?: number,
   schedule_is_recurring?: boolean,
   schedule_recurring_interval_days?: number,
   schedule_date_field?: added | created | modified | custom_field,
-  schedule_date_custom_field?: number | null
+  schedule_date_custom_field?: number | string | null
 }[]
 ```
 </Accordion>
@@ -666,46 +604,46 @@ await corsair.paperlessngx.api.workflows.update({ id: 25, name: 'Example' });
 
 ```text
 {
-  id?: string | number | null,
+  id?: number | string | null,
   type?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8,
   assign_title?: string | null,
-  assign_tags?: number[],
-  assign_correspondent?: number | null,
-  assign_document_type?: number | null,
-  assign_storage_path?: number | null,
-  assign_owner?: number | null,
-  assign_view_users?: number[],
-  assign_view_groups?: number[],
-  assign_change_users?: number[],
-  assign_change_groups?: number[],
-  assign_custom_fields?: number[],
+  assign_tags?: (number | string)[],
+  assign_correspondent?: number | string | null,
+  assign_document_type?: number | string | null,
+  assign_storage_path?: number | string | null,
+  assign_owner?: number | string | null,
+  assign_view_users?: (number | string)[],
+  assign_view_groups?: (number | string)[],
+  assign_change_users?: (number | string)[],
+  assign_change_groups?: (number | string)[],
+  assign_custom_fields?: (number | string)[],
   assign_custom_fields_values?: Record<string, JsonValue> | null,
   remove_all_tags?: boolean,
-  remove_tags?: number[],
+  remove_tags?: (number | string)[],
   remove_all_correspondents?: boolean,
-  remove_correspondents?: number[],
+  remove_correspondents?: (number | string)[],
   remove_all_document_types?: boolean,
-  remove_document_types?: number[],
+  remove_document_types?: (number | string)[],
   remove_all_storage_paths?: boolean,
-  remove_storage_paths?: number[],
-  remove_custom_fields?: number[],
+  remove_storage_paths?: (number | string)[],
+  remove_custom_fields?: (number | string)[],
   remove_all_custom_fields?: boolean,
   remove_all_owners?: boolean,
-  remove_owners?: number[],
+  remove_owners?: (number | string)[],
   remove_all_permissions?: boolean,
-  remove_view_users?: number[],
-  remove_view_groups?: number[],
-  remove_change_users?: number[],
-  remove_change_groups?: number[],
+  remove_view_users?: (number | string)[],
+  remove_view_groups?: (number | string)[],
+  remove_change_users?: (number | string)[],
+  remove_change_groups?: (number | string)[],
   email?: {
-    id?: string | number | null,
+    id?: number | string | null,
     subject: string,
     body: string,
     to: string,
     include_document?: boolean
   } | null,
   webhook?: {
-    id?: string | number | null,
+    id?: number | string | null,
     url: string,
     use_params?: boolean,
     as_json?: boolean,

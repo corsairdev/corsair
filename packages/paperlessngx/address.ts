@@ -14,7 +14,7 @@ function decoded(text: string): string {
 export function hidden(raw: unknown) {
 	if (typeof raw !== 'string' || !raw) return raw;
 	const [, scheme, login, host, rest] =
-		/^([a-z][a-z0-9+.-]*:\/\/)([^/?#]*@)?([^/?#@]*)(.*)$/is.exec(raw) ?? [];
+		/^([a-z][a-z0-9+.-]*:\/\/)([^/\\?#]*@)?([^/\\?#@]*)(.*)$/is.exec(raw) ?? [];
 	if (!scheme) return MARK;
 	return (
 		scheme +

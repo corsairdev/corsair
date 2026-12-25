@@ -92,17 +92,16 @@ function problem(status: number, body: unknown, id: string): Problem {
 	};
 }
 
-export async function send(
-	resolved: string,
-	id: keyof typeof routes,
-	args: Loose,
-) {
+type Id = keyof typeof routes;
+/** Reads something before a change. */
+type Look = (id: Id, args: Loose) => Promise<unknown>;
+
+export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
-	const route: Route = routes[id];
-	return finish(
-		id,
-		await run(
-			id,
+	const ask = (name: Id, given: Loose) => {
+		const route: Route = routes[name];
+		return run(
+			name,
 			route,
 			{
 				base: `${server(baseUrl)}/api`,
@@ -113,10 +112,154 @@ export async function send(
 				},
 				secrets: [key],
 			},
-			prepare(id, args),
+			given,
 			problem,
-		),
+		);
+	};
+	const ready = prepare(id, args);
+	await check(id, ready, async (name, given) =>
+		ask(name, given).catch((error: Error) => {
+			throw new Error(
+				`${id} was not sent: it first has to read the workflows of the server, and that did not work. ${error.message}`,
+			);
+		}),
 	);
+	return finish(id, await ask(id, ready));
+}
+
+/** All pages of a list. */
+async function all(look: Look, id: Id) {
+	const found: Loose[] = [];
+	for (let page = 1; page <= 100; page++) {
+		const { results, next } = Object(await look(id, { page, page_size: 100 }));
+		if (!Array.isArray(results)) break;
+		found.push(...results);
+		if (!next) return found;
+	}
+	throw new Error(
+		`Nothing was changed: the answer to ${id} could not be read to the end.`,
+	);
+}
+
+// What a trigger loses when one of these records is deleted. The server then takes
+// it for a trigger without that filter, which fits every document.
+// https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.3/src/documents/matching.py
+const FILTERS: Partial<Record<Id, readonly string[]>> = {
+	'tags.delete': [
+		'filter_has_tags',
+		'filter_has_all_tags',
+		'filter_has_not_tags',
+	],
+	'correspondents.delete': [
+		'filter_has_correspondent',
+		'filter_has_any_correspondents',
+		'filter_has_not_correspondents',
+	],
+	'documentTypes.delete': [
+		'filter_has_document_type',
+		'filter_has_any_document_types',
+		'filter_has_not_document_types',
+	],
+	'storagePaths.delete': [
+		'filter_has_storage_path',
+		'filter_has_any_storage_paths',
+		'filter_has_not_storage_paths',
+	],
+	'mailRules.delete': ['filter_mailrule'],
+	'mailAccounts.delete': ['filter_mailrule'],
+};
+
+/** A tag and all tags under it, which are deleted with it. */
+function family(tag: unknown): string[] {
+	const { id, children } = Object(tag);
+	return [
+		String(id),
+		...(Array.isArray(children) ? children : []).flatMap(family),
+	];
+}
+
+/** Which ids go with this delete. */
+async function leaving(id: Id, args: Loose, look: Look) {
+	if (id === 'tags.delete') {
+		const ids = new Set(family(await look('tags.get', { id: args.id })));
+		return (used: string) => ids.has(used);
+	}
+	if (id === 'mailAccounts.delete') {
+		// A rule this user cannot see may belong to this mailbox too.
+		const others = new Set(
+			(await all(look, 'mailRules.list'))
+				.filter(({ account }) => String(account) !== String(args.id))
+				.map((rule) => String(rule.id)),
+		);
+		return (used: string) => !others.has(used);
+	}
+	return (used: string) => used === String(args.id);
+}
+
+const list = (value: unknown) => (Array.isArray(value) ? value : []);
+const text = (value: unknown) => typeof value === 'string' && value !== '';
+
+/** Whether a trigger takes every document: it is not started by hand and has no filter the server looks at for its type. */
+function open(trigger: Loose) {
+	const type = Number(trigger.type);
+	if (type === 5) return false;
+	const names = (name: string) =>
+		text(trigger[name]) && !/^\*+$/.test(String(trigger[name]));
+	if (names('filter_filename')) return false;
+	if (type === 1) return !names('filter_path') && !trigger.filter_mailrule;
+	return !(
+		(Number(trigger.matching_algorithm ?? 0) > 0 && text(trigger.match)) ||
+		text(trigger.filter_custom_field_query) ||
+		Object.entries(trigger).some(
+			([name, value]) =>
+				name.startsWith('filter_has_') &&
+				(Array.isArray(value) ? value.length > 0 : Boolean(value)),
+		)
+	);
+}
+
+/** Refuses a change that would turn a workflow loose on every document. */
+async function check(id: Id, args: Loose, look: Look) {
+	const filters = FILTERS[id];
+	if (filters) {
+		const goes = await leaving(id, args, look);
+		const flows = await all(look, 'workflows.list');
+		const hit = flows.filter((flow) => {
+			const triggers = list(flow.triggers);
+			// A workflow always has a trigger, and a trigger always names its filters.
+			if (
+				!triggers.length ||
+				triggers.some((one) => !filters.some((name) => name in Object(one)))
+			)
+				throw new Error(
+					`${id} was not sent: a workflow has a form this plugin does not know, so it cannot tell whether it depends on this.`,
+				);
+			return triggers.some((one) =>
+				filters.some((name) =>
+					[one[name]].flat().some((used) => used != null && goes(String(used))),
+				),
+			);
+		});
+		if (hit.length)
+			throw new Error(
+				`${id} was not sent: ${hit.length === 1 ? 'workflow' : 'workflows'} ${hit.map((flow) => Number(flow.id)).join(', ')} filters on this. Without that filter it would run on every document. Change or delete it first, with workflows.update or workflows.delete.`,
+			);
+		return;
+	}
+	if (id !== 'workflows.create' && id !== 'workflows.update') return;
+	let { triggers, actions } = args;
+	if (!triggers && !actions) return;
+	const now =
+		triggers && actions
+			? {}
+			: Object(await look('workflows.get', { id: args.id }));
+	triggers ??= now.triggers;
+	actions ??= now.actions;
+	const wide = list(triggers).some(open);
+	if (wide && list(actions).some(({ type }) => [3, 6].includes(Number(type))))
+		throw new Error(
+			`${id} was not sent: this workflow would send an email about every document, or move every document to the trash. Give each trigger a filter, such as filter_has_tags or filter_filename.`,
+		);
 }
 
 /** Lists of ids have to be numbers. An id that is no number never becomes "none". */
@@ -168,7 +311,7 @@ const withId = (args: Loose): Loose =>
 		? { ...args, fields: [...new Set(['id', ...args.fields])] }
 		: args;
 
-function prepare(id: string, args: Loose): Loose {
+function prepare(id: Id, args: Loose): Loose {
 	const { documents, ...rest } = args;
 	switch (id) {
 		case 'documents.search':
@@ -244,6 +387,8 @@ function prepare(id: string, args: Loose): Loose {
 			return { documents, action: 'empty' };
 		case 'trash.empty':
 			return { action: 'empty' };
+		case 'mailRules.deleteProcessedMail':
+			return { mail_ids: numbers(args.mail_ids) };
 		case 'customFields.create':
 		case 'customFields.update':
 			return customField(rest);
@@ -286,6 +431,7 @@ function workflow({ triggers, actions, ...args }: Loose) {
 						webhook?.url,
 						webhook?.headers,
 						webhook?.params,
+						webhook?.body,
 						passwords,
 					);
 					return {
@@ -326,6 +472,7 @@ function finish(id: string, value: unknown): unknown {
 							url: hidden(item.url),
 							headers: marks(item.headers),
 							params: marks(item.params),
+							...(item.body && { body: '[set]' }),
 						},
 					];
 				if (FLOWS.test(id) && name === 'passwords' && item)

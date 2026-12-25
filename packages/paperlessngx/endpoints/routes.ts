@@ -8,7 +8,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sets who owns tags, correspondents, document types or storage paths and who may see and change them. Without merge, users and groups left out of a list that is given lose their access.',
+			'Sets who owns tags, correspondents, document types or storage paths and who may see and change them. With merge true, an owner is only set where there is none, and null changes nothing. Without merge, users and groups left out of a list that is given lose their access.',
 	},
 	'correspondents.list': {
 		method: 'GET',
@@ -23,7 +23,8 @@ export const routes = {
 		],
 		comma: ['id__in'],
 		riskLevel: 'read',
-		description: 'Lists the correspondents.',
+		description:
+			'Lists the correspondents. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'correspondents.create': {
 		method: 'POST',
@@ -31,7 +32,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Adds a correspondent. With a match, new documents get it by themselves.',
+			'Adds a correspondent. With a match, new documents get it by themselves. match without matching_algorithm means any one of its words, in upper or lower case.',
 	},
 	'correspondents.get': {
 		method: 'GET',
@@ -46,7 +47,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a correspondent. Fields left out stay. With a match, new documents get it by themselves.',
+			'Changes a correspondent. Fields left out stay. With a match, new documents get it by themselves. match without matching_algorithm means any one of its words, in upper or lower case.',
 	},
 	'correspondents.delete': {
 		method: 'DELETE',
@@ -55,7 +56,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a correspondent. Documents of it stay without a correspondent.',
+			'Deletes a correspondent. Documents of it stay without a correspondent. Refused while a workflow filters on it, because without that filter the workflow would run on every document.',
 	},
 	'customFields.list': {
 		method: 'GET',
@@ -63,7 +64,8 @@ export const routes = {
 		query: ['id__in', 'name__icontains', 'ordering', 'page', 'page_size'],
 		comma: ['id__in'],
 		riskLevel: 'read',
-		description: 'Lists the custom fields.',
+		description:
+			'Lists the custom fields. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'customFields.create': {
 		method: 'POST',
@@ -107,7 +109,8 @@ export const routes = {
 		],
 		comma: ['id__in'],
 		riskLevel: 'read',
-		description: 'Lists the document types.',
+		description:
+			'Lists the document types. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'documentTypes.create': {
 		method: 'POST',
@@ -115,7 +118,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Adds a document type. With a match, new documents get it by themselves.',
+			'Adds a document type. With a match, new documents get it by themselves. match without matching_algorithm means any one of its words, in upper or lower case.',
 	},
 	'documentTypes.get': {
 		method: 'GET',
@@ -130,7 +133,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a document type. Fields left out stay. With a match, new documents get it by themselves.',
+			'Changes a document type. Fields left out stay. With a match, new documents get it by themselves. match without matching_algorithm means any one of its words, in upper or lower case.',
 	},
 	'documentTypes.delete': {
 		method: 'DELETE',
@@ -139,7 +142,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a document type. Documents of it stay without a type.',
+			'Deletes a document type. Documents of it stay without a type. Refused while a workflow filters on it, because without that filter the workflow would run on every document.',
 	},
 	'documents.search': {
 		method: 'GET',
@@ -191,7 +194,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Finds documents by their text, tags, sender, type, dates or custom fields. Gives the newest first unless ordering says otherwise.',
+			'Finds documents by their text, tags, sender, type, dates or custom fields. Without ordering, a search for words gives the best match first and any other the newest. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'documents.get': {
 		method: 'GET',
@@ -224,7 +227,7 @@ export const routes = {
 		path: '/documents/{id}/ai_suggestions/',
 		riskLevel: 'read',
 		description:
-			'Suggests a title and details with the AI model the server is set up with, which can cost money. Changes nothing.',
+			'Suggests a title and details with the AI service the server is set up with. It sends the text of the document to that service, which can cost money. Changes nothing.',
 	},
 	'documents.download': {
 		method: 'GET',
@@ -313,7 +316,7 @@ export const routes = {
 		files: ['document'],
 		riskLevel: 'write',
 		description:
-			'Uploads a new file for a document. It becomes the current version, and the earlier ones stay. The reply is the id of the task that reads it.',
+			'Uploads a new file for a document. It becomes the current version, and the earlier ones stay. The reply is the id of the task that reads it. Workflows of the server may run on it, and they can send email.',
 	},
 	'documents.renameVersion': {
 		method: 'PATCH',
@@ -345,7 +348,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Sets the correspondent of documents. Runs in the background; tasks.list with the task_id says how it went.',
+			'Sets the correspondent of documents. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.',
 	},
 	'documents.setDocumentType': {
 		method: 'POST',
@@ -353,7 +356,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Sets the type of documents. Runs in the background; tasks.list with the task_id says how it went.',
+			'Sets the type of documents. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.',
 	},
 	'documents.setStoragePath': {
 		method: 'POST',
@@ -361,7 +364,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Sets the storage path of documents. Their files are moved to match. Runs in the background; tasks.list with the task_id says how it went.',
+			'Sets the storage path of documents. Their files are moved to match. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.',
 	},
 	'documents.modifyTags': {
 		method: 'POST',
@@ -369,7 +372,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Puts tags on documents and takes others off. The parents of a tag are put on with it, and its children are taken off with it. Runs in the background; tasks.list with the task_id says how it went.',
+			'Puts tags on documents and takes others off. The parents of a tag are put on with it, and its children are taken off with it. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.',
 	},
 	'documents.setCustomFields': {
 		method: 'POST',
@@ -377,7 +380,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Sets custom fields of documents. A value that is there already is replaced. Runs in the background; tasks.list with the task_id says how it went.',
+			'Sets custom fields of documents. A value that is there already is replaced. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.',
 	},
 	'documents.removeCustomFields': {
 		method: 'POST',
@@ -386,7 +389,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Takes custom fields off documents. Their values are lost. Runs in the background; tasks.list with the task_id says how it went.',
+			'Takes custom fields off documents. Their values are lost. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.',
 	},
 	'documents.setPermissions': {
 		method: 'POST',
@@ -394,7 +397,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sets who owns documents and who may see and change them. The owner is always set; with merge true only documents without one get it. Without merge, users and groups left out of a list that is given lose their access. Runs in the background; tasks.list with the task_id says how it went.',
+			'Sets who owns documents and who may see and change them. The owner is always set; with merge true only documents without one get it, and null changes nothing. Without merge, users and groups left out of a list that is given lose their access. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.',
 	},
 	'documents.runWorkflow': {
 		method: 'POST',
@@ -419,7 +422,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Reorders, turns, splits or leaves out pages of a PDF. The file it had stays as an earlier version or as the source document. Runs in the background; tasks.list with the task_id says how it went.',
+			'Reorders, turns, splits or leaves out pages of a PDF. The file it had stays as an earlier version or as the source document. Workflows of the server may run on it, and they can send email. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.',
 	},
 	'documents.email': {
 		method: 'POST',
@@ -436,7 +439,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Joins documents into a new one. The sources stay; delete them with documents.delete once the task is done. Runs in the background; tasks.list with the task_id says how it went.',
+			'Joins documents into a new one. The sources stay. A file that cannot be opened as a PDF, such as a picture, is left out without a word unless archive_fallback is true: compare the pages of the new document with the sources. Workflows of the server may run on the new document. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.',
 	},
 	'documents.mergeAsVersions': {
 		method: 'POST',
@@ -445,7 +448,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Makes documents into versions of another one. They are no longer documents of their own, and their own title, tags and other details are lost. Runs in the background; tasks.list with the task_id says how it went.',
+			'Makes documents into versions of another one. They are no longer documents of their own, and their own title, tags and other details are lost. Workflows of the server may run on it, and they can send email. Runs in the background; tasks.list with the task_id says how it went.',
 	},
 	'documents.getNextArchiveNumber': {
 		method: 'GET',
@@ -460,7 +463,7 @@ export const routes = {
 		files: ['document'],
 		riskLevel: 'write',
 		description:
-			'Uploads a file as a new document. The reply is the id of the task that reads it: tasks.list with that task_id gives the id of the document. A file that is there already is refused by the task. Workflows of the server may run on it, and they can send email.',
+			'Uploads a file as a new document. The reply is the id of the task that reads it: tasks.list with that task_id gives the id of the document. The same file again makes a second document, unless the server is set to refuse it. Workflows of the server may run on it, and they can send email.',
 	},
 	'documents.removePassword': {
 		method: 'POST',
@@ -468,7 +471,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Makes PDFs that open without a password. The files with the password stay. Runs in the background; tasks.list with the task_id says how it went.',
+			'Makes PDFs that open without a password. The files with the password stay. A file that has no password is skipped without a word. The workflows of the server run for each of these documents, and they can send email. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.',
 	},
 	'documents.reprocess': {
 		method: 'POST',
@@ -477,7 +480,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Reads documents again and replaces their stored text and archived PDF. Text changed by hand is lost. Runs in the background; tasks.list with the task_id says how it went.',
+			'Reads documents again and replaces their stored text and archived PDF. Text changed by hand is lost. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.',
 	},
 	'documents.rotate': {
 		method: 'POST',
@@ -485,7 +488,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Turns every page of documents and saves the result as a new version of each. Runs in the background; tasks.list with the task_id says how it went.',
+			'Turns every page of PDF documents and saves the result as a new version of each. A document that is not a PDF is skipped without a word. The workflows of the server run for each of these documents, and they can send email. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.',
 	},
 	'documents.runZoneOcr': {
 		method: 'POST',
@@ -508,7 +511,8 @@ export const routes = {
 		path: '/groups/',
 		query: ['name__icontains', 'ordering', 'page', 'page_size'],
 		riskLevel: 'read',
-		description: 'Lists the groups with their permissions.',
+		description:
+			'Lists the groups with their permissions. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'groups.create': {
 		method: 'POST',
@@ -551,7 +555,8 @@ export const routes = {
 		path: '/logs/{id}/',
 		query: ['limit'],
 		riskLevel: 'read',
-		description: 'Gives the lines of one log file.',
+		description:
+			'Gives the lines of one log file. Gives 25 at a time unless limit says otherwise.',
 	},
 	'mailAccounts.list': {
 		method: 'GET',
@@ -559,7 +564,7 @@ export const routes = {
 		query: ['page', 'page_size'],
 		riskLevel: 'read',
 		description:
-			'Lists the mailboxes Paperless-ngx reads. Passwords are left out.',
+			'Lists the mailboxes Paperless-ngx reads. Passwords are left out. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'mailAccounts.create': {
 		method: 'POST',
@@ -581,7 +586,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes how a mailbox is reached. Fields left out stay, the password too.',
+			'Changes how a mailbox is reached. Fields left out stay. A change of imap_server, imap_port or imap_security needs the password again, so that a saved one is not sent to another server.',
 	},
 	'mailAccounts.delete': {
 		method: 'DELETE',
@@ -590,7 +595,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a mailbox from Paperless-ngx with its rules. The mail itself stays.',
+			'Deletes a mailbox from Paperless-ngx with its rules. The mail itself stays. Refused while a workflow filters on one of those rules, because without that filter the workflow would run on every new document.',
 	},
 	'mailAccounts.process': {
 		method: 'POST',
@@ -612,7 +617,8 @@ export const routes = {
 		path: '/mail_rules/',
 		query: ['page', 'page_size'],
 		riskLevel: 'read',
-		description: 'Lists the mail rules.',
+		description:
+			'Lists the mail rules. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'mailRules.create': {
 		method: 'POST',
@@ -620,7 +626,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a mail rule. A rule that is on takes in matching mail by itself, and its action marks, moves or deletes that mail in the mailbox. action 1 deletes it.',
+			'Adds a mail rule. A rule that is on takes in matching mail by itself, and its action marks, moves or deletes that mail in the mailbox. action 1 deletes it. A rule without a filter takes every mail. Left out, folder is INBOX and maximum_age 30 days.',
 	},
 	'mailRules.get': {
 		method: 'GET',
@@ -634,7 +640,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a mail rule. Fields left out stay. A rule that is on takes in matching mail by itself, and its action marks, moves or deletes that mail in the mailbox. action 1 deletes it.',
+			'Changes a mail rule. Fields left out stay. A rule that is on takes in matching mail by itself, and its action marks, moves or deletes that mail in the mailbox. action 1 deletes it. A rule without a filter takes every mail. Left out, folder is INBOX and maximum_age 30 days.',
 	},
 	'mailRules.delete': {
 		method: 'DELETE',
@@ -642,20 +648,22 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a mail rule. Documents it brought in stay.',
+		description:
+			'Deletes a mail rule. Documents it brought in stay. Refused while a workflow filters on it, because without that filter the workflow would run on every document.',
 	},
 	'ocrTemplates.list': {
 		method: 'GET',
 		path: '/ocr_templates/',
 		query: ['ordering', 'page', 'page_size'],
 		riskLevel: 'read',
-		description: 'Lists the OCR templates.',
+		description:
+			'Lists the OCR templates. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'ocrTemplates.create': {
 		method: 'POST',
 		path: '/ocr_templates/',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Adds an OCR template. A template that is on writes the values it reads into matching new documents.',
 	},
@@ -702,7 +710,8 @@ export const routes = {
 		path: '/processed_mail/',
 		query: ['ordering', 'page', 'page_size', 'rule', 'status'],
 		riskLevel: 'read',
-		description: 'Lists the mail the rules have handled.',
+		description:
+			'Lists the mail the rules have handled. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'mailRules.getProcessedMail': {
 		method: 'GET',
@@ -731,7 +740,8 @@ export const routes = {
 		path: '/saved_views/',
 		query: ['full_perms', 'ordering', 'page', 'page_size'],
 		riskLevel: 'read',
-		description: 'Lists the saved views.',
+		description:
+			'Lists the saved views. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'savedViews.create': {
 		method: 'POST',
@@ -777,7 +787,7 @@ export const routes = {
 		query: ['limit', 'term'],
 		riskLevel: 'read',
 		description:
-			'Gives words from the documents that start with these letters.',
+			'Gives words from the documents that start with these letters. Gives 25 at a time unless limit says otherwise.',
 	},
 	'shareLinks.listBundles': {
 		method: 'GET',
@@ -793,7 +803,8 @@ export const routes = {
 			'status',
 		],
 		riskLevel: 'read',
-		description: 'Lists the public links to several documents in one zip file.',
+		description:
+			'Lists the public links to several documents in one zip file. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'shareLinks.createBundle': {
 		method: 'POST',
@@ -801,7 +812,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a public link to several documents in one zip file. Anyone with the link can get them without signing in, for ever when expiration_days is left out. The file is made in the background.',
+			'Makes a public link to several documents in one zip file. Anyone with the link can get them without signing in, for ever when expiration_days is null. The file is made in the background.',
 	},
 	'shareLinks.getBundle': {
 		method: 'GET',
@@ -840,7 +851,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Lists the public links to single documents. The slug is the last part of the link: server address, /share/, slug.',
+			'Lists the public links to single documents. The slug is the last part of the link: server address, /share/, slug. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'shareLinks.create': {
 		method: 'POST',
@@ -848,7 +859,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a public link to a document. Anyone with the link can open the file without signing in, for ever when expiration is left out.',
+			'Makes a public link to a document. Anyone with the link can open the file without signing in, for ever when expiration is null.',
 	},
 	'shareLinks.get': {
 		method: 'GET',
@@ -892,7 +903,8 @@ export const routes = {
 		],
 		comma: ['id__in'],
 		riskLevel: 'read',
-		description: 'Lists the storage paths.',
+		description:
+			'Lists the storage paths. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'storagePaths.create': {
 		method: 'POST',
@@ -914,7 +926,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a storage path. Fields left out stay. A new path moves the files of every document that has it.',
+			'Changes a storage path. Fields left out stay. A new path moves the files of every document that has it. The workflows of the server run for each of these documents, and they can send email.',
 	},
 	'storagePaths.delete': {
 		method: 'DELETE',
@@ -923,7 +935,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a storage path. Documents of it stay, and their files are moved.',
+			'Deletes a storage path. Documents of it stay, and their files are moved. The workflows of the server run for each of these documents, and they can send email. Refused while a workflow filters on it, because without that filter the workflow would run on every document.',
 	},
 	'storagePaths.test': {
 		method: 'POST',
@@ -947,7 +959,8 @@ export const routes = {
 		],
 		comma: ['id__in'],
 		riskLevel: 'read',
-		description: 'Lists the tags.',
+		description:
+			'Lists the tags. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'tags.create': {
 		method: 'POST',
@@ -955,7 +968,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Adds a tag. A tag with a match is put on new documents by itself. A tag under another one brings its parent along.',
+			'Adds a tag. A tag with a match is put on new documents by itself. match without matching_algorithm means any one of its words, in upper or lower case. A tag under another one brings its parent along.',
 	},
 	'tags.get': {
 		method: 'GET',
@@ -970,7 +983,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a tag. Fields left out stay. A tag with a match is put on new documents by itself. A tag under another one brings its parent along.',
+			'Changes a tag. Fields left out stay. A tag with a match is put on new documents by itself. match without matching_algorithm means any one of its words, in upper or lower case. A tag under another one brings its parent along.',
+	},
+	'tags.setParent': {
+		method: 'PATCH',
+		path: '/tags/{id}/',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Puts a tag under another one, or on its own with null. Every document that has the tag gets the new parent and the tags above it too. The workflows of the server run for each of these documents, and they can send email.',
 	},
 	'tags.delete': {
 		method: 'DELETE',
@@ -979,7 +1000,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a tag. Every document loses the tag, and the tags under it are deleted too.',
+			'Deletes a tag. Every document loses the tag, and the tags under it are deleted too. Refused while a workflow filters on it, because without that filter the workflow would run on every document.',
 	},
 	'tasks.list': {
 		method: 'GET',
@@ -1002,7 +1023,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Lists background tasks, newest first. An upload or change is found by its task_id, and result_data holds the document or the reason it failed.',
+			'Lists background tasks, newest first. An upload or change is found by its task_id, and result_data holds the document or the reason it failed. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'tasks.get': {
 		method: 'GET',
@@ -1027,7 +1048,6 @@ export const routes = {
 			'date_created_before',
 			'is_complete',
 			'name',
-			'ordering',
 			'owner',
 			'result',
 			'status',
@@ -1061,7 +1081,6 @@ export const routes = {
 			'days',
 			'is_complete',
 			'name',
-			'ordering',
 			'owner',
 			'result',
 			'status',
@@ -1076,7 +1095,8 @@ export const routes = {
 		path: '/trash/',
 		query: ['page', 'page_size'],
 		riskLevel: 'read',
-		description: 'Lists the documents in the trash.',
+		description:
+			'Lists the documents in the trash. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'trash.restore': {
 		method: 'POST',
@@ -1091,7 +1111,8 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes documents in the trash for good, with their files.',
+		description:
+			'Deletes documents in the trash for good, with their files. The server also says OK when it skipped one or failed, so check with trash.list.',
 	},
 	'trash.empty': {
 		method: 'POST',
@@ -1100,14 +1121,15 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes every document in the trash for good, with its files, as far as this user may.',
+			'Deletes every document in the trash for good, with its files, as far as this user may. The server also says OK when that failed, so check with trash.list.',
 	},
 	'users.list': {
 		method: 'GET',
 		path: '/users/',
 		query: ['ordering', 'page', 'page_size', 'username__icontains'],
 		riskLevel: 'read',
-		description: 'Lists the users.',
+		description:
+			'Lists the users. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'users.create': {
 		method: 'POST',
@@ -1146,7 +1168,8 @@ export const routes = {
 		query: ['enabled', 'id__in', 'page', 'page_size', 'trigger_type'],
 		comma: ['id__in'],
 		riskLevel: 'read',
-		description: 'Lists the workflows.',
+		description:
+			'Lists the workflows. Gives 25 at a time unless page_size says otherwise.',
 	},
 	'workflows.create': {
 		method: 'POST',
@@ -1154,7 +1177,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a workflow. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses.',
+			'Adds a workflow. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses. A trigger without a filter takes every document, and a scheduled one also those already in the archive. Email and trash actions behind such a trigger are refused here.',
 	},
 	'workflows.get': {
 		method: 'GET',
@@ -1168,7 +1191,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a workflow. Fields left out stay. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses. triggers and actions replace all the ones it has.',
+			'Changes a workflow. Fields left out stay. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses. A trigger without a filter takes every document, and a scheduled one also those already in the archive. Email and trash actions behind such a trigger are refused here. triggers and actions replace all the ones it has.',
 	},
 	'workflows.delete': {
 		method: 'DELETE',

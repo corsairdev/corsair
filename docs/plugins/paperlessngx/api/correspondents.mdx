@@ -13,7 +13,7 @@ Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which list
 
 `correspondents.create`
 
-Adds a correspondent. With a match, new documents get it by themselves.
+Adds a correspondent. With a match, new documents get it by themselves. match without matching_algorithm means any one of its words, in upper or lower case.
 
 **Risk:** `write`
 
@@ -74,19 +74,19 @@ await corsair.paperlessngx.api.correspondents.create({ name: 'Example' });
 
 `correspondents.delete`
 
-Deletes a correspondent. Documents of it stay without a correspondent.
+Deletes a correspondent. Documents of it stay without a correspondent. Refused while a workflow filters on it, because without that filter the workflow would run on every document.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.correspondents.delete({ id: 25 });
+await corsair.paperlessngx.api.correspondents.delete({ id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the correspondent |
+| `id` | `number \| string` | Yes | Id of the correspondent |
 
 
 
@@ -111,7 +111,7 @@ await corsair.paperlessngx.api.correspondents.get({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the correspondent |
+| `id` | `number \| string` | Yes | Id of the correspondent |
 | `full_perms` | `boolean` | No | Also give who may see and change the record |
 
 
@@ -158,7 +158,7 @@ await corsair.paperlessngx.api.correspondents.get({ id: 25 });
 
 `correspondents.list`
 
-Lists the correspondents.
+Lists the correspondents. Gives 25 at a time unless page_size says otherwise.
 
 **Risk:** `read`
 
@@ -173,9 +173,9 @@ await corsair.paperlessngx.api.correspondents.list({});
 | `full_perms` | `boolean` | No | Also give who may see and change the record |
 | `id__in` | `(number \| string)[]` | No | Only these ids |
 | `name__icontains` | `string` | No | Part of the name, in any case |
-| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `ordering` | `string` | No | Sort by name, matching_algorithm, match, document_count, last_correspondence. Put - in front for the other way round |
 | `page` | `number` | No | Page number, from 1 |
-| `page_size` | `number` | No | Records on one page |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
 
 
 
@@ -226,19 +226,19 @@ await corsair.paperlessngx.api.correspondents.list({});
 
 `correspondents.update`
 
-Changes a correspondent. Fields left out stay. With a match, new documents get it by themselves.
+Changes a correspondent. Fields left out stay. With a match, new documents get it by themselves. match without matching_algorithm means any one of its words, in upper or lower case.
 
 **Risk:** `write`
 
 ```ts
-await corsair.paperlessngx.api.correspondents.update({ id: 25, name: 'Example' });
+await corsair.paperlessngx.api.correspondents.update({ id: 999000025, name: 'Example' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the correspondent |
+| `id` | `number \| string` | Yes | Id of the correspondent |
 | `name` | `string` | No | Name |
 | `match` | `string` | No | What new documents have to contain to get it by themselves, read as matching_algorithm says |
 | `matching_algorithm` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | 0 None, 1 Any word, 2 All words, 3 Exact match, 4 Regular expression, 5 Fuzzy word, 6 Automatic |

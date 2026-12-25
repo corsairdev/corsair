@@ -5,9 +5,14 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+/** The server counts its records from 1. A number is taken as text too, so an id from a reply works as it is. */
+const whole = z.union([
+	z.number().int().min(1),
+	z.string().regex(/^[1-9]\d{0,14}$/),
+]);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -18,12 +23,6 @@ const flag = z.union([z.boolean(), z.number(), z.string()]);
 const open = z.json();
 // Named values that differ per account.
 const map = z.record(z.string(), z.json());
-
-/** The server skips a filter it cannot read and then gives everything, so only whole numbers pass. */
-const whole = z.union([
-	z.number().int().min(1),
-	z.string().regex(/^[1-9]\d*$/),
-]);
 
 const ACCESS = [
 	'view_users',
@@ -184,7 +183,7 @@ const savedViewFilterRuleRequestInput = z.strictObject({
 	value: z.string().max(255).nullable().optional(),
 });
 const workflowTriggerRequestInput = z.strictObject({
-	id: id
+	id: whole
 		.nullable()
 		.optional()
 		.describe('Not used: every change makes the parts of a workflow anew'),
@@ -210,7 +209,7 @@ const workflowTriggerRequestInput = z.strictObject({
 		.describe(
 			'Only files with this name. A star stands for any text, as in *.pdf',
 		),
-	filter_mailrule: z.number().int().nullable().optional(),
+	filter_mailrule: whole.nullable().optional(),
 	matching_algorithm: z
 		.literal([0, 1, 2, 3, 4, 5])
 		.optional()
@@ -228,23 +227,23 @@ const workflowTriggerRequestInput = z.strictObject({
 		.boolean()
 		.optional()
 		.describe('true ignores upper and lower case'),
-	filter_has_tags: z.array(z.number().int()).optional(),
-	filter_has_all_tags: z.array(z.number().int()).optional(),
-	filter_has_not_tags: z.array(z.number().int()).optional(),
+	filter_has_tags: z.array(whole).optional(),
+	filter_has_all_tags: z.array(whole).optional(),
+	filter_has_not_tags: z.array(whole).optional(),
 	filter_custom_field_query: z
 		.string()
 		.nullable()
 		.optional()
 		.describe('JSON-encoded custom field query expression.'),
-	filter_has_any_correspondents: z.array(z.number().int()).optional(),
-	filter_has_not_correspondents: z.array(z.number().int()).optional(),
-	filter_has_any_document_types: z.array(z.number().int()).optional(),
-	filter_has_not_document_types: z.array(z.number().int()).optional(),
-	filter_has_any_storage_paths: z.array(z.number().int()).optional(),
-	filter_has_not_storage_paths: z.array(z.number().int()).optional(),
-	filter_has_correspondent: z.number().int().nullable().optional(),
-	filter_has_document_type: z.number().int().nullable().optional(),
-	filter_has_storage_path: z.number().int().nullable().optional(),
+	filter_has_any_correspondents: z.array(whole).optional(),
+	filter_has_not_correspondents: z.array(whole).optional(),
+	filter_has_any_document_types: z.array(whole).optional(),
+	filter_has_not_document_types: z.array(whole).optional(),
+	filter_has_any_storage_paths: z.array(whole).optional(),
+	filter_has_not_storage_paths: z.array(whole).optional(),
+	filter_has_correspondent: whole.nullable().optional(),
+	filter_has_document_type: whole.nullable().optional(),
+	filter_has_storage_path: whole.nullable().optional(),
 	schedule_offset_days: z
 		.number()
 		.int()
@@ -264,10 +263,10 @@ const workflowTriggerRequestInput = z.strictObject({
 		.enum(['added', 'created', 'modified', 'custom_field'])
 		.optional()
 		.describe('The field to check for a schedule trigger.'),
-	schedule_date_custom_field: z.number().int().nullable().optional(),
+	schedule_date_custom_field: whole.nullable().optional(),
 });
 const workflowActionEmailRequestInput = z.strictObject({
-	id: id
+	id: whole
 		.nullable()
 		.optional()
 		.describe('Not used: every change makes the parts of a workflow anew'),
@@ -291,7 +290,7 @@ const workflowActionEmailRequestInput = z.strictObject({
 	include_document: z.boolean().optional(),
 });
 const workflowActionWebhookRequestInput = z.strictObject({
-	id: id
+	id: whole
 		.nullable()
 		.optional()
 		.describe('Not used: every change makes the parts of a workflow anew'),
@@ -320,7 +319,7 @@ const workflowActionWebhookRequestInput = z.strictObject({
 	include_document: z.boolean().optional(),
 });
 const workflowActionRequestInput = z.strictObject({
-	id: id
+	id: whole
 		.nullable()
 		.optional()
 		.describe('Not used: every change makes the parts of a workflow anew'),
@@ -337,38 +336,44 @@ const workflowActionRequestInput = z.strictObject({
 		.describe(
 			'Assign a document title, must be a Jinja2 template, see documentation.',
 		),
-	assign_tags: z.array(z.number().int()).optional(),
-	assign_correspondent: z.number().int().nullable().optional(),
-	assign_document_type: z.number().int().nullable().optional(),
-	assign_storage_path: z.number().int().nullable().optional(),
-	assign_owner: z.number().int().nullable().optional(),
-	assign_view_users: z.array(z.number().int()).optional(),
-	assign_view_groups: z.array(z.number().int()).optional(),
-	assign_change_users: z.array(z.number().int()).optional(),
-	assign_change_groups: z.array(z.number().int()).optional(),
-	assign_custom_fields: z.array(z.number().int()).optional(),
+	assign_tags: z.array(whole).optional().describe('Tags to put on'),
+	assign_correspondent: whole
+		.nullable()
+		.optional()
+		.describe('Correspondent to set'),
+	assign_document_type: whole
+		.nullable()
+		.optional()
+		.describe('Document type to set'),
+	assign_storage_path: whole.nullable().optional(),
+	assign_owner: whole.nullable().optional(),
+	assign_view_users: z.array(whole).optional(),
+	assign_view_groups: z.array(whole).optional(),
+	assign_change_users: z.array(whole).optional(),
+	assign_change_groups: z.array(whole).optional(),
+	assign_custom_fields: z.array(whole).optional(),
 	assign_custom_fields_values: z
 		.record(z.string(), z.json())
 		.nullable()
 		.optional()
 		.describe('Values for assign_custom_fields, by the id of the field'),
 	remove_all_tags: z.boolean().optional(),
-	remove_tags: z.array(z.number().int()).optional(),
+	remove_tags: z.array(whole).optional(),
 	remove_all_correspondents: z.boolean().optional(),
-	remove_correspondents: z.array(z.number().int()).optional(),
+	remove_correspondents: z.array(whole).optional(),
 	remove_all_document_types: z.boolean().optional(),
-	remove_document_types: z.array(z.number().int()).optional(),
+	remove_document_types: z.array(whole).optional(),
 	remove_all_storage_paths: z.boolean().optional(),
-	remove_storage_paths: z.array(z.number().int()).optional(),
-	remove_custom_fields: z.array(z.number().int()).optional(),
+	remove_storage_paths: z.array(whole).optional(),
+	remove_custom_fields: z.array(whole).optional(),
 	remove_all_custom_fields: z.boolean().optional(),
 	remove_all_owners: z.boolean().optional(),
-	remove_owners: z.array(z.number().int()).optional(),
+	remove_owners: z.array(whole).optional(),
 	remove_all_permissions: z.boolean().optional(),
-	remove_view_users: z.array(z.number().int()).optional(),
-	remove_view_groups: z.array(z.number().int()).optional(),
-	remove_change_users: z.array(z.number().int()).optional(),
-	remove_change_groups: z.array(z.number().int()).optional(),
+	remove_view_users: z.array(whole).optional(),
+	remove_view_groups: z.array(whole).optional(),
+	remove_change_users: z.array(whole).optional(),
+	remove_change_groups: z.array(whole).optional(),
 	email: workflowActionEmailRequestInput.nullable().optional(),
 	webhook: workflowActionWebhookRequestInput.nullable().optional(),
 	passwords: z
@@ -735,7 +740,9 @@ const tagReply = z.looseObject({
 	owner: count.nullish(),
 	user_can_change: flag.nullish(),
 	parent: count.nullish(),
-	children: z.array(count).nullish(),
+	children: z
+		.array(z.looseObject({ id: id.nullish(), name: text.nullish() }))
+		.nullish(),
 });
 const storagePathReply = z.looseObject({
 	id: id.nullish(),
@@ -984,30 +991,30 @@ export const paperlessngxEndpointInputSchemas = {
 			object_type: z
 				.enum(['tags', 'correspondents', 'document_types', 'storage_paths'])
 				.describe('Kind of record'),
-			objects: z.array(id).min(1).describe('Ids of the records'),
-			owner: id
+			objects: z.array(whole).min(1).describe('Ids of the records'),
+			owner: whole
 				.nullable()
 				.optional()
 				.describe(
-					'User who owns it. null leaves it without an owner, and then every user of the server can see it. Left out, the owner stays',
+					'User who owns it. null leaves it without an owner, and then every user of the server can see it; with merge true null changes nothing. Left out, the owner stays',
 				),
 			view_users: z
-				.array(id)
+				.array(whole)
 				.min(0)
 				.optional()
 				.describe('Users who may see it'),
 			view_groups: z
-				.array(id)
+				.array(whole)
 				.min(0)
 				.optional()
 				.describe('Groups that may see it'),
 			change_users: z
-				.array(id)
+				.array(whole)
 				.min(0)
 				.optional()
 				.describe('Users who may change it'),
 			change_groups: z
-				.array(id)
+				.array(whole)
 				.min(0)
 				.optional()
 				.describe('Groups that may change it'),
@@ -1035,10 +1042,12 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Part of the name, in any case'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(
+				/^-?(name|matching_algorithm|match|document_count|last_correspondence)$/,
+			)
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
+				'Sort by name, matching_algorithm, match, document_count, last_correspondence. Put - in front for the other way round',
 			),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
@@ -1046,7 +1055,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'correspondents.create': z.strictObject({
 		name: z.string().min(1).max(128).describe('Name'),
@@ -1069,7 +1078,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('true ignores upper and lower case'),
 	}),
 	'correspondents.get': z.strictObject({
-		id: segment.describe('Id of the correspondent'),
+		id: whole.describe('Id of the correspondent'),
 		full_perms: z
 			.boolean()
 			.optional()
@@ -1077,7 +1086,7 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'correspondents.update': z
 		.strictObject({
-			id: segment.describe('Id of the correspondent'),
+			id: whole.describe('Id of the correspondent'),
 			name: z.string().min(1).max(128).optional().describe('Name'),
 			match: z
 				.string()
@@ -1103,7 +1112,7 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'correspondents.delete': z.strictObject({
-		id: segment.describe('Id of the correspondent'),
+		id: whole.describe('Id of the correspondent'),
 	}),
 	'customFields.list': z.strictObject({
 		id__in: z.array(whole).min(1).optional().describe('Only these ids'),
@@ -1114,10 +1123,10 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Part of the name, in any case'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(id|name|data_type)$/)
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
+				'Sort by id, name, data_type. Put - in front for the other way round',
 			),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
@@ -1125,7 +1134,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'customFields.create': z
 		.strictObject({
@@ -1166,11 +1175,11 @@ export const paperlessngxEndpointInputSchemas = {
 			'default_currency is for a monetary field',
 		),
 	'customFields.get': z.strictObject({
-		id: segment.describe('Id of the custom field'),
+		id: whole.describe('Id of the custom field'),
 	}),
 	'customFields.update': z
 		.strictObject({
-			id: segment.describe('Id of the custom field'),
+			id: whole.describe('Id of the custom field'),
 			name: z.string().min(1).max(128).optional().describe('Name'),
 			select_options: z
 				.array(
@@ -1198,7 +1207,7 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'customFields.delete': z.strictObject({
-		id: segment.describe('Id of the custom field'),
+		id: whole.describe('Id of the custom field'),
 	}),
 	'documentTypes.list': z.strictObject({
 		full_perms: z
@@ -1213,10 +1222,10 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Part of the name, in any case'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(name|matching_algorithm|match|document_count)$/)
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
+				'Sort by name, matching_algorithm, match, document_count. Put - in front for the other way round',
 			),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
@@ -1224,7 +1233,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'documentTypes.create': z.strictObject({
 		name: z.string().min(1).max(128).describe('Name'),
@@ -1247,7 +1256,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('true ignores upper and lower case'),
 	}),
 	'documentTypes.get': z.strictObject({
-		id: segment.describe('Id of the document type'),
+		id: whole.describe('Id of the document type'),
 		full_perms: z
 			.boolean()
 			.optional()
@@ -1255,7 +1264,7 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documentTypes.update': z
 		.strictObject({
-			id: segment.describe('Id of the document type'),
+			id: whole.describe('Id of the document type'),
 			name: z.string().min(1).max(128).optional().describe('Name'),
 			match: z
 				.string()
@@ -1281,7 +1290,7 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'documentTypes.delete': z.strictObject({
-		id: segment.describe('Id of the document type'),
+		id: whole.describe('Id of the document type'),
 	}),
 	'documents.search': z
 		.strictObject({
@@ -1353,7 +1362,11 @@ export const paperlessngxEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('false for documents without a tag'),
-			mime_type: z.string().min(1).optional(),
+			mime_type: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('Kind of file, such as application/pdf'),
 			modified__date__gte: z.iso
 				.date()
 				.optional()
@@ -1364,10 +1377,12 @@ export const paperlessngxEndpointInputSchemas = {
 				.describe('Changed on or before this day'),
 			ordering: z
 				.string()
-				.min(1)
+				.regex(
+					/^-?(id|title|correspondent__name|document_type__name|storage_path__name|created|modified|added|archive_serial_number|num_notes|owner|page_count|score|custom_field_[1-9]\d{0,14})$/,
+				)
 				.optional()
 				.describe(
-					'Field to sort by, with - in front for the other way round, such as -created',
+					'Sort by id, title, correspondent__name, document_type__name, storage_path__name, created, modified, added, archive_serial_number, num_notes, owner, page_count, score or custom_field_ with the id of a field. Put - in front for the other way round. score is how well the words match',
 				),
 			owner__id__in: z
 				.array(whole)
@@ -1380,7 +1395,7 @@ export const paperlessngxEndpointInputSchemas = {
 				.int()
 				.min(1)
 				.optional()
-				.describe('Records on one page'),
+				.describe('Records on one page. Left out, 25'),
 			query: z
 				.string()
 				.min(1)
@@ -1414,7 +1429,7 @@ export const paperlessngxEndpointInputSchemas = {
 				.optional()
 				.describe('Words in the title or the text'),
 			title_search: z.string().min(1).optional().describe('Words in the title'),
-			more_like_id: id.optional().describe('Documents like this one'),
+			more_like_id: whole.optional().describe('Documents like this one'),
 			truncate_content: z
 				.boolean()
 				.optional()
@@ -1433,7 +1448,7 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give only one of text, title_search, query and more_like_id',
 		),
 	'documents.get': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 		fields: z
 			.array(z.string())
 			.min(1)
@@ -1446,17 +1461,17 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.update': z
 		.strictObject({
-			id: segment.describe('Id of the document'),
+			id: whole.describe('Id of the document'),
 			title: z.string().min(1).max(128).optional().describe('Title'),
-			correspondent: id
+			correspondent: whole
 				.nullable()
 				.optional()
 				.describe('Correspondent, or null for none'),
-			document_type: id
+			document_type: whole
 				.nullable()
 				.optional()
 				.describe('Document type, or null for none'),
-			storage_path: id
+			storage_path: whole
 				.nullable()
 				.optional()
 				.describe(
@@ -1481,27 +1496,32 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'documents.setContent': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 		content: z.string().describe('The whole new text'),
 	}),
 	'documents.getAiSuggestions': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 	}),
 	'documents.download': z.strictObject({
-		id: segment.describe('Id of the document'),
-		original: z.boolean().optional(),
+		id: whole.describe('Id of the document'),
+		original: z
+			.boolean()
+			.optional()
+			.describe(
+				'true gives the file as it was added. Left out, the archived PDF, where there is one',
+			),
 	}),
 	'documents.listHistory': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 	}),
 	'documents.getMetadata': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 	}),
 	'documents.listNotes': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 	}),
 	'documents.addNote': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 		note: z.string().min(1).describe('The note'),
 		format: z
 			.enum(['plain', 'markdown'])
@@ -1509,26 +1529,26 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('How the note is shown'),
 	}),
 	'documents.deleteNote': z.strictObject({
-		document_id: segment.describe('Id of the document'),
-		id: id.describe('Id of the note, from documents.listNotes'),
+		document_id: whole.describe('Id of the document'),
+		id: whole.describe('Id of the note, from documents.listNotes'),
 	}),
 	'documents.preview': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 	}),
 	'documents.getRoot': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 	}),
 	'documents.listShareLinks': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 	}),
 	'documents.getSuggestions': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 	}),
 	'documents.getThumbnail': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 	}),
 	'documents.addVersion': z.strictObject({
-		id: segment.describe('Id of the document'),
+		id: whole.describe('Id of the document'),
 		document: FileInputSchema.describe('The new file'),
 		version_label: z
 			.string()
@@ -1537,20 +1557,20 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Name of the version'),
 	}),
 	'documents.renameVersion': z.strictObject({
-		id: segment.describe('Id of the document'),
-		version_id: segment.describe('Id of the version, from documents.get'),
+		id: whole.describe('Id of the document'),
+		version_id: whole.describe('Id of the version, from documents.get'),
 		version_label: z
 			.string()
 			.max(64)
 			.describe('Name of the version. Empty text removes it'),
 	}),
 	'documents.deleteVersion': z.strictObject({
-		id: segment.describe('Id of the document'),
-		version_id: segment.describe('Id of the version, from documents.get'),
+		id: whole.describe('Id of the document'),
+		version_id: whole.describe('Id of the version, from documents.get'),
 	}),
 	'documents.downloadMany': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
 		content: z
@@ -1568,33 +1588,37 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.setCorrespondent': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
-		correspondent: id.nullable().describe('Correspondent, or null for none'),
+		correspondent: whole.nullable().describe('Correspondent, or null for none'),
 	}),
 	'documents.setDocumentType': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
-		document_type: id.nullable().describe('Document type, or null for none'),
+		document_type: whole.nullable().describe('Document type, or null for none'),
 	}),
 	'documents.setStoragePath': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
-		storage_path: id.nullable().describe('Storage path, or null for none'),
+		storage_path: whole.nullable().describe('Storage path, or null for none'),
 	}),
 	'documents.modifyTags': z
 		.strictObject({
 			documents: z
-				.array(id)
+				.array(whole)
 				.min(1)
 				.describe('Ids of the documents, from documents.search'),
-			add_tags: z.array(id).min(1).optional().describe('Tags to put on'),
-			remove_tags: z.array(id).min(1).optional().describe('Tags to take off'),
+			add_tags: z.array(whole).min(1).optional().describe('Tags to put on'),
+			remove_tags: z
+				.array(whole)
+				.min(1)
+				.optional()
+				.describe('Tags to take off'),
 		})
 		.refine(
 			({ add_tags, remove_tags }) => add_tags || remove_tags,
@@ -1602,13 +1626,13 @@ export const paperlessngxEndpointInputSchemas = {
 		),
 	'documents.setCustomFields': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
 		fields: z
 			.array(
 				z.strictObject({
-					field: id.describe('Custom field, from customFields.list'),
+					field: whole.describe('Custom field, from customFields.list'),
 					value: z
 						.json()
 						.describe(
@@ -1621,39 +1645,39 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.removeCustomFields': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
-		fields: z.array(id).min(1).describe('Custom fields to take off'),
+		fields: z.array(whole).min(1).describe('Custom fields to take off'),
 	}),
 	'documents.setPermissions': z
 		.strictObject({
 			documents: z
-				.array(id)
+				.array(whole)
 				.min(1)
 				.describe('Ids of the documents, from documents.search'),
-			owner: id
+			owner: whole
 				.nullable()
 				.describe(
 					'User who owns it. null leaves it without an owner, and then every user of the server can see it',
 				),
 			view_users: z
-				.array(id)
+				.array(whole)
 				.min(0)
 				.optional()
 				.describe('Users who may see it'),
 			view_groups: z
-				.array(id)
+				.array(whole)
 				.min(0)
 				.optional()
 				.describe('Groups that may see it'),
 			change_users: z
-				.array(id)
+				.array(whole)
 				.min(0)
 				.optional()
 				.describe('Users who may change it'),
 			change_groups: z
-				.array(id)
+				.array(whole)
 				.min(0)
 				.optional()
 				.describe('Groups that may change it'),
@@ -1670,10 +1694,10 @@ export const paperlessngxEndpointInputSchemas = {
 		),
 	'documents.runWorkflow': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
-		workflow: id.describe(
+		workflow: whole.describe(
 			'Workflow with a manual trigger, from workflows.list',
 		),
 		filter_documents: z
@@ -1685,12 +1709,16 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.delete': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
 	}),
 	'documents.editPdf': z.strictObject({
-		documents: z.array(id).min(1).max(1).describe('The one document to edit'),
+		documents: z
+			.array(whole)
+			.min(1)
+			.max(1)
+			.describe('The one document to edit'),
 		operations: z
 			.array(
 				z.strictObject({
@@ -1727,7 +1755,7 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.email': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
 		addresses: z.array(z.email()).min(1).describe('Who gets it'),
@@ -1740,10 +1768,10 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.merge': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(2)
 			.describe('Documents in the order of the new file, at least two'),
-		metadata_document_id: id
+		metadata_document_id: whole
 			.nullable()
 			.optional()
 			.describe(
@@ -1753,7 +1781,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'true uses the archived PDF of a file that is not a PDF or image',
+				'true uses the archived PDF of a file that is not a PDF itself, such as a picture. Left out, that file is not in the result',
 			),
 		source_mode: z
 			.enum(['latest_version', 'explicit_selection'])
@@ -1764,10 +1792,10 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.mergeAsVersions': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(2)
 			.describe('Documents to join, the root one included'),
-		root_document_id: id.describe(
+		root_document_id: whole.describe(
 			'Document that stays and gets the others as versions',
 		),
 		version_label: z
@@ -1786,10 +1814,10 @@ export const paperlessngxEndpointInputSchemas = {
 			.optional()
 			.describe('Title. Left out, the file name is used'),
 		created: z.iso.date().optional().describe('Date of the document'),
-		correspondent: id.optional().describe('Correspondent'),
-		document_type: id.optional().describe('Document type'),
-		storage_path: id.optional().describe('Storage path'),
-		tags: z.array(id).min(1).optional().describe('Tags'),
+		correspondent: whole.optional().describe('Correspondent'),
+		document_type: whole.optional().describe('Document type'),
+		storage_path: whole.optional().describe('Storage path'),
+		tags: z.array(whole).min(1).optional().describe('Tags'),
 		archive_serial_number: z
 			.number()
 			.int()
@@ -1799,7 +1827,7 @@ export const paperlessngxEndpointInputSchemas = {
 		fields: z
 			.array(
 				z.strictObject({
-					field: id.describe('Custom field'),
+					field: whole.describe('Custom field'),
 					value: z
 						.json()
 						.describe('The value, as in documents.setCustomFields'),
@@ -1811,7 +1839,7 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.removePassword': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
 		password: z.string().min(1).describe('Password of the PDF'),
@@ -1834,7 +1862,7 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.reprocess': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
 		remote_ocr: z
@@ -1846,7 +1874,7 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.rotate': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
 		degrees: z.literal([90, 180, 270]).describe('Degrees clockwise'),
@@ -1859,17 +1887,17 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'documents.runZoneOcr': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
-		template: id
+		template: whole
 			.nullable()
 			.optional()
 			.describe('OCR template, or leave it out for every one that matches'),
 	}),
 	'documents.countSelection': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the documents, from documents.search'),
 	}),
@@ -1881,18 +1909,16 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Part of the name, in any case'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(name)$/)
 			.optional()
-			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
-			),
+			.describe('Sort by name. Put - in front for the other way round'),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
 			.number()
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'groups.create': z.strictObject({
 		name: z.string().min(1).max(150).describe('Name'),
@@ -1903,10 +1929,10 @@ export const paperlessngxEndpointInputSchemas = {
 				'Every permission of the group, such as view_document. groups.get shows the names',
 			),
 	}),
-	'groups.get': z.strictObject({ id: segment.describe('Id of the group') }),
+	'groups.get': z.strictObject({ id: whole.describe('Id of the group') }),
 	'groups.update': z
 		.strictObject({
-			id: segment.describe('Id of the group'),
+			id: whole.describe('Id of the group'),
 			name: z.string().min(1).max(150).optional().describe('Name'),
 			permissions: z
 				.array(z.string())
@@ -1921,7 +1947,7 @@ export const paperlessngxEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'groups.delete': z.strictObject({ id: segment.describe('Id of the group') }),
+	'groups.delete': z.strictObject({ id: whole.describe('Id of the group') }),
 	'system.listLogs': z.strictObject({}),
 	'system.getLog': z.strictObject({
 		id: segment.describe('Name of the log, from system.listLogs'),
@@ -1939,7 +1965,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'mailAccounts.create': z.strictObject({
 		name: z.string().min(1).max(256).describe('Name'),
@@ -1972,11 +1998,11 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('true when the password is an access token'),
 	}),
 	'mailAccounts.get': z.strictObject({
-		id: segment.describe('Id of the mail account'),
+		id: whole.describe('Id of the mail account'),
 	}),
 	'mailAccounts.update': z
 		.strictObject({
-			id: segment.describe('Id of the mail account'),
+			id: whole.describe('Id of the mail account'),
 			name: z.string().min(1).max(256).optional().describe('Name'),
 			imap_server: z
 				.string()
@@ -2017,12 +2043,20 @@ export const paperlessngxEndpointInputSchemas = {
 			({ id: _, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.password !== undefined ||
+				[value.imap_server, value.imap_port, value.imap_security].every(
+					(one) => one === undefined,
+				),
+			'Give the password again: the saved one would go to another server or connection',
 		),
 	'mailAccounts.delete': z.strictObject({
-		id: segment.describe('Id of the mail account'),
+		id: whole.describe('Id of the mail account'),
 	}),
 	'mailAccounts.process': z.strictObject({
-		id: segment.describe('Id of the mail account'),
+		id: whole.describe('Id of the mail account'),
 	}),
 	'mailAccounts.test': z.strictObject({
 		name: z.string().min(1).max(256).describe('Name'),
@@ -2061,12 +2095,12 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'mailRules.create': z.strictObject({
 		name: z.string().min(1).max(256).describe('Name'),
-		account: z.number().int().describe('Mailbox, from mailAccounts.list'),
-		enabled: z.boolean().optional().describe('false keeps it without using it'),
+		account: whole.describe('Mailbox, from mailAccounts.list'),
+		enabled: z.boolean().describe('false keeps it without using it'),
 		folder: z
 			.string()
 			.min(1)
@@ -2123,7 +2157,6 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Specified in days.'),
 		action: z
 			.literal([1, 2, 3, 4, 5])
-			.optional()
 			.describe(
 				"1 Delete, 2 Move to specified folder, 3 Mark as read, don't process read mails, 4 Flag the mail, don't process flagged mails, 5 Tag the mail with specified tag, don't process tagged mails",
 			),
@@ -2138,15 +2171,21 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe(
 				'1 Use subject as title, 2 Use attachment filename as title, 3 Do not assign title from rule',
 			),
-		assign_tags: z.array(z.number().int()).optional(),
+		assign_tags: z.array(whole).optional().describe('Tags to put on'),
 		assign_correspondent_from: z
 			.literal([1, 2, 3, 4])
 			.optional()
 			.describe(
 				'1 Do not assign a correspondent, 2 Use mail address, 3 Use name (or mail address if not available), 4 Use correspondent selected below',
 			),
-		assign_correspondent: z.number().int().nullable().optional(),
-		assign_document_type: z.number().int().nullable().optional(),
+		assign_correspondent: whole
+			.nullable()
+			.optional()
+			.describe('Correspondent to set'),
+		assign_document_type: whole
+			.nullable()
+			.optional()
+			.describe('Document type to set'),
 		assign_owner_from_rule: z
 			.boolean()
 			.optional()
@@ -2178,17 +2217,13 @@ export const paperlessngxEndpointInputSchemas = {
 			),
 	}),
 	'mailRules.get': z.strictObject({
-		id: segment.describe('Id of the mail rule'),
+		id: whole.describe('Id of the mail rule'),
 	}),
 	'mailRules.update': z
 		.strictObject({
-			id: segment.describe('Id of the mail rule'),
+			id: whole.describe('Id of the mail rule'),
 			name: z.string().min(1).max(256).optional().describe('Name'),
-			account: z
-				.number()
-				.int()
-				.optional()
-				.describe('Mailbox, from mailAccounts.list'),
+			account: whole.optional().describe('Mailbox, from mailAccounts.list'),
 			enabled: z
 				.boolean()
 				.optional()
@@ -2264,15 +2299,21 @@ export const paperlessngxEndpointInputSchemas = {
 				.describe(
 					'1 Use subject as title, 2 Use attachment filename as title, 3 Do not assign title from rule',
 				),
-			assign_tags: z.array(z.number().int()).optional(),
+			assign_tags: z.array(whole).optional().describe('Tags to put on'),
 			assign_correspondent_from: z
 				.literal([1, 2, 3, 4])
 				.optional()
 				.describe(
 					'1 Do not assign a correspondent, 2 Use mail address, 3 Use name (or mail address if not available), 4 Use correspondent selected below',
 				),
-			assign_correspondent: z.number().int().nullable().optional(),
-			assign_document_type: z.number().int().nullable().optional(),
+			assign_correspondent: whole
+				.nullable()
+				.optional()
+				.describe('Correspondent to set'),
+			assign_document_type: whole
+				.nullable()
+				.optional()
+				.describe('Document type to set'),
 			assign_owner_from_rule: z
 				.boolean()
 				.optional()
@@ -2309,23 +2350,21 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'mailRules.delete': z.strictObject({
-		id: segment.describe('Id of the mail rule'),
+		id: whole.describe('Id of the mail rule'),
 	}),
 	'ocrTemplates.list': z.strictObject({
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(name)$/)
 			.optional()
-			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
-			),
+			.describe('Sort by name. Put - in front for the other way round'),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
 			.number()
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'ocrTemplates.create': z.strictObject({
 		name: z.string().min(1).max(128).describe('Name'),
@@ -2356,25 +2395,28 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.describe('Height of the image the zones were drawn on (px)'),
-		sample_document: z
-			.number()
-			.int()
+		sample_document: whole
 			.nullable()
 			.optional()
 			.describe('Document used for previewing zones in the editor'),
-		enabled: z.boolean().optional().describe('false keeps it without using it'),
-		combine_formats: z.record(z.string(), z.string()).optional(),
+		enabled: z.boolean().describe('false keeps it without using it'),
+		combine_formats: z
+			.record(z.string(), z.string())
+			.optional()
+			.describe(
+				'How the values of several zones go into one field: a text with {Zone name} for each, by the id of a custom field, or by title, asn or created',
+			),
 		zones: z
 			.array(ocrTemplateZoneRequestInput)
 			.optional()
 			.describe('All areas to read'),
 	}),
 	'ocrTemplates.get': z.strictObject({
-		id: segment.describe('Id of the OCR template'),
+		id: whole.describe('Id of the OCR template'),
 	}),
 	'ocrTemplates.update': z
 		.strictObject({
-			id: segment.describe('Id of the OCR template'),
+			id: whole.describe('Id of the OCR template'),
 			name: z.string().min(1).max(128).optional().describe('Name'),
 			match: z
 				.string()
@@ -2405,9 +2447,7 @@ export const paperlessngxEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe('Height of the image the zones were drawn on (px)'),
-			sample_document: z
-				.number()
-				.int()
+			sample_document: whole
 				.nullable()
 				.optional()
 				.describe('Document used for previewing zones in the editor'),
@@ -2415,7 +2455,12 @@ export const paperlessngxEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('false keeps it without using it'),
-			combine_formats: z.record(z.string(), z.string()).optional(),
+			combine_formats: z
+				.record(z.string(), z.string())
+				.optional()
+				.describe(
+					'How the values of several zones go into one field: a text with {Zone name} for each, by the id of a custom field, or by title, asn or created',
+				),
 			zones: z
 				.array(ocrTemplateZoneRequestInput)
 				.optional()
@@ -2427,23 +2472,23 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'ocrTemplates.delete': z.strictObject({
-		id: segment.describe('Id of the OCR template'),
+		id: whole.describe('Id of the OCR template'),
 	}),
 	'ocrTemplates.getPageImage': z.strictObject({
-		doc_id: segment.describe('Id of the document'),
-		page: segment.describe('Page, from 1'),
+		doc_id: whole.describe('Id of the document'),
+		page: whole.describe('Page, from 1'),
 	}),
 	'ocrTemplates.testZone': z.strictObject({
-		document: z.number().int().describe('Id of the document'),
+		document: whole.describe('Id of the document'),
 		zone: ocrTemplateZoneTestRequestInput,
 	}),
 	'mailRules.listProcessedMail': z.strictObject({
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(id|rule|folder|uid|subject|received|processed|status)$/)
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
+				'Sort by id, rule, folder, uid, subject, received, processed, status. Put - in front for the other way round',
 			),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
@@ -2451,16 +2496,16 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
-		rule: z.number().int().optional(),
-		status: z.string().min(1).optional(),
+			.describe('Records on one page. Left out, 25'),
+		rule: z.number().int().optional().describe('Handled by this mail rule'),
+		status: z.string().min(1).optional().describe('With this state'),
 	}),
 	'mailRules.getProcessedMail': z.strictObject({
-		id: segment.describe('Id of the processed mail'),
+		id: whole.describe('Id of the processed mail'),
 	}),
 	'mailRules.deleteProcessedMail': z.strictObject({
 		mail_ids: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Ids of the records, from mailRules.listProcessedMail'),
 	}),
@@ -2472,18 +2517,16 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Also give who may see and change the record'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(name)$/)
 			.optional()
-			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
-			),
+			.describe('Sort by name. Put - in front for the other way round'),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
 			.number()
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'savedViews.create': z.strictObject({
 		name: z.string().min(1).max(128).describe('Name'),
@@ -2520,7 +2563,7 @@ export const paperlessngxEndpointInputSchemas = {
 			),
 	}),
 	'savedViews.get': z.strictObject({
-		id: segment.describe('Id of the saved view'),
+		id: whole.describe('Id of the saved view'),
 		full_perms: z
 			.boolean()
 			.optional()
@@ -2528,7 +2571,7 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'savedViews.update': z
 		.strictObject({
-			id: segment.describe('Id of the saved view'),
+			id: whole.describe('Id of the saved view'),
 			name: z.string().min(1).max(128).optional().describe('Name'),
 			sort_field: z
 				.string()
@@ -2569,7 +2612,7 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'savedViews.delete': z.strictObject({
-		id: segment.describe('Id of the saved view'),
+		id: whole.describe('Id of the saved view'),
 	}),
 	'search.all': z.strictObject({
 		db_only: z.boolean().optional().describe('Search only the database'),
@@ -2606,10 +2649,10 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Stops working on or before this day'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(created|expiration|status)$/)
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
+				'Sort by created, expiration, status. Put - in front for the other way round',
 			),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
@@ -2617,8 +2660,11 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
-		status: z.enum(['failed', 'pending', 'processing', 'ready']).optional(),
+			.describe('Records on one page. Left out, 25'),
+		status: z
+			.enum(['failed', 'pending', 'processing', 'ready'])
+			.optional()
+			.describe('With this state'),
 	}),
 	'shareLinks.createBundle': z.strictObject({
 		expiration_days: z
@@ -2626,26 +2672,23 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.nullable()
-			.optional()
-			.describe(
-				'Days until the link stops working. null or left out means never',
-			),
+			.describe('Days until the link stops working. null means never'),
 		file_version: z
 			.enum(['archive', 'original'])
 			.optional()
 			.describe(
 				'archive for the PDF made from the file, original for the file itself',
 			),
-		document_ids: z.array(id).min(1).describe('Ids of the documents'),
+		document_ids: z.array(whole).min(1).describe('Ids of the documents'),
 	}),
 	'shareLinks.getBundle': z.strictObject({
-		id: segment.describe('Id of the share link bundle'),
+		id: whole.describe('Id of the share link bundle'),
 	}),
 	'shareLinks.deleteBundle': z.strictObject({
-		id: segment.describe('Id of the share link bundle'),
+		id: whole.describe('Id of the share link bundle'),
 	}),
 	'shareLinks.rebuildBundle': z.strictObject({
-		id: segment.describe('Id of the share link bundle'),
+		id: whole.describe('Id of the share link bundle'),
 	}),
 	'shareLinks.list': z.strictObject({
 		created__date__gte: z.iso
@@ -2666,10 +2709,10 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Stops working on or before this day'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(created|expiration|document__title)$/)
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
+				'Sort by created, expiration, document__title. Put - in front for the other way round',
 			),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
@@ -2677,15 +2720,14 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'shareLinks.create': z.strictObject({
 		expiration: z.iso
 			.datetime({ offset: true })
 			.nullable()
-			.optional()
-			.describe('When the link stops working. null or left out means never'),
-		document: z.number().int().describe('Id of the document'),
+			.describe('When the link stops working. null means never'),
+		document: whole.describe('Id of the document'),
 		file_version: z
 			.enum(['archive', 'original'])
 			.optional()
@@ -2694,10 +2736,10 @@ export const paperlessngxEndpointInputSchemas = {
 			),
 	}),
 	'shareLinks.get': z.strictObject({
-		id: segment.describe('Id of the share link'),
+		id: whole.describe('Id of the share link'),
 	}),
 	'shareLinks.delete': z.strictObject({
-		id: segment.describe('Id of the share link'),
+		id: whole.describe('Id of the share link'),
 	}),
 	'system.getStatistics': z.strictObject({}),
 	'system.getStatus': z.strictObject({}),
@@ -2714,10 +2756,10 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Part of the name, in any case'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(name|path|matching_algorithm|match|document_count)$/)
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
+				'Sort by name, path, matching_algorithm, match, document_count. Put - in front for the other way round',
 			),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
@@ -2725,8 +2767,12 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
-		path__icontains: z.string().min(1).optional(),
+			.describe('Records on one page. Left out, 25'),
+		path__icontains: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('Part of the path, in any case'),
 	}),
 	'storagePaths.create': z.strictObject({
 		name: z.string().min(1).max(128).describe('Name'),
@@ -2755,7 +2801,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('true ignores upper and lower case'),
 	}),
 	'storagePaths.get': z.strictObject({
-		id: segment.describe('Id of the storage path'),
+		id: whole.describe('Id of the storage path'),
 		full_perms: z
 			.boolean()
 			.optional()
@@ -2763,7 +2809,7 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'storagePaths.update': z
 		.strictObject({
-			id: segment.describe('Id of the storage path'),
+			id: whole.describe('Id of the storage path'),
 			name: z.string().min(1).max(128).optional().describe('Name'),
 			path: z
 				.string()
@@ -2796,7 +2842,7 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'storagePaths.delete': z.strictObject({
-		id: segment.describe('Id of the storage path'),
+		id: whole.describe('Id of the storage path'),
 	}),
 	'storagePaths.test': z.strictObject({
 		path: z
@@ -2805,7 +2851,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe(
 				'Where files go, such as {{ created_year }}/{{ correspondent }}/{{ title }}',
 			),
-		document: z.number().int().describe('Id of the document'),
+		document: whole.describe('Id of the document'),
 	}),
 	'tags.list': z.strictObject({
 		full_perms: z
@@ -2821,10 +2867,10 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Part of the name, in any case'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(name|color|matching_algorithm|match|document_count)$/)
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
+				'Sort by name, color, matching_algorithm, match, document_count. Put - in front for the other way round',
 			),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
@@ -2832,7 +2878,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'tags.create': z.strictObject({
 		name: z.string().min(1).max(128).describe('Name'),
@@ -2865,15 +2911,13 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe(
 				'Marks this tag as an inbox tag: All newly consumed documents will be tagged with inbox tags.',
 			),
-		parent: z
-			.number()
-			.int()
+		parent: whole
 			.nullable()
 			.optional()
 			.describe('Tag it belongs under, or null for none'),
 	}),
 	'tags.get': z.strictObject({
-		id: segment.describe('Id of the tag'),
+		id: whole.describe('Id of the tag'),
 		full_perms: z
 			.boolean()
 			.optional()
@@ -2881,7 +2925,7 @@ export const paperlessngxEndpointInputSchemas = {
 	}),
 	'tags.update': z
 		.strictObject({
-			id: segment.describe('Id of the tag'),
+			id: whole.describe('Id of the tag'),
 			name: z.string().min(1).max(128).optional().describe('Name'),
 			color: z
 				.string()
@@ -2912,19 +2956,17 @@ export const paperlessngxEndpointInputSchemas = {
 				.describe(
 					'Marks this tag as an inbox tag: All newly consumed documents will be tagged with inbox tags.',
 				),
-			parent: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe('Tag it belongs under, or null for none'),
 		})
 		.refine(
 			({ id: _, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'tags.delete': z.strictObject({ id: segment.describe('Id of the tag') }),
+	'tags.setParent': z.strictObject({
+		id: whole.describe('Id of the tag'),
+		parent: whole.nullable().describe('Tag it goes under, or null for none'),
+	}),
+	'tags.delete': z.strictObject({ id: whole.describe('Id of the tag') }),
 	'tasks.list': z.strictObject({
 		acknowledged: z.boolean().optional().describe('Acknowledged'),
 		date_created_after: z.iso
@@ -2939,24 +2981,27 @@ export const paperlessngxEndpointInputSchemas = {
 		name: z.string().min(1).optional().describe('Name'),
 		ordering: z
 			.string()
-			.min(1)
+			.regex(
+				/^-?(date_created|date_done|status|task_type|duration_seconds|wait_time_seconds)$/,
+			)
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
+				'Sort by date_created, date_done, status, task_type, duration_seconds, wait_time_seconds. Put - in front for the other way round',
 			),
-		owner: z.number().int().optional(),
+		owner: z.number().int().optional().describe('Started by this user'),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
 			.number()
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 		result: z.string().min(1).optional().describe('Result'),
 		status: z
 			.array(z.enum(['failure', 'pending', 'revoked', 'started', 'success']))
 			.min(1)
-			.optional(),
+			.optional()
+			.describe('With this state'),
 		task_id: id.optional().describe('Filter tasks by Celery UUID'),
 		task_type: z
 			.array(
@@ -2977,7 +3022,8 @@ export const paperlessngxEndpointInputSchemas = {
 				]),
 			)
 			.min(1)
-			.optional(),
+			.optional()
+			.describe('Of this kind'),
 		trigger_source: z
 			.array(
 				z.enum([
@@ -2994,9 +3040,9 @@ export const paperlessngxEndpointInputSchemas = {
 			.optional()
 			.describe('Trigger Source'),
 	}),
-	'tasks.get': z.strictObject({ id: segment.describe('Id of the Task') }),
+	'tasks.get': z.strictObject({ id: whole.describe('Id of the Task') }),
 	'tasks.acknowledge': z.strictObject({
-		tasks: z.array(id).min(1).describe('Ids of the tasks, from tasks.list'),
+		tasks: z.array(whole).min(1).describe('Ids of the tasks, from tasks.list'),
 	}),
 	'tasks.listActive': z.strictObject({
 		acknowledged: z.boolean().optional().describe('Acknowledged'),
@@ -3010,19 +3056,13 @@ export const paperlessngxEndpointInputSchemas = {
 			.describe('Created Before'),
 		is_complete: z.boolean().optional().describe('Is Complete'),
 		name: z.string().min(1).optional().describe('Name'),
-		ordering: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
-			),
-		owner: z.number().int().optional(),
+		owner: z.number().int().optional().describe('Started by this user'),
 		result: z.string().min(1).optional().describe('Result'),
 		status: z
 			.array(z.enum(['failure', 'pending', 'revoked', 'started', 'success']))
 			.min(1)
-			.optional(),
+			.optional()
+			.describe('With this state'),
 		task_type: z
 			.array(
 				z.enum([
@@ -3042,7 +3082,8 @@ export const paperlessngxEndpointInputSchemas = {
 				]),
 			)
 			.min(1)
-			.optional(),
+			.optional()
+			.describe('Of this kind'),
 		trigger_source: z
 			.array(
 				z.enum([
@@ -3086,19 +3127,13 @@ export const paperlessngxEndpointInputSchemas = {
 			),
 		is_complete: z.boolean().optional().describe('Is Complete'),
 		name: z.string().min(1).optional().describe('Name'),
-		ordering: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
-			),
-		owner: z.number().int().optional(),
+		owner: z.number().int().optional().describe('Started by this user'),
 		result: z.string().min(1).optional().describe('Result'),
 		status: z
 			.array(z.enum(['failure', 'pending', 'revoked', 'started', 'success']))
 			.min(1)
-			.optional(),
+			.optional()
+			.describe('With this state'),
 		task_type: z
 			.array(
 				z.enum([
@@ -3118,7 +3153,8 @@ export const paperlessngxEndpointInputSchemas = {
 				]),
 			)
 			.min(1)
-			.optional(),
+			.optional()
+			.describe('Of this kind'),
 		trigger_source: z
 			.array(
 				z.enum([
@@ -3142,17 +3178,17 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 	}),
 	'trash.restore': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Documents in the trash, from trash.list'),
 	}),
 	'trash.delete': z.strictObject({
 		documents: z
-			.array(id)
+			.array(whole)
 			.min(1)
 			.describe('Documents in the trash, from trash.list'),
 	}),
@@ -3160,18 +3196,16 @@ export const paperlessngxEndpointInputSchemas = {
 	'users.list': z.strictObject({
 		ordering: z
 			.string()
-			.min(1)
+			.regex(/^-?(username)$/)
 			.optional()
-			.describe(
-				'Field to sort by, with - in front for the other way round, such as -created',
-			),
+			.describe('Sort by username. Put - in front for the other way round'),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
 			.number()
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
+			.describe('Records on one page. Left out, 25'),
 		username__icontains: z
 			.string()
 			.min(1)
@@ -3195,17 +3229,17 @@ export const paperlessngxEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe('true gives every permission'),
-		groups: z.array(id).min(0).optional().describe('Groups of the user'),
+		groups: z.array(whole).min(0).optional().describe('Groups of the user'),
 		user_permissions: z
 			.array(z.string())
 			.min(0)
 			.optional()
 			.describe('Permissions of the user alone, such as view_document'),
 	}),
-	'users.get': z.strictObject({ id: segment.describe('Id of the user') }),
+	'users.get': z.strictObject({ id: whole.describe('Id of the user') }),
 	'users.update': z
 		.strictObject({
-			id: segment.describe('Id of the user'),
+			id: whole.describe('Id of the user'),
 			username: z
 				.string()
 				.min(1)
@@ -3228,7 +3262,7 @@ export const paperlessngxEndpointInputSchemas = {
 				.optional()
 				.describe('true gives every permission'),
 			groups: z
-				.array(id)
+				.array(whole)
 				.min(0)
 				.optional()
 				.describe('All groups of the user. Ones left out are taken away'),
@@ -3245,9 +3279,9 @@ export const paperlessngxEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'users.delete': z.strictObject({ id: segment.describe('Id of the user') }),
+	'users.delete': z.strictObject({ id: whole.describe('Id of the user') }),
 	'workflows.list': z.strictObject({
-		enabled: z.boolean().optional(),
+		enabled: z.boolean().optional().describe('true for the ones that are on'),
 		id__in: z.array(whole).min(1).optional().describe('Only these ids'),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		page_size: z
@@ -3255,13 +3289,19 @@ export const paperlessngxEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Records on one page'),
-		trigger_type: z.number().int().optional(),
+			.describe('Records on one page. Left out, 25'),
+		trigger_type: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'With a trigger of this kind: 1 consumption started, 2 document added, 3 document updated, 4 scheduled, 5 manual',
+			),
 	}),
 	'workflows.create': z.strictObject({
 		name: z.string().min(1).max(256).describe('Name'),
 		order: z.number().int().optional().describe('Lower numbers go first'),
-		enabled: z.boolean().optional().describe('false keeps it without using it'),
+		enabled: z.boolean().describe('false keeps it without using it'),
 		triggers: z
 			.array(workflowTriggerRequestInput)
 			.describe('All triggers. Any one of them starts the workflow'),
@@ -3269,12 +3309,10 @@ export const paperlessngxEndpointInputSchemas = {
 			.array(workflowActionRequestInput)
 			.describe('All actions, in order'),
 	}),
-	'workflows.get': z.strictObject({
-		id: segment.describe('Id of the workflow'),
-	}),
+	'workflows.get': z.strictObject({ id: whole.describe('Id of the workflow') }),
 	'workflows.update': z
 		.strictObject({
-			id: segment.describe('Id of the workflow'),
+			id: whole.describe('Id of the workflow'),
 			name: z.string().min(1).max(256).optional().describe('Name'),
 			order: z.number().int().optional().describe('Lower numbers go first'),
 			enabled: z
@@ -3296,12 +3334,12 @@ export const paperlessngxEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'workflows.delete': z.strictObject({
-		id: segment.describe('Id of the workflow'),
+		id: whole.describe('Id of the workflow'),
 	}),
 };
 
 export const paperlessngxEndpointOutputSchemas = {
-	'permissions.setForObjects': z.looseObject({ result: text }),
+	'permissions.setForObjects': z.looseObject({ result: z.literal('OK') }),
 	'correspondents.list': z.looseObject({
 		count: count.nullish(),
 		next: text.nullish(),
@@ -3684,7 +3722,7 @@ export const paperlessngxEndpointOutputSchemas = {
 		barcodes: z.array(documentBarcodeReply),
 	}),
 	'documents.listNotes': z.array(notesReply),
-	'documents.addNote': z.array(notesReply),
+	'documents.addNote': z.array(notesReply).min(1, 'nothing came back'),
 	'documents.deleteNote': z.array(notesReply),
 	'documents.preview': FileOutputSchema,
 	'documents.getRoot': z.looseObject({ root_id: id }),
@@ -3704,7 +3742,7 @@ export const paperlessngxEndpointOutputSchemas = {
 		dates: z.array(text),
 	}),
 	'documents.getThumbnail': FileOutputSchema,
-	'documents.addVersion': text,
+	'documents.addVersion': z.uuid(),
 	'documents.renameVersion': z.looseObject({
 		id: id,
 		added: text.nullish(),
@@ -3714,76 +3752,66 @@ export const paperlessngxEndpointOutputSchemas = {
 		is_root: flag.nullish(),
 	}),
 	'documents.deleteVersion': z.looseObject({
-		result: text.nullish(),
-		current_version_id: id.nullish(),
+		result: z.literal('OK'),
+		current_version_id: id,
 	}),
 	'documents.downloadMany': FileOutputSchema,
 	'documents.setCorrespondent': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.setDocumentType': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.setStoragePath': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.modifyTags': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.setCustomFields': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.removeCustomFields': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.setPermissions': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.runWorkflow': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
-	'documents.delete': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+	'documents.delete': z.looseObject({ result: z.literal('OK'), task_id: id }),
+	'documents.editPdf': z.looseObject({ result: z.literal('OK'), task_id: id }),
+	'documents.email': z.looseObject({
+		message: z.string().regex(/^Email sent$/),
 	}),
-	'documents.editPdf': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
-	}),
-	'documents.email': z.looseObject({ message: text }),
-	'documents.merge': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
-	}),
+	'documents.merge': z.looseObject({ result: z.literal('OK'), task_id: id }),
 	'documents.mergeAsVersions': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.getNextArchiveNumber': count,
-	'documents.upload': text,
+	'documents.upload': z.uuid(),
 	'documents.removePassword': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.reprocess': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
-	'documents.rotate': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
-	}),
+	'documents.rotate': z.looseObject({ result: z.literal('OK'), task_id: id }),
 	'documents.runZoneOcr': z.looseObject({
-		result: text.nullish(),
-		task_id: id.nullish(),
+		result: z.literal('OK'),
+		task_id: id,
 	}),
 	'documents.countSelection': z.looseObject({
 		selected_correspondents: z.array(correspondentCountsReply),
@@ -3868,8 +3896,8 @@ export const paperlessngxEndpointOutputSchemas = {
 		expiration: text.nullish(),
 	}),
 	'mailAccounts.delete': z.null(),
-	'mailAccounts.process': z.looseObject({ result: text }),
-	'mailAccounts.test': z.looseObject({ success: flag }),
+	'mailAccounts.process': z.looseObject({ result: z.literal('OK') }),
+	'mailAccounts.test': z.looseObject({ success: z.literal(true) }),
 	'mailRules.list': z.looseObject({
 		count: count.nullish(),
 		next: text.nullish(),
@@ -4043,7 +4071,7 @@ export const paperlessngxEndpointOutputSchemas = {
 		error: text.nullish(),
 	}),
 	'mailRules.deleteProcessedMail': z.looseObject({
-		result: text.nullish(),
+		result: z.literal('OK'),
 		deleted_mail_ids: z.array(id),
 	}),
 	'profile.get': z.looseObject({
@@ -4315,7 +4343,9 @@ export const paperlessngxEndpointOutputSchemas = {
 		owner: count.nullish(),
 		user_can_change: flag.nullish(),
 		parent: count.nullish(),
-		children: z.array(count).nullish(),
+		children: z
+			.array(z.looseObject({ id: id.nullish(), name: text.nullish() }))
+			.nullish(),
 	}),
 	'tags.get': z.looseObject({
 		id: id,
@@ -4331,7 +4361,9 @@ export const paperlessngxEndpointOutputSchemas = {
 		owner: count.nullish(),
 		user_can_change: flag.nullish(),
 		parent: count.nullish(),
-		children: z.array(count).nullish(),
+		children: z
+			.array(z.looseObject({ id: id.nullish(), name: text.nullish() }))
+			.nullish(),
 	}),
 	'tags.update': z.looseObject({
 		id: id,
@@ -4347,7 +4379,27 @@ export const paperlessngxEndpointOutputSchemas = {
 		owner: count.nullish(),
 		user_can_change: flag.nullish(),
 		parent: count.nullish(),
-		children: z.array(count).nullish(),
+		children: z
+			.array(z.looseObject({ id: id.nullish(), name: text.nullish() }))
+			.nullish(),
+	}),
+	'tags.setParent': z.looseObject({
+		id: id,
+		slug: text.nullish(),
+		name: text.nullish(),
+		color: text.nullish(),
+		text_color: text.nullish(),
+		match: text.nullish(),
+		matching_algorithm: count.nullish(),
+		is_insensitive: flag.nullish(),
+		is_inbox_tag: flag.nullish(),
+		document_count: count.nullish(),
+		owner: count.nullish(),
+		user_can_change: flag.nullish(),
+		parent: count.nullish(),
+		children: z
+			.array(z.looseObject({ id: id.nullish(), name: text.nullish() }))
+			.nullish(),
 	}),
 	'tags.delete': z.null(),
 	'tasks.list': z.looseObject({
@@ -4376,9 +4428,9 @@ export const paperlessngxEndpointOutputSchemas = {
 		acknowledged: flag.nullish(),
 		owner: count.nullish(),
 	}),
-	'tasks.acknowledge': z.looseObject({ result: count }),
+	'tasks.acknowledge': z.looseObject({ result: z.number() }),
 	'tasks.listActive': z.array(taskSerializerV10Reply),
-	'tasks.run': z.looseObject({ task_id: id }),
+	'tasks.run': z.looseObject({ task_id: z.uuid() }),
 	'tasks.countByStatus': taskStatusCountsReply,
 	'tasks.summarize': z.array(taskSummaryReply),
 	'trash.list': z.looseObject({
@@ -4388,15 +4440,15 @@ export const paperlessngxEndpointOutputSchemas = {
 		results: z.array(documentReply),
 	}),
 	'trash.restore': z.looseObject({
-		result: text.nullish(),
+		result: z.literal('OK'),
 		doc_ids: z.array(id),
 	}),
 	'trash.delete': z.looseObject({
-		result: text.nullish(),
+		result: z.literal('OK'),
 		doc_ids: z.array(id),
 	}),
 	'trash.empty': z.looseObject({
-		result: text.nullish(),
+		result: z.literal('OK'),
 		doc_ids: z.array(id),
 	}),
 	'users.list': z.looseObject({

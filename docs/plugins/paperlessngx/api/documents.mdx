@@ -18,14 +18,14 @@ Adds a note to a document. Everyone who can see the document can read it. Gives 
 **Risk:** `write`
 
 ```ts
-await corsair.paperlessngx.api.documents.addNote({ id: 25, note: 'Paid on 3 December' });
+await corsair.paperlessngx.api.documents.addNote({ id: 999000025, note: 'Paid on 3 December' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 | `note` | `string` | Yes | The note |
 | `format` | `plain \| markdown` | No | How the note is shown |
 
@@ -60,13 +60,13 @@ await corsair.paperlessngx.api.documents.addNote({ id: 25, note: 'Paid on 3 Dece
 
 `documents.addVersion`
 
-Uploads a new file for a document. It becomes the current version, and the earlier ones stay. The reply is the id of the task that reads it.
+Uploads a new file for a document. It becomes the current version, and the earlier ones stay. The reply is the id of the task that reads it. Workflows of the server may run on it, and they can send email.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.addVersion({
-	id: 25,
+	id: 999000025,
 	document: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
 });
 ```
@@ -75,7 +75,7 @@ await corsair.paperlessngx.api.documents.addVersion({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 | `document` | `string \| object` | Yes | The new file |
 | `version_label` | `string` | No | Name of the version |
 
@@ -98,7 +98,7 @@ string | {
 
 
 
-**Output:** `string \| number`
+**Output:** `string`
 
 
 ---
@@ -121,7 +121,7 @@ await corsair.paperlessngx.api.documents.countSelection({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
 
 
 
@@ -201,7 +201,7 @@ Moves documents with all their versions to the trash. trash.restore brings them 
 
 ```ts
 await corsair.paperlessngx.api.documents.delete({
-	documents: [12],
+	documents: [999000012],
 });
 ```
 
@@ -209,7 +209,7 @@ await corsair.paperlessngx.api.documents.delete({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
 
 
 
@@ -217,8 +217,8 @@ await corsair.paperlessngx.api.documents.delete({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -233,15 +233,15 @@ Deletes one note. Gives the notes that are left.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.documents.deleteNote({ document_id: 12, id: 9 });
+await corsair.paperlessngx.api.documents.deleteNote({ document_id: 999000012, id: 999000009 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `document_id` | `string \| number` | Yes | Id of the document |
-| `id` | `string \| number` | Yes | Id of the note, from documents.listNotes |
+| `document_id` | `number \| string` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the note, from documents.listNotes |
 
 
 
@@ -279,15 +279,15 @@ Deletes a version of a document. The first version cannot be deleted.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.documents.deleteVersion({ id: 25, version_id: 25 });
+await corsair.paperlessngx.api.documents.deleteVersion({ id: 999000025, version_id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
-| `version_id` | `string \| number` | Yes | Id of the version, from documents.get |
+| `id` | `number \| string` | Yes | Id of the document |
+| `version_id` | `number \| string` | Yes | Id of the version, from documents.get |
 
 
 
@@ -295,8 +295,8 @@ await corsair.paperlessngx.api.documents.deleteVersion({ id: 25, version_id: 25 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `current_version_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `current_version_id` | `string \| number` | Yes | — |
 
 
 
@@ -318,8 +318,8 @@ await corsair.paperlessngx.api.documents.download({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
-| `original` | `boolean` | No | — |
+| `id` | `number \| string` | Yes | Id of the document |
+| `original` | `boolean` | No | true gives the file as it was added. Left out, the archived PDF, where there is one |
 
 
 
@@ -359,7 +359,7 @@ await corsair.paperlessngx.api.documents.downloadMany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
 | `content` | `archive \| originals \| both` | No | Which files |
 | `compression` | `none \| deflated \| bzip2 \| lzma` | No | Compression of the zip file |
 | `follow_formatting` | `boolean` | No | true names the files by their storage path |
@@ -388,13 +388,13 @@ await corsair.paperlessngx.api.documents.downloadMany({
 
 `documents.editPdf`
 
-Reorders, turns, splits or leaves out pages of a PDF. The file it had stays as an earlier version or as the source document. Runs in the background; tasks.list with the task_id says how it went.
+Reorders, turns, splits or leaves out pages of a PDF. The file it had stays as an earlier version or as the source document. Workflows of the server may run on it, and they can send email. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.editPdf({
-	documents: [12],
+	documents: [999000012],
 	operations: [{ page: 1, rotate: 90, doc: 0 }],
 });
 ```
@@ -403,7 +403,7 @@ await corsair.paperlessngx.api.documents.editPdf({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | The one document to edit |
+| `documents` | `(number \| string)[]` | Yes | The one document to edit |
 | `operations` | `object[]` | Yes | The pages to keep, in order. Pages left out are not in the result |
 | `update_document` | `boolean` | No | true adds the result as a new version of the document, false makes new documents |
 | `include_metadata` | `boolean` | No | false leaves the details of the source out of new documents |
@@ -428,8 +428,8 @@ await corsair.paperlessngx.api.documents.editPdf({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -445,7 +445,7 @@ Emails documents as attachments from the server, all in one message. It goes out
 
 ```ts
 await corsair.paperlessngx.api.documents.email({
-	documents: [12],
+	documents: [999000012],
 	addresses: ['sam@example.org'],
 	subject: 'Your invoice',
 	message: 'The invoice is attached.',
@@ -456,7 +456,7 @@ await corsair.paperlessngx.api.documents.email({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
 | `addresses` | `string[]` | Yes | Who gets it |
 | `subject` | `string` | Yes | Subject |
 | `message` | `string` | Yes | Text of the email |
@@ -468,7 +468,7 @@ await corsair.paperlessngx.api.documents.email({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -490,7 +490,7 @@ await corsair.paperlessngx.api.documents.get({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 | `fields` | `string[]` | No | Only these fields of each document, such as id and title |
 | `full_perms` | `boolean` | No | Also give who may see and change the record |
 
@@ -606,7 +606,7 @@ await corsair.paperlessngx.api.documents.get({ id: 25 });
 
 `documents.getAiSuggestions`
 
-Suggests a title and details with the AI model the server is set up with, which can cost money. Changes nothing.
+Suggests a title and details with the AI service the server is set up with. It sends the text of the document to that service, which can cost money. Changes nothing.
 
 **Risk:** `read`
 
@@ -618,7 +618,7 @@ await corsair.paperlessngx.api.documents.getAiSuggestions({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -657,7 +657,7 @@ await corsair.paperlessngx.api.documents.getMetadata({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -756,7 +756,7 @@ await corsair.paperlessngx.api.documents.getRoot({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -786,7 +786,7 @@ await corsair.paperlessngx.api.documents.getSuggestions({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -820,7 +820,7 @@ await corsair.paperlessngx.api.documents.getThumbnail({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -858,7 +858,7 @@ await corsair.paperlessngx.api.documents.listHistory({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -901,7 +901,7 @@ await corsair.paperlessngx.api.documents.listNotes({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -946,7 +946,7 @@ await corsair.paperlessngx.api.documents.listShareLinks({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -973,13 +973,13 @@ await corsair.paperlessngx.api.documents.listShareLinks({ id: 25 });
 
 `documents.merge`
 
-Joins documents into a new one. The sources stay; delete them with documents.delete once the task is done. Runs in the background; tasks.list with the task_id says how it went.
+Joins documents into a new one. The sources stay. A file that cannot be opened as a PDF, such as a picture, is left out without a word unless archive_fallback is true: compare the pages of the new document with the sources. Workflows of the server may run on the new document. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.merge({
-	documents: [12, 13],
+	documents: [999000012, 999000013],
 });
 ```
 
@@ -987,9 +987,9 @@ await corsair.paperlessngx.api.documents.merge({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Documents in the order of the new file, at least two |
-| `metadata_document_id` | `string \| number \| null` | No | Document whose title, tags and other details the new one gets |
-| `archive_fallback` | `boolean` | No | true uses the archived PDF of a file that is not a PDF or image |
+| `documents` | `(number \| string)[]` | Yes | Documents in the order of the new file, at least two |
+| `metadata_document_id` | `number \| string \| null` | No | Document whose title, tags and other details the new one gets |
+| `archive_fallback` | `boolean` | No | true uses the archived PDF of a file that is not a PDF itself, such as a picture. Left out, that file is not in the result |
 | `source_mode` | `latest_version \| explicit_selection` | No | latest_version works on the newest version of each document, explicit_selection on exactly the ones given |
 
 
@@ -998,8 +998,8 @@ await corsair.paperlessngx.api.documents.merge({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1009,14 +1009,14 @@ await corsair.paperlessngx.api.documents.merge({
 
 `documents.mergeAsVersions`
 
-Makes documents into versions of another one. They are no longer documents of their own, and their own title, tags and other details are lost. Runs in the background; tasks.list with the task_id says how it went.
+Makes documents into versions of another one. They are no longer documents of their own, and their own title, tags and other details are lost. Workflows of the server may run on it, and they can send email. Runs in the background; tasks.list with the task_id says how it went.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.paperlessngx.api.documents.mergeAsVersions({
-	documents: [12, 13],
-	root_document_id: 12,
+	documents: [999000012, 999000013],
+	root_document_id: 999000012,
 });
 ```
 
@@ -1024,8 +1024,8 @@ await corsair.paperlessngx.api.documents.mergeAsVersions({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Documents to join, the root one included |
-| `root_document_id` | `string \| number` | Yes | Document that stays and gets the others as versions |
+| `documents` | `(number \| string)[]` | Yes | Documents to join, the root one included |
+| `root_document_id` | `number \| string` | Yes | Document that stays and gets the others as versions |
 | `version_label` | `string` | No | Name of the version, only with two documents |
 
 
@@ -1034,8 +1034,8 @@ await corsair.paperlessngx.api.documents.mergeAsVersions({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1045,14 +1045,14 @@ await corsair.paperlessngx.api.documents.mergeAsVersions({
 
 `documents.modifyTags`
 
-Puts tags on documents and takes others off. The parents of a tag are put on with it, and its children are taken off with it. Runs in the background; tasks.list with the task_id says how it went.
+Puts tags on documents and takes others off. The parents of a tag are put on with it, and its children are taken off with it. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.modifyTags({
-	documents: [12],
-	add_tags: [4],
+	documents: [999000012],
+	add_tags: [999000004],
 });
 ```
 
@@ -1060,9 +1060,9 @@ await corsair.paperlessngx.api.documents.modifyTags({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
-| `add_tags` | `(string \| number)[]` | No | Tags to put on |
-| `remove_tags` | `(string \| number)[]` | No | Tags to take off |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
+| `add_tags` | `(number \| string)[]` | No | Tags to put on |
+| `remove_tags` | `(number \| string)[]` | No | Tags to take off |
 
 
 
@@ -1070,8 +1070,8 @@ await corsair.paperlessngx.api.documents.modifyTags({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1093,7 +1093,7 @@ await corsair.paperlessngx.api.documents.preview({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 
 
 
@@ -1119,14 +1119,14 @@ await corsair.paperlessngx.api.documents.preview({ id: 25 });
 
 `documents.removeCustomFields`
 
-Takes custom fields off documents. Their values are lost. Runs in the background; tasks.list with the task_id says how it went.
+Takes custom fields off documents. Their values are lost. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.paperlessngx.api.documents.removeCustomFields({
-	documents: [12],
-	fields: [2],
+	documents: [999000012],
+	fields: [999000002],
 });
 ```
 
@@ -1134,8 +1134,8 @@ await corsair.paperlessngx.api.documents.removeCustomFields({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
-| `fields` | `(string \| number)[]` | Yes | Custom fields to take off |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
+| `fields` | `(number \| string)[]` | Yes | Custom fields to take off |
 
 
 
@@ -1143,8 +1143,8 @@ await corsair.paperlessngx.api.documents.removeCustomFields({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1154,13 +1154,13 @@ await corsair.paperlessngx.api.documents.removeCustomFields({
 
 `documents.removePassword`
 
-Makes PDFs that open without a password. The files with the password stay. Runs in the background; tasks.list with the task_id says how it went.
+Makes PDFs that open without a password. The files with the password stay. A file that has no password is skipped without a word. The workflows of the server run for each of these documents, and they can send email. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.removePassword({
-	documents: [12],
+	documents: [999000012],
 	password: 'open-sesame',
 });
 ```
@@ -1169,7 +1169,7 @@ await corsair.paperlessngx.api.documents.removePassword({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
 | `password` | `string` | Yes | Password of the PDF |
 | `update_document` | `boolean` | No | true adds the result as a new version, false makes new documents |
 | `include_metadata` | `boolean` | No | false leaves the details of the source out of new documents |
@@ -1181,8 +1181,8 @@ await corsair.paperlessngx.api.documents.removePassword({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1197,15 +1197,15 @@ Names a version of a document.
 **Risk:** `write`
 
 ```ts
-await corsair.paperlessngx.api.documents.renameVersion({ id: 25, version_id: 25, version_label: 'Signed' });
+await corsair.paperlessngx.api.documents.renameVersion({ id: 999000025, version_id: 999000025, version_label: 'Signed' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
-| `version_id` | `string \| number` | Yes | Id of the version, from documents.get |
+| `id` | `number \| string` | Yes | Id of the document |
+| `version_id` | `number \| string` | Yes | Id of the version, from documents.get |
 | `version_label` | `string` | Yes | Name of the version. Empty text removes it |
 
 
@@ -1229,13 +1229,13 @@ await corsair.paperlessngx.api.documents.renameVersion({ id: 25, version_id: 25,
 
 `documents.reprocess`
 
-Reads documents again and replaces their stored text and archived PDF. Text changed by hand is lost. Runs in the background; tasks.list with the task_id says how it went.
+Reads documents again and replaces their stored text and archived PDF. Text changed by hand is lost. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.paperlessngx.api.documents.reprocess({
-	documents: [12],
+	documents: [999000012],
 });
 ```
 
@@ -1243,7 +1243,7 @@ await corsair.paperlessngx.api.documents.reprocess({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
 | `remote_ocr` | `boolean` | No | true sends the files to the remote OCR service the server is set up with, which can cost money |
 
 
@@ -1252,8 +1252,8 @@ await corsair.paperlessngx.api.documents.reprocess({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1263,13 +1263,13 @@ await corsair.paperlessngx.api.documents.reprocess({
 
 `documents.rotate`
 
-Turns every page of documents and saves the result as a new version of each. Runs in the background; tasks.list with the task_id says how it went.
+Turns every page of PDF documents and saves the result as a new version of each. A document that is not a PDF is skipped without a word. The workflows of the server run for each of these documents, and they can send email. Runs in the background. The task only starts the work, so its success does not mean that the new file is there: look at the document.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.rotate({
-	documents: [12],
+	documents: [999000012],
 	degrees: 90,
 });
 ```
@@ -1278,7 +1278,7 @@ await corsair.paperlessngx.api.documents.rotate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
 | `degrees` | `90 \| 180 \| 270` | Yes | Degrees clockwise |
 | `source_mode` | `latest_version \| explicit_selection` | No | latest_version works on the newest version of each document, explicit_selection on exactly the ones given |
 
@@ -1288,8 +1288,8 @@ await corsair.paperlessngx.api.documents.rotate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1305,8 +1305,8 @@ Runs one workflow on documents. It can change or delete them, send email and cal
 
 ```ts
 await corsair.paperlessngx.api.documents.runWorkflow({
-	documents: [12],
-	workflow: 1,
+	documents: [999000012],
+	workflow: 999000001,
 });
 ```
 
@@ -1314,8 +1314,8 @@ await corsair.paperlessngx.api.documents.runWorkflow({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
-| `workflow` | `string \| number` | Yes | Workflow with a manual trigger, from workflows.list |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
+| `workflow` | `number \| string` | Yes | Workflow with a manual trigger, from workflows.list |
 | `filter_documents` | `boolean` | No | true skips documents the filters of the trigger do not match. This is the default |
 
 
@@ -1324,8 +1324,8 @@ await corsair.paperlessngx.api.documents.runWorkflow({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1341,7 +1341,7 @@ Reads the zones of an OCR template and writes the values into the title, number,
 
 ```ts
 await corsair.paperlessngx.api.documents.runZoneOcr({
-	documents: [12],
+	documents: [999000012],
 });
 ```
 
@@ -1349,8 +1349,8 @@ await corsair.paperlessngx.api.documents.runZoneOcr({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
-| `template` | `string \| number \| null` | No | OCR template, or leave it out for every one that matches |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
+| `template` | `number \| string \| null` | No | OCR template, or leave it out for every one that matches |
 
 
 
@@ -1358,8 +1358,8 @@ await corsair.paperlessngx.api.documents.runZoneOcr({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1369,7 +1369,7 @@ await corsair.paperlessngx.api.documents.runZoneOcr({
 
 `documents.search`
 
-Finds documents by their text, tags, sender, type, dates or custom fields. Gives the newest first unless ordering says otherwise.
+Finds documents by their text, tags, sender, type, dates or custom fields. Without ordering, a search for words gives the best match first and any other the newest. Gives 25 at a time unless page_size says otherwise.
 
 **Risk:** `read`
 
@@ -1397,13 +1397,13 @@ await corsair.paperlessngx.api.documents.search({});
 | `id__in` | `(number \| string)[]` | No | Only these ids |
 | `is_in_inbox` | `boolean` | No | true for documents with an inbox tag |
 | `is_tagged` | `boolean` | No | false for documents without a tag |
-| `mime_type` | `string` | No | — |
+| `mime_type` | `string` | No | Kind of file, such as application/pdf |
 | `modified__date__gte` | `string` | No | Changed on or after this day |
 | `modified__date__lte` | `string` | No | Changed on or before this day |
-| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `ordering` | `string` | No | Sort by id, title, correspondent__name, document_type__name, storage_path__name, created, modified, added, archive_serial_number, num_notes, owner, page_count, score or custom_field_ with the id of a field. Put - in front for the other way round. score is how well the words match |
 | `owner__id__in` | `(number \| string)[]` | No | Owned by one of these users |
 | `page` | `number` | No | Page number, from 1 |
-| `page_size` | `number` | No | Records on one page |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
 | `query` | `string` | No | Search in the query language of Paperless-ngx, such as tag:unpaid type:invoice |
 | `storage_path__id__in` | `(number \| string)[]` | No | With one of these storage paths |
 | `tags__id__all` | `(number \| string)[]` | No | With all of these tags |
@@ -1411,7 +1411,7 @@ await corsair.paperlessngx.api.documents.search({});
 | `tags__id__none` | `(number \| string)[]` | No | With none of these tags |
 | `text` | `string` | No | Words in the title or the text |
 | `title_search` | `string` | No | Words in the title |
-| `more_like_id` | `string \| number` | No | Documents like this one |
+| `more_like_id` | `number \| string` | No | Documents like this one |
 | `truncate_content` | `boolean` | No | false gives the whole text of each document. By default only its first 550 characters come back |
 
 
@@ -1508,14 +1508,14 @@ Replaces the text that Paperless-ngx keeps for searching a document. The text re
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.documents.setContent({ id: 25, content: 'Invoice 4711, total 120.00 EUR' });
+await corsair.paperlessngx.api.documents.setContent({ id: 999000025, content: 'Invoice 4711, total 120.00 EUR' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 | `content` | `string` | Yes | The whole new text |
 
 
@@ -1630,14 +1630,14 @@ await corsair.paperlessngx.api.documents.setContent({ id: 25, content: 'Invoice 
 
 `documents.setCorrespondent`
 
-Sets the correspondent of documents. Runs in the background; tasks.list with the task_id says how it went.
+Sets the correspondent of documents. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.setCorrespondent({
-	documents: [12],
-	correspondent: 3,
+	documents: [999000012],
+	correspondent: 999000003,
 });
 ```
 
@@ -1645,8 +1645,8 @@ await corsair.paperlessngx.api.documents.setCorrespondent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
-| `correspondent` | `string \| number \| null` | Yes | Correspondent, or null for none |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
+| `correspondent` | `number \| string \| null` | Yes | Correspondent, or null for none |
 
 
 
@@ -1654,8 +1654,8 @@ await corsair.paperlessngx.api.documents.setCorrespondent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1665,14 +1665,14 @@ await corsair.paperlessngx.api.documents.setCorrespondent({
 
 `documents.setCustomFields`
 
-Sets custom fields of documents. A value that is there already is replaced. Runs in the background; tasks.list with the task_id says how it went.
+Sets custom fields of documents. A value that is there already is replaced. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.setCustomFields({
-	documents: [12],
-	fields: [{ field: 2, value: 'EUR120.00' }],
+	documents: [999000012],
+	fields: [{ field: 999000002, value: 'EUR120.00' }],
 });
 ```
 
@@ -1680,7 +1680,7 @@ await corsair.paperlessngx.api.documents.setCustomFields({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
 | `fields` | `object[]` | Yes | Fields to set |
 
 <AccordionGroup>
@@ -1688,7 +1688,7 @@ await corsair.paperlessngx.api.documents.setCustomFields({
 
 ```text
 {
-  field: string | number,
+  field: number | string,
   value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
 }[]
 ```
@@ -1701,8 +1701,8 @@ await corsair.paperlessngx.api.documents.setCustomFields({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1712,14 +1712,14 @@ await corsair.paperlessngx.api.documents.setCustomFields({
 
 `documents.setDocumentType`
 
-Sets the type of documents. Runs in the background; tasks.list with the task_id says how it went.
+Sets the type of documents. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.setDocumentType({
-	documents: [12],
-	document_type: 2,
+	documents: [999000012],
+	document_type: 999000002,
 });
 ```
 
@@ -1727,8 +1727,8 @@ await corsair.paperlessngx.api.documents.setDocumentType({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
-| `document_type` | `string \| number \| null` | Yes | Document type, or null for none |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
+| `document_type` | `number \| string \| null` | Yes | Document type, or null for none |
 
 
 
@@ -1736,8 +1736,8 @@ await corsair.paperlessngx.api.documents.setDocumentType({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1747,14 +1747,14 @@ await corsair.paperlessngx.api.documents.setDocumentType({
 
 `documents.setPermissions`
 
-Sets who owns documents and who may see and change them. The owner is always set; with merge true only documents without one get it. Without merge, users and groups left out of a list that is given lose their access. Runs in the background; tasks.list with the task_id says how it went.
+Sets who owns documents and who may see and change them. The owner is always set; with merge true only documents without one get it, and null changes nothing. Without merge, users and groups left out of a list that is given lose their access. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.paperlessngx.api.documents.setPermissions({
-	documents: [12],
-	owner: 2,
+	documents: [999000012],
+	owner: 999000002,
 	merge: true,
 });
 ```
@@ -1763,12 +1763,12 @@ await corsair.paperlessngx.api.documents.setPermissions({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
-| `owner` | `string \| number \| null` | Yes | User who owns it. null leaves it without an owner, and then every user of the server can see it |
-| `view_users` | `(string \| number)[]` | No | Users who may see it |
-| `view_groups` | `(string \| number)[]` | No | Groups that may see it |
-| `change_users` | `(string \| number)[]` | No | Users who may change it |
-| `change_groups` | `(string \| number)[]` | No | Groups that may change it |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
+| `owner` | `number \| string \| null` | Yes | User who owns it. null leaves it without an owner, and then every user of the server can see it |
+| `view_users` | `(number \| string)[]` | No | Users who may see it |
+| `view_groups` | `(number \| string)[]` | No | Groups that may see it |
+| `change_users` | `(number \| string)[]` | No | Users who may change it |
+| `change_groups` | `(number \| string)[]` | No | Groups that may change it |
 | `merge` | `boolean` | Yes | true keeps the access people have now and adds this. false replaces all of it |
 
 
@@ -1777,8 +1777,8 @@ await corsair.paperlessngx.api.documents.setPermissions({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1788,14 +1788,14 @@ await corsair.paperlessngx.api.documents.setPermissions({
 
 `documents.setStoragePath`
 
-Sets the storage path of documents. Their files are moved to match. Runs in the background; tasks.list with the task_id says how it went.
+Sets the storage path of documents. Their files are moved to match. The workflows of the server run for each of these documents, and they can send email. Runs in the background; tasks.list with the task_id says how it went.
 
 **Risk:** `write`
 
 ```ts
 await corsair.paperlessngx.api.documents.setStoragePath({
-	documents: [12],
-	storage_path: 1,
+	documents: [999000012],
+	storage_path: 999000001,
 });
 ```
 
@@ -1803,8 +1803,8 @@ await corsair.paperlessngx.api.documents.setStoragePath({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
-| `storage_path` | `string \| number \| null` | Yes | Storage path, or null for none |
+| `documents` | `(number \| string)[]` | Yes | Ids of the documents, from documents.search |
+| `storage_path` | `number \| string \| null` | Yes | Storage path, or null for none |
 
 
 
@@ -1812,8 +1812,8 @@ await corsair.paperlessngx.api.documents.setStoragePath({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number \| null` | No | — |
-| `task_id` | `string \| number \| null` | No | — |
+| `result` | `OK` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 
 
 
@@ -1828,18 +1828,18 @@ Changes the details of a document. Fields left out stay. Tags, custom fields, te
 **Risk:** `write`
 
 ```ts
-await corsair.paperlessngx.api.documents.update({ id: 25, title: 'Invoice 4711' });
+await corsair.paperlessngx.api.documents.update({ id: 999000025, title: 'Invoice 4711' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the document |
+| `id` | `number \| string` | Yes | Id of the document |
 | `title` | `string` | No | Title |
-| `correspondent` | `string \| number \| null` | No | Correspondent, or null for none |
-| `document_type` | `string \| number \| null` | No | Document type, or null for none |
-| `storage_path` | `string \| number \| null` | No | Storage path, or null for none. The file is renamed to match |
+| `correspondent` | `number \| string \| null` | No | Correspondent, or null for none |
+| `document_type` | `number \| string \| null` | No | Document type, or null for none |
+| `storage_path` | `number \| string \| null` | No | Storage path, or null for none. The file is renamed to match |
 | `created` | `string` | No | Date of the document |
 | `archive_serial_number` | `number \| null` | No | Number of the paper original, or null for none |
 | `remove_inbox_tags` | `boolean` | No | true takes the inbox tags off |
@@ -1956,7 +1956,7 @@ await corsair.paperlessngx.api.documents.update({ id: 25, title: 'Invoice 4711' 
 
 `documents.upload`
 
-Uploads a file as a new document. The reply is the id of the task that reads it: tasks.list with that task_id gives the id of the document. A file that is there already is refused by the task. Workflows of the server may run on it, and they can send email.
+Uploads a file as a new document. The reply is the id of the task that reads it: tasks.list with that task_id gives the id of the document. The same file again makes a second document, unless the server is set to refuse it. Workflows of the server may run on it, and they can send email.
 
 **Risk:** `write`
 
@@ -1973,10 +1973,10 @@ await corsair.paperlessngx.api.documents.upload({
 | `document` | `string \| object` | Yes | The file |
 | `title` | `string` | No | Title. Left out, the file name is used |
 | `created` | `string` | No | Date of the document |
-| `correspondent` | `string \| number` | No | Correspondent |
-| `document_type` | `string \| number` | No | Document type |
-| `storage_path` | `string \| number` | No | Storage path |
-| `tags` | `(string \| number)[]` | No | Tags |
+| `correspondent` | `number \| string` | No | Correspondent |
+| `document_type` | `number \| string` | No | Document type |
+| `storage_path` | `number \| string` | No | Storage path |
+| `tags` | `(number \| string)[]` | No | Tags |
 | `archive_serial_number` | `number` | No | Number of the paper original |
 | `fields` | `object[]` | No | Custom fields to set |
 
@@ -2000,7 +2000,7 @@ string | {
 
 ```text
 {
-  field: string | number,
+  field: number | string,
   value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
 }[]
 ```
@@ -2009,7 +2009,7 @@ string | {
 
 
 
-**Output:** `string \| number`
+**Output:** `string`
 
 
 ---

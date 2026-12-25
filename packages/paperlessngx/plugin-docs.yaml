@@ -27,11 +27,12 @@ overviewNote: 'In Paperless-ngx, open your profile from the menu at the top righ
   Made for Paperless-ngx 3.0 and later. The operations under ocrTemplates and documents.runZoneOcr need 3.6, and
   documents.runWorkflow needs 3.5. The token acts as the person it belongs to and sees what that person sees. Uploads
   and most changes to files run in the background: the reply names a task, and tasks.list with that task_id says
-  how it went. Adding or changing a document can start the workflows of the server, which may send email or call
-  other addresses. Deleted documents go to the trash first. An object without an owner is open to every user of
-  the server. Workflows show only the server of the address an action calls, and [set] for its headers, values and
-  passwords. To change such an action, give the real ones again. Webhook events are not covered, because Paperless-ngx
-  does not sign them.
+  how that task went. For merge, rotate, editPdf, removePassword and reprocess the task only starts the work, so
+  look at the document afterwards. Adding or changing a document can start the workflows of the server, which may
+  send email or call other addresses. Deleted documents go to the trash first. An object without an owner is open
+  to every user of the server. Workflows show only the server of the address an action calls, and [set] for its
+  headers, values, body and passwords. To change such an action, give the real ones again. Webhook events are not
+  covered, because Paperless-ngx does not sign them.
 
 
   [Paperless-ngx API reference](https://docs.paperless-ngx.com/api/)'
@@ -49,18 +50,18 @@ examples:
     title: Tag a document as paid
     args:
       documents:
-      - 12
+      - 999000012
       add_tags:
-      - 4
+      - 999000004
 apiExamples:
   permissions.setForObjects:
     args:
       object_type: tags
       objects:
-      - 4
+      - 999000004
       merge: true
       view_users:
-      - 2
+      - 999000002
   correspondents.list:
     args: {}
   correspondents.create:
@@ -71,27 +72,27 @@ apiExamples:
       id: 25
   correspondents.update:
     args:
-      id: 25
+      id: 999000025
       name: Example
   correspondents.delete:
     args:
-      id: 25
+      id: 999000025
   customFields.list:
     args: {}
   customFields.create:
     args:
-      name: Due date
+      name: Amount due
       data_type: monetary
   customFields.get:
     args:
       id: 25
   customFields.update:
     args:
-      id: 25
+      id: 999000025
       name: Due date
   customFields.delete:
     args:
-      id: 25
+      id: 999000025
   documentTypes.list:
     args: {}
   documentTypes.create:
@@ -102,11 +103,11 @@ apiExamples:
       id: 25
   documentTypes.update:
     args:
-      id: 25
+      id: 999000025
       name: Example
   documentTypes.delete:
     args:
-      id: 25
+      id: 999000025
   documents.search:
     args: {}
   documents.get:
@@ -114,11 +115,11 @@ apiExamples:
       id: 25
   documents.update:
     args:
-      id: 25
+      id: 999000025
       title: Invoice 4711
   documents.setContent:
     args:
-      id: 25
+      id: 999000025
       content: Invoice 4711, total 120.00 EUR
   documents.getAiSuggestions:
     args:
@@ -137,12 +138,12 @@ apiExamples:
       id: 25
   documents.addNote:
     args:
-      id: 25
+      id: 999000025
       note: Paid on 3 December
   documents.deleteNote:
     args:
-      document_id: 12
-      id: 9
+      document_id: 999000012
+      id: 999000009
   documents.preview:
     args:
       id: 25
@@ -160,20 +161,20 @@ apiExamples:
       id: 25
   documents.addVersion:
     args:
-      id: 25
+      id: 999000025
       document:
         base64: SGVsbG8=
         filename: note.txt
         contentType: text/plain
   documents.renameVersion:
     args:
-      id: 25
-      version_id: 25
+      id: 999000025
+      version_id: 999000025
       version_label: Signed
   documents.deleteVersion:
     args:
-      id: 25
-      version_id: 25
+      id: 999000025
+      version_id: 999000025
   documents.downloadMany:
     args:
       documents:
@@ -181,56 +182,56 @@ apiExamples:
   documents.setCorrespondent:
     args:
       documents:
-      - 12
-      correspondent: 3
+      - 999000012
+      correspondent: 999000003
   documents.setDocumentType:
     args:
       documents:
-      - 12
-      document_type: 2
+      - 999000012
+      document_type: 999000002
   documents.setStoragePath:
     args:
       documents:
-      - 12
-      storage_path: 1
+      - 999000012
+      storage_path: 999000001
   documents.modifyTags:
     args:
       documents:
-      - 12
+      - 999000012
       add_tags:
-      - 4
+      - 999000004
   documents.setCustomFields:
     args:
       documents:
-      - 12
+      - 999000012
       fields:
-      - field: 2
+      - field: 999000002
         value: EUR120.00
   documents.removeCustomFields:
     args:
       documents:
-      - 12
+      - 999000012
       fields:
-      - 2
+      - 999000002
   documents.setPermissions:
     args:
       documents:
-      - 12
-      owner: 2
+      - 999000012
+      owner: 999000002
       merge: true
   documents.runWorkflow:
     args:
       documents:
-      - 12
-      workflow: 1
+      - 999000012
+      workflow: 999000001
   documents.delete:
     args:
       documents:
-      - 12
+      - 999000012
   documents.editPdf:
     args:
       documents:
-      - 12
+      - 999000012
       operations:
       - page: 1
         rotate: 90
@@ -238,7 +239,7 @@ apiExamples:
   documents.email:
     args:
       documents:
-      - 12
+      - 999000012
       addresses:
       - sam@example.org
       subject: Your invoice
@@ -246,14 +247,14 @@ apiExamples:
   documents.merge:
     args:
       documents:
-      - 12
-      - 13
+      - 999000012
+      - 999000013
   documents.mergeAsVersions:
     args:
       documents:
-      - 12
-      - 13
-      root_document_id: 12
+      - 999000012
+      - 999000013
+      root_document_id: 999000012
   documents.getNextArchiveNumber:
     args: {}
   documents.upload:
@@ -265,21 +266,21 @@ apiExamples:
   documents.removePassword:
     args:
       documents:
-      - 12
+      - 999000012
       password: open-sesame
   documents.reprocess:
     args:
       documents:
-      - 12
+      - 999000012
   documents.rotate:
     args:
       documents:
-      - 12
+      - 999000012
       degrees: 90
   documents.runZoneOcr:
     args:
       documents:
-      - 12
+      - 999000012
   documents.countSelection:
     args:
       documents:
@@ -297,11 +298,11 @@ apiExamples:
       id: 25
   groups.update:
     args:
-      id: 25
+      id: 999000025
       name: Accounting
   groups.delete:
     args:
-      id: 25
+      id: 999000025
   system.listLogs:
     args: {}
   system.getLog:
@@ -321,14 +322,14 @@ apiExamples:
       id: 25
   mailAccounts.update:
     args:
-      id: 25
+      id: 999000025
       name: Example
   mailAccounts.delete:
     args:
-      id: 25
+      id: 999000025
   mailAccounts.process:
     args:
-      id: 25
+      id: 999000025
   mailAccounts.test:
     args:
       name: Example
@@ -340,18 +341,21 @@ apiExamples:
     args: {}
   mailRules.create:
     args:
-      name: Example
-      account: 25
+      name: Bills
+      account: 999000001
+      enabled: false
+      action: 3
+      filter_from: billing@example.org
   mailRules.get:
     args:
       id: 25
   mailRules.update:
     args:
-      id: 25
+      id: 999000025
       name: Example
   mailRules.delete:
     args:
-      id: 25
+      id: 999000025
   ocrTemplates.list:
     args: {}
   ocrTemplates.create:
@@ -359,16 +363,17 @@ apiExamples:
       name: Example
       source_width: 25
       source_height: 25
+      enabled: false
   ocrTemplates.get:
     args:
       id: 25
   ocrTemplates.update:
     args:
-      id: 25
+      id: 999000025
       name: Example
   ocrTemplates.delete:
     args:
-      id: 25
+      id: 999000025
   ocrTemplates.getPageImage:
     args:
       doc_id: 25
@@ -397,7 +402,7 @@ apiExamples:
   mailRules.deleteProcessedMail:
     args:
       mail_ids:
-      - 4
+      - 999000004
   profile.get:
     args: {}
   savedViews.list:
@@ -413,11 +418,11 @@ apiExamples:
       id: 25
   savedViews.update:
     args:
-      id: 25
+      id: 999000025
       name: Example
   savedViews.delete:
     args:
-      id: 25
+      id: 999000025
   search.all:
     args:
       query: example
@@ -428,28 +433,30 @@ apiExamples:
     args: {}
   shareLinks.createBundle:
     args:
+      expiration_days: 7
       document_ids:
-      - 4
+      - 999000004
   shareLinks.getBundle:
     args:
       id: 25
   shareLinks.deleteBundle:
     args:
-      id: 25
+      id: 999000025
   shareLinks.rebuildBundle:
     args:
-      id: 25
+      id: 999000025
   shareLinks.list:
     args: {}
   shareLinks.create:
     args:
-      document: 25
+      expiration: '2027-06-30T00:00:00Z'
+      document: 999000025
   shareLinks.get:
     args:
       id: 25
   shareLinks.delete:
     args:
-      id: 25
+      id: 999000025
   system.getStatistics:
     args: {}
   system.getStatus:
@@ -465,11 +472,11 @@ apiExamples:
       id: 25
   storagePaths.update:
     args:
-      id: 25
+      id: 999000025
       name: Example
   storagePaths.delete:
     args:
-      id: 25
+      id: 999000025
   storagePaths.test:
     args:
       path: example
@@ -484,11 +491,15 @@ apiExamples:
       id: 25
   tags.update:
     args:
-      id: 25
+      id: 999000025
       name: Example
+  tags.setParent:
+    args:
+      id: 999000025
+      parent: 999000006
   tags.delete:
     args:
-      id: 25
+      id: 999000025
   tasks.list:
     args: {}
   tasks.get:
@@ -497,7 +508,7 @@ apiExamples:
   tasks.acknowledge:
     args:
       tasks:
-      - 7
+      - 999000007
   tasks.listActive:
     args: {}
   tasks.run:
@@ -512,11 +523,11 @@ apiExamples:
   trash.restore:
     args:
       documents:
-      - 12
+      - 999000012
   trash.delete:
     args:
       documents:
-      - 12
+      - 999000012
   trash.empty:
     args: {}
   users.list:
@@ -529,123 +540,31 @@ apiExamples:
       id: 25
   users.update:
     args:
-      id: 25
+      id: 999000025
       username: sam
   users.delete:
     args:
-      id: 25
+      id: 999000025
   workflows.list:
     args: {}
   workflows.create:
     args:
-      name: Example
+      name: Mark invoices as unpaid
+      enabled: false
       triggers:
-      - id: 25
-        sources:
-        - 1
-        type: 1
-        filter_path: example
-        filter_filename: example
-        filter_mailrule: 25
-        matching_algorithm: 0
-        match: example
-        is_insensitive: true
-        filter_has_tags:
-        - 25
-        filter_has_all_tags:
-        - 25
-        filter_has_not_tags:
-        - 25
-        filter_custom_field_query: example
-        filter_has_any_correspondents:
-        - 25
-        filter_has_not_correspondents:
-        - 25
-        filter_has_any_document_types:
-        - 25
-        filter_has_not_document_types:
-        - 25
-        filter_has_any_storage_paths:
-        - 25
-        filter_has_not_storage_paths:
-        - 25
-        filter_has_correspondent: 25
-        filter_has_document_type: 25
-        filter_has_storage_path: 25
-        schedule_offset_days: 25
-        schedule_is_recurring: true
-        schedule_recurring_interval_days: 25
-        schedule_date_field: added
-        schedule_date_custom_field: 25
+      - type: 2
+        filter_filename: '*invoice*'
       actions:
-      - id: 25
-        type: 1
-        assign_title: example
+      - type: 1
         assign_tags:
-        - 25
-        assign_correspondent: 25
-        assign_document_type: 25
-        assign_storage_path: 25
-        assign_owner: 25
-        assign_view_users:
-        - 25
-        assign_view_groups:
-        - 25
-        assign_change_users:
-        - 25
-        assign_change_groups:
-        - 25
-        assign_custom_fields:
-        - 25
-        assign_custom_fields_values:
-          '2': EUR120.00
-        remove_all_tags: true
-        remove_tags:
-        - 25
-        remove_all_correspondents: true
-        remove_correspondents:
-        - 25
-        remove_all_document_types: true
-        remove_document_types:
-        - 25
-        remove_all_storage_paths: true
-        remove_storage_paths:
-        - 25
-        remove_custom_fields:
-        - 25
-        remove_all_custom_fields: true
-        remove_all_owners: true
-        remove_owners:
-        - 25
-        remove_all_permissions: true
-        remove_view_users:
-        - 25
-        remove_view_groups:
-        - 25
-        remove_change_users:
-        - 25
-        remove_change_groups:
-        - 25
-        email:
-          subject: example
-          body: example
-          to: example
-        webhook:
-          url: https://example.org/page
-        passwords:
-        - open-sesame
-        ai_suggestion_fields:
-        - title
-        - tags
-        ai_create_missing: true
-        ai_overwrite_existing: true
+        - 999000004
   workflows.get:
     args:
       id: 25
   workflows.update:
     args:
-      id: 25
-      name: Example
+      id: 999000005
+      order: 3
   workflows.delete:
     args:
-      id: 25
+      id: 999000025

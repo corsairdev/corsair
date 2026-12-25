@@ -7,6 +7,7 @@ test.each([
 	['https://example.org?token=x', 'https://example.org/[set]'],
 	['https://user:pass@example.org/a', 'https://[set]@example.org/[set]'],
 	['https://user:pa@ss@example.org/a@b', 'https://[set]@example.org/[set]'],
+	['https://hooks.example.org\\path-token', 'https://hooks.example.org/[set]'],
 	['a-token', '[set]'],
 	['', ''],
 	[undefined, undefined],

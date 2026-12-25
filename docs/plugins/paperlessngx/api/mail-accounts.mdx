@@ -68,19 +68,19 @@ await corsair.paperlessngx.api.mailAccounts.create({
 
 `mailAccounts.delete`
 
-Deletes a mailbox from Paperless-ngx with its rules. The mail itself stays.
+Deletes a mailbox from Paperless-ngx with its rules. The mail itself stays. Refused while a workflow filters on one of those rules, because without that filter the workflow would run on every new document.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.paperlessngx.api.mailAccounts.delete({ id: 25 });
+await corsair.paperlessngx.api.mailAccounts.delete({ id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the mail account |
+| `id` | `number \| string` | Yes | Id of the mail account |
 
 
 
@@ -105,7 +105,7 @@ await corsair.paperlessngx.api.mailAccounts.get({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the mail account |
+| `id` | `number \| string` | Yes | Id of the mail account |
 
 
 
@@ -135,7 +135,7 @@ await corsair.paperlessngx.api.mailAccounts.get({ id: 25 });
 
 `mailAccounts.list`
 
-Lists the mailboxes Paperless-ngx reads. Passwords are left out.
+Lists the mailboxes Paperless-ngx reads. Passwords are left out. Gives 25 at a time unless page_size says otherwise.
 
 **Risk:** `read`
 
@@ -148,7 +148,7 @@ await corsair.paperlessngx.api.mailAccounts.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `page` | `number` | No | Page number, from 1 |
-| `page_size` | `number` | No | Records on one page |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
 
 
 
@@ -197,14 +197,14 @@ Reads a mailbox now by its rules, which can also move, mark or delete the mail. 
 **Risk:** `destructive`
 
 ```ts
-await corsair.paperlessngx.api.mailAccounts.process({ id: 25 });
+await corsair.paperlessngx.api.mailAccounts.process({ id: 999000025 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the mail account |
+| `id` | `number \| string` | Yes | Id of the mail account |
 
 
 
@@ -212,7 +212,7 @@ await corsair.paperlessngx.api.mailAccounts.process({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `string \| number` | Yes | — |
+| `result` | `OK` | Yes | — |
 
 
 
@@ -255,7 +255,7 @@ await corsair.paperlessngx.api.mailAccounts.test({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| number \| string` | Yes | — |
+| `success` | `true` | Yes | — |
 
 
 
@@ -265,19 +265,19 @@ await corsair.paperlessngx.api.mailAccounts.test({
 
 `mailAccounts.update`
 
-Changes how a mailbox is reached. Fields left out stay, the password too.
+Changes how a mailbox is reached. Fields left out stay. A change of imap_server, imap_port or imap_security needs the password again, so that a saved one is not sent to another server.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.paperlessngx.api.mailAccounts.update({ id: 25, name: 'Example' });
+await corsair.paperlessngx.api.mailAccounts.update({ id: 999000025, name: 'Example' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the mail account |
+| `id` | `number \| string` | Yes | Id of the mail account |
 | `name` | `string` | No | Name |
 | `imap_server` | `string` | No | Address of the mail server |
 | `imap_port` | `number` | No | Port, such as 993 |
