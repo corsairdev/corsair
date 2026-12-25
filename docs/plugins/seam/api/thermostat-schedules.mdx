@@ -1,0 +1,272 @@
+---
+title: "Seam API: Thermostat Schedules"
+sidebarTitle: "Thermostat Schedules"
+description: "Seam API reference for Thermostat Schedules: 5 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`thermostatSchedules.create`
+
+Schedule a climate preset on a thermostat for a period, such as a stay. This acts on a real device.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.thermostatSchedules.create({
+	climate_preset_key: 'example',
+	device_id: 'abc123',
+	ends_at: '2026-12-01T10:00:00Z',
+	starts_at: '2026-12-01T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `climate_preset_key` | `string` | Yes | Key of the climate preset to use for the new thermostat schedule. |
+| `device_id` | `string \| number` | Yes | ID of the thermostat device for which you want to create a schedule. |
+| `ends_at` | `string` | Yes | Date and time at which the new thermostat schedule ends, in ISO 8601 format. |
+| `is_override_allowed` | `boolean` | No | Indicates whether a person at the thermostat or using the API can change the thermostat's settings while the new schedule is active. |
+| `max_override_period_minutes` | `number \| null` | No | Number of minutes for which a person at the thermostat or using the API can change the thermostat's settings after the activation of the scheduled climate preset. |
+| `name` | `string` | No | Name of the thermostat schedule. |
+| `starts_at` | `string` | Yes | Date and time at which the new thermostat schedule starts, in ISO 8601 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `thermostat_schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="thermostat_schedule full type">
+
+```text
+{
+  climate_preset_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  is_override_allowed?: boolean | number | string | null,
+  max_override_period_minutes?: number | string | null,
+  name?: string | number | null,
+  starts_at?: string | number | null,
+  thermostat_schedule_id?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`thermostatSchedules.delete`
+
+Delete a thermostat schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.seam.api.thermostatSchedules.delete({ thermostat_schedule_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thermostat_schedule_id` | `string \| number` | Yes | ID of the thermostat schedule that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`thermostatSchedules.get`
+
+Get one thermostat schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.thermostatSchedules.get({ thermostat_schedule_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thermostat_schedule_id` | `string \| number` | Yes | ID of the thermostat schedule that you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `thermostat_schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="thermostat_schedule full type">
+
+```text
+{
+  climate_preset_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  is_override_allowed?: boolean | number | string | null,
+  max_override_period_minutes?: number | string | null,
+  name?: string | number | null,
+  starts_at?: string | number | null,
+  thermostat_schedule_id?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`thermostatSchedules.list`
+
+List the schedules of a thermostat.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.thermostatSchedules.list({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the thermostat device for which you want to list schedules. |
+| `user_identifier_key` | `string` | No | User identifier key by which to filter the list of returned thermostat schedules. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `thermostat_schedules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="thermostat_schedules full type">
+
+```text
+{
+  climate_preset_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  is_override_allowed?: boolean | number | string | null,
+  max_override_period_minutes?: number | string | null,
+  name?: string | number | null,
+  starts_at?: string | number | null,
+  thermostat_schedule_id?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`thermostatSchedules.update`
+
+Change a thermostat schedule. This acts on a real device.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.thermostatSchedules.update({ thermostat_schedule_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', ends_at: '2027-06-05T11:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `climate_preset_key` | `string` | No | Key of the climate preset to use for the thermostat schedule. |
+| `ends_at` | `string` | No | Date and time at which the thermostat schedule ends, in ISO 8601 format. |
+| `is_override_allowed` | `boolean` | No | Indicates whether a person at the thermostat or using the API can change the thermostat's settings while the schedule is active. |
+| `max_override_period_minutes` | `number \| null` | No | Number of minutes for which a person at the thermostat or using the API can change the thermostat's settings after the activation of the scheduled climate preset. |
+| `name` | `string` | No | Name of the thermostat schedule. |
+| `starts_at` | `string` | No | Date and time at which the thermostat schedule starts, in ISO 8601 format. |
+| `thermostat_schedule_id` | `string \| number` | Yes | ID of the thermostat schedule that you want to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

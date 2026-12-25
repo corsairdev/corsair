@@ -1,0 +1,917 @@
+---
+title: "Seam API: Access Codes"
+sidebarTitle: "Access Codes"
+description: "Seam API reference for Access Codes: 9 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accessCodes.create`
+
+Set a door code on a lock. This decides who can get in. Without ends_at it works until you delete it. Seam sets it a little later: read it again until its status is set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.accessCodes.create({
+	device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	ends_at: '2027-06-04T11:00:00Z',
+	starts_at: '2027-06-01T15:00:00Z',
+	name: 'Jane Doe',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_external_modifications` | `boolean` | No | Indicates whether external modifications of the code are allowed. Default: false. |
+| `attempt_for_offline_device` | `boolean` | No | — |
+| `code` | `string` | No | Code to be used for access. |
+| `common_code_key` | `string` | No | Key to identify access codes that should have the same code. Any two access codes with the same common_code_key are guaranteed to have the same code. |
+| `device_id` | `string \| number` | Yes | ID of the device for which you want to create the new access code. |
+| `ends_at` | `string` | No | Date and time at which the validity of the new access code ends, in ISO 8601 format. Must be a time in the future and after starts_at. |
+| `is_offline_access_code` | `boolean` | No | Indicates whether the access code is an offline access code. |
+| `is_one_time_use` | `boolean` | No | Indicates whether the offline access code is a single-use access code. |
+| `max_time_rounding` | `1hour \| 1day \| 1h \| 1d` | No | Maximum rounding adjustment. To create a daily-bound offline access code for devices that support this feature, set this parameter to 1d. |
+| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. |
+| `prefer_native_scheduling` | `boolean` | No | Indicates whether native scheduling should be used for time-bound codes when supported by the provider. Default: true. |
+| `preferred_code_length` | `number` | No | Preferred code length. Only applicable if you do not specify a code. If the affected device does not support the preferred code length, Seam reverts to using the shortest supported code length. |
+| `starts_at` | `string` | No | Date and time at which the validity of the new access code starts, in ISO 8601 format. |
+| `use_backup_access_code_pool` | `boolean` | No | Indicates whether to use a backup access code pool provided by Seam. If true, you can use /access_codes/pull_backup_access_code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_code` | `object \| null` | No | — |
+| `action_attempt` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_code full type">
+
+```text
+{
+  access_code_id?: string | number | null,
+  allow_external_modifications?: boolean | number | string | null,
+  code?: string | number | null,
+  common_code_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  display_status?: string | number | null,
+  dormakaba_oracode_metadata?: Record<string, JsonValue> | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_access_code_error?: boolean | number | string | null,
+    message?: string | number | null,
+    managed_access_code_id?: string | number | null,
+    unmanaged_access_code_id?: string | number | null,
+    change_type?: string | number | null,
+    modified_fields?: {
+      field?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    is_connected_account_error?: boolean | number | string | null,
+    is_device_error?: boolean | number | string | null,
+    is_bridge_error?: boolean | number | string | null
+  }[] | null,
+  is_backup?: boolean | number | string | null,
+  is_backup_access_code_available?: boolean | number | string | null,
+  is_issued?: boolean | number | string | null,
+  is_managed?: boolean | number | string | null,
+  is_offline_access_code?: boolean | number | string | null,
+  is_one_time_use?: boolean | number | string | null,
+  name?: string | number | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    is_code_usable?: boolean | number | string | null,
+    from?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null,
+    to?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null
+  }[] | null,
+  pulled_backup_access_code_id?: string | number | null,
+  starts_at?: string | number | null,
+  type?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    device_unreachable_since?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMultiple
+
+`accessCodes.createMultiple`
+
+Set one door code on several locks. This decides who can get in. Without ends_at it works until you delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.accessCodes.createMultiple({
+	device_ids: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+	ends_at: '2027-06-04T11:00:00Z',
+	starts_at: '2027-06-01T15:00:00Z',
+	name: 'Cleaner',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_external_modifications` | `boolean` | No | Indicates whether external modifications of the code are allowed. Default: false. |
+| `attempt_for_offline_device` | `boolean` | No | — |
+| `behavior_when_code_cannot_be_shared` | `throw \| create_random_code` | No | Desired behavior if any device cannot share a code. If throw (default), no access codes will be created if any device cannot share a code. If create_random_code, a random code will be created on devices that cannot share a code. |
+| `code` | `string` | No | Code to be used for access. |
+| `device_ids` | `(string \| number)[]` | Yes | IDs of the devices for which you want to create the new access codes. |
+| `ends_at` | `string` | No | Date and time at which the validity of the new access code ends, in ISO 8601 format. Must be a time in the future and after starts_at. |
+| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. |
+| `prefer_native_scheduling` | `boolean` | No | Indicates whether native scheduling should be used for time-bound codes when supported by the provider. Default: true. |
+| `preferred_code_length` | `number` | No | Preferred code length. If the affected devices do not support the preferred code length, Seam reverts to using the shortest supported code length. |
+| `starts_at` | `string` | No | Date and time at which the validity of the new access code starts, in ISO 8601 format. |
+| `use_backup_access_code_pool` | `boolean` | No | Indicates whether to use a backup access code pool provided by Seam. If true, you can use /access_codes/pull_backup_access_code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_codes` | `object[]` | Yes | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_codes full type">
+
+```text
+{
+  access_code_id?: string | number | null,
+  allow_external_modifications?: boolean | number | string | null,
+  code?: string | number | null,
+  common_code_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  display_status?: string | number | null,
+  dormakaba_oracode_metadata?: Record<string, JsonValue> | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_access_code_error?: boolean | number | string | null,
+    message?: string | number | null,
+    managed_access_code_id?: string | number | null,
+    unmanaged_access_code_id?: string | number | null,
+    change_type?: string | number | null,
+    modified_fields?: {
+      field?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    is_connected_account_error?: boolean | number | string | null,
+    is_device_error?: boolean | number | string | null,
+    is_bridge_error?: boolean | number | string | null
+  }[] | null,
+  is_backup?: boolean | number | string | null,
+  is_backup_access_code_available?: boolean | number | string | null,
+  is_issued?: boolean | number | string | null,
+  is_managed?: boolean | number | string | null,
+  is_offline_access_code?: boolean | number | string | null,
+  is_one_time_use?: boolean | number | string | null,
+  name?: string | number | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    is_code_usable?: boolean | number | string | null,
+    from?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null,
+    to?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null
+  }[] | null,
+  pulled_backup_access_code_id?: string | number | null,
+  starts_at?: string | number | null,
+  type?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    device_unreachable_since?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accessCodes.delete`
+
+Delete a door code. It stops opening the door. The reply is an action attempt: call actionAttempts.get until its status is success or error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.seam.api.accessCodes.delete({ access_code_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | No | ID of the device for which you want to delete the access code. |
+| `access_code_id` | `string \| number` | Yes | ID of the access code that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_attempt` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`accessCodes.get`
+
+Get one door code.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.accessCodes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | No | ID of the device containing the access code that you want to get. You must specify either access_code_id or both device_id and code. |
+| `access_code_id` | `string \| number` | No | ID of the access code that you want to get. You must specify either access_code_id or both device_id and code. |
+| `code` | `string` | No | Code of the access code that you want to get. You must specify either access_code_id or both device_id and code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_code` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_code full type">
+
+```text
+{
+  access_code_id?: string | number | null,
+  allow_external_modifications?: boolean | number | string | null,
+  code?: string | number | null,
+  common_code_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  display_status?: string | number | null,
+  dormakaba_oracode_metadata?: Record<string, JsonValue> | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_access_code_error?: boolean | number | string | null,
+    message?: string | number | null,
+    managed_access_code_id?: string | number | null,
+    unmanaged_access_code_id?: string | number | null,
+    change_type?: string | number | null,
+    modified_fields?: {
+      field?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    is_connected_account_error?: boolean | number | string | null,
+    is_device_error?: boolean | number | string | null,
+    is_bridge_error?: boolean | number | string | null
+  }[] | null,
+  is_backup?: boolean | number | string | null,
+  is_backup_access_code_available?: boolean | number | string | null,
+  is_issued?: boolean | number | string | null,
+  is_managed?: boolean | number | string | null,
+  is_offline_access_code?: boolean | number | string | null,
+  is_one_time_use?: boolean | number | string | null,
+  name?: string | number | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    is_code_usable?: boolean | number | string | null,
+    from?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null,
+    to?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null
+  }[] | null,
+  pulled_backup_access_code_id?: string | number | null,
+  starts_at?: string | number | null,
+  type?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    device_unreachable_since?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accessCodes.list`
+
+List the door codes on smart locks, with the codes themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.accessCodes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_key` | `string` | No | Customer key for which you want to list access codes. |
+| `device_id` | `string \| number` | No | ID of the device for which you want to list access codes. |
+| `access_code_ids` | `(string \| number)[]` | No | IDs of the access codes that you want to retrieve. |
+| `access_method_id` | `string \| number` | No | ID of the access method for which you want to list access codes. |
+| `access_grant_id` | `string \| number` | No | ID of the access grant for which you want to list access codes. |
+| `access_grant_key` | `string` | No | Key of the access grant for which you want to list access codes. |
+| `user_identifier_key` | `string` | No | Your user ID for the user by which to filter access codes. |
+| `limit` | `number` | No | Records per page. Default: 55000. |
+| `search` | `string` | No | String for which to search. Filters returned access codes to include all records that satisfy a partial match using name, code or access_code_id. |
+| `page_cursor` | `string` | No | pagination.next_page_cursor of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_codes` | `object[]` | Yes | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_codes full type">
+
+```text
+{
+  access_code_id?: string | number | null,
+  allow_external_modifications?: boolean | number | string | null,
+  code?: string | number | null,
+  common_code_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  display_status?: string | number | null,
+  dormakaba_oracode_metadata?: Record<string, JsonValue> | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_access_code_error?: boolean | number | string | null,
+    message?: string | number | null,
+    managed_access_code_id?: string | number | null,
+    unmanaged_access_code_id?: string | number | null,
+    change_type?: string | number | null,
+    modified_fields?: {
+      field?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    is_connected_account_error?: boolean | number | string | null,
+    is_device_error?: boolean | number | string | null,
+    is_bridge_error?: boolean | number | string | null
+  }[] | null,
+  is_backup?: boolean | number | string | null,
+  is_backup_access_code_available?: boolean | number | string | null,
+  is_issued?: boolean | number | string | null,
+  is_managed?: boolean | number | string | null,
+  is_offline_access_code?: boolean | number | string | null,
+  is_one_time_use?: boolean | number | string | null,
+  name?: string | number | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    is_code_usable?: boolean | number | string | null,
+    from?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null,
+    to?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null
+  }[] | null,
+  pulled_backup_access_code_id?: string | number | null,
+  starts_at?: string | number | null,
+  type?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    device_unreachable_since?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_next_page?: boolean | number | string | null,
+  next_page_cursor?: string | number | null,
+  next_page_url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pullBackup
+
+`accessCodes.pullBackup`
+
+Take a backup code from the pool of a lock, for when the main code does not work. The backup code opens the door at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.accessCodes.pullBackup({ access_code_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_code_id` | `string \| number` | Yes | ID of the access code for which you want to pull a backup access code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_code` | `object \| null` | No | — |
+| `backup_access_code` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_code full type">
+
+```text
+{
+  access_code_id?: string | number | null,
+  allow_external_modifications?: boolean | number | string | null,
+  code?: string | number | null,
+  common_code_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  display_status?: string | number | null,
+  dormakaba_oracode_metadata?: Record<string, JsonValue> | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_access_code_error?: boolean | number | string | null,
+    message?: string | number | null,
+    managed_access_code_id?: string | number | null,
+    unmanaged_access_code_id?: string | number | null,
+    change_type?: string | number | null,
+    modified_fields?: {
+      field?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    is_connected_account_error?: boolean | number | string | null,
+    is_device_error?: boolean | number | string | null,
+    is_bridge_error?: boolean | number | string | null
+  }[] | null,
+  is_backup?: boolean | number | string | null,
+  is_backup_access_code_available?: boolean | number | string | null,
+  is_issued?: boolean | number | string | null,
+  is_managed?: boolean | number | string | null,
+  is_offline_access_code?: boolean | number | string | null,
+  is_one_time_use?: boolean | number | string | null,
+  name?: string | number | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    is_code_usable?: boolean | number | string | null,
+    from?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null,
+    to?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null
+  }[] | null,
+  pulled_backup_access_code_id?: string | number | null,
+  starts_at?: string | number | null,
+  type?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    device_unreachable_since?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backup_access_code full type">
+
+```text
+{
+  access_code_id?: string | number | null,
+  allow_external_modifications?: boolean | number | string | null,
+  code?: string | number | null,
+  common_code_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  display_status?: string | number | null,
+  dormakaba_oracode_metadata?: Record<string, JsonValue> | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_access_code_error?: boolean | number | string | null,
+    message?: string | number | null,
+    managed_access_code_id?: string | number | null,
+    unmanaged_access_code_id?: string | number | null,
+    change_type?: string | number | null,
+    modified_fields?: {
+      field?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    is_connected_account_error?: boolean | number | string | null,
+    is_device_error?: boolean | number | string | null,
+    is_bridge_error?: boolean | number | string | null
+  }[] | null,
+  is_backup?: boolean | number | string | null,
+  is_backup_access_code_available?: boolean | number | string | null,
+  is_issued?: boolean | number | string | null,
+  is_managed?: boolean | number | string | null,
+  is_offline_access_code?: boolean | number | string | null,
+  is_one_time_use?: boolean | number | string | null,
+  name?: string | number | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    is_code_usable?: boolean | number | string | null,
+    from?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null,
+    to?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null
+  }[] | null,
+  pulled_backup_access_code_id?: string | number | null,
+  starts_at?: string | number | null,
+  type?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    device_unreachable_since?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggest
+
+`accessCodes.suggest`
+
+Get a code that fits a device. It is not set on the device: pass it to accessCodes.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.accessCodes.suggest({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the device for which you want to generate a code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generated_code` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="generated_code full type">
+
+```text
+{
+  access_code_id?: string | number | null,
+  allow_external_modifications?: boolean | number | string | null,
+  code?: string | number | null,
+  common_code_key?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  display_status?: string | number | null,
+  dormakaba_oracode_metadata?: Record<string, JsonValue> | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_access_code_error?: boolean | number | string | null,
+    message?: string | number | null,
+    managed_access_code_id?: string | number | null,
+    unmanaged_access_code_id?: string | number | null,
+    change_type?: string | number | null,
+    modified_fields?: {
+      field?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    is_connected_account_error?: boolean | number | string | null,
+    is_device_error?: boolean | number | string | null,
+    is_bridge_error?: boolean | number | string | null
+  }[] | null,
+  is_backup?: boolean | number | string | null,
+  is_backup_access_code_available?: boolean | number | string | null,
+  is_issued?: boolean | number | string | null,
+  is_managed?: boolean | number | string | null,
+  is_offline_access_code?: boolean | number | string | null,
+  is_one_time_use?: boolean | number | string | null,
+  name?: string | number | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    is_code_usable?: boolean | number | string | null,
+    from?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null,
+    to?: {
+      code?: string | number | null,
+      name?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null
+    } | null
+  }[] | null,
+  pulled_backup_access_code_id?: string | number | null,
+  starts_at?: string | number | null,
+  type?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    device_unreachable_since?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accessCodes.update`
+
+Change a door code, its name or when it works. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.accessCodes.update({ access_code_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', ends_at: '2027-06-05T11:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_code_id` | `string \| number` | Yes | ID of the access code that you want to update. |
+| `allow_external_modifications` | `boolean` | No | Indicates whether external modifications of the code are allowed. Default: false. |
+| `attempt_for_offline_device` | `boolean` | No | — |
+| `code` | `string` | No | Code to be used for access. |
+| `device_id` | `string \| number` | No | ID of the device containing the access code that you want to update. |
+| `ends_at` | `string` | No | Date and time at which the validity of the new access code ends, in ISO 8601 format. Must be a time in the future and after starts_at. |
+| `is_managed` | `boolean` | No | Indicates whether the access code is managed through Seam. Note that to convert an unmanaged access code into a managed access code, use /access_codes/unmanaged/convert_to_managed. |
+| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. |
+| `starts_at` | `string` | No | Date and time at which the validity of the new access code starts, in ISO 8601 format. |
+| `type` | `ongoing \| time_bound` | No | Type to which you want to convert the access code. To convert a time-bound access code to an ongoing access code, set type to ongoing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_attempt` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMultiple
+
+`accessCodes.updateMultiple`
+
+Change the name or times of all door codes with one common_code_key. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.accessCodes.updateMultiple({ common_code_key: 'example', ends_at: '2027-06-05T11:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `common_code_key` | `string` | Yes | Key that links the group of access codes, assigned on creation by /access_codes/create_multiple. |
+| `ends_at` | `string` | No | Date and time at which the validity of the new access code ends, in ISO 8601 format. Must be a time in the future and after starts_at. |
+| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. |
+| `starts_at` | `string` | No | Date and time at which the validity of the new access code starts, in ISO 8601 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

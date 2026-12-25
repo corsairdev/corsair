@@ -1,0 +1,177 @@
+---
+title: "Seam API: Daily Programs"
+sidebarTitle: "Daily Programs"
+description: "Seam API reference for Daily Programs: 3 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dailyPrograms.create`
+
+Create a daily program for a thermostat. It is not used until the weekly program has it.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.dailyPrograms.create({
+	device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	name: 'Example',
+	periods: [{ climate_preset_key: 'example', starts_at_time: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the thermostat device for which you want to create a daily program. |
+| `name` | `string` | Yes | Name of the thermostat daily program. |
+| `periods` | `object[]` | Yes | Array of thermostat daily program periods. |
+
+<AccordionGroup>
+<Accordion title="periods full type">
+
+```text
+{
+  climate_preset_key: string,
+  starts_at_time: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `thermostat_daily_program` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="thermostat_daily_program full type">
+
+```text
+{
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  name?: string | number | null,
+  periods?: {
+    climate_preset_key?: string | number | null,
+    starts_at_time?: string | number | null
+  }[] | null,
+  thermostat_daily_program_id?: string | number | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dailyPrograms.delete`
+
+Delete a daily program of a thermostat.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.seam.api.dailyPrograms.delete({ thermostat_daily_program_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thermostat_daily_program_id` | `string \| number` | Yes | ID of the thermostat daily program that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`dailyPrograms.update`
+
+Change a daily program. Its periods are replaced by the ones you send. The reply is an action attempt: call actionAttempts.get until its status is success or error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.dailyPrograms.update({
+	name: 'Example',
+	periods: [{ climate_preset_key: 'example', starts_at_time: 'example' }],
+	thermostat_daily_program_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the thermostat daily program that you want to update. |
+| `periods` | `object[]` | Yes | Array of thermostat daily program periods. The periods that you specify overwrite any existing periods for the daily program. |
+| `thermostat_daily_program_id` | `string \| number` | Yes | ID of the thermostat daily program that you want to update. |
+
+<AccordionGroup>
+<Accordion title="periods full type">
+
+```text
+{
+  climate_preset_key: string,
+  starts_at_time: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_attempt` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

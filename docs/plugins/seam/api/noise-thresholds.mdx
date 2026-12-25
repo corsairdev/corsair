@@ -1,0 +1,285 @@
+---
+title: "Seam API: Noise Thresholds"
+sidebarTitle: "Noise Thresholds"
+description: "Seam API reference for Noise Thresholds: 5 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`noiseThresholds.create`
+
+Add a noise threshold to a sensor. Seam sends an event when it is passed. The reply is an action attempt: call actionAttempts.get until its status is success or error.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.noiseThresholds.create({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', ends_daily_at: 'example', starts_daily_at: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the device for which you want to create a noise threshold. |
+| `ends_daily_at` | `string` | Yes | Time at which the new noise threshold should become inactive daily. |
+| `name` | `string` | No | Name of the new noise threshold. |
+| `noise_threshold_decibels` | `number` | No | Noise level in decibels for the new noise threshold. |
+| `noise_threshold_nrs` | `number` | No | Noise level in Noiseaware Noise Risk Score (NRS) for the new noise threshold. This parameter is only relevant for Noiseaware sensors. |
+| `starts_daily_at` | `string` | Yes | Time at which the new noise threshold should become active daily. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_attempt` | `object \| null` | No | — |
+| `noise_threshold` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="noise_threshold full type">
+
+```text
+{
+  device_id?: string | number | null,
+  ends_daily_at?: string | number | null,
+  name?: string | number | null,
+  noise_threshold_decibels?: number | string | null,
+  noise_threshold_id?: string | number | null,
+  noise_threshold_nrs?: number | string | null,
+  starts_daily_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`noiseThresholds.delete`
+
+Delete a noise threshold. Its alerts stop. The reply is an action attempt: call actionAttempts.get until its status is success or error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.seam.api.noiseThresholds.delete({ noise_threshold_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noise_threshold_id` | `string \| number` | Yes | ID of the noise threshold that you want to delete. |
+| `device_id` | `string \| number` | Yes | ID of the device that contains the noise threshold that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_attempt` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`noiseThresholds.get`
+
+Get one noise threshold.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.noiseThresholds.get({ noise_threshold_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noise_threshold_id` | `string \| number` | Yes | ID of the noise threshold that you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noise_threshold` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="noise_threshold full type">
+
+```text
+{
+  device_id?: string | number | null,
+  ends_daily_at?: string | number | null,
+  name?: string | number | null,
+  noise_threshold_decibels?: number | string | null,
+  noise_threshold_id?: string | number | null,
+  noise_threshold_nrs?: number | string | null,
+  starts_daily_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`noiseThresholds.list`
+
+List the noise thresholds of a sensor.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.noiseThresholds.list({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the device for which you want to list noise thresholds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noise_thresholds` | `object[]` | Yes | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="noise_thresholds full type">
+
+```text
+{
+  device_id?: string | number | null,
+  ends_daily_at?: string | number | null,
+  name?: string | number | null,
+  noise_threshold_decibels?: number | string | null,
+  noise_threshold_id?: string | number | null,
+  noise_threshold_nrs?: number | string | null,
+  starts_daily_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`noiseThresholds.update`
+
+Change a noise threshold. Thresholds that Minut manages with a noise preset stay as they are. The reply is an action attempt: call actionAttempts.get until its status is success or error.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.noiseThresholds.update({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', noise_threshold_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the device that contains the noise threshold that you want to update. |
+| `ends_daily_at` | `string` | No | Time at which the noise threshold should become inactive daily. |
+| `name` | `string` | No | Name of the noise threshold that you want to update. |
+| `noise_threshold_decibels` | `number` | No | Noise level in decibels for the noise threshold. |
+| `noise_threshold_id` | `string \| number` | Yes | ID of the noise threshold that you want to update. |
+| `noise_threshold_nrs` | `number` | No | Noise level in Noiseaware Noise Risk Score (NRS) for the noise threshold. This parameter is only relevant for Noiseaware sensors. |
+| `starts_daily_at` | `string` | No | Time at which the noise threshold should become active daily. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_attempt` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

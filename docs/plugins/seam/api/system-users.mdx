@@ -1,0 +1,676 @@
+---
+title: "Seam API: System Users"
+sidebarTitle: "System Users"
+description: "Seam API reference for System Users: 11 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToGroup
+
+`systemUsers.addToGroup`
+
+Add an access system user to an access group. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.systemUsers.addToGroup({ acs_access_group_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', acs_user_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_access_group_id` | `string \| number` | Yes | ID of the access group to which you want to add an access system user. |
+| `acs_user_id` | `string \| number` | Yes | ID of the access system user that you want to add to an access group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`systemUsers.create`
+
+Add a user to an access system. With acs_access_group_ids they get the access of those groups. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.systemUsers.create({ acs_system_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', full_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_schedule` | `object` | No | starts_at and ends_at timestamps for the new access system user's access. If you specify an access_schedule, you may include both starts_at and ends_at. If you omit starts_at, it defaults to the current time. ends_at is optional and must be a time in the future and after starts_at. |
+| `acs_access_group_ids` | `(string \| number)[]` | No | Array of access group IDs to indicate the access groups to which you want to add the new access system user. |
+| `acs_system_id` | `string \| number` | Yes | ID of the access system to which you want to add the new access system user. |
+| `email_address` | `string` | No | Email address of the access system user. |
+| `full_name` | `string` | Yes | Full name of the new access system user. |
+| `phone_number` | `string` | No | Phone number of the access system user in E.164 format (for example, +15555550100). |
+| `user_identity_id` | `string \| number` | No | ID of the user identity with which you want to associate the new access system user. |
+
+<AccordionGroup>
+<Accordion title="access_schedule full type">
+
+```text
+{
+  ends_at?: string | null,
+  starts_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_user` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acs_user full type">
+
+```text
+{
+  access_schedule?: {
+    ends_at?: string | number | null,
+    starts_at?: string | number | null
+  } | null,
+  acs_system_id?: string | number | null,
+  acs_user_id?: string | number | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  display_name?: string | number | null,
+  email_address?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  external_type?: string | number | null,
+  external_type_display_name?: string | number | null,
+  full_name?: string | number | null,
+  hid_acs_system_id?: string | number | null,
+  is_managed?: boolean | number | string | null,
+  is_suspended?: boolean | number | string | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    from?: {
+      email_address?: string | number | null,
+      full_name?: string | number | null,
+      phone_number?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null,
+      is_suspended?: boolean | number | string | null,
+      acs_access_group_id?: string | number | null,
+      acs_credential_id?: string | number | null
+    } | null,
+    to?: {
+      email_address?: string | number | null,
+      full_name?: string | number | null,
+      phone_number?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null,
+      is_suspended?: boolean | number | string | null,
+      acs_access_group_id?: string | number | null,
+      acs_credential_id?: string | number | null
+    } | null,
+    acs_access_group_id?: string | number | null,
+    variant?: string | number | null
+  }[] | null,
+  phone_number?: string | number | null,
+  salto_ks_metadata?: Record<string, JsonValue> | null,
+  salto_space_metadata?: Record<string, JsonValue> | null,
+  user_identity_email_address?: string | number | null,
+  user_identity_full_name?: string | number | null,
+  user_identity_id?: string | number | null,
+  user_identity_phone_number?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`systemUsers.delete`
+
+Delete a user from an access system with their credentials. They lose their access.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.seam.api.systemUsers.delete({ acs_user_id: '0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_user_id` | `string \| number` | No | ID of the access system user that you want to delete. You must provide either acs_user_id or user_identity_id |
+| `user_identity_id` | `string \| number` | No | ID of the user identity that you want to delete. You must provide either acs_user_id or user_identity_id. If you provide user_identity_id, you must also provide acs_system_id. |
+| `acs_system_id` | `string \| number` | No | ID of the access system that you want to delete. You must provide acs_system_id with user_identity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`systemUsers.get`
+
+Get one access system user.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.systemUsers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_user_id` | `string \| number` | No | ID of the access system user that you want to get. You can only provide acs_user_id or user_identity_id. |
+| `user_identity_id` | `string \| number` | No | ID of the user identity that you want to get. You can only provide acs_user_id or user_identity_id. |
+| `acs_system_id` | `string \| number` | No | ID of the access system that you want to get. You can only provide acs_user_id or user_identity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_user` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acs_user full type">
+
+```text
+{
+  access_schedule?: {
+    ends_at?: string | number | null,
+    starts_at?: string | number | null
+  } | null,
+  acs_system_id?: string | number | null,
+  acs_user_id?: string | number | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  display_name?: string | number | null,
+  email_address?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  external_type?: string | number | null,
+  external_type_display_name?: string | number | null,
+  full_name?: string | number | null,
+  hid_acs_system_id?: string | number | null,
+  is_managed?: boolean | number | string | null,
+  is_suspended?: boolean | number | string | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    from?: {
+      email_address?: string | number | null,
+      full_name?: string | number | null,
+      phone_number?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null,
+      is_suspended?: boolean | number | string | null,
+      acs_access_group_id?: string | number | null,
+      acs_credential_id?: string | number | null
+    } | null,
+    to?: {
+      email_address?: string | number | null,
+      full_name?: string | number | null,
+      phone_number?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null,
+      is_suspended?: boolean | number | string | null,
+      acs_access_group_id?: string | number | null,
+      acs_credential_id?: string | number | null
+    } | null,
+    acs_access_group_id?: string | number | null,
+    variant?: string | number | null
+  }[] | null,
+  phone_number?: string | number | null,
+  salto_ks_metadata?: Record<string, JsonValue> | null,
+  salto_space_metadata?: Record<string, JsonValue> | null,
+  user_identity_email_address?: string | number | null,
+  user_identity_full_name?: string | number | null,
+  user_identity_id?: string | number | null,
+  user_identity_phone_number?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`systemUsers.list`
+
+List the users of access systems.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.systemUsers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_identity_id` | `string \| number` | No | ID of the user identity for which you want to retrieve all access system users. |
+| `user_identity_phone_number` | `string` | No | Phone number of the user identity for which you want to retrieve all access system users, in E.164 format (for example, +15555550100). Specify null to retrieve access system users whose user identity has no phone number. |
+| `user_identity_email_address` | `string` | No | Email address of the user identity for which you want to retrieve all access system users. Specify null to retrieve access system users whose user identity has no email address. |
+| `acs_system_id` | `string \| number` | No | ID of the acs_system for which you want to retrieve all access system users. |
+| `search` | `string` | No | String for which to search. Filters returned access system users to include all records that satisfy a partial match using full_name, phone_number, email_address, acs_user_id, user_identity_id, user_identity_full_name or user_identity_phone_number. |
+| `limit` | `number` | No | Records per page. Default: 500. |
+| `created_before` | `string` | No | Timestamp by which to limit returned access system users. Returns users created before this timestamp. |
+| `page_cursor` | `string` | No | pagination.next_page_cursor of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_users` | `object[]` | Yes | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acs_users full type">
+
+```text
+{
+  access_schedule?: {
+    ends_at?: string | number | null,
+    starts_at?: string | number | null
+  } | null,
+  acs_system_id?: string | number | null,
+  acs_user_id?: string | number | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  display_name?: string | number | null,
+  email_address?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  external_type?: string | number | null,
+  external_type_display_name?: string | number | null,
+  full_name?: string | number | null,
+  hid_acs_system_id?: string | number | null,
+  is_managed?: boolean | number | string | null,
+  is_suspended?: boolean | number | string | null,
+  pending_mutations?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    mutation_code?: string | number | null,
+    scheduled_at?: string | number | null,
+    from?: {
+      email_address?: string | number | null,
+      full_name?: string | number | null,
+      phone_number?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null,
+      is_suspended?: boolean | number | string | null,
+      acs_access_group_id?: string | number | null,
+      acs_credential_id?: string | number | null
+    } | null,
+    to?: {
+      email_address?: string | number | null,
+      full_name?: string | number | null,
+      phone_number?: string | number | null,
+      ends_at?: string | number | null,
+      starts_at?: string | number | null,
+      is_suspended?: boolean | number | string | null,
+      acs_access_group_id?: string | number | null,
+      acs_credential_id?: string | number | null
+    } | null,
+    acs_access_group_id?: string | number | null,
+    variant?: string | number | null
+  }[] | null,
+  phone_number?: string | number | null,
+  salto_ks_metadata?: Record<string, JsonValue> | null,
+  salto_space_metadata?: Record<string, JsonValue> | null,
+  user_identity_email_address?: string | number | null,
+  user_identity_full_name?: string | number | null,
+  user_identity_id?: string | number | null,
+  user_identity_phone_number?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_next_page?: boolean | number | string | null,
+  next_page_cursor?: string | number | null,
+  next_page_url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntrances
+
+`systemUsers.listEntrances`
+
+List the entrances an access system user can open.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.systemUsers.listEntrances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_user_id` | `string \| number` | No | ID of the access system user for whom you want to list accessible entrances. You can only provide acs_user_id or user_identity_id. |
+| `user_identity_id` | `string \| number` | No | ID of the user identity for whom you want to list accessible entrances. You can only provide acs_user_id or user_identity_id. |
+| `acs_system_id` | `string \| number` | No | ID of the access system for which you want to list accessible entrances. You can only provide acs_system_id with user_identity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_entrances` | `object[]` | Yes | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acs_entrances full type">
+
+```text
+{
+  acs_entrance_id?: string | number | null,
+  acs_system_id?: string | number | null,
+  akiles_metadata?: Record<string, JsonValue> | null,
+  assa_abloy_vostio_metadata?: Record<string, JsonValue> | null,
+  avigilon_alta_metadata?: Record<string, JsonValue> | null,
+  brivo_metadata?: Record<string, JsonValue> | null,
+  can_belong_to_reservation?: boolean | number | string | null,
+  can_unlock_with_card?: boolean | number | string | null,
+  can_unlock_with_cloud_key?: boolean | number | string | null,
+  can_unlock_with_code?: boolean | number | string | null,
+  can_unlock_with_mobile_key?: boolean | number | string | null,
+  can_unlock_with_qr_code?: boolean | number | string | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  display_name?: string | number | null,
+  dormakaba_ambiance_metadata?: Record<string, JsonValue> | null,
+  dormakaba_community_metadata?: Record<string, JsonValue> | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  hotek_metadata?: Record<string, JsonValue> | null,
+  is_locked?: boolean | number | string | null,
+  latch_metadata?: Record<string, JsonValue> | null,
+  salto_ks_metadata?: Record<string, JsonValue> | null,
+  salto_space_metadata?: Record<string, JsonValue> | null,
+  space_ids?: (string | number)[] | null,
+  visionline_metadata?: Record<string, JsonValue> | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromGroup
+
+`systemUsers.removeFromGroup`
+
+Take an access system user out of an access group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.systemUsers.removeFromGroup({ acs_access_group_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', acs_user_id: '0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_user_id` | `string \| number` | No | ID of the access system user that you want to remove from an access group. You can only provide acs_user_id or user_identity_id. |
+| `user_identity_id` | `string \| number` | No | ID of the user identity that you want to remove from an access group. You can only provide acs_user_id or user_identity_id. |
+| `acs_access_group_id` | `string \| number` | Yes | ID of the access group from which you want to remove an access system user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## revokeAll
+
+`systemUsers.revokeAll`
+
+Take the access to every entrance away from an access system user. Give acs_user_id, or acs_system_id with user_identity_id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.seam.api.systemUsers.revokeAll({ acs_user_id: '0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_system_id` | `string \| number` | No | ID of the access system for which you want to revoke access. You can only provide acs_system_id with user_identity_id. |
+| `acs_user_id` | `string \| number` | No | ID of the access system user for whom you want to revoke access. You can only provide acs_user_id or user_identity_id. |
+| `user_identity_id` | `string \| number` | No | ID of the user identity for whom you want to revoke access. You can only provide acs_user_id or user_identity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## suspend
+
+`systemUsers.suspend`
+
+Suspend an access system user. They cannot enter until you unsuspend them. Give acs_user_id, or acs_system_id with user_identity_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.systemUsers.suspend({ acs_user_id: '0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_system_id` | `string \| number` | No | ID of the access system that you want to suspend. You can only provide acs_user_id or the combination of acs_system_id and user_identity_id. |
+| `acs_user_id` | `string \| number` | No | ID of the access system user that you want to suspend. You can only provide acs_user_id or the combination of acs_system_id and user_identity_id. |
+| `user_identity_id` | `string \| number` | No | ID of the user identity that you want to suspend. You can only provide acs_user_id or the combination of acs_system_id and user_identity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## unsuspend
+
+`systemUsers.unsuspend`
+
+Let a suspended access system user enter again. Give acs_user_id, or acs_system_id with user_identity_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.systemUsers.unsuspend({ acs_user_id: '0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_system_id` | `string \| number` | No | ID of the access system of the user that you want to unsuspend. You can only provide acs_system_id with user_identity_id. |
+| `acs_user_id` | `string \| number` | No | ID of the access system user that you want to unsuspend. You can only provide acs_user_id or the combination of acs_system_id and user_identity_id. |
+| `user_identity_id` | `string \| number` | No | ID of the user identity that you want to unsuspend. You can only provide acs_user_id or the combination of acs_system_id and user_identity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`systemUsers.update`
+
+Change an access system user, or the times they may enter. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.systemUsers.update({ acs_user_id: '0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11', full_name: 'Jane Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_schedule` | `object \| null` | No | starts_at and ends_at timestamps for the access system user's access. If you specify an access_schedule, you may include both starts_at and ends_at. If you omit starts_at, it defaults to the current time. ends_at is optional and must be a time in the future and after starts_at. |
+| `acs_system_id` | `string \| number` | No | ID of the access system that you want to update. You can only provide acs_system_id with user_identity_id. |
+| `acs_user_id` | `string \| number` | No | ID of the access system user that you want to update. You can only provide acs_user_id or user_identity_id. |
+| `email_address` | `string` | No | Email address of the access system user. |
+| `full_name` | `string` | No | Full name of the access system user. |
+| `hid_acs_system_id` | `string \| number` | No | ID of the HID access control system associated with the user. |
+| `phone_number` | `string` | No | Phone number of the access system user in E.164 format (for example, +15555550100). |
+| `user_identity_id` | `string \| number` | No | ID of the user identity that you want to update. You can only provide acs_user_id or user_identity_id. If you provide user_identity_id, you must also provide acs_system_id. |
+
+<AccordionGroup>
+<Accordion title="access_schedule full type">
+
+```text
+{
+  ends_at: string,
+  starts_at: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
