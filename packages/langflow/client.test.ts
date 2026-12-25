@@ -880,3 +880,14 @@ test('looks through a long text without delay', async () => {
 			).toBeLessThan(100);
 		}
 });
+
+test('hides a key in an address inside another address', async () => {
+	replies = [
+		json({
+			note: 'see https://a.example/go?url=https://b.example/v1?api_key=private&page=2, https://a.example/?api_key=private?token=private and ?api_key=&page=3',
+		}),
+	];
+	expect(await send(options, 'triggers.get', { trigger_id: 't1' })).toEqual({
+		note: 'see https://a.example/go?url=https://b.example/v1?api_key=[hidden]&page=2, https://a.example/?api_key=[hidden] and ?api_key=&page=3',
+	});
+});

@@ -133,6 +133,8 @@ const LOGIN =
 const KEYS =
 	/\b(?:sk-|gh[opsu]_|github_pat_|glpat-|hf_|xox[abps]-)[\w-]{8,}|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g;
 
+// Stands before a value to hide while a text is read. It is in no normal text.
+const MARK = '\uE000';
 /** Hides logins, keys and secret parts of addresses in a text. */
 const hide = (text: string) =>
 	text
@@ -143,9 +145,12 @@ const hide = (text: string) =>
 				word.slice(0, end).replace(LOGIN, `$1${HIDDEN}@`) + word.slice(end)
 			);
 		})
-		.replace(/([?&#;])([\w.-]+)=([^&#\s"'<>]+)/g, (part, mark, name) =>
-			named(name) ? `${mark}${name}=${HIDDEN}` : part,
+		// Names first and values after, so that an address inside another one is read as well.
+		.replace(/[?&#;]([\w.-]+)=/g, (part, name) =>
+			named(name) ? part + MARK : part,
 		)
+		.replace(/\uE000[^&#\s"'<>]+/g, HIDDEN)
+		.replaceAll(MARK, '')
 		.replace(/\b(Bearer )[^\s"']{6,}/g, `$1${HIDDEN}`)
 		.replace(KEYS, HIDDEN);
 
