@@ -1,7 +1,7 @@
 ---
 title: "Prefect API: Deployments"
 sidebarTitle: "Deployments"
-description: "Prefect API reference for Deployments: 17 `prefect.api.*` operations with input and output types."
+description: "Prefect API reference for Deployments: 16 `prefect.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -506,7 +506,7 @@ await corsair.prefect.api.deployments.count({
 
 `deployments.create`
 
-Create a deployment for a flow. If the flow already has one with this name, it is updated and its scheduled runs are deleted. An active schedule starts creating runs at once.
+Create a deployment for a flow. If the flow already has one with this name, it is updated and its future auto-scheduled runs are deleted. An active schedule starts creating runs at once.
 
 **Risk:** `destructive`
 
@@ -1734,7 +1734,7 @@ await corsair.prefect.api.deployments.list({
 
 `deployments.pause`
 
-Pause a deployment. Its schedules stop and scheduled runs that have not started are deleted.
+Pause a deployment. Its schedules stop and auto-scheduled runs that have not started are deleted. Runs you scheduled yourself stay.
 
 **Risk:** `destructive`
 
@@ -2426,7 +2426,7 @@ await corsair.prefect.api.deployments.scheduleRuns({
 
 `deployments.update`
 
-Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future scheduled runs and makes them again. A list of schedules replaces the old ones, and so do parameters and job_variables.
+Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future auto-scheduled runs, and active schedules make new ones. A list of schedules replaces the old ones, and so do parameters and job_variables.
 
 **Risk:** `destructive`
 
@@ -2505,50 +2505,6 @@ await corsair.prefect.api.deployments.update({
   storage_document_id?: string | number | null,
   infrastructure_document_id?: string | number | null,
   enforce_parameter_schema?: boolean | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
-## updateDetails
-
-`deployments.updateDetails`
-
-Change a deployment's description or tags. The tags you send replace the old ones. Runs that are already scheduled are made again with the change.
-
-**Risk:** `write`
-
-```ts
-await corsair.prefect.api.deployments.updateDetails({
-	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
-	body: {
-		description: 'Loads the warehouse every morning',
-		tags: ['etl', 'daily'],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| number` | Yes | The deployment id |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  description?: string | null,
-  tags?: string[]
 }
 ```
 </Accordion>

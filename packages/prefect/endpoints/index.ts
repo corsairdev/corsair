@@ -191,7 +191,6 @@ export const endpoints = {
 		runMany: operation('deployments.runMany'),
 		create: operation('deployments.create'),
 		update: operation('deployments.update'),
-		updateDetails: operation('deployments.updateDetails'),
 		pause: operation('deployments.pause'),
 		resume: operation('deployments.resume'),
 		remove: operation('deployments.remove'),

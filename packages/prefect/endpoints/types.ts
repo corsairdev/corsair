@@ -7,17 +7,27 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// Vendors send an empty ID where there is none.
+const anyId = z.union([z.string(), z.number()]);
 const dateTime = z.iso.datetime({ offset: true, local: true });
 // A bulk change needs at least one real condition. {} or an empty list would match every record.
+// With or_, every condition has to be real: one empty branch matches everything. Prefect ignores concurrency_limit.
 function narrows(filter: object | null | undefined): boolean {
-	return Object.entries(filter ?? {}).some(
-		([name, value]) =>
-			name !== 'operator' &&
-			value != null &&
-			value !== '' &&
-			(typeof value !== 'object' ||
-				(Array.isArray(value) ? value.length > 0 : narrows(value))),
-	);
+	const real = Object.entries(filter ?? {})
+		.filter(
+			([name, value]) =>
+				!['operator', 'concurrency_limit'].includes(name) && value != null,
+		)
+		.map(([, value]) =>
+			Array.isArray(value)
+				? value.length > 0
+				: typeof value === 'object'
+					? narrows(value)
+					: value !== '',
+		);
+	return filter && 'operator' in filter && filter.operator === 'or_'
+		? real.length > 0 && real.every(Boolean)
+		: real.some(Boolean);
 }
 const accountDefaultResultStorageBlockTypeRecord = z.looseObject({
 	name: z.string().nullish(),
@@ -27,12 +37,14 @@ const accountDefaultResultStorageBlockTypeRecord = z.looseObject({
 	description: z.string().nullable().nullish(),
 	code_example: z.string().nullable().nullish(),
 });
+// Open JSON in fields: the API leaves the shape to the customer or does not document it.
 const accountDefaultResultStorageBlockSchemaRecord = z.looseObject({
 	checksum: z.string().nullish(),
 	fields: z.record(z.string(), z.json()).nullish(),
 	capabilities: z.array(z.string().nullable()).nullish(),
 	version: z.string().nullish(),
 });
+// Open JSON in data, block_document_references: the API leaves the shape to the customer or does not document it.
 const accountDefaultResultStorageRecord = z.looseObject({
 	block_type: accountDefaultResultStorageBlockTypeRecord.nullish(),
 	block_schema: accountDefaultResultStorageBlockSchemaRecord.nullish(),
@@ -79,6 +91,7 @@ const accountDefaultResultStorageBlockTypeInput = z.strictObject({
 		.optional()
 		.describe('A code example for the block type.'),
 });
+// Open JSON in fields: the API leaves the shape to the customer or does not document it.
 const accountDefaultResultStorageBlockSchemaInput = z.strictObject({
 	checksum: z.string().describe('The block schema checksum.'),
 	fields: z
@@ -91,6 +104,7 @@ const accountDefaultResultStorageBlockSchemaInput = z.strictObject({
 		.describe('The block schema capabilities.'),
 	version: z.string().optional().describe('The block schema version.'),
 });
+// Open JSON in data, block_document_references: the API leaves the shape to the customer or does not document it.
 const accountDefaultResultStorageInput = z.strictObject({
 	block_type: accountDefaultResultStorageBlockTypeInput.describe(
 		'The block type to materialize into inheriting workspaces.',
@@ -110,7 +124,7 @@ const accountDefaultResultStorageInput = z.strictObject({
 		),
 });
 const workspaceUsageResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 	automations: z.union([z.number(), z.string()]).nullish(),
 	deployments: z.union([z.number(), z.string()]).nullish(),
@@ -130,11 +144,11 @@ const rateLimitGroupedUsageByGroupRecord = z.looseObject({
 	granted: z.array(z.union([z.number(), z.string()]).nullable()).nullish(),
 });
 const workspaceRateLimitAllocationRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	account_id: identifier.nullish(),
-	workspace_id: identifier.nullish(),
+	account_id: anyId.nullish(),
+	workspace_id: anyId.nullish(),
 	rate_limit_percentage: z.union([z.number(), z.string()]).nullish(),
 });
 const workspaceRateLimitAllocationEntryInput = z.strictObject({
@@ -332,26 +346,26 @@ const botFilterInput = z.strictObject({
 		.describe('Filter criteria for Bot.name'),
 });
 const teamMemberResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	handle: z.string().nullish(),
 	name: z.string().nullish(),
 	email: z.string().nullable().nullish(),
 	type: z.string().nullish(),
 });
 const teamWorkspaceAccessRecord = z.looseObject({
-	workspace_id: identifier.nullish(),
+	workspace_id: anyId.nullish(),
 	workspace_handle: z.string().nullish(),
-	workspace_role_id: identifier.nullish(),
+	workspace_role_id: anyId.nullish(),
 	workspace_role_name: z.string().nullish(),
 });
 const teamResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	account_id: identifier.nullish(),
+	account_id: anyId.nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullable().nullish(),
-	workos_directory_group_id: identifier.nullable().nullish(),
+	workos_directory_group_id: anyId.nullable().nullish(),
 	memberships: z.array(teamMemberResponseRecord).nullish(),
 	workspaces: z.array(teamWorkspaceAccessRecord).nullish(),
 });
@@ -484,20 +498,20 @@ const accountMembershipFilterInput = z.strictObject({
 		),
 });
 const accountMembershipsResponseRecord = z.looseObject({
-	id: identifier.nullish(),
-	actor_id: identifier.nullish(),
-	user_id: identifier.nullable().nullish(),
+	id: anyId.nullish(),
+	actor_id: anyId.nullish(),
+	user_id: anyId.nullable().nullish(),
 	first_name: z.string().nullable().nullish(),
 	last_name: z.string().nullable().nullish(),
 	handle: z.string().nullable().nullish(),
 	email: z.string().nullable().nullish(),
 	account_role_name: z.string().nullish(),
-	account_role_id: identifier.nullish(),
+	account_role_id: anyId.nullish(),
 	last_login: z.string().nullable().nullish(),
 	active: z.boolean().nullish(),
 });
 const teamSummaryRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 });
 const accountRoleFilterNameInput = z.strictObject({
@@ -514,10 +528,10 @@ const accountRoleFilterInput = z.strictObject({
 		.describe('Filter criteria for AccountRole.name'),
 });
 const accountRoleRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	account_id: identifier.nullable().nullish(),
+	account_id: anyId.nullable().nullish(),
 	name: z.string().nullish(),
 	permissions: z.array(z.string().nullable()).nullish(),
 	is_system_role: z.boolean().nullish(),
@@ -568,12 +582,12 @@ const invitationFilterInput = z.strictObject({
 		.describe('Filter criteria for Invitation.email'),
 });
 const invitationReadResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	email: z.string().nullish(),
-	account_id: identifier.nullish(),
-	account_role_id: identifier.nullish(),
+	account_id: anyId.nullish(),
+	account_role_id: anyId.nullish(),
 	status: z.string().nullish(),
 	expiration: z.string().nullish(),
 });
@@ -582,24 +596,24 @@ const invitationCreateInput = z.strictObject({
 	account_role_id: identifier.describe('The role id to assign the user'),
 });
 const aPIKeyReadResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	name: z.string().nullish(),
 	expiration: z.string().nullable().nullish(),
 	masked_key: z.string().nullable().nullish(),
 });
 const botReadResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	actor_id: identifier.nullish(),
-	account_id: identifier.nullish(),
+	actor_id: anyId.nullish(),
+	account_id: anyId.nullish(),
 	name: z.string().nullish(),
 	account_role_name: z.string().nullish(),
 	api_key: aPIKeyReadResponseRecord.nullish(),
 });
 const aPIKeyCreateResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	name: z.string().nullish(),
 	expiration: z.string().nullable().nullish(),
@@ -648,14 +662,14 @@ const workspaceFilterInput = z.strictObject({
 		.describe('Filter criteria for Workspace.handle'),
 });
 const workspaceRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	account_id: identifier.nullish(),
+	account_id: anyId.nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullable().nullish(),
 	handle: z.string().nullish(),
-	default_workspace_role_id: identifier.nullable().nullish(),
+	default_workspace_role_id: anyId.nullable().nullish(),
 	is_public: z.boolean().nullish(),
 });
 const workspaceRoleFilterNameInput = z.strictObject({
@@ -679,15 +693,15 @@ const workspaceRoleFilterInput = z.strictObject({
 		),
 });
 const workspaceRoleRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	account_id: identifier.nullable().nullish(),
+	account_id: anyId.nullable().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	permissions: z.array(z.string().nullable()).nullish(),
 	scopes: z.array(z.string().nullable()).nullish(),
-	inherited_role_id: identifier.nullable().nullish(),
+	inherited_role_id: anyId.nullable().nullish(),
 });
 const workspaceScopeRecord = z.looseObject({
 	name: z.string().nullish(),
@@ -723,13 +737,13 @@ const workspaceActorAccessFilterInput = z.strictObject({
 		.describe('Filter criteria for WorkspaceActorAccess.actor_id'),
 });
 const workspaceUserAccessResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	workspace_id: identifier.nullish(),
-	workspace_role_id: identifier.nullish(),
-	actor_id: identifier.nullish(),
-	user_id: identifier.nullish(),
+	workspace_id: anyId.nullish(),
+	workspace_role_id: anyId.nullish(),
+	actor_id: anyId.nullish(),
+	user_id: anyId.nullish(),
 	first_name: z.string().nullish(),
 	last_name: z.string().nullish(),
 	email: z.string().nullish(),
@@ -740,13 +754,13 @@ const workspaceUserAccessCreateInput = z.strictObject({
 	workspace_role_id: identifier.describe('The workspace role id'),
 });
 const workspaceBotAccessResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	workspace_id: identifier.nullish(),
-	workspace_role_id: identifier.nullish(),
-	actor_id: identifier.nullish(),
-	bot_id: identifier.nullish(),
+	workspace_id: anyId.nullish(),
+	workspace_role_id: anyId.nullish(),
+	actor_id: anyId.nullish(),
+	bot_id: anyId.nullish(),
 	bot_name: z.string().nullish(),
 });
 const workspaceBotAccessCreateInput = z.strictObject({
@@ -754,12 +768,12 @@ const workspaceBotAccessCreateInput = z.strictObject({
 	workspace_role_id: identifier.describe('The workspace role id'),
 });
 const workspaceTeamAccessResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	workspace_id: identifier.nullish(),
-	workspace_role_id: identifier.nullish(),
-	team_id: identifier.nullish(),
+	workspace_id: anyId.nullish(),
+	workspace_role_id: anyId.nullish(),
+	team_id: anyId.nullish(),
 	team_name: z.string().nullish(),
 });
 const workspaceTeamAccessCreateInput = z.strictObject({
@@ -767,12 +781,12 @@ const workspaceTeamAccessCreateInput = z.strictObject({
 	workspace_role_id: identifier.describe('The workspace role id'),
 });
 const workspaceTeamAccessRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	team_id: identifier.nullish(),
-	workspace_id: identifier.nullish(),
-	workspace_role_id: identifier.nullish(),
+	team_id: anyId.nullish(),
+	workspace_id: anyId.nullish(),
+	workspace_role_id: anyId.nullish(),
 });
 const userSettingsRecord = z.looseObject({
 	default_timezone: z.string().nullable().nullish(),
@@ -781,8 +795,8 @@ const userSettingsRecord = z.looseObject({
 	feature_previews: z.array(z.string().nullable()).nullish(),
 });
 const userAccountResponseRecord = z.looseObject({
-	account_membership_id: identifier.nullish(),
-	account_id: identifier.nullish(),
+	account_membership_id: anyId.nullish(),
+	account_id: anyId.nullish(),
 	account_name: z.string().nullish(),
 	account_role_name: z.string().nullish(),
 	account_handle: z.string().nullish(),
@@ -793,13 +807,13 @@ const userAccountResponseRecord = z.looseObject({
 	annual_billing: z.boolean().nullish(),
 	annual_self_serve_enabled: z.boolean().nullish(),
 	serverless_usage_from_ledger_enabled: z.boolean().nullish(),
-	salesforce_account_id: identifier.nullable().nullish(),
+	salesforce_account_id: anyId.nullable().nullish(),
 });
 const userWorkspaceResponseRecord = z.looseObject({
-	account_id: identifier.nullish(),
+	account_id: anyId.nullish(),
 	account_name: z.string().nullish(),
 	account_handle: z.string().nullish(),
-	workspace_id: identifier.nullish(),
+	workspace_id: anyId.nullish(),
 	workspace_name: z.string().nullish(),
 	workspace_description: z.string().nullish(),
 	workspace_handle: z.string().nullish(),
@@ -2064,17 +2078,17 @@ const workPoolFilterInput = z.strictObject({
 		.describe('Filter criteria for `WorkPool.updated_by`'),
 });
 const createdByRecord = z.looseObject({
-	id: identifier.nullable().nullish(),
+	id: anyId.nullable().nullish(),
 	type: z.string().nullable().nullish(),
 	display_value: z.string().nullable().nullish(),
 });
 const updatedByRecord = z.looseObject({
-	id: identifier.nullable().nullish(),
+	id: anyId.nullable().nullish(),
 	type: z.string().nullable().nullish(),
 	display_value: z.string().nullable().nullish(),
 });
 const flowRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
@@ -2092,7 +2106,7 @@ const flowRecord = z.looseObject({
 	archived_at: z.string().nullable().nullish(),
 });
 const flowBulkArchiveResultRecord = z.looseObject({
-	flow_id: identifier.nullish(),
+	flow_id: anyId.nullish(),
 	status: z.string().nullish(),
 	scheduled_deployments: z.array(z.string().nullable()).nullish(),
 	scheduled_execution_plans: z.array(z.string().nullable()).nullish(),
@@ -2205,11 +2219,12 @@ const pendingClaimPolicyRecord = z.looseObject({
 	timeout: z.union([z.number(), z.string()]).nullable().nullish(),
 	max_timeouts: z.union([z.number(), z.string()]).nullable().nullish(),
 });
+// Open JSON in parameters: the API leaves the shape to the customer or does not document it.
 const deploymentScheduleRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	deployment_id: identifier.nullable().nullish(),
+	deployment_id: anyId.nullable().nullish(),
 	schedule: z
 		.union([intervalScheduleRecord, cronScheduleRecord, rRuleScheduleRecord])
 		.nullish(),
@@ -2224,7 +2239,7 @@ const deploymentScheduleRecord = z.looseObject({
 	slug: z.string().nullable().nullish(),
 });
 const globalConcurrencyLimitResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	active: z.boolean().nullish(),
@@ -2237,20 +2252,21 @@ const concurrencyOptionsRecord = z.looseObject({
 	collision_strategy: z.string().nullish(),
 	grace_period_seconds: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON in infra_overrides, job_variables, parameters, parameter_openapi_schema, pull_steps: the API leaves the shape to the customer or does not document it.
 const deploymentResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	infra_overrides: z.record(z.string(), z.json()).nullable().nullish(),
 	name: z.string().nullish(),
-	version_id: identifier.nullable().nullish(),
+	version_id: anyId.nullable().nullish(),
 	version: z.string().nullable().nullish(),
 	version_info: versionInfoRecord.nullable().nullish(),
 	branch: z.string().nullable().nullish(),
 	root: z.string().nullable().nullish(),
 	base: z.string().nullable().nullish(),
 	description: z.string().nullable().nullish(),
-	flow_id: identifier.nullish(),
+	flow_id: anyId.nullish(),
 	schedule: z
 		.union([intervalScheduleRecord, cronScheduleRecord, rRuleScheduleRecord])
 		.nullable()
@@ -2276,15 +2292,15 @@ const deploymentResponseRecord = z.looseObject({
 		.nullable()
 		.nullish(),
 	work_queue_name: z.string().nullable().nullish(),
-	work_queue_id: identifier.nullable().nullish(),
+	work_queue_id: anyId.nullable().nullish(),
 	last_polled: z.string().nullable().nullish(),
 	parameter_openapi_schema: z.record(z.string(), z.json()).nullable().nullish(),
 	path: z.string().nullable().nullish(),
 	pull_steps: z.array(z.record(z.string(), z.json())).nullable().nullish(),
 	entrypoint: z.string().nullable().nullish(),
 	manifest_path: z.string().nullable().nullish(),
-	storage_document_id: identifier.nullable().nullish(),
-	infrastructure_document_id: identifier.nullable().nullish(),
+	storage_document_id: anyId.nullable().nullish(),
+	infrastructure_document_id: anyId.nullable().nullish(),
 	created_by: createdByRecord.nullable().nullish(),
 	updated_by: updatedByRecord.nullable().nullish(),
 	work_pool_name: z.string().nullable().nullish(),
@@ -2312,6 +2328,7 @@ const stateDetailsInput = z.strictObject({
 	deployment_concurrency_lease_id: identifier.nullable().optional(),
 	failure_code: z.string().nullable().optional(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const stateCreateInput = z.strictObject({
 	type: z
 		.enum([
@@ -2337,6 +2354,7 @@ const stateCreateInput = z.strictObject({
 		),
 	state_details: stateDetailsInput.optional(),
 });
+// Open JSON in pause_keys: the API leaves the shape to the customer or does not document it.
 const flowRunPolicyInput = z.strictObject({
 	max_retries: z
 		.number()
@@ -2379,6 +2397,7 @@ const flowRunPolicyInput = z.strictObject({
 		.optional()
 		.describe('The type of retry this run is undergoing.'),
 });
+// Open JSON in pause_keys: the API leaves the shape to the customer or does not document it.
 const flowRunPolicyRecord = z.looseObject({
 	max_retries: z.union([z.number(), z.string()]).nullish(),
 	retry_delay_seconds: z.union([z.number(), z.string()]).nullish(),
@@ -2389,9 +2408,9 @@ const flowRunPolicyRecord = z.looseObject({
 	retry_type: z.string().nullable().nullish(),
 });
 const stateDetailsRecord = z.looseObject({
-	flow_run_id: identifier.nullable().nullish(),
-	task_run_id: identifier.nullable().nullish(),
-	child_flow_run_id: identifier.nullable().nullish(),
+	flow_run_id: anyId.nullable().nullish(),
+	task_run_id: anyId.nullable().nullish(),
+	child_flow_run_id: anyId.nullable().nullish(),
 	scheduled_time: z.string().nullable().nullish(),
 	cache_key: z.string().nullable().nullish(),
 	cache_expiration: z.string().nullable().nullish(),
@@ -2403,14 +2422,15 @@ const stateDetailsRecord = z.looseObject({
 	run_input_keyset: z.record(z.string(), z.string()).nullable().nullish(),
 	refresh_cache: z.boolean().nullable().nullish(),
 	retriable: z.boolean().nullable().nullish(),
-	transition_id: identifier.nullable().nullish(),
-	task_parameters_id: identifier.nullable().nullish(),
+	transition_id: anyId.nullable().nullish(),
+	task_parameters_id: anyId.nullable().nullish(),
 	traceparent: z.string().nullable().nullish(),
-	deployment_concurrency_lease_id: identifier.nullable().nullish(),
+	deployment_concurrency_lease_id: anyId.nullable().nullish(),
 	failure_code: z.string().nullable().nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const stateRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	type: z.string().nullish(),
 	name: z.string().nullable().nullish(),
 	timestamp: z.string().nullish(),
@@ -2418,6 +2438,7 @@ const stateRecord = z.looseObject({
 	data: z.json().nullable().nullish(),
 	state_details: stateDetailsRecord.nullish(),
 });
+// Open JSON in parameters, context, job_variables: the API leaves the shape to the customer or does not document it.
 const deploymentFlowRunCreateInput = z.strictObject({
 	state: stateCreateInput
 		.nullable()
@@ -2465,20 +2486,21 @@ const deploymentFlowRunCreateInput = z.strictObject({
 	work_queue_name: z.string().nullable().optional(),
 	job_variables: z.record(z.string(), z.json()).nullable().optional(),
 });
+// Open JSON in parameters, context, job_variables: the API leaves the shape to the customer or does not document it.
 const flowRunResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
-	flow_id: identifier.nullish(),
+	flow_id: anyId.nullish(),
 	flow_name: z.string().nullable().nullish(),
 	flow_version: z.string().nullable().nullish(),
-	state_id: identifier.nullable().nullish(),
-	deployment_id: identifier.nullable().nullish(),
-	deployment_version_id: identifier.nullable().nullish(),
+	state_id: anyId.nullable().nullish(),
+	deployment_id: anyId.nullable().nullish(),
+	deployment_version_id: anyId.nullable().nullish(),
 	deployment_version_info: versionInfoRecord.nullable().nullish(),
 	deployment_version: z.string().nullable().nullish(),
-	work_queue_id: identifier.nullable().nullish(),
+	work_queue_id: anyId.nullable().nullish(),
 	work_queue_name: z.string().nullable().nullish(),
 	parameters: z.record(z.string(), z.json()).nullish(),
 	idempotency_key: z.string().nullable().nullish(),
@@ -2492,7 +2514,7 @@ const flowRunResponseRecord = z.looseObject({
 		)
 		.nullable()
 		.nullish(),
-	parent_task_run_id: identifier.nullable().nullish(),
+	parent_task_run_id: anyId.nullable().nullish(),
 	state_type: z.string().nullable().nullish(),
 	state_name: z.string().nullable().nullish(),
 	run_count: z.union([z.number(), z.string()]).nullish(),
@@ -2504,16 +2526,16 @@ const flowRunResponseRecord = z.looseObject({
 	estimated_run_time: z.union([z.number(), z.string()]).nullish(),
 	estimated_start_time_delta: z.union([z.number(), z.string()]).nullish(),
 	auto_scheduled: z.boolean().nullish(),
-	infrastructure_document_id: identifier.nullable().nullish(),
+	infrastructure_document_id: anyId.nullable().nullish(),
 	infrastructure_pid: z.string().nullable().nullish(),
 	created_by: createdByRecord.nullable().nullish(),
-	work_pool_id: identifier.nullable().nullish(),
+	work_pool_id: anyId.nullable().nullish(),
 	work_pool_name: z.string().nullable().nullish(),
 	state: stateRecord.nullable().nullish(),
 	job_variables: z.record(z.string(), z.json()).nullable().nullish(),
 });
 const flowRunCreateResultRecord = z.looseObject({
-	flow_run_id: identifier.nullable().nullish(),
+	flow_run_id: anyId.nullable().nullish(),
 	status: z.string().nullish(),
 	flow_run: flowRunResponseRecord.nullable().nullish(),
 	error: z.string().nullable().nullish(),
@@ -2542,6 +2564,7 @@ const rRuleScheduleInput = z.strictObject({
 	rrule: z.string(),
 	timezone: z.string().optional(),
 });
+// Open JSON in parameters: the API leaves the shape to the customer or does not document it.
 const deploymentScheduleCreateInput = z.strictObject({
 	active: z
 		.boolean()
@@ -2601,6 +2624,7 @@ const concurrencyOptionsInput = z.strictObject({
 			'Grace period in seconds for infrastructure to start before concurrency slots are revoked',
 		),
 });
+// Open JSON in parameters: the API leaves the shape to the customer or does not document it.
 const deploymentScheduleUpdateInput = z.strictObject({
 	active: z
 		.boolean()
@@ -2659,6 +2683,7 @@ const deploymentBranchingOptionsInput = z.strictObject({
 			'Whether to keep, remove, or set inactive the existing schedules when branching',
 		),
 });
+// Open JSON in infra_overrides, parameters, parameter_openapi_schema, pull_steps, job_variables: the API leaves the shape to the customer or does not document it.
 const deploymentUpdateInput = z.strictObject({
 	infra_overrides: z
 		.record(z.string(), z.json())
@@ -2749,10 +2774,10 @@ const deploymentUpdateInput = z.strictObject({
 		),
 });
 const deploymentScheduleResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	deployment_id: identifier.nullable().nullish(),
+	deployment_id: anyId.nullable().nullish(),
 	schedule: z
 		.union([intervalScheduleRecord, cronScheduleRecord, rRuleScheduleRecord])
 		.nullish(),
@@ -2761,8 +2786,9 @@ const deploymentScheduleResponseRecord = z.looseObject({
 	catchup: z.boolean().nullish(),
 	slug: z.string().nullable().nullish(),
 });
+// Open JSON in infra_overrides, pull_steps, parameters, parameter_openapi_schema, job_variables: the API leaves the shape to the customer or does not document it.
 const deploymentVersionResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	infra_overrides: z.record(z.string(), z.json()).nullable().nullish(),
@@ -2780,18 +2806,18 @@ const deploymentVersionResponseRecord = z.looseObject({
 	parameters: z.record(z.string(), z.json()).nullish(),
 	parameter_openapi_schema: z.record(z.string(), z.json()).nullable().nullish(),
 	enforce_parameter_schema: z.boolean().nullish(),
-	work_queue_id: identifier.nullable().nullish(),
+	work_queue_id: anyId.nullable().nullish(),
 	work_queue_name: z.string().nullable().nullish(),
 	job_variables: z.record(z.string(), z.json()).nullish(),
 	created_by: createdByRecord.nullable().nullish(),
 	updated_by: updatedByRecord.nullable().nullish(),
-	deployment_id: identifier.nullish(),
+	deployment_id: anyId.nullish(),
 	version_info: versionInfoRecord.nullish(),
 	last_active: z.string().nullable().nullish(),
 	work_pool_name: z.string().nullable().nullish(),
 });
 const objectActorAccessRecord = z.looseObject({
-	id: z.union([identifier, z.string()]).nullish(),
+	id: z.union([anyId, z.string()]).nullish(),
 	name: z.string().nullish(),
 	email: z.string().nullable().nullish(),
 	type: z.string().nullish(),
@@ -2831,8 +2857,9 @@ const historyResponseRecord = z.looseObject({
 	interval_end: z.string().nullish(),
 	states: z.array(historyResponseStateRecord).nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const graphArtifactRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullish(),
 	key: z.string().nullable().nullish(),
 	type: z.string().nullish(),
@@ -2840,13 +2867,14 @@ const graphArtifactRecord = z.looseObject({
 	data: z.json().nullable().nullish(),
 });
 const graphStateRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	timestamp: z.string().nullish(),
 	type: z.string().nullish(),
 	name: z.string().nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const artifactRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	key: z.string().nullable().nullish(),
@@ -2857,10 +2885,11 @@ const artifactRecord = z.looseObject({
 		.nullable()
 		.nullish(),
 	metadata_: z.record(z.string(), z.string()).nullable().nullish(),
-	flow_run_id: identifier.nullable().nullish(),
-	task_run_id: identifier.nullable().nullish(),
+	flow_run_id: anyId.nullable().nullish(),
+	task_run_id: anyId.nullable().nullish(),
 });
 const pendingClaimCreateInput = z.strictObject({ id: identifier });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const flowRunStateCreateInput = z.strictObject({
 	type: z
 		.enum([
@@ -2893,17 +2922,17 @@ const flowRunStateCreateInput = z.strictObject({
 		),
 });
 const pendingClaimRecord = z.looseObject({
-	id: identifier.nullish(),
-	execution_id: identifier.nullable().nullish(),
+	id: anyId.nullish(),
+	execution_id: anyId.nullable().nullish(),
 	timeout_seconds: z.union([z.number(), z.string()]).nullish(),
 	max_timeouts: z.union([z.number(), z.string()]).nullish(),
 });
 const flowRunStateDetailsRecord = z.looseObject({
 	pending_claim: pendingClaimRecord.nullable().nullish(),
 	pending_timeout_count: z.union([z.number(), z.string()]).nullable().nullish(),
-	flow_run_id: identifier.nullable().nullish(),
-	task_run_id: identifier.nullable().nullish(),
-	child_flow_run_id: identifier.nullable().nullish(),
+	flow_run_id: anyId.nullable().nullish(),
+	task_run_id: anyId.nullable().nullish(),
+	child_flow_run_id: anyId.nullable().nullish(),
 	scheduled_time: z.string().nullable().nullish(),
 	cache_key: z.string().nullable().nullish(),
 	cache_expiration: z.string().nullable().nullish(),
@@ -2915,14 +2944,15 @@ const flowRunStateDetailsRecord = z.looseObject({
 	run_input_keyset: z.record(z.string(), z.string()).nullable().nullish(),
 	refresh_cache: z.boolean().nullable().nullish(),
 	retriable: z.boolean().nullable().nullish(),
-	transition_id: identifier.nullable().nullish(),
-	task_parameters_id: identifier.nullable().nullish(),
+	transition_id: anyId.nullable().nullish(),
+	task_parameters_id: anyId.nullable().nullish(),
 	traceparent: z.string().nullable().nullish(),
-	deployment_concurrency_lease_id: identifier.nullable().nullish(),
+	deployment_concurrency_lease_id: anyId.nullable().nullish(),
 	failure_code: z.string().nullable().nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const flowRunStateRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	type: z.string().nullish(),
 	name: z.string().nullable().nullish(),
 	timestamp: z.string().nullish(),
@@ -2945,7 +2975,7 @@ const stateAbortDetailsRecord = z.looseObject({
 	reason: z.string().nullable().nullish(),
 });
 const flowRunOrchestrationResultRecord = z.looseObject({
-	flow_run_id: identifier.nullish(),
+	flow_run_id: anyId.nullish(),
 	status: z.string().nullish(),
 	state: stateRecord.nullable().nullish(),
 	details: z
@@ -2958,10 +2988,10 @@ const flowRunOrchestrationResultRecord = z.looseObject({
 		.nullish(),
 });
 const flowRunInputRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	flow_run_id: identifier.nullish(),
+	flow_run_id: anyId.nullish(),
 	key: z.string().nullish(),
 	value: z.string().nullish(),
 	sender: z.string().nullable().nullish(),
@@ -2990,7 +3020,7 @@ const fleetUsageRecord = z.looseObject({
 	categories: z.array(fleetTokenCategoryRecord).nullish(),
 });
 const flowRunTokenUsageRecord = z.looseObject({
-	flow_run_id: identifier.nullish(),
+	flow_run_id: anyId.nullish(),
 	attempt_count: z.union([z.number(), z.string()]).nullish(),
 	usage: fleetUsageRecord.nullish(),
 });
@@ -3008,11 +3038,11 @@ const taskRunPolicyRecord = z.looseObject({
 });
 const taskRunResultRecord = z.looseObject({
 	input_type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 });
 const flowRunResultRecord = z.looseObject({
 	input_type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 });
 const parameterRecord = z.looseObject({
 	input_type: z.string().nullish(),
@@ -3023,11 +3053,11 @@ const constantRecord = z.looseObject({
 	type: z.string().nullish(),
 });
 const taskRunRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
-	flow_run_id: identifier.nullable().nullish(),
+	flow_run_id: anyId.nullable().nullish(),
 	task_key: z.string().nullish(),
 	dynamic_key: z.string().nullish(),
 	cache_key: z.string().nullable().nullish(),
@@ -3042,7 +3072,7 @@ const taskRunRecord = z.looseObject({
 		)
 		.nullable()
 		.nullish(),
-	state_id: identifier.nullable().nullish(),
+	state_id: anyId.nullable().nullish(),
 	task_inputs: z
 		.record(
 			z.string(),
@@ -3174,21 +3204,22 @@ const logFilterInput = z.strictObject({
 		.describe('Filter criteria for text search across log content'),
 });
 const logRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
 	level: z.union([z.number(), z.string()]).nullish(),
 	message: z.string().nullish(),
 	timestamp: z.string().nullish(),
-	flow_run_id: identifier.nullable().nullish(),
-	task_run_id: identifier.nullable().nullish(),
-	worker_id: identifier.nullable().nullish(),
+	flow_run_id: anyId.nullable().nullish(),
+	task_run_id: anyId.nullable().nullish(),
+	worker_id: anyId.nullable().nullish(),
 });
+// Open JSON in attributes: the API leaves the shape to the customer or does not document it.
 const spanResponseRecord = z.looseObject({
-	span_id: identifier.nullable().nullish(),
-	trace_id: identifier.nullable().nullish(),
-	parent_span_id: identifier.nullable().nullish(),
+	span_id: anyId.nullable().nullish(),
+	trace_id: anyId.nullable().nullish(),
+	parent_span_id: anyId.nullable().nullish(),
 	path: z.array(z.string().nullable()).nullish(),
 	start_time: z.string().nullable().nullish(),
 	end_time: z.string().nullable().nullish(),
@@ -3218,7 +3249,7 @@ const usageCurrentRecord = z.looseObject({
 });
 const usageBucketGroupRecord = z.looseObject({
 	key: z.string().nullish(),
-	id: identifier.nullable().nullish(),
+	id: anyId.nullable().nullish(),
 	role: z.string().nullish(),
 	name: z.string().nullish(),
 	used_seconds: z.union([z.number(), z.string()]).nullish(),
@@ -3241,7 +3272,7 @@ const usageBucketRecord = z.looseObject({
 });
 const usageResourceGroupRecord = z.looseObject({
 	key: z.string().nullish(),
-	id: identifier.nullable().nullish(),
+	id: anyId.nullable().nullish(),
 	role: z.string().nullish(),
 	name: z.string().nullish(),
 	used_seconds: z.union([z.number(), z.string()]).nullish(),
@@ -3406,12 +3437,13 @@ const artifactCollectionFilterInput = z.strictObject({
 		.optional()
 		.describe('Filter criteria for `Artifact.type`'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const artifactCollectionRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	key: z.string().nullish(),
-	latest_id: identifier.nullish(),
+	latest_id: anyId.nullish(),
 	type: z.string().nullable().nullish(),
 	description: z.string().nullable().nullish(),
 	data: z
@@ -3419,16 +3451,18 @@ const artifactCollectionRecord = z.looseObject({
 		.nullable()
 		.nullish(),
 	metadata_: z.record(z.string(), z.string()).nullable().nullish(),
-	flow_run_id: identifier.nullable().nullish(),
-	task_run_id: identifier.nullable().nullish(),
+	flow_run_id: anyId.nullable().nullish(),
+	task_run_id: anyId.nullable().nullish(),
 });
+// Open JSON in bundle_upload_step, bundle_execution_step: the API leaves the shape to the customer or does not document it.
 const workPoolStorageConfigurationRecord = z.looseObject({
 	bundle_upload_step: z.record(z.string(), z.json()).nullable().nullish(),
 	bundle_execution_step: z.record(z.string(), z.json()).nullable().nullish(),
-	default_result_storage_block_id: identifier.nullable().nullish(),
+	default_result_storage_block_id: anyId.nullable().nullish(),
 });
+// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 const workPoolResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
@@ -3441,13 +3475,14 @@ const workPoolResponseRecord = z.looseObject({
 	is_push_pool: z.boolean().nullish(),
 	is_mex_pool: z.boolean().nullish(),
 	status: z.string().nullable().nullish(),
-	default_queue_id: identifier.nullish(),
+	default_queue_id: anyId.nullish(),
 	storage_configuration: workPoolStorageConfigurationRecord.nullish(),
 	last_polled: z.string().nullable().nullish(),
 	created_by: createdByRecord.nullable().nullish(),
 	updated_by: updatedByRecord.nullable().nullish(),
 	active_slots: z.union([z.number(), z.string()]).nullable().nullish(),
 });
+// Open JSON in bundle_upload_step, bundle_execution_step: the API leaves the shape to the customer or does not document it.
 const workPoolStorageConfigurationInput = z.strictObject({
 	bundle_upload_step: z
 		.record(z.string(), z.json())
@@ -3465,7 +3500,7 @@ const workPoolStorageConfigurationInput = z.strictObject({
 		.describe('The block document ID of the default result storage block.'),
 });
 const flowRunSlotSummaryRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 	state_type: z.string().nullable().nullish(),
 	state_name: z.string().nullable().nullish(),
@@ -3474,7 +3509,7 @@ const flowRunSlotSummaryRecord = z.looseObject({
 	time_in_current_state: z.union([z.number(), z.string()]).nullable().nullish(),
 });
 const workQueueConcurrencyStatusDetailRecord = z.looseObject({
-	queue_id: identifier.nullish(),
+	queue_id: anyId.nullish(),
 	queue_name: z.string().nullish(),
 	active_slots: z.union([z.number(), z.string()]).nullable().nullish(),
 	concurrency_limit: z.union([z.number(), z.string()]).nullable().nullish(),
@@ -3565,12 +3600,13 @@ const workerFilterInput = z.strictObject({
 		.optional()
 		.describe('Filter criteria for `Worker.name`'),
 });
+// Open JSON in metadata_: the API leaves the shape to the customer or does not document it.
 const workerRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
-	work_pool_id: identifier.nullish(),
+	work_pool_id: anyId.nullish(),
 	last_heartbeat_time: z.string().nullable().nullish(),
 	status: z.string().nullish(),
 	heartbeat_interval_seconds: z
@@ -3585,8 +3621,9 @@ const queueFilterRecord = z.looseObject({
 	tags: z.array(z.string().nullable()).nullish(),
 	deployment_ids: z.array(z.string().nullable()).nullish(),
 });
+// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 const workPoolRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
@@ -3599,14 +3636,14 @@ const workPoolRecord = z.looseObject({
 	is_push_pool: z.boolean().nullish(),
 	is_mex_pool: z.boolean().nullish(),
 	status: z.string().nullable().nullish(),
-	default_queue_id: identifier.nullish(),
+	default_queue_id: anyId.nullish(),
 	storage_configuration: workPoolStorageConfigurationRecord.nullish(),
 	last_polled: z.string().nullable().nullish(),
 	created_by: createdByRecord.nullable().nullish(),
 	updated_by: updatedByRecord.nullable().nullish(),
 });
 const workQueueResponseRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
@@ -3614,7 +3651,7 @@ const workQueueResponseRecord = z.looseObject({
 	is_paused: z.boolean().nullish(),
 	concurrency_limit: z.union([z.number(), z.string()]).nullable().nullish(),
 	priority: z.union([z.number(), z.string()]).nullish(),
-	work_pool_id: identifier.nullable().nullish(),
+	work_pool_id: anyId.nullable().nullish(),
 	filter: queueFilterRecord.nullable().nullish(),
 	last_polled: z.string().nullable().nullish(),
 	status: z.string().nullable().nullish(),
@@ -3739,9 +3776,10 @@ const automationFilterInput = z.strictObject({
 		.optional()
 		.describe('Filter criteria for whether an automation is Prefect-managed'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const eventTriggerRecord = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	match: z
 		.record(z.string(), z.union([z.string(), z.array(z.string().nullable())]))
 		.nullish(),
@@ -3773,9 +3811,10 @@ const metricTriggerQueryRecord = z.looseObject({
 	range: z.union([z.number(), z.string()]).nullish(),
 	firing_for: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const metricTriggerRecord = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	match: z
 		.record(z.string(), z.union([z.string(), z.array(z.string().nullable())]))
 		.nullish(),
@@ -3796,17 +3835,19 @@ const metricTriggerRecord = z.looseObject({
 	posture: z.string().nullish(),
 	metric: metricTriggerQueryRecord.nullish(),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const sequenceTriggerRecord = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	triggers: z
 		.array(z.union([eventTriggerRecord, metricTriggerRecord, z.json()]))
 		.nullish(),
 	within: z.union([z.number(), z.string()]).nullable().nullish(),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const compoundTriggerRecord = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	triggers: z
 		.array(
 			z.union([
@@ -3821,38 +3862,40 @@ const compoundTriggerRecord = z.looseObject({
 	require: z.union([z.union([z.number(), z.string()]), z.string()]).nullish(),
 });
 const doNothingRecord = z.looseObject({ type: z.string().nullish() });
+// Open JSON in parameters, job_variables: the API leaves the shape to the customer or does not document it.
 const runDeploymentRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	deployment_id: identifier.nullable().nullish(),
+	deployment_id: anyId.nullable().nullish(),
 	parameters: z.record(z.string(), z.json()).nullable().nullish(),
 	job_variables: z.record(z.string(), z.json()).nullable().nullish(),
 	schedule_after: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON in parameters: the API leaves the shape to the customer or does not document it.
 const runExecutionPlanRecord = z.looseObject({
 	type: z.string().nullish(),
 	parameters: z.record(z.string(), z.json()).nullable().nullish(),
-	flow_id: identifier.nullish(),
+	flow_id: anyId.nullish(),
 });
 const pauseDeploymentRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	deployment_id: identifier.nullable().nullish(),
+	deployment_id: anyId.nullable().nullish(),
 });
 const resumeDeploymentRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	deployment_id: identifier.nullable().nullish(),
+	deployment_id: anyId.nullable().nullish(),
 });
 const pauseScheduleForFlowRunRecord = z.looseObject({
 	type: z.string().nullish(),
-	deployment_id: identifier.nullable().nullish(),
-	schedule_id: identifier.nullable().nullish(),
+	deployment_id: anyId.nullable().nullish(),
+	schedule_id: anyId.nullable().nullish(),
 });
 const resumeScheduleRecord = z.looseObject({
 	type: z.string().nullish(),
-	deployment_id: identifier.nullish(),
-	schedule_id: identifier.nullish(),
+	deployment_id: anyId.nullish(),
+	schedule_id: anyId.nullish(),
 });
 const cancelFlowRunRecord = z.looseObject({
 	type: z.string().nullish(),
@@ -3869,33 +3912,33 @@ const changeFlowRunStateRecord = z.looseObject({
 const pauseWorkQueueRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	work_queue_id: identifier.nullable().nullish(),
+	work_queue_id: anyId.nullable().nullish(),
 });
 const resumeWorkQueueRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	work_queue_id: identifier.nullable().nullish(),
+	work_queue_id: anyId.nullable().nullish(),
 });
 const sendNotificationRecord = z.looseObject({
 	type: z.string().nullish(),
-	block_document_id: identifier.nullish(),
+	block_document_id: anyId.nullish(),
 	subject: z.string().nullish(),
 	body: z.string().nullish(),
 });
 const callWebhookRecord = z.looseObject({
 	type: z.string().nullish(),
-	block_document_id: identifier.nullish(),
+	block_document_id: anyId.nullish(),
 	payload: z.string().nullish(),
 });
 const pauseAutomationRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	automation_id: identifier.nullable().nullish(),
+	automation_id: anyId.nullable().nullish(),
 });
 const resumeAutomationRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	automation_id: identifier.nullable().nullish(),
+	automation_id: anyId.nullable().nullish(),
 });
 const suspendFlowRunRecord = z.looseObject({
 	type: z.string().nullish(),
@@ -3906,17 +3949,17 @@ const declareIncidentRecord = z.looseObject({ type: z.string().nullish() });
 const pauseWorkPoolRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	work_pool_id: identifier.nullable().nullish(),
+	work_pool_id: anyId.nullable().nullish(),
 });
 const resumeWorkPoolRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	work_pool_id: identifier.nullable().nullish(),
+	work_pool_id: anyId.nullable().nullish(),
 });
 const slaViolationRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	deployment_id: identifier.nullable().nullish(),
+	deployment_id: anyId.nullable().nullish(),
 	sla_severity: z.string().nullish(),
 	sla_payload: z
 		.record(
@@ -3927,7 +3970,7 @@ const slaViolationRecord = z.looseObject({
 });
 const sendEmailNotificationRecord = z.looseObject({
 	type: z.string().nullish(),
-	block_document_id: identifier.nullish(),
+	block_document_id: anyId.nullish(),
 	subject: z.string().nullish(),
 	body: z.string().nullish(),
 	body_format: z.string().nullish(),
@@ -3941,21 +3984,21 @@ const sendPrefectNotificationRecord = z.looseObject({
 const archiveFlowRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	flow_id: identifier.nullable().nullish(),
+	flow_id: anyId.nullable().nullish(),
 });
 const unarchiveFlowRecord = z.looseObject({
 	type: z.string().nullish(),
 	source: z.string().nullish(),
-	flow_id: identifier.nullable().nullish(),
+	flow_id: anyId.nullable().nullish(),
 });
 const sendSlackMessageRecord = z.looseObject({
 	type: z.string().nullish(),
-	channel_id: identifier.nullish(),
+	channel_id: anyId.nullish(),
 	text: z.string().nullish(),
 });
 const sendTeamsMessageRecord = z.looseObject({
 	type: z.string().nullish(),
-	channel_id: identifier.nullish(),
+	channel_id: anyId.nullish(),
 	text: z.string().nullish(),
 });
 const sendRunNotificationsRecord = z.looseObject({
@@ -3963,10 +4006,10 @@ const sendRunNotificationsRecord = z.looseObject({
 	sends: z.string().nullish(),
 });
 const actorReferenceRecord = z.looseObject({
-	actor_id: identifier.nullish(),
+	actor_id: anyId.nullish(),
 	handle: z.string().nullish(),
-	user_id: identifier.nullable().nullish(),
-	bot_id: identifier.nullable().nullish(),
+	user_id: anyId.nullable().nullish(),
+	bot_id: anyId.nullable().nullish(),
 });
 const automationRecord = z.looseObject({
 	name: z.string().nullish(),
@@ -4093,13 +4136,14 @@ const automationRecord = z.looseObject({
 		.nullable()
 		.nullish(),
 	tags: z.array(z.string().nullable()).nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	account: z.string().nullish(),
 	workspace: z.string().nullish(),
 	actor: actorReferenceRecord.nullable().nullish(),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const eventTriggerInput = z.strictObject({
 	type: z.literal('event').optional(),
 	id: identifier.optional().describe('The unique ID of this trigger'),
@@ -4186,6 +4230,7 @@ const metricTriggerQueryInput = z.strictObject({
 			'The duration (seconds) for which the metric query must breach or resolve continuously before the state is updated and the automation is triggered. The minimum value is 300 seconds (5 minutes).',
 		),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const metricTriggerInput = z.strictObject({
 	type: z.literal('metric').optional(),
 	id: identifier.optional().describe('The unique ID of this trigger'),
@@ -4208,12 +4253,14 @@ const metricTriggerInput = z.strictObject({
 		'The metric query to evaluate for this trigger.',
 	),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const sequenceTriggerInput = z.strictObject({
 	type: z.literal('sequence').optional(),
 	id: identifier.optional().describe('The unique ID of this trigger'),
 	triggers: z.array(z.union([eventTriggerInput, metricTriggerInput, z.json()])),
 	within: z.union([z.number(), z.string()]).nullable(),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const compoundTriggerInput = z.strictObject({
 	type: z.literal('compound').optional(),
 	id: identifier.optional().describe('The unique ID of this trigger'),
@@ -4231,6 +4278,7 @@ const compoundTriggerInput = z.strictObject({
 const doNothingInput = z.strictObject({
 	type: z.literal('do-nothing').optional(),
 });
+// Open JSON in parameters, job_variables: the API leaves the shape to the customer or does not document it.
 const runDeploymentInput = z.strictObject({
 	type: z.literal('run-deployment').optional(),
 	source: z
@@ -4264,6 +4312,7 @@ const runDeploymentInput = z.strictObject({
 			'The amount of time to wait before running the deployment. Defaults to running the deployment immediately.',
 		),
 });
+// Open JSON in parameters: the API leaves the shape to the customer or does not document it.
 const runExecutionPlanInput = z.strictObject({
 	type: z.literal('run-execution-plan').optional(),
 	parameters: z
@@ -4551,12 +4600,14 @@ const sendRunNotificationsInput = z.strictObject({
 	type: z.literal('send-run-notifications').optional(),
 	sends: z.enum(['states', 'outputs']).optional(),
 });
+// Open JSON in settings: the API leaves the shape to the customer or does not document it.
 const managedAutomationResponseRecord = z.looseObject({
 	type: z.string().nullish(),
 	settings: z.record(z.string(), z.json()).nullish(),
 	enabled: z.boolean().nullish(),
 	automation: automationRecord.nullish(),
 });
+// Open JSON in defaults, settings_schema: the API leaves the shape to the customer or does not document it.
 const managedAutomationTypeResponseRecord = z.looseObject({
 	type: z.string().nullish(),
 	name: z.string().nullish(),
@@ -4723,7 +4774,7 @@ const serviceLevelAgreementRecord = z.looseObject({
 	tags: z.array(z.string().nullable()).nullish(),
 	severity: z.string().nullish(),
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	account: z.string().nullish(),
@@ -4822,21 +4873,21 @@ const latenessSlaInput = z.strictObject({
 		.describe('The amount of time after a flow run is considered late.'),
 });
 const aPIKeyRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	actor_id: identifier.nullish(),
+	actor_id: anyId.nullish(),
 	name: z.string().nullish(),
 	expiration: z.string().nullable().nullish(),
 	hash: z.string().nullish(),
 	masked_key: z.string().nullable().nullish(),
 });
 const botPartialRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
-	actor_id: identifier.nullish(),
-	account_id: identifier.nullish(),
+	actor_id: anyId.nullish(),
+	account_id: anyId.nullish(),
 	name: z.string().nullish(),
 	api_key: aPIKeyRecord.nullish(),
 });
@@ -4844,9 +4895,9 @@ const webhookReadRecord = z.looseObject({
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	enabled: z.boolean().nullish(),
-	service_account_id: identifier.nullable().nullish(),
+	service_account_id: anyId.nullable().nullish(),
 	template: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	account: z.string().nullish(),
@@ -4907,6 +4958,7 @@ const eventResourceFilterInput = z.strictObject({
 		.optional()
 		.describe('Only include events for distinct resources'),
 });
+// Open JSON in resources_in_roles: the API leaves the shape to the customer or does not document it.
 const eventRelatedFilterInput = z.strictObject({
 	id: z
 		.array(identifier)
@@ -5030,13 +5082,14 @@ const eventFilterInput = z.strictObject({
 		.optional()
 		.describe('The number of events to skip'),
 });
+// Open JSON in payload: the API leaves the shape to the customer or does not document it.
 const receivedEventRecord = z.looseObject({
 	occurred: z.string().nullish(),
 	event: z.string().nullish(),
 	resource: z.record(z.string(), z.string()).nullish(),
 	related: z.array(z.record(z.string(), z.string())).nullish(),
 	payload: z.record(z.string(), z.json()).nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	follows: z.string().nullable().nullish(),
 	account: z.string().nullish(),
 	workspace: z.string().nullable().nullish(),
@@ -5049,6 +5102,7 @@ const eventCountRecord = z.looseObject({
 	start_time: z.string().nullish(),
 	end_time: z.string().nullish(),
 });
+// Open JSON in payload: the API leaves the shape to the customer or does not document it.
 const eventInput = z.strictObject({
 	occurred: dateTime.describe(
 		"When the event happened from the sender's perspective",
@@ -5157,20 +5211,22 @@ const assetPropertiesRecord = z.looseObject({
 	description: z.string().nullish(),
 	owners: z.array(z.string().nullable()).nullish(),
 });
+// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 const latestReferenceRecord = z.looseObject({
-	event_id: identifier.nullable().nullish(),
+	event_id: anyId.nullable().nullish(),
 	occurred: z.string().nullable().nullish(),
-	flow_run_id: identifier.nullable().nullish(),
-	task_run_id: identifier.nullable().nullish(),
-	originating_workspace_id: identifier.nullable().nullish(),
+	flow_run_id: anyId.nullable().nullish(),
+	task_run_id: anyId.nullable().nullish(),
+	originating_workspace_id: anyId.nullable().nullish(),
 	metadata: z.record(z.string(), z.json()).nullish(),
 });
+// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 const latestMaterializationRecord = z.looseObject({
-	event_id: identifier.nullable().nullish(),
+	event_id: anyId.nullable().nullish(),
 	occurred: z.string().nullable().nullish(),
-	flow_run_id: identifier.nullable().nullish(),
-	task_run_id: identifier.nullable().nullish(),
-	originating_workspace_id: identifier.nullable().nullish(),
+	flow_run_id: anyId.nullable().nullish(),
+	task_run_id: anyId.nullable().nullish(),
+	originating_workspace_id: anyId.nullable().nullish(),
 	metadata: z.record(z.string(), z.json()).nullish(),
 	by_tools: z.array(z.string().nullable()).nullish(),
 	status: z.string().nullable().nullish(),
@@ -5209,6 +5265,7 @@ const assetOccurredFilterInput = z.strictObject({
 		.optional()
 		.describe('Only include assets seen before this time (inclusive)'),
 });
+// Open JSON in resources_in_roles: the API leaves the shape to the customer or does not document it.
 const assetRelatedFilterInput = z.strictObject({
 	id: z
 		.array(identifier)
@@ -5259,13 +5316,14 @@ const assetGraphDependencyRecord = z.looseObject({
 	upstream_asset_key: z.string().nullish(),
 	downstream_asset_key: z.string().nullish(),
 });
+// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 const materializationEventRecord = z.looseObject({
 	asset_key: z.string().nullish(),
 	occurred: z.string().nullish(),
 	status: z.string().nullish(),
-	task_run_id: identifier.nullish(),
-	flow_run_id: identifier.nullable().nullish(),
-	event_id: identifier.nullish(),
+	task_run_id: anyId.nullish(),
+	flow_run_id: anyId.nullable().nullish(),
+	event_id: anyId.nullish(),
 	metadata: z.record(z.string(), z.json()).nullish(),
 	name: z.string().nullish(),
 	url: z.string().nullish(),
@@ -5273,7 +5331,7 @@ const materializationEventRecord = z.looseObject({
 	owners: z.array(z.string().nullable()).nullish(),
 	upstream_assets: z.array(z.string().nullable()).nullish(),
 	by_tools: z.array(z.string().nullable()).nullish(),
-	originating_workspace_id: identifier.nullable().nullish(),
+	originating_workspace_id: anyId.nullable().nullish(),
 });
 const variableFilterIdInput = z.strictObject({
 	any_: z
@@ -5364,8 +5422,9 @@ const variableFilterInput = z.strictObject({
 		.optional()
 		.describe('Filter criteria for `Variable.tags`'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const variableRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
@@ -5382,7 +5441,7 @@ const variableRecord = z.looseObject({
 	tags: z.array(z.string().nullable()).nullish(),
 });
 const concurrencyLimitRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	tag: z.string().nullish(),
@@ -5468,7 +5527,7 @@ const blockSchemaFilterInput = z.strictObject({
 		.describe('Filter criteria for `BlockSchema.version`'),
 });
 const blockTypeRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
@@ -5479,13 +5538,14 @@ const blockTypeRecord = z.looseObject({
 	code_example: z.string().nullable().nullish(),
 	is_protected: z.boolean().nullish(),
 });
+// Open JSON in fields: the API leaves the shape to the customer or does not document it.
 const blockSchemaRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	checksum: z.string().nullish(),
 	fields: z.record(z.string(), z.json()).nullish(),
-	block_type_id: identifier.nullable().nullish(),
+	block_type_id: anyId.nullable().nullish(),
 	block_type: blockTypeRecord.nullable().nullish(),
 	capabilities: z.array(z.string().nullable()).nullish(),
 	version: z.string().nullish(),
@@ -5551,15 +5611,16 @@ const blockDocumentFilterInput = z.strictObject({
 		.optional()
 		.describe('Filter criteria for `BlockDocument.name`'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const blockDocumentRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullable().nullish(),
 	data: z.record(z.string(), z.json()).nullish(),
-	block_schema_id: identifier.nullish(),
+	block_schema_id: anyId.nullish(),
 	block_schema: blockSchemaRecord.nullable().nullish(),
-	block_type_id: identifier.nullish(),
+	block_type_id: anyId.nullish(),
 	block_type_name: z.string().nullable().nullish(),
 	block_type: blockTypeRecord.nullable().nullish(),
 	block_document_references: z
@@ -5583,6 +5644,7 @@ const replaceBlockDocumentAccessInput = z.strictObject({
 		.optional()
 		.describe('The list of team IDs to grant `view` access to.'),
 });
+// Open JSON in value: the API leaves the shape to the customer or does not document it.
 const savedSearchFilterRecord = z.looseObject({
 	object: z.string().nullish(),
 	property: z.string().nullish(),
@@ -5591,12 +5653,13 @@ const savedSearchFilterRecord = z.looseObject({
 	value: z.json().nullish(),
 });
 const savedSearchRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created: z.string().nullable().nullish(),
 	updated: z.string().nullable().nullish(),
 	name: z.string().nullish(),
 	filters: z.array(savedSearchFilterRecord).nullish(),
 });
+// Open JSON in value: the API leaves the shape to the customer or does not document it.
 const savedSearchFilterInput = z.strictObject({
 	object: z.string().describe('The object over which to filter.'),
 	property: z
@@ -5609,9 +5672,9 @@ const savedSearchFilterInput = z.strictObject({
 	value: z.json().describe('A JSON-compatible value for the filter.'),
 });
 const publicationResponseRecord = z.looseObject({
-	id: identifier.nullish(),
-	account_id: identifier.nullish(),
-	workspace_id: identifier.nullish(),
+	id: anyId.nullish(),
+	account_id: anyId.nullish(),
+	workspace_id: anyId.nullish(),
 	enabled: z.boolean().nullish(),
 	event: z.array(z.string().nullable()).nullish(),
 	resource: z
@@ -5635,15 +5698,15 @@ const publicationResponseRecord = z.looseObject({
 	subscriber_count: z.union([z.number(), z.string()]).nullish(),
 });
 const publicationSubscriberRecord = z.looseObject({
-	workspace_id: identifier.nullish(),
-	subscription_id: identifier.nullish(),
+	workspace_id: anyId.nullish(),
+	subscription_id: anyId.nullish(),
 	enabled: z.boolean().nullish(),
 });
 const subscriptionResponseRecord = z.looseObject({
-	id: identifier.nullish(),
-	account_id: identifier.nullish(),
-	workspace_id: identifier.nullish(),
-	publication_id: identifier.nullish(),
+	id: anyId.nullish(),
+	account_id: anyId.nullish(),
+	workspace_id: anyId.nullish(),
+	publication_id: anyId.nullish(),
 	enabled: z.boolean().nullish(),
 	event: z.array(z.string().nullable()).nullish(),
 	resource: z
@@ -5683,21 +5746,21 @@ const agentSessionCriteriaInput = z.strictObject({
 	created_before: dateTime.nullable().optional(),
 });
 const agentInvocationRecord = z.looseObject({
-	flow_id: identifier.nullish(),
-	flow_run_id: identifier.nullish(),
-	node_id: identifier.nullish(),
-	activation_id: identifier.nullish(),
-	task_run_id: identifier.nullish(),
-	execution_plan_version_id: identifier.nullish(),
-	snapshot_id: identifier.nullish(),
+	flow_id: anyId.nullish(),
+	flow_run_id: anyId.nullish(),
+	node_id: anyId.nullish(),
+	activation_id: anyId.nullish(),
+	task_run_id: anyId.nullish(),
+	execution_plan_version_id: anyId.nullish(),
+	snapshot_id: anyId.nullish(),
 });
 const agentExecutionRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	attempt_ordinal: z.union([z.number(), z.string()]).nullish(),
 	invocation: agentInvocationRecord.nullish(),
 });
 const agentSessionRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	created_at: z.string().nullish(),
 	origin: z.string().nullish(),
 	execution: agentExecutionRecord.nullish(),
@@ -5712,25 +5775,27 @@ const agentSessionUsageRecord = z.looseObject({
 	tool_call_count: tokenQuantityRecord.nullish(),
 	additional_quantities: agentSessionAdditionalQuantitiesRecord.nullish(),
 });
+// Open JSON in details: the API leaves the shape to the customer or does not document it.
 const agentSessionCollectionStateRecord = z.looseObject({
 	status: z.string().nullish(),
 	details: z.array(z.record(z.string(), z.json())).nullish(),
 });
 const agentSessionExecutionRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	status: z.string().nullish(),
 });
 const agentRecordReferenceRecord = z.looseObject({
-	record_id: identifier.nullish(),
-	revision_id: identifier.nullish(),
+	record_id: anyId.nullish(),
+	revision_id: anyId.nullish(),
 });
 const agentOperationSourcesRecord = z.looseObject({
 	start: agentRecordReferenceRecord.nullish(),
 	completion: agentRecordReferenceRecord.nullish(),
 });
+// Open JSON in resource, scope, operation: the API leaves the shape to the customer or does not document it.
 const agentOperationActivityRecord = z.looseObject({
-	id: identifier.nullish(),
-	source_id: identifier.nullish(),
+	id: anyId.nullish(),
+	source_id: anyId.nullish(),
 	content: z.string().nullish(),
 	kind: z.string().nullish(),
 	resource: z.record(z.string(), z.json()).nullish(),
@@ -5741,9 +5806,10 @@ const agentOperationActivityRecord = z.looseObject({
 	sources: agentOperationSourcesRecord.nullish(),
 	operation: z.record(z.string(), z.json()).nullish(),
 });
+// Open JSON in observation: the API leaves the shape to the customer or does not document it.
 const agentObservationActivityRecord = z.looseObject({
-	id: identifier.nullish(),
-	source_id: identifier.nullish(),
+	id: anyId.nullish(),
+	source_id: anyId.nullish(),
 	content: z.string().nullish(),
 	kind: z.string().nullish(),
 	record: agentRecordReferenceRecord.nullish(),
@@ -5804,11 +5870,11 @@ const fleetContextRecord = z.looseObject({
 	provisional: z.boolean().nullish(),
 });
 const executionPlanRunRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
-	workflow_id: identifier.nullish(),
-	workflow_version_id: identifier.nullish(),
-	snapshot_id: identifier.nullish(),
+	workflow_id: anyId.nullish(),
+	workflow_version_id: anyId.nullish(),
+	snapshot_id: anyId.nullish(),
 	start_kind: z.string().nullable().nullish(),
 	state_type: z.string().nullable().nullish(),
 	state_name: z.string().nullable().nullish(),
@@ -6588,6 +6654,7 @@ export const prefectEndpointInputSchemas = {
 		flow_name: segment.describe('The name of the flow'),
 		deployment_name: segment.describe('The name of the deployment'),
 	}),
+	// Open JSON in parameters, context, job_variables: the API leaves the shape to the customer or does not document it.
 	'deployments.run': z.strictObject({
 		id: segment.describe('The deployment id'),
 		body: z.strictObject({
@@ -6644,6 +6711,7 @@ export const prefectEndpointInputSchemas = {
 		id: segment.describe('The deployment id'),
 		body: z.array(deploymentFlowRunCreateInput).max(250),
 	}),
+	// Open JSON in parameter_openapi_schema, parameters, pull_steps, job_variables: the API leaves the shape to the customer or does not document it.
 	'deployments.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().describe('The name of the deployment.'),
@@ -6736,6 +6804,7 @@ export const prefectEndpointInputSchemas = {
 				.describe("Overrides for the flow's infrastructure configuration."),
 		}),
 	}),
+	// Open JSON in parameters, parameter_openapi_schema, pull_steps, job_variables: the API leaves the shape to the customer or does not document it.
 	'deployments.update': z.strictObject({
 		id: segment.describe('The deployment id'),
 		body: z.strictObject({
@@ -6817,16 +6886,6 @@ export const prefectEndpointInputSchemas = {
 				),
 		}),
 	}),
-	'deployments.updateDetails': z.strictObject({
-		id: segment.describe('The deployment id'),
-		body: z.strictObject({
-			description: z.string().nullable().optional(),
-			tags: z
-				.array(z.string())
-				.optional()
-				.describe('A list of deployment tags.'),
-		}),
-	}),
 	'deployments.pause': z.strictObject({
 		id: segment.describe('The deployment id'),
 	}),
@@ -6903,6 +6962,7 @@ export const prefectEndpointInputSchemas = {
 		id: segment.describe('The deployment id'),
 		body: z.array(deploymentScheduleCreateInput),
 	}),
+	// Open JSON in parameters: the API leaves the shape to the customer or does not document it.
 	'schedules.update': z.strictObject({
 		id: segment.describe('The deployment id'),
 		schedule_id: segment.describe('The schedule id'),
@@ -7120,6 +7180,7 @@ export const prefectEndpointInputSchemas = {
 			.describe('Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.'),
 	}),
 	'flowRuns.listStates': z.strictObject({ flow_run_id: identifier }),
+	// Open JSON in parameters, job_variables: the API leaves the shape to the customer or does not document it.
 	'flowRuns.update': z.strictObject({
 		id: segment.describe('The flow run id'),
 		body: z.strictObject({
@@ -7197,6 +7258,7 @@ export const prefectEndpointInputSchemas = {
 				message: 'Name at least one flow, run or deployment to change.',
 			}),
 	}),
+	// Open JSON in run_input: the API leaves the shape to the customer or does not document it.
 	'flowRuns.resume': z.strictObject({
 		id: segment.describe('The flow run id'),
 		body: z
@@ -7576,6 +7638,7 @@ export const prefectEndpointInputSchemas = {
 	'artifacts.getLatest': z.strictObject({
 		key: segment.describe('The key of the artifact to retrieve.'),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.create': z.strictObject({
 		body: z.strictObject({
 			key: z
@@ -7619,6 +7682,7 @@ export const prefectEndpointInputSchemas = {
 				.describe('The task run associated with the artifact.'),
 		}),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.update': z.strictObject({
 		id: segment.describe('The ID of the artifact to update.'),
 		body: z.strictObject({
@@ -7687,6 +7751,7 @@ export const prefectEndpointInputSchemas = {
 		name: segment.describe('The work pool name'),
 	}),
 	'workPools.listTypes': z.strictObject({}),
+	// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 	'workPools.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().describe('The name of the work pool.'),
@@ -7720,6 +7785,7 @@ export const prefectEndpointInputSchemas = {
 				.describe('The storage configuration for the work pool.'),
 		}),
 	}),
+	// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 	'workPools.update': z.strictObject({
 		name: segment.describe('The work pool name'),
 		body: z.strictObject({
@@ -8060,7 +8126,7 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'automations.replace': z.strictObject({
 		id: segment,
-		body: z.strictObject({
+		body: z.object({
 			name: z.string().describe('The name of this automation'),
 			description: z
 				.string()
@@ -8068,7 +8134,6 @@ export const prefectEndpointInputSchemas = {
 				.describe('A longer description of this automation'),
 			enabled: z
 				.boolean()
-				.optional()
 				.describe('Whether this automation will be evaluated'),
 			trigger: z
 				.union([
@@ -8217,6 +8282,7 @@ export const prefectEndpointInputSchemas = {
 	'automations.remove': z.strictObject({ id: segment }),
 	'managedAutomations.list': z.strictObject({}),
 	'managedAutomations.listTypes': z.strictObject({}),
+	// Open JSON in settings: the API leaves the shape to the customer or does not document it.
 	'managedAutomations.save': z.strictObject({
 		automation_type: segment,
 		body: z
@@ -8313,19 +8379,15 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'webhooks.replace': z.strictObject({
 		webhook_id: segment,
-		body: z.strictObject({
+		body: z.object({
 			name: z.string().describe('The name of the webhook'),
 			description: z
 				.string()
 				.optional()
 				.describe('A longer description of the webhook'),
-			enabled: z
-				.boolean()
-				.optional()
-				.describe('Whether the webhook is enabled'),
+			enabled: z.boolean().describe('Whether the webhook is enabled'),
 			service_account_id: identifier
 				.nullable()
-				.optional()
 				.describe('The Service Account to which this webhook belongs'),
 			template: z
 				.string()
@@ -8540,6 +8602,7 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'variables.getByName': z.strictObject({ name: segment }),
 	'variables.get': z.strictObject({ id: segment }),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().describe('The name of the variable'),
@@ -8561,6 +8624,7 @@ export const prefectEndpointInputSchemas = {
 				.describe('A list of variable tags'),
 		}),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.update': z.strictObject({
 		id: segment,
 		body: z.strictObject({
@@ -8588,6 +8652,7 @@ export const prefectEndpointInputSchemas = {
 				.describe('A list of variable tags'),
 		}),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.updateByName': z.strictObject({
 		name: segment,
 		body: z.strictObject({
@@ -8790,6 +8855,7 @@ export const prefectEndpointInputSchemas = {
 		slug: segment.describe('The block type name'),
 		block_document_name: segment.describe('The block type name'),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.create': z.strictObject({
 		body: z.strictObject({
 			name: z
@@ -8813,6 +8879,7 @@ export const prefectEndpointInputSchemas = {
 				),
 		}),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.update': z.strictObject({
 		id: segment.describe('The block document id'),
 		body: z.strictObject({
@@ -8991,8 +9058,8 @@ export const prefectEndpointOutputSchemas = {
 		location: z.string().nullable().nullish(),
 		link: z.string().nullable().nullish(),
 		image_location: z.string().nullable().nullish(),
-		stripe_customer_id: identifier.nullable().nullish(),
-		salesforce_account_id: identifier.nullable().nullish(),
+		stripe_customer_id: anyId.nullable().nullish(),
+		salesforce_account_id: anyId.nullable().nullish(),
 		auth_expiration_seconds: z
 			.union([z.number(), z.string()])
 			.nullable()
@@ -9007,7 +9074,7 @@ export const prefectEndpointOutputSchemas = {
 		status: z.string().nullish(),
 		workos_connection_ids: z.array(z.string().nullable()).nullish(),
 		workos_directory_ids: z.array(z.string().nullable()).nullish(),
-		workos_organization_id: identifier.nullable().nullish(),
+		workos_organization_id: anyId.nullable().nullish(),
 		plan_type: z.string().nullish(),
 		plan_tier: z.string().nullable().nullish(),
 		self_serve: z.boolean().nullish(),
@@ -9031,8 +9098,10 @@ export const prefectEndpointOutputSchemas = {
 		automations_limit: z.union([z.number(), z.string()]).nullish(),
 	}),
 	'account.update': z.null(),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'account.getSettings': z.json(),
 	'account.updateSettings': z.null(),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'account.listDomains': z.json(),
 	'account.replaceDomains': z.null(),
 	'account.getUsageLimits': z.looseObject({
@@ -9104,7 +9173,7 @@ export const prefectEndpointOutputSchemas = {
 	'rateLimits.listAllocations': z.array(workspaceRateLimitAllocationRecord),
 	'rateLimits.saveAllocations': z.array(workspaceRateLimitAllocationRecord),
 	'billing.get': z.looseObject({
-		stripe_customer_id: identifier.nullable().nullish(),
+		stripe_customer_id: anyId.nullable().nullish(),
 		self_serve: z.boolean().nullish(),
 		has_payment_method: z.boolean().nullish(),
 		plan_type: z.string().nullish(),
@@ -9126,6 +9195,7 @@ export const prefectEndpointOutputSchemas = {
 		alert_kind: z.string().nullish(),
 		thresholds: z.array(z.union([z.number(), z.string()]).nullable()).nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'billing.saveAlertThresholds': z.json(),
 	'billing.updateSlots': z.null(),
 	'teams.list': z.array(teamResponseRecord),
@@ -9133,10 +9203,10 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullable().nullish(),
-		workos_directory_group_id: identifier.nullable().nullish(),
+		workos_directory_group_id: anyId.nullable().nullish(),
 		memberships: z.array(teamMemberResponseRecord).nullish(),
 		workspaces: z.array(teamWorkspaceAccessRecord).nullish(),
 	}),
@@ -9144,15 +9214,17 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullable().nullish(),
-		workos_directory_group_id: identifier.nullable().nullish(),
+		workos_directory_group_id: anyId.nullable().nullish(),
 		memberships: z.array(teamMemberResponseRecord).nullish(),
 		workspaces: z.array(teamWorkspaceAccessRecord).nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'teams.update': z.json(),
 	'teams.remove': z.null(),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'teams.addMembers': z.json(),
 	'teams.removeMember': z.null(),
 	'members.list': z.array(accountMembershipsResponseRecord),
@@ -9161,16 +9233,16 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullish(),
 		updated: z.string().nullish(),
-		actor_id: identifier.nullish(),
-		account_id: identifier.nullish(),
-		user_id: identifier.nullable().nullish(),
+		actor_id: anyId.nullish(),
+		account_id: anyId.nullish(),
+		user_id: anyId.nullable().nullish(),
 		handle: z.string().nullish(),
 		first_name: z.string().nullable().nullish(),
 		last_name: z.string().nullable().nullish(),
 		email: z.string().nullable().nullish(),
-		account_role_id: identifier.nullish(),
+		account_role_id: anyId.nullish(),
 		account_role_name: z.string().nullish(),
-		directory_id: identifier.nullable().nullish(),
+		directory_id: anyId.nullable().nullish(),
 		timezone: z.string().nullable().nullish(),
 		teams: z.array(teamSummaryRecord).nullish(),
 		active: z.boolean().nullish(),
@@ -9179,16 +9251,16 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullish(),
 		updated: z.string().nullish(),
-		actor_id: identifier.nullish(),
-		account_id: identifier.nullish(),
-		user_id: identifier.nullable().nullish(),
+		actor_id: anyId.nullish(),
+		account_id: anyId.nullish(),
+		user_id: anyId.nullable().nullish(),
 		handle: z.string().nullish(),
 		first_name: z.string().nullable().nullish(),
 		last_name: z.string().nullable().nullish(),
 		email: z.string().nullable().nullish(),
-		account_role_id: identifier.nullish(),
+		account_role_id: anyId.nullish(),
 		account_role_name: z.string().nullish(),
-		directory_id: identifier.nullable().nullish(),
+		directory_id: anyId.nullable().nullish(),
 		timezone: z.string().nullable().nullish(),
 		teams: z.array(teamSummaryRecord).nullish(),
 		active: z.boolean().nullish(),
@@ -9197,16 +9269,16 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullish(),
 		updated: z.string().nullish(),
-		actor_id: identifier.nullish(),
-		account_id: identifier.nullish(),
-		user_id: identifier.nullable().nullish(),
+		actor_id: anyId.nullish(),
+		account_id: anyId.nullish(),
+		user_id: anyId.nullable().nullish(),
 		handle: z.string().nullish(),
 		first_name: z.string().nullable().nullish(),
 		last_name: z.string().nullable().nullish(),
 		email: z.string().nullable().nullish(),
-		account_role_id: identifier.nullish(),
+		account_role_id: anyId.nullish(),
 		account_role_name: z.string().nullish(),
-		directory_id: identifier.nullable().nullish(),
+		directory_id: anyId.nullable().nullish(),
 		timezone: z.string().nullable().nullish(),
 		teams: z.array(teamSummaryRecord).nullish(),
 		active: z.boolean().nullish(),
@@ -9219,7 +9291,7 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		account_id: identifier.nullable().nullish(),
+		account_id: anyId.nullable().nullish(),
 		name: z.string().nullish(),
 		permissions: z.array(z.string().nullable()).nullish(),
 		is_system_role: z.boolean().nullish(),
@@ -9230,8 +9302,8 @@ export const prefectEndpointOutputSchemas = {
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		email: z.string().nullish(),
-		account_id: identifier.nullish(),
-		account_role_id: identifier.nullish(),
+		account_id: anyId.nullish(),
+		account_role_id: anyId.nullish(),
 		status: z.string().nullish(),
 		expiration: z.string().nullish(),
 	}),
@@ -9245,8 +9317,8 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		actor_id: identifier.nullish(),
-		account_id: identifier.nullish(),
+		actor_id: anyId.nullish(),
+		account_id: anyId.nullish(),
 		name: z.string().nullish(),
 		account_role_name: z.string().nullish(),
 		api_key: aPIKeyReadResponseRecord.nullish(),
@@ -9255,8 +9327,8 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		actor_id: identifier.nullish(),
-		account_id: identifier.nullish(),
+		actor_id: anyId.nullish(),
+		account_id: anyId.nullish(),
 		name: z.string().nullish(),
 		account_role_name: z.string().nullish(),
 		api_key: aPIKeyCreateResponseRecord.nullish(),
@@ -9267,8 +9339,8 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		actor_id: identifier.nullish(),
-		account_id: identifier.nullish(),
+		actor_id: anyId.nullish(),
+		account_id: anyId.nullish(),
 		name: z.string().nullish(),
 		account_role_name: z.string().nullish(),
 		api_key: aPIKeyCreateResponseRecord.nullish(),
@@ -9277,34 +9349,35 @@ export const prefectEndpointOutputSchemas = {
 		active_key: aPIKeyReadResponseRecord.nullish(),
 		rotating_keys: z.array(aPIKeyReadResponseRecord).nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'serviceAccounts.removeKey': z.json(),
 	'workspaces.list': z.array(workspaceRecord),
 	'workspaces.get': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullable().nullish(),
 		handle: z.string().nullish(),
-		default_workspace_role_id: identifier.nullable().nullish(),
+		default_workspace_role_id: anyId.nullable().nullish(),
 		is_public: z.boolean().nullish(),
 	}),
 	'workspaces.create': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullable().nullish(),
 		handle: z.string().nullish(),
-		default_workspace_role_id: identifier.nullable().nullish(),
+		default_workspace_role_id: anyId.nullable().nullish(),
 		is_public: z.boolean().nullish(),
 	}),
 	'workspaces.update': z.null(),
 	'workspaces.getSettings': z.looseObject({
 		inherit_default_result_storage: z.boolean().nullish(),
-		default_result_storage_block_id: identifier.nullable().nullish(),
+		default_result_storage_block_id: anyId.nullable().nullish(),
 	}),
 	'workspaces.updateSettings': z.null(),
 	'workspaceRoles.list': z.array(workspaceRoleRecord),
@@ -9312,23 +9385,23 @@ export const prefectEndpointOutputSchemas = {
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		account_id: identifier.nullable().nullish(),
+		account_id: anyId.nullable().nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		permissions: z.array(z.string().nullable()).nullish(),
 		scopes: z.array(z.string().nullable()).nullish(),
-		inherited_role_id: identifier.nullable().nullish(),
+		inherited_role_id: anyId.nullable().nullish(),
 	}),
 	'workspaceRoles.create': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
-		account_id: identifier.nullable().nullish(),
+		account_id: anyId.nullable().nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		permissions: z.array(z.string().nullable()).nullish(),
 		scopes: z.array(z.string().nullable()).nullish(),
-		inherited_role_id: identifier.nullable().nullish(),
+		inherited_role_id: anyId.nullable().nullish(),
 	}),
 	'workspaceRoles.update': z.null(),
 	'workspaceRoles.remove': z.null(),
@@ -9355,7 +9428,7 @@ export const prefectEndpointOutputSchemas = {
 		last_name: z.string().nullish(),
 		email: z.string().nullish(),
 		location: z.string().nullable().nullish(),
-		personal_account_id: identifier.nullable().nullish(),
+		personal_account_id: anyId.nullable().nullish(),
 		settings: userSettingsRecord.nullable().nullish(),
 	}),
 	'me.listAccounts': z.array(userAccountResponseRecord),
@@ -9432,20 +9505,21 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	'deployments.list': z.array(deploymentResponseRecord),
 	'deployments.count': z.union([z.number(), z.string()]),
+	// Open JSON in infra_overrides, job_variables, parameters, parameter_openapi_schema, pull_steps: the API leaves the shape to the customer or does not document it.
 	'deployments.get': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		infra_overrides: z.record(z.string(), z.json()).nullable().nullish(),
 		name: z.string().nullish(),
-		version_id: identifier.nullable().nullish(),
+		version_id: anyId.nullable().nullish(),
 		version: z.string().nullable().nullish(),
 		version_info: versionInfoRecord.nullable().nullish(),
 		branch: z.string().nullable().nullish(),
 		root: z.string().nullable().nullish(),
 		base: z.string().nullable().nullish(),
 		description: z.string().nullable().nullish(),
-		flow_id: identifier.nullish(),
+		flow_id: anyId.nullish(),
 		schedule: z
 			.union([intervalScheduleRecord, cronScheduleRecord, rRuleScheduleRecord])
 			.nullable()
@@ -9471,7 +9545,7 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		work_queue_name: z.string().nullable().nullish(),
-		work_queue_id: identifier.nullable().nullish(),
+		work_queue_id: anyId.nullable().nullish(),
 		last_polled: z.string().nullable().nullish(),
 		parameter_openapi_schema: z
 			.record(z.string(), z.json())
@@ -9481,28 +9555,29 @@ export const prefectEndpointOutputSchemas = {
 		pull_steps: z.array(z.record(z.string(), z.json())).nullable().nullish(),
 		entrypoint: z.string().nullable().nullish(),
 		manifest_path: z.string().nullable().nullish(),
-		storage_document_id: identifier.nullable().nullish(),
-		infrastructure_document_id: identifier.nullable().nullish(),
+		storage_document_id: anyId.nullable().nullish(),
+		infrastructure_document_id: anyId.nullable().nullish(),
 		created_by: createdByRecord.nullable().nullish(),
 		updated_by: updatedByRecord.nullable().nullish(),
 		work_pool_name: z.string().nullable().nullish(),
 		status: z.string().nullable().nullish(),
 		enforce_parameter_schema: z.boolean().nullish(),
 	}),
+	// Open JSON in infra_overrides, job_variables, parameters, parameter_openapi_schema, pull_steps: the API leaves the shape to the customer or does not document it.
 	'deployments.getByName': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		infra_overrides: z.record(z.string(), z.json()).nullable().nullish(),
 		name: z.string().nullish(),
-		version_id: identifier.nullable().nullish(),
+		version_id: anyId.nullable().nullish(),
 		version: z.string().nullable().nullish(),
 		version_info: versionInfoRecord.nullable().nullish(),
 		branch: z.string().nullable().nullish(),
 		root: z.string().nullable().nullish(),
 		base: z.string().nullable().nullish(),
 		description: z.string().nullable().nullish(),
-		flow_id: identifier.nullish(),
+		flow_id: anyId.nullish(),
 		schedule: z
 			.union([intervalScheduleRecord, cronScheduleRecord, rRuleScheduleRecord])
 			.nullable()
@@ -9528,7 +9603,7 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		work_queue_name: z.string().nullable().nullish(),
-		work_queue_id: identifier.nullable().nullish(),
+		work_queue_id: anyId.nullable().nullish(),
 		last_polled: z.string().nullable().nullish(),
 		parameter_openapi_schema: z
 			.record(z.string(), z.json())
@@ -9538,28 +9613,29 @@ export const prefectEndpointOutputSchemas = {
 		pull_steps: z.array(z.record(z.string(), z.json())).nullable().nullish(),
 		entrypoint: z.string().nullable().nullish(),
 		manifest_path: z.string().nullable().nullish(),
-		storage_document_id: identifier.nullable().nullish(),
-		infrastructure_document_id: identifier.nullable().nullish(),
+		storage_document_id: anyId.nullable().nullish(),
+		infrastructure_document_id: anyId.nullable().nullish(),
 		created_by: createdByRecord.nullable().nullish(),
 		updated_by: updatedByRecord.nullable().nullish(),
 		work_pool_name: z.string().nullable().nullish(),
 		status: z.string().nullable().nullish(),
 		enforce_parameter_schema: z.boolean().nullish(),
 	}),
+	// Open JSON in parameters, context, job_variables: the API leaves the shape to the customer or does not document it.
 	'deployments.run': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
-		flow_id: identifier.nullish(),
+		flow_id: anyId.nullish(),
 		flow_name: z.string().nullable().nullish(),
 		flow_version: z.string().nullable().nullish(),
-		state_id: identifier.nullable().nullish(),
-		deployment_id: identifier.nullable().nullish(),
-		deployment_version_id: identifier.nullable().nullish(),
+		state_id: anyId.nullable().nullish(),
+		deployment_id: anyId.nullable().nullish(),
+		deployment_version_id: anyId.nullable().nullish(),
 		deployment_version_info: versionInfoRecord.nullable().nullish(),
 		deployment_version: z.string().nullable().nullish(),
-		work_queue_id: identifier.nullable().nullish(),
+		work_queue_id: anyId.nullable().nullish(),
 		work_queue_name: z.string().nullable().nullish(),
 		parameters: z.record(z.string(), z.json()).nullish(),
 		idempotency_key: z.string().nullable().nullish(),
@@ -9573,7 +9649,7 @@ export const prefectEndpointOutputSchemas = {
 			)
 			.nullable()
 			.nullish(),
-		parent_task_run_id: identifier.nullable().nullish(),
+		parent_task_run_id: anyId.nullable().nullish(),
 		state_type: z.string().nullable().nullish(),
 		state_name: z.string().nullable().nullish(),
 		run_count: z.union([z.number(), z.string()]).nullish(),
@@ -9585,10 +9661,10 @@ export const prefectEndpointOutputSchemas = {
 		estimated_run_time: z.union([z.number(), z.string()]).nullish(),
 		estimated_start_time_delta: z.union([z.number(), z.string()]).nullish(),
 		auto_scheduled: z.boolean().nullish(),
-		infrastructure_document_id: identifier.nullable().nullish(),
+		infrastructure_document_id: anyId.nullable().nullish(),
 		infrastructure_pid: z.string().nullable().nullish(),
 		created_by: createdByRecord.nullable().nullish(),
-		work_pool_id: identifier.nullable().nullish(),
+		work_pool_id: anyId.nullable().nullish(),
 		work_pool_name: z.string().nullable().nullish(),
 		state: stateRecord.nullable().nullish(),
 		job_variables: z.record(z.string(), z.json()).nullable().nullish(),
@@ -9596,20 +9672,21 @@ export const prefectEndpointOutputSchemas = {
 	'deployments.runMany': z.looseObject({
 		results: z.array(flowRunCreateResultRecord),
 	}),
+	// Open JSON in infra_overrides, job_variables, parameters, parameter_openapi_schema, pull_steps: the API leaves the shape to the customer or does not document it.
 	'deployments.create': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		infra_overrides: z.record(z.string(), z.json()).nullable().nullish(),
 		name: z.string().nullish(),
-		version_id: identifier.nullable().nullish(),
+		version_id: anyId.nullable().nullish(),
 		version: z.string().nullable().nullish(),
 		version_info: versionInfoRecord.nullable().nullish(),
 		branch: z.string().nullable().nullish(),
 		root: z.string().nullable().nullish(),
 		base: z.string().nullable().nullish(),
 		description: z.string().nullable().nullish(),
-		flow_id: identifier.nullish(),
+		flow_id: anyId.nullish(),
 		schedule: z
 			.union([intervalScheduleRecord, cronScheduleRecord, rRuleScheduleRecord])
 			.nullable()
@@ -9635,7 +9712,7 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		work_queue_name: z.string().nullable().nullish(),
-		work_queue_id: identifier.nullable().nullish(),
+		work_queue_id: anyId.nullable().nullish(),
 		last_polled: z.string().nullable().nullish(),
 		parameter_openapi_schema: z
 			.record(z.string(), z.json())
@@ -9645,8 +9722,8 @@ export const prefectEndpointOutputSchemas = {
 		pull_steps: z.array(z.record(z.string(), z.json())).nullable().nullish(),
 		entrypoint: z.string().nullable().nullish(),
 		manifest_path: z.string().nullable().nullish(),
-		storage_document_id: identifier.nullable().nullish(),
-		infrastructure_document_id: identifier.nullable().nullish(),
+		storage_document_id: anyId.nullable().nullish(),
+		infrastructure_document_id: anyId.nullable().nullish(),
 		created_by: createdByRecord.nullable().nullish(),
 		updated_by: updatedByRecord.nullable().nullish(),
 		work_pool_name: z.string().nullable().nullish(),
@@ -9654,14 +9731,17 @@ export const prefectEndpointOutputSchemas = {
 		enforce_parameter_schema: z.boolean().nullish(),
 	}),
 	'deployments.update': z.null(),
-	'deployments.updateDetails': z.null(),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'deployments.pause': z.json(),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'deployments.resume': z.json(),
 	'deployments.remove': z.null(),
 	'deployments.removeMany': z.looseObject({
 		deleted: z.array(z.string().nullable()).nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'deployments.scheduleRuns': z.json(),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'deployments.branch': z.json(),
 	'schedules.list': z.array(deploymentScheduleResponseRecord),
 	'schedules.create': z.array(deploymentScheduleResponseRecord),
@@ -9674,6 +9754,7 @@ export const prefectEndpointOutputSchemas = {
 		pages: z.union([z.number(), z.string()]).nullish(),
 		page: z.union([z.number(), z.string()]).nullish(),
 	}),
+	// Open JSON in infra_overrides, pull_steps, parameters, parameter_openapi_schema, job_variables: the API leaves the shape to the customer or does not document it.
 	'deploymentVersions.get': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -9696,12 +9777,12 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		enforce_parameter_schema: z.boolean().nullish(),
-		work_queue_id: identifier.nullable().nullish(),
+		work_queue_id: anyId.nullable().nullish(),
 		work_queue_name: z.string().nullable().nullish(),
 		job_variables: z.record(z.string(), z.json()).nullish(),
 		created_by: createdByRecord.nullable().nullish(),
 		updated_by: updatedByRecord.nullable().nullish(),
-		deployment_id: identifier.nullish(),
+		deployment_id: anyId.nullish(),
 		version_info: versionInfoRecord.nullish(),
 		last_active: z.string().nullable().nullish(),
 		work_pool_name: z.string().nullable().nullish(),
@@ -9716,20 +9797,21 @@ export const prefectEndpointOutputSchemas = {
 	'deployments.replaceAccess': z.null(),
 	'flowRuns.list': z.array(flowRunResponseRecord),
 	'flowRuns.count': z.union([z.number(), z.string()]),
+	// Open JSON in parameters, context, job_variables: the API leaves the shape to the customer or does not document it.
 	'flowRuns.get': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
-		flow_id: identifier.nullish(),
+		flow_id: anyId.nullish(),
 		flow_name: z.string().nullable().nullish(),
 		flow_version: z.string().nullable().nullish(),
-		state_id: identifier.nullable().nullish(),
-		deployment_id: identifier.nullable().nullish(),
-		deployment_version_id: identifier.nullable().nullish(),
+		state_id: anyId.nullable().nullish(),
+		deployment_id: anyId.nullable().nullish(),
+		deployment_version_id: anyId.nullable().nullish(),
 		deployment_version_info: versionInfoRecord.nullable().nullish(),
 		deployment_version: z.string().nullable().nullish(),
-		work_queue_id: identifier.nullable().nullish(),
+		work_queue_id: anyId.nullable().nullish(),
 		work_queue_name: z.string().nullable().nullish(),
 		parameters: z.record(z.string(), z.json()).nullish(),
 		idempotency_key: z.string().nullable().nullish(),
@@ -9743,7 +9825,7 @@ export const prefectEndpointOutputSchemas = {
 			)
 			.nullable()
 			.nullish(),
-		parent_task_run_id: identifier.nullable().nullish(),
+		parent_task_run_id: anyId.nullable().nullish(),
 		state_type: z.string().nullable().nullish(),
 		state_name: z.string().nullable().nullish(),
 		run_count: z.union([z.number(), z.string()]).nullish(),
@@ -9755,16 +9837,17 @@ export const prefectEndpointOutputSchemas = {
 		estimated_run_time: z.union([z.number(), z.string()]).nullish(),
 		estimated_start_time_delta: z.union([z.number(), z.string()]).nullish(),
 		auto_scheduled: z.boolean().nullish(),
-		infrastructure_document_id: identifier.nullable().nullish(),
+		infrastructure_document_id: anyId.nullable().nullish(),
 		infrastructure_pid: z.string().nullable().nullish(),
 		created_by: createdByRecord.nullable().nullish(),
-		work_pool_id: identifier.nullable().nullish(),
+		work_pool_id: anyId.nullable().nullish(),
 		work_pool_name: z.string().nullable().nullish(),
 		state: stateRecord.nullable().nullish(),
 		job_variables: z.record(z.string(), z.json()).nullable().nullish(),
 	}),
 	'flowRuns.getHistory': z.array(historyResponseRecord),
 	'flowRuns.getLateness': z.union([z.number(), z.string()]).nullable(),
+	// Open JSON in nodes: the API leaves the shape to the customer or does not document it.
 	'flowRuns.getGraph': z.looseObject({
 		start_time: z.string().nullish(),
 		end_time: z.string().nullable().nullish(),
@@ -9774,6 +9857,7 @@ export const prefectEndpointOutputSchemas = {
 		states: z.array(graphStateRecord).nullish(),
 	}),
 	'flowRuns.listArtifacts': z.array(artifactRecord),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'flowRuns.listEvents': z.json(),
 	'flowRuns.listStates': z.array(stateRecord),
 	'flowRuns.update': z.null(),
@@ -9811,7 +9895,9 @@ export const prefectEndpointOutputSchemas = {
 		deleted: z.array(z.string().nullable()).nullish(),
 	}),
 	'flowRunInputs.list': z.array(flowRunInputRecord),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'flowRunInputs.get': z.json(),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'flowRunInputs.create': z.json(),
 	'flowRunInputs.remove': z.null(),
 	'flowRuns.getTokenUsage': z.looseObject({
@@ -9824,7 +9910,7 @@ export const prefectEndpointOutputSchemas = {
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
-		flow_run_id: identifier.nullable().nullish(),
+		flow_run_id: anyId.nullable().nullish(),
 		task_key: z.string().nullish(),
 		dynamic_key: z.string().nullish(),
 		cache_key: z.string().nullable().nullish(),
@@ -9839,7 +9925,7 @@ export const prefectEndpointOutputSchemas = {
 			)
 			.nullable()
 			.nullish(),
-		state_id: identifier.nullable().nullish(),
+		state_id: anyId.nullable().nullish(),
 		task_inputs: z
 			.record(
 				z.string(),
@@ -9868,6 +9954,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	'taskRuns.getHistory': z.array(historyResponseRecord),
 	'taskRuns.listArtifacts': z.array(artifactRecord),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'taskRuns.listStates': z.json(),
 	'taskRuns.rename': z.null(),
 	'taskRuns.remove': z.null(),
@@ -9882,10 +9969,12 @@ export const prefectEndpointOutputSchemas = {
 		prev_cursor: z.string().nullable().nullish(),
 	}),
 	'traces.findByRun': z.looseObject({
-		trace_id: identifier.nullish(),
-		span_id: identifier.nullish(),
+		trace_id: anyId.nullish(),
+		span_id: anyId.nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'metrics.getFlowRun': z.record(z.string(), z.json()),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'metrics.listFlowRunNames': z.record(z.string(), z.json()),
 	'managedExecution.getUsage': z.looseObject({
 		account: z.string().nullish(),
@@ -9909,6 +9998,7 @@ export const prefectEndpointOutputSchemas = {
 	'artifacts.list': z.array(artifactRecord),
 	'artifacts.listLatest': z.array(artifactCollectionRecord),
 	'artifacts.count': z.union([z.number(), z.string()]),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.get': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -9921,15 +10011,16 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		metadata_: z.record(z.string(), z.string()).nullable().nullish(),
-		flow_run_id: identifier.nullable().nullish(),
-		task_run_id: identifier.nullable().nullish(),
+		flow_run_id: anyId.nullable().nullish(),
+		task_run_id: anyId.nullable().nullish(),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.getLatest': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		key: z.string().nullish(),
-		latest_id: identifier.nullish(),
+		latest_id: anyId.nullish(),
 		type: z.string().nullable().nullish(),
 		description: z.string().nullable().nullish(),
 		data: z
@@ -9937,9 +10028,10 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		metadata_: z.record(z.string(), z.string()).nullable().nullish(),
-		flow_run_id: identifier.nullable().nullish(),
-		task_run_id: identifier.nullable().nullish(),
+		flow_run_id: anyId.nullable().nullish(),
+		task_run_id: anyId.nullable().nullish(),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.create': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -9952,13 +10044,14 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		metadata_: z.record(z.string(), z.string()).nullable().nullish(),
-		flow_run_id: identifier.nullable().nullish(),
-		task_run_id: identifier.nullable().nullish(),
+		flow_run_id: anyId.nullable().nullish(),
+		task_run_id: anyId.nullable().nullish(),
 	}),
 	'artifacts.update': z.null(),
 	'artifacts.remove': z.null(),
 	'workPools.list': z.array(workPoolResponseRecord),
 	'workPools.count': z.union([z.number(), z.string()]),
+	// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 	'workPools.get': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -9973,14 +10066,16 @@ export const prefectEndpointOutputSchemas = {
 		is_push_pool: z.boolean().nullish(),
 		is_mex_pool: z.boolean().nullish(),
 		status: z.string().nullable().nullish(),
-		default_queue_id: identifier.nullish(),
+		default_queue_id: anyId.nullish(),
 		storage_configuration: workPoolStorageConfigurationRecord.nullish(),
 		last_polled: z.string().nullable().nullish(),
 		created_by: createdByRecord.nullable().nullish(),
 		updated_by: updatedByRecord.nullable().nullish(),
 		active_slots: z.union([z.number(), z.string()]).nullable().nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'workPools.listTypes': z.record(z.string(), z.json()),
+	// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 	'workPools.create': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -9995,7 +10090,7 @@ export const prefectEndpointOutputSchemas = {
 		is_push_pool: z.boolean().nullish(),
 		is_mex_pool: z.boolean().nullish(),
 		status: z.string().nullable().nullish(),
-		default_queue_id: identifier.nullish(),
+		default_queue_id: anyId.nullish(),
 		storage_configuration: workPoolStorageConfigurationRecord.nullish(),
 		last_polled: z.string().nullable().nullish(),
 		created_by: createdByRecord.nullable().nullish(),
@@ -10032,7 +10127,7 @@ export const prefectEndpointOutputSchemas = {
 		is_paused: z.boolean().nullish(),
 		concurrency_limit: z.union([z.number(), z.string()]).nullable().nullish(),
 		priority: z.union([z.number(), z.string()]).nullish(),
-		work_pool_id: identifier.nullable().nullish(),
+		work_pool_id: anyId.nullable().nullish(),
 		filter: queueFilterRecord.nullable().nullish(),
 		last_polled: z.string().nullable().nullish(),
 		status: z.string().nullable().nullish(),
@@ -10051,7 +10146,7 @@ export const prefectEndpointOutputSchemas = {
 		is_paused: z.boolean().nullish(),
 		concurrency_limit: z.union([z.number(), z.string()]).nullable().nullish(),
 		priority: z.union([z.number(), z.string()]).nullish(),
-		work_pool_id: identifier.nullable().nullish(),
+		work_pool_id: anyId.nullable().nullish(),
 		filter: queueFilterRecord.nullable().nullish(),
 		last_polled: z.string().nullable().nullish(),
 		status: z.string().nullable().nullish(),
@@ -10341,6 +10436,7 @@ export const prefectEndpointOutputSchemas = {
 	'automations.remove': z.null(),
 	'managedAutomations.list': z.array(managedAutomationResponseRecord),
 	'managedAutomations.listTypes': z.array(managedAutomationTypeResponseRecord),
+	// Open JSON in settings: the API leaves the shape to the customer or does not document it.
 	'managedAutomations.save': z.looseObject({
 		type: z.string().nullish(),
 		settings: z.record(z.string(), z.json()).nullish(),
@@ -10624,7 +10720,7 @@ export const prefectEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		enabled: z.boolean().nullish(),
-		service_account_id: identifier.nullable().nullish(),
+		service_account_id: anyId.nullable().nullish(),
 		template: z.string().nullish(),
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -10638,7 +10734,7 @@ export const prefectEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		enabled: z.boolean().nullish(),
-		service_account_id: identifier.nullable().nullish(),
+		service_account_id: anyId.nullable().nullish(),
 		template: z.string().nullish(),
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -10653,7 +10749,7 @@ export const prefectEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		enabled: z.boolean().nullish(),
-		service_account_id: identifier.nullable().nullish(),
+		service_account_id: anyId.nullable().nullish(),
 		template: z.string().nullish(),
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -10732,6 +10828,7 @@ export const prefectEndpointOutputSchemas = {
 	'assets.remove': z.null(),
 	'variables.list': z.array(variableRecord),
 	'variables.count': z.union([z.number(), z.string()]),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.getByName': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -10749,6 +10846,7 @@ export const prefectEndpointOutputSchemas = {
 			.nullish(),
 		tags: z.array(z.string().nullable()).nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.get': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -10766,6 +10864,7 @@ export const prefectEndpointOutputSchemas = {
 			.nullish(),
 		tags: z.array(z.string().nullable()).nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.create': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
@@ -10829,7 +10928,9 @@ export const prefectEndpointOutputSchemas = {
 		concurrency_limit: z.union([z.number(), z.string()]).nullish(),
 		active_slots: z.array(z.string().nullable()).nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'tagLimits.reset': z.json(),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'tagLimits.remove': z.json(),
 	'blockTypes.list': z.array(blockTypeRecord),
 	'blockTypes.get': z.looseObject({
@@ -10847,15 +10948,16 @@ export const prefectEndpointOutputSchemas = {
 	'blockTypes.listSchemas': z.array(blockSchemaRecord),
 	'blocks.list': z.array(blockDocumentRecord),
 	'blocks.count': z.union([z.number(), z.string()]),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.get': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullable().nullish(),
 		data: z.record(z.string(), z.json()).nullish(),
-		block_schema_id: identifier.nullish(),
+		block_schema_id: anyId.nullish(),
 		block_schema: blockSchemaRecord.nullable().nullish(),
-		block_type_id: identifier.nullish(),
+		block_type_id: anyId.nullish(),
 		block_type_name: z.string().nullable().nullish(),
 		block_type: blockTypeRecord.nullable().nullish(),
 		block_document_references: z
@@ -10863,15 +10965,16 @@ export const prefectEndpointOutputSchemas = {
 			.nullish(),
 		is_anonymous: z.boolean().nullish(),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.getByName': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullable().nullish(),
 		data: z.record(z.string(), z.json()).nullish(),
-		block_schema_id: identifier.nullish(),
+		block_schema_id: anyId.nullish(),
 		block_schema: blockSchemaRecord.nullable().nullish(),
-		block_type_id: identifier.nullish(),
+		block_type_id: anyId.nullish(),
 		block_type_name: z.string().nullable().nullish(),
 		block_type: blockTypeRecord.nullable().nullish(),
 		block_document_references: z
@@ -10879,15 +10982,16 @@ export const prefectEndpointOutputSchemas = {
 			.nullish(),
 		is_anonymous: z.boolean().nullish(),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.create': z.looseObject({
 		id: identifier,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullable().nullish(),
 		data: z.record(z.string(), z.json()).nullish(),
-		block_schema_id: identifier.nullish(),
+		block_schema_id: anyId.nullish(),
 		block_schema: blockSchemaRecord.nullable().nullish(),
-		block_type_id: identifier.nullish(),
+		block_type_id: anyId.nullish(),
 		block_type_name: z.string().nullable().nullish(),
 		block_type: blockTypeRecord.nullable().nullish(),
 		block_document_references: z
@@ -10917,8 +11021,8 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	'publications.get': z.looseObject({
 		id: identifier,
-		account_id: identifier.nullish(),
-		workspace_id: identifier.nullish(),
+		account_id: anyId.nullish(),
+		workspace_id: anyId.nullish(),
 		enabled: z.boolean().nullish(),
 		event: z.array(z.string().nullable()).nullish(),
 		resource: z
@@ -10947,8 +11051,8 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	'publications.create': z.looseObject({
 		id: identifier,
-		account_id: identifier.nullish(),
-		workspace_id: identifier.nullish(),
+		account_id: anyId.nullish(),
+		workspace_id: anyId.nullish(),
 		enabled: z.boolean().nullish(),
 		event: z.array(z.string().nullable()).nullish(),
 		resource: z
@@ -10973,8 +11077,8 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	'publications.update': z.looseObject({
 		id: identifier,
-		account_id: identifier.nullish(),
-		workspace_id: identifier.nullish(),
+		account_id: anyId.nullish(),
+		workspace_id: anyId.nullish(),
 		enabled: z.boolean().nullish(),
 		event: z.array(z.string().nullable()).nullish(),
 		resource: z
@@ -11004,9 +11108,9 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	'subscriptions.get': z.looseObject({
 		id: identifier,
-		account_id: identifier.nullish(),
-		workspace_id: identifier.nullish(),
-		publication_id: identifier.nullish(),
+		account_id: anyId.nullish(),
+		workspace_id: anyId.nullish(),
+		publication_id: anyId.nullish(),
 		enabled: z.boolean().nullish(),
 		event: z.array(z.string().nullable()).nullish(),
 		resource: z
@@ -11032,9 +11136,9 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	'subscriptions.create': z.looseObject({
 		id: identifier,
-		account_id: identifier.nullish(),
-		workspace_id: identifier.nullish(),
-		publication_id: identifier.nullish(),
+		account_id: anyId.nullish(),
+		workspace_id: anyId.nullish(),
+		publication_id: anyId.nullish(),
 		enabled: z.boolean().nullish(),
 		event: z.array(z.string().nullable()).nullish(),
 		resource: z
@@ -11060,9 +11164,9 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	'subscriptions.update': z.looseObject({
 		id: identifier,
-		account_id: identifier.nullish(),
-		workspace_id: identifier.nullish(),
-		publication_id: identifier.nullish(),
+		account_id: anyId.nullish(),
+		workspace_id: anyId.nullish(),
+		publication_id: anyId.nullish(),
 		enabled: z.boolean().nullish(),
 		event: z.array(z.string().nullable()).nullish(),
 		resource: z
@@ -11092,16 +11196,16 @@ export const prefectEndpointOutputSchemas = {
 		next_cursor: z.string().nullable().nullish(),
 	}),
 	'agentSessions.getSummary': z.looseObject({
-		session_id: identifier.nullish(),
+		session_id: anyId.nullish(),
 		usage: agentSessionUsageRecord.nullish(),
 	}),
 	'agentSessions.getStatus': z.looseObject({
-		session_id: identifier.nullish(),
+		session_id: anyId.nullish(),
 		state: agentSessionCollectionStateRecord.nullish(),
 		execution: agentSessionExecutionRecord.nullish(),
 	}),
 	'agentSessions.listActivity': z.looseObject({
-		session_id: identifier.nullish(),
+		session_id: anyId.nullish(),
 		activity: z
 			.array(
 				z.union([agentOperationActivityRecord, agentObservationActivityRecord]),

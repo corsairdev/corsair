@@ -206,7 +206,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/teams/{id}',
 		query: [],
 		description:
-			'Rename a team or change its description. Send both, because a description you leave out is cleared.',
+			'Rename a team or change its description. Send both. Prefect does not document whether a description you leave out stays.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -816,7 +816,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/deployments/',
 		query: [],
 		description:
-			'Create a deployment for a flow. If the flow already has one with this name, it is updated and its scheduled runs are deleted. An active schedule starts creating runs at once.',
+			'Create a deployment for a flow. If the flow already has one with this name, it is updated and its future auto-scheduled runs are deleted. An active schedule starts creating runs at once.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -825,18 +825,8 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/deployments/{id}',
 		query: [],
 		description:
-			'Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future scheduled runs and makes them again. A list of schedules replaces the old ones, and so do parameters and job_variables.',
+			'Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future auto-scheduled runs, and active schedules make new ones. A list of schedules replaces the old ones, and so do parameters and job_variables.',
 		riskLevel: 'destructive',
-		empty: true,
-		noReply: true,
-	},
-	'deployments.updateDetails': {
-		method: 'PATCH',
-		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/deployments/{id}',
-		query: [],
-		description:
-			"Change a deployment's description or tags. The tags you send replace the old ones. Runs that are already scheduled are made again with the change.",
-		riskLevel: 'write',
 		empty: true,
 		noReply: true,
 	},
@@ -845,7 +835,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/deployments/{id}/pause_deployment',
 		query: [],
 		description:
-			'Pause a deployment. Its schedules stop and scheduled runs that have not started are deleted.',
+			'Pause a deployment. Its schedules stop and auto-scheduled runs that have not started are deleted. Runs you scheduled yourself stay.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -917,7 +907,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/deployments/{id}/schedules/{schedule_id}',
 		query: [],
 		description:
-			'Change a schedule or turn it on or off. Runs already scheduled from it are deleted and made again.',
+			"Change a schedule or turn it on or off. The deployment's future auto-scheduled runs are deleted, and active schedules make new ones.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -926,7 +916,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/deployments/{id}/schedules/{schedule_id}',
 		query: [],
-		description: 'Delete a schedule and its runs that have not started.',
+		description:
+			"Delete a schedule. The deployment's future auto-scheduled runs are deleted, and other active schedules make new ones.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -1093,7 +1084,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flow_runs/{id}/set_state',
 		query: [],
 		description:
-			"Move a flow run to another state. CANCELLING stops it, and SCHEDULED runs it again. force skips Prefect's own rules. A status of REJECT, ABORT or WAIT in the reply means the state did not change.",
+			"Move a flow run to another state. CANCELLING stops it, and SCHEDULED runs it again. force skips Prefect's own rules. Read state in the reply for the state the run is in now: with status REJECT Prefect can put another one in its place, and ABORT or WAIT leave it as it was.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1604,7 +1595,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/automations/{id}',
 		query: [],
 		description:
-			'Replace an automation. Everything you leave out goes back to its default, and enabled goes back to true. Read it first with automations.get.',
+			'Replace an automation. Everything you leave out goes back to its default, so read it with automations.get, change that record and send it back whole.',
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -1736,7 +1727,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/webhooks/{webhook_id}',
 		query: [],
 		description:
-			'Replace an inbound webhook. Without a service_account_id it no longer asks for a key, and enabled goes back to true. Read it first with webhooks.get.',
+			'Replace an inbound webhook. With service_account_id null it stops asking for a key. Read it with webhooks.get, change that record and send it back whole.',
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -1880,7 +1871,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/assets/filter',
 		query: [],
-		description: 'Find assets by key and status. next_page leads to more.',
+		description:
+			'Find assets by key, time or related resource. next_page leads to more.',
 		riskLevel: 'read',
 		empty: false,
 	},

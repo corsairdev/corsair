@@ -206,6 +206,8 @@ it('refuses a bulk change that would match everything', async () => {
 		{ id: { any_: [] } },
 		{ operator: 'and_' },
 		{ name: { like_: '' } },
+		{ operator: 'or_', id: { any_: ['a'] }, name: {} },
+		{ tags: { operator: 'or_', all_: ['x'], any_: [] } },
 	]) {
 		await expect(
 			call('flowRuns.removeMany', { body: { flow_runs: filter } }),
@@ -222,6 +224,11 @@ it('refuses a bulk change that would match everything', async () => {
 			call('deployments.removeMany', { body: { deployments: filter } }),
 		).rejects.toThrow('Invalid Prefect');
 	}
+	await expect(
+		call('deployments.removeMany', {
+			body: { deployments: { concurrency_limit: { ge_: 1 } } },
+		}),
+	).rejects.toThrow('Invalid Prefect');
 	expect(mock).not.toHaveBeenCalled();
 });
 it('never asks for the secrets in a block', async () => {
@@ -315,7 +322,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 				'flows.unarchive',
 				'flows.remove',
 				'deployments.update',
-				'deployments.updateDetails',
 				'deployments.remove',
 				'schedules.update',
 				'schedules.remove',
@@ -363,7 +369,7 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 		await expect(reply(t, '[[]]')).rejects.toThrow(
 			/ accepted .+Check the outcome before retrying/,
 		);
-	// No documented reply: blank or any JSON is a finished change.
+	// No documented reply: an empty one or a record is a finished change. 0, false or a sentence is not.
 	for (const t of writes.filter((t) =>
 		[
 			'account.update',
@@ -390,7 +396,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 			'flows.unarchive',
 			'flows.remove',
 			'deployments.update',
-			'deployments.updateDetails',
 			'deployments.remove',
 			'schedules.update',
 			'schedules.remove',
@@ -434,9 +439,14 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 			'publications.remove',
 			'subscriptions.remove',
 		].includes(t.id),
-	))
+	)) {
 		for (const body of ['', '{}', 'true', '{"id":"1"}'])
 			expect(await reply(t, body)).toBeNull();
+		for (const body of ['0', 'false', '"Failed"'])
+			await expect(reply(t, body)).rejects.toThrow(
+				'Check the outcome before retrying',
+			);
+	}
 });
 
 it('does not take an error in a success reply for a finished change', async () => {
@@ -447,3 +457,18 @@ it('does not take an error in a success reply for a finished change', async () =
 		await expect(call(t.id, t.args)).rejects.toThrow();
 	}
 });
+
+it.each([['automations.get', 'automations.replace', '']])(
+	'takes the whole reply of %s back in %s',
+	(from, to, path) => {
+		const read = wire.find((t) => t.id === from)!;
+		const save = wire.find((t) => t.id === to)!;
+		let record = read.response;
+		for (const part of path.split('.').filter(Boolean))
+			record = Reflect.get(record as object, part);
+		expect(
+			schemas[to as Id].input.safeParse({ ...save.args, body: record }).error
+				?.issues,
+		).toBeUndefined();
+	},
+);

@@ -150,7 +150,7 @@ export async function send(
 			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 			if ('noReply' in route) {
-				// Any other JSON means it worked, because the vendor documents no reply here.
+				// The vendor documents no reply here. An empty one or a record means it worked. Anything else, such as false or a sentence, leaves it open.
 				const said =
 					data && typeof data === 'object'
 						? (data as {
@@ -167,6 +167,8 @@ export async function send(
 					accepted = false;
 					throw new Error();
 				}
+				if (data !== null && data !== true && typeof data !== 'object')
+					throw new Error();
 				return null;
 			}
 			if ('hide' in route && data && typeof data === 'object')

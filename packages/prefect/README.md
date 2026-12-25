@@ -49,14 +49,14 @@ pnpm add @corsair-dev/prefect
 | `assets.listMaterializations` | `prefect.api.assets.listMaterializations` | `read` | List when assets were made and by which run. |
 | `assets.nextPage` | `prefect.api.assets.nextPage` | `read` | Get the next page of assets.search. Pass next_page from the page before. |
 | `assets.remove` | `prefect.api.assets.remove` | `destructive` | Delete an asset's record from Prefect. |
-| `assets.search` | `prefect.api.assets.search` | `read` | Find assets by key and status. next_page leads to more. |
+| `assets.search` | `prefect.api.assets.search` | `read` | Find assets by key, time or related resource. next_page leads to more. |
 | `automations.count` | `prefect.api.automations.count` | `read` | Count automations. |
 | `automations.create` | `prefect.api.automations.create` | `destructive` | Create an automation: a trigger and the actions to take. It is on unless enabled is false, and its actions can start or stop runs and send messages without asking. |
 | `automations.get` | `prefect.api.automations.get` | `read` | Get one automation with its trigger and actions. |
 | `automations.list` | `prefect.api.automations.list` | `read` | List automations. Uses limit and offset. |
 | `automations.listByResource` | `prefect.api.automations.listByResource` | `read` | List the automations that involve a resource, such as `prefect.deployment.` and its ID. |
 | `automations.remove` | `prefect.api.automations.remove` | `destructive` | Delete an automation. |
-| `automations.replace` | `prefect.api.automations.replace` | `destructive` | Replace an automation. Everything you leave out goes back to its default, and enabled goes back to true. Read it first with automations.get. |
+| `automations.replace` | `prefect.api.automations.replace` | `destructive` | Replace an automation. Everything you leave out goes back to its default, so read it with automations.get, change that record and send it back whole. |
 | `automations.setEnabled` | `prefect.api.automations.setEnabled` | `destructive` | Turn an automation on or off. |
 | `billing.get` | `prefect.api.billing.get` | `read` | Read the subscription and billing details. |
 | `billing.getAlertThresholds` | `prefect.api.billing.getAlertThresholds` | `read` | Read when Prefect warns about credits or cost. |
@@ -82,12 +82,12 @@ pnpm add @corsair-dev/prefect
 | `concurrencyLimits.update` | `prefect.api.concurrencyLimits.update` | `destructive` | Change a global concurrency limit. Set active_slots to 0 to free slots that a crashed run left behind. |
 | `deployments.branch` | `prefect.api.deployments.branch` | `destructive` | Copy a deployment for a code branch. The copy can carry active schedules that start runs. |
 | `deployments.count` | `prefect.api.deployments.count` | `read` | Count deployments that match the filters. |
-| `deployments.create` | `prefect.api.deployments.create` | `destructive` | Create a deployment for a flow. If the flow already has one with this name, it is updated and its scheduled runs are deleted. An active schedule starts creating runs at once. |
+| `deployments.create` | `prefect.api.deployments.create` | `destructive` | Create a deployment for a flow. If the flow already has one with this name, it is updated and its future auto-scheduled runs are deleted. An active schedule starts creating runs at once. |
 | `deployments.get` | `prefect.api.deployments.get` | `read` | Get one deployment with its schedules, parameters and work pool. |
 | `deployments.getAccess` | `prefect.api.deployments.getAccess` | `read` | See who can view, run and manage a deployment. |
 | `deployments.getByName` | `prefect.api.deployments.getByName` | `read` | Get one deployment by flow name and deployment name. |
 | `deployments.list` | `prefect.api.deployments.list` | `read` | List deployments, with filters for flows, runs, deployments and work pools. Uses limit and offset. |
-| `deployments.pause` | `prefect.api.deployments.pause` | `destructive` | Pause a deployment. Its schedules stop and scheduled runs that have not started are deleted. |
+| `deployments.pause` | `prefect.api.deployments.pause` | `destructive` | Pause a deployment. Its schedules stop and auto-scheduled runs that have not started are deleted. Runs you scheduled yourself stay. |
 | `deployments.remove` | `prefect.api.deployments.remove` | `destructive` | Delete a deployment. Its schedules stop. This can't be undone. |
 | `deployments.removeMany` | `prefect.api.deployments.removeMany` | `destructive` | Delete every deployment that matches a filter, up to limit. This can't be undone. Check the match with deployments.count first. |
 | `deployments.replaceAccess` | `prefect.api.deployments.replaceAccess` | `destructive` | Set who can view, run and manage a deployment. Anyone you leave out loses that access. |
@@ -95,8 +95,7 @@ pnpm add @corsair-dev/prefect
 | `deployments.run` | `prefect.api.deployments.run` | `destructive` | Start a run of a deployment. It is scheduled for now unless you pass a state with a later scheduled_time. Parameters you leave out come from the deployment. Send idempotency_key so a repeated call can't start a second run. |
 | `deployments.runMany` | `prefect.api.deployments.runMany` | `destructive` | Start several runs of one deployment in one call. Each entry takes the same fields as deployments.run. |
 | `deployments.scheduleRuns` | `prefect.api.deployments.scheduleRuns` | `destructive` | Create the runs a deployment's schedules call for between two times. Times in the past make a backfill, which can start many runs at once. |
-| `deployments.update` | `prefect.api.deployments.update` | `destructive` | Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future scheduled runs and makes them again. A list of schedules replaces the old ones, and so do parameters and job_variables. |
-| `deployments.updateDetails` | `prefect.api.deployments.updateDetails` | `write` | Change a deployment's description or tags. The tags you send replace the old ones. Runs that are already scheduled are made again with the change. |
+| `deployments.update` | `prefect.api.deployments.update` | `destructive` | Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future auto-scheduled runs, and active schedules make new ones. A list of schedules replaces the old ones, and so do parameters and job_variables. |
 | `deploymentVersions.get` | `prefect.api.deploymentVersions.get` | `read` | Get one deployment version. |
 | `deploymentVersions.list` | `prefect.api.deploymentVersions.list` | `read` | List a deployment's versions, a page at a time. |
 | `deploymentVersions.promote` | `prefect.api.deploymentVersions.promote` | `destructive` | Make a version the live one. Later runs use it. |
@@ -126,7 +125,7 @@ pnpm add @corsair-dev/prefect
 | `flowRuns.remove` | `prefect.api.flowRuns.remove` | `destructive` | Delete a flow run with its task runs. This can't be undone. |
 | `flowRuns.removeMany` | `prefect.api.flowRuns.removeMany` | `destructive` | Delete every flow run that matches a filter, up to limit. This can't be undone. Check the match with flowRuns.count first. |
 | `flowRuns.resume` | `prefect.api.flowRuns.resume` | `destructive` | Continue a paused or suspended flow run, with the input it waits for. |
-| `flowRuns.setState` | `prefect.api.flowRuns.setState` | `destructive` | Move a flow run to another state. CANCELLING stops it, and SCHEDULED runs it again. force skips Prefect's own rules. A status of REJECT, ABORT or WAIT in the reply means the state did not change. |
+| `flowRuns.setState` | `prefect.api.flowRuns.setState` | `destructive` | Move a flow run to another state. CANCELLING stops it, and SCHEDULED runs it again. force skips Prefect's own rules. Read state in the reply for the state the run is in now: with status REJECT Prefect can put another one in its place, and ABORT or WAIT leave it as it was. |
 | `flowRuns.setStateMany` | `prefect.api.flowRuns.setStateMany` | `destructive` | Move every matching flow run to another state, up to limit. CANCELLING stops them. Check the match with flowRuns.count first. |
 | `flowRuns.update` | `prefect.api.flowRuns.update` | `destructive` | Change a flow run's name, tags, parameters or job variables. Parameters and job variables replace the old ones and only matter before the run starts. |
 | `flowRuns.updateDetails` | `prefect.api.flowRuns.updateDetails` | `write` | Rename a flow run or change its tags. The tags you send replace the old ones. |
@@ -188,8 +187,8 @@ pnpm add @corsair-dev/prefect
 | `savedSearches.save` | `prefect.api.savedSearches.save` | `write` | Save a search by name. One that exists with the name is replaced. |
 | `schedules.create` | `prefect.api.schedules.create` | `destructive` | Add schedules to a deployment. An active one starts creating runs. |
 | `schedules.list` | `prefect.api.schedules.list` | `read` | List a deployment's schedules. |
-| `schedules.remove` | `prefect.api.schedules.remove` | `destructive` | Delete a schedule and its runs that have not started. |
-| `schedules.update` | `prefect.api.schedules.update` | `destructive` | Change a schedule or turn it on or off. Runs already scheduled from it are deleted and made again. |
+| `schedules.remove` | `prefect.api.schedules.remove` | `destructive` | Delete a schedule. The deployment's future auto-scheduled runs are deleted, and other active schedules make new ones. |
+| `schedules.update` | `prefect.api.schedules.update` | `destructive` | Change a schedule or turn it on or off. The deployment's future auto-scheduled runs are deleted, and active schedules make new ones. |
 | `serviceAccounts.create` | `prefect.api.serviceAccounts.create` | `destructive` | Create a service account with a role. The reply holds its API key once: save it, because no later call shows it. |
 | `serviceAccounts.get` | `prefect.api.serviceAccounts.get` | `read` | Get one service account. |
 | `serviceAccounts.list` | `prefect.api.serviceAccounts.list` | `read` | List service accounts. Uses limit and offset. Keys are never shown. |
@@ -229,7 +228,7 @@ pnpm add @corsair-dev/prefect
 | `teams.list` | `prefect.api.teams.list` | `read` | List teams. Uses limit and offset. |
 | `teams.remove` | `prefect.api.teams.remove` | `destructive` | Delete a team. Its members lose the access the team gave them. |
 | `teams.removeMember` | `prefect.api.teams.removeMember` | `destructive` | Take someone out of a team. They lose the team's access. |
-| `teams.update` | `prefect.api.teams.update` | `write` | Rename a team or change its description. Send both, because a description you leave out is cleared. |
+| `teams.update` | `prefect.api.teams.update` | `write` | Rename a team or change its description. Send both. Prefect does not document whether a description you leave out stays. |
 | `traces.findByRun` | `prefect.api.traces.findByRun` | `read` | Find the trace and span of a flow run or task run. |
 | `traces.get` | `prefect.api.traces.get` | `read` | Read the spans of a trace. |
 | `variables.count` | `prefect.api.variables.count` | `read` | Count variables. |
@@ -245,7 +244,7 @@ pnpm add @corsair-dev/prefect
 | `webhooks.get` | `prefect.api.webhooks.get` | `read` | Get one inbound webhook with its template. The slug is left out, because anyone who has it can send events. |
 | `webhooks.list` | `prefect.api.webhooks.list` | `read` | List the workspace's inbound webhooks. Their address part, the slug, is left out, because anyone who has it can send events. |
 | `webhooks.remove` | `prefect.api.webhooks.remove` | `destructive` | Delete an inbound webhook. Its address stops working. |
-| `webhooks.replace` | `prefect.api.webhooks.replace` | `destructive` | Replace an inbound webhook. Without a service_account_id it no longer asks for a key, and enabled goes back to true. Read it first with webhooks.get. |
+| `webhooks.replace` | `prefect.api.webhooks.replace` | `destructive` | Replace an inbound webhook. With service_account_id null it stops asking for a key. Read it with webhooks.get, change that record and send it back whole. |
 | `webhooks.rotate` | `prefect.api.webhooks.rotate` | `destructive` | Give an inbound webhook a new address. The old one stops working. |
 | `webhooks.setEnabled` | `prefect.api.webhooks.setEnabled` | `destructive` | Turn an inbound webhook on or off. |
 | `workers.list` | `prefect.api.workers.list` | `read` | List the workers of a work pool and when they last reported. Uses limit and offset. |
