@@ -301,7 +301,7 @@ In Base44, open Workspace settings, then API keys and tokens, then Personal acce
 
 ## Webhooks
 
-Handles 8 webhook events. See the reference for payloads and `webhookHooks`.
+Handles 9 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

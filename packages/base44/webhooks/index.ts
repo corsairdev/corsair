@@ -180,7 +180,10 @@ function verify(
 	return signed(headers, rawBody, secret);
 }
 export function match(req: RawWebhookRequest) {
-	return Boolean(header(req.headers, 'webhook-signature') && parse(req.body));
+	return Boolean(
+		header(req.headers, 'webhook-signature') &&
+			(parse(req.body) || readTest(req.body)),
+	);
 }
 // Requests protectHooks already verified. A slow before hook must not make them look stale.
 const transformed = new WeakMap<WebhookRequest, Payload>();
@@ -213,6 +216,36 @@ function receive(
 		},
 	};
 }
+// Base44 turns an address on only when it returns the challenge of a signed test.
+const test = z.looseObject({
+	type: z.string().regex(/^webhook\.test\.v\d+$/),
+	data: z.looseObject({ challenge: z.string() }),
+});
+const readTest = (body: unknown) =>
+	test.safeParse(typeof body === 'string' ? readJson(body) : body).data;
+// A server of your own gets the test here. Hub answers it through webhookContract.handshake.
+const setupTest: CorsairWebhook<
+	Base44Context,
+	z.input<typeof test>,
+	{ ready: true }
+> = {
+	match: (req) =>
+		Boolean(header(req.headers, 'webhook-signature') && readTest(req.body)),
+	handler: async (ctx, request) => {
+		const found = readTest(request.rawBody ?? request.payload);
+		if (!found || (request.hubVerified !== true && !verify(request, ctx.key)))
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Invalid Base44 signature',
+			};
+		return {
+			success: true,
+			returnToSender: { challenge: found.data.challenge },
+			data: { ready: true },
+		};
+	},
+};
 export const webhooks = {
 	app: {
 		created: receive('app.created'),
@@ -225,6 +258,7 @@ export const webhooks = {
 		turnStarted: receive('chat.turn_started'),
 		turnEnded: receive('chat.turn_ended'),
 	},
+	setup: { test: setupTest },
 	credits: { thresholdReached: receive('credits.threshold_reached') },
 };
 // A before hook gets this flat record, never the delivery itself.
@@ -251,17 +285,11 @@ export const webhookContract: PluginWebhookContract = {
 		const p = parse(req.rawBody);
 		return p ? events[p.kind] : null;
 	},
-	// Base44 turns an address on only when it returns the challenge of a signed test.
 	handshake(request, secret) {
-		const test = z
-			.looseObject({
-				type: z.string().regex(/^webhook\.test\.v\d+$/),
-				data: z.looseObject({ challenge: z.string() }),
-			})
-			.safeParse(readJson(request.rawBody));
-		if (!test.success) return null;
+		const found = readTest(request.rawBody);
+		if (!found) return null;
 		return signed(request.headers, request.rawBody, secret)
-			? { status: 200, body: { challenge: test.data.data.challenge } }
+			? { status: 200, body: { challenge: found.data.challenge } }
 			: { status: 401, body: { error: 'Invalid Base44 signature' } };
 	},
 };
@@ -278,7 +306,7 @@ type SafeHook = {
 	) => void | Promise<void>;
 };
 export type SafeHooks = {
-	[G in keyof typeof webhooks]?: {
+	[G in Exclude<keyof typeof webhooks, 'setup'>]?: {
 		[K in keyof (typeof webhooks)[G]]?: SafeHook;
 	};
 };

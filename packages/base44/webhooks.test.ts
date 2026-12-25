@@ -158,6 +158,27 @@ it('keeps reading an event in a later version and leaves other senders alone', (
 		contract.eventName(request(created({ type: 'toString.v1' }))),
 	).toBeNull();
 });
+it('answers the same test on a server of your own', async () => {
+	const app = createCorsair({
+		plugins: [base44({ key: 'fixture', webhookSecret: secret })],
+	});
+	const body = JSON.stringify(
+		created({
+			type: 'webhook.test.v1',
+			data: { endpoint_id: 'e', challenge: '8f14e45f' },
+		}),
+	);
+	expect(
+		(await processWebhook(app, signWith(body), body)).response,
+	).toMatchObject({ success: true, challenge: '8f14e45f' });
+	const forged = await processWebhook(
+		app,
+		signWith(body, makeKey().privateKey),
+		body,
+	);
+	expect(forged.response).toMatchObject({ success: false });
+	expect(JSON.stringify(forged.response)).not.toContain('8f14e45f');
+});
 
 it('publishes the record a before hook receives, for every event', async () => {
 	const bodies = [

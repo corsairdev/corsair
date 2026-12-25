@@ -76,7 +76,7 @@ export const base44EndpointInputSchemas = {
 		folder_id: identifier
 			.optional()
 			.describe(
-				"Only return apps in this folder. Get folder IDs from List app folders. You still only get apps you can access, and a folder you can't see returns an empty list. For an agent folder, also pass `app_type=user_agent`.",
+				"Only return apps in this folder. Get folder IDs from List app folders. You still only get apps you can access, and a folder you can't see returns an empty list.",
 			),
 		exclude_foldered: z
 			.enum(['true'])
@@ -88,7 +88,7 @@ export const base44EndpointInputSchemas = {
 			.enum(['true'])
 			.optional()
 			.describe(
-				'Set to `true` to add `folder_ids` to each app: the IDs of the folders you can see that hold it. For agents, also pass `app_type=user_agent`, or agent folders are left out.',
+				'Set to `true` to add `folder_ids` to each app: the IDs of the folders you can see that hold it.',
 			),
 	}),
 	'apps.get': z.strictObject({ app_id: segment.describe('App ID.') }),
@@ -1251,8 +1251,8 @@ export const base44EndpointInputSchemas = {
 			.describe('Branch to use. Leave it out for main.'),
 	}),
 	'functions.getLogs': z.strictObject({
-		function_name: segment.describe(
-			'Name of the backend function, without a file extension. Nested functions have slashes in their name, and you send those as they are.',
+		function_name: pagePath.describe(
+			'Name of the backend function, without a file extension. Nested functions have slashes in their name.',
 		),
 		app_id: segment.describe('App ID.'),
 		branch_id: z
@@ -1292,8 +1292,8 @@ export const base44EndpointInputSchemas = {
 			),
 	}),
 	'functions.deploy': z.strictObject({
-		function_name: segment.describe(
-			'Name of the backend function, as a path under `functions/`. Send the bare name, the name with its file extension, or the name followed by `/entry.ts`. Nested functions have slashes in their name, and you send those as they are.',
+		function_name: pagePath.describe(
+			'Name of the backend function, as a path under `functions/`. Send the bare name, the name with its file extension, or the name followed by `/entry.ts`. Nested functions have slashes in their name.',
 		),
 		app_id: segment.describe('App ID.'),
 		branch_id: z
@@ -1307,8 +1307,8 @@ export const base44EndpointInputSchemas = {
 		}),
 	}),
 	'functions.remove': z.strictObject({
-		function_name: segment.describe(
-			'Name of the backend function, as `name` in List backend functions. Nested functions have slashes in their name, and you send those as they are.',
+		function_name: pagePath.describe(
+			'Name of the backend function, as `name` in List backend functions. Nested functions have slashes in their name.',
 		),
 		app_id: segment.describe('App ID.'),
 		branch_id: z
@@ -5598,7 +5598,7 @@ export const base44EndpointInputSchemas = {
 	}),
 	'members.setRole': z.strictObject({
 		email: segment.describe(
-			'Email of the member whose role to change, exactly as `email` in List workspace members returns it. Matching is exact, including case. URL-encode it: `@` as `%40` and `+` as `%2B`.',
+			'Email of the member whose role to change, exactly as `email` in List workspace members returns it. Matching is exact, including case.',
 		),
 		workspace_id: identifier.describe(
 			'Workspace ID. apps.get returns it as organization_id.',
@@ -5613,7 +5613,7 @@ export const base44EndpointInputSchemas = {
 	}),
 	'members.setCreditLimit': z.strictObject({
 		email: segment.describe(
-			'Email of the member whose limit to set, exactly as `email` in List workspace members returns it. Matching is exact, including case. URL-encode it: `@` as `%40` and `+` as `%2B`.',
+			'Email of the member whose limit to set, exactly as `email` in List workspace members returns it. Matching is exact, including case.',
 		),
 		workspace_id: identifier.describe(
 			'Workspace ID. apps.get returns it as organization_id.',
@@ -5648,7 +5648,7 @@ export const base44EndpointInputSchemas = {
 	}),
 	'members.remove': z.strictObject({
 		email: segment.describe(
-			'Email of the member to remove, exactly as `email` in List workspace members returns it. Matching is exact, including case. URL-encode it: `@` as `%40` and `+` as `%2B`.',
+			'Email of the member to remove, exactly as `email` in List workspace members returns it. Matching is exact, including case.',
 		),
 		workspace_id: identifier.describe(
 			'Workspace ID. apps.get returns it as organization_id.',
@@ -5976,6 +5976,7 @@ export const base44EndpointInputSchemas = {
 export const base44EndpointOutputSchemas = {
 	'apps.list': z.array(
 		z.object({
+			folder_ids: z.array(z.string()).nullish(),
 			id: replyId.nullish(),
 			created_date: z.string().nullish(),
 			updated_date: z.string().nullish(),

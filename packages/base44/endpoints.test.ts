@@ -174,7 +174,7 @@ it('sends files as form data', async () => {
 		expect(String(url)).toBe(t.url);
 		expect(new Headers(init?.headers).get('content-type')).toBeNull();
 		expect(((init?.body as FormData).get('file') as File).name).toBe(
-			'data.csv',
+			(t.args.body as { file: { filename: string } }).file.filename,
 		);
 		mock.mockRestore();
 	}
@@ -333,6 +333,54 @@ it('returns only documented fields of an app', async () => {
 	reply(Response.json({ ...(t.response as object), internal_key: 'x' }));
 	expect(await call(t.id, t.args)).toEqual(t.response);
 });
+it('keeps a saved record whose own fields look like an error', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({
+			id: 'r',
+			error_type: 'validation',
+			error: { code: 'x', message: 'y' },
+		}),
+	);
+	expect(
+		await app.base44.api.records.create({
+			app_id: 'a',
+			entity_name: 'Log',
+			body: { error_type: 'validation' },
+		}),
+	).toMatchObject({ id: 'r', error_type: 'validation' });
+});
+it('takes names of nested functions, one safe part at a time', async () => {
+	const mock = intercept();
+	mock.mockResolvedValue(Response.json([]));
+	await call('functions.remove', {
+		app_id: 'a',
+		function_name: 'billing/re fund',
+	}).catch(() => {});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://app.base44.com/api/apps/a/backend-functions/billing/re%20fund',
+	);
+	for (const function_name of ['billing/../x', '/x', 'x/', 'a//b', 'a\\b'])
+		expect([
+			function_name,
+			schemas['functions.remove'].input.safeParse({
+				app_id: 'a',
+				function_name,
+			}).success,
+		]).toEqual([function_name, false]);
+});
+it('waits as long as a command may run', async () => {
+	const timer = jest.spyOn(AbortSignal, 'timeout'),
+		mock = intercept();
+	mock.mockResolvedValue(Response.json({}));
+	for (const timeout_ms of [1000, 600000])
+		await call('code.runCommand', {
+			app_id: 'a',
+			body: { command: 'ls', timeout_ms },
+		}).catch(() => {});
+	expect(timer.mock.calls.map(([ms]) => ms)).toEqual([300000, 630000]);
+	timer.mockRestore();
+});
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'apps.list')!;
@@ -355,6 +403,18 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
 });
+it('names an unexpected field in an error, but never an address or a sentence', async () => {
+	const check = wire.find((t) => t.id === 'apps.list')!;
+	const said = (extra: object) =>
+		call(check.id, { ...check.args, ...extra }).then(
+			() => '',
+			(e: Error) => e.message,
+		);
+	expect(await said({ pageCount: 1 })).toContain('pageCount');
+	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
+	for (const key of ['jane@example.org', 'Call Jane Doe'])
+		expect(await said({ [key]: 1 })).not.toContain(key);
+});
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
 	const reply = async (t: Sample, body: string) => {
@@ -373,13 +433,13 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 	// Readable, but not what the reference describes.
 	for (const t of writes.filter(
 		(t) =>
-			!schemas[t.id].output.safeParse([[]]).success &&
 			![
 				'functions.remove',
 				'domains.setAutoRenew',
 				'redirects.remove',
 				'agents.remove',
 				'superagents.removeMemory',
+				'domains.link',
 			].includes(t.id),
 	))
 		await expect(reply(t, '[[]]')).rejects.toThrow(

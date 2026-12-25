@@ -18,9 +18,11 @@ export async function send(
 ) {
 	const route = routes[id];
 	const { method } = route;
-	const target = route.path.replace(/\{([\w-]+)\}/g, (_, field: string) =>
-		encodeURIComponent(String(args[field])),
-	);
+	const target = route.path.replace(/\{([\w-]+)\}/g, (_, field: string) => {
+		const value = encodeURIComponent(String(args[field]));
+		// Base44 wants the slashes of a nested function as they are.
+		return field === 'function_name' ? value.replaceAll('%2F', '/') : value;
+	});
 	const { key } = JSON.parse(saved) as { key: string };
 	const base = 'https://app.base44.com';
 	const url = new URL(base + target);
@@ -57,6 +59,12 @@ export async function send(
 		);
 		body = form;
 	}
+	// A command may run for as long as the caller allows, and its reply needs a moment more.
+	const wanted =
+		id === 'code.runCommand'
+			? Number((args.body as { timeout_ms?: number }).timeout_ms ?? 0)
+			: 0;
+	const deadline = Math.max(300000, wanted + 30000);
 	// The reply is unknown until the schema of this operation has read it.
 	const run = async (): Promise<unknown> => {
 		let accepted = false;
@@ -76,7 +84,7 @@ export async function send(
 				headers,
 				body,
 				redirect: 'error',
-				signal: AbortSignal.timeout(300000),
+				signal: AbortSignal.timeout(deadline),
 			});
 			accepted = res.ok && route.riskLevel !== 'read';
 			if ('file' in route && res.ok)
@@ -93,7 +101,8 @@ export async function send(
 			const data = text.trim() ? parseJson(text) : undefined;
 			const info = errorInfo(data);
 
-			if (!res.ok || info.failed) {
+			// A record has fields the app's owner named, and error_type can be one of them.
+			if (!res.ok || (info.failed && !id.startsWith('records.'))) {
 				const status = res.ok ? info.status : res.status;
 				const secrets = [key, authorization, authorization.split(' ').at(-1)];
 				// Error bodies vary: a code can be text, a number or missing.
