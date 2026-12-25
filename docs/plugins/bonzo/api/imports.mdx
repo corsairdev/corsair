@@ -1,0 +1,202 @@
+---
+title: "Bonzo API: Imports"
+sidebarTitle: "Imports"
+description: "Bonzo API reference for Imports: 4 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProgress
+
+`imports.getProgress`
+
+Get how far an import is, with its successes and failures.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.imports.getProgress({ import: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import` | `string \| number` | Yes | The import UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>` | Yes | — |
+| `success_count` | `JsonValue \| null` | No | — |
+| `failure_count` | `JsonValue \| null` | No | — |
+| `csv` | `object \| null` | No | — |
+| `is_expired` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="csv full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: JsonValue | null,
+  type?: string | number | null,
+  user_id?: string | number | null,
+  business_id?: string | number | null,
+  file_name?: string | number | null,
+  file_path?: string | number | null,
+  crm_name?: string | number | null,
+  crm_import_account_id?: string | number | null,
+  prospect_count?: number | string | null,
+  import_started_at?: string | number | null,
+  finished_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  pruned_at?: string | number | null,
+  merge_duplicates?: number | string | null,
+  campaign_id?: string | number | null,
+  pipeline_stage_id?: string | number | null,
+  routing_id?: string | number | null,
+  successfully_imported_count?: number | string | null,
+  not_imported_count?: number | string | null,
+  options?: JsonValue[] | null,
+  jobs_dispatched?: number | string | null,
+  jobs_failed?: number | string | null,
+  jobs_succeeded?: number | string | null,
+  status?: number | string | null,
+  run_scrubber?: boolean | number | string | null,
+  run_enrichment?: boolean | number | string | null,
+  org_id?: string | number | null,
+  duplicate_resolution?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`imports.list`
+
+List the imports of prospects.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.imports.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imports` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## listFields
+
+`imports.listFields`
+
+List the columns of an import with its first rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.imports.listFields({ import: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import` | `string \| number` | Yes | The import UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `header` | `JsonValue \| null` | No | — |
+| `records` | `JsonValue \| null` | No | — |
+| `rowCount` | `JsonValue \| null` | No | — |
+| `availableColumnTypes` | `JsonValue \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+| `business` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id?: string | number | null,
+  business_entity_id?: string | number | null,
+  name?: JsonValue | null,
+  zapier_uuid?: string | number | null,
+  type?: string | number | null,
+  user_id?: string | number | null,
+  local_timezone?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  disclaimer_disabled?: number | string | null,
+  nudge_enabled?: number | string | null,
+  exclude_national_holidays?: number | string | null,
+  pipeline_stage_id?: string | number | null,
+  ring_all_enabled?: number | string | null,
+  slot?: number | string | null,
+  org_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`imports.retry`
+
+Run an import of prospects again. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.imports.retry({ import: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import` | `string \| number` | Yes | The import UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+

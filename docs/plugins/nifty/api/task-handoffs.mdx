@@ -1,0 +1,355 @@
+---
+title: "Nifty API: Task Handoffs"
+sidebarTitle: "Task Handoffs"
+description: "Nifty API reference for Task Handoffs: 4 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taskHandoffs.create`
+
+Leave a hand-off on a task: what changed and what is next.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.taskHandoffs.create({
+	taskId: 'KfS0ha8P',
+	summary: 'build → pass · next: open the PR against main',
+	body: {
+		schema: 'nifty.checkpoint/1',
+		requirements: {
+			source: 'card description',
+			acceptanceCriteria: ['the export downloads as CSV'],
+		},
+		invariantRegister: ['never write to the production replica'],
+		decisions: [{ decision: 'stream the CSV instead of buffering it', reason: 'exports above 50k rows ran out of memory' }],
+		hypothesesEvaluated: [{ idea: 'raise the worker memory limit', result: 'rejected — hides the bug at 100k rows' }],
+		deltaState: {
+			filesModified: ['src/export/csv.service.ts'],
+			checksRun: [{ cmd: 'npm test -- csv', revision: 'a1b2c3d', result: '12 passed' }],
+		},
+		openQuestions: ['should the export include archived rows?'],
+		executionPointer: { nextAction: 'open the PR and request review', blockedBy: 'the streaming change must merge first' },
+		repos: [{
+			name: 'api',
+			sha: 'a1b2c3d',
+			branch: 'feat/csv-export',
+			pushed: true,
+			dirty: false,
+		}],
+		writer: { tool: 'claude-code' },
+		precededBy: 'thNfB2k9',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | Task this hand-off belongs to. Required on create; immutable afterwards. |
+| `summary` | `string` | Yes | One line a person reads on the task: what changed and what is next. Plain text, at most 500 characters, no markdown. |
+| `body` | `object` | Yes | Working context for whoever picks this task up next: a person or an agent. JSON at most 20,000 UTF-8 bytes, no string over 10,000 characters. body.schema names the kind: nifty.checkpoint/1 is validated, any other &#123;vendor&#125;.&#123;kind&#125;/&#123;version&#125; is stored as-is (the nifty. namespace is reserved). Newest of a kind wins; never edit an old one. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schema: nifty.checkpoint/1,
+  requirements: {
+    source: string,
+    acceptanceCriteria: string[]
+  },
+  invariantRegister: string[],
+  decisions: {
+    decision: string,
+    reason: string
+  }[],
+  hypothesesEvaluated: {
+    idea: string,
+    result: string
+  }[],
+  deltaState: {
+    filesModified: string[],
+    checksRun: {
+      cmd: string,
+      revision: string,
+      result: string,
+      stackTrace?: string
+    }[]
+  },
+  openQuestions: string[],
+  executionPointer: {
+    nextAction: string,
+    blockedBy: string | null
+  },
+  repos: {
+    name: string,
+    sha: string,
+    branch: string,
+    pushed: boolean,
+    dirty: boolean
+  }[],
+  writer: {
+    tool: string,
+    model?: string,
+    sessionId?: string | number
+  },
+  precededBy: string | null,
+  truncatedFields?: string[],
+  mirrorSkipped?: {
+    rung: string,
+    reason: string
+  }[]
+} | {
+  schema: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `schema` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `body` | `Record<string, JsonValue> \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taskHandoffs.delete`
+
+Delete a hand-off for good. This cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.taskHandoffs.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Handoff. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`taskHandoffs.get`
+
+Get one hand-off.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.taskHandoffs.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Handoff. |
+| `expand` | `task[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `schema` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `body` | `Record<string, JsonValue> \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskHandoffs.list`
+
+List hand-offs, the notes that pass a task to the next person or agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.taskHandoffs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | Restrict the list to one project. Omit to list taskHandoffs across every project you can access. |
+| `sort` | `createdAt \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: -createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `task[]` | No | Related records to return inline instead of only their ids. |
+| `taskId` | `string \| number` | No | — |
+| `taskIdIn` | `string[]` | No | One or more of these. |
+| `schema` | `string` | No | — |
+| `schemaIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  taskId?: string | number | null,
+  schema?: string | number | null,
+  summary?: string | number | null,
+  body?: Record<string, JsonValue> | null,
+  task?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

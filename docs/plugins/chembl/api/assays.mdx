@@ -129,11 +129,11 @@ await corsair.chembl.api.assays.list({
 |------|------|----------|-------------|
 | `target_id` | `string` | No | ChEMBL ID of the target, such as CHEMBL203. |
 | `document_id` | `string` | No | ChEMBL ID of the paper, such as CHEMBL1134862. |
-| `type` | `string` | No | B binding, F functional, A ADME, T toxicity, P physicochemical, U unclassified. |
-| `organism` | `string` | No | Organism of the assay, such as Homo sapiens. |
+| `type` | `B \| F \| A \| T \| P \| U` | No | B binding, F functional, A ADME, T toxicity, P physicochemical, U unclassified. |
+| `organism` | `string` | No | Scientific name of the organism of the assay, such as Homo sapiens, not human. |
 | `description` | `string` | No | Part of the description. |
 | `min_confidence` | `number` | No | How sure the target is, at least. 9 means one known protein. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -144,6 +144,7 @@ await corsair.chembl.api.assays.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `assays` | `object[]` | Yes | — |
 
@@ -244,7 +245,7 @@ await corsair.chembl.api.assays.listClasses({ limit: 2 });
 |------|------|----------|-------------|
 | `level1` | `string` | No | Broadest class. |
 | `level2` | `string` | No | Class below it. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -255,6 +256,7 @@ await corsair.chembl.api.assays.listClasses({ limit: 2 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `assay_classifications` | `object[]` | Yes | — |
 
@@ -296,7 +298,7 @@ await corsair.chembl.api.assays.listClasses({ limit: 2 });
 
 `assays.search`
 
-Search assays by their description.
+Search assays by their description. The search stops at 10000: a total of 10000 means at least that many, and the rest cannot be read.
 
 **Risk:** `read`
 
@@ -308,7 +310,7 @@ await corsair.chembl.api.assays.search({ text: 'EGFR kinase inhibition', limit: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `text` | `string` | Yes | Words to look for. The best matches come first. |
+| `text` | `string` | Yes | Words to look for. The best matches come first, and later ones may match only one word. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
 
@@ -318,6 +320,7 @@ await corsair.chembl.api.assays.search({ text: 'EGFR kinase inhibition', limit: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `assays` | `object[]` | Yes | — |
 

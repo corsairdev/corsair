@@ -112,7 +112,9 @@ async function send({
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
 		if (signal.aborted)
-			throw new Error('ChEMBL did not answer within 60 seconds. Add a filter or lower limit.');
+			throw new Error(
+				'ChEMBL did not answer within 60 seconds. Add a filter or lower limit.',
+			);
 		throw new Error('Could not reach ChEMBL. Try again in a moment.');
 	}
 	if (!response.ok) {

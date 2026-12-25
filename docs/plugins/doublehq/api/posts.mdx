@@ -1,0 +1,380 @@
+---
+title: "Double API: Posts"
+sidebarTitle: "Posts"
+description: "Double API reference for Posts: 3 `doublehq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Double API reference](/plugins/doublehq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`posts.create`
+
+Post a question in the client portal. The client can see it at once. userToContactQuestion asks the client and needs sentByUserId, contactToUserQuestion records a question of the client and needs sentByContactId. Double sends no email for the question itself, but reminds the client by email or text while it is unanswered when reminders are on. Without assignedToContactIds all contacts of the client see it, or none until it is assigned when the practice uses assignable questions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.posts.create({
+	initialClientPortalMessage: { message: 'Can you send the receipt of 12 May?', type: 'question', sentByUserId: 12 },
+	clientId: 311,
+	type: 'userToContactQuestion',
+	subject: 'Missing receipt',
+	assignedToContactIds: [733],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `initialClientPortalMessage` | `object` | Yes | — |
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `assignedToContactIds` | `(string \| number)[]` | No | The IDs of the contacts to assign the post to |
+| `type` | `userToContactQuestion \| contactToUserQuestion` | Yes | The type of question post |
+| `subject` | `string` | No | Optional subject line for the post |
+
+<AccordionGroup>
+<Accordion title="initialClientPortalMessage full type">
+
+```text
+{
+  message: string,
+  type: question | answer,
+  sentByUserId?: string | number,
+  sentByContactId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `clientId` | `string \| number \| null` | No | — |
+| `clientPortalMessages` | `object[] \| null` | No | — |
+| `userToContactQuestionMetadata` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `isClosed` | `boolean \| number \| string \| null` | No | — |
+| `attachmentId` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `sortOrder` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clientPortalMessages full type">
+
+```text
+{
+  id?: string | number | null,
+  sortOrder?: number | string | null,
+  message?: string | number | null,
+  clientPortalPostId?: string | number | null,
+  type?: string | number | null,
+  sentByUserId?: string | number | null,
+  sentByContactId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="userToContactQuestionMetadata full type">
+
+```text
+{
+  id?: string | number | null,
+  vendorId?: string | number | null,
+  isW9Request?: boolean | number | string | null,
+  tagId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  phoneNumber?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`posts.get`
+
+Get one question with its messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.posts.get({ postId: 640 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | The ID of the post to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `clientId` | `string \| number \| null` | No | — |
+| `clientPortalMessages` | `object[] \| null` | No | — |
+| `userToContactQuestionMetadata` | `object \| null` | No | — |
+| `transactionPostMetadata` | `object \| null` | No | — |
+| `receiptPostMetadata` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `bankFeedTransactionPostMetadata` | `object \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `isClosed` | `boolean \| number \| string \| null` | No | — |
+| `attachmentId` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `sortOrder` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clientPortalMessages full type">
+
+```text
+{
+  id?: string | number | null,
+  sortOrder?: number | string | null,
+  message?: string | number | null,
+  clientPortalPostId?: string | number | null,
+  type?: string | number | null,
+  sentByUserId?: string | number | null,
+  sentByContactId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="userToContactQuestionMetadata full type">
+
+```text
+{
+  id?: string | number | null,
+  vendorId?: string | number | null,
+  isW9Request?: boolean | number | string | null,
+  tagId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactionPostMetadata full type">
+
+```text
+{
+  id?: string | number | null,
+  clientPortalPostId?: string | number | null,
+  transactionMetadata?: Record<string, JsonValue> | null,
+  assignedToContactId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receiptPostMetadata full type">
+
+```text
+{
+  id?: string | number | null,
+  clientPortalPostId?: string | number | null,
+  receiptId?: string | number | null,
+  accountId?: string | number | null,
+  accountName?: string | number | null,
+  vendorId?: string | number | null,
+  vendorName?: string | number | null,
+  assignedToContactId?: string | number | null,
+  date?: string | number | null,
+  description?: string | number | null,
+  total?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  phoneNumber?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bankFeedTransactionPostMetadata full type">
+
+```text
+{
+  id?: string | number | null,
+  clientPortalPostId?: string | number | null,
+  bankFeedAccountId?: string | number | null,
+  bankFeedAccount?: {
+    name?: string | number | null,
+    institutionName?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+List the questions to and from clients in the portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.posts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `userToContactQuestion \| transactionQuestion \| receiptQuestion \| contactToUserQuestion` | No | The type of client portal post to filter by |
+| `updatedFromTimestamp` | `string` | No | The updatedFromTimestamp of clientPortalPost.updatedAt to filter by |
+| `updatedToTimestamp` | `string` | No | The updatedToTimestamp of clientPortalPost.updatedAt to filter by |
+| `latestMessageUpdatedFromTimestamp` | `string` | No | The latestMessageUpdatedFromTimestamp of clientPortalPost.latestMessageUpdatedFromTimestamp to filter by |
+| `latestMessageUpdatedToTimestamp` | `string` | No | The latestMessageUpdatedToTimestamp of clientPortalPost.latestMessageUpdatedToTimestamp to filter by |
+| `limit` | `number` | No | How many to return. Double does not say how many come without it, so go on with offset until a page is empty. |
+| `offset` | `number` | No | The offset of clientPortalPosts to return |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  clientId?: string | number | null,
+  clientPortalMessages?: {
+    id?: string | number | null,
+    sortOrder?: number | string | null,
+    message?: string | number | null,
+    clientPortalPostId?: string | number | null,
+    type?: string | number | null,
+    sentByUserId?: string | number | null,
+    sentByContactId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  userToContactQuestionMetadata?: {
+    id?: string | number | null,
+    vendorId?: string | number | null,
+    isW9Request?: boolean | number | string | null,
+    tagId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  transactionPostMetadata?: {
+    id?: string | number | null,
+    clientPortalPostId?: string | number | null,
+    transactionMetadata?: Record<string, JsonValue> | null,
+    assignedToContactId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  receiptPostMetadata?: {
+    id?: string | number | null,
+    clientPortalPostId?: string | number | null,
+    receiptId?: string | number | null,
+    accountId?: string | number | null,
+    accountName?: string | number | null,
+    vendorId?: string | number | null,
+    vendorName?: string | number | null,
+    assignedToContactId?: string | number | null,
+    date?: string | number | null,
+    description?: string | number | null,
+    total?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null,
+    phoneNumber?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  bankFeedTransactionPostMetadata?: {
+    id?: string | number | null,
+    clientPortalPostId?: string | number | null,
+    bankFeedAccountId?: string | number | null,
+    bankFeedAccount?: {
+      name?: string | number | null,
+      institutionName?: string | number | null
+    } | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  type?: string | number | null,
+  isClosed?: boolean | number | string | null,
+  attachmentId?: string | number | null,
+  subject?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  sortOrder?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

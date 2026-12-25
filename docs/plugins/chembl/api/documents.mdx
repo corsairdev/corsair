@@ -86,13 +86,13 @@ await corsair.chembl.api.documents.list({ journal: 'J Med Chem', year: 2024, lim
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `doi` | `string` | No | DOI, such as 10.1021/jm00184a001. |
+| `doi` | `string` | No | DOI, such as 10.1016/s0960-894x(02)00364-5. |
 | `pubmed_id` | `number` | No | PubMed ID. |
 | `journal` | `string` | No | Short name of the journal, such as J Med Chem. |
 | `year` | `number` | No | Year of publication. |
 | `type` | `string` | No | PUBLICATION, PATENT, DATASET or BOOK. |
 | `title` | `string` | No | Part of the title. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -103,6 +103,7 @@ await corsair.chembl.api.documents.list({ journal: 'J Med Chem', year: 2024, lim
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `documents` | `object[]` | Yes | — |
 
@@ -160,20 +161,20 @@ await corsair.chembl.api.documents.list({ journal: 'J Med Chem', year: 2024, lim
 
 `documents.listSimilar`
 
-List papers that tested similar molecules or the same targets as one.
+List papers that tested similar molecules or the same targets as one. ChEMBL stores each pair once, so the other paper is in document_1_chembl_id or in document_2_chembl_id. tid_tani compares the targets and mol_tani the molecules, 1 is the same.
 
 **Risk:** `read`
 
 ```ts
-await corsair.chembl.api.documents.listSimilar({ document_id: 'CHEMBL1148466', limit: 2 });
+await corsair.chembl.api.documents.listSimilar({ document_id: 'CHEMBL1144014', limit: 2 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `document_id` | `string` | No | ChEMBL ID of the paper, such as CHEMBL1148466. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `document_id` | `string` | No | ChEMBL ID of the paper, such as CHEMBL1144014. Both places of a pair are searched, and limit and offset count for each of the two. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -184,6 +185,7 @@ await corsair.chembl.api.documents.listSimilar({ document_id: 'CHEMBL1148466', l
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `document_similarities` | `object[]` | Yes | — |
 
@@ -222,7 +224,7 @@ await corsair.chembl.api.documents.listSimilar({ document_id: 'CHEMBL1148466', l
 
 `documents.search`
 
-Search papers, patents and data sets by title or abstract.
+Search papers, patents and data sets by title or abstract. The search stops at 10000: a total of 10000 means at least that many, and the rest cannot be read.
 
 **Risk:** `read`
 
@@ -234,7 +236,7 @@ await corsair.chembl.api.documents.search({ text: 'kinase inhibitor selectivity'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `text` | `string` | Yes | Words to look for. The best matches come first. |
+| `text` | `string` | Yes | Words to look for. The best matches come first, and later ones may match only one word. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
 
@@ -244,6 +246,7 @@ await corsair.chembl.api.documents.search({ text: 'kinase inhibitor selectivity'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `documents` | `object[]` | Yes | — |
 

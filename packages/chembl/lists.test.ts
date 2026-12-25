@@ -35,13 +35,21 @@ it('reads similar papers both ways and joins them', async () => {
 	];
 	jest
 		.spyOn(globalThis, 'fetch')
-		.mockImplementation(async () => new Response(JSON.stringify(pages.shift())));
+		.mockImplementation(
+			async () => new Response(JSON.stringify(pages.shift())),
+		);
 	const found = await documents.listSimilar({
 		document_id: 'CHEMBL1144014',
 		limit: 1,
 	});
-	expect(sent(0)).toEqual({ document_1_chembl_id: 'CHEMBL1144014', limit: '1' });
-	expect(sent(1)).toEqual({ document_2_chembl_id: 'CHEMBL1144014', limit: '1' });
+	expect(sent(0)).toEqual({
+		document_1_chembl_id: 'CHEMBL1144014',
+		limit: '1',
+	});
+	expect(sent(1)).toEqual({
+		document_2_chembl_id: 'CHEMBL1144014',
+		limit: '1',
+	});
 	expect(found.document_similarities).toHaveLength(2);
 	expect(found.page_meta).toMatchObject({ total_count: 3, next: '/more' });
 	expect(found).not.toHaveProperty('note');
@@ -109,9 +117,9 @@ it('says why a list is empty', async () => {
 		note: expect.stringContaining('molecules.listForms'),
 	});
 	reply({ page_meta, drug_indications: [] });
-	expect(await drugs.listIndications({ disease: 'heart attack' })).toMatchObject(
-		{ note: expect.stringContaining('myocardial infarction') },
-	);
+	expect(
+		await drugs.listIndications({ disease: 'heart attack' }),
+	).toMatchObject({ note: expect.stringContaining('myocardial infarction') });
 	reply({ page_meta, drug_warnings: [] });
 	expect(await drugs.listWarnings({ molecule_id: 'CHEMBL941' })).toMatchObject({
 		note: expect.stringContaining('no proof'),
@@ -125,7 +133,10 @@ it('says why a list is empty', async () => {
 it('explains a structure that is too short or cannot be read', async () => {
 	// Recorded on 2026-12-25.
 	reply(
-		{ error_message: 'Structure C#N is too short. Minimal structure length is 5' },
+		{
+			error_message:
+				'Structure C#N is too short. Minimal structure length is 5',
+		},
 		400,
 	);
 	const short = molecules.findBySubstructure({ structure: 'C#N' });

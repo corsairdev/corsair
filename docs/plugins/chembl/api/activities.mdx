@@ -114,7 +114,7 @@ await corsair.chembl.api.activities.get({ activity_id: 31863 });
 
 `activities.list`
 
-List measured effects of molecules on targets, such as IC50 or Ki, with units and the paper. Name a molecule, target, assay or paper, because there are 24 million.
+List measured effects of molecules on targets, such as IC50 or Ki, with units and the paper. Name a molecule, target, assay or paper, because there are 24 million. Compare standard_value with standard_units, not value and units, which are as the paper wrote them. standard_relation &gt; means weaker than the value, and data_validity_comment warns of doubtful values. Sorting by -standard_value puts records without a value first.
 
 **Risk:** `read`
 
@@ -132,15 +132,16 @@ await corsair.chembl.api.activities.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `molecule_id` | `string` | No | ChEMBL ID of the molecule, such as CHEMBL25. |
+| `molecule_id` | `string` | No | Only this exact form of a molecule, such as CHEMBL25. parent_id also covers its salts. |
+| `parent_id` | `string` | No | ChEMBL ID of the molecule without its salt, such as CHEMBL941 for imatinib. It covers the molecule and all its salts. |
 | `target_id` | `string` | No | ChEMBL ID of the target, such as CHEMBL203. |
 | `assay_id` | `string` | No | ChEMBL ID of the assay, such as CHEMBL674637. |
 | `document_id` | `string` | No | ChEMBL ID of the paper, such as CHEMBL1134862. |
 | `type` | `string` | No | Kind of measurement, such as IC50, Ki, Kd or EC50. |
-| `min_pchembl` | `number` | No | pChEMBL value at least. 6 is 1 µM, 9 is 1 nM, higher is stronger. |
-| `assay_type` | `string` | No | B binding, F functional, A ADME, T toxicity, P physicochemical, U unclassified. |
-| `target_organism` | `string` | No | Organism of the target, such as Homo sapiens. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `min_pchembl` | `number` | No | pChEMBL value at least. 6 is 1 µM, 9 is 1 nM, higher is stronger. Records without a pChEMBL value are left out. |
+| `assay_type` | `B \| F \| A \| T \| P \| U` | No | B binding, F functional, A ADME, T toxicity, P physicochemical, U unclassified. |
+| `target_organism` | `string` | No | Scientific name of the organism of the target, such as Homo sapiens, not human. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -151,6 +152,7 @@ await corsair.chembl.api.activities.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `activities` | `object[]` | Yes | — |
 

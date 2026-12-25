@@ -152,9 +152,9 @@ await corsair.chembl.api.drugs.list({ approved_from: 2015, usan_stem: '-tinib', 
 |------|------|----------|-------------|
 | `approved_from` | `number` | No | First approved in this year or later. |
 | `approved_until` | `number` | No | First approved in this year or earlier. |
-| `usan_stem` | `string` | No | Stem of the name, such as -tinib. |
+| `usan_stem` | `string` | No | Stem of the name with its hyphen, such as -tinib. |
 | `max_phase` | `number` | No | Highest phase reached. 4 is approved, 3 to 1 are clinical phases, 0.5 is early phase 1, and -1 means unknown. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -165,6 +165,7 @@ await corsair.chembl.api.drugs.list({ approved_from: 2015, usan_stem: '-tinib', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `drugs` | `object[]` | Yes | — |
 
@@ -283,7 +284,7 @@ await corsair.chembl.api.drugs.listAtcClasses({ level4: 'N02BA', limit: 2 });
 | `level3` | `string` | No | Third level, such as N02B. |
 | `level4` | `string` | No | Fourth level, such as N02BA. |
 | `level5` | `string` | No | Full code, such as N02BA01. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -294,6 +295,7 @@ await corsair.chembl.api.drugs.listAtcClasses({ level4: 'N02BA', limit: 2 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `atc` | `object[]` | Yes | — |
 
@@ -352,11 +354,11 @@ await corsair.chembl.api.drugs.listIndications({ disease: 'asthma', phase: 4, li
 |------|------|----------|-------------|
 | `parent_id` | `string` | No | ChEMBL ID of the drug without its salt, such as CHEMBL941 for imatinib. It covers the drug and all its salts. |
 | `molecule_id` | `string` | No | Only this exact form. ChEMBL often files a drug under its salt, such as CHEMBL1642 for imatinib mesylate, so parent_id finds more. |
-| `disease` | `string` | No | Part of the name of the disease. |
-| `efo_id` | `string` | No | EFO ID of the disease, such as EFO:0000270. |
+| `disease` | `string` | No | Part of the name of the disease in the Experimental Factor Ontology, such as myocardial infarction, not heart attack. |
+| `efo_id` | `string` | No | EFO ID of the disease as ChEMBL writes it, such as EFO:0000270 or MONDO:0005148. |
 | `mesh_id` | `string` | No | MeSH ID of the disease, such as D001249. |
 | `phase` | `number` | No | Highest phase for this disease. 4 is approved, 3 to 1 are clinical phases, 0.5 is early phase 1, and -1 means unknown. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -367,6 +369,7 @@ await corsair.chembl.api.drugs.listIndications({ disease: 'asthma', phase: 4, li
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `drug_indications` | `object[]` | Yes | — |
 
@@ -430,7 +433,7 @@ await corsair.chembl.api.drugs.listMechanisms({ parent_id: 'CHEMBL941', limit: 2
 | `molecule_id` | `string` | No | Only this exact form. ChEMBL often files a drug under its salt, such as CHEMBL1642 for imatinib mesylate, so parent_id finds more. |
 | `target_id` | `string` | No | ChEMBL ID of the target, such as CHEMBL203. |
 | `action_type` | `string` | No | What the drug does, such as INHIBITOR, AGONIST or ANTAGONIST. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -441,6 +444,7 @@ await corsair.chembl.api.drugs.listMechanisms({ parent_id: 'CHEMBL941', limit: 2
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `mechanisms` | `object[]` | Yes | — |
 
@@ -509,16 +513,16 @@ List how the body changes drugs: each step, its product and the enzyme.
 **Risk:** `read`
 
 ```ts
-await corsair.chembl.api.drugs.listMetabolism({ enzyme: 'CYP3A4', limit: 2 });
+await corsair.chembl.api.drugs.listMetabolism({ drug_id: 'CHEMBL1642', limit: 2 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `drug_id` | `string` | No | ChEMBL ID of the drug, such as CHEMBL941. |
+| `drug_id` | `string` | No | ChEMBL ID of the drug in the form that ChEMBL files it, often a salt, such as CHEMBL1642 for imatinib mesylate. Try each form from molecules.listForms. |
 | `enzyme` | `string` | No | Part of the name of the enzyme. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -529,6 +533,7 @@ await corsair.chembl.api.drugs.listMetabolism({ enzyme: 'CYP3A4', limit: 2 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `metabolisms` | `object[]` | Yes | — |
 
@@ -599,7 +604,7 @@ await corsair.chembl.api.drugs.listWarnings({ type: 'Withdrawn', class: 'hepatot
 | `type` | `string` | No | Withdrawn or Black Box Warning. |
 | `class` | `string` | No | Kind of harm, such as hepatotoxicity. |
 | `country` | `string` | No | Country, such as United States. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -610,6 +615,7 @@ await corsair.chembl.api.drugs.listWarnings({ type: 'Withdrawn', class: 'hepatot
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `drug_warnings` | `object[]` | Yes | — |
 

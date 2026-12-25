@@ -1,9 +1,6 @@
 /** ChEMBL answers with one line and a stack trace, or with a web page. Known lines become advice, and what people asked for is never repeated. */
 const known: [RegExp, string][] = [
-	[
-		/Similarity Score/i,
-		'The similarity has to be between 40 and 100 percent.',
-	],
+	[/Similarity Score/i, 'The similarity has to be between 40 and 100 percent.'],
 	[
 		/too short/i,
 		'The structure is too short. Give a SMILES of at least 5 characters.',

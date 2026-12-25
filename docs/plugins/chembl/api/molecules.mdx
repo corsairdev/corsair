@@ -13,7 +13,7 @@ Part of the [ChEMBL API reference](/plugins/chembl/api), which lists every opera
 
 `molecules.findBySubstructure`
 
-Find molecules that contain a structure.
+Find molecules that contain a structure. The search stops at 30000: a total of 30000 means at least that many, and the rest cannot be read. A more specific structure finds fewer.
 
 **Risk:** `read`
 
@@ -25,7 +25,7 @@ await corsair.chembl.api.molecules.findBySubstructure({ structure: 'CC(=O)Oc1ccc
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `structure` | `string` | Yes | SMILES, InChIKey or ChEMBL ID of the part to look for. |
+| `structure` | `string` | Yes | SMILES of at least 5 characters, InChIKey or ChEMBL ID of the part to look for. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
 
@@ -35,6 +35,7 @@ await corsair.chembl.api.molecules.findBySubstructure({ structure: 'CC(=O)Oc1ccc
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `molecules` | `object[]` | Yes | — |
 
@@ -172,6 +173,7 @@ await corsair.chembl.api.molecules.findSimilar({ structure: 'CC(=O)Oc1ccccc1C(=O
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `molecules` | `object[]` | Yes | — |
 
@@ -489,7 +491,7 @@ await corsair.chembl.api.molecules.list({ max_phase: 4, approved_from: 2024, lim
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `max_phase` | `number` | No | Highest phase reached. 4 is approved, 3 to 1 are clinical phases, 0.5 is early phase 1, and -1 means unknown. |
+| `max_phase` | `number` | No | Highest phase reached. 4 is approved, 3 to 1 are clinical phases, 0.5 is early phase 1, and -1 means unknown. Most molecules have none, which means that no clinical phase is recorded. |
 | `type` | `string` | No | Kind of molecule, such as Small molecule, Antibody or Protein. |
 | `approved_from` | `number` | No | First approved in this year or later. |
 | `max_weight` | `number` | No | Molecular weight at most. |
@@ -497,7 +499,7 @@ await corsair.chembl.api.molecules.list({ max_phase: 4, approved_from: 2024, lim
 | `inchi_key` | `string` | No | Standard InChIKey of the molecule. |
 | `smiles` | `string` | No | Structure as SMILES. Finds it whatever way the SMILES is written, salts included. |
 | `atc_code` | `string` | No | ATC code it has, such as N02BA01. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -508,6 +510,7 @@ await corsair.chembl.api.molecules.list({ max_phase: 4, approved_from: 2024, lim
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `molecules` | `object[]` | Yes | — |
 
@@ -636,7 +639,7 @@ await corsair.chembl.api.molecules.listForms({ parent_id: 'CHEMBL25', limit: 2 }
 |------|------|----------|-------------|
 | `parent_id` | `string` | No | ChEMBL ID of the parent molecule, such as CHEMBL25. |
 | `molecule_id` | `string` | No | ChEMBL ID of the molecule, such as CHEMBL25. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -647,6 +650,7 @@ await corsair.chembl.api.molecules.listForms({ parent_id: 'CHEMBL25', limit: 2 }
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `molecule_forms` | `object[]` | Yes | — |
 
@@ -698,7 +702,7 @@ await corsair.chembl.api.molecules.listRecords({ molecule_id: 'CHEMBL25', limit:
 | `molecule_id` | `string` | No | ChEMBL ID of the molecule, such as CHEMBL25. |
 | `document_id` | `string` | No | ChEMBL ID of the paper, such as CHEMBL1134862. |
 | `name` | `string` | No | Part of the name. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -709,6 +713,7 @@ await corsair.chembl.api.molecules.listRecords({ molecule_id: 'CHEMBL25', limit:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `compound_records` | `object[]` | Yes | — |
 
@@ -762,7 +767,7 @@ await corsair.chembl.api.molecules.listStructuralAlerts({ molecule_id: 'CHEMBL25
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `molecule_id` | `string` | No | ChEMBL ID of the molecule, such as CHEMBL25. |
-| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Text counts as ChEMBL writes it, capitals included: Homo sapiens, not human. __iexact ignores capitals. action_type and target_type take only the exact capitals. Fields inside a related record join the same way. |
 | `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
@@ -773,6 +778,7 @@ await corsair.chembl.api.molecules.listStructuralAlerts({ molecule_id: 'CHEMBL25
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `compound_structural_alerts` | `object[]` | Yes | — |
 
@@ -818,7 +824,7 @@ await corsair.chembl.api.molecules.listStructuralAlerts({ molecule_id: 'CHEMBL25
 
 `molecules.search`
 
-Search molecules by name, synonym or other text.
+Search molecules by name, synonym or other text. The search stops at 10000: a total of 10000 means at least that many, and the rest cannot be read.
 
 **Risk:** `read`
 
@@ -830,7 +836,7 @@ await corsair.chembl.api.molecules.search({ text: 'aspirin', limit: 2 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `text` | `string` | Yes | Words to look for. The best matches come first. |
+| `text` | `string` | Yes | Words to look for. The best matches come first, and later ones may match only one word. |
 | `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
 | `offset` | `number` | No | Results to skip, for the next page. |
 
@@ -840,6 +846,7 @@ await corsair.chembl.api.molecules.search({ text: 'aspirin', limit: 2 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `page_meta` | `object` | Yes | — |
 | `molecules` | `object[]` | Yes | — |
 

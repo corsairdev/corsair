@@ -19,7 +19,9 @@ type Wire = {
 };
 // Real replies of the public API, with long lists cut short. `unknown` because each one has its operation's own shape.
 const wire: Record<Operation, Wire> = require('./wire.json');
-const docs: { apiExamples: Record<string, { args: object }> } = require('./plugin-docs.yaml');
+const docs: {
+	apiExamples: Record<string, { args: object }>;
+} = require('./plugin-docs.yaml');
 const operations = Object.keys(wire) as Operation[];
 
 const plugin = chembl({ permissions: { mode: 'open' } });
@@ -64,7 +66,9 @@ describe.each(operations)('%s', (id) => {
 		expect(init?.body && JSON.parse(String(init.body))).toEqual(body);
 		const headers = new Headers(init?.headers);
 		expect(headers.get('accept')).toBe(wire[id].accept ?? 'application/json');
-		expect(headers.get('user-agent')).toBe('Corsair-ChEMBL/0.1.0 (+https://corsair.dev)');
+		expect(headers.get('user-agent')).toBe(
+			'Corsair-ChEMBL/0.1.0 (+https://corsair.dev)',
+		);
 	});
 	it('takes its documented example and refuses unknown inputs', () => {
 		const { input } = chemblEndpointSchemas[id];
@@ -93,7 +97,10 @@ describe('failures', () => {
 		const error = (seconds: string) => {
 			reply('', { status: 429, headers: { 'Retry-After': seconds } });
 			const [group = '', action = ''] = id.split('.');
-			const run = Reflect.get(Reflect.get(plugin.endpoints ?? {}, group), action);
+			const run = Reflect.get(
+				Reflect.get(plugin.endpoints ?? {}, group),
+				action,
+			);
 			return run({}, args).catch((e: Error) => e);
 		};
 		const { handler, match } = errorHandlers.RATE_LIMIT_ERROR;

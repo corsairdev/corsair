@@ -1,0 +1,3999 @@
+{
+  "id": "partnerstack",
+  "displayName": "PartnerStack",
+  "description": "Look up PartnerStack partners, customers, leads, deals and rewards, record sales and approve applications.",
+  "npmPackageName": "@corsair-dev/partnerstack",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 84,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "secret_key"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Public key",
+        "required": true
+      },
+      "secret_key": {
+        "label": "Secret key",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "groups.list"
+    }
+  },
+  "api": [
+    {
+      "path": "partnerstack.api.actions.archive",
+      "shortPath": "actions.archive",
+      "description": "Archive an action. Rewards that came from it are archived too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for actions"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.actions.create",
+      "shortPath": "actions.create",
+      "description": "Record something a partner or customer did, and how many times. It can earn the partner a reward, following the triggers of the program.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: string, target_type: partnership | customer, target_key: string, value: number, external_key?: string | null, created_at?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_at?: number | string | null, external_key?: string | null, target_key?: string | null, target_type?: string | null, type?: string | null, value?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.actions.list",
+      "shortPath": "actions.list",
+      "description": "List recorded actions of partners and customers, newest first. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "max_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "min_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "max_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "partnership_key",
+            "optional": true,
+            "type": "string",
+            "description": "Partnership key in which the results are filtered by."
+          },
+          {
+            "key": "customer_key",
+            "optional": true,
+            "type": "string",
+            "description": "Customer key in which the results are filtered by"
+          },
+          {
+            "key": "action_type",
+            "optional": true,
+            "type": "string",
+            "description": "Will filter for actions with the specified name."
+          },
+          {
+            "key": "action_key",
+            "optional": true,
+            "type": "string",
+            "description": "Action key in which the results are filtered by. When provided, returns only the matching action (or an empty list if not found)."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "-created_at | created_at | -updated_at | updated_at",
+            "description": "The field in which the results are ordered by. A `-` prefix denotes that the results are in descending order."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { archived?: boolean | string | null, company?: { key?: string | null, name?: string | null } | null, customer?: { key?: string | null, shared_id?: string | number | null, sub_ids?: (string | null)[] | null } | null, partnership_key?: string | null, type?: string | null, value?: number | string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.applications.create",
+      "shortPath": "applications.create",
+      "description": "File an application to join the program on behalf of a partner. PartnerStack emails people who apply, also without any setup.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ group_slug: string, meta: { first_name: string, last_name: string, email: string, business_name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ actioned_by?: string | null, approved?: boolean | null, content?: { email?: string | null, first_name?: string | null, last_name?: string | null } | null, decline_reason?: string | null, fit_score?: Record<string, JsonValue> | null, fit_score_v2?: Record<string, JsonValue> | null, flag_reasons?: JsonValue[] | null, fraud_flagged?: boolean | null, group_name?: string | null, linked_accounts?: { name?: string | null, partnership_key?: string | null, removed_at?: number | string | null, user_key?: string | null }[] | null, partnership_source?: string | null, team_blocked?: boolean | null, team_color?: string | null, team_key?: string | null, team_logo?: string | null, team_name?: string | null, top_flag_reason?: string | null, with_profile?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.applications.decide",
+      "shortPath": "applications.decide",
+      "description": "Accept or decline an application. Accepting lets the partner into the program. PartnerStack can email them about either decision.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The key of the application we're applying a decision to"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ approved: boolean | null, decline_reason?: string | null, manager_email?: string | null, tags?: string[] | null, group_key_override?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ actioned_by?: string | null, approved?: boolean | null, content?: { email?: string | null, first_name?: string | null, last_name?: string | null } | null, decline_reason?: string | null, fit_score?: Record<string, JsonValue> | null, fit_score_v2?: Record<string, JsonValue> | null, flag_reasons?: JsonValue[] | null, fraud_flagged?: boolean | null, group_name?: string | null, linked_accounts?: { name?: string | null, partnership_key?: string | null, removed_at?: number | string | null, user_key?: string | null }[] | null, partnership_source?: string | null, team_blocked?: boolean | null, team_color?: string | null, team_key?: string | null, team_logo?: string | null, team_name?: string | null, top_flag_reason?: string | null, with_profile?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.applications.decideMany",
+      "shortPath": "applications.decideMany",
+      "description": "Accept or decline several applications at once. Accepting lets the partners into the program. PartnerStack can email each of them about either decision.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ application_keys: string[], approved: boolean | null, decline_reason?: string | null, manager_email?: string | null, tags?: string[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items: { actioned_by?: string | null, approved?: boolean | null, content?: { email?: string | null, first_name?: string | null, last_name?: string | null } | null, decline_reason?: string | null, fit_score?: Record<string, JsonValue> | null, fit_score_v2?: Record<string, JsonValue> | null, flag_reasons?: JsonValue[] | null, fraud_flagged?: boolean | null, group_name?: string | null, linked_accounts?: { name?: string | null, partnership_key?: string | null, removed_at?: number | string | null, user_key?: string | null }[] | null, partnership_source?: string | null, team_blocked?: boolean | null, team_color?: string | null, team_key?: string | null, team_logo?: string | null, team_name?: string | null, top_flag_reason?: string | null, with_profile?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.applications.list",
+      "shortPath": "applications.list",
+      "description": "List partner applications, newest first. Filter by status, email, group or date. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of statuses to filter by. Accepted values: `pending`, `approved`, `declined`, `flagged`. `flagged` matches applications from partnerships flagged for fraudulent activity and may be combined with other values (e.g. `pending,flagged`). Omit to return applications of all statuses."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by applicant email address (case-insensitive, substring match)."
+          },
+          {
+            "key": "group_key",
+            "optional": true,
+            "type": "string[]",
+            "description": "Group keys in which the results are filtered by"
+          },
+          {
+            "key": "min_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "max_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "-created_at | created_at",
+            "description": "Field to sort results by. A leading `-` denotes descending order. Defaults to `-created_at`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { actioned_by?: string | null, approved?: boolean | null, content?: Record<string, JsonValue> | null, content_api?: Record<string, JsonValue> | null, decline_reason?: string | null, flagged?: boolean | null, group_name?: string | null, partnership_source?: string | null, team_color?: string | null, team_key?: string | null, team_logo?: string | null, team_name?: string | null, with_profile?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Add a customer for a partner. This does not count as a signup from a link or click. A new customer can earn the partner a commission. The program's own triggers may reward or email the partner for this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_key: string | null, email: string, partner_key: string, name?: string, member_key?: string, provider_key?: string | null, created_at?: number, meta?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ customer_key?: string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, mdata?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null, name?: string | null, partner_key?: string | null, partnership_key?: string | null, provider_key?: string | null, shared_id?: string | number | null, source_key?: string | null, source_type?: string | null, submitted_by?: string | null, submitted_by_email?: string | null, submitted_by_photo_url?: string | null, team?: { color?: string | null, logo?: string | null, member_count?: number | string | null, name?: string | null } | null, test?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Get one customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ customer_key?: string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, mdata?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null, name?: string | null, partner_key?: string | null, partnership_key?: string | null, provider_key?: string | null, shared_id?: string | number | null, source_key?: string | null, source_type?: string | null, submitted_by?: string | null, submitted_by_email?: string | null, submitted_by_photo_url?: string | null, team?: { color?: string | null, logo?: string | null, member_count?: number | string | null, name?: string | null } | null, test?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "List customers that partners brought in, newest first. Filter by partner, group, customer key or date. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partner_key",
+            "optional": true,
+            "type": "string",
+            "description": "Will filter to a specific partnership's `partner_key`, which can be found using the partnership's get endpoint or from the partnership view in your PartnerStack dashboard. Please provide either the partner_key or partnership_key if you would like to filter by partnership."
+          },
+          {
+            "key": "partnership_key",
+            "optional": true,
+            "type": "string",
+            "description": "Partnership key in which the results are filtered by. Please provide either the partner_key or partnership_key if you would like to filter by partnership."
+          },
+          {
+            "key": "min_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "max_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "min_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "max_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "Will filter for partnerships who are in a group with the specified name. Name must have spaces and special characters removed."
+          },
+          {
+            "key": "customer_key",
+            "optional": true,
+            "type": "string[]",
+            "description": "Customer keys in which the results are filtered by"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { customer_key?: string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, mdata?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null, name?: string | null, partner_key?: string | null, partnership_key?: string | null, provider_key?: string | null, shared_id?: string | number | null, source_key?: string | null, source_type?: string | null, submitted_by?: string | null, submitted_by_email?: string | null, submitted_by_photo_url?: string | null, team?: { color?: string | null, logo?: string | null, member_count?: number | string | null, name?: string | null } | null, test?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.customers.relink",
+      "shortPath": "customers.relink",
+      "description": "Change the IDs that connect a customer to your billing system, or the person on the partner's team who gets the credit. Payments under the old ID are no longer matched.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_key?: string | null, provider_key?: string | null, member_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ customer_key?: string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, mdata?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null, name?: string | null, partner_key?: string | null, partnership_key?: string | null, provider_key?: string | null, shared_id?: string | number | null, source_key?: string | null, source_type?: string | null, submitted_by?: string | null, submitted_by_email?: string | null, submitted_by_photo_url?: string | null, team?: { color?: string | null, logo?: string | null, member_count?: number | string | null, name?: string | null } | null, test?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.customers.remove",
+      "shortPath": "customers.remove",
+      "description": "Delete a customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.customers.setDetails",
+      "shortPath": "customers.setDetails",
+      "description": "Set the custom fields (meta) of a customer. PartnerStack doesn't say whether keys you leave out stay, so read the customer first and send every key you want to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ meta: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ customer_key?: string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, mdata?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null, name?: string | null, partner_key?: string | null, partnership_key?: string | null, provider_key?: string | null, shared_id?: string | number | null, source_key?: string | null, source_type?: string | null, submitted_by?: string | null, submitted_by_email?: string | null, submitted_by_photo_url?: string | null, team?: { color?: string | null, logo?: string | null, member_count?: number | string | null, name?: string | null } | null, test?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.customers.update",
+      "shortPath": "customers.update",
+      "description": "Change a customer's name or email. Fields you leave out stay. For custom fields use customers.setDetails. To change IDs or who gets the credit, use customers.relink.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, email?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ customer_key?: string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, mdata?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null, name?: string | null, partner_key?: string | null, partnership_key?: string | null, provider_key?: string | null, shared_id?: string | number | null, source_key?: string | null, source_type?: string | null, submitted_by?: string | null, submitted_by_email?: string | null, submitted_by_photo_url?: string | null, team?: { color?: string | null, logo?: string | null, member_count?: number | string | null, name?: string | null } | null, test?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.archive",
+      "shortPath": "deals.archive",
+      "description": "Archive a deal. The API has no call to bring it back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deal_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of deal."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.assign",
+      "shortPath": "deals.assign",
+      "description": "Give a deal to a partner, or to another one than before.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deal_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of the deal"
+          },
+          {
+            "key": "partnership_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of the partnership"
+          },
+          {
+            "key": "stack_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Personal stack key"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.changeStage",
+      "shortPath": "deals.changeStage",
+      "description": "Move a deal to another stage. The program can pay the partner a commission, move them to another group or email them when the stage changes. The partner can see it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deal_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of deal. Can be `external_key`, if one configured for deal."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ stage: string, lost_reason?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ account_name?: string | null, amount?: number | string | null, close_date?: string | null, contact_first_name?: string | null, contact_last_name?: string | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, lost_reason?: string | null, meta?: Record<string, JsonValue> | null, mold_key?: string | null, partner_key?: string | null, source?: string | null, stage?: string | null, team?: { name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, team_member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.convert",
+      "shortPath": "deals.convert",
+      "description": "Turn a deal into a customer of the partner. The API has no call to undo it. The program's own triggers may reward or email the partner for this.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deal_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of deal."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, customer_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ customer_key?: string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, mdata?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null, name?: string | null, partner_key?: string | null, partnership_key?: string | null, provider_key?: string | null, shared_id?: string | number | null, source_key?: string | null, source_type?: string | null, submitted_by?: string | null, submitted_by_email?: string | null, submitted_by_photo_url?: string | null, team?: { color?: string | null, logo?: string | null, member_count?: number | string | null, name?: string | null } | null, test?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.create",
+      "shortPath": "deals.create",
+      "description": "Create a deal. With source partner it belongs to partner_key, who can see it. With source vendor it belongs to a group and has no partner yet. A deal that starts in a won stage can earn a commission. The program's own triggers may reward or email the partner for this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ account_name: string, amount: number, close_date: string | string, contact_first_name: string, contact_last_name: string, stage: string, source?: partner | vendor, partner_key?: string, group_key?: string, customer_key?: string | null, personal_stack_key?: string | null, team_member_email?: string | null, meta?: Record<string, JsonValue>, fields?: { api_name: string, value?: JsonValue }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ account_name?: string | null, amount?: number | string | null, close_date?: string | null, contact_first_name?: string | null, contact_last_name?: string | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, lost_reason?: string | null, meta?: Record<string, JsonValue> | null, mold_key?: string | null, partner_key?: string | null, source?: string | null, stage?: string | null, team?: { name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, team_member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.get",
+      "shortPath": "deals.get",
+      "description": "Get one deal by its key or your external key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deal_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of deal. Can be `external_key`, if one configured for deal."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ account_name?: string | null, amount?: number | string | null, close_date?: string | null, contact_first_name?: string | null, contact_last_name?: string | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, lost_reason?: string | null, meta?: Record<string, JsonValue> | null, mold_key?: string | null, partner_key?: string | null, source?: string | null, stage?: string | null, team?: { name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, team_member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.getFile",
+      "shortPath": "deals.getFile",
+      "description": "Get a download link for a file attached to a deal.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deal_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of the deal"
+          },
+          {
+            "key": "file_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of the file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.list",
+      "shortPath": "deals.list",
+      "description": "List deals, newest first. Filter by partner, group, customer, deal key or date. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "max_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "min_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "max_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "Will filter for partnerships who are in a group with the specified name. Name must have spaces and special characters removed."
+          },
+          {
+            "key": "partner_key",
+            "optional": true,
+            "type": "string",
+            "description": "Will filter to a specific partnership's `partner_key`, which can be found using the partnership's get endpoint or from the partnership view in your PartnerStack dashboard."
+          },
+          {
+            "key": "customer_key",
+            "optional": true,
+            "type": "string[]",
+            "description": "Customer keys in which the results are filtered by"
+          },
+          {
+            "key": "deal_key",
+            "optional": true,
+            "type": "string",
+            "description": "Deal key in which the results are filtered by. When provided, returns only the matching deal (or an empty list if not found)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { account_name?: string | null, amount?: number | string | null, close_date?: string | null, contact_first_name?: string | null, contact_last_name?: string | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, lost_reason?: string | null, meta?: Record<string, JsonValue> | null, mold_key?: string | null, partner_key?: string | null, source?: string | null, stage?: string | null, team?: { name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, team_member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.listFiles",
+      "shortPath": "deals.listFiles",
+      "description": "List the files attached to a deal.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deal_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of the deal"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ deal_files?: { field_key?: string | null, key?: string | null, name?: string | null }[] | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.listFormTemplates",
+      "shortPath": "deals.listFormTemplates",
+      "description": "Get the form fields a deal needs, for a group or partner.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mold_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "partner_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deduplicate",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, fields?: { api_name?: string | null, default_value?: JsonValue | null, description?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, maps_to?: JsonValue[] | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, protected?: boolean | null, required?: boolean | null, type?: string | null }[] | null, groups?: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] | null, name?: string | null, title?: string | null, type?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[]"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.setDetails",
+      "shortPath": "deals.setDetails",
+      "description": "Set the extra details (meta) of a deal. PartnerStack doesn't say whether keys you leave out stay, so read the deal first and send every key you want to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deal_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of deal. Can be `external_key`, if one configured for deal."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ meta: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ account_name?: string | null, amount?: number | string | null, close_date?: string | null, contact_first_name?: string | null, contact_last_name?: string | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, lost_reason?: string | null, meta?: Record<string, JsonValue> | null, mold_key?: string | null, partner_key?: string | null, source?: string | null, stage?: string | null, team?: { name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, team_member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.deals.update",
+      "shortPath": "deals.update",
+      "description": "Change the amount, close date, contact or form fields of a deal. Fields you leave out stay. The partner can see it. For the stage use deals.changeStage, for meta deals.setDetails, and for the partner deals.assign. The program's own triggers may reward or email the partner for this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deal_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of deal. Can be `external_key`, if one configured for deal."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ account_name?: string, amount?: number, close_date?: string | string, contact_first_name?: string, contact_last_name?: string, external_key?: string | null, customer_key?: string | null, fields?: { api_name: string, value?: JsonValue }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ account_name?: string | null, amount?: number | string | null, close_date?: string | null, contact_first_name?: string | null, contact_last_name?: string | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, lost_reason?: string | null, meta?: Record<string, JsonValue> | null, mold_key?: string | null, partner_key?: string | null, source?: string | null, stage?: string | null, team?: { name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, team_member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.formTemplates.list",
+      "shortPath": "formTemplates.list",
+      "description": "List the forms of the program with their fields, such as application, lead, deal and customer forms. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "max_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "min_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "max_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "Will filter for partnerships who are in a group with the specified name. Name must have spaces and special characters removed."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          },
+          {
+            "key": "target_type",
+            "optional": true,
+            "type": "link | application | application_shared_fields | deal | lead | customer | request | partnership | member_profile | announcement | mdf | partnership_stats_config",
+            "description": "The molds' target type. If empty, filter by all types."
+          },
+          {
+            "key": "mold_keys",
+            "optional": true,
+            "type": "string",
+            "description": "The keys of the molds to filter by. If empty, returns fields for all molds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { description?: string | null, fields?: { api_name?: string | null, default_value?: JsonValue | null, description?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, maps_to?: JsonValue[] | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, protected?: boolean | null, required?: boolean | null, type?: string | null }[] | null, groups?: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] | null, name?: string | null, title?: string | null, type?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List the partner groups of the program with their keys and slugs. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "max_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "min_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "max_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.archive",
+      "shortPath": "leads.archive",
+      "description": "Archive a lead. The API has no call to bring it back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.changeStatus",
+      "shortPath": "leads.changeStatus",
+      "description": "Change the status of a lead, or approve it to move past the closed stage. The program can pay the partner a commission and email them when a lead is qualified, closed or changes stage. The partner can see it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status?: open | closed | dead | closed won | closed lost, approved?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ amount?: number | string | null, approved?: boolean | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, meta?: { company?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null } | null, mold_key?: string | null, partner_key?: string | null, stage_data?: { api_name?: string | null, description?: string | null, internal_status?: string | null, key?: string | null, name?: string | null } | null, status?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.convert",
+      "shortPath": "leads.convert",
+      "description": "Turn a lead into a customer of the partner. The API has no call to undo it. The program's own triggers may reward or email the partner for this.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_key?: string | null, email?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ customer_key?: string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, mdata?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null, name?: string | null, partner_key?: string | null, partnership_key?: string | null, provider_key?: string | null, shared_id?: string | number | null, source_key?: string | null, source_type?: string | null, submitted_by?: string | null, submitted_by_email?: string | null, submitted_by_photo_url?: string | null, team?: { color?: string | null, logo?: string | null, member_count?: number | string | null, name?: string | null } | null, test?: boolean | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.create",
+      "shortPath": "leads.create",
+      "description": "Create a lead for a partner, with a status or a stage. The partner can see it. A lead that starts as qualified or won can earn a commission. The program's own triggers may reward or email the partner for this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ external_key: string, partner_key: string, meta: { first_name: string, last_name: string, company: string, email?: string }, amount?: number | null, approved?: boolean | null, status?: open | closed | dead | closed won | closed lost, stage_api_name?: string, group_key?: string | null, mold_key?: string | null, personal_stack_key?: string | null, team_member_email?: string | null, fields?: { api_name: string, value?: JsonValue }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ team?: { name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, team_member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, amount?: number | string | null, approved?: boolean | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, meta?: { company?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null } | null, mold_key?: string | null, partner_key?: string | null, stage_data?: { api_name?: string | null, description?: string | null, internal_status?: string | null, key?: string | null, name?: string | null } | null, status?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.get",
+      "shortPath": "leads.get",
+      "description": "Get one lead by its key or your external key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ team?: { name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, team_member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, amount?: number | string | null, approved?: boolean | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, meta?: { company?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null } | null, mold_key?: string | null, partner_key?: string | null, stage_data?: { api_name?: string | null, description?: string | null, internal_status?: string | null, key?: string | null, name?: string | null } | null, status?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.list",
+      "shortPath": "leads.list",
+      "description": "List leads, newest first. Filter by partner, group, lead key or date. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "max_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "min_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "max_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "Will filter for partnerships who are in a group with the specified name. Name must have spaces and special characters removed."
+          },
+          {
+            "key": "partner_key",
+            "optional": true,
+            "type": "string",
+            "description": "Will filter to a specific partnership's `partner_key`, which can be found using the partnership's get endpoint or from the partnership view in your PartnerStack dashboard."
+          },
+          {
+            "key": "lead_key",
+            "optional": true,
+            "type": "string",
+            "description": "Lead key in which the results are filtered by. When provided, returns only the matching lead (or an empty list if not found)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { team?: { name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, team_member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, amount?: number | string | null, approved?: boolean | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, meta?: { company?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null } | null, mold_key?: string | null, partner_key?: string | null, stage_data?: { api_name?: string | null, description?: string | null, internal_status?: string | null, key?: string | null, name?: string | null } | null, status?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.listFormTemplates",
+      "shortPath": "leads.listFormTemplates",
+      "description": "Get the form fields a lead needs, for a group or partner.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mold_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "partner_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deduplicate",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, fields?: { api_name?: string | null, default_value?: JsonValue | null, description?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, maps_to?: JsonValue[] | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, protected?: boolean | null, required?: boolean | null, type?: string | null }[] | null, groups?: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] | null, name?: string | null, title?: string | null, type?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[]"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.reassign",
+      "shortPath": "leads.reassign",
+      "description": "Give a lead to another partner. The first partner loses it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ partner_key: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ amount?: number | string | null, approved?: boolean | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, meta?: { company?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null } | null, mold_key?: string | null, partner_key?: string | null, stage_data?: { api_name?: string | null, description?: string | null, internal_status?: string | null, key?: string | null, name?: string | null } | null, status?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.setDetails",
+      "shortPath": "leads.setDetails",
+      "description": "Set the details (meta) of a lead, such as its name and company. PartnerStack doesn't say whether keys you leave out stay, so read the lead first and send every key you want to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ meta: { first_name: string, last_name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ amount?: number | string | null, approved?: boolean | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, meta?: { company?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null } | null, mold_key?: string | null, partner_key?: string | null, stage_data?: { api_name?: string | null, description?: string | null, internal_status?: string | null, key?: string | null, name?: string | null } | null, status?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.leads.update",
+      "shortPath": "leads.update",
+      "description": "Change the amount, keys or form fields of a lead. Fields you leave out stay. The partner can see it. For the status use leads.changeStatus, for meta leads.setDetails. The program's own triggers may reward or email the partner for this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ amount?: number | null, external_key?: string, customer_key?: string | null, fields?: { api_name: string, value?: JsonValue }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ amount?: number | string | null, approved?: boolean | null, customer_key?: string | null, external_key?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, group_key?: string | null, meta?: { company?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null } | null, mold_key?: string | null, partner_key?: string | null, stage_data?: { api_name?: string | null, description?: string | null, internal_status?: string | null, key?: string | null, name?: string | null } | null, status?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.links.list",
+      "shortPath": "links.list",
+      "description": "List a partner's tracking links. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string | number",
+            "description": "Either user email, partnership_key, or partner_key. Will be used to pull partnership using company auth"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { default?: boolean | null, dest?: string | null, member_email?: string | null, member_name?: string | null, name?: string | null, reference_id?: string | number | null, url?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.addMember",
+      "shortPath": "partnerships.addMember",
+      "description": "Invite someone to a partner's team by email, or add them if they already have an account. They get access to the partner's data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partner_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The Partner Key of the Partnership that the Partner Member will be added to"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, first_name?: string | null, last_name?: string | null, create_user?: boolean | null, from_email?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.archive",
+      "shortPath": "partnerships.archive",
+      "description": "Remove a partner from the program.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partnership_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The specific internal key that identifies the partnership."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ archived_reason?: string | null, delete_links?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.changeProgram",
+      "shortPath": "partnerships.changeProgram",
+      "description": "Move a partner to another group or tier, or change their partner key. The group and tier decide what the partner earns and sees. Joining a group can also send the automated emails of the program. A new partner key replaces the old one everywhere it is used as an identifier.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partnership_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The specific key for the partnership"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ group_key?: string, tier_key?: string | null, partner_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ group?: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, tier?: { key?: string | null, name?: string | null } | null, claimed?: boolean | null, claimed_at?: number | string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, first_name?: string | null, fraud_flagged?: boolean | null, group_join_date?: number | string | null, last_name?: string | null, manager_email?: string | null, manager_name?: string | null, meta?: Record<string, JsonValue> | null, partner_key?: string | null, program_join_date?: number | string | null, tags?: (string | null)[] | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.changeTags",
+      "shortPath": "partnerships.changeTags",
+      "description": "Add tags to a partner or take tags off. Other tags stay. The reply lists tags that were not found. A tag can put the partner in a segment, which can send the automated emails of the program.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partnership_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The specific key for the partnership"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ add?: string[], remove?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ partnership?: { group?: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, tier?: { key?: string | null, name?: string | null } | null, claimed?: boolean | null, claimed_at?: number | string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, first_name?: string | null, fraud_flagged?: boolean | null, group_join_date?: number | string | null, last_name?: string | null, manager_email?: string | null, manager_name?: string | null, meta?: Record<string, JsonValue> | null, partner_key?: string | null, program_join_date?: number | string | null, tags?: (string | null)[] | string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, tags_added?: (string | null)[] | string | null, tags_not_found?: (string | null)[] | string | null, tags_removed?: (string | null)[] | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.create",
+      "shortPath": "partnerships.create",
+      "description": "Add a partner to the program without the invitation email. They stay unclaimed until they accept. Use partnerships.invite to send the invitation. The program's automated emails can still go out, for example for a partner who joins a group. A trigger can also reward a partner who joins a group.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, first_name?: string, last_name?: string, group_key?: string, partner_key?: string, manager_email?: string, tags?: string[], fields?: { api_name: string, value?: JsonValue }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ group?: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, tier?: { key?: string | null, name?: string | null } | null, claimed?: boolean | null, claimed_at?: number | string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, first_name?: string | null, fraud_flagged?: boolean | null, group_join_date?: number | string | null, last_name?: string | null, manager_email?: string | null, manager_name?: string | null, meta?: Record<string, JsonValue> | null, partner_key?: string | null, program_join_date?: number | string | null, tags?: (string | null)[] | string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.get",
+      "shortPath": "partnerships.get",
+      "description": "Get one partner by partner key, partnership key or email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_identifier",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of partnership. Can be `partner_key`, `internal partnership_key` or `email`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ address?: { city?: string | null, country?: string | null, key?: string | null, postal?: string | null, primary?: boolean | null, region?: string | null, state?: string | null, street?: string | null, unit?: string | null } | null, approved_status?: string | null, group_join_date?: number | string | null, parent_partnership_key?: string | null, program_join_date?: number | string | null, team?: { key?: string | null, name?: string | null, network_approval_status?: string | null } | null, group?: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, tier?: { key?: string | null, name?: string | null } | null, claimed?: boolean | null, claimed_at?: number | string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, first_name?: string | null, fraud_flagged?: boolean | null, last_name?: string | null, manager_email?: string | null, manager_name?: string | null, meta?: Record<string, JsonValue> | null, partner_key?: string | null, tags?: (string | null)[] | string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.invite",
+      "shortPath": "partnerships.invite",
+      "description": "Add a partner to the program and email them to claim their account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, first_name?: string, last_name?: string, group_key?: string, partner_key?: string, manager_email?: string, tags?: string[], fields?: { api_name: string, value?: JsonValue }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ group?: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, tier?: { key?: string | null, name?: string | null } | null, claimed?: boolean | null, claimed_at?: number | string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, first_name?: string | null, fraud_flagged?: boolean | null, group_join_date?: number | string | null, last_name?: string | null, manager_email?: string | null, manager_name?: string | null, meta?: Record<string, JsonValue> | null, partner_key?: string | null, program_join_date?: number | string | null, tags?: (string | null)[] | string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.list",
+      "shortPath": "partnerships.list",
+      "description": "List the partners in your program, newest first. Find one by email, or filter by group and approval. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "max_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "min_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "max_updated",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `updated_at`."
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "Will filter for partnerships who are in a group with the specified name. Name must have spaces and special characters removed."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "-created_at | created_at | -updated_at | updated_at",
+            "description": "The field in which the results are ordered by. A `-` prefix denotes that the results are in descending order."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email of the user with the partnership you're looking for."
+          },
+          {
+            "key": "approved_status",
+            "optional": true,
+            "type": "approved | pending | declined",
+            "description": "The approved status of a partnership. Approved means the partner is approved to be in your program. Pending means that partner's application is pending. Declined means the partner application was declined."
+          },
+          {
+            "key": "include_archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include archived partnerships in the response."
+          },
+          {
+            "key": "partnership_key",
+            "optional": true,
+            "type": "string",
+            "description": "Partnership key in which the results are filtered by."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { team?: { key?: string | null, name?: string | null, network_approval_status?: string | null } | null, address?: { city?: string | null, country?: string | null, key?: string | null, postal?: string | null, primary?: boolean | null, region?: string | null, state?: string | null, street?: string | null, unit?: string | null } | null, approved_status?: string | null, claimed?: boolean | null, email?: string | null, first_name?: string | null, fraud_flagged?: boolean | null, group?: { id?: string | number | null, key?: string | null, slug?: string | null } | null, group_join_date?: number | string | null, is_archived?: boolean | null, joined_at?: number | string | null, last_name?: string | null, manager?: { manager_email?: string | null, manager_name?: string | null } | null, mdata?: Record<string, JsonValue> | null, parent_partnership_key?: string | null, partner_key?: string | null, partnership_source?: string | null, program_join_date?: number | string | null, stats?: Record<string, JsonValue> | null, tags?: (string | null)[] | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.moveToGroup",
+      "shortPath": "partnerships.moveToGroup",
+      "description": "Move several partners to another group at once. The group decides what they earn and see. Joining it can also send the automated emails of the program.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ partner_keys: string[], group_slug: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerships.update",
+      "shortPath": "partnerships.update",
+      "description": "Edit a partner's custom fields or set who manages them. To change their group, tier or key, use partnerships.changeProgram.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partnership_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The specific key for the partnership"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ manager_email?: string | null, fields?: { api_name: string, value?: JsonValue }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ group?: { archived?: boolean | null, default?: boolean | null, features?: Record<string, JsonValue> | null, is_widget_group?: boolean | null, name?: string | null, slug?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null, tier?: { key?: string | null, name?: string | null } | null, claimed?: boolean | null, claimed_at?: number | string | null, email?: string | null, field_data?: Record<string, JsonValue> | null, fields?: { api_name?: string | null, description?: string | null, external_type?: string | null, field_key?: string | null, help_text?: string | null, hidden?: boolean | null, internal_name?: string | null, name?: string | null, options?: Record<string, JsonValue> | null, placeholder_text?: string | null, position?: number | string | null, read_only?: boolean | null, required?: boolean | null, type?: string | null, value?: JsonValue | null }[] | null, first_name?: string | null, fraud_flagged?: boolean | null, group_join_date?: number | string | null, last_name?: string | null, manager_email?: string | null, manager_name?: string | null, meta?: Record<string, JsonValue> | null, partner_key?: string | null, program_join_date?: number | string | null, tags?: (string | null)[] | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.partnerTeams.get",
+      "shortPath": "partnerTeams.get",
+      "description": "List the people on a partner's team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Stack key of the partnership's team."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ network_approval_status?: string | null, partner_key?: string | null, partnership_key?: string | null, team_key?: string | null, team_members?: { email?: string | null, first_name?: string | null, last_name?: string | null, member_key?: string | null, personal_stack_key?: string | null, role?: string | null }[] | null, team_name?: string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.productBooks.create",
+      "shortPath": "productBooks.create",
+      "description": "Create a product book.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, external_key?: string | null, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ archived?: boolean | null, company_id?: string | number | null, created_at?: number | string | null, description?: string | null, external_key?: string | null, id?: string | number | null, key?: string | null, name?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.productBooks.get",
+      "shortPath": "productBooks.get",
+      "description": "Get one product book by its key or your billing ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_identifier",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of product book. Can be the internal PartnerStack key (e.g. pbook_abc123) or the external product key (e.g. Stripe/Chargebee product ID)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ archived?: boolean | null, company_id?: string | number | null, created_at?: number | string | null, description?: string | null, external_key?: string | null, id?: string | number | null, key?: string | null, name?: string | null, updated_at?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.productBooks.list",
+      "shortPath": "productBooks.list",
+      "description": "List your products and plans, which PartnerStack calls product books. Search them by name or description. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "-created_at | created_at | -name | name",
+            "description": "The field in which the results are ordered by"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string",
+            "description": "String to search product books with"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { archived?: boolean | null, company_id?: string | number | null, created_at?: number | string | null, description?: string | null, external_key?: string | null, id?: string | number | null, key?: string | null, name?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.productBooks.remove",
+      "shortPath": "productBooks.remove",
+      "description": "Delete a product book.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_identifier",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of product book. Can be the internal PartnerStack key (e.g. pbook_abc123) or the external product key (e.g. Stripe/Chargebee product ID)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.productBooks.update",
+      "shortPath": "productBooks.update",
+      "description": "Rename a product book or change its description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_identifier",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of product book. Can be the internal PartnerStack key (e.g. pbook_abc123) or the external product key (e.g. Stripe/Chargebee product ID)."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ archived?: boolean | null, company_id?: string | number | null, created_at?: number | string | null, description?: string | null, external_key?: string | null, id?: string | number | null, key?: string | null, name?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.products.create",
+      "shortPath": "products.create",
+      "description": "Record that a customer has a product. The program's own triggers may reward or email the partner for this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_key: string, product_book_key: string, status: trial | active | churned, amount?: number | null, currency?: string | null, external_subscription_key?: string | null, partnership_key?: string | null, stack_key?: string | null, click_xid?: string | null, created_at?: number | null, field_data?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ amount?: number | string | null, click_xid?: string | null, company_id?: string | number | null, currency?: string | null, customer_key?: string | null, external_subscription_key?: string | null, field_data?: Record<string, JsonValue> | null, member_email?: string | null, member_logo?: string | null, member_name?: string | null, metadata?: Record<string, JsonValue> | null, name?: string | null, partner_logo?: string | null, partner_name?: string | null, partnership_key?: string | null, product_book_key?: string | null, stack_key?: string | null, status?: string | null, team_color?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get one customer product by its key or your subscription ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_identifier",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of Product. Can be the internal PartnerStack key (e.g. prod_abc123) or the external subscription key (e.g. Stripe/Chargebee product ID)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ amount?: number | string | null, click_xid?: string | null, company_id?: string | number | null, currency?: string | null, customer_key?: string | null, external_subscription_key?: string | null, field_data?: Record<string, JsonValue> | null, member_email?: string | null, member_logo?: string | null, member_name?: string | null, metadata?: Record<string, JsonValue> | null, name?: string | null, partner_logo?: string | null, partner_name?: string | null, partnership_key?: string | null, product_book_key?: string | null, stack_key?: string | null, status?: string | null, team_color?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.products.list",
+      "shortPath": "products.list",
+      "description": "List which customer has which product, with its status. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_key",
+            "optional": true,
+            "type": "string",
+            "description": "The customer to fetch products for"
+          },
+          {
+            "key": "stack_key",
+            "optional": true,
+            "type": "string",
+            "description": "The stack key of the partner member"
+          },
+          {
+            "key": "click_xid",
+            "optional": true,
+            "type": "string",
+            "description": "The unique id for this transaction's click"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "-created_at | created_at | -updated_at | updated_at",
+            "description": "The field in which the results are ordered by"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { amount?: number | string | null, click_xid?: string | null, company_id?: string | number | null, currency?: string | null, customer_key?: string | null, external_subscription_key?: string | null, field_data?: Record<string, JsonValue> | null, member_email?: string | null, member_logo?: string | null, member_name?: string | null, metadata?: Record<string, JsonValue> | null, name?: string | null, partner_logo?: string | null, partner_name?: string | null, partnership_key?: string | null, product_book_key?: string | null, stack_key?: string | null, status?: string | null, team_color?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.products.remove",
+      "shortPath": "products.remove",
+      "description": "Delete a customer product.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_identifier",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of Product. Can be the internal PartnerStack key (e.g. prod_abc123) or the external subscription key (e.g. Stripe/Chargebee product ID)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.products.update",
+      "shortPath": "products.update",
+      "description": "Change the status, amount or subscription ID of a customer product. The program's own triggers may reward or email the partner for this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_identifier",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of Product. Can be the internal PartnerStack key (e.g. prod_abc123) or the external subscription key (e.g. Stripe/Chargebee product ID)."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status?: trial | active | churned, amount?: number | null, external_subscription_key?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ amount?: number | string | null, click_xid?: string | null, company_id?: string | number | null, currency?: string | null, customer_key?: string | null, external_subscription_key?: string | null, field_data?: Record<string, JsonValue> | null, member_email?: string | null, member_logo?: string | null, member_name?: string | null, metadata?: Record<string, JsonValue> | null, name?: string | null, partner_logo?: string | null, partner_name?: string | null, partnership_key?: string | null, product_book_key?: string | null, stack_key?: string | null, status?: string | null, team_color?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.reports.export",
+      "shortPath": "reports.export",
+      "description": "Export a custom report. PartnerStack emails the file to a teammate, which can take 30 minutes. A report can be exported once every two hours. Follow it with reports.getExport.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vendor_report_configuration_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for which custom report to export"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ member_email?: string | null, show_unexpanded?: boolean | null, webhook_target_url?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ admin_user_key?: string | null, configuration?: Record<string, JsonValue> | null, created_at?: number | string | null, error?: string | null, expires_at?: number | string | null, exporter_key?: string | null, file_key?: string | null, file_name?: string | null, file_url?: string | null, files?: { key?: string | null, name?: string | null, url?: string | null }[] | null, key?: string | null, parent_export_key?: string | null, recipients?: Record<string, JsonValue> | null, report_config?: Record<string, JsonValue> | null, report_type?: string | null, retry_count?: number | string | null, scheduler_key?: string | null, source?: string | null, status?: string | null, target_key?: string | null, updated_at?: number | string | null, vendor_report_configuration_key?: string | null, webhook_target_url?: string | null, zip_file?: { key?: string | null, name?: string | null, url?: string | null } | null, zip_file_key?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.reports.exportRecords",
+      "shortPath": "reports.exportRecords",
+      "description": "Export partners, customers, transactions, rewards, leads, deals and applications. PartnerStack emails the files to a teammate, who only gets records they may see.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ member_email: string, export_options?: (partners | partner_members | customers | transactions | rewards | leads | deals | applications | training)[] | null, start_date?: string | null, end_date?: string | null, timezone?: string | null, group_keys?: string[] | null, include_archived_partners?: boolean | null, webhook_target_url?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ admin_user_key?: string | null, configuration?: Record<string, JsonValue> | null, created_at?: number | string | null, error?: string | null, expires_at?: number | string | null, exporter_key?: string | null, file_key?: string | null, file_name?: string | null, file_url?: string | null, files?: { key?: string | null, name?: string | null, url?: string | null }[] | null, key?: string | null, parent_export_key?: string | null, recipients?: Record<string, JsonValue> | null, report_config?: Record<string, JsonValue> | null, report_type?: string | null, retry_count?: number | string | null, scheduler_key?: string | null, source?: string | null, status?: string | null, target_key?: string | null, updated_at?: number | string | null, vendor_report_configuration_key?: string | null, webhook_target_url?: string | null, zip_file?: { key?: string | null, name?: string | null, url?: string | null } | null, zip_file_key?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.reports.get",
+      "shortPath": "reports.get",
+      "description": "Get the setup of one custom report.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vendor_report_configuration_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for which configuration to fetch stats for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ company_key?: string | null, created_at?: number | string | null, creator_name?: string | null, default?: boolean | null, key?: string | null, pinned_priority?: number | string | null, report_config?: Record<string, JsonValue> | null, report_name?: string | null, report_type?: string | null, scheduled_export_key?: string | null, updated_at?: number | string | null, updater_name?: string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.reports.getExport",
+      "shortPath": "reports.getExport",
+      "description": "Get an export with its download link, once the file is ready and not expired.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vendor_report_export_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the vendor report export to retrieve. Returned by the create export endpoint."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ admin_user_key?: string | null, configuration?: Record<string, JsonValue> | null, created_at?: number | string | null, error?: string | null, expires_at?: number | string | null, exporter_key?: string | null, file_key?: string | null, file_name?: string | null, file_url?: string | null, files?: { key?: string | null, name?: string | null, url?: string | null }[] | null, key?: string | null, parent_export_key?: string | null, recipients?: Record<string, JsonValue> | null, report_config?: Record<string, JsonValue> | null, report_type?: string | null, retry_count?: number | string | null, scheduler_key?: string | null, source?: string | null, status?: string | null, target_key?: string | null, updated_at?: number | string | null, vendor_report_configuration_key?: string | null, webhook_target_url?: string | null, zip_file?: { key?: string | null, name?: string | null, url?: string | null } | null, zip_file_key?: string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "List the custom reports your team saved in PartnerStack.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ items: { company_key?: string | null, created_at?: number | string | null, creator_name?: string | null, default?: boolean | null, key?: string | null, pinned_priority?: number | string | null, report_config?: Record<string, JsonValue> | null, report_name?: string | null, report_type?: string | null, scheduled_export_key?: string | null, updated_at?: number | string | null, updater_name?: string | null }[] }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.rewards.create",
+      "shortPath": "rewards.create",
+      "description": "Give a partner a reward for a customer or transaction. This is money your company owes. PartnerStack doesn't say who gets it, presumably the partner of that customer or transaction, so read that record first. The API has no call to change or cancel a reward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ amount: number, description: string, target: { type: customer | transaction, key: string }, currency: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ amount?: number | string | null, currency?: string | null, description?: string | null, target?: { key?: string | null, type?: string | null } | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.rewards.list",
+      "shortPath": "rewards.list",
+      "description": "List rewards that partners earned, newest first. Filter by partner, customer, status, currency or date. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partnership_key",
+            "optional": true,
+            "type": "string",
+            "description": "Partnership key in which the results are filtered by."
+          },
+          {
+            "key": "max_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a maximum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "min_created",
+            "optional": true,
+            "type": "number",
+            "description": "Applies a minimum epoch timestamp (ms) filter to the response `created_at`."
+          },
+          {
+            "key": "reward_key",
+            "optional": true,
+            "type": "string",
+            "description": "Reward key in which the results are filtered by. When provided, returns only the matching reward (or an empty list if not found)."
+          },
+          {
+            "key": "reward_keys",
+            "optional": true,
+            "type": "string",
+            "description": "Comma separated reward keys (maximum 100) in which the results are filtered by. Keys that do not exist or are not accessible are omitted from the results. All matching rewards are returned in a single page; `limit`, `starting_after`, and `ending_before` are ignored. Cannot be combined with `reward_key`."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "-created_at | created_at | -amount | amount | -ready_at | ready_at",
+            "description": "The field in which the results are ordered by. A `-` prefix denotes that the results are in descending order."
+          },
+          {
+            "key": "group_key",
+            "optional": true,
+            "type": "string",
+            "description": "Group key in which the results are filtered by"
+          },
+          {
+            "key": "customer_key",
+            "optional": true,
+            "type": "string",
+            "description": "PartnerStack internal customer key (`cus_*`) in which the results are filtered by"
+          },
+          {
+            "key": "customer_external_key",
+            "optional": true,
+            "type": "string",
+            "description": "Customer external key in which the results are filtered by"
+          },
+          {
+            "key": "invoice_key",
+            "optional": true,
+            "type": "string",
+            "description": "Invoice key in which the results are filtered by"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The status of the rewards"
+          },
+          {
+            "key": "exclude_drip_rewards",
+            "optional": true,
+            "type": "string",
+            "description": "Flag if drip rewards should be included into the results"
+          },
+          {
+            "key": "hide_archived_rewards",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag to hide rewards that have been archived"
+          },
+          {
+            "key": "empty_line_id",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag if drip rewards returned have a line_id (invoice) attached or not"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string",
+            "description": "Free keywords that will filter on the followingReward key, Customer name, Partner first name, Partner last name, Partner email, Partner key"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text that the description must contain"
+          },
+          {
+            "key": "distinct_description",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag the returned results should have distinct descriptions or not"
+          },
+          {
+            "key": "distinct_decline_reason",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag the returned results should have distinct decline reasons or not"
+          },
+          {
+            "key": "decline_reason",
+            "optional": true,
+            "type": "string",
+            "description": "Text that the decline_reason must contain"
+          },
+          {
+            "key": "invoiceable",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag if the returned results should have only pending and approved rewards which do not have an associated payment line."
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string",
+            "description": "The currency of the rewards"
+          },
+          {
+            "key": "creation_source",
+            "optional": true,
+            "type": "string",
+            "description": "Filter rewards by how they were created. Accepts a comma-separated list of values: `api_key`, `content_order`, `drip`, `import`, `manual`, `offer_trigger`, `mdf`."
+          },
+          {
+            "key": "drip_key",
+            "optional": true,
+            "type": "string",
+            "description": "Drip key (`drip_*`) in which the results are filtered by. Returns only rewards generated from the given drip schedule."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { action?: { key?: string | null, type?: string | null, value?: number | string | null } | null, customer?: { email?: string | null, external_key?: string | null, key?: string | null, name?: string | null } | null, invoice?: { key?: string | null, payment_date?: number | string | null, status?: string | null } | null, line?: { amount?: number | string | null, fee_amount?: number | string | null, fee_percentage?: number | string | null, key?: string | null, reverted?: boolean | null } | null, offer?: { description?: string | null, key?: string | null } | null, partnership?: { email?: string | null, fraud_flagged?: boolean | null, fraud_score?: number | string | null, group?: { key?: string | null, name?: string | null } | null, key?: string | null, logo_url?: string | null, member?: { email?: string | null, first_name?: string | null, last_name?: string | null, personal_stack_key?: string | null, profile_image_url?: string | null, team_key?: string | null, team_name?: string | null, user_key?: string | null } | null, member_count?: number | string | null, name?: string | null, partner_key?: string | null, risk_level?: string | null, stack_key?: string | null } | null, transaction?: { amount?: number | string | null, currency?: string | null, key?: string | null, product_key?: string | null } | null, trigger?: { key?: string | null } | null, amount?: number | string | null, created_by?: string | null, created_by_name?: string | null, creation_source?: string | null, currency?: string | null, decline_reason?: string | null, description?: string | null, drip?: { created_at?: number | string | null, key?: string | null } | null, reward_status?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.salesCycles.listStages",
+      "shortPath": "salesCycles.listStages",
+      "description": "List the stages that leads or deals go through.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object_type",
+            "optional": false,
+            "type": "lead | deal",
+            "description": "The Sales Cycle type to retrieve stages for"
+          },
+          {
+            "key": "group_key",
+            "optional": true,
+            "type": "string",
+            "description": "Group key to retreive Stages for. Optional, defaults to all company Stages of this type"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ items: { api_name?: string | null, description?: string | null, internal_status?: string | null, name?: string | null, position?: number | string | null, sales_cycle_key?: string | null, sales_cycle_name?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.tiers.create",
+      "shortPath": "tiers.create",
+      "description": "Add a tier to a tier collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, tier_collection_key: string, benefits: { name: string, description: string, order?: number | null }[], criteria: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ benefits?: { description?: string | null, name?: string | null, order?: number | string | null }[] | null, color?: string | null, criteria?: (string | null)[] | null, features?: Record<string, JsonValue> | null, img?: string | null, is_active?: boolean | null, is_current?: boolean | null, min_threshold?: number | string | null, name?: string | null, next_tier_key?: string | null, order?: number | string | null, prev_tier_key?: string | null, threshold_type?: string | null, tier_collection_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.tiers.createCollection",
+      "shortPath": "tiers.createCollection",
+      "description": "Create an empty tier collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_at?: number | string | null, cycle?: { delay_length?: number | string | null, delay_unit?: string | null, key?: string | null, length?: number | string | null, repeats?: number | string | null, schedule_config?: Record<string, JsonValue> | string | null, unit?: string | null } | null, is_active?: boolean | null, key?: string | null, name?: string | null, tiers?: { benefits?: { description?: string | null, name?: string | null, order?: number | string | null }[] | null, color?: string | null, criteria?: (string | null)[] | null, features?: Record<string, JsonValue> | null, img?: string | null, is_active?: boolean | null, is_current?: boolean | null, min_threshold?: number | string | null, name?: string | null, next_tier_key?: string | null, order?: number | string | null, prev_tier_key?: string | null, threshold_type?: string | null, tier_collection_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.tiers.get",
+      "shortPath": "tiers.get",
+      "description": "Get one tier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tier_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The key of the tier you'd like to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ tier?: { benefits?: { description?: string | null, name?: string | null, order?: number | string | null }[] | null, color?: string | null, criteria?: (string | null)[] | null, features?: Record<string, JsonValue> | null, img?: string | null, is_active?: boolean | null, is_current?: boolean | null, min_threshold?: number | string | null, name?: string | null, next_tier_key?: string | null, order?: number | string | null, prev_tier_key?: string | null, threshold_type?: string | null, tier_collection_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.tiers.getCollection",
+      "shortPath": "tiers.getCollection",
+      "description": "Get one tier collection with its tiers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the tier collection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ tier_collection?: { created_at?: number | string | null, cycle?: { delay_length?: number | string | null, delay_unit?: string | null, key?: string | null, length?: number | string | null, repeats?: number | string | null, schedule_config?: Record<string, JsonValue> | string | null, unit?: string | null } | null, is_active?: boolean | null, key?: string | null, name?: string | null, tiers?: { benefits?: { description?: string | null, name?: string | null, order?: number | string | null }[] | null, color?: string | null, criteria?: (string | null)[] | null, features?: Record<string, JsonValue> | null, img?: string | null, is_active?: boolean | null, is_current?: boolean | null, min_threshold?: number | string | null, name?: string | null, next_tier_key?: string | null, order?: number | string | null, prev_tier_key?: string | null, threshold_type?: string | null, tier_collection_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] | null } | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.tiers.list",
+      "shortPath": "tiers.list",
+      "description": "List partner tiers with their benefits and criteria.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tier_collection_key",
+            "optional": true,
+            "type": "string",
+            "description": "The key of the tier collection you'd like to retrieve tiers for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ benefits?: { description?: string | null, name?: string | null, order?: number | string | null }[] | null, color?: string | null, criteria?: (string | null)[] | null, features?: Record<string, JsonValue> | null, img?: string | null, is_active?: boolean | null, is_current?: boolean | null, min_threshold?: number | string | null, name?: string | null, next_tier_key?: string | null, order?: number | string | null, prev_tier_key?: string | null, threshold_type?: string | null, tier_collection_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[]"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.tiers.listCollections",
+      "shortPath": "tiers.listCollections",
+      "description": "List tier collections with their tiers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ tier_collections?: { created_at?: number | string | null, cycle?: { delay_length?: number | string | null, delay_unit?: string | null, key?: string | null, length?: number | string | null, repeats?: number | string | null, schedule_config?: Record<string, JsonValue> | string | null, unit?: string | null } | null, is_active?: boolean | null, key?: string | null, name?: string | null, tiers?: { benefits?: { description?: JsonValue | null, name?: JsonValue | null, order?: JsonValue | null }[] | null, color?: string | null, criteria?: (string | null)[] | null, features?: Record<string, JsonValue> | null, img?: string | null, is_active?: boolean | null, is_current?: boolean | null, min_threshold?: number | string | null, name?: string | null, next_tier_key?: string | null, order?: number | string | null, prev_tier_key?: string | null, threshold_type?: string | null, tier_collection_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] | null }[] | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.tiers.rename",
+      "shortPath": "tiers.rename",
+      "description": "Rename a tier.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tier_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The key of the tier you'd like to update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ benefits?: { description?: string | null, name?: string | null, order?: number | string | null }[] | null, color?: string | null, criteria?: (string | null)[] | null, features?: Record<string, JsonValue> | null, img?: string | null, is_active?: boolean | null, is_current?: boolean | null, min_threshold?: number | string | null, name?: string | null, next_tier_key?: string | null, order?: number | string | null, prev_tier_key?: string | null, threshold_type?: string | null, tier_collection_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.tiers.replaceContent",
+      "shortPath": "tiers.replaceContent",
+      "description": "Replace the benefits or criteria of a tier. PartnerStack doesn't say whether entries you leave out stay, so read the tier first and send complete lists.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tier_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "The key of the tier you'd like to update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ benefits?: { name: string, description: string, order?: number | null }[], criteria?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ benefits?: { description?: string | null, name?: string | null, order?: number | string | null }[] | null, color?: string | null, criteria?: (string | null)[] | null, features?: Record<string, JsonValue> | null, img?: string | null, is_active?: boolean | null, is_current?: boolean | null, min_threshold?: number | string | null, name?: string | null, next_tier_key?: string | null, order?: number | string | null, prev_tier_key?: string | null, threshold_type?: string | null, tier_collection_key?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.transactions.create",
+      "shortPath": "transactions.create",
+      "description": "Record a payment by a customer. The partner can earn a reward from it, following the triggers of the program. Name the customer in exactly one way. PartnerStack accepts a negative amount, but doesn't say what it does to a commission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_key?: string, customer_external_key?: string, customer_email?: string, amount: number, currency: string, product_key?: string | null, category_key?: string | null, subscription_key?: string | null, stack_key?: string | null, created_at?: number, metadata?: Record<string, JsonValue> | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ approved?: boolean | null, archived?: boolean | null, customer?: { email?: string | null, external_key?: string | null, key?: string | null, shared_id?: string | number | null } | null, extension?: Record<string, JsonValue> | null, amount_usd?: number | string | null, base_amount?: number | string | null, base_currency?: string | null, amount?: number | string | null, category_key?: string | null, currency?: string | null, customer_key?: string | null, key?: string | null, metadata?: Record<string, JsonValue> | null, product_key?: string | null, test?: boolean | null, created_at?: number | string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.transactions.list",
+      "shortPath": "transactions.list",
+      "description": "List customer payments, newest first. Filter by customer, product or category. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_key",
+            "optional": true,
+            "type": "string",
+            "description": "Key of customer who made the transaction."
+          },
+          {
+            "key": "customer_external_key",
+            "optional": true,
+            "type": "string",
+            "description": "An external key that can be used to reference the customer. This is the same as the `customer_key` value used when creating the customer with PartnerStackJS."
+          },
+          {
+            "key": "customer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Customer's email address."
+          },
+          {
+            "key": "product_key",
+            "optional": true,
+            "type": "string",
+            "description": "Transaction's product_key."
+          },
+          {
+            "key": "category_key",
+            "optional": true,
+            "type": "string",
+            "description": "Transaction's category_key."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filters transactions by their archived state. Defaults to `false`, which returns only transactions that have not been archived. Set to `true` to return only archived transactions. Takes precedence over `include_archived` when both are supplied."
+          },
+          {
+            "key": "include_archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to `true` to return both archived and non-archived transactions. Ignored when `archived` is supplied."
+          },
+          {
+            "key": "transaction_key",
+            "optional": true,
+            "type": "string",
+            "description": "Transaction key in which the results are filtered by. When provided, returns only the matching transaction (or an empty list if not found)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { approved?: boolean | null, archived?: boolean | null, customer?: { email?: string | null, external_key?: string | null, key?: string | null, shared_id?: string | number | null } | null, extension?: Record<string, JsonValue> | null, amount_usd?: number | string | null, base_amount?: number | string | null, base_currency?: string | null, amount?: number | string | null, category_key?: string | null, currency?: string | null, customer_key?: string | null, key?: string | null, metadata?: Record<string, JsonValue> | null, product_key?: string | null, test?: boolean | null, created_at?: number | string | null, updated_at?: number | string | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.transactions.remove",
+      "shortPath": "transactions.remove",
+      "description": "Delete a transaction. PartnerStack doesn't say whether a reward that came from it goes too, so check rewards.list afterwards.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transaction_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for transactions."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.webhooks.archive",
+      "shortPath": "webhooks.archive",
+      "description": "Stop sending events to an address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of a webhook."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ events?: (string | null)[] | null, target_url?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send events to an address from now on. They hold personal data of partners and customers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ events: (agreement.accepted | application.approved | application.created | application.declined | customer.created | customer.updated | customer.deleted | deal.created | deal.updated | lead.created | lead.updated | message.created | partnership.agreement_created | partnership.archived | partnership.claimed | partnership.created | partnership.updated | partnership.tags_updated | training.course_completed | training.learning_path_completed | transaction.created | transaction.updated | vendor_report_export.completed | partner_team.member_created | partner_team.member_removed)[], target_url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ events?: (string | null)[] | null, target_url?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get one webhook. Only the host of its address is shown, because the rest can hold a secret.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of a webhook."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ events?: (string | null)[] | null, target_url?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the addresses PartnerStack sends events to. Only the host of each address is shown, because the rest can hold a secret. For the next page, pass the key of the last record as starting_after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ has_more?: boolean | null, items: { events?: (string | null)[] | null, target_url?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null }[] }"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "partnerstack.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change the address or the events of a webhook. The new list of events replaces the old one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier of a webhook."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ events?: (agreement.accepted | application.approved | application.created | application.declined | customer.created | customer.updated | customer.deleted | deal.created | deal.updated | lead.created | lead.updated | message.created | partnership.agreement_created | partnership.archived | partnership.claimed | partnership.created | partnership.updated | partnership.tags_updated | training.course_completed | training.learning_path_completed | transaction.created | transaction.updated | vendor_report_export.completed | partner_team.member_created | partner_team.member_removed)[], target_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ events?: (string | null)[] | null, target_url?: string | null, created_at?: number | string | null, key?: string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
