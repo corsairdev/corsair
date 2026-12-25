@@ -1,15 +1,17 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type { PortableTextBlock } from '@portabletext/types';
+import { getTableColumns } from 'drizzle-orm';
 import { z } from 'zod';
 
-import type { blogPost } from '@/db/blog-schema';
+import { blogPost } from '@/db/blog-schema';
 import type { ImageBlock } from '@/lib/blog-blocks';
 import { postImages } from '@/lib/blog-blocks';
 import {
 	BlogMarkdownError,
 	blocksFromMarkdown,
 } from '@/lib/blog-from-markdown';
+import { PREVIEW_PATH } from '@/lib/blog-preview-path';
 import type { PortableBlock } from '@/lib/llms-full';
 import { portableTextToMarkdown } from '@/lib/llms-full';
 
@@ -19,12 +21,42 @@ export function mayPublish(
 	token = process.env.BLOG_PUBLISH_TOKEN,
 ): boolean {
 	if (!token) return false;
+	return isSame(request.headers.get('authorization') ?? '', `Bearer ${token}`);
+}
+
+function isSame(given: string, secret: string): boolean {
 	const digest = (text: string) => createHash('sha256').update(text).digest();
 	// Hashed first: timingSafeEqual needs both sides to be the same length.
-	return timingSafeEqual(
-		digest(request.headers.get('authorization') ?? ''),
-		digest(`Bearer ${token}`),
-	);
+	return timingSafeEqual(digest(given), digest(secret));
+}
+
+const PREVIEW_MINUTES = 60;
+
+function previewKey(slug: string, until: number, token: string): string {
+	return createHmac('sha256', token).update(`${slug} ${until}`).digest('hex');
+}
+
+/** The page that shows a post as it is saved, for an hour, to whoever has the link. */
+export function previewPath(
+	slug: string,
+	token = process.env.BLOG_PUBLISH_TOKEN ?? '',
+): string {
+	const until = Date.now() + PREVIEW_MINUTES * 60_000;
+	return `${PREVIEW_PATH}${slug}?until=${until}&key=${previewKey(slug, until, token)}`;
+}
+
+/**
+ * True for a link from previewPath that is under an hour old. `until` and `key`
+ * come from the address, where a field written twice is an array.
+ */
+export function mayPreview(
+	slug: string,
+	{ until, key }: Record<string, string | string[] | undefined>,
+	token = process.env.BLOG_PUBLISH_TOKEN,
+): boolean {
+	if (!token || typeof key !== 'string') return false;
+	if (!(Number(until) > Date.now())) return false;
+	return isSame(key, previewKey(slug, Number(until), token));
 }
 
 const IMAGE_TYPES: Record<string, string> = {
@@ -171,6 +203,21 @@ export function isSaved(
 /** The names of every stored image a post points to. */
 export function imageNamesOf(post: ReturnType<typeof parsePostInput>) {
 	return postImages(post).map((path) => path.slice('/blog-images/'.length));
+}
+
+/**
+ * A row of blog_post from the JSON in blog_post_version. `kept` is unknown
+ * because the column can hold any shape: a field the row lacks stays undefined.
+ */
+export function postFromVersion(kept: unknown): Stored {
+	const row = kept as Record<string, unknown>;
+	return Object.fromEntries(
+		Object.entries(getTableColumns(blogPost)).map(([field, column]) => {
+			const value = row[column.name];
+			const isDate = column.dataType === 'date' && typeof value === 'string';
+			return [field, isDate ? new Date(value) : value];
+		}),
+	) as Stored;
 }
 
 /** A stored post in the form it is published from, empty fields left out. */

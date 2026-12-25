@@ -1,0 +1,215 @@
+---
+title: "Digistore24 API: Upsells"
+sidebarTitle: "Upsells"
+description: "Digistore24 API reference for Upsells: 5 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createButton
+
+`upsells.createButton`
+
+Create a buy button, whose code you place on a thank-you page.
+
+**Risk:** `write`
+
+```ts
+await corsair.digistore24.api.upsells.createButton({
+	data: { name: 'Autumn sale' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | Upsell buy button properties |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  is_active?: Y | N,
+  base_template?: light | dark,
+  custom_css?: string,
+  not_buy_button_label?: string,
+  preview_product_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  upsell_buy_button_id?: string | number | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAll
+
+`upsells.deleteAll`
+
+Remove every upsell shown after a product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.upsells.deleteAll({ product_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | ID of the product whose upsells should be deleted |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_modified?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`upsells.get`
+
+Get the upsells shown after a product, by position.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.upsells.get({ product_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | ID of the product to get upsells for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `upsells` | `Record<string, number \| string> \| any[] \| null` | No | — |
+| `product_options` | `Record<string, any> \| any[] \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`upsells.replace`
+
+Replace the upsells shown after a product. Positions you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.upsells.replace({
+	product_id: 122343,
+	positions: { 1: 122344 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | The numerical ID of the product |
+| `positions` | `Record<string, string \| number>` | Yes | Product ID per position, as upsells.get returns them |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_modified?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateButton
+
+`upsells.updateButton`
+
+Change a buy button that may already be on your pages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.upsells.updateButton({ upsell_buy_button_id: 1, name: 'Autumn sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upsell_buy_button_id` | `string \| number` | Yes | ID of the upsell buy button widget to update |
+| `name` | `string` | No | Name of the upsell buy button widget |
+| `is_active` | `Y \| N` | No | Y=widget is active, N=widget is inactive |
+| `base_template` | `light \| dark` | No | Base template style for the widget |
+| `custom_css` | `string` | No | Custom CSS for styling the widget |
+| `not_buy_button_label` | `string` | No | Label for the "no thanks" button (supports language suffixes like _de, _en) |
+| `preview_product_id` | `string \| number` | No | Product ID to use for preview |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

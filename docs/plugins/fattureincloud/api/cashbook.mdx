@@ -1,0 +1,444 @@
+---
+title: "Fatture in Cloud API: Cashbook"
+sidebarTitle: "Cashbook"
+description: "Fatture in Cloud API reference for Cashbook: 5 `fattureincloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fatture in Cloud API reference](/plugins/fattureincloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cashbook.create`
+
+Record money in or out in the cashbook. No money moves.
+
+**Risk:** `write`
+
+```ts
+await corsair.fattureincloud.api.cashbook.create({
+	company_id: '12345',
+	body: {
+		data: {
+			date: '2021-08-24',
+			amount_in: 122,
+			payment_account_in: { id: 333 },
+			description: 'Fattura n. 201/2021',
+			entity_name: 'Rossi S.r.l.',
+			kind: 'issued_document',
+			document: { id: 54321 },
+			type: 'in',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    date?: string | null,
+    description?: string | null,
+    kind?: cashbook | issued_document | received_document | tax | receipt | ts_pay,
+    type?: in | out | null,
+    entity_name?: string | null,
+    document?: {
+      id?: number | string | null,
+      type?: string | null,
+      path?: string | null
+    } | null,
+    amount_in?: number | null,
+    payment_account_in?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: standard | bank,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null,
+    amount_out?: number | null,
+    payment_account_out?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: standard | bank,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  description?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  entity_name?: string | null,
+  document?: {
+    id?: number | string | null,
+    type?: string | null,
+    path?: string | null
+  } | null,
+  amount_in?: number | string | null,
+  payment_account_in?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  amount_out?: number | string | null,
+  payment_account_out?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cashbook.delete`
+
+Delete a cashbook entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.cashbook.delete({ company_id: '12345', document_id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`cashbook.get`
+
+Read one cashbook entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.cashbook.get({ company_id: '12345', document_id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `fields` | `string` | No | — |
+| `fieldset` | `basic \| detailed \| fic_view` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  description?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  entity_name?: string | null,
+  document?: {
+    id?: number | string | null,
+    type?: string | null,
+    path?: string | null
+  } | null,
+  amount_in?: number | string | null,
+  payment_account_in?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  amount_out?: number | string | null,
+  payment_account_out?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cashbook.list`
+
+List money in and out between two dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.cashbook.list({ company_id: '12345', date_from: '2026-01-15', date_to: '2026-01-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `date_from` | `string` | Yes | — |
+| `date_to` | `string` | Yes | — |
+| `year` | `number` | No | — |
+| `type` | `all \| in \| out` | No | — |
+| `payment_account_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  description?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  entity_name?: string | null,
+  document?: {
+    id?: number | string | null,
+    type?: string | null,
+    path?: string | null
+  } | null,
+  amount_in?: number | string | null,
+  payment_account_in?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  amount_out?: number | string | null,
+  payment_account_out?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`cashbook.update`
+
+Edit a cashbook entry. Read it first and send the whole record: Fatture in Cloud does not say what happens to fields you leave out.
+
+**Risk:** `write`
+
+```ts
+await corsair.fattureincloud.api.cashbook.update({
+	company_id: '12345',
+	document_id: 'a1b2c3',
+	body: {
+		data: {
+			date: '2021-08-24',
+			amount_in: 122,
+			payment_account_in: { id: 333 },
+			description: 'Fattura n. 201/2021',
+			entity_name: 'Rossi S.r.l.',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    date?: string | null,
+    description?: string | null,
+    kind?: cashbook | issued_document | received_document | tax | receipt | ts_pay,
+    type?: in | out | null,
+    entity_name?: string | null,
+    document?: {
+      id?: number | string | null,
+      type?: string | null,
+      path?: string | null
+    } | null,
+    amount_in?: number | null,
+    payment_account_in?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: standard | bank,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null,
+    amount_out?: number | null,
+    payment_account_out?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: standard | bank,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  description?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  entity_name?: string | null,
+  document?: {
+    id?: number | string | null,
+    type?: string | null,
+    path?: string | null
+  } | null,
+  amount_in?: number | string | null,
+  payment_account_in?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  amount_out?: number | string | null,
+  payment_account_out?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

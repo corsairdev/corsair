@@ -1,0 +1,206 @@
+---
+title: "Fatture in Cloud API: E Invoices"
+sidebarTitle: "E Invoices"
+description: "Fatture in Cloud API reference for E Invoices: 4 `fattureincloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fatture in Cloud API reference](/plugins/fattureincloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRejectionReason
+
+`eInvoices.getRejectionReason`
+
+Read why the Italian tax authority (SDI) rejected an e-invoice, and how to fix it.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.eInvoices.getRejectionReason({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  ei_status?: string | null,
+  solution?: string | null,
+  code?: string | null,
+  date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getXml
+
+`eInvoices.getXml`
+
+Download the XML of an e-invoice as a file. Set include_attachment to keep the attached files inside it.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.eInvoices.getXml({ company_id: 12345, document_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `include_attachment` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## send
+
+`eInvoices.send`
+
+Send an e-invoice to the Italian tax authority (SDI). It cannot be taken back. Check it with eInvoices.verifyXml first, or set dry_run to test without sending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.eInvoices.send({
+	company_id: '12345',
+	document_id: 1,
+	body: {
+		data: { withholding_tax_causal: 'causale' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    cassa_type?: string | null,
+    withholding_tax_causal?: string | null
+  } | null,
+  options?: {
+    dry_run?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyXml
+
+`eInvoices.verifyXml`
+
+Check that the XML of an e-invoice is complete and valid before you send it.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.eInvoices.verifyXml({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
