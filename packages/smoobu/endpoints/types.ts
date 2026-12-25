@@ -289,7 +289,8 @@ export const smoobuEndpointInputSchemas = {
 				.describe('Language of the guest, such as en, de or es'),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'bookings.setPrice': z
@@ -312,7 +313,8 @@ export const smoobuEndpointInputSchemas = {
 				.describe('1 when the deposit is paid, 0 when it is open'),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'bookings.cancel': z.strictObject({

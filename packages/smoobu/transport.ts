@@ -65,7 +65,12 @@ const WORDS: Record<number, string> = {
 function retryAfter({ headers }: Response) {
 	const header = headers.get('Retry-After');
 	const at = Number(headers.get('X-RateLimit-Retry-After') || undefined);
-	const ms = header ? Number(header) * 1000 : at * 1000 - Date.now();
+	const seconds = Number(header ?? undefined);
+	const ms = !header
+		? at * 1000 - Date.now()
+		: Number.isFinite(seconds)
+			? seconds * 1000
+			: Date.parse(header) - Date.now();
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
@@ -323,6 +328,8 @@ export async function run(
 	const text = bytes.toString('utf8');
 	if (route.reply === 'text') {
 		checked(parse(text));
+		if (!text.trim())
+			throw new Error(`Smoobu ${id}: the answer is empty.${warning}`);
 		return text;
 	}
 	if (route.empty && !text.trim()) return null;

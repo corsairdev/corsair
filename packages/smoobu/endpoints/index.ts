@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import { send } from '../client';
 import type { SmoobuContext } from '../index';
@@ -25,6 +26,25 @@ const reason = (issue: z.core.$ZodIssue | undefined) =>
 		? `there is no field ${issue.keys.map(field).join(', ')}`
 		: (issue?.message ?? 'not accepted');
 
+// Corsair renews a refused sign-in for reads. A refused change did nothing, so it is sent once more here.
+async function authorized(
+	ctx: SmoobuContext & { _refreshAuth?: () => Promise<string> },
+	id: Id,
+	args: Parameters<typeof send>[2],
+) {
+	try {
+		return await send(ctx.key, id, args);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError && error.status === 401) ||
+			!ctx._refreshAuth ||
+			routes[id].riskLevel === 'read'
+		)
+			throw error;
+		return send(await ctx._refreshAuth(), id, args);
+	}
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<SmoobuContext, Input<K>, Output<K>> {
@@ -36,8 +56,13 @@ function operation<K extends Id>(
 				`Invalid Smoobu ${id} input at ${place(issue, 'request')}: ${reason(issue)}`,
 			);
 		}
-		// Every input schema is an object. The transport reads only the keys the route names.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		// Every input schema is an object. An argument given as undefined counts as left out.
+		const given = Object.fromEntries(
+			Object.entries(input.data as Record<string, unknown>).filter(
+				([, value]) => value !== undefined,
+			),
+		);
+		const raw = await authorized(ctx, id, given);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
 		// Nothing has to come back from this change, so any readable answer that reports no error means that it is done.

@@ -181,9 +181,13 @@ test('refuses what Smoobu would misread, before anything is sent', async () => {
 	await expect(api.bookings.list({ from: '2027-02-30' })).rejects.toThrow(
 		'from',
 	);
-	await expect(api.bookings.update({ reservationId: 1 })).rejects.toThrow(
-		'at least one value',
-	);
+	for (const nothing of [{}, { notice: undefined }])
+		await expect(
+			api.bookings.update({ reservationId: 1, ...nothing }),
+		).rejects.toThrow('at least one value');
+	await expect(
+		api.bookings.setPrice({ reservationId: 1, price: undefined }),
+	).rejects.toThrow('at least one value');
 	await expect(
 		api.rates.update({
 			apartments: [1],
@@ -210,4 +214,19 @@ test('refuses what Smoobu would misread, before anything is sent', async () => {
 		api.webhooks.update({ id: 1, webhookUrl: 'https://example.org/[set]' }),
 	).rejects.toThrow('stands for a value');
 	expect(mock).not.toHaveBeenCalled();
+});
+
+test('reads a wait that is given as a date', async () => {
+	mock.mockResolvedValueOnce(
+		new Response(null, {
+			status: 429,
+			headers: { 'Retry-After': new Date(Date.now() + 30_000).toUTCString() },
+		}),
+	);
+	const error = await api.bookings.cancel({ reservationId: 1 }).then(
+		() => undefined,
+		(e: { retryAfter?: number }) => e,
+	);
+	expect(error?.retryAfter).toBeGreaterThan(27_000);
+	expect(error?.retryAfter).toBeLessThanOrEqual(30_000);
 });

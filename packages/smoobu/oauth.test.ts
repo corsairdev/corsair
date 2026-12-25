@@ -120,3 +120,60 @@ it.each(['managed', 'oauth_2'] as const)(
 		await expect(build({ authType: 'api_key' })).rejects.toThrow();
 	},
 );
+
+describe('a refused token', () => {
+	// Set up anew for each test, because the other tests restore it.
+	let mock: jest.SpiedFunction<typeof fetch>;
+	const refused = () => new Response(null, { status: 401 });
+	beforeEach(() => {
+		mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('offline'));
+	});
+	const run = (id: 'first' | 'second', renew?: () => Promise<string>) => {
+		const { endpoints } = smoobu({ authType: 'oauth_2' });
+		// Only what the endpoint reads from its context.
+		const ctx = {
+			key: JSON.stringify({ token: 'old' }),
+			_refreshAuth: renew,
+		} as never;
+		return id === 'second'
+			? endpoints!.messages.sendToGuest(ctx, {
+					reservationId: 1,
+					messageBody: 'Hello',
+				})
+			: endpoints!.bookings.cancel(ctx, { reservationId: 1 });
+	};
+	it('is renewed once, and only the refused change is sent again', async () => {
+		for (const id of ['first', 'second'] as const) {
+			const renew = jest.fn(async () => JSON.stringify({ token: 'new' }));
+			mock
+				.mockReset()
+				.mockResolvedValueOnce(refused())
+				.mockResolvedValueOnce(
+					Response.json(id === 'first' ? { success: true } : { status: 201 }),
+				);
+			await expect(run(id, renew)).resolves.toBeDefined();
+			expect(renew).toHaveBeenCalledTimes(1);
+			const [first, second] = mock.mock.calls;
+			expect(second![0]).toEqual(first![0]);
+			expect(second![1]?.body).toBe(first![1]?.body);
+			expect(new Headers(second![1]?.headers).get('Authorization')).toBe(
+				'Bearer new',
+			);
+		}
+	});
+	it('stays refused after one renewal, and other failures are not repeated', async () => {
+		const renew = jest.fn(async () => JSON.stringify({ token: 'new' }));
+		mock.mockReset().mockImplementation(async () => refused());
+		await expect(run('first', renew)).rejects.toMatchObject({ status: 401 });
+		expect(mock).toHaveBeenCalledTimes(2);
+		expect(renew).toHaveBeenCalledTimes(1);
+		for (const status of [403, 422, 503]) {
+			mock.mockReset().mockResolvedValue(new Response(null, { status }));
+			await expect(run('first', renew)).rejects.toMatchObject({ status });
+			expect(mock).toHaveBeenCalledTimes(1);
+		}
+		expect(renew).toHaveBeenCalledTimes(1);
+	});
+});
