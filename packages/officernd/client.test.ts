@@ -23,6 +23,7 @@ const connect = (orgSlug = 'my-space') =>
 			}),
 		],
 	}).officernd.api;
+// Each test answers in the shape of its own operation, or in a wrong one, so no single type fits.
 const reply = (body: unknown, status = 200) =>
 	mock.mockResolvedValueOnce(Response.json(body, { status }));
 const token = (value = 'granted') =>

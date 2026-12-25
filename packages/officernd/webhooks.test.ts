@@ -167,8 +167,14 @@ describe('setup', () => {
 	};
 	let hooks: Hook[];
 	let sent: string[];
+	/** The ids that OfficeRnD gives, one after the other. */
+	let names: string[];
+	/** OfficeRnD shows no secret. */
+	let silent: boolean;
 	beforeEach(() => {
 		sent = [];
+		names = ['new'];
+		silent = false;
 		mock.mockReset().mockImplementation(async (address, init) => {
 			const url = new URL(String(address));
 			if (url.hostname === 'identity.officernd.com')
@@ -189,8 +195,10 @@ describe('setup', () => {
 			else if (init?.method === 'PUT')
 				Object.assign(own!, JSON.parse(String(init.body)));
 			else {
-				const made = { _id: 'new', ...JSON.parse(String(init?.body)) };
-				hooks.push({ ...made, secret: 'made' });
+				const _id = names.shift()!;
+				const made = { _id, ...JSON.parse(String(init?.body)) };
+				// Each webhook has a secret of its own.
+				hooks.push(silent ? made : { ...made, secret: `made ${_id}` });
 				return Response.json(made, { status: 201 });
 			}
 			return Response.json(own);
@@ -213,21 +221,101 @@ describe('setup', () => {
 		];
 		expect(await subscribe()).toEqual({
 			vendorId: `new ${target}`,
-			secret: 'made',
+			secret: 'made new',
 		});
-		expect(sent).toEqual(['GET', 'GET', 'POST', 'GET new', 'DELETE old']);
+		expect(sent).toEqual([
+			'GET',
+			'GET',
+			'POST',
+			'GET new',
+			// Finds what a setup on another server made in the meantime.
+			'GET',
+			'GET',
+			'GET',
+			'DELETE old',
+		]);
 		expect(hooks.map(({ _id }) => _id)).toEqual(['a', 'new']);
 		expect(hooks[1]!.eventTypes).toHaveLength(39);
 		// Setup runs again, and later the webhook was switched off.
 		sent = [];
 		expect(await subscribe()).toEqual({
 			vendorId: `new ${target}`,
-			secret: 'made',
+			secret: 'made new',
 		});
 		hooks[1]!.isEnabled = false;
 		await subscribe();
 		expect(sent).toEqual(['GET', 'GET', 'GET', 'GET', 'PUT new']);
 		expect(hooks[1]!.isEnabled).toBe(true);
+	});
+	test('two setups in one process leave one webhook', async () => {
+		hooks = [];
+		const both = await Promise.all([subscribe(), subscribe()]);
+		expect(both[0]).toEqual(both[1]);
+		expect(hooks).toHaveLength(1);
+		expect(sent.filter((call) => call === 'POST')).toHaveLength(1);
+	});
+	test.each([
+		['new', 'aaa'],
+		['new', 'zzz'],
+	])('two setups on two servers leave one webhook (%s, %s)', async (...ids) => {
+		hooks = [];
+		names = [...ids];
+		// Each server has its own copy of the plugin, so they can't wait for each other.
+		const servers: (typeof contract)[] = [];
+		while (servers.length < 2)
+			await jest.isolateModulesAsync(async () => {
+				const copy = await import('./index');
+				servers.push(copy.officernd(options).webhookContract!);
+			});
+		// Nobody goes on before both have looked, nor before both have made one.
+		const vendor = mock.getMockImplementation()!;
+		const both = () => {
+			let open = () => {};
+			const opened = new Promise<void>((resolve) => {
+				open = resolve;
+			});
+			let waiting = 2;
+			return () => {
+				if (--waiting === 0) open();
+				return opened;
+			};
+		};
+		const looked = both();
+		const made = both();
+		let looks = 0;
+		mock.mockImplementation(async (address, init) => {
+			const before = sent.length;
+			const answering = vendor(address, init);
+			const call = sent[before];
+			const answer = await answering;
+			if (call === 'GET' && ++looks <= 2) await looked();
+			if (call === 'POST') await made();
+			return answer;
+		});
+		const results = await Promise.all(
+			servers.map((server) =>
+				server.subscribe!(ctx, {
+					target,
+					secret: 'from Hub',
+					resource: '',
+				} as never),
+			),
+		);
+		expect(sent.filter((call) => call === 'POST')).toHaveLength(2);
+		expect(hooks).toHaveLength(1);
+		const [kept] = hooks;
+		expect(results).toEqual(
+			Array(2).fill({
+				vendorId: `${kept!._id} ${target}`,
+				secret: kept!.secret,
+			}),
+		);
+	});
+	test('takes a webhook without a secret away again', async () => {
+		hooks = [];
+		silent = true;
+		await expect(subscribe()).rejects.toThrow('no signing secret');
+		expect(hooks).toEqual([]);
 	});
 	test('removes only the webhook at its own address', async () => {
 		hooks = [

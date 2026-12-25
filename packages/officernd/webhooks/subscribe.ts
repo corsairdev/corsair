@@ -6,6 +6,7 @@ import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { request } from '../client';
+import { inTurn } from './turns';
 
 type Context = { key: string };
 const hook = z.looseObject({
@@ -68,51 +69,70 @@ async function remove(ctx: Context, webhookId: string) {
 /** The saved id holds the address too: after new credentials the organization can be another one. */
 const pack = (id: string, target: string) => `${id} ${target}`;
 
-export const subscriber = (events: string[]) => ({
-	async subscribe(
-		ctx: Context,
-		{ target }: WebhookSubscribeRequest,
-	): Promise<WebhookSubscription> {
-		const found = await at(ctx, target);
-		// OfficeRnD makes the secret and shows it again, so a webhook with the right events can be kept.
-		let ours = found.find(
+/** The one to keep: OfficeRnD makes the secret and shows it again, so one with the right events can stay. Setups that run at the same moment agree on it, whatever the order of the list. */
+const best = (hooks: Hook[], events: string[]) =>
+	hooks
+		.filter(
 			({ eventTypes, secret }) =>
 				secret &&
 				eventTypes?.length === events.length &&
 				events.every((event) => eventTypes.includes(event)),
-		);
-		if (ours && ours.isEnabled === false)
-			await call(ctx, 'webhooks.update', {
-				webhookId: ours._id,
-				isEnabled: true,
-			});
-		if (!ours) {
-			const made = hook.parse(
-				await call(ctx, 'webhooks.create', {
-					url: target,
-					eventTypes: events,
-					description: 'Corsair events',
-					isEnabled: true,
-				}),
-			);
-			// The answer to a new webhook may come without the secret.
-			ours = made.secret
-				? made
-				: hook.parse(await call(ctx, 'webhooks.get', { webhookId: made._id }));
-		}
-		const { _id: id, secret } = ours;
-		if (!secret)
-			throw new Error('OfficeRnD Flex gave no signing secret for the webhook.');
-		// The new one works, so the others at this address can go. One that stays is removed next time.
-		await Promise.allSettled(
-			found.filter(({ _id }) => _id !== id).map(({ _id }) => remove(ctx, _id)),
-		);
-		return { vendorId: pack(id, target), secret };
-	},
+		)
+		.sort((a, b) => (a._id < b._id ? -1 : 1))[0];
+
+/** Makes a webhook and returns it with its secret. */
+async function create(ctx: Context, target: string, eventTypes: string[]) {
+	const made = hook.parse(
+		await call(ctx, 'webhooks.create', {
+			url: target,
+			eventTypes,
+			description: 'Corsair events',
+			isEnabled: true,
+		}),
+	);
+	if (made.secret) return made;
+	// The answer to a new webhook may come without the secret.
+	const shown = hook.parse(
+		await call(ctx, 'webhooks.get', { webhookId: made._id }),
+	);
+	if (shown.secret) return shown;
+	await remove(ctx, made._id);
+	throw new Error('OfficeRnD Flex gave no signing secret for the webhook.');
+}
+
+/** Leaves one webhook at the address, switched on and with these events. */
+async function keepOne(ctx: Context, target: string, events: string[]) {
+	let found = await at(ctx, target);
+	let ours = best(found, events);
+	if (!ours) {
+		const made = await create(ctx, target, events);
+		// A setup on another server can have made one too since the look above.
+		found = await at(ctx, target);
+		const others = found.filter(({ _id }) => _id !== made._id);
+		ours = best([...others, { ...made, eventTypes: events }], events)!;
+	}
+	const { _id: id, secret, isEnabled } = ours;
+	if (isEnabled === false)
+		await call(ctx, 'webhooks.update', { webhookId: id, isEnabled: true });
+	// This one works, so the others at this address can go. One that stays is removed next time.
+	await Promise.allSettled(
+		found.filter(({ _id }) => _id !== id).map(({ _id }) => remove(ctx, _id)),
+	);
+	return { vendorId: pack(id, target), secret: secret! };
+}
+
+export const subscriber = (events: string[]) => ({
+	subscribe: (
+		ctx: Context,
+		{ target }: WebhookSubscribeRequest,
+	): Promise<WebhookSubscription> =>
+		inTurn(target, () => keepOne(ctx, target, events)),
 	async unsubscribe(ctx: Context, { vendorId }: { vendorId: string }) {
 		const [saved, target] = vendorId.split(' ');
 		if (!saved || !target) return;
-		for (const { _id } of await at(ctx, target))
-			if (_id === saved) await remove(ctx, saved);
+		await inTurn(target, async () => {
+			for (const { _id } of await at(ctx, target))
+				if (_id === saved) await remove(ctx, saved);
+		});
 	},
 });

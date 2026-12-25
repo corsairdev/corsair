@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import { slug } from './slug';
+import type { Token } from './tokens';
+import { tokenStore } from './tokens';
 import type { Problem, Route } from './transport';
 import { retryAfter, run } from './transport';
 
@@ -17,11 +19,8 @@ const granted = z.object({
 	access_token: z.string().regex(/^[!-~]+$/),
 	expires_in: z.number().positive().catch(3600),
 });
-type Token = { value: string; until: number };
-/** A sign-in, and its token once it has come. */
-type SignIn = { token: Promise<Token>; ready?: Token };
-/** One sign-in for each application and scope. Calls that need the same one wait for the same request. */
-const tokens = new Map<string, SignIn>();
+/** One sign-in for each application and scope. */
+const tokens = tokenStore(500);
 
 const failure = (id: string, status: number, words: string, wait?: number) =>
 	new ApiError(
@@ -55,7 +54,7 @@ async function signIn(id: Id, account: Account, scope: string): Promise<Token> {
 			`OfficeRnD Flex ${id}: the sign-in server did not answer. Nothing was changed.`,
 		);
 	});
-	// The sign-in server can answer anything.
+	// The sign-in server can answer anything, so nothing is known about the shape yet.
 	const body: unknown = await response.json().catch(() => undefined);
 	if (!response.ok) {
 		if (response.status === 429 || response.status >= 500)
@@ -89,31 +88,8 @@ const place = ({ clientId, clientSecret }: Account, scope: string) =>
 		.update(JSON.stringify([clientId, clientSecret, scope]))
 		.digest('hex');
 
-async function tokenFor(id: Id, account: Account, scope: string) {
-	const key = place(account, scope);
-	const kept = tokens.get(key);
-	// A sign-in that is under way counts for every call that waits for it, however short its token lasts.
-	if (kept && (!kept.ready || kept.ready.until > Date.now()))
-		return (await kept.token).value;
-	// Nothing waits between the look above and the new entry, so only one call signs in.
-	const next: SignIn = { token: signIn(id, account, scope) };
-	tokens.set(key, next);
-	next.token.then(
-		(token) => {
-			next.ready = token;
-		},
-		() => {
-			if (tokens.get(key) === next) tokens.delete(key);
-		},
-	);
-	return (await next.token).value;
-}
-
-/** Forgets a refused token, unless another call has replaced it already. */
-function forget(account: Account, scope: string, value: string) {
-	const key = place(account, scope);
-	if (tokens.get(key)?.ready?.value === value) tokens.delete(key);
-}
+const tokenFor = (id: Id, account: Account, scope: string) =>
+	tokens.get(place(account, scope), () => signIn(id, account, scope));
 
 // The body of a failed reply can be anything. Its message can hold customer data, so it is not repeated.
 function problem(status: number, body: unknown): Problem {
@@ -169,7 +145,7 @@ export async function request(resolved: string, id: Id, args: Loose) {
 	} catch (error) {
 		if (!(error instanceof ApiError) || error.status !== 401) throw error;
 		// A refused token ran nothing, so the call is sent once more with a new one.
-		forget(account, scope, token);
+		tokens.forget(place(account, scope), token);
 		return call(await tokenFor(id, account, scope));
 	}
 }
