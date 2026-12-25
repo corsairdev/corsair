@@ -111,9 +111,26 @@ it('refuses hidden parts in an address, not stars in a message', async () => {
 	mock.mockResolvedValueOnce(Response.json({ keyword: 'JOIN' }));
 	await api.keywords.update({ keyword: 'JOIN', joinMessage });
 	expect(mock).toHaveBeenCalledTimes(1);
+	// A link in a text for customers is theirs to read, and saves as it is.
+	const link = 'https://example.com/menu?lang=en';
+	for (const text of [link, 'https://example.com/***']) {
+		const keyword = { keyword: 'JOIN', joinMessage: text };
+		mock.mockResolvedValueOnce(
+			Response.json({ id: 7, ...keyword, forwardUrl: link }),
+		);
+		expect(await api.keywords.get({ keyword: 'JOIN' })).toEqual({
+			id: 7,
+			...keyword,
+			forwardUrl: 'https://example.com/menu?lang=***',
+		});
+		mock.mockResolvedValueOnce(Response.json({}));
+		await api.keywords.update(keyword);
+	}
+	expect(mock).toHaveBeenCalledTimes(5);
+	mock.mockClear();
 	const forwardUrl = 'https://example.com/a?token=***';
 	await expect(
 		api.keywords.update({ keyword: 'JOIN', forwardUrl }),
 	).rejects.toThrow('whole address');
-	expect(mock).toHaveBeenCalledTimes(1);
+	expect(mock).not.toHaveBeenCalled();
 });
