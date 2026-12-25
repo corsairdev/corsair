@@ -1,0 +1,113 @@
+---
+title: "Matrix API: Tags"
+sidebarTitle: "Tags"
+description: "Matrix API reference for Tags: 3 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`tags.list`
+
+List your tags on a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.tags.list({ userId: '@alice:example.com', roomId: '!636q39766251:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+Record<string, {
+  order?: number | null
+} | null>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`tags.remove`
+
+Take your tag off a room.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.tags.remove({ userId: '@alice:example.com', roomId: '!636q39766251:example.com', tag: 'u.work' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `tag` | `string` | Yes | Name of the tag: m.favourite, m.lowpriority or your own as u.name |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## set
+
+`tags.set`
+
+Tag a room for yourself, for example m.favourite.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.tags.set({
+	userId: '@alice:example.com',
+	roomId: '!636q39766251:example.com',
+	tag: 'm.favourite',
+	order: 0.25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `tag` | `string` | Yes | Name of the tag: m.favourite, m.lowpriority or your own as u.name |
+| `order` | `number` | No | Place among rooms with this tag, from 0 to 1. Lower comes first. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

@@ -1,0 +1,2223 @@
+---
+title: "Manus API reference"
+sidebarTitle: "API"
+description: "API reference for the Manus plugin in Corsair: every `manus.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getUser
+
+`account.getUser`
+
+Get the Manus user this connection belongs to. A standard Open App gets only the user id.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.account.getUser({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `avatar_url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Agents
+
+### get
+
+`agents.get`
+
+Get one agent with its nickname, description and main task.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.agents.get({ agent_id: 'agent_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| number` | Yes | The unique identifier of the agent to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  nickname?: string | number | null,
+  about?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`agents.list`
+
+List the custom agents of this account. The task_id of an agent is its lasting conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.agents.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  nickname?: string | number | null,
+  about?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`agents.update`
+
+Change the nickname or description of an agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.manus.api.agents.update({ agent_id: 'agent_8fK2', nickname: 'Researcher' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| number` | Yes | The unique identifier of the agent to update. |
+| `nickname` | `string` | No | New display name for the agent. |
+| `about` | `string` | No | New description or bio for the agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  nickname?: string | number | null,
+  about?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Artifacts
+
+### list
+
+`artifacts.list`
+
+List what tasks have made, such as documents, slides, images and websites, newest first. Pass next_cursor back as cursor for the next page, with the same filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.artifacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum artifacts per page. Default 20, maximum 100. A page can be short or empty while has_more is true. |
+| `cursor` | `string` | No | Opaque next_cursor from the previous page. Omit for the first page. - Keep the user, credential scope, filters, and limit unchanged. - Continue until has_more is false. - Cursors expire after 5 minutes idle or 15 minutes total; an expired cursor returns 400 invalid_argument. Restart without a cursor. See Pagination and ordering. |
+| `name` | `string` | No | Search the artifact display name. Results stay ordered by creation time. |
+| `type` | `all \| website \| mobile_app \| game \| documents \| slides \| spreadsheets \| images \| videos \| audio \| others` | No | Filter by Library category. Default all. The ten specific categories are mutually exclusive. See Artifact categories. |
+| `favorite` | `boolean` | No | When true, return only favorited artifacts. Omitted or false applies no favorite filter. |
+| `oauth_client_id` | `string \| number` | No | Return only artifacts from tasks created by this Open App. Mutually exclusive with api_key_id; passing both returns 400 invalid_argument. - API Key or Trusted client: any client ID. - Standard OAuth client: any client ID with manage_all_tasks; always filtered to its own app with create_task, and another ID returns 403 permission_denied. Older artifacts without indexed source metadata may be omitted. See Filters. |
+| `api_key_id` | `string \| number` | No | Return only artifacts from tasks created by this API key. Mutually exclusive with oauth_client_id; passing both returns 400 invalid_argument. - API Key or Trusted client: any key ID. - Standard OAuth client: any key ID with manage_all_tasks; not available with create_task only, which returns 403 permission_denied. Older artifacts without indexed source metadata may be omitted. See Filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  task_title?: string | number | null,
+  filename?: string | number | null,
+  display_name?: string | number | null,
+  type?: string | number | null,
+  file_type?: string | number | null,
+  content_type?: string | number | null,
+  url?: string | number | null,
+  cover_image?: string | number | null,
+  cover_image_status?: string | number | null,
+  favorite?: boolean | number | string | null,
+  updated_at?: number | string | null,
+  platform_type?: number | string | null,
+  logo?: string | number | null,
+  resource_uri?: string | number | null,
+  source?: {
+    kind?: string | number | null,
+    oauth_client_id?: string | number | null,
+    api_key_id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Browsers
+
+### listOnline
+
+`browsers.listOnline`
+
+List the browsers of this user that are online, for a task that asks to use one.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.browsers.listOnline({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client_id?: string | number | null,
+  client_name?: string | number | null,
+  ua?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Connectors
+
+### list
+
+`connectors.list`
+
+List the connectors installed in this account. Their ids go in message.connectors of tasks.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.connectors.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: string | number | null,
+  category?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Devices
+
+### list
+
+`devices.list`
+
+List the cloud computers and desktops that tasks can run on. Pass next_cursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.devices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of devices to return per page. Default: 50, Max: 100. |
+| `cursor` | `string` | No | Pagination cursor from the previous response's next_cursor field. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  device_id?: string | number | null,
+  name?: string | number | null,
+  kind?: string | number | null,
+  state?: string | number | null,
+  folders?: {
+    path?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Delete an uploaded file before its 48 hours are over.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.files.delete({ file_id: 'file_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| number` | Yes | The unique identifier of the file to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Get an uploaded file with its status and a download link that works for 3 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.files.get({ file_id: 'file_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| number` | Yes | The unique identifier of the file to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+| `download_url` | `string \| number \| null` | No | — |
+| `download_expires_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  bytes?: string | number | null,
+  content_type?: string | number | null,
+  expires_at?: string | number | null,
+  error_message?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a file, from content or a public address, to attach to a task or project. Use the file id in tasks.create, tasks.sendMessage, projects.addFile or skills.upload. Manus removes it after 48 hours.
+
+**Risk:** `write`
+
+```ts
+await corsair.manus.api.files.upload({
+	file: { base64: 'SGVsbG8=', filename: 'hello.txt' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | No | Name of the file to upload, including extension (e.g., "report.pdf", "data.csv"). The extension helps determine the file type. |
+| `file` | `string \| object` | Yes | The file, up to 100 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### addFile
+
+`projects.addFile`
+
+Copy an uploaded file into a project, where every task of the project can read it. Upload it first with files.upload.
+
+**Risk:** `write`
+
+```ts
+await corsair.manus.api.projects.addFile({ project_id: 'proj_8fK2', file_id: 'file_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | The unique identifier of the target project. Use projects.list to get project IDs. |
+| `file_id` | `string \| number` | Yes | ID of a file uploaded with files.upload. The file must belong to the authenticated user and have status uploaded. |
+| `filename` | `string` | No | Optional display filename override (1–255 characters). Must include an allowed file extension and cannot contain /, \\, ?, #, or control characters. Defaults to the filename used in files.upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  bytes?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`projects.create`
+
+Create a project. Its instruction applies to every task in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.manus.api.projects.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the project. |
+| `instruction` | `string` | No | Default instruction that will be automatically prepended to all tasks created within this project. Use this to enforce consistent behavior across related tasks (e.g., "Always respond in formal English" or "Focus on financial analysis"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  created_at?: number | string | null,
+  instruction?: string | number | null,
+  connector_ids?: (string | number)[] | null,
+  skill_ids?: (string | number)[] | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Get one project with its instruction, default connectors and default skills.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.projects.get({ project_id: 'proj_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | The unique identifier of the project to retrieve. Use projects.list to get project IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  created_at?: number | string | null,
+  instruction?: string | number | null,
+  connector_ids?: (string | number)[] | null,
+  skill_ids?: (string | number)[] | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List projects with their ids, names and creation times.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  created_at?: number | string | null,
+  instruction?: string | number | null,
+  connector_ids?: (string | number)[] | null,
+  skill_ids?: (string | number)[] | null,
+  updated_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFiles
+
+`projects.listFiles`
+
+List the files of a project, newest first. Pass next_cursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.projects.listFiles({ project_id: 'proj_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | The unique identifier of the project. Use projects.list to get project IDs. |
+| `limit` | `number` | No | Maximum number of files to return per page (1–200, default 20). |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor by a previous projects.listFiles response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  bytes?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeFile
+
+`projects.removeFile`
+
+Delete a file from a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.projects.removeFile({ project_id: 'proj_8fK2', file_id: 'file_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | The unique identifier of the project. |
+| `file_id` | `string \| number` | Yes | The project file ID returned by projects.addFile or projects.listFiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### setDefaults
+
+`projects.setDefaults`
+
+Replace the default connectors or default skills of a project. Each list replaces the whole old list, and an empty one clears it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.projects.setDefaults({
+	project_id: 'proj_8fK2',
+	skill_ids: ['skill_8fK2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | The unique identifier of the project to update. Use projects.list to get project IDs. |
+| `connector_ids` | `(string \| number)[]` | No | Replaces the project's default connectors with this list. Pass [] to remove all default connectors; omit the field to keep them unchanged. Accepts up to 500 connector IDs from connectors.list; duplicates are ignored. Each connector must be installed and authorized in the user's account. |
+| `skill_ids` | `(string \| number)[]` | No | Replaces the project's default skills with this list. Pass [] to remove all default skills; omit the field to keep them unchanged. Accepts up to 50 skill IDs from skills.list; duplicates are ignored. Each skill must be an official skill, a Skill Hub skill, a skill of the user's team, or a skill of this project; other skills, including personal and Open App skills, return 404 not_found. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  created_at?: number | string | null,
+  instruction?: string | number | null,
+  connector_ids?: (string | number)[] | null,
+  skill_ids?: (string | number)[] | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`projects.update`
+
+Change the name or instruction of a project. An empty instruction clears it.
+
+**Risk:** `write`
+
+```ts
+await corsair.manus.api.projects.update({ project_id: 'proj_8fK2', name: 'Market research' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | The unique identifier of the project to update. Use projects.list to get project IDs. |
+| `name` | `string` | No | New display name, 1–255 characters. Cannot be empty or whitespace only. |
+| `instruction` | `string` | No | New default instruction applied to tasks in this project, up to 65,535 UTF-8 bytes. Pass an empty string to clear it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  created_at?: number | string | null,
+  instruction?: string | number | null,
+  connector_ids?: (string | number)[] | null,
+  skill_ids?: (string | number)[] | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Skills
+
+### get
+
+`skills.get`
+
+Get one skill with a link to download its package, which works for 24 hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.skills.get({ skill_id: 'skill_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string \| number` | Yes | Use skills.list to get skill IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill` | `object` | Yes | — |
+| `download_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skill full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  owner_type?: string | number | null,
+  creator_info?: {
+    user_id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="download_info full type">
+
+```text
+{
+  download_url?: string | number | null,
+  filename?: string | number | null,
+  expires_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`skills.list`
+
+List installed skills, or the skill library of the team with scope team. Their ids go in enable_skills or force_skills of a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.skills.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | Only API Keys and trusted OAuth clients can pass project_id; when provided, the response also includes project skills. Standard OAuth clients that pass this parameter receive InvalidArgument (HTTP 400). Use projects.list to get available project IDs. Cannot be combined with scope. |
+| `scope` | `team` | No | Set to team to return the skill library of the user's team instead of the user's available skills: skills created by the team (owner_type team) and official or Skill Hub skills the team has added. Personal, project, and App skills are not included. Any team member can use it; individual users receive permission_denied (HTTP 403). Standard OAuth clients receive InvalidArgument (HTTP 400). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  owner_type?: string | number | null,
+  creator_info?: {
+    user_id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`skills.upload`
+
+Add a skill to this account, the team or a project from an uploaded zip package. With overwrite true it replaces the skill of the same name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.skills.upload({ file_id: 'file_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| number` | Yes | ID of a file uploaded with files.upload. The file must belong to the user, have finished uploading, and be a zip skill package of at most 8 MiB (8,388,608 bytes). The file is not consumed: it still expires on the normal file schedule, and deleting it does not affect the skill. |
+| `scope` | `personal \| team \| project` | No | Where to upload the skill. Values match owner_type in the response. - personal, the user's personal skills. project_id must be omitted. - team, the skill library of the user's team. The user must be a Team Owner, Admin, or Super Admin. project_id must be omitted. - project, the project given by project_id, which is required. |
+| `project_id` | `string \| number` | No | Target project. Required when scope is project; when scope is omitted, setting it uploads the skill to this project instead of the user's personal skills. Must be omitted when scope is personal or team. The user must own the project or be a project member with edit permission. Use projects.list to get project IDs. |
+| `overwrite` | `boolean` | No | When a skill with the same SKILL.md name already exists in the target scope, upload a new version of it instead of returning 409 already_exists. The skill keeps its ID. Uploading a byte-identical package changes nothing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill` | `object` | Yes | — |
+| `created` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skill full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  owner_type?: string | number | null,
+  creator_info?: {
+    user_id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### confirmAction
+
+`tasks.confirmAction`
+
+Approve or answer an action a task is waiting on, such as sending an email or publishing. The agent then carries it out. Take event_id from waiting_for_event_id in the newest status_update of tasks.listMessages, and check what it will do first. Answer plain questions with tasks.sendMessage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.tasks.confirmAction({ task_id: 'aB3dE5fG7hJ9kL1mN3pQ5r', event_id: 'evt_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | The unique identifier of the task with a pending action. Supports the shortcut agent-default-main_task for the IM agent's main task. |
+| `event_id` | `string \| number` | Yes | The waiting_for_event_id value from the status_update event that triggered the confirmation request. This identifies which specific action to confirm. For an Addon interaction card, use addon_interaction.event_id. |
+| `input` | `Record<string, JsonValue>` | No | Optional input data for the pending action. Build it according to status_update.confirm_input_schema. For simple confirmations, input can be omitted. For an Addon interaction card, pass an MCP ElicitResult: &#123; "action": "accept", "content": &#123; ... &#125; &#125; with content matching elicitation.requestedSchema, or &#123; "action": "decline" &#125; / &#123; "action": "cancel" &#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number \| null` | No | — |
+| `confirmed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### create
+
+`tasks.create`
+
+Start a Manus task. The agent works on its own, spends credits, and may act through the connectors it was given. Answers at once with the task_id; follow it with tasks.get and read the result with tasks.listMessages. Set interactive_mode to true to let it ask questions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.tasks.create({
+	message: { content: 'Compare the three largest EV makers and make a one-page PDF' },
+	title: 'EV makers',
+	agent_profile: 'standard',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | The message to start the task with. Contains the prompt text, optional file attachments, and connector/skill configuration. |
+| `website` | `object` | No | Optional. An existing website for the new task to edit: the same as attaching the website in the Manus app. message.content must also contain a non-empty text instruction; a hidden text part also counts. Only web websites owned by the authorized user are accepted; mobile apps and games are not. Only tasks.create has this field: follow-up messages through tasks.sendMessage only need the instruction. |
+| `project_id` | `string \| number` | No | Project ID to associate this task with. The project's instruction will be automatically applied. Use projects.list to get available project IDs. |
+| `locale` | `string` | No | Locale for the task output language (e.g., "en", "zh-CN", "ja"). Defaults to the user's account locale setting. |
+| `interactive_mode` | `boolean` | No | When enabled, the agent may pause and ask follow-up questions if the input is insufficient. When disabled (default), the agent proceeds with best-effort execution without asking. |
+| `hide_in_task_list` | `boolean` | No | When true, the task does not appear in the Manus webapp task list. It remains accessible through the task_url in the response. |
+| `share_visibility` | `private \| team \| public` | No | Who can view the task. - private (default), only the task creator. - team, all team members. - public, anyone with the share_url, without authentication. |
+| `agent_profile` | `string` | No | Agent profile to use for the task. Use the stable values standard (default), lite, max, or flex. For max, you can also choose a thinking level with max-medium, max-high, max-extra, or max-ultra (deepest reasoning, slowest, and highest credit usage); plain max uses the default Max thinking level, currently equivalent to max-extra. |
+| `title` | `string` | No | Custom title for the task. If not provided, a title is generated from the input message. If generation times out, task_title is the placeholder generating title...; fetch tasks.get later for the updated title. |
+| `async_title` | `boolean` | No | When true and title is omitted, the task is created without waiting for title generation. task_title is the placeholder generating title... until the title is ready; fetch tasks.get later for the updated title. Ignored when title is provided. |
+| `structured_output_schema` | `Record<string, JsonValue>` | No | JSON Schema for structured output extraction. When provided, the agent runs normally, then a post-processing step extracts a result conforming to your schema. The schema must follow the Structured Output subset of JSON Schema: all object properties must be listed in required, and additionalProperties must be false. |
+| `clear_connectors` | `boolean` | No | Clears the connector selection for the new task. The task starts without connectors; the project's default connectors and your default connectors are not loaded. Cannot be combined with a non-empty message.connectors. Other task features may still provide tools. |
+| `execution_environment` | `object` | No | Optional. Where the task runs. Omit it to run in a Manus cloud sandbox, as before. To run on one of the user's cloud computers or Manus Desktop devices, set device_id to a device from devices.list. Follow-up messages through tasks.sendMessage keep running in the same environment. Only API Keys and Trusted clients can run tasks on a device. Trusted clients can run tasks on cloud computers only. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  content: (
+    {
+      type: text,
+      text: string,
+      visibility?: visible | hidden
+    } | {
+      type: file,
+      file_id?: string | number,
+      file_url?: string,
+      file_data?: string,
+      filename?: string,
+      mime_type?: string,
+      visibility?: visible
+    } | {
+      type: voice,
+      file_id?: string | number,
+      file_url?: string,
+      file_data?: string,
+      filename?: string,
+      mime_type?: string,
+      visibility?: visible
+    }
+  )[] | string,
+  connectors?: string[],
+  enable_skills?: string[],
+  force_skills?: string[],
+  task_references?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="website full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="execution_environment full type">
+
+```text
+{
+  kind?: device | sandbox,
+  device_id?: string | number,
+  working_directory?: string,
+  worktree?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | — |
+| `task_title` | `string \| number \| null` | No | — |
+| `task_url` | `string \| number \| null` | No | — |
+| `share_url` | `string \| number \| null` | No | — |
+| `share_visibility` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`tasks.delete`
+
+Delete a task for good. Stop it first if it is running.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.manus.api.tasks.delete({ task_id: 'aB3dE5fG7hJ9kL1mN3pQ5r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | The unique identifier of the task to delete. Agent-related tasks cannot be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### get
+
+`tasks.get`
+
+Get one task with its status and credits used. running: still working. waiting: needs an answer or an approval. stopped: read the result with tasks.listMessages.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.tasks.get({ task_id: 'aB3dE5fG7hJ9kL1mN3pQ5r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | The unique identifier of the task to retrieve. Supports the shortcut agent-default-main_task for the IM agent's main task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  task_type?: string | number | null,
+  share_visibility?: string | number | null,
+  title?: string | number | null,
+  credit_usage?: number | string | null,
+  task_url?: string | number | null,
+  created_by_api_key?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  agent_profile?: string | number | null,
+  has_running_background_jobs?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  deleted_at?: number | string | null,
+  owner?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  project_id?: string | number | null,
+  last_activity_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tasks.list`
+
+List tasks, newest first. Only tasks this account created are listed, unless sort is last_activity, which also shows shared ones and opens the filters by owner, status and keyword. Pass next_cursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.tasks.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of tasks to return per page. Default: 20, Max: 100. |
+| `cursor` | `string` | No | Pagination cursor from the previous response's next_cursor field. Omit for the first page. |
+| `order` | `asc \| desc` | No | Sort direction by creation time. "desc" (default) returns newest first, "asc" returns oldest first. With sort=last_activity, only desc is supported. |
+| `scope` | `all \| agent_subtask \| project \| standard` | No | Filter by task type. - all (default), all tasks. - standard, regular tasks. - project, tasks in a project. Requires project_id. - agent_subtask, subtasks created by an agent. Requires agent_id. |
+| `agent_id` | `string \| number` | No | Filter tasks by agent. Required when scope="agent_subtask". Supports the shortcut agent-default for the IM agent. Use agents.list to get available agent IDs. |
+| `project_id` | `string \| number` | No | Filter tasks by project. Required when scope="project". Use projects.list to get available project IDs. |
+| `oauth_client_id` | `string \| number` | No | Return only tasks created by this Open App. Mutually exclusive with api_key_id; passing both returns invalid_argument. Unknown IDs return an empty list. - API Key or Trusted client: any client ID. - Standard OAuth client: any client ID with manage_all_tasks; its own client ID only with create_task, and another ID returns permission_denied. |
+| `api_key_id` | `string \| number` | No | Return only tasks created by this API key. Mutually exclusive with oauth_client_id; passing both returns invalid_argument. Unknown IDs return an empty list. - API Key or Trusted client: any key ID. - Standard OAuth client: any key ID with manage_all_tasks; not available with create_task only, which returns permission_denied. |
+| `include_deleted` | `boolean` | No | Include deleted tasks in the results. Default: false. When true, deleted tasks are returned in the same order and pages as other tasks, with status: "deleted" and deleted_at. All other filters and the same task visibility rules still apply. A deleted task contains only id, status, created_at, updated_at, deleted_at, task_type, and task_url. |
+| `is_archived` | `boolean` | No | Filter by archive state. true returns only archived tasks; false returns only tasks that are not archived. With sort=last_activity, omitting it returns only tasks that are not archived, like the Manus task list; with sort=created_at (the default), omitting it returns both. With include_deleted=true, deleted tasks are filtered by their archive state before deletion. |
+| `sort` | `created_at \| last_activity` | No | Sort order and visibility scope. - created_at (default), only tasks created by the caller, ordered by creation time. - last_activity, every task the caller's user can see in Manus (own, shared with them, and colleagues' tasks in full-access Projects), newest activity first. Only order=desc is supported, and agent_subtask scope, oauth_client_id, api_key_id and include_deleted are not supported. |
+| `owner_ids` | `(string \| number)[]` | No | Only tasks started by these user IDs (the owner.id of a task). Requires sort=last_activity. |
+| `owned_only` | `boolean` | No | true returns only tasks started by the caller's user. Cannot be combined with keyword. Requires sort=last_activity. |
+| `participant_id` | `string \| number` | No | Only tasks this user takes part in. Requires sort=last_activity. |
+| `keyword` | `string` | No | Search task titles and content, like the search box in Manus; with scope=project, only titles are searched. Cannot be combined with owned_only. Without scope=project this is a global search that only combines with is_archived; adding owner_ids, participant_id, status, is_favorite, is_shared or scope=standard returns an invalid-argument error. Requires sort=last_activity. |
+| `status` | `(waiting \| running \| stopped \| error)[]` | No | Only tasks in these states. waiting also includes tasks that were just created. Requires sort=last_activity. |
+| `is_favorite` | `boolean` | No | true returns only the caller's favorite tasks. Requires sort=last_activity. |
+| `is_shared` | `boolean` | No | true returns only shared tasks. Requires sort=last_activity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  task_type?: string | number | null,
+  share_visibility?: string | number | null,
+  title?: string | number | null,
+  credit_usage?: number | string | null,
+  task_url?: string | number | null,
+  created_by_api_key?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  agent_profile?: string | number | null,
+  has_running_background_jobs?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  deleted_at?: number | string | null,
+  owner?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  project_id?: string | number | null,
+  last_activity_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMessages
+
+`tasks.listMessages`
+
+Read what was said and made in a task: messages, attachments, status changes, questions and structured results. Set order to desc for the newest first. Pass next_cursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.tasks.listMessages({ task_id: 'aB3dE5fG7hJ9kL1mN3pQ5r', order: 'desc', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | The unique identifier of the task to list messages for. Supports the shortcut agent-default-main_task for the IM agent's main task. |
+| `limit` | `number` | No | Number of messages to return per page. Default: 50, Range: 1-200. |
+| `cursor` | `string` | No | Pagination cursor from the previous response's next_cursor field. Omit for the first page. |
+| `start_event_id` | `string \| number` | No | Start at this event, inclusive. Use a value from messages[].id. Cannot be combined with cursor. The response may still include next_cursor for following pages. If the ID appears only in verbose=true responses, use verbose=true or the event is not found. |
+| `order` | `asc \| desc` | No | Sort direction by timestamp. - desc (default): newest first. - asc: oldest first. |
+| `verbose` | `boolean` | No | Include detailed events. - false (default), user_message, assistant_message, error_message, status_update, and user_stop only. - true, also tool_used (tools the agent invoked), plan_update (plan snapshots), new_plan_step (step additions), and explanation (agent reasoning). |
+| `slides_format` | `html \| pptx` | No | Format of slides attachments in the response. - html (default), raw HTML slides. - pptx, slides converted to PowerPoint. |
+| `markdown_format` | `markdown \| pdf \| docx` | No | Format of Markdown attachments in assistant_message.attachments. An attachment is treated as Markdown when its filename ends in .md or .markdown, or its content_type contains markdown. - markdown (default), the original Markdown file. - pdf, Markdown converted to PDF. - docx, Markdown converted to Word. Only url changes: filename, content_type, file_uid, and version_uid still describe the source Markdown file. |
+| `include_cover` | `boolean` | No | Include cover images for assistant_message.attachments. - false (default), attachments carry no cover fields. - true, each attachment carries cover_image_status, and cover_image when the cover is ready. Both are omitted when the cover lookup fails for a response. Covers exist for Manus Slides (first slide), PDF (first page), and spreadsheets xls, xlsx, csv, ods (first sheet). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number \| null` | No | — |
+| `messages` | `object[]` | Yes | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  timestamp?: number | string | null,
+  user_message?: {
+    content?: string | number | null,
+    message_type?: string | number | null,
+    attachments?: {
+      type?: string | number | null,
+      filename?: string | number | null,
+      url?: string | number | null,
+      path?: string | number | null,
+      content_type?: string | number | null,
+      file_uid?: string | number | null,
+      version_uid?: string | number | null,
+      cover_image?: string | number | null,
+      cover_image_status?: string | number | null
+    }[] | null,
+    hidden_content?: (string | number)[] | null,
+    sender?: {
+      user_id?: string | number | null,
+      name?: string | number | null,
+      avatar_url?: string | number | null
+    } | null,
+    source_task?: {
+      task_id?: string | number | null,
+      title?: string | number | null,
+      agent_id?: string | number | null
+    } | null
+  } | null,
+  assistant_message?: {
+    content?: string | number | null,
+    attachments?: {
+      type?: string | number | null,
+      filename?: string | number | null,
+      url?: string | number | null,
+      path?: string | number | null,
+      content_type?: string | number | null,
+      file_uid?: string | number | null,
+      version_uid?: string | number | null,
+      cover_image?: string | number | null,
+      cover_image_status?: string | number | null
+    }[] | null,
+    question_expectation?: {
+      options?: (string | number)[] | null,
+      selection_mode?: string | number | null,
+      response_method?: string | number | null
+    } | null,
+    delivery_kind?: string | number | null
+  } | null,
+  error_message?: {
+    error_type?: string | number | null,
+    content?: string | number | null
+  } | null,
+  status_update?: {
+    agent_status?: string | number | null,
+    status_detail?: {
+      waiting_for_event_id?: string | number | null,
+      waiting_for_event_type?: string | number | null,
+      waiting_description?: string | number | null,
+      confirm_input_schema?: Record<string, JsonValue> | null
+    } | null,
+    brief?: string | number | null,
+    description?: string | number | null
+  } | null,
+  tool_used?: {
+    tool?: string | number | null,
+    action_id?: string | number | null,
+    status?: string | number | null,
+    brief?: string | number | null,
+    description?: string | number | null,
+    message?: {
+      action?: string | number | null,
+      param?: string | number | null
+    } | null,
+    params?: Record<string, JsonValue> | null,
+    result?: Record<string, JsonValue> | null
+  } | null,
+  addon_interaction?: {
+    event_id?: string | number | null,
+    card_id?: string | number | null,
+    kind?: string | number | null,
+    card_type?: string | number | null,
+    addon?: {
+      id?: string | number | null,
+      display_name?: string | number | null
+    } | null,
+    title?: string | number | null,
+    elicitation?: Record<string, JsonValue> | null,
+    info?: {
+      message?: string | number | null,
+      links?: {
+        id?: string | number | null,
+        label?: string | number | null,
+        url?: string | number | null
+      }[] | null,
+      data?: Record<string, JsonValue> | null
+    } | null,
+    sensitive?: boolean | number | string | null,
+    display?: {
+      media?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        url?: string | number | null,
+        alt?: string | number | null,
+        width?: number | string | null,
+        height?: number | string | null
+      }[] | null,
+      option_media?: Record<string, JsonValue> | null
+    } | null,
+    expires_at?: string | number | null,
+    expiry_action?: string | number | null
+  } | null,
+  plan_update?: {
+    steps?: {
+      status?: string | number | null,
+      title?: string | number | null,
+      started_at?: number | string | null,
+      end_at?: number | string | null
+    }[] | null
+  } | null,
+  new_plan_step?: {
+    step_id?: string | number | null,
+    title?: string | number | null
+  } | null,
+  explanation?: {
+    content?: string | number | null
+  } | null,
+  structured_output_result?: {
+    success?: boolean | number | string | null,
+    value?: Record<string, JsonValue> | null,
+    error?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendMessage
+
+`tasks.sendMessage`
+
+Send a follow-up or an answer to a task. It starts the agent again and spends credits. By default it interrupts what the agent is doing; set delivery_mode to steer or queue to avoid that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.tasks.sendMessage({
+	task_id: 'aB3dE5fG7hJ9kL1mN3pQ5r',
+	message: { content: 'Use 2026 sales numbers' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | The unique identifier of the task to send the message to. Supports the shortcut agent-default-main_task for the IM agent's main task. |
+| `message` | `object` | Yes | The follow-up message. Supports the same content formats as tasks.create (plain text or multi-part with files). A non-empty message.connectors replaces the task's connector selection; omitting it or passing an empty array keeps the task's current selection. To clear the selection, use the top-level clear_connectors field. |
+| `agent_profile` | `string` | No | Agent profile override for this turn and subsequent turns. Use the stable values standard, lite, max, or flex, or a Max thinking level: max-medium, max-high, max-extra, or max-ultra. The thinking level also applies to subsequent turns; plain max keeps the level the task already uses; a task that has never selected a level uses the default, currently equivalent to max-extra. |
+| `structured_output_schema` | `Record<string, JsonValue>` | No | JSON Schema for structured output extraction, armed for the next time this task finishes (stop_reason: finish). - A new schema replaces any previous one. - Omitted: the current schema state is unchanged; an armed schema is not cleared. |
+| `clear_connectors` | `boolean` | No | Clears the task's connector selection for this and subsequent turns. Cannot be combined with a non-empty message.connectors. Other task features may still provide tools. |
+| `delivery_mode` | `interrupt \| steer \| queue` | No | How the message reaches the task while it is running. - interrupt, stops the current turn and starts a new turn with this message. - steer, keeps the current turn running and hands this message to the agent at its next step, for example a progress report or an approval relayed from another task. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  content: (
+    {
+      type: text,
+      text: string,
+      visibility?: visible | hidden
+    } | {
+      type: file,
+      file_id?: string | number,
+      file_url?: string,
+      file_data?: string,
+      filename?: string,
+      mime_type?: string,
+      visibility?: visible
+    } | {
+      type: voice,
+      file_id?: string | number,
+      file_url?: string,
+      file_data?: string,
+      filename?: string,
+      mime_type?: string,
+      visibility?: visible
+    }
+  )[] | string,
+  connectors?: string[],
+  enable_skills?: string[],
+  force_skills?: string[],
+  task_references?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | — |
+| `delivery_mode` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### setVisibility
+
+`tasks.setVisibility`
+
+Set who can see a task: only its creator, the team, or anyone with the link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.tasks.setVisibility({ task_id: 'aB3dE5fG7hJ9kL1mN3pQ5r', share_visibility: 'team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | The unique identifier of the task to update. Supports the shortcut agent-default-main_task for the IM agent's main task. |
+| `share_visibility` | `private \| team \| public` | Yes | Controls who can view the task. "private", only the task creator can view. "team", all team members can view. "public", anyone with the share_url can view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | — |
+| `task_title` | `string \| number \| null` | No | — |
+| `task_url` | `string \| number \| null` | No | — |
+| `share_url` | `string \| number \| null` | No | — |
+| `share_visibility` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### stop
+
+`tasks.stop`
+
+Stop a running task. tasks.sendMessage can start it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.tasks.stop({ task_id: 'aB3dE5fG7hJ9kL1mN3pQ5r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | The unique identifier of the running task to stop. Supports the shortcut agent-default-main_task for the IM agent's main task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### update
+
+`tasks.update`
+
+Rename a task, archive it, or show or hide it in the task list.
+
+**Risk:** `write`
+
+```ts
+await corsair.manus.api.tasks.update({ task_id: 'aB3dE5fG7hJ9kL1mN3pQ5r', title: 'EV makers 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | The unique identifier of the task to update. Supports the shortcut agent-default-main_task for the IM agent's main task. |
+| `title` | `string` | No | New title for the task. Replaces the auto-generated title. |
+| `enable_visible_in_task_list` | `boolean` | No | When true, the task appears in the Manus webapp task list. When false, hides the task from the list (still accessible via direct URL). |
+| `is_archived` | `boolean` | No | Set true to archive the task or false to unarchive it. This is the same archive state as in the Manus webapp, where archived tasks move from the task list to the archived tasks list. Only the task owner can change it. Agent main tasks and agent subtasks cannot be archived and return invalid_argument. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | — |
+| `task_title` | `string \| number \| null` | No | — |
+| `task_url` | `string \| number \| null` | No | — |
+| `share_url` | `string \| number \| null` | No | — |
+| `share_visibility` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Usage
+
+### getCredits
+
+`usage.getCredits`
+
+Get the credits left, by kind, and when they are refreshed.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.usage.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_credits` | `number \| string` | Yes | — |
+| `free_credits` | `number \| string \| null` | No | — |
+| `periodic_credits` | `number \| string \| null` | No | — |
+| `addon_credits` | `number \| string \| null` | No | — |
+| `pro_monthly_credits` | `number \| string \| null` | No | — |
+| `event_credits` | `number \| string \| null` | No | — |
+| `refresh_credits` | `number \| string \| null` | No | — |
+| `max_refresh_credits` | `number \| string \| null` | No | — |
+| `next_refresh_time` | `string \| number \| null` | No | — |
+| `refresh_interval` | `string \| number \| null` | No | — |
+| `current_period_end` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`usage.list`
+
+List credit changes for each task, newest first. Pass next_cursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.usage.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of records to return per page. Default: 20, Max: 100. |
+| `cursor` | `string` | No | Pagination cursor from the previous response's next_cursor field. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | number | null,
+  title?: string | number | null,
+  credits?: number | string | null,
+  created_at?: number | string | null,
+  type?: string | number | null,
+  collaborate_infos?: {
+    user_id?: string | number | null,
+    user_name?: string | number | null,
+    credits?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTeamDays
+
+`usage.listTeamDays`
+
+List the credits a team used on each day of a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.usage.listTeamDays({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `number` | No | Filter start time as a Unix timestamp in seconds. |
+| `end_date` | `number` | No | Filter end time as a Unix timestamp in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: number | string | null,
+  credits?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTeamMembers
+
+`usage.listTeamMembers`
+
+List tasks and credits used by each team member in a period. Members see only themselves. Pass next_cursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.usage.listTeamMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of records to return per page. Default: 20, Max: 100. |
+| `cursor` | `string` | No | Pagination cursor from the previous response's next_cursor field. Omit for the first page. |
+| `start_date` | `number` | No | Filter start time as a Unix timestamp in seconds. |
+| `end_date` | `number` | No | Filter end time as a Unix timestamp in seconds. |
+| `sort_by` | `task_count \| credits` | No | Field to sort by. Default: task_count. |
+| `is_asc` | `boolean` | No | Sort in ascending order. Default: false (descending). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | number | null,
+  user_name?: string | number | null,
+  email?: string | number | null,
+  task_count?: number | string | null,
+  credits?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Send task events to an HTTPS address. Manus sends it a test request first, which must get status 200.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.webhooks.create({ url: 'https://example.org/hooks/manus' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The HTTPS endpoint URL that will receive POST webhook notifications. Must be publicly accessible and return a 2xx status code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  status?: string | number | null,
+  created_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Stop sending task events to an address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.webhooks.delete({ webhook_id: 'wh_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | The unique identifier of the webhook to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### getPublicKey
+
+`webhooks.getPublicKey`
+
+Get the public key that checks the signature of webhook deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.webhooks.getPublicKey({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_key` | `string \| number` | Yes | — |
+| `algorithm` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List the webhooks of this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  status?: string | number | null,
+  created_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Websites
+
+### getStatus
+
+`websites.getStatus`
+
+Get a website Manus built: whether it is live, its addresses, who can see it and a screenshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.websites.getStatus({ website_id: 'web_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | No | Session UID. Mutually exclusive with website_id: exactly one must be provided. The session must contain exactly one website. |
+| `website_id` | `string \| number` | No | Unique website ID. Mutually exclusive with task_id: exactly one must be provided. Obtain from the response of websites.getStatus or websites.publish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `publish_status` | `string \| number \| null` | No | — |
+| `site_urls` | `(string \| number)[] \| null` | No | — |
+| `version_id` | `string \| number \| null` | No | — |
+| `screenshot_url` | `string \| number \| null` | No | — |
+| `status_updated_at` | `number \| string \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `auto_publish` | `boolean \| number \| string \| null` | No | — |
+| `preview_url` | `string \| number \| null` | No | — |
+| `sandbox_status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### listCheckpoints
+
+`websites.listCheckpoints`
+
+List the saved versions of a website, newest first, and which one is live.
+
+**Risk:** `read`
+
+```ts
+await corsair.manus.api.websites.listCheckpoints({ website_id: 'web_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | No | Session UID. Mutually exclusive with website_id: exactly one must be provided. The session must contain exactly one website. |
+| `website_id` | `string \| number` | No | Unique website ID. Mutually exclusive with task_id: exactly one must be provided. Obtain from the response of websites.getStatus or websites.publish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `published_version_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  version_id?: string | number | null,
+  message?: string | number | null,
+  status?: string | number | null,
+  created_at?: number | string | null,
+  screenshot_url?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`websites.publish`
+
+Put the newest version of a website online. It is open to everyone unless you set visibility. Follow it with websites.getStatus until publish_status is published or failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.websites.publish({ website_id: 'web_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | No | Session UID. Mutually exclusive with website_id: exactly one must be provided. |
+| `website_id` | `string \| number` | No | Unique website ID. Mutually exclusive with task_id: exactly one must be provided. |
+| `visibility` | `public \| team \| private` | No | Who can access the published site. Replaces the site's current visibility. - public (default), anyone. An empty string also means public. - team, current team members only. Requires a team account. - private, owner and invited collaborators only. Sites may cap the maximum allowed visibility; requests above the cap return 403 permission_denied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `version_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`websites.update`
+
+Change the title of a website, who can see it, or whether new versions go online by themselves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.manus.api.websites.update({ website_id: 'web_8fK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | No | Session UID. Mutually exclusive with website_id: exactly one must be provided. |
+| `website_id` | `string \| number` | No | Unique website ID. Mutually exclusive with task_id: exactly one must be provided. |
+| `title` | `string` | No | New title for the website. Omit to leave unchanged; an empty string is invalid. |
+| `visibility` | `public \| team \| private` | No | New visibility. Omit to leave unchanged; an empty string is invalid. - public, anyone. - team, current team members only. Requires a team account. - private, owner and invited collaborators only. The same visibility caps as websites.publish apply. |
+| `auto_publish` | `boolean` | No | Optional. Enable or disable automatic publishing for new checkpoints. Automatic publishing preserves the website's current visibility. Omit to leave unchanged; changing this setting does not publish existing checkpoints or cancel an in-flight deployment. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
