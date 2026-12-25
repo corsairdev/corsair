@@ -56,6 +56,16 @@ it('refuses another type and an http link before any request', async () => {
 	).rejects.toThrow();
 	expect(spy).not.toHaveBeenCalled();
 });
+it.each([' 99', '099', -99, 'home'])(
+	'refuses folder %j before any request',
+	async (folder_id) => {
+		const spy = mock();
+		await expect(
+			upload(ctx, { file: file('notes.md'), folder_id }),
+		).rejects.toThrow('input at folder_id.');
+		expect(spy).not.toHaveBeenCalled();
+	},
+);
 it('says to check when the upload may have worked', async () => {
 	mock()
 		.mockResolvedValueOnce(Response.json({ title: 'x' }))

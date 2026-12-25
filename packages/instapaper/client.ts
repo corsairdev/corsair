@@ -101,7 +101,7 @@ const hints: [RegExp, string][] = [
 	[/already has a (folder|tag)/i, 'That name is already in use'],
 	[/Highlight already exists/i, 'That passage is highlighted already'],
 ];
-const hint = (value: unknown) =>
+const hint = (value: Unchecked) =>
 	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
 
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
@@ -313,7 +313,8 @@ export async function refusePublicFolder(
 	id: string,
 	folder: Unchecked,
 ) {
-	if (folder === undefined || !/^\d+$/.test(String(folder))) return;
+	// The input schemas let through digits, archive and home, and nothing else.
+	if (folder === undefined || folder === 'archive' || folder === 'home') return;
 	const reply = await send(
 		credential,
 		'folders.list',

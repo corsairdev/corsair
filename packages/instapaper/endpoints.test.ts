@@ -226,6 +226,56 @@ it.each(['bookmarks.publish'] as const)('%s needs approval', (id) => {
 });
 it.each<[string, Json, string]>([
 	[
+		'bookmarks.save',
+		{ body: { url: 'https://example.com/a', folder_id: ' 99' } },
+		'body.folder_id',
+	],
+	[
+		'bookmarks.savePrivate',
+		{ body: { private_source: 'a', content: 'b', folder_id: ' 99' } },
+		'body.folder_id',
+	],
+	[
+		'bookmarks.save',
+		{ body: { url: 'https://example.com/a', folder_id: '099' } },
+		'body.folder_id',
+	],
+	[
+		'bookmarks.savePrivate',
+		{ body: { private_source: 'a', content: 'b', folder_id: '099' } },
+		'body.folder_id',
+	],
+	[
+		'bookmarks.save',
+		{ body: { url: 'https://example.com/a', folder_id: -99 } },
+		'body.folder_id',
+	],
+	[
+		'bookmarks.savePrivate',
+		{ body: { private_source: 'a', content: 'b', folder_id: -99 } },
+		'body.folder_id',
+	],
+	[
+		'bookmarks.save',
+		{ body: { url: 'https://example.com/a', folder_id: 'liked' } },
+		'body.folder_id',
+	],
+	[
+		'bookmarks.savePrivate',
+		{ body: { private_source: 'a', content: 'b', folder_id: 'liked' } },
+		'body.folder_id',
+	],
+	[
+		'bookmarks.move',
+		{ bookmark_id: 1, body: { section: ' 99' } },
+		'body.section',
+	],
+	[
+		'bookmarks.move',
+		{ bookmark_id: 1, body: { section: 'Archive' } },
+		'body.section',
+	],
+	[
 		'bookmarks.publish',
 		{ bookmark_id: 1, body: { section: 'archive' } },
 		'body.section',

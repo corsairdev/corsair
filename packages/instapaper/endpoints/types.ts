@@ -13,6 +13,11 @@ const segment = identifier.refine(
 const numeric = z.union([z.number(), z.string()]);
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
 const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+// Digits only, so that the check and the request can't read it in two ways.
+export const folderId = z.union([
+	z.number().int().positive(),
+	z.string().regex(/^[1-9]\d*$/),
+]);
 const stamp = z.number().int().min(1);
 const tagName = z.string().trim().min(1);
 const tag = z.looseObject({
@@ -100,7 +105,7 @@ const placed = {
 			'Instapaper looks the title up when you leave it out, which is slower.',
 		),
 	description: z.string().optional(),
-	folder_id: identifier
+	folder_id: folderId
 		.optional()
 		.describe('Save it in this folder. A public folder is refused.'),
 	archived: z.boolean().optional().describe('Save it straight to the archive.'),
@@ -118,7 +123,7 @@ export const instapaperEndpointInputSchemas = {
 				.enum(['home', 'archive', 'liked', 'folder', 'tag'])
 				.optional()
 				.describe('home by default. A folder_id or tag picks its own section.'),
-			folder_id: identifier.optional(),
+			folder_id: folderId.optional(),
 			tag: z.string().min(1).optional().describe('The name of the tag.'),
 			limit: z
 				.number()
@@ -209,7 +214,7 @@ export const instapaperEndpointInputSchemas = {
 		body: z.strictObject({
 			section: z
 				.string()
-				.regex(/^(archive|home|\d+)$/)
+				.regex(/^(archive|home|[1-9]\d*)$/)
 				.describe('archive, home, or the id of a folder as text.'),
 		}),
 	}),
@@ -218,7 +223,7 @@ export const instapaperEndpointInputSchemas = {
 		body: z.strictObject({
 			section: z
 				.string()
-				.regex(/^\d+$/)
+				.regex(/^[1-9]\d*$/)
 				.describe('The id of the folder as text.'),
 		}),
 	}),
@@ -276,14 +281,14 @@ export const instapaperEndpointInputSchemas = {
 			order: z
 				.array(
 					z.strictObject({
-						folder_id: identifier,
+						folder_id: folderId,
 						position: z.number().int().min(1),
 					}),
 				)
 				.min(1),
 		}),
 	}),
-	'folders.delete': z.strictObject({ folder_id: segment }),
+	'folders.delete': z.strictObject({ folder_id: folderId }),
 	'tags.list': z.strictObject({}),
 	'tags.create': z.strictObject({ body: z.strictObject({ name: tagName }) }),
 	'tags.rename': z.strictObject({

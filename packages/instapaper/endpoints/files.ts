@@ -4,13 +4,12 @@ import { z } from 'zod';
 import { refusePublicFolder, send, withReconnect } from '../client';
 import type { InstapaperContext } from '../index';
 import type { Route } from './routes';
-import { instapaperEndpointOutputSchemas as outputs } from './types';
+import { folderId, instapaperEndpointOutputSchemas as outputs } from './types';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const input = z.strictObject({
 	file: FileInputSchema,
-	folder_id: z
-		.union([z.number().int(), z.string().regex(/^\d+$/)])
+	folder_id: folderId
 		.optional()
 		.describe('Save it in this folder. A public folder is refused.'),
 	archived: z
