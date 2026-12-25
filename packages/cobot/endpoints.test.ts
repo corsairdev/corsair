@@ -117,12 +117,35 @@ it('refuses a malformed token before a request and never repeats it', async () =
 });
 it('keeps path values inside their segment', async () => {
 	const spy = mock();
-	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
-	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', ''])
-		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
-			field,
-		);
+	const bad = [
+		...['', '.', '..', '%2e%2e', '%252e%252e', '%2E.', 'a/b', '../a', 'a\\b'],
+		...['a%2Fb', 'a%252Fb', 'a%5Cb', 'a?b=1', 'a#b', ' ', 'a\tb', 'a\nb', ' a'],
+	];
+	const paths: [string, Json, string][] = [
+		...cases.map((c): [string, Json, string] => [
+			c.id,
+			c.args,
+			byId[c.id]!.path,
+		]),
+		// These have a file of their own.
+		...([
+			[
+				'invoices.downloadPdf',
+				{ invoice_id: '411f2702c500049ef4dc94229517631b' },
+				'/invoices/{invoice_id}.pdf',
+			],
+		] as [string, Json, string][]),
+	];
+	let checked = 0;
+	for (const [id, args, path] of paths)
+		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
+			for (const value of bad) {
+				checked++;
+				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
+					'input at ' + field,
+				);
+			}
+	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
 it('names an unknown field without sending it', async () => {
@@ -242,6 +265,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'bookings.updateText',
 	'events.create',
 	'visitorBookings.updateNotes',
 	'bookings.create',

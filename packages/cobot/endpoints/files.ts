@@ -47,7 +47,9 @@ export const downloadPdf: CorsairEndpoint<
 	);
 	if (!Buffer.isBuffer(bytes) || bytes.subarray(0, 5).toString() !== '%PDF-')
 		throw new Error('Cobot ' + name + ' did not return a PDF.');
-	return toFileOutput(bytes, 'application/pdf', {
-		filename: 'invoice-' + parsed.data.invoice_id + '.pdf',
-	});
+	return FileOutputSchema.parse(
+		toFileOutput(bytes, 'application/pdf', {
+			filename: 'invoice-' + parsed.data.invoice_id + '.pdf',
+		}),
+	);
 };

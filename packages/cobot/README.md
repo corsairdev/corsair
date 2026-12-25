@@ -29,7 +29,7 @@ pnpm add @corsair-dev/cobot
 | `bookings.previewSeriesChange` | `cobot.api.bookings.previewSeriesChange` | `read` | Work out what changing a booking and all that follow it in the series would do to times, prices and conflicts. Nothing is saved. |
 | `bookings.update` | `cobot.api.bookings.update` | `destructive` | Change the time, resource, price or attendees of a booking. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off. |
 | `bookings.updateSeries` | `cobot.api.bookings.updateSeries` | `destructive` | Change a booking and all that follow it in the series. What you send goes to every one of them. Cobot emails the attendees when the time changes, unless the space has turned that off. It runs in the background, and skips a booking that is in the way of another one. A new recurrence cancels this booking and all that follow and makes new ones, so skipped ones are lost. Look at bookings.previewSeriesChange first. |
-| `bookings.updateText` | `cobot.api.bookings.updateText` | `write` | Change the title, link or comments of a booking. The message to attendees that is saved with the booking is removed. |
+| `bookings.updateText` | `cobot.api.bookings.updateText` | `destructive` | Change the title, link or comments of a booking. Cobot then removes the message to attendees that is saved with the booking: bookings.get shows it. |
 | `calendarBlockers.get` | `cobot.api.calendarBlockers.get` | `read` | Read one time a space is closed for bookings. |
 | `calendarBlockers.list` | `cobot.api.calendarBlockers.list` | `read` | List the times a space is closed for bookings. |
 | `charges.create` | `cobot.api.charges.create` | `destructive` | Charge a member or a team, such as for coffee. Cobot puts it on an invoice for them. The price is before tax, and a negative one is a credit. |
@@ -45,7 +45,7 @@ pnpm add @corsair-dev/cobot
 | `dropInPasses.list` | `cobot.api.dropInPasses.list` | `read` | List the drop-in passes that are valid in a period. |
 | `dropInPassTemplates.get` | `cobot.api.dropInPassTemplates.get` | `read` | Read one kind of drop-in pass that visitors can buy. |
 | `dropInPassTemplates.getAvailability` | `cobot.api.dropInPassTemplates.getAvailability` | `read` | Read on which days a drop-in pass can still be bought. |
-| `eventAttendances.create` | `cobot.api.eventAttendances.create` | `destructive` | Sign up for an event as the member you are signed in as. If it has a price, the member is charged. Cobot emails a confirmation, unless the space has turned that off. |
+| `eventAttendances.create` | `cobot.api.eventAttendances.create` | `destructive` | Sign up for an event as the member you are signed in as. If it has a price, the member is charged. Cobot always emails a confirmation. |
 | `eventAttendances.delete` | `cobot.api.eventAttendances.delete` | `destructive` | Take back a sign-up for an event. A paid ticket is refunded if the rules of the space allow it. |
 | `eventAttendances.get` | `cobot.api.eventAttendances.get` | `read` | Read one sign-up for an event. |
 | `eventAttendances.list` | `cobot.api.eventAttendances.list` | `read` | List who signed up for an event. |
@@ -59,7 +59,7 @@ pnpm add @corsair-dev/cobot
 | `events.get` | `cobot.api.events.get` | `read` | Read one event. |
 | `events.list` | `cobot.api.events.list` | `read` | List the events of a space in a period, published ones or drafts. |
 | `events.listTags` | `cobot.api.events.listTags` | `read` | List the tags used for events. |
-| `events.publish` | `cobot.api.events.publish` | `destructive` | Publish an event, so that members can see it and sign up. If the event has a message with the published trigger, or the space emails about new events, every active member gets an email. Look at eventMessages.list first. |
+| `events.publish` | `cobot.api.events.publish` | `destructive` | Publish an event, so that members can see it and sign up. If the event is set to email all members when it is published, or has a message with the published trigger, Cobot emails every active member who has not unsubscribed from these emails. Look at eventMessages.list first. |
 | `events.unpublish` | `cobot.api.events.unpublish` | `destructive` | Turn a published event back into a draft. Members no longer see it. |
 | `events.update` | `cobot.api.events.update` | `destructive` | Change an event. If it is published, members and visitors see the change at once, and Cobot emails everyone who signed up when the date, time or place changes. That email cannot be turned off. |
 | `invoices.charge` | `cobot.api.invoices.charge` | `destructive` | Charge the saved payment methods for these invoices, in the background. |

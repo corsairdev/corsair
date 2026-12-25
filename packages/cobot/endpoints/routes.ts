@@ -215,9 +215,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/bookings/{booking_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the title, link or comments of a booking. The message to attendees that is saved with the booking is removed.',
+			'Change the title, link or comments of a booking. Cobot then removes the message to attendees that is saved with the booking: bookings.get shows it.',
 		lists: 'csv',
 		jsonapi: { type: 'bookings', id: 'booking_id' },
 	},
@@ -693,7 +693,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Publish an event, so that members can see it and sign up. If the event has a message with the published trigger, or the space emails about new events, every active member gets an email. Look at eventMessages.list first.',
+			'Publish an event, so that members can see it and sign up. If the event is set to email all members when it is published, or has a message with the published trigger, Cobot emails every active member who has not unsubscribed from these emails. Look at eventMessages.list first.',
 		lists: 'csv',
 	},
 	'events.unpublish': {
@@ -738,7 +738,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Sign up for an event as the member you are signed in as. If it has a price, the member is charged. Cobot emails a confirmation, unless the space has turned that off.',
+			'Sign up for an event as the member you are signed in as. If it has a price, the member is charged. Cobot always emails a confirmation.',
 		lists: 'csv',
 		jsonapi: {
 			type: 'eventAttendances',

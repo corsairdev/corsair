@@ -7,10 +7,11 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
+// One part of a path. Anything that could lead to another route is refused, also
+// when it is encoded already. The client encodes the rest once.
 const segment = identifier.refine(
 	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
+		!/^\.{1,2}$/.test(String(v)) && !/[\\/%?#\s\x00-\x1f\x7f]/.test(String(v)),
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
@@ -28,7 +29,9 @@ const day = z
 	.refine(exists, 'Use a date that exists');
 const moment = z
 	.string()
-	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)$/)
+	.regex(
+		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)$/,
+	)
 	.refine(
 		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
 		'Use a date that exists',
@@ -1847,7 +1850,10 @@ export const cobotEndpointInputSchemas = {
 					),
 				comments: z.string().nullable().optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'bookings.update': z.strictObject({
 		booking_id: key,
@@ -1904,7 +1910,10 @@ export const cobotEndpointInputSchemas = {
 					),
 				resource_id: key.optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field')
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			)
 			.refine(inOrder, endFirst),
 	}),
 	'bookings.delete': z.strictObject({ booking_id: key }),
@@ -2018,7 +2027,10 @@ export const cobotEndpointInputSchemas = {
 					),
 				recurrence: inRecurrence.optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field')
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			)
 			.refine(inOrder, endFirst),
 	}),
 	'bookings.deleteSeries': z.strictObject({ booking_id: key }),
@@ -2355,7 +2367,10 @@ export const cobotEndpointInputSchemas = {
 						'A pricing object, containing all pricing information to create/update a resource.',
 					),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'members.list': z.strictObject({
 		space_id: key,
@@ -2498,7 +2513,10 @@ export const cobotEndpointInputSchemas = {
 				company: z.string().optional(),
 				pronouns: z.string().optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'plans.list': z.strictObject({
 		space_id: key,
@@ -2795,7 +2813,10 @@ export const cobotEndpointInputSchemas = {
 				costCenter: inCostCenter.nullable().optional(),
 				revenueAccount: inRevenueAccount.nullable().optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field')
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			)
 			.refine(inOrder, endFirst),
 	}),
 	'events.publish': z.strictObject({ event_id: key }),
@@ -2894,7 +2915,10 @@ export const cobotEndpointInputSchemas = {
 						'A custom, plain-text message added to the auto-generated email.',
 					),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'eventMessages.delete': z.strictObject({ event_message_id: key }),
 	'visitorBookings.list': z.strictObject({
@@ -2949,7 +2973,10 @@ export const cobotEndpointInputSchemas = {
 				title: z.string().nullable().optional(),
 				adminComments: z.string().nullable().optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'visitorBookings.update': z.strictObject({
 		external_booking_id: key,
@@ -2965,7 +2992,10 @@ export const cobotEndpointInputSchemas = {
 					),
 				numberOfVisitors: z.number().int().min(1).optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field')
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			)
 			.refine(inOrder, endFirst),
 	}),
 	'visitorBookings.cancel': z.strictObject({ external_booking_id: key }),
