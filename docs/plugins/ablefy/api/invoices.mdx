@@ -1,0 +1,193 @@
+---
+title: "ablefy API: Invoices"
+sidebarTitle: "Invoices"
+description: "ablefy API reference for Invoices: 2 `ablefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ablefy API reference](/plugins/ablefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`invoices.get`
+
+Get one invoice with its lines and the invoices issued for it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.invoices.get({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Invoice id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    number?: string | number | null,
+    state?: string | number | null,
+    form?: string | number | null,
+    order_id?: string | number | null,
+    parent_invoice_id?: JsonValue | null,
+    product_id?: string | number | null,
+    product_name?: string | number | null,
+    payer_name?: string | number | null,
+    payer_email?: string | number | null,
+    payer_vat_no?: JsonValue | null,
+    currency?: string | number | null,
+    amount_gross?: string | number | null,
+    vat_amount?: string | number | null,
+    vat_rate?: string | number | null,
+    deadline?: string | number | null,
+    issued_at?: string | number | null,
+    created_at?: string | number | null,
+    child_invoice_ids?: JsonValue[] | null,
+    line_items?: {
+      name?: string | number | null,
+      net?: number | string | null,
+      gross?: number | string | null,
+      vat_amount?: number | string | null,
+      vat_rate?: number | string | null,
+      discount?: number | string | null,
+      additional_fee?: number | string | null,
+      performance_period?: JsonValue | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List issued invoices, newest first. Reversals and corrected invoices are in the list too, unless you ask for form regular.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issued_at_gt` | `string \| string` | No | Issued after. A date or a time |
+| `issued_at_gte` | `string \| string` | No | Issued at or after. A date or a time |
+| `issued_at_lt` | `string \| string` | No | Issued before. A date or a time |
+| `issued_at_lte` | `string \| string` | No | Issued at or before. A date or a time |
+| `created_at_gt` | `string \| string` | No | Created after. A date or a time |
+| `created_at_gte` | `string \| string` | No | Created at or after. A date or a time |
+| `created_at_lt` | `string \| string` | No | Created before. A date or a time |
+| `created_at_lte` | `string \| string` | No | Created at or before. A date or a time |
+| `updated_at_gt` | `string \| string` | No | Last changed after. A date or a time |
+| `updated_at_gte` | `string \| string` | No | Last changed at or after. A date or a time |
+| `updated_at_lt` | `string \| string` | No | Last changed before. A date or a time |
+| `updated_at_lte` | `string \| string` | No | Last changed at or before. A date or a time |
+| `deadline_gt` | `string \| string` | No | Due after. A date or a time |
+| `deadline_gte` | `string \| string` | No | Due at or after. A date or a time |
+| `deadline_lt` | `string \| string` | No | Due before. A date or a time |
+| `deadline_lte` | `string \| string` | No | Due at or before. A date or a time |
+| `order_id` | `string \| number` | No | Order id |
+| `number` | `string` | No | Exact invoice number |
+| `product_id` | `string \| number` | No | Main product of the order |
+| `payer_email` | `string` | No | Email of the account of the customer today, the whole address |
+| `currency` | `string` | No | Currency code |
+| `state` | `(unpaid \| paid \| canceled \| non_payable)[]` | No | States to include |
+| `form` | `(regular \| reversal \| corrected)[]` | No | Kinds to include |
+| `extra_fields` | `(child_invoice_ids \| line_items)[]` | No | Fields to add to each invoice of the list |
+| `sort` | `number \| -number \| deadline \| -deadline \| issued_at \| -issued_at \| created_at \| -created_at \| updated_at \| -updated_at` | No | A minus sign puts the highest or newest first. The default is -issued_at |
+| `page` | `number` | No | Page to return, from 1 |
+| `page_size` | `number` | No | Records on a page, at most 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    number?: string | number | null,
+    state?: string | number | null,
+    form?: string | number | null,
+    order_id?: string | number | null,
+    parent_invoice_id?: JsonValue | null,
+    product_id?: string | number | null,
+    product_name?: string | number | null,
+    payer_name?: string | number | null,
+    payer_email?: string | number | null,
+    payer_vat_no?: JsonValue | null,
+    currency?: string | number | null,
+    amount_gross?: string | number | null,
+    vat_amount?: string | number | null,
+    vat_rate?: string | number | null,
+    deadline?: string | number | null,
+    issued_at?: string | number | null,
+    created_at?: string | number | null,
+    child_invoice_ids?: JsonValue[] | null,
+    line_items?: {
+      name?: string | number | null,
+      net?: number | string | null,
+      gross?: number | string | null,
+      vat_amount?: number | string | null,
+      vat_rate?: number | string | null,
+      discount?: number | string | null,
+      additional_fee?: number | string | null,
+      performance_period?: JsonValue | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

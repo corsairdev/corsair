@@ -1,0 +1,1913 @@
+{
+  "id": "toodledo",
+  "displayName": "Toodledo",
+  "description": "Manage tasks, notes, outlines, custom lists, folders, contexts, goals and locations in Toodledo.",
+  "npmPackageName": "@corsair-dev/toodledo",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 48,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://api.toodledo.com/3/index.php",
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "toodledo.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read your account, with the time each section last changed. Check these times before you read a section again.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userid",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pro",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lastedit_task",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lastdelete_task",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lastedit_note",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lastedit_folder",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.contexts.create",
+      "shortPath": "contexts.create",
+      "description": "Add a context. Its name must be new. Set private to hide it from people you share with.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "true | 1",
+            "description": "Hide it from people you share with."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.contexts.delete",
+      "shortPath": "contexts.delete",
+      "description": "Delete a context for good. What was in it stays, without a context.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.contexts.list",
+      "shortPath": "contexts.list",
+      "description": "List contexts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name: string, private?: boolean | number | null }[]"
+      }
+    },
+    {
+      "path": "toodledo.api.contexts.setPrivate",
+      "shortPath": "contexts.setPrivate",
+      "description": "Choose whether a context stays private. When it is not, the people you share with can see it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "private",
+            "optional": false,
+            "type": "boolean | 0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.contexts.update",
+      "shortPath": "contexts.update",
+      "description": "Edit a context. Fields left out keep their values. Sending the values it already has is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Add a folder. Its name must be new. Set private to hide it from people you share with.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "true | 1",
+            "description": "Hide it from people you share with."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "ord",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Delete a folder for good. What was in it stays, without a folder.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List folders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name: string, private?: boolean | number | null, archived?: boolean | number | null, ord?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "toodledo.api.folders.setPrivate",
+      "shortPath": "folders.setPrivate",
+      "description": "Choose whether a folder stays private. When it is not, the people you share with can see it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "private",
+            "optional": false,
+            "type": "boolean | 0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "ord",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.folders.update",
+      "shortPath": "folders.update",
+      "description": "Edit a folder. Fields left out keep their values. Sending the values it already has is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | 0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "ord",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.goals.create",
+      "shortPath": "goals.create",
+      "description": "Add a goal. Its name must be new. Set private to hide it from people you share with.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "contributes",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "true | 1",
+            "description": "Hide it from people you share with."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "contributes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.goals.delete",
+      "shortPath": "goals.delete",
+      "description": "Delete a goal for good. What was in it stays, without a goal.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.goals.list",
+      "shortPath": "goals.list",
+      "description": "List goals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name: string, level?: number | string | null, archived?: boolean | number | null, contributes?: number | string | null, private?: boolean | number | null, note?: string | null }[]"
+      }
+    },
+    {
+      "path": "toodledo.api.goals.setPrivate",
+      "shortPath": "goals.setPrivate",
+      "description": "Choose whether a goal stays private. When it is not, the people you share with can see it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "private",
+            "optional": false,
+            "type": "boolean | 0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "contributes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.goals.update",
+      "shortPath": "goals.update",
+      "description": "Edit a goal. Fields left out keep their values. Sending the values it already has is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "contributes",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | 0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "contributes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Add custom lists with their columns. Column type 19 is short text, 1 a checkbox, 3 a date, 13 a whole number and 21 a web address. Give each list a ref of your own, so it is not added twice. You can send 50 at once. The reply lists what was saved and what was not.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "{ title: string, keywords?: string, note?: string, ref: string, cols?: { id?: number | string, title: string, type: number, sort?: number, width?: number }[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, cols?: { id?: number | string, title?: string | null, type?: number | string | null, sort?: number | string | null, width?: number | string | null }[] | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, note?: string | null, keywords?: string | null, rows?: number | string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete lists for good. You can send 50 at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "List lists. Set after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, cols?: { id?: number | string, title?: string | null, type?: number | string | null, sort?: number | string | null, width?: number | string | null }[] | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, note?: string | null, keywords?: string | null, rows?: number | string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.lists.listDeleted",
+      "shortPath": "lists.listDeleted",
+      "description": "List the IDs of lists deleted since a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, deleted?: number | string, stamp?: number | string }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.lists.setColumns",
+      "shortPath": "lists.setColumns",
+      "description": "Replace the columns of lists. Leaving a column out deletes what the rows hold in it, so send the id of each one you keep. Read it first and send its version, so you do not write over a newer one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "{ id: number | string, version: number | string, cols: { id?: number | string, title: string, type: number, sort?: number, width?: number }[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, cols?: { id?: number | string, title?: string | null, type?: number | string | null, sort?: number | string | null, width?: number | string | null }[] | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, note?: string | null, keywords?: string | null, rows?: number | string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Edit the title, note or keywords of lists. Read it first and send its version, so you do not write over a newer one. Use lists.setColumns for the columns.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "{ id: number | string, version: number | string, title?: string, keywords?: string, note?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, cols?: { id?: number | string, title?: string | null, type?: number | string | null, sort?: number | string | null, width?: number | string | null }[] | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, note?: string | null, keywords?: string | null, rows?: number | string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.locations.create",
+      "shortPath": "locations.create",
+      "description": "Add a location. Its name must be new.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.locations.delete",
+      "shortPath": "locations.delete",
+      "description": "Delete a location for good. What was in it stays, without a location.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "List locations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name: string, description?: string | null, lat?: number | string | null, lon?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "toodledo.api.locations.update",
+      "shortPath": "locations.update",
+      "description": "Edit a location. Fields left out keep their values. Sending the values it already has is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.notes.create",
+      "shortPath": "notes.create",
+      "description": "Add notes. You can send 50 at once. The reply lists what was saved and what was not.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notes",
+            "optional": false,
+            "type": "{ title: string, text?: string, folder?: number | string, private?: boolean | 0 | 1, ref?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, modified?: number | string | null, added?: number | string | null, folder?: number | string | null, private?: boolean | number | null, text?: string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.notes.delete",
+      "shortPath": "notes.delete",
+      "description": "Delete notes for good. You can send 50 at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notes",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.notes.list",
+      "shortPath": "notes.list",
+      "description": "List notes. Set after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, modified?: number | string | null, added?: number | string | null, folder?: number | string | null, private?: boolean | number | null, text?: string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.notes.listDeleted",
+      "shortPath": "notes.listDeleted",
+      "description": "List the IDs of notes deleted since a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, deleted?: number | string, stamp?: number | string }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.notes.update",
+      "shortPath": "notes.update",
+      "description": "Edit notes. Fields left out keep their values, and text replaces the whole text. You can send 50 at once. The reply lists what was saved and what was not.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notes",
+            "optional": false,
+            "type": "{ id: number | string, title?: string, text?: string, folder?: number | string, private?: boolean | 0 | 1 }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, modified?: number | string | null, added?: number | string | null, folder?: number | string | null, private?: boolean | number | null, text?: string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.outlines.create",
+      "shortPath": "outlines.create",
+      "description": "Add outlines. Give each one a ref of your own, so it is not added twice. You can send 50 at once. The reply lists what was saved and what was not.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outlines",
+            "optional": false,
+            "type": "{ title: string, keywords?: string, note?: string, ref: string, hidden?: boolean | 0 | 1, outline?: { children: JsonValue[] } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, outline?: { children?: JsonValue[], count?: number | string | null } | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, hidden?: boolean | number | null, note?: string | null, keywords?: string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.outlines.delete",
+      "shortPath": "outlines.delete",
+      "description": "Delete outlines for good. You can send 50 at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outlines",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.outlines.list",
+      "shortPath": "outlines.list",
+      "description": "List outlines. Set after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, outline?: { children?: JsonValue[], count?: number | string | null } | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, hidden?: boolean | number | null, note?: string | null, keywords?: string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.outlines.listDeleted",
+      "shortPath": "outlines.listDeleted",
+      "description": "List the IDs of outlines deleted since a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, deleted?: number | string, stamp?: number | string }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.outlines.replaceNodes",
+      "shortPath": "outlines.replaceNodes",
+      "description": "Replace all the lines of outlines. Lines you leave out are deleted. Read it first and send its version, so you do not write over a newer one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outlines",
+            "optional": false,
+            "type": "{ id: number | string, version: number | string, outline: { children: JsonValue[] } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, outline?: { children?: JsonValue[], count?: number | string | null } | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, hidden?: boolean | number | null, note?: string | null, keywords?: string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.outlines.update",
+      "shortPath": "outlines.update",
+      "description": "Edit the title, note or keywords of outlines. Read it first and send its version, so you do not write over a newer one. Use outlines.replaceNodes for the lines.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outlines",
+            "optional": false,
+            "type": "{ id: number | string, version: number | string, title?: string, keywords?: string, note?: string, hidden?: boolean | 0 | 1 }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, outline?: { children?: JsonValue[], count?: number | string | null } | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, hidden?: boolean | number | null, note?: string | null, keywords?: string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.rows.create",
+      "shortPath": "rows.create",
+      "description": "Add rows to custom lists. A cell key is c and the column ID, such as c1. Give each row a ref of your own, so it is not added twice. You can send 50 at once. The reply lists what was saved and what was not.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ list: number | string, cells: Record<string, JsonValue>, ref: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, list?: number | string | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, cells?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.rows.delete",
+      "shortPath": "rows.delete",
+      "description": "Delete rows of custom lists for good. You can send 50 at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ list: number | string, row: number | string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.rows.list",
+      "shortPath": "rows.list",
+      "description": "List rows. Set after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, list?: number | string | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, cells?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.rows.listDeleted",
+      "shortPath": "rows.listDeleted",
+      "description": "List the IDs of rows deleted since a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, deleted?: number | string, stamp?: number | string }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.rows.update",
+      "shortPath": "rows.update",
+      "description": "Replace the cells of rows. Toodledo does not say what happens to cells you leave out, so read the row first and send them all with its version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ id: number | string, list: number | string, version: number | string, cells: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, list?: number | string | null, version?: number | string | null, added?: number | string | null, modified?: number | string | null, cells?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Add tasks. You can send 50 at once. The reply lists what was saved and what was not.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tasks",
+            "optional": false,
+            "type": "{ title: string, folder?: number | string, context?: number | string, goal?: number | string, location?: number | string, tag?: string, startdate?: string | number, duedate?: string | number, duedatemod?: number, starttime?: number, duetime?: number, remind?: number, repeat?: string, status?: number, star?: boolean | 0 | 1, priority?: number, length?: number, note?: string, parent?: number | string, completed?: string | number, ref?: string }[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(folder | context | goal | location | tag | startdate | duedate | duedatemod | starttime | duetime | remind | repeat | status | star | priority | length | timer | added | note | parent | children | order | previous | attachment | shared | addedby | via)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, modified?: number | string | null, completed?: number | string | null, folder?: number | string | null, context?: number | string | null, goal?: number | string | null, location?: number | string | null, tag?: string | null, startdate?: number | string | null, duedate?: number | string | null, starttime?: number | string | null, duetime?: number | string | null, repeat?: string | null, status?: number | string | null, star?: number | string | null, priority?: number | string | null, length?: number | string | null, note?: string | null, parent?: number | string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.tasks.delete",
+      "shortPath": "tasks.delete",
+      "description": "Delete tasks for good. You can send 50 at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tasks",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List tasks. Set comp to 0 for open ones or 1 for finished ones, and after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "comp",
+            "optional": true,
+            "type": "-1 | 0 | 1"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(folder | context | goal | location | tag | startdate | duedate | duedatemod | starttime | duetime | remind | repeat | status | star | priority | length | timer | added | note | parent | children | order | previous | attachment | shared | addedby | via)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, modified?: number | string | null, completed?: number | string | null, folder?: number | string | null, context?: number | string | null, goal?: number | string | null, location?: number | string | null, tag?: string | null, startdate?: number | string | null, duedate?: number | string | null, starttime?: number | string | null, duetime?: number | string | null, repeat?: string | null, status?: number | string | null, star?: number | string | null, priority?: number | string | null, length?: number | string | null, note?: string | null, parent?: number | string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.tasks.listDeleted",
+      "shortPath": "tasks.listDeleted",
+      "description": "List the IDs of tasks deleted since a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, deleted?: number | string, stamp?: number | string }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "toodledo.api.tasks.listSavedSearches",
+      "shortPath": "tasks.listSavedSearches",
+      "description": "List the searches you saved in Toodledo, with their rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name: string, bool?: string | null, search?: Record<string, JsonValue[]> | null }[]"
+      }
+    },
+    {
+      "path": "toodledo.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "Edit tasks. Fields left out keep their values. To finish one, set completed, and set reschedule so that a repeating task moves to its next date. You can send 50 at once. The reply lists what was saved and what was not.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tasks",
+            "optional": false,
+            "type": "{ id: number | string, title?: string, folder?: number | string, context?: number | string, goal?: number | string, location?: number | string, tag?: string, startdate?: string | number, duedate?: string | number, duedatemod?: number, starttime?: number, duetime?: number, remind?: number, repeat?: string, status?: number, star?: boolean | 0 | 1, priority?: number, length?: number, note?: string, parent?: number | string, completed?: string | number, reschedule?: boolean | 0 | 1 }[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(folder | context | goal | location | tag | startdate | duedate | duedatemod | starttime | duetime | remind | repeat | status | star | priority | length | timer | added | note | parent | children | order | previous | attachment | shared | addedby | via)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, modified?: number | string | null, completed?: number | string | null, folder?: number | string | null, context?: number | string | null, goal?: number | string | null, location?: number | string | null, tag?: string | null, startdate?: number | string | null, duedate?: number | string | null, starttime?: number | string | null, duetime?: number | string | null, repeat?: string | null, status?: number | string | null, star?: number | string | null, priority?: number | string | null, length?: number | string | null, note?: string | null, parent?: number | string | null }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ index?: number, code: number, reason: string, ref?: string }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
